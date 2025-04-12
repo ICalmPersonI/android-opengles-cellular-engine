@@ -1,0 +1,85 @@
+package com.calmperson.cellularautomaton.view.fragment.cellularfield
+
+import android.content.Context
+import android.graphics.drawable.Drawable
+import android.nfc.Tag
+import android.os.Bundle
+import android.util.Log
+import android.view.GestureDetector
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
+import com.badlogic.gdx.backends.android.AndroidFragmentApplication
+import com.calmperson.cellularautomaton.R
+import com.calmperson.cellularautomaton.databinding.CellularFieldFragmentBinding
+import dagger.android.support.AndroidSupportInjection
+import javax.inject.Inject
+
+class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
+
+    companion object {
+        private val TAG = this::class.simpleName
+    }
+
+    private lateinit var binding: CellularFieldFragmentBinding
+
+    @Inject
+    lateinit var factory: ViewModelProvider.Factory
+
+    private val viewModel: CellularFieldFragmentViewModel by lazy {
+        ViewModelProvider(this, factory)[CellularFieldFragmentViewModel::class.java]
+    }
+
+    override fun onAttach(context: Context) {
+        AndroidSupportInjection.inject(this)
+        super.onAttach(context)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+
+        binding = CellularFieldFragmentBinding.inflate(inflater, container, false)
+
+        binding.startStopButton.setOnClickListener {
+            val icon: Drawable?
+            if (viewModel.isRunning()) {
+                viewModel.stop()
+                icon = ContextCompat.getDrawable(requireContext(), R.drawable.play)
+            } else {
+                viewModel.start()
+                icon = ContextCompat.getDrawable(requireContext(), R.drawable.pause)
+            }
+            binding.startStopButton.setImageDrawable(icon)
+        }
+
+        binding.changeModeButton.setOnClickListener {
+            val icon: Drawable?
+            if (viewModel.fieldMode == FiledMode.MOVE) {
+                viewModel.fieldMode = FiledMode.DRAW
+                icon = ContextCompat.getDrawable(requireContext(), R.drawable.pencil)
+            } else {
+                viewModel.fieldMode = FiledMode.MOVE
+                icon = ContextCompat.getDrawable(requireContext(), R.drawable.move)
+            }
+            binding.changeModeButton.setImageDrawable(icon)
+        }
+
+        binding.cellBrushSizeSlider.addOnChangeListener { _, value, _ ->
+            viewModel.cellBrushSize = value.toInt()
+        }
+
+        return binding.root
+    }
+
+    override fun exit() {
+
+    }
+}
