@@ -15,11 +15,11 @@
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/cellular_field_fragment_application"
-            android:clickable="true"
-            android:focusable="true"
+            android:name="com.calmperson.cellularautomaton.view.fragment.cellularfield.CellularFieldFragmentApplication"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:name="com.calmperson.cellularautomaton.view.fragment.cellularfield.CellularFieldFragmentApplication"/>
+            android:clickable="true"
+            android:focusable="true" />
 
     </FrameLayout>
 
@@ -39,23 +39,25 @@
         app:layout_constraintEnd_toEndOf="parent"
         style="@style/Widget.Material3.Slider"/>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/change_mode_button"
-        android:layout_marginEnd="30dp"
-        android:layout_marginBottom="30dp"
+    <com.calmperson.arcfabmenu.ArcFabMenu
+        android:id="@+id/right_arc_fab_menu"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:src="@drawable/move"
+        android:layout_marginEnd="15dp"
+        android:layout_marginBottom="15dp"
+        app:arcDirection="rightToLeft"
+        app:buttonSize="56dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent" />
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/start_stop_button"
-        android:layout_marginStart="30dp"
-        android:layout_marginBottom="30dp"
+    <com.calmperson.arcfabmenu.ArcFabMenu
+        android:id="@+id/left_arc_fab_menu"
+        android:layout_marginStart="15dp"
+        android:layout_marginBottom="15dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:src="@drawable/play"
+        app:arcDirection="leftToRight"
+        app:buttonSize="56dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"/>
 

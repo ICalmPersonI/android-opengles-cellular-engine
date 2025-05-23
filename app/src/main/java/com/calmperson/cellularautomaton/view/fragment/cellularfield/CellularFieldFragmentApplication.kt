@@ -76,7 +76,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
                 override fun onTouch(p0: View?, event: MotionEvent?): Boolean {
                     if (event == null) return false
                     when(viewModel.fieldMode) {
-                        FiledMode.MOVE -> {
+                        FieldMode.MOVE -> {
                             scaleListener.onTouchEvent(event)
                             scrollListener.onTouchEvent(event)
                         }

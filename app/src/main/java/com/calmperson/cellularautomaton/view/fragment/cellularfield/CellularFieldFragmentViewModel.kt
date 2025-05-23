@@ -13,7 +13,7 @@ class CellularFieldFragmentViewModel(
         const val CHUNK_SIZE = 64
     }
 
-    var fieldMode: FiledMode = FiledMode.MOVE
+    var fieldMode: FieldMode = FieldMode.MOVE
     var cellBrushSize: Int = 0
 
     val repository = CellRepository(CHUNK_SIZE)

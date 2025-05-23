@@ -61,6 +61,7 @@ dependencies {
     implementation 'com.badlogicgames.gdx:gdx:1.12.1'
     implementation 'com.badlogicgames.gdx:gdx-backend-android:1.12.1'
     implementation project(':cellular-field-engine')
+    implementation project(':arc-fab-menu')
 
     kapt libs.dagger.compiler
     kapt libs.dagger.android.processor

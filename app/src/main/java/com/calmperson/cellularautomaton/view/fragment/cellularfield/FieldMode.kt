@@ -1,5 +1,5 @@
 package com.calmperson.cellularautomaton.view.fragment.cellularfield
 
-enum class FiledMode {
-    DRAW, MOVE
+enum class FieldMode {
+    MOVE, DRAW
 }

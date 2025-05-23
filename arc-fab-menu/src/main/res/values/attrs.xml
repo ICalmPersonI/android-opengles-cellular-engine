@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="ArcFabMenu">
+        <attr name="buttonSize" format="dimension"/>
+        <attr name="arcDirection" format="enum">
+            <enum name="leftToRight" value="0"/>
+            <enum name="rightToLeft" value="1"/>
+        </attr>
+    </declare-styleable>
+</resources>

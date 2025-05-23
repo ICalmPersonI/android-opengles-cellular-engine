@@ -1,20 +1,15 @@
 package com.calmperson.cellularautomaton.view.fragment.cellularfield
 
 import android.content.Context
-import android.graphics.drawable.Drawable
-import android.nfc.Tag
 import android.os.Bundle
-import android.util.Log
-import android.view.GestureDetector
 import android.view.LayoutInflater
-import android.view.MotionEvent
-import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
+import com.calmperson.arcfabmenu.ButtonConfig
 import com.calmperson.cellularautomaton.R
 import com.calmperson.cellularautomaton.databinding.CellularFieldFragmentBinding
 import dagger.android.support.AndroidSupportInjection
@@ -48,6 +43,25 @@ class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
 
         binding = CellularFieldFragmentBinding.inflate(inflater, container, false)
 
+        val imgs = listOf(
+            R.drawable.play,
+            R.drawable.pause,
+            R.drawable.move,
+            R.drawable.pencil
+        )
+
+        val leftButtonList = List(5) { i ->
+            ButtonConfig(
+                icon = ContextCompat.getDrawable(requireContext(), imgs.random()),
+                onClick = { }
+            )
+        }
+
+        binding.leftArcFabMenu.setButtons(leftButtonList)
+        binding.rightArcFabMenu.setButtons(leftButtonList)
+
+
+        /*
         binding.startStopButton.setOnClickListener {
             val icon: Drawable?
             if (viewModel.isRunning()) {
@@ -60,6 +74,9 @@ class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
             binding.startStopButton.setImageDrawable(icon)
         }
 
+         */
+
+        /*
         binding.changeModeButton.setOnClickListener {
             val icon: Drawable?
             if (viewModel.fieldMode == FiledMode.MOVE) {
@@ -71,6 +88,8 @@ class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
             }
             binding.changeModeButton.setImageDrawable(icon)
         }
+
+         */
 
         binding.cellBrushSizeSlider.addOnChangeListener { _, value, _ ->
             viewModel.cellBrushSize = value.toInt()
