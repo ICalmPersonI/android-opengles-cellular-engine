@@ -1,4 +1,4 @@
-package com.calmperson.cellularautomaton.view.fragment.cellularfield
+package com.calmperson.presentation.cellularfield
 
 import android.content.Context
 import android.os.Bundle
@@ -7,14 +7,14 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
 import com.calmperson.arcfabmenu.ButtonConfig
-import com.calmperson.cellularautomaton.R
-import com.calmperson.cellularautomaton.databinding.CellularFieldFragmentBinding
-import dagger.android.support.AndroidSupportInjection
-import javax.inject.Inject
+import com.calmperson.presentation.R
+import com.calmperson.presentation.databinding.CellularFieldFragmentBinding
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
 
     companion object {
@@ -23,15 +23,9 @@ class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
 
     private lateinit var binding: CellularFieldFragmentBinding
 
-    @Inject
-    lateinit var factory: ViewModelProvider.Factory
-
-    private val viewModel: CellularFieldFragmentViewModel by lazy {
-        ViewModelProvider(this, factory)[CellularFieldFragmentViewModel::class.java]
-    }
+    private val viewModel: CellularFieldFragmentViewModel by viewModels()
 
     override fun onAttach(context: Context) {
-        AndroidSupportInjection.inject(this)
         super.onAttach(context)
     }
 

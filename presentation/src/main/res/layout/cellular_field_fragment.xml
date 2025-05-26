@@ -15,7 +15,7 @@
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/cellular_field_fragment_application"
-            android:name="com.calmperson.cellularautomaton.view.fragment.cellularfield.CellularFieldFragmentApplication"
+            android:name="com.calmperson.presentation.cellularfield.CellularFieldFragmentApplication"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clickable="true"

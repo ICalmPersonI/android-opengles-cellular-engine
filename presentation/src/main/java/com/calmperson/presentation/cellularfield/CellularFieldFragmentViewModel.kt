@@ -1,13 +1,15 @@
-package com.calmperson.cellularautomaton.view.fragment.cellularfield
+package com.calmperson.presentation.cellularfield
 
 import androidx.lifecycle.ViewModel
 import com.calmperson.cellularfieldengine.CellRepository
 import com.calmperson.cellularfieldengine.GameOfLife
 import com.calmperson.cellularfieldengine.RuleExecutor
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import javax.inject.Inject
 
-class CellularFieldFragmentViewModel(
-) : ViewModel() {
+@HiltViewModel
+class CellularFieldFragmentViewModel @Inject constructor() : ViewModel() {
 
     companion object {
         const val CHUNK_SIZE = 64

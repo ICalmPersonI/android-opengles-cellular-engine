@@ -3,6 +3,7 @@
   <component name="CompilerConfiguration">
     <bytecodeTargetLevel target="11">
       <module name="CellularAutomaton.app.arc-fab-menu" target="21" />
+      <module name="CellularAutomaton.app.data" target="21" />
     </bytecodeTargetLevel>
   </component>
 </project>

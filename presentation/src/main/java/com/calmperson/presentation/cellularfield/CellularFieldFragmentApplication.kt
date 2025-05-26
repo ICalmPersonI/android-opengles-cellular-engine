@@ -1,4 +1,4 @@
-package com.calmperson.cellularautomaton.view.fragment.cellularfield
+package com.calmperson.presentation.cellularfield
 
 import com.calmperson.cellularfieldengine.graphics.CellularField
 import android.content.Context
@@ -9,30 +9,24 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewGroup
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
 import com.badlogic.gdx.math.Vector3
 import com.calmperson.cellularfieldengine.CellState
-import dagger.android.support.AndroidSupportInjection
-import javax.inject.Inject
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class CellularFieldFragmentApplication : AndroidFragmentApplication() {
 
     companion object {
         private val TAG = this::class.simpleName
     }
 
-    @Inject
-    lateinit var factory: ViewModelProvider.Factory
-
     private lateinit var field: CellularField
 
-    private val viewModel: CellularFieldFragmentViewModel by lazy {
-        ViewModelProvider(requireParentFragment(), factory)[CellularFieldFragmentViewModel::class.java]
-    }
+    private val viewModel: CellularFieldFragmentViewModel by viewModels()
 
     override fun onAttach(context: Context) {
-        AndroidSupportInjection.inject(this)
         super.onAttach(context)
     }
 

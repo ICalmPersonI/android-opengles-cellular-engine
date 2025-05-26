@@ -13,6 +13,8 @@
             <option value="$PROJECT_DIR$/app" />
             <option value="$PROJECT_DIR$/arc-fab-menu" />
             <option value="$PROJECT_DIR$/cellular-field-engine" />
+            <option value="$PROJECT_DIR$/data" />
+            <option value="$PROJECT_DIR$/presentation" />
           </set>
         </option>
       </GradleProjectSettings>

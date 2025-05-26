@@ -24,3 +24,5 @@ rootProject.name = "CellularAutomaton"
 include ':app'
 include ':cellular-field-engine'
 include ':arc-fab-menu'
+include ':data'
+include ':presentation'
