@@ -1,4 +1,4 @@
-package com.calmperson.cellularfieldengine.graphics
+package com.calmperson.presentation.core
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Mesh

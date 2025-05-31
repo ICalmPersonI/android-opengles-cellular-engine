@@ -1,6 +1,6 @@
 package com.calmperson.presentation.cellularfield
 
-import com.calmperson.cellularfieldengine.graphics.CellularField
+import com.calmperson.presentation.core.CellularField
 import android.content.Context
 import android.os.Bundle
 import android.view.GestureDetector

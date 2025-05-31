@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     id 'java-library'
     alias(libs.plugins.jetbrains.kotlin.jvm)
@@ -8,15 +10,12 @@ java {
 }
 kotlin {
     compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+        jvmTarget = JvmTarget.JVM_11
     }
 }
 
-configurations { natives }
-
 dependencies {
 
-    implementation 'com.badlogicgames.gdx:gdx:1.12.1'
-    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1"
+    implementation libs.kotlinx.coroutines.core
 
 }

@@ -2,14 +2,12 @@ package com.calmperson.arcfabmenu
 
 import android.content.Context
 import android.util.AttributeSet
-import android.util.Log
-import android.view.Gravity
 import android.widget.FrameLayout
-import androidx.core.view.isGone
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import androidx.core.content.withStyledAttributes
-import androidx.core.view.isInvisible
 import com.calmperson.arcfabmenu.Utils.dpToPx
+import androidx.core.view.isVisible
+import com.calmperson.arcfabmenu.ButtonConfig.Companion.createFloatActionButton
 
 class ArcFabMenu @JvmOverloads constructor(
     context: Context,
@@ -20,21 +18,29 @@ class ArcFabMenu @JvmOverloads constructor(
 
         internal const val MIN_SIZE = 250 //dp
         internal const val DEFAULT_BUTTON_SIZE = 56 //dp
-        internal val DEFAULT_ARC_DIRECTION = ArcDirection.LeftToRight
+        internal val DEFAULT_ARC_POSITION = ArcPosition.Right
     }
 
-    private lateinit var openCloseButton: FloatingActionButton
-    private lateinit var arcFabMenuLayout: ArcFabMenuLayout
+    private val helper: ArcFabMenuLayoutHelper = ArcFabMenuLayoutHelper()
 
-    private var buttonSize: Int = DEFAULT_BUTTON_SIZE
-    private var arcDirection: ArcDirection = DEFAULT_ARC_DIRECTION
+    private var buttons: Array<FloatingActionButton> = emptyArray()
+
+    private var buttonSize: Int = DEFAULT_BUTTON_SIZE.dpToPx(context)
+    private var arcPosition: ArcPosition = DEFAULT_ARC_POSITION
+
+    private var arcRadius: Float = 0f
+    private var currentArcRadius: Float = 0f
+
+    private var isOpen: Boolean = false
+
+    private lateinit var openCloseButton: FloatingActionButton
 
     init {
         attrs?.let {
             context.withStyledAttributes(it, R.styleable.ArcFabMenu) {
 
-                arcDirection = ArcDirection.get(
-                    getInt(R.styleable.ArcFabMenu_arcDirection, 0)
+                arcPosition = ArcPosition.get(
+                    getInt(R.styleable.ArcFabMenu_arcPosition, 0)
                 )
                 buttonSize = getDimension(
                     R.styleable.ArcFabMenu_buttonSize, DEFAULT_BUTTON_SIZE.toFloat()
@@ -46,88 +52,121 @@ class ArcFabMenu @JvmOverloads constructor(
         initOpenCloseButton()
         addView(openCloseButton)
 
-        initArcFabMenuLayout()
-        addView(arcFabMenuLayout)
-
+        clipToPadding = false // for buttons' shadows
+        clipChildren = false
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val verticalPadding = paddingTop + paddingBottom
+        val horizontalPadding = paddingStart + paddingEnd
+        val width = resolveSize(MIN_SIZE.dpToPx(context) + horizontalPadding, widthMeasureSpec)
+        val height = resolveSize(MIN_SIZE.dpToPx(context) + verticalPadding, heightMeasureSpec)
+        setMeasuredDimension(width, height)
 
-        val w = resolveSize(MIN_SIZE.dpToPx(context), widthMeasureSpec)
-        val h = resolveSize(MIN_SIZE.dpToPx(context), heightMeasureSpec)
+        arcRadius = helper.calculateArcRadius(
+            width - horizontalPadding, height - verticalPadding, buttonSize
+        )
 
-        setMeasuredDimension(w, h)
+        val fabSpec = MeasureSpec.makeMeasureSpec(buttonSize, MeasureSpec.EXACTLY)
+        openCloseButton.measure(fabSpec, fabSpec)
+        buttons.forEach { it.measure(fabSpec, fabSpec) }
     }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val left = paddingStart
+        val top = paddingTop
+        val right = width - paddingEnd
+        val bottom = height - paddingBottom
+
+        val buttonRadius = buttonSize / 2
+        helper.calculatePoints(
+            left = left, top = top, right = right, bottom = bottom,
+            arcPosition = arcPosition,
+            buttonRadius = buttonRadius,
+            buttonsNumber = buttons.size,
+            currentArcRadius = currentArcRadius
+        ).forEachIndexed { i, (x, y) ->
+            buttons[i].layout(
+                (x - buttonRadius).toInt(),
+                (y - buttonRadius).toInt(),
+                (x + buttonRadius).toInt(),
+                (y + buttonRadius).toInt()
+            )
+        }
+
+        if (arcPosition == ArcPosition.Right) {
+            openCloseButton.layout(left, bottom - buttonSize, left + buttonSize, bottom)
+        } else {
+            openCloseButton.layout(right - buttonSize, bottom - buttonSize, right, bottom)
+        }
+    }
+
 
     private fun initOpenCloseButton() {
         openCloseButton = FloatingActionButton(context).apply {
-            layoutParams = LayoutParams(buttonSize, buttonSize).apply {
-                gravity = if (arcDirection == ArcDirection.RightToLeft) {
-                    Gravity.BOTTOM or Gravity.END
-                } else {
-                    Gravity.BOTTOM or Gravity.START
-                }
+            layoutParams = LayoutParams(buttonSize, buttonSize)
+            setOnClickListener {
+                if (!isOpen) open() else close()
             }
-        }
-
-        openCloseButton.setOnClickListener {
-            with(arcFabMenuLayout) {
-                if (isGone or isInvisible) open() else close()
-            }
-        }
-    }
-
-    private fun initArcFabMenuLayout() {
-        arcFabMenuLayout = ArcFabMenuLayout(context).apply {
-            layoutParams = LayoutParams(
-                LayoutParams.MATCH_PARENT,
-                LayoutParams.MATCH_PARENT
-            )
-            visibility = INVISIBLE
-            this.arcDirection = this@ArcFabMenu.arcDirection
         }
     }
 
     fun setButtons(buttonConfigs: List<ButtonConfig>) {
-        val buttons = buttonConfigs.map { config ->
-            createButton(config).apply {
+        buttons = buttonConfigs.map { config ->
+            config.createFloatActionButton(context, buttonSize).apply {
                 setOnClickListener {
                     openCloseButton.setImageDrawable(config.icon)
                     config.onClick()
-                    arcFabMenuLayout.close()
+                    close()
                 }
+                visibility = if (isOpen) VISIBLE else GONE
             }
-        }
+        }.toTypedArray()
 
-        arcFabMenuLayout.buttons = buttons.toTypedArray()
-        arcFabMenuLayout.removeAllViews()
-        buttons.forEach { arcFabMenuLayout.addView(it) }
-
-        arcFabMenuLayout.requestLayout()
+        removeAllViews()
+        addView(openCloseButton)
+        buttons.forEach { addView(it) }
+        requestLayout()
     }
 
-    fun buttonCount(): Int = arcFabMenuLayout.buttons.size
+    fun buttonCount(): Int = buttons.size
 
-    fun get(index: Int): FabButtonInfo? {
+    fun get(index: Int): ButtonInfo? {
         if (index >= buttonCount()) return null
-        val button = arcFabMenuLayout.buttons[index]
-        return FabButtonInfo(
-            icon = button.drawable,
-            iconTint = button.imageTintList,
-            backgroundTint = button.backgroundTintList,
-            rippleColor = button.rippleColorStateList
+        return buttons[index].run {
+            ButtonInfo(drawable, imageTintList, backgroundTintList, rippleColorStateList)
+        }
+    }
+
+    private fun open() {
+        helper.startOpenAnimation(
+            reverse = false,
+            start = 0f,
+            end = arcRadius,
+            onStart = {
+                buttons.forEach { it.visibility = VISIBLE }
+                isOpen = true
+            },
+            onValueChange = { value ->
+                currentArcRadius = value
+                requestLayout()
+            }
         )
     }
 
-    private fun createButton(config: ButtonConfig): FloatingActionButton {
-        return FloatingActionButton(context).apply {
-            layoutParams = LayoutParams(buttonSize, buttonSize)
-            setImageDrawable(config.icon)
-            imageTintList = config.iconTint
-            backgroundTintList = config.backgroundTint
-            setRippleColor(config.rippleColor)
-        }
+    private fun close() {
+        helper.startOpenAnimation(
+            reverse = true,
+            start = 0f,
+            end = arcRadius,
+            onEnd = {
+                buttons.forEach { it.visibility = GONE }
+                isOpen = false
+            },
+            onValueChange = { value ->
+                currentArcRadius = value
+                requestLayout()
+            }
+        )
     }
-
 }

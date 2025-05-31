@@ -44,7 +44,7 @@ class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
             R.drawable.pencil
         )
 
-        val leftButtonList = List(5) { i ->
+        val leftButtonList = List(4) { i ->
             ButtonConfig(
                 icon = ContextCompat.getDrawable(requireContext(), imgs.random()),
                 onClick = { }
