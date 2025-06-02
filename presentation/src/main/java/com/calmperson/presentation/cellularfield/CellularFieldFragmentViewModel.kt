@@ -6,6 +6,7 @@ import com.calmperson.cellularfieldengine.GameOfLife
 import com.calmperson.cellularfieldengine.RuleExecutor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 
 @HiltViewModel
@@ -20,15 +21,19 @@ class CellularFieldFragmentViewModel @Inject constructor() : ViewModel() {
 
     val repository = CellRepository(CHUNK_SIZE)
     private val currentRule: MutableStateFlow<RuleExecutor> = MutableStateFlow(GameOfLife(repository))
+    private val _isRunning: MutableStateFlow<Boolean> = MutableStateFlow(currentRule.value.isRunning)
+
+    val isRunning: StateFlow<Boolean>
+        get() = _isRunning
 
     fun start() {
         currentRule.value.start()
+        _isRunning.value = currentRule.value.isRunning
     }
 
     fun stop() {
         currentRule.value.stop()
+        _isRunning.value = currentRule.value.isRunning
     }
-
-    fun isRunning() = currentRule.value.isRunning
 
 }

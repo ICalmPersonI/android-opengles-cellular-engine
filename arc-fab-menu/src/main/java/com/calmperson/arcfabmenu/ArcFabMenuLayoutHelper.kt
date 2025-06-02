@@ -9,6 +9,7 @@ import androidx.core.animation.doOnStart
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 
 internal class ArcFabMenuLayoutHelper {
@@ -19,17 +20,31 @@ internal class ArcFabMenuLayoutHelper {
 
     internal fun calculatePoints(
         left: Int, top: Int, right: Int, bottom: Int,
-        buttonsNumber: Int, arcPosition: ArcPosition, buttonRadius: Int, currentArcRadius: Float
+        buttonsNumber: Int, arcPosition: ArcPosition, buttonRadius: Int,
+        arcRadius: Float, currentArcRadius: Float
     ): List<Pair<Float, Float>> {
         if (buttonsNumber == 0 || right - left <= 0 || bottom - top <= 0 || currentArcRadius == 0f) return emptyList()
 
         val centerX = if (arcPosition == ArcPosition.Right) left + buttonRadius else right - buttonRadius
         val centerY = bottom - buttonRadius
+
         val sweepAngle = 90f
-        val stepAngle = sweepAngle / (buttonsNumber - 1)
+        val centerAngle = arcPosition.startAngleDeg + sweepAngle / 2f
+
+        // Minimum angle between the centers of square buttons on an arc,
+        // calculated based on their diagonal to avoid overlap.
+        val overlapPercent = currentArcRadius / arcRadius // Animation progress from 0 (maximum overlap) to 1 (no overlap)
+        val diagonal = sqrt(2f) * (buttonRadius * 2) * overlapPercent
+        val stepAngle = ((diagonal / currentArcRadius) * (180f / Math.PI).toFloat())
 
         return List(buttonsNumber) { i ->
-            val angle = arcPosition.startAngleDeg + i * stepAngle
+            val angleOffset = if (buttonsNumber % 2 == 1) {
+                (i - buttonsNumber / 2) * stepAngle
+            } else {
+                (i - (buttonsNumber - 1) / 2f) * stepAngle
+            }.toFloat()
+
+            val angle = centerAngle + angleOffset
             val theta = Math.toRadians(angle.toDouble()).toFloat()
             val x = centerX + currentArcRadius * cos(theta)
             val y = centerY - currentArcRadius * sin(theta)
@@ -50,7 +65,7 @@ internal class ArcFabMenuLayoutHelper {
         onValueChange: ((Float) -> Unit)
     ) {
         ValueAnimator.ofFloat(start, end).apply {
-            duration = 300
+            duration = 500
             interpolator = if (reverse) {
                 ReverseInterpolator(LinearInterpolator())
             } else {

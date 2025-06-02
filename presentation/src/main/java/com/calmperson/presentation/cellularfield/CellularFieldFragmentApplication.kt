@@ -24,7 +24,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
 
     private lateinit var field: CellularField
 
-    private val viewModel: CellularFieldFragmentViewModel by viewModels()
+    private val viewModel: CellularFieldFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
 
     override fun onAttach(context: Context) {
         super.onAttach(context)

@@ -4,10 +4,12 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.widget.FrameLayout.LayoutParams
+import androidx.annotation.DrawableRes
+import androidx.core.content.ContextCompat
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 data class ButtonConfig(
-    val icon: Drawable?,
+    @DrawableRes val iconId: Int,
     val onClick: () -> Unit,
     val iconTint: ColorStateList? = null,
     val backgroundTint: ColorStateList? = null,
@@ -17,7 +19,7 @@ data class ButtonConfig(
         fun ButtonConfig.createFloatActionButton(context: Context, size: Int): FloatingActionButton {
             return FloatingActionButton(context).apply {
                 layoutParams = LayoutParams(size, size)
-                this@createFloatActionButton.icon?.let { setImageDrawable(it) }
+                setImageDrawable(ContextCompat.getDrawable(context, this@createFloatActionButton.iconId))
                 this@createFloatActionButton.iconTint?.let { imageTintList = it }
                 this@createFloatActionButton.backgroundTint?.let { backgroundTintList = it }
                 this@createFloatActionButton.rippleColor?.let { setRippleColor(it) }

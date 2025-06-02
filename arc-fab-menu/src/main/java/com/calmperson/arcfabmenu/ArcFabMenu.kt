@@ -1,12 +1,16 @@
 package com.calmperson.arcfabmenu
 
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.util.AttributeSet
+import android.util.Log
 import android.widget.FrameLayout
+import androidx.annotation.DrawableRes
+import androidx.core.content.ContextCompat
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import androidx.core.content.withStyledAttributes
-import com.calmperson.arcfabmenu.Utils.dpToPx
 import androidx.core.view.isVisible
+import com.calmperson.arcfabmenu.Utils.dpToPx
 import com.calmperson.arcfabmenu.ButtonConfig.Companion.createFloatActionButton
 
 class ArcFabMenu @JvmOverloads constructor(
@@ -33,7 +37,7 @@ class ArcFabMenu @JvmOverloads constructor(
 
     private var isOpen: Boolean = false
 
-    private lateinit var openCloseButton: FloatingActionButton
+    private lateinit var rootButton: FloatingActionButton
 
     init {
         attrs?.let {
@@ -49,8 +53,8 @@ class ArcFabMenu @JvmOverloads constructor(
             }
         }
 
-        initOpenCloseButton()
-        addView(openCloseButton)
+        initRootButton()
+        addView(rootButton)
 
         clipToPadding = false // for buttons' shadows
         clipChildren = false
@@ -68,7 +72,7 @@ class ArcFabMenu @JvmOverloads constructor(
         )
 
         val fabSpec = MeasureSpec.makeMeasureSpec(buttonSize, MeasureSpec.EXACTLY)
-        openCloseButton.measure(fabSpec, fabSpec)
+        rootButton.measure(fabSpec, fabSpec)
         buttons.forEach { it.measure(fabSpec, fabSpec) }
     }
 
@@ -84,7 +88,8 @@ class ArcFabMenu @JvmOverloads constructor(
             arcPosition = arcPosition,
             buttonRadius = buttonRadius,
             buttonsNumber = buttons.size,
-            currentArcRadius = currentArcRadius
+            arcRadius = arcRadius,
+            currentArcRadius = currentArcRadius,
         ).forEachIndexed { i, (x, y) ->
             buttons[i].layout(
                 (x - buttonRadius).toInt(),
@@ -95,19 +100,9 @@ class ArcFabMenu @JvmOverloads constructor(
         }
 
         if (arcPosition == ArcPosition.Right) {
-            openCloseButton.layout(left, bottom - buttonSize, left + buttonSize, bottom)
+            rootButton.layout(left, bottom - buttonSize, left + buttonSize, bottom)
         } else {
-            openCloseButton.layout(right - buttonSize, bottom - buttonSize, right, bottom)
-        }
-    }
-
-
-    private fun initOpenCloseButton() {
-        openCloseButton = FloatingActionButton(context).apply {
-            layoutParams = LayoutParams(buttonSize, buttonSize)
-            setOnClickListener {
-                if (!isOpen) open() else close()
-            }
+            rootButton.layout(right - buttonSize, bottom - buttonSize, right, bottom)
         }
     }
 
@@ -115,16 +110,14 @@ class ArcFabMenu @JvmOverloads constructor(
         buttons = buttonConfigs.map { config ->
             config.createFloatActionButton(context, buttonSize).apply {
                 setOnClickListener {
-                    openCloseButton.setImageDrawable(config.icon)
                     config.onClick()
-                    close()
                 }
                 visibility = if (isOpen) VISIBLE else GONE
             }
         }.toTypedArray()
 
         removeAllViews()
-        addView(openCloseButton)
+        addView(rootButton)
         buttons.forEach { addView(it) }
         requestLayout()
     }
@@ -138,7 +131,30 @@ class ArcFabMenu @JvmOverloads constructor(
         }
     }
 
-    private fun open() {
+    fun edit(index: Int, config: ButtonConfig) {
+        if (index >= buttonCount()) throw IndexOutOfBoundsException()
+        buttons[index] = config.createFloatActionButton(context, buttonSize)
+        buttons[index].invalidate()
+    }
+
+    fun setRootButtonIcon(drawable: Drawable?) {
+        rootButton.setImageDrawable(drawable)
+    }
+
+    fun setRootButtonIcon(@DrawableRes id: Int) {
+        rootButton.setImageDrawable(ContextCompat.getDrawable(context, id))
+    }
+
+    private fun initRootButton() {
+        rootButton = FloatingActionButton(context).apply {
+            layoutParams = LayoutParams(buttonSize, buttonSize)
+            setOnClickListener {
+                if (!isOpen) open() else close()
+            }
+        }
+    }
+
+    fun open() {
         helper.startOpenAnimation(
             reverse = false,
             start = 0f,
@@ -154,7 +170,7 @@ class ArcFabMenu @JvmOverloads constructor(
         )
     }
 
-    private fun close() {
+    fun close() {
         helper.startOpenAnimation(
             reverse = true,
             start = 0f,
