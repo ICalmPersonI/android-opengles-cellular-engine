@@ -3,13 +3,11 @@ package com.calmperson.arcfabmenu
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
-import android.util.Log
 import android.widget.FrameLayout
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import androidx.core.content.withStyledAttributes
-import androidx.core.view.isVisible
 import com.calmperson.arcfabmenu.Utils.dpToPx
 import com.calmperson.arcfabmenu.ButtonConfig.Companion.createFloatActionButton
 
@@ -20,9 +18,9 @@ class ArcFabMenu @JvmOverloads constructor(
     companion object {
         private val TAG = ArcFabMenu::class.simpleName
 
-        internal const val MIN_SIZE = 250 //dp
-        internal const val DEFAULT_BUTTON_SIZE = 56 //dp
-        internal val DEFAULT_ARC_POSITION = ArcPosition.Right
+        private const val MIN_SIZE = 200 //dp
+        private const val DEFAULT_BUTTON_SIZE = 56 //dp
+        private val DEFAULT_ARC_POSITION = ArcPosition.Right
     }
 
     private val helper: ArcFabMenuLayoutHelper = ArcFabMenuLayoutHelper()
@@ -108,12 +106,8 @@ class ArcFabMenu @JvmOverloads constructor(
 
     fun setButtons(buttonConfigs: List<ButtonConfig>) {
         buttons = buttonConfigs.map { config ->
-            config.createFloatActionButton(context, buttonSize).apply {
-                setOnClickListener {
-                    config.onClick()
-                }
-                visibility = if (isOpen) VISIBLE else GONE
-            }
+            config.createFloatActionButton(context = context, size = buttonSize, isVisible = isOpen)
+
         }.toTypedArray()
 
         removeAllViews()
@@ -132,9 +126,14 @@ class ArcFabMenu @JvmOverloads constructor(
     }
 
     fun edit(index: Int, config: ButtonConfig) {
-        if (index >= buttonCount()) throw IndexOutOfBoundsException()
-        buttons[index] = config.createFloatActionButton(context, buttonSize)
-        buttons[index].invalidate()
+        if (index >= buttonCount()) throw IndexOutOfBoundsException("Failed to edit button: index out of bounds.")
+        buttons[index] = config.createFloatActionButton(
+            context = context, size = buttonSize, isVisible = isOpen
+        )
+        removeAllViews()
+        addView(rootButton)
+        buttons.forEach { addView(it) }
+        requestLayout()
     }
 
     fun setRootButtonIcon(drawable: Drawable?) {

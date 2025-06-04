@@ -2,7 +2,8 @@ package com.calmperson.arcfabmenu
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.drawable.Drawable
+import android.view.View.GONE
+import android.view.View.VISIBLE
 import android.widget.FrameLayout.LayoutParams
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
@@ -16,13 +17,15 @@ data class ButtonConfig(
     val rippleColor: ColorStateList? = null
 ) {
     companion object {
-        fun ButtonConfig.createFloatActionButton(context: Context, size: Int): FloatingActionButton {
+        fun ButtonConfig.createFloatActionButton(context: Context, size: Int, isVisible: Boolean): FloatingActionButton {
             return FloatingActionButton(context).apply {
                 layoutParams = LayoutParams(size, size)
+                setOnClickListener { this@createFloatActionButton.onClick() }
                 setImageDrawable(ContextCompat.getDrawable(context, this@createFloatActionButton.iconId))
                 this@createFloatActionButton.iconTint?.let { imageTintList = it }
                 this@createFloatActionButton.backgroundTint?.let { backgroundTintList = it }
                 this@createFloatActionButton.rippleColor?.let { setRippleColor(it) }
+                visibility = if (isVisible) VISIBLE else GONE
             }
         }
     }

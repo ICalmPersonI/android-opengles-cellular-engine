@@ -20,9 +20,11 @@ class CellularFieldFragmentViewModel @Inject constructor() : ViewModel() {
     var cellBrushSize: Int = 0
 
     val repository = CellRepository(CHUNK_SIZE)
-    private val currentRule: MutableStateFlow<RuleExecutor> = MutableStateFlow(GameOfLife(repository))
+    private val _currentRule: MutableStateFlow<RuleExecutor> = MutableStateFlow(GameOfLife(repository))
     private val _isRunning: MutableStateFlow<Boolean> = MutableStateFlow(currentRule.value.isRunning)
 
+    val currentRule: StateFlow<RuleExecutor>
+        get() = _currentRule
     val isRunning: StateFlow<Boolean>
         get() = _isRunning
 

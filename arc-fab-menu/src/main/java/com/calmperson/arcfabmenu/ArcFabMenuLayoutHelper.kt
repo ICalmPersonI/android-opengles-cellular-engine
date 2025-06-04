@@ -65,7 +65,7 @@ internal class ArcFabMenuLayoutHelper {
         onValueChange: ((Float) -> Unit)
     ) {
         ValueAnimator.ofFloat(start, end).apply {
-            duration = 500
+            duration = 250
             interpolator = if (reverse) {
                 ReverseInterpolator(LinearInterpolator())
             } else {
