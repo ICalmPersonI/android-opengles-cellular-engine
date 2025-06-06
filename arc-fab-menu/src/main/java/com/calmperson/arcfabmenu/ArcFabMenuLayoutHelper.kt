@@ -18,12 +18,19 @@ internal class ArcFabMenuLayoutHelper {
         private val TAG = ArcFabMenuLayoutHelper::class.simpleName
     }
 
-    internal fun calculatePoints(
+    fun calculatePoints(
         left: Int, top: Int, right: Int, bottom: Int,
         buttonsNumber: Int, arcPosition: ArcPosition, buttonRadius: Int,
         arcRadius: Float, currentArcRadius: Float
     ): List<Pair<Float, Float>> {
-        if (buttonsNumber == 0 || right - left <= 0 || bottom - top <= 0 || currentArcRadius == 0f) return emptyList()
+        val width = right - left
+        val height = bottom - top
+
+        if (width <= 0) throw IllegalArgumentException("Width must be greater than zero.")
+        if (height <= 0) throw IllegalArgumentException("Height must be greater than zero.")
+        if (arcRadius > width || arcRadius > height) throw IllegalArgumentException("Arc radius can't be greater than width or height.")
+        if (currentArcRadius > arcRadius) throw IllegalArgumentException("Current arc radius can't be greater than arc radius.")
+        if (buttonsNumber == 0 || currentArcRadius == 0f) return emptyList()
 
         val centerX = if (arcPosition == ArcPosition.Right) left + buttonRadius else right - buttonRadius
         val centerY = bottom - buttonRadius
@@ -52,11 +59,14 @@ internal class ArcFabMenuLayoutHelper {
         }
     }
 
-    internal fun calculateArcRadius(w: Int, h: Int, buttonSize: Int): Float {
+    fun calculateArcRadius(w: Int, h: Int, buttonSize: Int): Float {
+        if (w <= 0) throw IllegalArgumentException("Width must be greater than zero.")
+        if (h <= 0) throw IllegalArgumentException("Height must be greater than zero.")
+        if (buttonSize <= 0) throw IllegalArgumentException("Button size must be greater than zero.")
         return (min(w, h).toFloat() - buttonSize) * 0.9f
     }
 
-    internal fun startOpenAnimation(
+    fun startOpenAnimation(
         reverse: Boolean,
         start: Float,
         end: Float,
