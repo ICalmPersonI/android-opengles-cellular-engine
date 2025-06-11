@@ -50,12 +50,12 @@ class RevealLayout @JvmOverloads constructor(
                 startToStart = PARENT_ID
             }
             Orientation.LEFT -> (layoutParams as LayoutParams).apply {
-                endToEnd = PARENT_ID
+                startToStart = PARENT_ID
                 topToTop = PARENT_ID
                 bottomToBottom = PARENT_ID
             }
             Orientation.RIGHT -> (layoutParams as LayoutParams).apply {
-                startToStart = PARENT_ID
+                endToEnd = PARENT_ID
                 bottomToBottom = PARENT_ID
                 topToTop = PARENT_ID
             }
