@@ -74,8 +74,8 @@ class ArcFabMenuLayoutHelperTest {
         ),
         CalculatePointsFunTestCase(
             left = 0, top = 0, right = 100, bottom = 100,
-            buttonsNumber = 3, arcPosition = ArcPosition.Left, buttonRadius = 10,
-            arcRadius = 25f, currentArcRadius = 50f,
+            buttonsNumber = 3, arcPosition = ArcPosition.Right, buttonRadius = 10,
+            arcRadius = 300f, currentArcRadius = 50f,
             expected = emptyList()
         ),
         CalculatePointsFunTestCase(
@@ -149,7 +149,7 @@ class ArcFabMenuLayoutHelperTest {
             calculatePointsFuncInvalidDataSet[1].calculate(helper)
             assertTrue(false, "Expected IllegalArgumentException to be thrown.")
         } catch (e: IllegalArgumentException) {
-            assertEquals("Current arc radius can't be greater than arc radius.", e.message)
+            assertEquals("Arc radius can't be greater than width or height.", e.message)
         }
     }
     @Test

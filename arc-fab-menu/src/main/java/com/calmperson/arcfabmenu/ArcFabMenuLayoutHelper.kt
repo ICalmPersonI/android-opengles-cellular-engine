@@ -1,11 +1,5 @@
 package com.calmperson.arcfabmenu
 
-import android.animation.ValueAnimator
-import android.view.animation.Interpolator
-import android.view.animation.LinearInterpolator
-import android.view.animation.OvershootInterpolator
-import androidx.core.animation.doOnEnd
-import androidx.core.animation.doOnStart
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -29,7 +23,6 @@ internal class ArcFabMenuLayoutHelper {
         if (width <= 0) throw IllegalArgumentException("Width must be greater than zero.")
         if (height <= 0) throw IllegalArgumentException("Height must be greater than zero.")
         if (arcRadius > width || arcRadius > height) throw IllegalArgumentException("Arc radius can't be greater than width or height.")
-        if (currentArcRadius > arcRadius) throw IllegalArgumentException("Current arc radius can't be greater than arc radius.")
         if (buttonsNumber == 0 || currentArcRadius == 0f) return emptyList()
 
         val centerX = if (arcPosition == ArcPosition.Right) left + buttonRadius else right - buttonRadius
@@ -64,42 +57,6 @@ internal class ArcFabMenuLayoutHelper {
         if (h <= 0) throw IllegalArgumentException("Height must be greater than zero.")
         if (buttonSize <= 0) throw IllegalArgumentException("Button size must be greater than zero.")
         return (min(w, h).toFloat() - buttonSize) * 0.9f
-    }
-
-    fun startOpenAnimation(
-        reverse: Boolean,
-        start: Float,
-        end: Float,
-        onStart: (() -> Unit)? = null,
-        onEnd: (() -> Unit)? = null,
-        onValueChange: ((Float) -> Unit)
-    ) {
-        ValueAnimator.ofFloat(start, end).apply {
-            duration = 250
-            interpolator = if (reverse) {
-                ReverseInterpolator(LinearInterpolator())
-            } else {
-                OvershootInterpolator()
-            }
-
-            onStart?.let { action ->
-                doOnStart { action.invoke() }
-            }
-
-            addUpdateListener { animator -> onValueChange(animator.animatedValue as Float) }
-
-            onEnd?.let { action ->
-                doOnEnd { action.invoke() }
-            }
-
-            start()
-        }
-    }
-
-    private class ReverseInterpolator(private val base: Interpolator) : Interpolator {
-        override fun getInterpolation(input: Float): Float {
-            return base.getInterpolation(1f - input)
-        }
     }
 
 }

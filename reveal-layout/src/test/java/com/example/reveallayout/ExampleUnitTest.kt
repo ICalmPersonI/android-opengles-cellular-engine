@@ -1,4 +1,4 @@
-package com.calmperson.arcfabmenu
+package com.example.reveallayout
 
 import org.junit.Test
 

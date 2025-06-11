@@ -46,7 +46,7 @@ class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
         )
         toolsArcFabMenu = ToolsArcFabMenu(
             fragment = this,
-            arcFabMenu = binding.toolsArcFabMenu,
+            binding = binding,
             viewModel = viewModel
         ).also { it.observeIsRunning.invoke() }
 

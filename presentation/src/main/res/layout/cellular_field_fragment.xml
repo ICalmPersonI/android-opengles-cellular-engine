@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto">
@@ -23,11 +24,22 @@
 
     </FrameLayout>
 
+    <com.example.reveallayout.RevealLayout
+        android:id="@+id/cell_brush_size_slider_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:orientation="top"
+        tools:ignore="MissingConstraints">
+
+        <TextView
+            android:layout_width="200dp"
+            android:layout_height="200dp" />
+
+    </com.example.reveallayout.RevealLayout>
+
     <com.google.android.material.slider.Slider
         android:id="@+id/cell_brush_size_slider"
-        android:layout_marginTop="30dp"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
+        android:layout_marginTop="15dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:value="0"

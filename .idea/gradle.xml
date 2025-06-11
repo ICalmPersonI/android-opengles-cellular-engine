@@ -15,6 +15,7 @@
             <option value="$PROJECT_DIR$/cellular-field-engine" />
             <option value="$PROJECT_DIR$/data" />
             <option value="$PROJECT_DIR$/presentation" />
+            <option value="$PROJECT_DIR$/reveal-layout" />
           </set>
         </option>
       </GradleProjectSettings>
