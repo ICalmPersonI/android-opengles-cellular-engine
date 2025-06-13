@@ -105,7 +105,7 @@ class VerticalSlider @JvmOverloads constructor(
         trackActive.top = paddingTop.toFloat() + h * 0.05f
         trackActive.right = (w - paddingEnd.toFloat()) - w * 0.2f
         trackActive.bottom = (h - paddingBottom.toFloat()) - h * 0.05f
-        trackActiveMarginBottom = trackBase.height() * 0.2f
+        trackActiveMarginBottom = min(trackBase.height() * 0.2f, trackBase.width())
 
     }
 
