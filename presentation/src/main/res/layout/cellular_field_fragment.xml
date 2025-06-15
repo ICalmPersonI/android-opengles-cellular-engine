@@ -26,30 +26,52 @@
 
     <com.example.reveallayout.RevealLayout
         android:id="@+id/cell_brush_size_slider_panel"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:orientation="top"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        app:orientation="right"
         tools:ignore="MissingConstraints">
 
-        <TextView
-            android:layout_width="200dp"
-            android:layout_height="200dp" />
+        <com.example.verticalslider.VerticalSlider
+            android:id="@+id/cell_brush_size_slider"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="50dp"
+            android:paddingBottom="50dp"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:cornerRadius="50dp"/>
+
 
     </com.example.reveallayout.RevealLayout>
 
-    <com.google.android.material.slider.Slider
-        android:id="@+id/cell_brush_size_slider"
-        android:layout_marginTop="15dp"
+    <com.example.reveallayout.RevealLayout
+        android:id="@+id/automaton_speed_slider_panel"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:value="0"
-        android:valueFrom="0"
-        android:valueTo="5"
-        android:stepSize="1"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        style="@style/Widget.Material3.Slider"/>
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        app:orientation="left"
+        tools:ignore="MissingConstraints">
+
+        <com.example.verticalslider.VerticalSlider
+            android:id="@+id/automaton_speed_slider"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="50dp"
+            android:paddingBottom="50dp"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:cornerRadius="50dp"/>
+
+
+    </com.example.reveallayout.RevealLayout>
 
     <com.calmperson.arcfabmenu.ArcFabMenu
         android:id="@+id/field_interaction_arc_fab_menu"

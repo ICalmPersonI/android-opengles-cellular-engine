@@ -50,7 +50,7 @@ class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
             viewModel = viewModel
         ).also { it.observeIsRunning.invoke() }
 
-        binding.cellBrushSizeSlider.addOnChangeListener { _, value, _ ->
+        binding.cellBrushSizeSlider.setOnValueChangeListener { value ->
             viewModel.cellBrushSize = value.toInt()
         }
 

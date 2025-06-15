@@ -40,6 +40,7 @@ dependencies {
     implementation project(':cellular-field-engine')
     implementation project(':arc-fab-menu')
     implementation project(':reveal-layout')
+    implementation project(':vertical-slider')
     
     implementation libs.androidx.core.ktx
     implementation libs.androidx.appcompat
