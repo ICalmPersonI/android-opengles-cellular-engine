@@ -6,7 +6,6 @@
         <attr name="valueFrom" format="float"/>
         <attr name="valueTo" format="float"/>
         <attr name="step" format="float"/>
-        <attr name="fontSize" format="dimension"/>
         <attr name="fontFamily" format="string"/>
     </declare-styleable>
 </resources>
