@@ -4,16 +4,20 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.core.content.withStyledAttributes
+import androidx.core.graphics.ColorUtils
+import com.example.verticalslider.Utils.calculateTextSize
 import com.example.verticalslider.Utils.dpToPx
+import com.google.android.material.color.MaterialColors
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.round
@@ -39,22 +43,14 @@ class VerticalSlider : View {
 
     private val textPaint = Paint().apply { isAntiAlias = true }
     private var fontFamily: String? = null
-    private var fontSize: Float = 0f
+    private var textFormatPattern: String? = null
 
-    private var background: Color? = null
-    private var baseColor: Color = Color.valueOf(99f, 102f, 106f)
-    private var trackBaseColor: Color = Color.valueOf(219f, 226f, 233f)
-    private var trackActiveColor: GradientDrawable = GradientDrawable().apply {
-        colors = intArrayOf(
-            Color.valueOf(255f, 255f, 0f).toArgb(),
-            Color.valueOf(0f, 188f, 212f).toArgb(),
-            Color.valueOf(238f, 130f, 238f).toArgb(),
-        )
-        orientation = GradientDrawable.Orientation.TOP_BOTTOM
-        gradientType = GradientDrawable.LINEAR_GRADIENT
-
-    }
-    private var thumbColor: Color = Color.valueOf(67f, 70f, 75f)
+    private var textColor: Int = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary)
+    private var baseColor: Int = MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary)
+    private var trackBaseColor: Int = ColorUtils.setAlphaComponent(
+        MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary), 150
+    )
+    private var thumbColor: Int = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary)
 
     private var valueFrom: Float = 0f
     private var valueTo: Float = 100f
@@ -74,6 +70,7 @@ class VerticalSlider : View {
                 valueTo = getFloat(R.styleable.VerticalSlider_valueTo, 100f)
                 step = getFloat(R.styleable.VerticalSlider_step, 20f)
                 fontFamily = getString(R.styleable.VerticalSlider_fontFamily)
+                textFormatPattern = getString(R.styleable.VerticalSlider_textFormatPattern)
             }
         }
     }
@@ -171,78 +168,56 @@ class VerticalSlider : View {
     }
 
     private fun Canvas.drawBase() {
-        rectPaint.color = Color.BLACK
+        rectPaint.color = baseColor
         drawRoundRect(base, cornerRadius, cornerRadius, rectPaint)
     }
 
     private fun Canvas.drawTrackBase() {
         rectPaint.color = Color.WHITE
         drawRoundRect(trackBase, cornerRadius, cornerRadius, rectPaint)
+        rectPaint.color = trackBaseColor
+        drawRoundRect(trackBase, cornerRadius, cornerRadius, rectPaint)
     }
 
     private fun Canvas.drawTrackActive() {
-        rectPaint.color = Color.YELLOW
         trackActive.top = trackBase.top + (trackBase.height() - trackActiveMarginBottom) * globalProgress
+        rectPaint.color = Color.WHITE
+        rectPaint.shader = LinearGradient(
+            0f, 0f,
+            trackActive.height(), 0f,
+            Color.RED,
+            Color.BLUE,
+            Shader.TileMode.CLAMP
+        )
         drawRoundRect(trackActive, cornerRadius, cornerRadius, rectPaint)
+        rectPaint.shader = null
     }
 
     private fun Canvas.drawThumb() {
         val x = w / 2f
         val thumbRadius = min(trackActiveMarginBottom / 2f, trackBase.width() / 2f)
         val y = trackBase.top + thumbRadius + (trackBase.height() - 2 * thumbRadius) * globalProgress
-        rectPaint.color = Color.WHITE
+        rectPaint.color = thumbColor
         drawCircle(x, y, thumbRadius * 0.6f, rectPaint)
     }
 
     private fun Canvas.drawValue() {
-        textPaint.color = Color.WHITE
-        textPaint.textSize = calculateTextSize()
+        textPaint.color = textColor
+        val rawText = value.toInt().toString()
+        val text = textFormatPattern?.let { rawText.format(rawText) } ?: rawText
+        textPaint.textSize = calculateTextSize(
+            text = text,
+            maxHeight = (base.bottom - trackBase.bottom) * 0.75f,
+            maxWidth = (base.right - base.left) * 0.75f,
+            paint = textPaint
+        )
         fontFamily?.let { textPaint.typeface = Typeface.create(it, Typeface.NORMAL) }
-        val textWidth = textPaint.measureText(value.toString())
+        val textWidth = textPaint.measureText(text)
+        val metrics = textPaint.fontMetrics
+        val textHeight = metrics.descent - metrics.ascent
         val x = (w - textWidth) / 2f
-        val y = base.bottom - (base.bottom - trackBase.bottom) / 2
-        drawText(value.toString(), x, y, textPaint)
-    }
-
-    private fun calculateTextSize(): Float {
-        val maxHeight = base.bottom - trackBase.bottom
-        var low = 1f
-        var high = maxHeight
-        var best = low
-
-        while (low <= high) {
-            val mid = (low + high) / 2f
-            textPaint.textSize = mid
-            val metrics = textPaint.fontMetrics
-            val height = metrics.descent - metrics.ascent
-
-            if (height <= maxHeight) {
-                best = mid
-                low = mid + 0.5f
-            } else {
-                high = mid - 0.5f
-            }
-        }
-
-        val maxWidth = (base.right - base.left) * 0.75f
-        low = 1f
-        high = best
-        best = low
-
-        while (low <= high) {
-            val mid = (low + high) / 2f
-            textPaint.textSize = mid
-            val width = textPaint.measureText(value.toString())
-
-            if (width <= maxWidth) {
-                best = mid
-                low = mid + 0.5f
-            } else {
-                high = mid - 0.5f
-            }
-        }
-
-        return best
+        val y = base.bottom - (base.bottom - trackBase.bottom - textHeight / 2) / 2
+        drawText(text, x, y, textPaint)
     }
 
     private fun startTrackActiveAnimation(
