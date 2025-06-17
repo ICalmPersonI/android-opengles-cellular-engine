@@ -1,12 +1,14 @@
 package com.calmperson.arcfabmenu
 
+import com.calmperson.arcfabmenu.Helper.calculateArcRadius
+import com.calmperson.arcfabmenu.Helper.calculatePoints
 import org.junit.Before
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class ArcFabMenuLayoutHelperTest {
+class HelperTest {
 
     private data class CalculatePointsFunTestCase(
         val left: Int, val top: Int, val right: Int, val bottom: Int,
@@ -15,9 +17,9 @@ class ArcFabMenuLayoutHelperTest {
         val expected: List<Pair<Float, Float>>
     )
 
-    private fun CalculatePointsFunTestCase.calculate(helper: ArcFabMenuLayoutHelper): List<Pair<Float, Float>> {
+    private fun CalculatePointsFunTestCase.calculate(): List<Pair<Float, Float>> {
         return with(this) {
-            helper.calculatePoints(
+            calculatePoints(
                 left = left, top = top, right = right, bottom = bottom,
                 buttonsNumber = buttonsNumber, arcPosition = arcPosition, buttonRadius = buttonRadius,
                 arcRadius = arcRadius, currentArcRadius = currentArcRadius,
@@ -97,47 +99,40 @@ class ArcFabMenuLayoutHelperTest {
         )
     )
 
-    private lateinit var helper: ArcFabMenuLayoutHelper
-
-    @Before
-    fun setUp() {
-        helper = ArcFabMenuLayoutHelper()
-    }
-
     @Test
     fun calculatePoints_ValidDataSet1_CalculatesCorrectly() {
-        val actual = calculatePointsFuncValidDataSet[0].calculate(helper)
+        val actual = calculatePointsFuncValidDataSet[0].calculate()
         assertEquals(calculatePointsFuncValidDataSet[0].expected, actual)
     }
 
     @Test
     fun calculatePoints_ValidDataSet2_CalculatesCorrectly() {
-        val actual = calculatePointsFuncValidDataSet[1].calculate(helper)
+        val actual = calculatePointsFuncValidDataSet[1].calculate()
         assertEquals(calculatePointsFuncValidDataSet[1].expected, actual)
     }
 
     @Test
     fun calculatePoints_ValidDataSet3_CalculatesCorrectly() {
-        val actual = calculatePointsFuncValidDataSet[2].calculate(helper)
+        val actual = calculatePointsFuncValidDataSet[2].calculate()
         assertEquals(calculatePointsFuncValidDataSet[2].expected, actual)
     }
 
     @Test
     fun calculatePoints_ValidDataSet4_CalculatesCorrectly() {
-        val actual = calculatePointsFuncValidDataSet[3].calculate(helper)
+        val actual = calculatePointsFuncValidDataSet[3].calculate()
         assertEquals(calculatePointsFuncValidDataSet[3].expected, actual)
     }
 
     @Test
     fun calculatePoints_ValidDataSet5_CalculatesCorrectly() {
-        val actual = calculatePointsFuncValidDataSet[4].calculate(helper)
+        val actual = calculatePointsFuncValidDataSet[4].calculate()
         assertEquals(calculatePointsFuncValidDataSet[4].expected, actual)
     }
 
     @Test
     fun calculatePoints_InvalidDataSet1_ThrowsException() {
         try {
-            calculatePointsFuncInvalidDataSet[0].calculate(helper)
+            calculatePointsFuncInvalidDataSet[0].calculate()
             assertFalse(true)
         } catch (e: IllegalArgumentException) {
             assertEquals("Arc radius can't be greater than width or height.", e.message)
@@ -146,7 +141,7 @@ class ArcFabMenuLayoutHelperTest {
     @Test
     fun calculatePoints_InvalidDataSet2_ThrowsException() {
         try {
-            calculatePointsFuncInvalidDataSet[1].calculate(helper)
+            calculatePointsFuncInvalidDataSet[1].calculate()
             assertTrue(false, "Expected IllegalArgumentException to be thrown.")
         } catch (e: IllegalArgumentException) {
             assertEquals("Arc radius can't be greater than width or height.", e.message)
@@ -155,7 +150,7 @@ class ArcFabMenuLayoutHelperTest {
     @Test
     fun calculatePoints_InvalidDataSet3_ThrowsException() {
         try {
-            calculatePointsFuncInvalidDataSet[2].calculate(helper)
+            calculatePointsFuncInvalidDataSet[2].calculate()
             assertTrue(false, "Expected IllegalArgumentException to be thrown.")
         } catch (e: IllegalArgumentException) {
             assertEquals("Width must be greater than zero.", e.message)
@@ -164,7 +159,7 @@ class ArcFabMenuLayoutHelperTest {
     @Test
     fun calculatePoints_InvalidDataSet4_ThrowsException() {
         try {
-            calculatePointsFuncInvalidDataSet[3].calculate(helper)
+            calculatePointsFuncInvalidDataSet[3].calculate()
             assertTrue(false, "Expected IllegalArgumentException to be thrown.")
         } catch (e: IllegalArgumentException) {
             assertEquals("Width must be greater than zero.", e.message)
@@ -173,7 +168,7 @@ class ArcFabMenuLayoutHelperTest {
     @Test
     fun calculatePoints_InvalidDataSet5_ThrowsException() {
         try {
-            calculatePointsFuncInvalidDataSet[4].calculate(helper)
+            calculatePointsFuncInvalidDataSet[4].calculate()
             assertTrue(false, "Expected IllegalArgumentException to be thrown.")
         } catch (e: IllegalArgumentException) {
             assertEquals("Width must be greater than zero.", e.message)
@@ -182,7 +177,7 @@ class ArcFabMenuLayoutHelperTest {
 
     @Test
     fun calculateArcRadius_ValidArguments_DoesNotCrash() {
-        val actual = helper.calculateArcRadius(100, 200, 50)
+        val actual = calculateArcRadius(100, 200, 50)
         val expected = 45f
         assertEquals(expected, actual)
     }
@@ -190,19 +185,19 @@ class ArcFabMenuLayoutHelperTest {
     @Test
     fun calculateArcRadius_NegativeNumbers_ThrowsException() {
         try {
-            helper.calculateArcRadius(-10, 1, 1)
+            calculateArcRadius(-10, 1, 1)
             assertTrue(false, "Expected IllegalArgumentException to be thrown.")
         } catch (e: IllegalArgumentException) {
             assertEquals("Width must be greater than zero.", e.message)
         }
         try {
-            helper.calculateArcRadius(1, -10, 1)
+            calculateArcRadius(1, -10, 1)
             assertTrue(false, "Expected IllegalArgumentException to be thrown.")
         } catch (e: IllegalArgumentException) {
             assertEquals("Height must be greater than zero.", e.message)
         }
         try {
-            helper.calculateArcRadius(1, 1, -10)
+            calculateArcRadius(1, 1, -10)
             assertTrue(false, "Expected IllegalArgumentException to be thrown.")
         } catch (e: IllegalArgumentException) {
             assertEquals("Button size must be greater than zero.", e.message)
@@ -212,19 +207,19 @@ class ArcFabMenuLayoutHelperTest {
     @Test
     fun calculateArcRadius_AllZeros_ThrowsException() {
         try {
-            helper.calculateArcRadius(0, 1, 1)
+            calculateArcRadius(0, 1, 1)
             assertTrue(false, "Expected IllegalArgumentException to be thrown.")
         } catch (e: IllegalArgumentException) {
             assertEquals("Width must be greater than zero.", e.message)
         }
         try {
-            helper.calculateArcRadius(1, 0, 1)
+            calculateArcRadius(1, 0, 1)
             assertTrue(false, "Expected IllegalArgumentException to be thrown.")
         } catch (e: IllegalArgumentException) {
             assertEquals("Height must be greater than zero.", e.message)
         }
         try {
-            helper.calculateArcRadius(1, 1, 0)
+            calculateArcRadius(1, 1, 0)
             assertTrue(false, "Expected IllegalArgumentException to be thrown.")
         } catch (e: IllegalArgumentException) {
             assertEquals("Button size must be greater than zero.", e.message)

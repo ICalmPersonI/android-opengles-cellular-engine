@@ -15,7 +15,7 @@ import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.core.content.withStyledAttributes
 import androidx.core.graphics.ColorUtils
-import com.example.verticalslider.Utils.calculateTextSize
+import com.example.verticalslider.Helper.calculateTextSize
 import com.example.verticalslider.Utils.dpToPx
 import com.google.android.material.color.MaterialColors
 import kotlin.math.max
@@ -206,7 +206,7 @@ class VerticalSlider : View {
         val rawText = value.toInt().toString()
         val text = textFormatPattern?.let { rawText.format(rawText) } ?: rawText
         textPaint.textSize = calculateTextSize(
-            text = text,
+            text = textFormatPattern?.let { valueTo.toInt().toString().format(rawText) } ?: valueTo.toInt().toString(),
             maxHeight = (base.bottom - trackBase.bottom) * 0.75f,
             maxWidth = (base.right - base.left) * 0.75f,
             paint = textPaint

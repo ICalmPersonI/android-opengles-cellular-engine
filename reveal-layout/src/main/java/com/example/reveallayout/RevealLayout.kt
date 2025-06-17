@@ -30,8 +30,6 @@ class RevealLayout @JvmOverloads constructor(
                 )
             }
         }
-
-        setBackgroundColor(Color.CYAN)
     }
 
     override fun onAttachedToWindow() {

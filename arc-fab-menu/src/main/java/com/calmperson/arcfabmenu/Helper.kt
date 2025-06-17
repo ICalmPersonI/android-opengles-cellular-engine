@@ -6,11 +6,9 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 
-internal class ArcFabMenuLayoutHelper {
+internal object Helper {
 
-    companion object {
-        private val TAG = ArcFabMenuLayoutHelper::class.simpleName
-    }
+    private val TAG = Helper::class.simpleName
 
     fun calculatePoints(
         left: Int, top: Int, right: Int, bottom: Int,

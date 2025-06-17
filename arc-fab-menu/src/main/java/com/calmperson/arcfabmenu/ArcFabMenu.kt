@@ -17,6 +17,8 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import androidx.core.content.withStyledAttributes
 import com.calmperson.arcfabmenu.Utils.dpToPx
 import com.calmperson.arcfabmenu.ButtonConfig.Companion.createFloatActionButton
+import com.calmperson.arcfabmenu.Helper.calculateArcRadius
+import com.calmperson.arcfabmenu.Helper.calculatePoints
 
 class ArcFabMenu @JvmOverloads constructor(
     context: Context,
@@ -29,8 +31,6 @@ class ArcFabMenu @JvmOverloads constructor(
         private const val DEFAULT_BUTTON_SIZE = 56 //dp
         private val DEFAULT_ARC_POSITION = ArcPosition.Right
     }
-
-    private val helper: ArcFabMenuLayoutHelper = ArcFabMenuLayoutHelper()
 
     private var buttons: Array<FloatingActionButton> = emptyArray()
 
@@ -72,7 +72,7 @@ class ArcFabMenu @JvmOverloads constructor(
         val height = resolveSize(MIN_SIZE.dpToPx(context) + verticalPadding, heightMeasureSpec)
         setMeasuredDimension(width, height)
 
-        arcRadius = helper.calculateArcRadius(
+        arcRadius = calculateArcRadius(
             width - horizontalPadding, height - verticalPadding, buttonSize
         )
 
@@ -88,7 +88,7 @@ class ArcFabMenu @JvmOverloads constructor(
         val bottom = height - paddingBottom
 
         val buttonRadius = buttonSize / 2
-        helper.calculatePoints(
+        calculatePoints(
             left = left, top = top, right = right, bottom = bottom,
             arcPosition = arcPosition,
             buttonRadius = buttonRadius,
