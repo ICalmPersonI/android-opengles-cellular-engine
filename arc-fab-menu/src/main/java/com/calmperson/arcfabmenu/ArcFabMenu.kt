@@ -44,6 +44,8 @@ class ArcFabMenu @JvmOverloads constructor(
 
     private lateinit var rootButton: FloatingActionButton
 
+    private var openAnimation: ValueAnimator? = null
+
     init {
         attrs?.let {
             context.withStyledAttributes(it, R.styleable.ArcFabMenu) {
@@ -200,7 +202,8 @@ class ArcFabMenu @JvmOverloads constructor(
         onEnd: (() -> Unit)? = null,
         onValueChange: ((Float) -> Unit)
     ) {
-        ValueAnimator.ofFloat(start, end).apply {
+        openAnimation?.cancel()
+        openAnimation = ValueAnimator.ofFloat(start, end).apply {
             duration = 250
             interpolator = if (reverse) {
                 ReverseInterpolator(LinearInterpolator())
@@ -217,9 +220,8 @@ class ArcFabMenu @JvmOverloads constructor(
             onEnd?.let { action ->
                 doOnEnd { action.invoke() }
             }
-
-            start()
         }
+        openAnimation?.start()
     }
 
     private class ReverseInterpolator(private val base: Interpolator) : Interpolator {

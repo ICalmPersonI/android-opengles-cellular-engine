@@ -18,15 +18,21 @@ class RevealLayout @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : ConstraintLayout(context, attrs) {
 
-    private var orientation: Orientation = Orientation.RIGHT
+    companion object {
+        private const val DEFAULT_ORIENTATION_ID = 3
+    }
+
+    private var orientation: Orientation = Orientation.get(DEFAULT_ORIENTATION_ID)
 
     private var isOpen = true
+
+    private var openAnimation: ValueAnimator? = null
 
     init {
         attrs?.let {
             context.withStyledAttributes(it, R.styleable.RevealLayout) {
                 orientation = Orientation.get(
-                    getInt(R.styleable.RevealLayout_orientation, 3)
+                    getInt(R.styleable.RevealLayout_layout_orientation, DEFAULT_ORIENTATION_ID)
                 )
             }
         }
@@ -121,7 +127,8 @@ class RevealLayout @JvmOverloads constructor(
         onEnd: (() -> Unit)? = null,
         onValueChange: ((Float) -> Unit)
     ) {
-        ValueAnimator.ofFloat(start, end).apply {
+        openAnimation?.cancel()
+        openAnimation = ValueAnimator.ofFloat(start, end).apply {
             duration = 250
             interpolator = if (reverse) {
                 ReverseInterpolator(LinearInterpolator())
@@ -138,9 +145,8 @@ class RevealLayout @JvmOverloads constructor(
             onEnd?.let { action ->
                 doOnEnd { action.invoke() }
             }
-
-            start()
         }
+        openAnimation?.start()
     }
 
     private class ReverseInterpolator(private val base: Interpolator) : Interpolator {
