@@ -1,8 +1,7 @@
-package com.example.reveallayout
+package com.calmperson.reveallayout
 
 import android.animation.ValueAnimator
 import android.content.Context
-import android.graphics.Color
 import android.util.AttributeSet
 import android.util.Log
 import android.view.animation.Interpolator

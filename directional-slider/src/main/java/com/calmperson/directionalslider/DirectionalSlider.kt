@@ -1,4 +1,4 @@
-package com.example.verticalslider
+package com.calmperson.directionalslider
 
 import android.animation.ValueAnimator
 import android.content.Context
@@ -15,27 +15,30 @@ import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.core.content.withStyledAttributes
 import androidx.core.graphics.ColorUtils
-import com.example.verticalslider.Helper.calculateTextSize
-import com.example.verticalslider.Helper.snapToStep
-import com.example.verticalslider.Utils.dpToPx
+import com.calmperson.directionalslider.Helper.snapToStep
+import com.calmperson.directionalslider.Utils.dpToPx
+import com.calmperson.verticalslider.R
 import com.google.android.material.color.MaterialColors
-import kotlin.math.max
-import kotlin.math.min
 
-class VerticalSlider : View {
+class DirectionalSlider : View {
 
     companion object {
-        private const val MIN_WIDTH = 56 //dp
-        private const val MIN_HEIGHT = 500 //dp
+        private const val DEFAULT_DIRECTION_ID = 1
+
         private const val DEFAULT_CORNER_RADIUS = 25f
         private const val DEFAULT_VALUE = 0f
         private const val DEFAULT_VALUE_FROM = 0f
         private const val DEFAULT_VALUE_TO = 10f
         private const val DEFAULT_STEP = 1f
-        private const val TRACK_BASE_COLOR_ALPHA = 155
 
-        private const val MIN_PROGRESS = 0f
-        private const val MAX_PROGRESS = 1f
+        private const val TRACK_BASE_COLOR_ALPHA = 155
+    }
+
+    private var direction: Direction = Direction.get(DEFAULT_DIRECTION_ID)
+    private var renderer: Renderer = if (direction == Direction.VERTICAL) {
+        Renderer.Vertical()
+    } else {
+        Renderer.Horizontal()
     }
 
     private var h: Float = 0f
@@ -46,10 +49,10 @@ class VerticalSlider : View {
     private val base = RectF()
     private val trackBase = RectF()
     private val trackActive = RectF()
+    private var trackActiveMinStep: Float = 0f
     private var cornerRadius: Float = DEFAULT_CORNER_RADIUS
-    private var trackActiveMinStepSize: Float = 0f
 
-    private var currentProgress: Float = MIN_PROGRESS
+    private var currentProgress: Float = Renderer.MIN_PROGRESS
 
     private val textPaint = Paint().apply { isAntiAlias = true }
     private var fontFamily: String? = null
@@ -76,14 +79,15 @@ class VerticalSlider : View {
 
     constructor(context: Context, attrs: AttributeSet? = null) : super(context, attrs) {
         attrs?.let {
-            context.withStyledAttributes(it, R.styleable.VerticalSlider) {
-                cornerRadius = getDimension(R.styleable.VerticalSlider_cornerRadius, DEFAULT_CORNER_RADIUS)
-                value = getFloat(R.styleable.VerticalSlider_value, DEFAULT_VALUE)
-                valueFrom = getFloat(R.styleable.VerticalSlider_valueFrom, DEFAULT_VALUE_FROM)
-                valueTo = getFloat(R.styleable.VerticalSlider_valueTo, DEFAULT_VALUE_TO)
-                step = getFloat(R.styleable.VerticalSlider_step, DEFAULT_STEP)
-                fontFamily = getString(R.styleable.VerticalSlider_fontFamily)
-                textFormatPattern = getString(R.styleable.VerticalSlider_textFormatPattern)
+            context.withStyledAttributes(it, R.styleable.DirectionalSlider) {
+                cornerRadius = getDimension(R.styleable.DirectionalSlider_cornerRadius, DEFAULT_CORNER_RADIUS)
+                value = getFloat(R.styleable.DirectionalSlider_value, DEFAULT_VALUE)
+                valueFrom = getFloat(R.styleable.DirectionalSlider_valueFrom, DEFAULT_VALUE_FROM)
+                valueTo = getFloat(R.styleable.DirectionalSlider_valueTo, DEFAULT_VALUE_TO)
+                step = getFloat(R.styleable.DirectionalSlider_step, DEFAULT_STEP)
+                fontFamily = getString(R.styleable.DirectionalSlider_fontFamily)
+                textFormatPattern = getString(R.styleable.DirectionalSlider_textFormatPattern)
+                direction = Direction.get(getInt(R.styleable.DirectionalSlider_direction, DEFAULT_DIRECTION_ID))
             }
         }
     }
@@ -94,8 +98,8 @@ class VerticalSlider : View {
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val width = resolveSize(MIN_WIDTH.dpToPx(context), widthMeasureSpec)
-        val height = resolveSize(MIN_HEIGHT.dpToPx(context), heightMeasureSpec)
+        val width = resolveSize(renderer.MIN_WIDTH.dpToPx(context), widthMeasureSpec)
+        val height = resolveSize(renderer.MIN_HEIGHT.dpToPx(context), heightMeasureSpec)
 
         setMeasuredDimension(width, height)
     }
@@ -107,21 +111,12 @@ class VerticalSlider : View {
         this.h = h.toFloat()
         this.w = w.toFloat()
 
-        base.left = paddingStart.toFloat()
-        base.top = paddingTop.toFloat()
-        base.right = w - paddingEnd.toFloat()
-        base.bottom = h - paddingBottom.toFloat()
-
-        trackBase.left = paddingStart + w * 0.2f
-        trackBase.top = paddingTop + h * 0.05f
-        trackBase.right = (w - paddingEnd) - w * 0.2f
-        trackBase.bottom = (h - paddingBottom) - h * 0.15f
-
-        trackActive.left = trackBase.left
-        trackActive.top = trackBase.top
-        trackActive.right = trackBase.right
-        trackActive.bottom = trackBase.bottom
-        trackActiveMinStepSize = min(trackBase.height() * 0.2f, trackBase.width())
+        with(renderer) {
+            base.onBaseSizeChange(h, w, paddingStart, paddingTop, paddingEnd, paddingBottom)
+            trackBase.onTrackBaseSizeChange(h, w, paddingStart, paddingTop, paddingEnd, paddingBottom)
+            trackActive.onTrackActiveBaseSizeChange(trackBase)
+            trackActiveMinStep = onTrackActiveMinStepSizeChange(trackBase)
+        }
 
     }
 
@@ -138,8 +133,7 @@ class VerticalSlider : View {
 
     override fun onTouchEvent(event: MotionEvent?): Boolean {
         if (event == null) return false
-        val y = event.y
-        val progress = (1f - (y - trackBase.top) / trackBase.height()).coerceIn(MIN_PROGRESS, MAX_PROGRESS)
+        val progress = renderer.calculateProgress(event.y, trackBase)
         return when (event.action) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
                 updateProgress(progress, animate = false)
@@ -170,7 +164,9 @@ class VerticalSlider : View {
     }
 
     private fun Canvas.drawTrackActive() {
-        trackActive.top = trackBase.bottom - max(trackBase.height() * currentProgress, trackActiveMinStepSize)
+        with(renderer) {
+            trackActive.calculateTrackActive(trackBase, currentProgress, trackActiveMinStep)
+        }
         rectPaint.color = Color.WHITE
         rectPaint.shader = LinearGradient(
             0f, 0f,
@@ -184,34 +180,16 @@ class VerticalSlider : View {
     }
 
     private fun Canvas.drawThumb() {
-        val x = w / 2f
-        val thumbRadius = min(trackActiveMinStepSize / 2f, trackBase.width() / 2f)
-        val y = trackActive.top + thumbRadius
+        val (x, y, radius) = renderer.calculateThumbPosition(w, trackActiveMinStep, trackBase, trackActive)
         rectPaint.color = thumbColor
-        drawCircle(x, y, thumbRadius * 0.6f, rectPaint)
+        drawCircle(x, y, radius, rectPaint)
     }
 
     private fun Canvas.drawValue() {
-        with(textPaint) {
-            color = textColor
-
-            val maxValue = valueTo.toInt().toString().apply { textFormatPattern?.let { this.format(it) } }
-            textSize = calculateTextSize(
-                text = maxValue,
-                maxHeight = (base.bottom - trackBase.bottom) * 0.75f,
-                maxWidth = (base.right - base.left) * 0.75f,
-                paint = textPaint
-            )
-
-            fontFamily?.let { typeface = Typeface.create(it, Typeface.NORMAL) }
-        }
-
-        val value = value.toInt().toString().apply { textFormatPattern?.let { this.format(it) } }
-        val textWidth = textPaint.measureText(value)
-        val metrics = textPaint.fontMetrics
-        val textHeight = metrics.descent - metrics.ascent
-        val x = (w - textWidth) / 2f
-        val y = base.bottom - (base.bottom - trackBase.bottom - textHeight / 2) / 2
+        textPaint.color = textColor
+        fontFamily?.let { textPaint.typeface = Typeface.create(it, Typeface.NORMAL) }
+        val value = value.toInt().toString()
+        val (x, y) = renderer.calculateTextPosition(w, base, trackBase, textPaint, value, valueTo.toInt().toString(), textFormatPattern)
         drawText(value, x, y, textPaint)
     }
 

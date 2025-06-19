@@ -14,9 +14,9 @@
             <option value="$PROJECT_DIR$/arc-fab-menu" />
             <option value="$PROJECT_DIR$/cellular-field-engine" />
             <option value="$PROJECT_DIR$/data" />
+            <option value="$PROJECT_DIR$/directional-slider" />
             <option value="$PROJECT_DIR$/presentation" />
             <option value="$PROJECT_DIR$/reveal-layout" />
-            <option value="$PROJECT_DIR$/vertical-slider" />
           </set>
         </option>
       </GradleProjectSettings>

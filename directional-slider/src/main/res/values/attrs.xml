@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <declare-styleable name="VerticalSlider">
+    <declare-styleable name="DirectionalSlider">
         <attr name="cornerRadius" format="dimension"/>
         <attr name="value" format="float"/>
         <attr name="valueFrom" format="float"/>
@@ -8,5 +8,9 @@
         <attr name="step" format="float"/>
         <attr name="fontFamily" format="string"/>
         <attr name="textFormatPattern" format="string"/>
+        <attr name="direction" format="enum">
+            <enum name="vertical" value="1"/>
+            <enum name="horizontal" value="2"/>
+        </attr>
     </declare-styleable>
 </resources>

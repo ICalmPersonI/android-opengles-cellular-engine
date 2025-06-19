@@ -1,4 +1,4 @@
-package com.example.reveallayout
+package com.calmperson.reveallayout
 
 enum class Orientation {
     LEFT, TOP, RIGHT, BOTTOM;

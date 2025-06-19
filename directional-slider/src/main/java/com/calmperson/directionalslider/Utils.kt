@@ -1,7 +1,6 @@
-package com.example.verticalslider
+package com.calmperson.directionalslider
 
 import android.content.Context
-import android.graphics.Paint
 
 object Utils {
 

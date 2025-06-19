@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    android:layout_height="match_parent">
 
     <FrameLayout
         android:id="@+id/cellular_field_fragment_container"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/cellular_field_fragment_application"
@@ -24,54 +24,56 @@
 
     </FrameLayout>
 
-    <com.example.reveallayout.RevealLayout
+    <com.calmperson.reveallayout.RevealLayout
         android:id="@+id/cell_brush_size_slider_panel"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        app:orientation="right"
+        app:layout_orientation="right"
         tools:ignore="MissingConstraints">
 
-        <com.example.verticalslider.VerticalSlider
+        <com.calmperson.directionalslider.DirectionalSlider
             android:id="@+id/cell_brush_size_slider"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:paddingTop="50dp"
-            android:paddingBottom="50dp"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            app:layout_constraintStart_toStartOf="parent"
+            android:paddingStart="10dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="50dp"
+            app:cornerRadius="50dp"
+            app:direction="vertical"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:cornerRadius="50dp"/>
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
 
-    </com.example.reveallayout.RevealLayout>
+    </com.calmperson.reveallayout.RevealLayout>
 
-    <com.example.reveallayout.RevealLayout
+    <com.calmperson.reveallayout.RevealLayout
         android:id="@+id/automaton_speed_slider_panel"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:visibility="gone"
-        app:orientation="left"
+        app:layout_orientation="left"
         tools:ignore="MissingConstraints">
 
-        <com.example.verticalslider.VerticalSlider
+        <com.calmperson.directionalslider.DirectionalSlider
             android:id="@+id/automaton_speed_slider"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:paddingTop="50dp"
-            android:paddingBottom="50dp"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            app:layout_constraintStart_toStartOf="parent"
+            android:paddingStart="10dp"
+            android:paddingTop="50dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="50dp"
+            app:cornerRadius="50dp"
+            app:direction="vertical"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:cornerRadius="50dp"/>
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
 
-    </com.example.reveallayout.RevealLayout>
+    </com.calmperson.reveallayout.RevealLayout>
 
     <com.calmperson.arcfabmenu.ArcFabMenu
         android:id="@+id/field_interaction_arc_fab_menu"
@@ -81,18 +83,18 @@
         android:paddingBottom="10dp"
         app:arcPosition="left"
         app:buttonSize="56dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent" />
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <com.calmperson.arcfabmenu.ArcFabMenu
         android:id="@+id/tools_arc_fab_menu"
-        android:paddingStart="10dp"
-        android:paddingBottom="10dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:paddingStart="10dp"
+        android:paddingBottom="10dp"
         app:arcPosition="right"
         app:buttonSize="56dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

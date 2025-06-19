@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace 'com.example.verticalslider'
+    namespace 'com.calmperson.verticalslider'
     compileSdk 35
 
     defaultConfig {
