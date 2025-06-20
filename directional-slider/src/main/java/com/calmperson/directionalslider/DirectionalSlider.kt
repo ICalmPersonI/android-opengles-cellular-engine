@@ -35,11 +35,7 @@ class DirectionalSlider : View {
     }
 
     private var direction: Direction = Direction.get(DEFAULT_DIRECTION_ID)
-    private var renderer: Renderer = if (direction == Direction.VERTICAL) {
-        Renderer.Vertical()
-    } else {
-        Renderer.Horizontal()
-    }
+    private var renderer: Renderer = changeDirection(direction)
 
     private var h: Float = 0f
     private var w: Float = 0f
@@ -88,6 +84,7 @@ class DirectionalSlider : View {
                 fontFamily = getString(R.styleable.DirectionalSlider_fontFamily)
                 textFormatPattern = getString(R.styleable.DirectionalSlider_textFormatPattern)
                 direction = Direction.get(getInt(R.styleable.DirectionalSlider_direction, DEFAULT_DIRECTION_ID))
+                renderer = changeDirection(direction)
             }
         }
     }
@@ -133,7 +130,8 @@ class DirectionalSlider : View {
 
     override fun onTouchEvent(event: MotionEvent?): Boolean {
         if (event == null) return false
-        val progress = renderer.calculateProgress(event.y, trackBase)
+        val axis = if (direction == Direction.HORIZONTAL) event.x else event.y
+        val progress = renderer.calculateProgress(axis, trackBase)
         return when (event.action) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
                 updateProgress(progress, animate = false)
@@ -180,7 +178,8 @@ class DirectionalSlider : View {
     }
 
     private fun Canvas.drawThumb() {
-        val (x, y, radius) = renderer.calculateThumbPosition(w, trackActiveMinStep, trackBase, trackActive)
+        val dimension = if (direction == Direction.HORIZONTAL) h else w
+        val (x, y, radius) = renderer.calculateThumbPosition(dimension, trackActiveMinStep, trackBase, trackActive)
         rectPaint.color = thumbColor
         drawCircle(x, y, radius, rectPaint)
     }
@@ -189,7 +188,8 @@ class DirectionalSlider : View {
         textPaint.color = textColor
         fontFamily?.let { textPaint.typeface = Typeface.create(it, Typeface.NORMAL) }
         val value = value.toInt().toString()
-        val (x, y) = renderer.calculateTextPosition(w, base, trackBase, textPaint, value, valueTo.toInt().toString(), textFormatPattern)
+        val dimension = if (direction == Direction.HORIZONTAL) h else w
+        val (x, y) = renderer.calculateTextPosition(dimension, base, trackBase, textPaint, value, valueTo.toInt().toString(), textFormatPattern)
         drawText(value, x, y, textPaint)
     }
 
@@ -222,6 +222,14 @@ class DirectionalSlider : View {
             }
         }
         changeProgressAnimation?.start()
+    }
+
+    private fun changeDirection(direction: Direction): Renderer {
+        return if (direction == Direction.VERTICAL) {
+            Renderer.Vertical()
+        } else {
+            Renderer.Horizontal()
+        }
     }
 
 
