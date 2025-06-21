@@ -28,6 +28,8 @@ import com.google.android.material.color.MaterialColors
 class DirectionalSlider : View {
 
     companion object {
+        private val TAG = DirectionalSlider::class.simpleName
+
         private const val DEFAULT_DIRECTION_ID = 1
 
         private const val DEFAULT_CORNER_RADIUS = 25f
@@ -59,6 +61,8 @@ class DirectionalSlider : View {
     private val textPaint = Paint().apply { isAntiAlias = true }
     private var fontFamily: String? = null
     private var textFormatPattern: String? = null
+    private var prevTextWidth: Float = 0f
+    private var textSize: Float = 0f
 
     private var textColor: Int = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary)
     private var baseColor: Int = MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary)
@@ -127,6 +131,9 @@ class DirectionalSlider : View {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+
+        measureText()
+
         with(canvas) {
             drawBase()
             drawTrackBase()
@@ -190,12 +197,7 @@ class DirectionalSlider : View {
     private fun Canvas.drawValue() {
         textPaint.color = textColor
         fontFamily?.let { textPaint.typeface = Typeface.create(it, Typeface.NORMAL) }
-        textPaint.textSize = textMetrics.textSize(
-            paint = textPaint,
-            text = formatValue(value.toInt().toString(), textFormatPattern),
-            outerBounds = base.toBounds(),
-            innerBounds = trackBase.toBounds()
-        )
+        textPaint.textSize = textSize
         val text = formatValue(value.toInt().toString(), textFormatPattern)
         val (x, y) = textMetrics.textPosition(
             paint = textPaint,
@@ -205,6 +207,20 @@ class DirectionalSlider : View {
             text = text,
         )
         drawText(text, x, y, textPaint)
+    }
+
+    private fun measureText() {
+        val text = value.toInt().toString()
+        val textWidth = textPaint.measureText(text)
+        if (textWidth != prevTextWidth) {
+            prevTextWidth = textWidth
+            textSize = textMetrics.textSize(
+                paint = textPaint,
+                text = formatValue(text, textFormatPattern),
+                outerBounds = base.toBounds(),
+                innerBounds = trackBase.toBounds()
+            )
+        }
     }
 
     private fun updateProgress(inputProgress: Float, animate: Boolean = false) {
