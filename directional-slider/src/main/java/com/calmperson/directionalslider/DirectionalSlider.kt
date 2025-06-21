@@ -17,6 +17,11 @@ import androidx.core.content.withStyledAttributes
 import androidx.core.graphics.ColorUtils
 import com.calmperson.directionalslider.Helper.snapToStep
 import com.calmperson.directionalslider.Utils.dpToPx
+import com.calmperson.directionalslider.Utils.toBounds
+import com.calmperson.directionalslider.Utils.apply
+import com.calmperson.directionalslider.Utils.formatValue
+import com.calmperson.directionalslider.metrics.TextMetrics
+import com.calmperson.directionalslider.metrics.ViewMetrics
 import com.calmperson.verticalslider.R
 import com.google.android.material.color.MaterialColors
 
@@ -35,7 +40,8 @@ class DirectionalSlider : View {
     }
 
     private var direction: Direction = Direction.get(DEFAULT_DIRECTION_ID)
-    private var renderer: Renderer = changeDirection(direction)
+    private var viewMetrics: ViewMetrics = changeViewMetrics(direction)
+    private var textMetrics: TextMetrics = changeTextMetrics(direction)
 
     private var h: Float = 0f
     private var w: Float = 0f
@@ -48,7 +54,7 @@ class DirectionalSlider : View {
     private var trackActiveMinStep: Float = 0f
     private var cornerRadius: Float = DEFAULT_CORNER_RADIUS
 
-    private var currentProgress: Float = Renderer.MIN_PROGRESS
+    private var currentProgress: Float = ViewMetrics.MIN_PROGRESS
 
     private val textPaint = Paint().apply { isAntiAlias = true }
     private var fontFamily: String? = null
@@ -60,6 +66,7 @@ class DirectionalSlider : View {
         MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary),
         TRACK_BASE_COLOR_ALPHA
     )
+    private var trackActiveShader: LinearGradient = updateTrackActiveShader(direction)
     private var thumbColor: Int = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary)
 
     private var valueFrom: Float = DEFAULT_VALUE_FROM
@@ -84,7 +91,8 @@ class DirectionalSlider : View {
                 fontFamily = getString(R.styleable.DirectionalSlider_fontFamily)
                 textFormatPattern = getString(R.styleable.DirectionalSlider_textFormatPattern)
                 direction = Direction.get(getInt(R.styleable.DirectionalSlider_direction, DEFAULT_DIRECTION_ID))
-                renderer = changeDirection(direction)
+                viewMetrics = changeViewMetrics(direction)
+                textMetrics = changeTextMetrics(direction)
             }
         }
     }
@@ -95,8 +103,8 @@ class DirectionalSlider : View {
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val width = resolveSize(renderer.MIN_WIDTH.dpToPx(context), widthMeasureSpec)
-        val height = resolveSize(renderer.MIN_HEIGHT.dpToPx(context), heightMeasureSpec)
+        val width = resolveSize(viewMetrics.MIN_WIDTH.dpToPx(context), widthMeasureSpec)
+        val height = resolveSize(viewMetrics.MIN_HEIGHT.dpToPx(context), heightMeasureSpec)
 
         setMeasuredDimension(width, height)
     }
@@ -108,12 +116,12 @@ class DirectionalSlider : View {
         this.h = h.toFloat()
         this.w = w.toFloat()
 
-        with(renderer) {
-            base.onBaseSizeChange(h, w, paddingStart, paddingTop, paddingEnd, paddingBottom)
-            trackBase.onTrackBaseSizeChange(h, w, paddingStart, paddingTop, paddingEnd, paddingBottom)
-            trackActive.onTrackActiveBaseSizeChange(trackBase)
-            trackActiveMinStep = onTrackActiveMinStepSizeChange(trackBase)
-        }
+        base.apply(viewMetrics.baseSize(h, w, paddingStart, paddingTop, paddingEnd, paddingBottom))
+        trackBase.apply(viewMetrics.trackBaseSize(h, w, paddingStart, paddingTop, paddingEnd, paddingBottom))
+        trackActive.apply(viewMetrics.trackActiveSize(trackBase.toBounds()))
+        trackActiveMinStep = viewMetrics.trackActiveMinStepSize(trackBase.toBounds())
+
+        trackActiveShader = updateTrackActiveShader(direction)
 
     }
 
@@ -131,7 +139,7 @@ class DirectionalSlider : View {
     override fun onTouchEvent(event: MotionEvent?): Boolean {
         if (event == null) return false
         val axis = if (direction == Direction.HORIZONTAL) event.x else event.y
-        val progress = renderer.calculateProgress(axis, trackBase)
+        val progress = viewMetrics.calculateProgress(axis, trackBase.toBounds())
         return when (event.action) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
                 updateProgress(progress, animate = false)
@@ -162,24 +170,19 @@ class DirectionalSlider : View {
     }
 
     private fun Canvas.drawTrackActive() {
-        with(renderer) {
-            trackActive.calculateTrackActive(trackBase, currentProgress, trackActiveMinStep)
-        }
+        trackActive.apply(viewMetrics.calculateTrackBoundsByProgress(trackBase.toBounds(), currentProgress, trackActiveMinStep))
         rectPaint.color = Color.WHITE
-        rectPaint.shader = LinearGradient(
-            0f, 0f,
-            0f, trackActive.height(),
-            Color.RED,
-            Color.BLUE,
-            Shader.TileMode.CLAMP
-        )
+        rectPaint.shader = trackActiveShader
         drawRoundRect(trackActive, cornerRadius, cornerRadius, rectPaint)
         rectPaint.shader = null
     }
 
     private fun Canvas.drawThumb() {
-        val dimension = if (direction == Direction.HORIZONTAL) h else w
-        val (x, y, radius) = renderer.calculateThumbPosition(dimension, trackActiveMinStep, trackBase, trackActive)
+        val (x, y, radius) = viewMetrics.thumbPosition(
+            bounds = trackActive.toBounds(),
+            center = (if (direction == Direction.HORIZONTAL) h else w) / 2,
+            minAvailableSpace = trackActiveMinStep
+        )
         rectPaint.color = thumbColor
         drawCircle(x, y, radius, rectPaint)
     }
@@ -187,10 +190,21 @@ class DirectionalSlider : View {
     private fun Canvas.drawValue() {
         textPaint.color = textColor
         fontFamily?.let { textPaint.typeface = Typeface.create(it, Typeface.NORMAL) }
-        val value = value.toInt().toString()
-        val dimension = if (direction == Direction.HORIZONTAL) h else w
-        val (x, y) = renderer.calculateTextPosition(dimension, base, trackBase, textPaint, value, valueTo.toInt().toString(), textFormatPattern)
-        drawText(value, x, y, textPaint)
+        textPaint.textSize = textMetrics.textSize(
+            paint = textPaint,
+            text = formatValue(value.toInt().toString(), textFormatPattern),
+            outerBounds = base.toBounds(),
+            innerBounds = trackBase.toBounds()
+        )
+        val text = formatValue(value.toInt().toString(), textFormatPattern)
+        val (x, y) = textMetrics.textPosition(
+            paint = textPaint,
+            outerBounds = base.toBounds(),
+            innerBounds = trackBase.toBounds(),
+            center = (if (direction == Direction.HORIZONTAL) h else w) / 2,
+            text = text,
+        )
+        drawText(text, x, y, textPaint)
     }
 
     private fun updateProgress(inputProgress: Float, animate: Boolean = false) {
@@ -224,12 +238,31 @@ class DirectionalSlider : View {
         changeProgressAnimation?.start()
     }
 
-    private fun changeDirection(direction: Direction): Renderer {
+    private fun changeViewMetrics(direction: Direction): ViewMetrics {
         return if (direction == Direction.VERTICAL) {
-            Renderer.Vertical()
+            ViewMetrics.Vertical()
         } else {
-            Renderer.Horizontal()
+            ViewMetrics.Horizontal()
         }
+    }
+
+    private fun changeTextMetrics(direction: Direction): TextMetrics {
+        return if (direction == Direction.VERTICAL) {
+            TextMetrics.Vertical()
+        } else {
+            TextMetrics.Horizontal()
+        }
+    }
+
+    private fun updateTrackActiveShader(direction: Direction): LinearGradient {
+        return LinearGradient(
+            0f, 0f,
+            if (direction == Direction.VERTICAL) 0f else trackBase.width(),
+            if (direction == Direction.VERTICAL) trackBase.height() else 0f,
+            Color.RED,
+            Color.BLUE,
+            Shader.TileMode.CLAMP
+        )
     }
 
 
