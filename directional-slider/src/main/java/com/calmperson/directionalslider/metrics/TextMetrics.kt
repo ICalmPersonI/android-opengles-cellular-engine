@@ -39,7 +39,7 @@ internal sealed class TextMetrics {
             val bestSizeForHeight = textSizeBinarySearch(
                 min = 1f,
                 max = (outerBounds.bottom - innerBounds.bottom) * TEXT_MAX_HEIGHT_SCALE,
-                block = { mid ->
+                evaluateTextSize = { mid ->
                     paint.textSize = mid
                     val metrics = paint.fontMetrics
                     metrics.descent - metrics.ascent
@@ -49,7 +49,7 @@ internal sealed class TextMetrics {
             return textSizeBinarySearch(
                 min = 1f,
                 max = bestSizeForHeight,
-                block = { mid ->
+                evaluateTextSize = { mid ->
                     paint.textSize = mid
                     paint.measureText(text)
                 }
@@ -78,7 +78,7 @@ internal sealed class TextMetrics {
             val bestSizeForWidth = textSizeBinarySearch(
                 min = 1f,
                 max = (outerBounds.end - innerBounds.end) * TEXT_MAX_WIDTH_SCALE,
-                block = { mid ->
+                evaluateTextSize = { mid ->
                     paint.textSize = mid
                     paint.measureText(text)
                 }
@@ -87,7 +87,7 @@ internal sealed class TextMetrics {
             return textSizeBinarySearch(
                 min = 1f,
                 max = bestSizeForWidth,
-                block = { mid ->
+                evaluateTextSize = { mid ->
                     paint.textSize = mid
                     val metrics = paint.fontMetrics
                     metrics.descent - metrics.ascent
