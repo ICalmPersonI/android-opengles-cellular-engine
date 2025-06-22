@@ -6,8 +6,8 @@ import com.calmperson.directionalslider.Helper.textSizeBinarySearch
 internal sealed class TextMetrics {
 
     companion object {
-        private const val TEXT_MAX_WIDTH_SCALE = 0.75f
-        private const val TEXT_MAX_HEIGHT_SCALE = 0.75f
+        private const val TEXT_MAX_WIDTH_SCALE = 0.6f
+        private const val TEXT_MAX_HEIGHT_SCALE = 0.6f
     }
 
     abstract fun textPosition(

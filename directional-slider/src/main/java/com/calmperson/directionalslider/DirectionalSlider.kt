@@ -64,14 +64,16 @@ class DirectionalSlider : View {
     private var prevTextWidth: Float = 0f
     private var textSize: Float = 0f
 
-    private var textColor: Int = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary)
-    private var baseColor: Int = MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary)
-    private var trackBaseColor: Int = ColorUtils.setAlphaComponent(
-        MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary),
-        TRACK_BASE_COLOR_ALPHA
-    )
+    private val colorPrimary = MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary)
+    private val colorOnPrimary = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary)
+    private val colorSecondary = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSecondary)
+    private val colorTertiary = MaterialColors.getColor(this, com.google.android.material.R.attr.colorTertiary)
+
+    private var textColor: Int = colorOnPrimary
+    private var baseColor: Int = colorPrimary
+    private var trackBaseColor: Int = ColorUtils.setAlphaComponent(colorPrimary, TRACK_BASE_COLOR_ALPHA)
     private var trackActiveShader: LinearGradient = updateTrackActiveShader(direction)
-    private var thumbColor: Int = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary)
+    private var thumbColor: Int = colorOnPrimary
 
     private var valueFrom: Float = DEFAULT_VALUE_FROM
     private var valueTo: Float = DEFAULT_VALUE_TO
@@ -178,7 +180,6 @@ class DirectionalSlider : View {
 
     private fun Canvas.drawTrackActive() {
         trackActive.apply(viewMetrics.calculateTrackBoundsByProgress(trackBase.toBounds(), currentProgress, trackActiveMinStep))
-        rectPaint.color = Color.WHITE
         rectPaint.shader = trackActiveShader
         drawRoundRect(trackActive, cornerRadius, cornerRadius, rectPaint)
         rectPaint.shader = null
@@ -275,8 +276,8 @@ class DirectionalSlider : View {
             0f, 0f,
             if (direction == Direction.VERTICAL) 0f else trackBase.width(),
             if (direction == Direction.VERTICAL) trackBase.height() else 0f,
-            Color.RED,
-            Color.BLUE,
+            colorSecondary,
+            colorTertiary,
             Shader.TileMode.CLAMP
         )
     }
