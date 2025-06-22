@@ -114,10 +114,11 @@ class VerticalMetricsTest {
 
     @Test
     fun thumbPosition_ReturnsExpectedResult() {
-        val expected = Triple(164.7932f, 49.7586f, 15.000001f)
+        val expected = Triple(205.5465f, 49.7586f, 15.000001f)
+        val bounds = Bounds(start = 45.457f, top = 24.7586f, end = 456.55f, bottom = 354.345f)
         val actual = metrics.thumbPosition(
-            bounds = Bounds(start = 45.457f, top = 24.7586f, end = 456.55f, bottom = 354.345f),
-            center = (354.345f - 24.7586f) / 2,
+            bounds = bounds,
+            center = bounds.width / 2,
             minAvailableSpace = 50f
         )
         assertEquals(expected, actual)
