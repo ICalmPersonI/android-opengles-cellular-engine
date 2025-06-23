@@ -20,8 +20,11 @@ import com.calmperson.directionalslider.Utils.dpToPx
 import com.calmperson.directionalslider.Utils.toBounds
 import com.calmperson.directionalslider.Utils.apply
 import com.calmperson.directionalslider.Utils.formatValue
+import com.calmperson.directionalslider.Utils.percent
 import com.calmperson.directionalslider.metrics.TextMetrics
 import com.calmperson.directionalslider.metrics.ViewMetrics
+import com.calmperson.directionalslider.metrics.ViewMetrics.Companion.MAX_PROGRESS
+import com.calmperson.directionalslider.metrics.ViewMetrics.Companion.MIN_PROGRESS
 import com.calmperson.verticalslider.R
 import com.google.android.material.color.MaterialColors
 
@@ -56,7 +59,7 @@ class DirectionalSlider : View {
     private var trackActiveMinStep: Float = 0f
     private var cornerRadius: Float = DEFAULT_CORNER_RADIUS
 
-    private var currentProgress: Float = ViewMetrics.MIN_PROGRESS
+    private var currentProgress: Float = MIN_PROGRESS
 
     private val textPaint = Paint().apply { isAntiAlias = true }
     private var fontFamily: String? = null
@@ -164,6 +167,11 @@ class DirectionalSlider : View {
 
     fun setOnValueChangeListener(block: (Float) -> Unit) {
         onValueChangeListener = block
+    }
+
+    fun setValue(value: Float, animate: Boolean = false) {
+        val progress = value.percent(valueFrom - valueTo).coerceIn(MIN_PROGRESS, MAX_PROGRESS)
+        updateProgress(progress, animate)
     }
 
     private fun Canvas.drawBase() {

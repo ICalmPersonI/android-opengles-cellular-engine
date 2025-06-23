@@ -22,4 +22,8 @@ object Utils {
         return pattern?.let { String.format(it, value.toInt()) } ?: value
     }
 
+    fun Float.percent(from: Float): Float {
+        return this / from
+    }
+
 }

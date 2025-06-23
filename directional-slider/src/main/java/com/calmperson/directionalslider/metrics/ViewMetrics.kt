@@ -1,5 +1,6 @@
 package com.calmperson.directionalslider.metrics
 
+import com.calmperson.directionalslider.Utils.percent
 import kotlin.math.max
 import kotlin.math.min
 
@@ -73,7 +74,7 @@ internal sealed class ViewMetrics {
         }
 
         override fun calculateProgress(axis: Float, bounds: Bounds): Float {
-            return (1f - (axis - bounds.top) / bounds.height).coerceIn(MIN_PROGRESS, MAX_PROGRESS)
+            return (1f - (axis - bounds.top).percent(bounds.height)).coerceIn(MIN_PROGRESS, MAX_PROGRESS)
         }
 
         override fun calculateTrackBoundsByProgress(
