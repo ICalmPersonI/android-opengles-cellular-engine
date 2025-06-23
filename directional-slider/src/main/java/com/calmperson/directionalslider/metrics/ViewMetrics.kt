@@ -1,7 +1,6 @@
 package com.calmperson.directionalslider.metrics
 
 import com.calmperson.directionalslider.Utils.percent
-import kotlin.math.max
 import kotlin.math.min
 
 
@@ -41,8 +40,8 @@ internal sealed class ViewMetrics {
 
     abstract fun trackBaseSize(h: Int, w: Int, paddingStart: Int, paddingTop: Int, paddingEnd: Int, paddingBottom: Int): Bounds
     abstract fun trackActiveMinStepSize(bounds: Bounds): Float
-    abstract fun calculateProgress(axis: Float, bounds: Bounds): Float
-    abstract fun calculateTrackBoundsByProgress(bounds: Bounds, progress: Float, minSize: Float): Bounds
+    abstract fun calculateProgress(axis: Float, bounds: Bounds, offset: Float): Float
+    abstract fun calculateTrackBoundsByProgress(bounds: Bounds, progress: Float, offset: Float): Bounds
     abstract fun thumbPosition(bounds: Bounds, center: Float, minAvailableSpace: Float): Triple<Float, Float, Float>
 
     class Vertical : ViewMetrics() {
@@ -73,14 +72,14 @@ internal sealed class ViewMetrics {
             return min(bounds.height * TRACK_ACTIVE_MIN_STEP_SCALE, bounds.width)
         }
 
-        override fun calculateProgress(axis: Float, bounds: Bounds): Float {
-            return (1f - (axis - bounds.top).percent(bounds.height)).coerceIn(MIN_PROGRESS, MAX_PROGRESS)
+        override fun calculateProgress(axis: Float, bounds: Bounds, offset: Float): Float {
+            return (1f - (axis - bounds.top).percent(bounds.height - offset)).coerceIn(MIN_PROGRESS, MAX_PROGRESS)
         }
 
         override fun calculateTrackBoundsByProgress(
-            bounds: Bounds, progress: Float, minSize: Float
+            bounds: Bounds, progress: Float, offset: Float
         ): Bounds {
-            return bounds.copy(top = bounds.bottom - max(bounds.height * progress, minSize))
+            return bounds.copy(top = bounds.bottom - (bounds.height - offset) * progress - offset)
         }
 
         override fun thumbPosition(
@@ -124,14 +123,14 @@ internal sealed class ViewMetrics {
             return min(bounds.width * TRACK_ACTIVE_MIN_STEP_SCALE, bounds.height)
         }
 
-        override fun calculateProgress(axis: Float, bounds: Bounds): Float {
-            return (1f - (axis - bounds.start) / bounds.width).coerceIn(MIN_PROGRESS, MAX_PROGRESS)
+        override fun calculateProgress(axis: Float, bounds: Bounds, offset: Float): Float {
+            return (1f - (axis - bounds.start).percent(bounds.width - offset)).coerceIn(MIN_PROGRESS, MAX_PROGRESS)
         }
 
         override fun calculateTrackBoundsByProgress(
-            bounds: Bounds, progress: Float, minSize: Float
+            bounds: Bounds, progress: Float, offset: Float
         ): Bounds {
-            return bounds.copy(start = bounds.end - max(bounds.width * progress, minSize))
+            return bounds.copy(start = bounds.end - (bounds.width - offset) * progress - offset)
         }
 
         override fun thumbPosition(

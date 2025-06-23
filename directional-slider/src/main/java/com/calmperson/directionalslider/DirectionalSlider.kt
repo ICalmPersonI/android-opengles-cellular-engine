@@ -36,7 +36,6 @@ class DirectionalSlider : View {
         private const val DEFAULT_DIRECTION_ID = 1
 
         private const val DEFAULT_CORNER_RADIUS = 25f
-        private const val DEFAULT_VALUE = 0f
         private const val DEFAULT_VALUE_FROM = 0f
         private const val DEFAULT_VALUE_TO = 10f
         private const val DEFAULT_STEP = 1f
@@ -50,7 +49,6 @@ class DirectionalSlider : View {
 
     private var h: Float = 0f
     private var w: Float = 0f
-
 
     private val rectPaint = Paint().apply { isAntiAlias = true }
     private val base = RectF()
@@ -81,7 +79,7 @@ class DirectionalSlider : View {
     private var valueFrom: Float = DEFAULT_VALUE_FROM
     private var valueTo: Float = DEFAULT_VALUE_TO
     private var step: Float = DEFAULT_STEP
-    private var value: Float = DEFAULT_VALUE
+    private var value: Float = valueFrom
 
     private var onValueChangeListener: (Float) -> Unit = { value -> }
 
@@ -93,10 +91,10 @@ class DirectionalSlider : View {
         attrs?.let {
             context.withStyledAttributes(it, R.styleable.DirectionalSlider) {
                 cornerRadius = getDimension(R.styleable.DirectionalSlider_cornerRadius, DEFAULT_CORNER_RADIUS)
-                value = getFloat(R.styleable.DirectionalSlider_value, DEFAULT_VALUE)
+                step = getFloat(R.styleable.DirectionalSlider_step, DEFAULT_STEP)
                 valueFrom = getFloat(R.styleable.DirectionalSlider_valueFrom, DEFAULT_VALUE_FROM)
                 valueTo = getFloat(R.styleable.DirectionalSlider_valueTo, DEFAULT_VALUE_TO)
-                step = getFloat(R.styleable.DirectionalSlider_step, DEFAULT_STEP)
+                value = getFloat(R.styleable.DirectionalSlider_value, valueFrom)
                 fontFamily = getString(R.styleable.DirectionalSlider_fontFamily)
                 textFormatPattern = getString(R.styleable.DirectionalSlider_textFormatPattern)
                 direction = Direction.get(getInt(R.styleable.DirectionalSlider_direction, DEFAULT_DIRECTION_ID))
@@ -151,7 +149,7 @@ class DirectionalSlider : View {
     override fun onTouchEvent(event: MotionEvent?): Boolean {
         if (event == null) return false
         val axis = if (direction == Direction.HORIZONTAL) event.x else event.y
-        val progress = viewMetrics.calculateProgress(axis, trackBase.toBounds())
+        val progress = viewMetrics.calculateProgress(axis, trackBase.toBounds(), trackActiveMinStep)
         return when (event.action) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
                 updateProgress(progress, animate = false)

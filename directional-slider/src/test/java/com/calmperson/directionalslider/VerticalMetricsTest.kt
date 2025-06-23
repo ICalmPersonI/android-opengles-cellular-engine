@@ -72,9 +72,11 @@ class VerticalMetricsTest {
     fun calculateProgress_OutOfTopBounds_ReturnsMinProgressValue() {
         val expected = ViewMetrics.MAX_PROGRESS
         val bounds = Bounds(start = 45.457f, top = 24.7586f, end = 456.55f, bottom = 354.345f)
+        val offset = 10f
         val actual = metrics.calculateProgress(
-            axis = bounds.top - 10f,
-            bounds = bounds
+            axis = bounds.top - 20f + offset,
+            bounds = bounds,
+            offset = offset
         )
         assertEquals(expected, actual)
     }
@@ -83,31 +85,36 @@ class VerticalMetricsTest {
     fun calculateProgress_OutOfBottomBounds_ReturnsMaxProgressValue() {
         val expected = ViewMetrics.MIN_PROGRESS
         val bounds = Bounds(start = 45.457f, top = 24.7586f, end = 456.55f, bottom = 354.345f)
+        val offset = 10f
         val actual = metrics.calculateProgress(
-            axis = bounds.bottom + 10f,
-            bounds = bounds
+            axis = bounds.bottom + 10f + offset,
+            bounds = bounds,
+            offset = offset
         )
         assertEquals(expected, actual)
     }
 
     @Test
     fun calculateProgress_InBounds_ReturnsExpectedResult() {
-        val expected = 0.4682991f
+        val expected = 0.45166188f
         val bounds = Bounds(start = 45.457f, top = 24.7586f, end = 456.55f, bottom = 354.345f)
+        val offset = 10f
         val actual = metrics.calculateProgress(
             axis = 200f,
-            bounds = bounds
+            bounds = bounds,
+            offset = offset
         )
         assertEquals(expected, actual)
     }
 
     @Test
     fun calculateTrackBoundsByProgress_ReturnsExpectedResult() {
-        val expected = Bounds(start= 45.457f, top= 321.38635f, end= 456.55f, bottom= 354.345f)
+        val expected = Bounds(start = 45.457f, top = 303.38635f, end = 456.55f, bottom = 354.345f)
+        val offset = 20f
         val actual = metrics.calculateTrackBoundsByProgress(
             bounds = Bounds(start = 45.457f, top = 24.7586f, end = 456.55f, bottom = 354.345f),
             progress = 0.1f,
-            minSize = 20f
+            offset = offset
         )
         assertEquals(expected, actual)
     }

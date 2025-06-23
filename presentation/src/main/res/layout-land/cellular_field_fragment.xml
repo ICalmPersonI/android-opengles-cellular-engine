@@ -35,18 +35,17 @@
 
         <com.calmperson.directionalslider.DirectionalSlider
             android:id="@+id/cell_brush_size_slider"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="10dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="10dp"
-            app:cornerRadius="50dp"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            app:cornerRadius="40dp"
             app:direction="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:step="1"
+            app:valueFrom="1"
+            app:valueTo="10" />
 
 
     </com.calmperson.reveallayout.RevealLayout>
@@ -55,24 +54,22 @@
         android:id="@+id/update_rate_slider_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="gone"
         app:layout_orientation="top"
         tools:ignore="MissingConstraints">
 
         <com.calmperson.directionalslider.DirectionalSlider
             android:id="@+id/update_rate_slider"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="10dp"
-            android:paddingTop="50dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="10dp"
-            app:cornerRadius="50dp"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            app:cornerRadius="40dp"
             app:direction="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:step="1"
+            app:valueFrom="1"
+            app:valueTo="5" />
 
 
     </com.calmperson.reveallayout.RevealLayout>
