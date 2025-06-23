@@ -12,6 +12,7 @@ import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
 import androidx.core.animation.doOnEnd
 import androidx.core.animation.doOnStart
 import androidx.core.content.withStyledAttributes
+import androidx.core.view.doOnLayout
 
 class RevealLayout @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
@@ -19,11 +20,11 @@ class RevealLayout @JvmOverloads constructor(
 
     companion object {
         private const val DEFAULT_ORIENTATION_ID = 3
+        private const val DEFAULT_OPEN_STATE = false
     }
 
     private var orientation: Orientation = Orientation.get(DEFAULT_ORIENTATION_ID)
-
-    private var isOpen = true
+    private var isOpen = DEFAULT_OPEN_STATE
 
     private var openAnimation: ValueAnimator? = null
 
@@ -33,6 +34,13 @@ class RevealLayout @JvmOverloads constructor(
                 orientation = Orientation.get(
                     getInt(R.styleable.RevealLayout_layout_orientation, DEFAULT_ORIENTATION_ID)
                 )
+            }
+        }
+
+        if (!isOpen) {
+            doOnLayout {
+                val maxValue = getMaxTranslationByOrientation(orientation)
+                applyTranslationByOrientation(maxValue, orientation)
             }
         }
     }
@@ -74,22 +82,9 @@ class RevealLayout @JvmOverloads constructor(
         startOpenAnimation(
             reverse = true,
             start = 0f,
-            end = run {
-                if (orientation == Orientation.LEFT || orientation ==  Orientation.RIGHT) {
-                    width.toFloat()
-                } else {
-                    height.toFloat()
-                }
-            },
+            end = getMaxTranslationByOrientation(orientation),
             onStart = { isOpen = true },
-            onValueChange = { value ->
-                when (orientation) {
-                    Orientation.TOP -> translationY = -value
-                    Orientation.LEFT -> translationX = -value
-                    Orientation.RIGHT -> translationX = value
-                    Orientation.BOTTOM -> translationY = value
-                }
-            }
+            onValueChange = { value -> applyTranslationByOrientation(value, orientation) }
         )
     }
 
@@ -97,22 +92,9 @@ class RevealLayout @JvmOverloads constructor(
         startOpenAnimation(
             reverse = false,
             start = 0f,
-            end = run {
-                if (orientation == Orientation.LEFT || orientation ==  Orientation.RIGHT) {
-                    width.toFloat()
-                } else {
-                    height.toFloat()
-                }
-            },
+            end = getMaxTranslationByOrientation(orientation),
             onEnd = { isOpen = false },
-            onValueChange = { value ->
-                when (orientation) {
-                    Orientation.TOP -> translationY = -value
-                    Orientation.LEFT -> translationX = -value
-                    Orientation.RIGHT -> translationX = value
-                    Orientation.BOTTOM -> translationY = value
-                }
-            }
+            onValueChange = { value -> applyTranslationByOrientation(value, orientation) }
         )
     }
 
@@ -153,4 +135,22 @@ class RevealLayout @JvmOverloads constructor(
             return base.getInterpolation(1f - input)
         }
     }
+
+    private fun applyTranslationByOrientation(value: Float, orientation: Orientation) {
+        when (orientation) {
+            Orientation.TOP -> translationY = -value
+            Orientation.LEFT -> translationX = -value
+            Orientation.RIGHT -> translationX = value
+            Orientation.BOTTOM -> translationY = value
+        }
+    }
+
+    private fun getMaxTranslationByOrientation(orientation: Orientation): Float {
+        return if (orientation == Orientation.LEFT || orientation ==  Orientation.RIGHT) {
+            width.toFloat()
+        } else {
+            height.toFloat()
+        }
+    }
+
 }

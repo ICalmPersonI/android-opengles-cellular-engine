@@ -40,6 +40,15 @@ class ToolsArcFabMenu(
         }
     )
 
+    val openUpdateRateSliderPanelButton = ButtonConfig(
+        iconId = R.drawable.speed,
+        onClick = {
+            with(binding.updateRateSliderPanel) {
+                if (isOpen()) close() else open()
+            }
+        }
+    )
+
     val observeIsRunning = {
         fragment.viewLifecycleOwner.lifecycleScope.launch {
             fragment.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -60,7 +69,11 @@ class ToolsArcFabMenu(
 
     init {
         binding.toolsArcFabMenu.setButtons(
-            listOf(pauseResumeButton, openCellSizeBrushSliderPanelButton)
+            listOf(
+                pauseResumeButton,
+                openCellSizeBrushSliderPanelButton,
+                openUpdateRateSliderPanelButton
+            )
         )
     }
 }

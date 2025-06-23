@@ -18,6 +18,7 @@ class CellularFieldFragmentViewModel @Inject constructor() : ViewModel() {
 
     var fieldMode: FieldMode = FieldMode.MOVE
     var cellBrushSize: Int = 0
+    var updateRate: Int = 0
 
     val repository = CellRepository(CHUNK_SIZE)
     private val _currentRule: MutableStateFlow<RuleExecutor> = MutableStateFlow(GameOfLife(repository))

@@ -52,7 +52,7 @@
     </com.calmperson.reveallayout.RevealLayout>
 
     <com.calmperson.reveallayout.RevealLayout
-        android:id="@+id/automaton_speed_slider_panel"
+        android:id="@+id/update_rate_slider_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:visibility="gone"
@@ -60,7 +60,7 @@
         tools:ignore="MissingConstraints">
 
         <com.calmperson.directionalslider.DirectionalSlider
-            android:id="@+id/automaton_speed_slider"
+            android:id="@+id/update_rate_slider"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingStart="10dp"
