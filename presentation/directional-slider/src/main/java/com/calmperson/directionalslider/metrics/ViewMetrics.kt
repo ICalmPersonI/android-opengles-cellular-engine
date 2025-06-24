@@ -31,30 +31,30 @@ internal sealed class ViewMetrics {
     }
     fun trackActiveSize(bounds: Bounds): Bounds {
         return Bounds(
-            start = bounds.start,
-            top = bounds.top,
-            end = bounds.end,
-            bottom = bounds.bottom
+            start = bounds.start - 1f,
+            top = bounds.top - 1f,
+            end = bounds.end + 1f,
+            bottom = bounds.bottom + 1f
         )
     }
 
     abstract fun trackBaseSize(h: Int, w: Int, paddingStart: Int, paddingTop: Int, paddingEnd: Int, paddingBottom: Int): Bounds
     abstract fun trackActiveMinStepSize(bounds: Bounds): Float
     abstract fun calculateProgress(axis: Float, bounds: Bounds, offset: Float): Float
-    abstract fun calculateTrackBoundsByProgress(bounds: Bounds, progress: Float, offset: Float): Bounds
+    abstract fun calculateTrackBoundsByProgress(currentBounds: Bounds, bounds: Bounds, progress: Float, offset: Float): Bounds
     abstract fun thumbPosition(bounds: Bounds, center: Float, minAvailableSpace: Float): Triple<Float, Float, Float>
 
     class Vertical : ViewMetrics() {
 
         companion object {
-            private const val TRACK_BASE_LEFT_SCALE = 0.2f
+            private const val TRACK_BASE_LEFT_SCALE = 0.25f
             private const val TRACK_BASE_TOP_SCALE = 0.05f
-            private const val TRACK_BASE_END_SCALE = 0.2f
+            private const val TRACK_BASE_END_SCALE = 0.25f
             private const val TRACK_BASE_BOTTOM_SCALE = 0.15f
         }
 
-        override val MIN_WIDTH: Int = 80 //dp
-        override val MIN_HEIGHT: Int = 500 //dp
+        override val MIN_WIDTH: Int = 50 //dp
+        override val MIN_HEIGHT: Int = 400 //dp
 
         override fun trackBaseSize(
             h: Int, w: Int,
@@ -77,9 +77,9 @@ internal sealed class ViewMetrics {
         }
 
         override fun calculateTrackBoundsByProgress(
-            bounds: Bounds, progress: Float, offset: Float
+            currentBounds: Bounds, bounds: Bounds, progress: Float, offset: Float
         ): Bounds {
-            return bounds.copy(top = bounds.bottom - (bounds.height - offset) * progress - offset)
+            return currentBounds.copy(top = bounds.bottom - (bounds.height - offset) * progress - offset - 1f)
         }
 
         override fun thumbPosition(
@@ -99,13 +99,13 @@ internal sealed class ViewMetrics {
 
         companion object {
             private const val TRACK_BASE_LEFT_SCALE = 0.05f
-            private const val TRACK_BASE_TOP_SCALE = 0.2f
+            private const val TRACK_BASE_TOP_SCALE = 0.25f
             private const val TRACK_BASE_END_SCALE = 0.15f
-            private const val TRACK_BASE_BOTTOM_SCALE = 0.2f
+            private const val TRACK_BASE_BOTTOM_SCALE = 0.25f
         }
 
         override val MIN_WIDTH: Int = 300 //dp
-        override val MIN_HEIGHT: Int = 80 //dp
+        override val MIN_HEIGHT: Int = 50 //dp
 
         override fun trackBaseSize(
             h: Int, w: Int,
@@ -128,9 +128,9 @@ internal sealed class ViewMetrics {
         }
 
         override fun calculateTrackBoundsByProgress(
-            bounds: Bounds, progress: Float, offset: Float
+            currentBounds: Bounds, bounds: Bounds, progress: Float, offset: Float
         ): Bounds {
-            return bounds.copy(start = bounds.end - (bounds.width - offset) * progress - offset)
+            return currentBounds.copy(start = bounds.end - (bounds.width - offset) * progress - offset - 1f)
         }
 
         override fun thumbPosition(

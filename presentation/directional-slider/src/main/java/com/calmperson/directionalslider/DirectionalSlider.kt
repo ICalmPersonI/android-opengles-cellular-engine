@@ -50,7 +50,10 @@ class DirectionalSlider : View {
     private var h: Float = 0f
     private var w: Float = 0f
 
-    private val rectPaint = Paint().apply { isAntiAlias = true }
+    private val rectPaint = Paint().apply {
+        isAntiAlias = true
+        style = Paint.Style.FILL
+    }
     private val base = RectF()
     private val trackBase = RectF()
     private val trackActive = RectF()
@@ -185,7 +188,9 @@ class DirectionalSlider : View {
     }
 
     private fun Canvas.drawTrackActive() {
-        trackActive.apply(viewMetrics.calculateTrackBoundsByProgress(trackBase.toBounds(), currentProgress, trackActiveMinStep))
+        trackActive.apply(viewMetrics.calculateTrackBoundsByProgress(
+            trackActive.toBounds(), trackBase.toBounds(), currentProgress, trackActiveMinStep
+        ))
         rectPaint.shader = trackActiveShader
         drawRoundRect(trackActive, cornerRadius, cornerRadius, rectPaint)
         rectPaint.shader = null

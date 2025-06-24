@@ -36,7 +36,7 @@ class HorizontalMetricsTest {
 
     @Test
     fun trackBaseSize_ReturnsExpectedResult() {
-        val expected = Bounds(start = 20.0f, top = 30.0f, end = 160.0f, bottom = 70.0f)
+        val expected = Bounds(start = 20.0f, top = 35.0f, end = 160.0f, bottom = 65.0f)
         val actual = metrics.trackBaseSize(
             h = 100,
             w = 200,
@@ -50,7 +50,7 @@ class HorizontalMetricsTest {
 
     @Test
     fun trackActiveSize_ReturnsExpectedResult() {
-        val expected = Bounds(start = 45.457f, top = 24.7586f, end = 456.55f, bottom = 354.345f)
+        val expected = Bounds(start = 44.457f, top = 23.7586f, end = 457.55f, bottom = 355.345f)
         val actual = metrics.trackActiveSize(
             Bounds(
                 start = 45.457f, top = 24.7586f, end = 456.55f, bottom = 354.345f
@@ -72,10 +72,11 @@ class HorizontalMetricsTest {
     fun calculateProgress_OutOfStartBounds_ReturnsMinProgressValue() {
         val expected = ViewMetrics.MAX_PROGRESS
         val bounds = Bounds(start = 45.457f, top = 24.7586f, end = 456.55f, bottom = 354.345f)
+        val offset = 10f
         val actual = metrics.calculateProgress(
             axis = bounds.start - 10f,
             bounds = bounds,
-            offset = 10f
+            offset = offset
         )
         assertEquals(expected, actual)
     }
@@ -84,10 +85,11 @@ class HorizontalMetricsTest {
     fun calculateProgress_OutOfEndBounds_ReturnsMaxProgressValue() {
         val expected = ViewMetrics.MIN_PROGRESS
         val bounds = Bounds(start = 45.457f, top = 24.7586f, end = 456.55f, bottom = 354.345f)
+        val offset = 10f
         val actual = metrics.calculateProgress(
             axis = bounds.end + 10f,
             bounds = bounds,
-            offset = 10f
+            offset = offset
         )
         assertEquals(expected, actual)
     }
@@ -96,21 +98,24 @@ class HorizontalMetricsTest {
     fun calculateProgress_InBounds_ReturnsExpectedResult() {
         val expected = 0.6146953f
         val bounds = Bounds(start = 45.457f, top = 24.7586f, end = 456.55f, bottom = 354.345f)
+        val offset = 10f
         val actual = metrics.calculateProgress(
             axis = 200f,
             bounds = bounds,
-            offset = 10f
+            offset = offset
         )
         assertEquals(expected, actual)
     }
 
     @Test
     fun calculateTrackBoundsByProgress_ReturnsExpectedResult() {
-        val expected = Bounds(start = 397.44067f, top = 24.7586f, end = 456.55f, bottom = 354.345f)
+        val expected = Bounds(start = 396.44067f, top = 24.7586f, end = 456.55f, bottom = 354.345f)
+        val offset = 20f
         val actual = metrics.calculateTrackBoundsByProgress(
+            currentBounds = Bounds(start = 300f, top = 24.7586f, end = 456.55f, bottom = 354.345f),
             bounds = Bounds(start = 45.457f, top = 24.7586f, end = 456.55f, bottom = 354.345f),
             progress = 0.1f,
-            offset = 20f
+            offset = offset
         )
         assertEquals(expected, actual)
     }
