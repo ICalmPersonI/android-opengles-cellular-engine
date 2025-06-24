@@ -1,4 +1,4 @@
-package com.calmperson.presentation.cellularfield
+package com.calmperson.cellularfield
 
 import androidx.lifecycle.ViewModel
 import com.calmperson.cellularfieldengine.CellRepository

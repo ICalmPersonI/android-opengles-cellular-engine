@@ -37,10 +37,7 @@ android {
 
 dependencies {
 
-    implementation project(':cellular-field-engine')
-    implementation project(':arc-fab-menu')
-    implementation project(':reveal-layout')
-    implementation project(':directional-slider')
+    implementation project(':cellular-field')
 
     implementation libs.androidx.core.ktx
     implementation libs.androidx.appcompat
@@ -51,11 +48,7 @@ dependencies {
     implementation libs.androidx.fragment.ktx
 
     implementation libs.hilt.android
-
     annotationProcessor libs.hilt.compiler
-
-    implementation libs.gdx
-    implementation libs.gdx.backend.android
 
     testImplementation libs.junit
     androidTestImplementation libs.androidx.junit

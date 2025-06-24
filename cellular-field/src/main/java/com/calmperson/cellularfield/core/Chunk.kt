@@ -1,4 +1,4 @@
-package com.calmperson.presentation.cellularfield.core
+package com.calmperson.cellularfield.core
 
 import com.badlogic.gdx.graphics.Mesh
 import com.calmperson.cellularfieldengine.CellState

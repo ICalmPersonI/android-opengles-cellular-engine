@@ -1,11 +1,12 @@
-package com.calmperson.presentation.cellularfield.arcfabmenu
+package com.calmperson.cellularfield.arcfabmenu
 
 import com.calmperson.arcfabmenu.ArcFabMenu
 import com.calmperson.arcfabmenu.ButtonConfig
-import com.calmperson.presentation.R
-import com.calmperson.presentation.cellularfield.CellularFieldFragment
-import com.calmperson.presentation.cellularfield.CellularFieldFragmentViewModel
-import com.calmperson.presentation.cellularfield.FieldMode
+import com.calmperson.cellularfield.CellularFieldFragment
+import com.calmperson.cellularfield.CellularFieldFragmentViewModel
+import com.calmperson.cellularfield.FieldMode
+import com.calmperson.cellularfield.R
+
 
 class FieldInteractionArcFabMenu(
     fragment: CellularFieldFragment,

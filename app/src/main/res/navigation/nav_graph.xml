@@ -8,7 +8,7 @@
     <fragment
         android:label="Cellular Field"
         android:id="@+id/CellularFieldFragment"
-        android:name="com.calmperson.presentation.cellularfield.CellularFieldFragment"
+        android:name="com.calmperson.cellularfield.CellularFieldFragment"
         tools:layout="@layout/cellular_field_fragment">
     </fragment>
 

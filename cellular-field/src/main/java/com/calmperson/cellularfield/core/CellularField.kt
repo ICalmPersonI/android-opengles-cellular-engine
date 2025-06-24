@@ -1,4 +1,4 @@
-package com.calmperson.presentation.cellularfield.core
+package com.calmperson.cellularfield.core
 
 import com.badlogic.gdx.Application
 import com.badlogic.gdx.ApplicationAdapter

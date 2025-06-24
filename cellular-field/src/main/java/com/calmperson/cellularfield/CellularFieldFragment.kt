@@ -1,6 +1,5 @@
-package com.calmperson.presentation.cellularfield
+package com.calmperson.cellularfield
 
-import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -8,10 +7,11 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
-import com.calmperson.presentation.cellularfield.arcfabmenu.FieldInteractionArcFabMenu
-import com.calmperson.presentation.cellularfield.arcfabmenu.ToolsArcFabMenu
-import com.calmperson.presentation.databinding.CellularFieldFragmentBinding
+import com.calmperson.cellularfield.arcfabmenu.FieldInteractionArcFabMenu
+import com.calmperson.cellularfield.arcfabmenu.ToolsArcFabMenu
+import com.calmperson.cellularfield.databinding.CellularFieldFragmentBinding
 import dagger.hilt.android.AndroidEntryPoint
+
 
 @AndroidEntryPoint
 class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
@@ -27,16 +27,11 @@ class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
     private lateinit var fieldInteractionMenu: FieldInteractionArcFabMenu
     private lateinit var toolsArcFabMenu: ToolsArcFabMenu
 
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-    }
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-
         binding = CellularFieldFragmentBinding.inflate(inflater, container, false)
 
         fieldInteractionMenu = FieldInteractionArcFabMenu(
@@ -64,3 +59,4 @@ class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
 
     }
 }
+

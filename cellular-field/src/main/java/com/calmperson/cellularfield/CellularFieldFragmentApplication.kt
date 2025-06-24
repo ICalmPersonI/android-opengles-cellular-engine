@@ -1,6 +1,5 @@
-package com.calmperson.presentation.cellularfield
+package com.calmperson.cellularfield
 
-import com.calmperson.presentation.cellularfield.core.CellularField
 import android.content.Context
 import android.os.Bundle
 import android.view.GestureDetector
@@ -13,6 +12,7 @@ import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
 import com.badlogic.gdx.math.Vector3
 import com.calmperson.cellularfieldengine.CellState
+import com.calmperson.cellularfield.core.CellularField
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -37,9 +37,10 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
     ): View {
         val config = CellularField.Config(CellularFieldFragmentViewModel.CHUNK_SIZE)
         field = CellularField(viewModel.repository, config)
-        val view = initializeForView(field)
-        initListeners(view)
-        return view
+
+        return initializeForView(field).apply {
+            initListeners(this)
+        }
     }
 
     private fun initListeners(view: View) {
@@ -58,7 +59,12 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         val scrollListener = GestureDetector(
             requireContext(),
             object : GestureDetector.SimpleOnGestureListener() {
-                override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dX: Float, dY: Float): Boolean {
+                override fun onScroll(
+                    e1: MotionEvent?,
+                    e2: MotionEvent,
+                    dX: Float,
+                    dY: Float
+                ): Boolean {
                     moveCamera(dX, dY)
                     return true
                 }
@@ -110,6 +116,10 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
                 viewModel.repository.put(x, y, CellState(0, 0))
             }
         }
+    }
+
+    override fun exit() {
+
     }
 
 }

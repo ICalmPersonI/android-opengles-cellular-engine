@@ -16,7 +16,7 @@
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/cellular_field_fragment_application"
-            android:name="com.calmperson.presentation.cellularfield.CellularFieldFragmentApplication"
+            android:name="com.calmperson.cellularfield.CellularFieldFragmentApplication"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clickable="true"
@@ -26,11 +26,11 @@
 
     <com.calmperson.reveallayout.RevealLayout
         android:id="@+id/cell_brush_size_slider_panel"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:layout_marginTop="15dp"
-        android:layout_marginBottom="70dp"
-        app:layout_orientation="right"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="60dp"
+        android:layout_marginEnd="60dp"
+        app:layout_orientation="bottom"
         tools:ignore="MissingConstraints">
 
         <com.calmperson.directionalslider.DirectionalSlider
@@ -38,7 +38,7 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             app:cornerRadius="40dp"
-            app:direction="vertical"
+            app:direction="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -52,11 +52,9 @@
 
     <com.calmperson.reveallayout.RevealLayout
         android:id="@+id/update_rate_slider_panel"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:layout_marginTop="15dp"
-        android:layout_marginBottom="70dp"
-        app:layout_orientation="left"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_orientation="top"
         tools:ignore="MissingConstraints">
 
         <com.calmperson.directionalslider.DirectionalSlider
@@ -64,7 +62,7 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             app:cornerRadius="40dp"
-            app:direction="vertical"
+            app:direction="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
