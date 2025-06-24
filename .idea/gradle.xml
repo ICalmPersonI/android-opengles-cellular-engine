@@ -11,13 +11,14 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/app" />
-            <option value="$PROJECT_DIR$/arc-fab-menu" />
-            <option value="$PROJECT_DIR$/cellular-field" />
-            <option value="$PROJECT_DIR$/cellular-field-engine" />
             <option value="$PROJECT_DIR$/data" />
-            <option value="$PROJECT_DIR$/directional-slider" />
+            <option value="$PROJECT_DIR$/domain" />
+            <option value="$PROJECT_DIR$/domain/cellular-field-engine" />
             <option value="$PROJECT_DIR$/presentation" />
-            <option value="$PROJECT_DIR$/reveal-layout" />
+            <option value="$PROJECT_DIR$/presentation/arc-fab-menu" />
+            <option value="$PROJECT_DIR$/presentation/cellular-field" />
+            <option value="$PROJECT_DIR$/presentation/directional-slider" />
+            <option value="$PROJECT_DIR$/presentation/reveal-layout" />
           </set>
         </option>
       </GradleProjectSettings>
