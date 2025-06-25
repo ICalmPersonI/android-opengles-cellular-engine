@@ -36,7 +36,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         savedInstanceState: Bundle?
     ): View {
         val config = CellularField.Config(CellularFieldFragmentViewModel.CHUNK_SIZE)
-        field = CellularField(viewModel.repository, config)
+        field = CellularField(viewModel.buffer, config)
 
         return initializeForView(field).apply {
             initListeners(this)
@@ -81,7 +81,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
                             scrollListener.onTouchEvent(event)
                         }
                         else -> {
-                            addCell(event.x, event.y, viewModel.cellBrushSize)
+                            //addCell(event.x, event.y, viewModel.cellBrushSize)
                         }
                     }
                     return true
@@ -99,6 +99,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         field.setZoom(scaleFactor)
     }
 
+    /*
     fun addCell(screenX: Float, screenY: Float, size: Int) {
         val worldCoords = field.camera.unproject(Vector3(screenX, screenY, 0f))
         val worldX = worldCoords.x
@@ -117,6 +118,8 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
             }
         }
     }
+
+     */
 
     override fun exit() {
 

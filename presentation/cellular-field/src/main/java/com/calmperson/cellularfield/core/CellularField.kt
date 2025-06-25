@@ -8,12 +8,12 @@ import com.badlogic.gdx.graphics.Mesh
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.VertexAttribute
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
-import com.calmperson.cellularfieldengine.grid.SpatialGrid
 import com.calmperson.cellularfieldengine.Utils.packCoordinates
+import com.calmperson.cellularfieldengine.grid.SpatialGridBuffer
 import kotlin.math.floor
 
 class CellularField(
-    private val spatialGrid: SpatialGrid, config: Config
+    private val spatialGrid: SpatialGridBuffer, config: Config
 ) : ApplicationAdapter() {
 
     companion object {
@@ -149,18 +149,18 @@ class CellularField(
         for (x in minChunkX..maxChunkX) {
             for (y in minChunkY..maxChunkY) {
                 val chunkHash = packCoordinates(x, y)
-                val chunkCells = spatialGrid.getChunk(chunkHash) ?: continue
+                val data = spatialGrid.grid.getChunk(chunkHash) ?: continue
 
                 val chunk = chunks.getOrPut(chunkHash) {
-                    val cellMesh = Mesh(
+                    val chunkMesh = Mesh(
                         false,
                         maxVerticesPerMesh, maxIndicesPerMesh,
                         VertexAttribute.Position()
                     )
-                    Chunk(cellMesh, x, y, maxVerticesPerMesh, maxIndicesPerMesh, chunkSize)
+                    Chunk(chunkMesh, x, y, maxVerticesPerMesh, maxIndicesPerMesh, chunkSize)
                 }
 
-                chunk.updateMesh(chunkCells, cellSize)
+                chunk.updateMesh(data, cellSize)
                 chunk.mesh.render(cellShader, GL20.GL_TRIANGLES)
             }
         }

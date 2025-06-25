@@ -2,8 +2,8 @@ package com.calmperson.cellularfield
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmperson.cellularfieldengine.grid.SpatialGrid
 import com.calmperson.cellularfieldengine.grid.Cell
+import com.calmperson.cellularfieldengine.grid.SpatialGridBuffer
 import com.calmperson.cellularfieldengine.rule.GameOfLife
 import com.calmperson.cellularfieldengine.rule.Rule
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,23 +24,23 @@ class CellularFieldFragmentViewModel @Inject constructor() : ViewModel() {
 
     var fieldMode: FieldMode = FieldMode.MOVE
     var cellBrushSize: Int = 0
-    var updateRate: Int = 0
 
-    val repository = SpatialGrid(CHUNK_SIZE)
-    private val _currentRule: MutableStateFlow<Rule> = MutableStateFlow(GameOfLife(repository))
+    val buffer = SpatialGridBuffer(CHUNK_SIZE)
+    private val _currentRule: MutableStateFlow<Rule> = MutableStateFlow(GameOfLife(buffer))
     private val _isRunning: MutableStateFlow<Boolean> = MutableStateFlow(currentRule.value.isRunning)
 
     init {
         // Temporary solution
         viewModelScope.launch(Dispatchers.Default) {
-            repository.clear()
+            buffer.nextGrid.clear()
             for (i in -100 until 100) {
                 for (j in -100 until 100) {
                     if (abs(i + j) % Random.Default.nextInt(1, 3) == 0) {
-                        repository.put(i, j, Cell(i, j))
+                        buffer.nextGrid.put(i, j, Cell(i, j))
                     }
                 }
             }
+            buffer.update()
         }
     }
 
@@ -57,6 +57,10 @@ class CellularFieldFragmentViewModel @Inject constructor() : ViewModel() {
     fun stop() {
         currentRule.value.stop()
         _isRunning.value = currentRule.value.isRunning
+    }
+
+    fun setUpdateRate(updateRate: Int) {
+        _currentRule.value.scaleDelay(updateRate)
     }
 
 }

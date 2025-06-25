@@ -1,15 +1,15 @@
 package com.calmperson.cellularfieldengine.rule
 
-import com.calmperson.cellularfieldengine.grid.SpatialGrid
+import com.calmperson.cellularfieldengine.grid.SpatialGridBuffer
 import com.calmperson.cellularfieldengine.grid.Cell
 
 class GameOfLife(
-    private val grid: SpatialGrid
+    private val buffer: SpatialGridBuffer
 ) : Rule() {
 
     override fun step() {
         val candidates = mutableListOf<Pair<Int, Int>>()
-        grid.forEach { x, y, _ ->
+        buffer.grid.forEach { x, y, _ ->
             for (i in -1..1) {
                 for (j in -1..1) {
                     candidates.add(Pair(x + i, y + j))
@@ -17,23 +17,20 @@ class GameOfLife(
             }
         }
 
-        val newGeneration = SpatialGrid(grid.chunkSize)
+        buffer.nextGrid.clear()
         candidates.forEach { (x, y) ->
             val neighbors = countNeighbors(x, y)
-            val cell = grid.get(x, y)
+            val cell = buffer.grid.get(x, y)
             val isAlive = cell != null
 
             if (isAlive && (neighbors == 2 || neighbors == 3)) {
-                newGeneration.put(x, y, cell)
+                buffer.nextGrid.put(x, y, cell)
             } else if (!isAlive && neighbors == 3) {
-                newGeneration.put(x, y, cell ?: Cell(x, y))
+                buffer.nextGrid.put(x, y, cell ?: Cell(x, y))
             }
         }
 
-        grid.clear()
-        newGeneration.forEach { x, y, cell ->
-            grid.put(x, y, cell)
-        }
+        buffer.update()
     }
 
     private fun countNeighbors(x: Int, y: Int): Int {
@@ -41,7 +38,7 @@ class GameOfLife(
         for (i in -1..1) {
             for (j in -1..1) {
                 if (i == 0 && j == 0) continue
-                if (grid.contains(x + i, y + j)) {
+                if (buffer.grid.contains(x + i, y + j)) {
                     count++
                 }
             }
