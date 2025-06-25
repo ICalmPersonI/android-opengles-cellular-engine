@@ -8,12 +8,12 @@ import com.badlogic.gdx.graphics.Mesh
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.VertexAttribute
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
-import com.calmperson.cellularfieldengine.CellRepository
+import com.calmperson.cellularfieldengine.grid.SpatialGrid
 import com.calmperson.cellularfieldengine.Utils.packCoordinates
 import kotlin.math.floor
 
 class CellularField(
-    private val repository: CellRepository, config: Config
+    private val spatialGrid: SpatialGrid, config: Config
 ) : ApplicationAdapter() {
 
     companion object {
@@ -23,9 +23,7 @@ class CellularField(
         private const val MAX_ZOOM = 10f
     }
 
-    data class Config(val chunkSize: Int) {
-
-    }
+    data class Config(val chunkSize: Int)
 
     private val chunkSize: Int = config.chunkSize
     
@@ -37,13 +35,14 @@ class CellularField(
     private lateinit var cellShader: ShaderProgram
     private lateinit var gridShader: ShaderProgram
     private lateinit var grid: Grid
+
     lateinit var camera: OrthographicCamera
 
     val cellSize = 20f
 
 
     override fun create() {
-        Gdx.app.setLogLevel(Application.LOG_DEBUG)
+        Gdx.app.logLevel = Application.LOG_DEBUG
 
         camera = OrthographicCamera()
         camera.setToOrtho(false, Gdx.graphics.width.toFloat(), Gdx.graphics.height.toFloat())
@@ -96,7 +95,6 @@ class CellularField(
         camera.update()
 
         renderGrid()
-
         renderChunks()
     }
 
@@ -151,7 +149,7 @@ class CellularField(
         for (x in minChunkX..maxChunkX) {
             for (y in minChunkY..maxChunkY) {
                 val chunkHash = packCoordinates(x, y)
-                val chunkCells = repository.getChunk(chunkHash) ?: continue
+                val chunkCells = spatialGrid.getChunk(chunkHash) ?: continue
 
                 val chunk = chunks.getOrPut(chunkHash) {
                     val cellMesh = Mesh(

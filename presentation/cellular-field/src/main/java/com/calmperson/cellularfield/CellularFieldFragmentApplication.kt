@@ -11,7 +11,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
 import com.badlogic.gdx.math.Vector3
-import com.calmperson.cellularfieldengine.CellState
+import com.calmperson.cellularfieldengine.grid.Cell
 import com.calmperson.cellularfield.core.CellularField
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -113,7 +113,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         val bottomRight = Pair(cellY + size, cellX + size)
         for (y in topLeft.first..bottomRight.first) {
             for (x in topLeft.second..bottomRight.second) {
-                viewModel.repository.put(x, y, CellState(0, 0))
+                viewModel.repository.put(x, y, Cell(0, 0))
             }
         }
     }

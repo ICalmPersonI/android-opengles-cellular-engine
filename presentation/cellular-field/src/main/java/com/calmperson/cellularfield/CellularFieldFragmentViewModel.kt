@@ -1,13 +1,19 @@
 package com.calmperson.cellularfield
 
 import androidx.lifecycle.ViewModel
-import com.calmperson.cellularfieldengine.CellRepository
-import com.calmperson.cellularfieldengine.GameOfLife
-import com.calmperson.cellularfieldengine.RuleExecutor
+import androidx.lifecycle.viewModelScope
+import com.calmperson.cellularfieldengine.grid.SpatialGrid
+import com.calmperson.cellularfieldengine.grid.Cell
+import com.calmperson.cellularfieldengine.rule.GameOfLife
+import com.calmperson.cellularfieldengine.rule.Rule
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.math.abs
+import kotlin.random.Random
 
 @HiltViewModel
 class CellularFieldFragmentViewModel @Inject constructor() : ViewModel() {
@@ -20,11 +26,25 @@ class CellularFieldFragmentViewModel @Inject constructor() : ViewModel() {
     var cellBrushSize: Int = 0
     var updateRate: Int = 0
 
-    val repository = CellRepository(CHUNK_SIZE)
-    private val _currentRule: MutableStateFlow<RuleExecutor> = MutableStateFlow(GameOfLife(repository))
+    val repository = SpatialGrid(CHUNK_SIZE)
+    private val _currentRule: MutableStateFlow<Rule> = MutableStateFlow(GameOfLife(repository))
     private val _isRunning: MutableStateFlow<Boolean> = MutableStateFlow(currentRule.value.isRunning)
 
-    val currentRule: StateFlow<RuleExecutor>
+    init {
+        // Temporary solution
+        viewModelScope.launch(Dispatchers.Default) {
+            repository.clear()
+            for (i in -100 until 100) {
+                for (j in -100 until 100) {
+                    if (abs(i + j) % Random.Default.nextInt(1, 3) == 0) {
+                        repository.put(i, j, Cell(i, j))
+                    }
+                }
+            }
+        }
+    }
+
+    val currentRule: StateFlow<Rule>
         get() = _currentRule
     val isRunning: StateFlow<Boolean>
         get() = _isRunning

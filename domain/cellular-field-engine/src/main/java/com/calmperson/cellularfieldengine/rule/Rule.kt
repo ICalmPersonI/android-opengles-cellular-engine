@@ -1,11 +1,11 @@
-package com.calmperson.cellularfieldengine
+package com.calmperson.cellularfieldengine.rule
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-abstract class RuleExecutor {
+abstract class Rule {
 
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.Default)
     private var job: Job? = null

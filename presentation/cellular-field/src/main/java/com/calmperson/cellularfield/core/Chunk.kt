@@ -1,7 +1,7 @@
 package com.calmperson.cellularfield.core
 
 import com.badlogic.gdx.graphics.Mesh
-import com.calmperson.cellularfieldengine.CellState
+import com.calmperson.cellularfieldengine.grid.Cell
 
 internal class Chunk(
     val mesh: Mesh,
@@ -12,7 +12,7 @@ internal class Chunk(
     val chunkSize: Int,
 ) {
 
-    fun updateMesh(cells: Array<CellState?>, cellSize: Float) {
+    fun updateMesh(cells: Array<Cell?>, cellSize: Float) {
         val vertices = FloatArray(maxVerticesPerMesh * 3)
         val indices = ShortArray(maxIndicesPerMesh)
         var vertexCount = 0

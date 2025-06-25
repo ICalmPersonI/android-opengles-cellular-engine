@@ -27,7 +27,6 @@ class ToolsArcFabMenu(
         onClick = {
             with(viewModel) {
                 if (isRunning.value) stop() else start()
-                Log.e(TAG, isRunning.value.toString())
             }
         }
     )

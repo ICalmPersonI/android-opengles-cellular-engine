@@ -1,24 +1,27 @@
-package com.calmperson.cellularfieldengine
+package com.calmperson.cellularfieldengine.grid
 
 import com.calmperson.cellularfieldengine.Utils.packCoordinates
 import com.calmperson.cellularfieldengine.Utils.unpackCoordinates
 import java.util.concurrent.ConcurrentHashMap
 
-class CellRepository(
+/**
+ * This class is thread-safe.
+ */
+class SpatialGrid(
     val chunkSize: Int
 ) {
 
-    private val chunks = ConcurrentHashMap<Long, Array<CellState?>>()
+    private val chunks = ConcurrentHashMap<Long, Array<Cell?>>()
 
-    fun put(x: Int, y: Int, cellState: CellState) {
+    fun put(x: Int, y: Int, cell: Cell) {
         val (chunkX, chunkY) = getChunkCoordinates(x, y)
         val chunkKey = packCoordinates(chunkX, chunkY)
-        val chunk = chunks.computeIfAbsent(chunkKey) { Array(chunkSize * chunkSize) { null } }
+        val chunk = chunks.computeIfAbsent(chunkKey) { createChunk() }
         val index = localIndex(x, y, chunkX, chunkY)
-        chunk[index] = cellState
+        chunk[index] = cell
     }
 
-    fun get(x: Int, y: Int): CellState? {
+    fun get(x: Int, y: Int): Cell? {
         val (chunkX, chunkY) = getChunkCoordinates(x, y)
         val chunkKey = packCoordinates(chunkX, chunkY)
         val chunk = chunks[chunkKey] ?: return null
@@ -26,7 +29,7 @@ class CellRepository(
         return chunk[index]
     }
 
-    fun getChunk(hash: Long): Array<CellState?>? {
+    fun getChunk(hash: Long): Array<Cell?>? {
         return chunks[hash]
     }
 
@@ -38,7 +41,7 @@ class CellRepository(
         return chunk[index] != null
     }
 
-    fun forEach(action: (x: Int, y: Int) -> Unit) {
+    fun forEach(action: (x: Int, y: Int, cell: Cell) -> Unit) {
         chunks.forEach { (chunkKey, chunk) ->
             val (chunkX, chunkY) = unpackCoordinates(chunkKey)
             for (i in chunk.indices) {
@@ -46,9 +49,8 @@ class CellRepository(
                 val localY = i / chunkSize
                 val x = chunkX * chunkSize + localX
                 val y = chunkY * chunkSize + localY
-                if (chunk[i] != null) {
-                    action(x, y)
-                }
+                if (chunk[i] == null) continue
+                action(x, y, chunk[i]!!)
             }
         }
     }
@@ -59,6 +61,10 @@ class CellRepository(
 
     private fun getChunkCoordinates(x: Int, y: Int): Pair<Int, Int> {
         return Pair(x.floorDiv(chunkSize), y.floorDiv(chunkSize))
+    }
+
+    private fun createChunk(): Array<Cell?> {
+        return Array<Cell?>(chunkSize * chunkSize) { null }
     }
 
     private fun localIndex(x: Int, y: Int, chunkX: Int, chunkY: Int): Int {
