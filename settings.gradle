@@ -23,14 +23,15 @@ dependencyResolutionManagement {
 rootProject.name = "CellularAutomaton"
 include ':app'
 include ':data'
-include ':domain:cellular-field-engine'
+
 include ':presentation:arc-fab-menu'
 include ':presentation:reveal-layout'
 include ':presentation:directional-slider'
-include ':presentation:cellular-field'
+include ':presentation:cellular-field-fragment'
 
-project(':domain:cellular-field-engine').projectDir = new File('domain/cellular-field-engine')
 project(':presentation:arc-fab-menu').projectDir = new File('presentation/arc-fab-menu')
 project(':presentation:reveal-layout').projectDir = new File('presentation/reveal-layout')
 project(':presentation:directional-slider').projectDir = new File('presentation/directional-slider')
-project(':presentation:cellular-field').projectDir = new File('presentation/cellular-field')
+project(':presentation:cellular-field-fragment').projectDir = new File('presentation/cellular-field-fragment')
+
+include ':cellular-field'
