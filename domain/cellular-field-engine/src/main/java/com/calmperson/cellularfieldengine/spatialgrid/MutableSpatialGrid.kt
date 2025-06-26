@@ -1,15 +1,13 @@
-package com.calmperson.cellularfieldengine.grid
+package com.calmperson.cellularfieldengine.spatialgrid
 
-import com.calmperson.cellularfieldengine.Utils.packCoordinates
-import com.calmperson.cellularfieldengine.Utils.unpackCoordinates
 import java.util.concurrent.ConcurrentHashMap
 
 /**
  * This class is thread-safe.
  */
-class SpatialGrid(
+class MutableSpatialGrid(
     val chunkSize: Int
-) {
+) : SpatialGrid {
 
     private val chunks = ConcurrentHashMap<Long, Array<Cell?>>()
 
@@ -21,7 +19,11 @@ class SpatialGrid(
         chunk[index] = cell
     }
 
-    fun get(x: Int, y: Int): Cell? {
+    fun clear() {
+        chunks.clear()
+    }
+
+    override fun get(x: Int, y: Int): Cell? {
         val (chunkX, chunkY) = getChunkCoordinates(x, y)
         val chunkKey = packCoordinates(chunkX, chunkY)
         val chunk = chunks[chunkKey] ?: return null
@@ -29,11 +31,11 @@ class SpatialGrid(
         return chunk[index]
     }
 
-    fun getChunk(hash: Long): Array<Cell?>? {
+    override fun getChunk(hash: Long): Array<Cell?>? {
         return chunks[hash]
     }
 
-    fun contains(x: Int, y: Int): Boolean {
+    override fun contains(x: Int, y: Int): Boolean {
         val (chunkX, chunkY) = getChunkCoordinates(x, y)
         val chunkKey = packCoordinates(chunkX, chunkY)
         val chunk = chunks[chunkKey] ?: return false
@@ -41,7 +43,7 @@ class SpatialGrid(
         return chunk[index] != null
     }
 
-    fun forEach(action: (x: Int, y: Int, cell: Cell) -> Unit) {
+    override fun forEach(action: (x: Int, y: Int, cell: Cell) -> Unit) {
         chunks.forEach { (chunkKey, chunk) ->
             val (chunkX, chunkY) = unpackCoordinates(chunkKey)
             for (i in chunk.indices) {
@@ -53,10 +55,6 @@ class SpatialGrid(
                 action(x, y, chunk[i]!!)
             }
         }
-    }
-
-    fun clear() {
-        chunks.clear()
     }
 
     private fun getChunkCoordinates(x: Int, y: Int): Pair<Int, Int> {

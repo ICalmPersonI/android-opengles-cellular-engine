@@ -1,10 +1,10 @@
 package com.calmperson.cellularfieldengine.rule
 
-import com.calmperson.cellularfieldengine.grid.SpatialGridBuffer
-import com.calmperson.cellularfieldengine.grid.Cell
+import com.calmperson.cellularfieldengine.spatialgrid.Cell
+import com.calmperson.cellularfieldengine.spatialgrid.SpatialGrid
 
 class GameOfLife(
-    private val buffer: SpatialGridBuffer
+    private val buffer: SpatialGrid.DoubleBuffer
 ) : Rule() {
 
     override fun step() {
@@ -17,20 +17,19 @@ class GameOfLife(
             }
         }
 
-        buffer.nextGrid.clear()
-        candidates.forEach { (x, y) ->
-            val neighbors = countNeighbors(x, y)
-            val cell = buffer.grid.get(x, y)
-            val isAlive = cell != null
+        buffer.update { nextGen ->
+            for ((x, y) in candidates) {
+                val neighbors = countNeighbors(x, y)
+                val cell = buffer.grid.get(x, y)
+                val isAlive = cell != null
 
-            if (isAlive && (neighbors == 2 || neighbors == 3)) {
-                buffer.nextGrid.put(x, y, cell)
-            } else if (!isAlive && neighbors == 3) {
-                buffer.nextGrid.put(x, y, cell ?: Cell(x, y))
+                if (isAlive && (neighbors == 2 || neighbors == 3)) {
+                    nextGen.put(x, y, cell)
+                } else if (!isAlive && neighbors == 3) {
+                    nextGen.put(x, y, cell ?: Cell(x, y))
+                }
             }
         }
-
-        buffer.update()
     }
 
     private fun countNeighbors(x: Int, y: Int): Int {

@@ -1,7 +1,7 @@
 package com.calmperson.cellularfield.core
 
 import com.badlogic.gdx.graphics.Mesh
-import com.calmperson.cellularfieldengine.grid.Cell
+import com.calmperson.cellularfieldengine.spatialgrid.Cell
 
 internal class Chunk(
     val mesh: Mesh,

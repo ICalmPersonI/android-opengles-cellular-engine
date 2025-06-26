@@ -8,12 +8,11 @@ import com.badlogic.gdx.graphics.Mesh
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.VertexAttribute
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
-import com.calmperson.cellularfieldengine.Utils.packCoordinates
-import com.calmperson.cellularfieldengine.grid.SpatialGridBuffer
+import com.calmperson.cellularfieldengine.spatialgrid.SpatialGrid
 import kotlin.math.floor
 
 class CellularField(
-    private val spatialGrid: SpatialGridBuffer, config: Config
+    private val spatialGrid: SpatialGrid.DoubleBuffer, config: Config
 ) : ApplicationAdapter() {
 
     companion object {
@@ -180,5 +179,9 @@ class CellularField(
 
     fun setZoom(scaleFactor: Float) {
         camera.zoom = (camera.zoom * scaleFactor).coerceIn(MIN_ZOOM, MAX_ZOOM)
+    }
+
+    fun packCoordinates(x: Int, y: Int): Long {
+        return (x.toLong() shl 32) or (y.toLong() and 0xFFFFFFFFL)
     }
 }

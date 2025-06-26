@@ -1,4 +1,4 @@
-package com.calmperson.cellularfieldengine.grid
+package com.calmperson.cellularfieldengine.spatialgrid
 
 data class Cell(
     val x: Int,
