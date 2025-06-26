@@ -1,5 +1,6 @@
 package com.calmperson.cellularfieldfragment
 
+import com.badlogic.gdx.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.cellularfield.spatialgrid.Cell
@@ -36,7 +37,7 @@ class CellularFieldFragmentViewModel @Inject constructor() : ViewModel() {
                 for (i in -100 until 100) {
                     for (j in -100 until 100) {
                         if (abs(i + j) % Random.Default.nextInt(1, 3) == 0) {
-                            nextGen.put(i, j, Cell(i, j))
+                            nextGen.put(i, j, Cell(i, j, Color.CYAN))
                         }
                     }
                 }
