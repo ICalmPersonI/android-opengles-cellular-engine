@@ -1,5 +1,7 @@
 package com.calmperson.cellularfield.spatialgrid
 
+import com.calmperson.cellularfield.Utils.packCoordinates
+import com.calmperson.cellularfield.Utils.unpackCoordinates
 import java.util.concurrent.ConcurrentHashMap
 
 /**

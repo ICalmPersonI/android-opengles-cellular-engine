@@ -1,4 +1,4 @@
-package com.calmperson.cellularfield.field
+package com.calmperson.cellularfield.field.grid
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Mesh
@@ -7,10 +7,11 @@ import kotlin.math.ceil
 import kotlin.math.floor
 
 internal class Grid(
-    val grid: Mesh,
+    val mesh: Mesh,
     val border: Mesh,
     val chunkGridSize: Int,
 ) {
+
     fun updateGrid(camera: OrthographicCamera, cellSize: Float) {
         val zoomedWidth = Gdx.graphics.width * camera.zoom
         val zoomedHeight = Gdx.graphics.height * camera.zoom
@@ -51,7 +52,7 @@ internal class Grid(
             vertices[vIndex++] = 0f
         }
 
-        grid.setVertices(vertices)
+        mesh.setVertices(vertices)
     }
 
     fun updateBorders(camera: OrthographicCamera, cellSize: Float) {
