@@ -127,7 +127,13 @@ class CellularField(
     }
 
     private fun renderGrid() {
-        val context = GridRenderer.Context(camera, grid, gridShader, config.gridColor, CELL_SIZE)
+        val context = GridRenderer.Context(
+            camera = camera,
+            grid = grid,
+            shader = gridShader,
+            color = config.gridColor,
+            cellSize = CELL_SIZE
+        )
         when {
             camera.zoom < GridRenderer.Full.MAX_CAMERA_ZOOM -> GridRenderer.Full(context)
             camera.zoom < GridRenderer.OnlyBorder.MAX_CAMERA_ZOOM -> GridRenderer.OnlyBorder(context)
