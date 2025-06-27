@@ -8,14 +8,13 @@ import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.Mesh
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.VertexAttribute
-import com.badlogic.gdx.graphics.VertexAttributes.Usage
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
-import com.calmperson.cellularfield.Utils.packCoordinates
 import com.calmperson.cellularfield.Utils.toRgb
+import com.calmperson.cellularfield.field.chunk.ChunkRenderer
+import com.calmperson.cellularfield.field.chunk.LRUCache
 import com.calmperson.cellularfield.field.grid.Grid
 import com.calmperson.cellularfield.field.grid.GridRenderer
 import com.calmperson.cellularfield.spatialgrid.DoubleBuffer
-import kotlin.math.floor
 
 class CellularField(
     private val spatialGrid: DoubleBuffer, private val config: Config
@@ -26,14 +25,14 @@ class CellularField(
 
         private const val MAX_CACHE_SIZE = 512
 
+        private const val CELL_SIZE = 20f
+
         private const val MIN_ZOOM = 0.1f
         private const val MAX_ZOOM = 10f
 
-        private const val CELL_SIZE = 20f
-
         private const val GRID_CHUNK_SIZE = 10
 
-        private val DEFAULT_BACKGROUND_COLOR = Color.GOLD
+        private val DEFAULT_BACKGROUND_COLOR = Color.BLACK
         private val DEFAULT_GRID_COLOR = Color.WHITE
     }
 
@@ -43,26 +42,15 @@ class CellularField(
         val backgroundColor: Color = DEFAULT_BACKGROUND_COLOR
     )
 
-    private class LRUCache(private val maxSize: Int) : LinkedHashMap<Long, Chunk>(maxSize, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, Chunk>?): Boolean {
-            if (size > maxSize) {
-                eldest?.value?.mesh?.dispose()
-                return true
-            }
-            return false
-        }
-    }
-
-    private val chunkSize: Int = config.chunkSize
-    
-    private val maxVerticesPerMesh = chunkSize * chunkSize * 4
-    private val maxIndicesPerMesh = chunkSize * chunkSize * 6
+    private val maxVerticesPerMesh = config.chunkSize * config.chunkSize * 4
+    private val maxIndicesPerMesh = config.chunkSize * config.chunkSize * 6
 
     private val chunks = LRUCache(MAX_CACHE_SIZE)
 
     private lateinit var cellShader: ShaderProgram
     private lateinit var gridShader: ShaderProgram
     private lateinit var grid: Grid
+    private lateinit var chuckRenderer: ChunkRenderer
 
     lateinit var camera: OrthographicCamera
 
@@ -79,23 +67,25 @@ class CellularField(
             chunkGridSize = GRID_CHUNK_SIZE
         )
 
-        cellShader = ShaderProgram(
-            Gdx.files.classpath("shaders/cell_vertex.glsl").readString(),
-            Gdx.files.classpath("shaders/cell_fragment.glsl").readString()
-        ).apply {
-            if (!isCompiled) {
-                throw RuntimeException("Shader error: $log")
-            }
-        }
+        cellShader = loadShader(
+            vertexPath = "shaders/cell_vertex.glsl",
+            fragmentPath = "shaders/cell_fragment.glsl"
+        )
 
-        gridShader = ShaderProgram(
-            Gdx.files.classpath("shaders/line_vertex.glsl").readString(),
-            Gdx.files.classpath("shaders/line_fragment.glsl").readString()
-        ).apply {
-            if (!isCompiled) {
-                throw RuntimeException("Shader error: $log")
-            }
-        }
+        gridShader = loadShader(
+            vertexPath = "shaders/line_vertex.glsl",
+            fragmentPath = "shaders/line_fragment.glsl"
+        )
+
+        chuckRenderer = ChunkRenderer(
+            spatialGrid = spatialGrid,
+            maxVerticesPerMesh = maxVerticesPerMesh,
+            maxIndicesPerMesh = maxIndicesPerMesh,
+            camera = camera,
+            chunkSize = config.chunkSize,
+            cellSize = CELL_SIZE,
+            shader = cellShader
+        )
 
         Gdx.gl.glEnable(GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
@@ -115,6 +105,22 @@ class CellularField(
         camera.update()
     }
 
+    override fun dispose() {
+        chunks.values.forEach { it.mesh.dispose() }
+        grid.mesh.dispose()
+        grid.border.dispose()
+        chunks.clear()
+    }
+
+    fun moveCamera(deltaX: Float, deltaY: Float) {
+        camera.position.x += deltaX * camera.zoom
+        camera.position.y -= deltaY * camera.zoom
+    }
+
+    fun setZoom(scaleFactor: Float) {
+        camera.zoom = (camera.zoom * scaleFactor).coerceIn(MIN_ZOOM, MAX_ZOOM)
+    }
+
     private fun renderBackground() {
         val (r, g, b) = config.backgroundColor.toRgb()
         Gdx.gl.glClearColor(r, g, b, 1f)
@@ -130,62 +136,17 @@ class CellularField(
     }
 
     private fun renderChunks() {
-        cellShader.bind()
-        cellShader.setUniformMatrix("u_projTrans", camera.combined)
-        renderVisibleChunks()
+        chuckRenderer.setUniformMatrix()
+        chuckRenderer.renderVisibleChunks(chunks)
     }
 
-    private fun renderVisibleChunks() {
-        val zoomedWidth = Gdx.graphics.width * camera.zoom
-        val zoomedHeight = Gdx.graphics.height * camera.zoom
-        val halfWidth = zoomedWidth * 0.5f
-        val halfHeight = zoomedHeight * 0.5f
-
-        val camLeft = (camera.position.x - halfWidth) / CELL_SIZE
-        val camRight = (camera.position.x + halfWidth) / CELL_SIZE
-        val camBottom = (camera.position.y - halfHeight) / CELL_SIZE
-        val camTop = (camera.position.y + halfHeight) / CELL_SIZE
-
-        val minChunkX = floor(camLeft / chunkSize).toInt()
-        val maxChunkX = floor(camRight / chunkSize).toInt()
-        val minChunkY = floor(camBottom / chunkSize).toInt()
-        val maxChunkY = floor(camTop / chunkSize).toInt()
-
-        for (x in minChunkX..maxChunkX) {
-            for (y in minChunkY..maxChunkY) {
-                val chunkHash = packCoordinates(x, y)
-                val data = spatialGrid.grid.getChunk(chunkHash) ?: continue
-
-                val chunk = chunks.getOrPut(chunkHash) {
-                    val chunkMesh = Mesh(
-                        false,
-                        maxVerticesPerMesh, maxIndicesPerMesh,
-                        VertexAttribute(Usage.Position, 3, "a_position"),
-                        VertexAttribute(Usage.ColorPacked, 4, "a_color")
-                    )
-                    Chunk(chunkMesh, x, y, maxVerticesPerMesh, maxIndicesPerMesh, chunkSize)
-                }
-
-                chunk.updateMesh(data, CELL_SIZE)
-                chunk.mesh.render(cellShader, GL20.GL_TRIANGLES)
-            }
+    private fun loadShader(vertexPath: String, fragmentPath: String): ShaderProgram = ShaderProgram(
+        Gdx.files.classpath(vertexPath).readString(),
+        Gdx.files.classpath(fragmentPath).readString()
+    ).also {
+        if (!it.isCompiled) {
+            throw RuntimeException("Shader error: $it.log")
         }
-    }
-
-    override fun dispose() {
-        chunks.values.forEach { it.mesh.dispose() }
-        grid.mesh.dispose()
-        grid.border.dispose()
-        chunks.clear()
-    }
-
-    fun moveCamera(deltaX: Float, deltaY: Float) {
-        camera.position.x += deltaX * camera.zoom
-        camera.position.y -= deltaY * camera.zoom
-    }
-
-    fun setZoom(scaleFactor: Float) {
-        camera.zoom = (camera.zoom * scaleFactor).coerceIn(MIN_ZOOM, MAX_ZOOM)
     }
 
 }

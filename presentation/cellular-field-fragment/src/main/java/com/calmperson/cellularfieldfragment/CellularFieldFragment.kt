@@ -56,7 +56,6 @@ class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
     }
 
     override fun exit() {
-
     }
 }
 

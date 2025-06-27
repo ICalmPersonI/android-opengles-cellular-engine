@@ -1,4 +1,4 @@
-package com.calmperson.cellularfield.field
+package com.calmperson.cellularfield.field.chunk
 
 import com.badlogic.gdx.graphics.Mesh
 import com.calmperson.cellularfield.spatialgrid.Cell
@@ -26,7 +26,7 @@ internal class Chunk(
             val worldY = (chunkY * chunkSize + localY) * cellSize
 
             val color = cell.color.toFloatBits()
-            
+
             val vOffset = index * 16
             vertices[vOffset] = worldX; vertices[vOffset + 1] = worldY; vertices[vOffset + 2] = 0f; vertices[vOffset + 3] = color
             vertices[vOffset + 4] = worldX + cellSize; vertices[vOffset + 5] = worldY; vertices[vOffset + 6] = 0f; vertices[vOffset + 7] = color
