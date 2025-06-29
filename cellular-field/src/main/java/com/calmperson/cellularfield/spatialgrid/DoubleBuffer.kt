@@ -1,8 +1,5 @@
 package com.calmperson.cellularfield.spatialgrid
 
-/**
- * This class is thread-safe.
- */
 class DoubleBuffer(chunkSize: Int) {
 
     @Volatile private var _grid: MutableSpatialGrid = MutableSpatialGrid(chunkSize)

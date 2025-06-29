@@ -8,11 +8,11 @@ import com.badlogic.gdx.graphics.VertexAttribute
 import com.badlogic.gdx.graphics.VertexAttributes.Usage
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.calmperson.cellularfield.Utils.packCoordinates
-import com.calmperson.cellularfield.spatialgrid.DoubleBuffer
+import com.calmperson.cellularfield.spatialgrid.SpatialGridController
 import kotlin.math.floor
 
 internal class ChunkRenderer(
-    private val spatialGrid: DoubleBuffer,
+    private val spatialGridController: SpatialGridController,
     private val maxVerticesPerMesh: Int,
     private val maxIndicesPerMesh: Int,
     private val camera: OrthographicCamera,
@@ -45,7 +45,7 @@ internal class ChunkRenderer(
         for (x in minChunkX..maxChunkX) {
             for (y in minChunkY..maxChunkY) {
                 val chunkHash = packCoordinates(x, y)
-                val data = spatialGrid.grid.getChunk(chunkHash) ?: continue
+                val data = spatialGridController.getChunk(chunkHash) ?: continue
 
                 val chunk = chunks.getOrPut(chunkHash) {
                     val chunkMesh = Mesh(

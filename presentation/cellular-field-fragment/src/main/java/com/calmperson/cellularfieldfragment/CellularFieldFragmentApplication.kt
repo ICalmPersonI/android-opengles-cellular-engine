@@ -1,7 +1,9 @@
 package com.calmperson.cellularfieldfragment
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.GestureDetector
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -10,7 +12,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
+import com.badlogic.gdx.math.Vector3
 import com.calmperson.cellularfield.field.CellularField
+import com.calmperson.cellularfield.spatialgrid.Cell
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -20,9 +24,12 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         private val TAG = this::class.simpleName
     }
 
-    private lateinit var field: CellularField
-
     private val viewModel: CellularFieldFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private val field: CellularField by lazy {
+        val config = CellularField.Config(CellularFieldFragmentViewModel.CHUNK_SIZE)
+        CellularField(viewModel.controller, config)
+    }
+
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -33,9 +40,6 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val config = CellularField.Config(CellularFieldFragmentViewModel.CHUNK_SIZE)
-        field = CellularField(viewModel.buffer, config)
-
         return initializeForView(field).apply {
             initListeners(this)
         }
@@ -71,6 +75,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
 
         view.setOnTouchListener(
             object : View.OnTouchListener {
+                @SuppressLint("ClickableViewAccessibility")
                 override fun onTouch(p0: View?, event: MotionEvent?): Boolean {
                     if (event == null) return false
                     when(viewModel.fieldMode) {
@@ -79,7 +84,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
                             scrollListener.onTouchEvent(event)
                         }
                         else -> {
-                            //addCell(event.x, event.y, viewModel.cellBrushSize)
+                            addCell(event.x, event.y, viewModel.cellBrushSize)
                         }
                     }
                     return true
@@ -97,27 +102,13 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         field.setZoom(scaleFactor)
     }
 
-    /*
     fun addCell(screenX: Float, screenY: Float, size: Int) {
-        val worldCoords = field.camera.unproject(Vector3(screenX, screenY, 0f))
-        val worldX = worldCoords.x
-        val worldY = worldCoords.y
-
-        val cellX = (worldX / field.cellSize).toInt()
-        val cellY = (worldY / field.cellSize).toInt()
-
-        //viewModel.repository.put(cellX, cellY, CellState(0, 0))
-
-        val topLeft = Pair(cellY - size, cellX - size)
-        val bottomRight = Pair(cellY + size, cellX + size)
-        for (y in topLeft.first..bottomRight.first) {
-            for (x in topLeft.second..bottomRight.second) {
-                viewModel.repository.put(x, y, Cell(0, 0))
-            }
+        field.onClick(screenX, screenY) { x, y ->
+            Array<Cell>(size * size) { index ->
+                Cell(x.toInt() + (index / size), y.toInt() + (index % size))
+            }.also { viewModel.addCells(it) }
         }
     }
-
-     */
 
     override fun exit() {
 

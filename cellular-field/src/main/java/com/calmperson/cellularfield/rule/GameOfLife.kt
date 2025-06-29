@@ -1,35 +1,38 @@
 package com.calmperson.cellularfield.rule
 
 import com.calmperson.cellularfield.spatialgrid.Cell
-import com.calmperson.cellularfield.spatialgrid.DoubleBuffer
+import com.calmperson.cellularfield.spatialgrid.SpatialGridController
 
 class GameOfLife(
-    private val buffer: DoubleBuffer
+    private val spatialGridController: SpatialGridController
 ) : Rule() {
 
     override fun step() {
         val candidates = mutableListOf<Pair<Int, Int>>()
-        buffer.grid.forEach { x, y, _ ->
+        var size = 0
+        spatialGridController.buffer.grid.forEach { x, y, _ ->
             for (i in -1..1) {
                 for (j in -1..1) {
                     candidates.add(Pair(x + i, y + j))
+                    size++
                 }
             }
         }
 
-        buffer.update { nextGen ->
-            for ((x, y) in candidates) {
-                val neighbors = countNeighbors(x, y)
-                val cell = buffer.grid.get(x, y)
-                val isAlive = cell != null
+        Array<Cell?>(size) { i ->
+            val (x, y) = candidates[i]
+            val neighbors = countNeighbors(x, y)
+            val cell = spatialGridController.buffer.grid.get(x, y)
+            val isAlive = cell != null
 
-                if (isAlive && (neighbors == 2 || neighbors == 3)) {
-                    nextGen.put(x, y, cell)
-                } else if (!isAlive && neighbors == 3) {
-                    nextGen.put(x, y, cell ?: Cell(x, y))
-                }
+            if (isAlive && (neighbors == 2 || neighbors == 3)) {
+                cell
+            } else if (!isAlive && neighbors == 3) {
+                cell ?: Cell(x, y)
+            } else {
+                null
             }
-        }
+        }.also { spatialGridController.update(it) }
     }
 
     private fun countNeighbors(x: Int, y: Int): Int {
@@ -37,7 +40,7 @@ class GameOfLife(
         for (i in -1..1) {
             for (j in -1..1) {
                 if (i == 0 && j == 0) continue
-                if (buffer.grid.contains(x + i, y + j)) {
+                if (spatialGridController.buffer.grid.contains(x + i, y + j)) {
                     count++
                 }
             }

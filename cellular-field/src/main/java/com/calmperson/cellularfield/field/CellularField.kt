@@ -9,15 +9,16 @@ import com.badlogic.gdx.graphics.Mesh
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.VertexAttribute
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
+import com.badlogic.gdx.math.Vector3
 import com.calmperson.cellularfield.Utils.toRgb
 import com.calmperson.cellularfield.field.chunk.ChunkRenderer
 import com.calmperson.cellularfield.field.chunk.LRUCache
 import com.calmperson.cellularfield.field.grid.Grid
 import com.calmperson.cellularfield.field.grid.GridRenderer
-import com.calmperson.cellularfield.spatialgrid.DoubleBuffer
+import com.calmperson.cellularfield.spatialgrid.SpatialGridController
 
 class CellularField(
-    private val spatialGrid: DoubleBuffer, private val config: Config
+    private val spatialGridController: SpatialGridController, private val config: Config
 ) : ApplicationAdapter() {
 
     companion object {
@@ -47,12 +48,11 @@ class CellularField(
 
     private val chunks = LRUCache(MAX_CACHE_SIZE)
 
+    private lateinit var camera: OrthographicCamera
     private lateinit var cellShader: ShaderProgram
     private lateinit var gridShader: ShaderProgram
     private lateinit var grid: Grid
     private lateinit var chuckRenderer: ChunkRenderer
-
-    lateinit var camera: OrthographicCamera
 
     override fun create() {
         Gdx.app.logLevel = Application.LOG_DEBUG
@@ -78,7 +78,7 @@ class CellularField(
         )
 
         chuckRenderer = ChunkRenderer(
-            spatialGrid = spatialGrid,
+            spatialGridController = spatialGridController,
             maxVerticesPerMesh = maxVerticesPerMesh,
             maxIndicesPerMesh = maxIndicesPerMesh,
             camera = camera,
@@ -119,6 +119,13 @@ class CellularField(
 
     fun setZoom(scaleFactor: Float) {
         camera.zoom = (camera.zoom * scaleFactor).coerceIn(MIN_ZOOM, MAX_ZOOM)
+    }
+
+    fun onClick(screenX: Float, screenY: Float, action: (x: Float, y: Float) -> Unit) {
+        val worldCoordinates = camera.unproject(Vector3(screenX, screenY, 0f))
+        val x = worldCoordinates.x / CELL_SIZE
+        val y = worldCoordinates.y / CELL_SIZE
+        action(x, y)
     }
 
     private fun renderBackground() {
