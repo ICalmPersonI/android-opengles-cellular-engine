@@ -95,8 +95,8 @@ class CellularField(
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
         camera.update()
         renderBackground()
-        renderGrid()
         renderChunks()
+        renderGrid()
     }
 
     override fun resize(width: Int, height: Int) {
