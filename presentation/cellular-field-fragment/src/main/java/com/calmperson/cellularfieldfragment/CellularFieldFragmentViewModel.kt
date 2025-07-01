@@ -21,7 +21,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
 ) : ViewModel() {
 
     companion object {
-        const val CHUNK_SIZE = 64
+        const val CHUNK_SIZE = 32
     }
 
     val controller: SpatialGridController = SpatialGridController(CHUNK_SIZE)
@@ -33,16 +33,15 @@ class CellularFieldFragmentViewModel @Inject constructor(
     init {
         // Temporary solution
         viewModelScope.launch(Dispatchers.Default) {
-            val nextGen = mutableListOf<Cell>()
-            for (i in -100 until 100) {
-                for (j in -100 until 100) {
-                    if (abs(i + j) % Random.Default.nextInt(1, 3) == 0) {
-                        nextGen.add(Cell(i, j, Color.GRAY))
+            val cells = mutableListOf<Cell>()
+            for (x in -500 until 500) {
+                for (y in -500 until 500) {
+                    if (abs(x + y) % Random.Default.nextInt(1, 3) == 0) {
+                        cells.add(Cell(x, y, Color.GRAY))
                     }
                 }
             }
-
-            controller.update(nextGen.toTypedArray())
+            controller.addCells(cells.toTypedArray())
         }
     }
 
@@ -63,9 +62,8 @@ class CellularFieldFragmentViewModel @Inject constructor(
         controller.scaleDelay(updateRate)
     }
 
-    fun addCells(cells: Array<Cell>) {
-        controller.addCells(cells)
-        controller.update(emptyArray())
+    fun addCells(cells: List<Cell>) {
+        controller.addCells(cells.toTypedArray())
     }
 
     override fun onCleared() {

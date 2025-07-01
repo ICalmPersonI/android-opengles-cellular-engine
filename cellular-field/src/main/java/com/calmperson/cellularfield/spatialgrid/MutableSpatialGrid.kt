@@ -1,7 +1,8 @@
 package com.calmperson.cellularfield.spatialgrid
 
-import com.calmperson.cellularfield.Utils.packCoordinates
-import com.calmperson.cellularfield.Utils.unpackCoordinates
+import com.calmperson.cellularfield.spatialgrid.SpatialGrid.Companion.packCoordinates
+import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 
 /**
  * This class is not thread-safe.
@@ -10,16 +11,19 @@ class MutableSpatialGrid(
     val chunkSize: Int
 ) : SpatialGrid {
 
-    private val chunks = HashMap<Long, Array<Cell?>>()
-    private val cells = mutableListOf<Cell>()
+    private val chunks = Long2ObjectOpenHashMap<BooleanArray>()
+    private val cells = Long2BooleanOpenHashMap() // Only for read
 
-    fun put(x: Int, y: Int, cell: Cell) {
-        cells.add(cell)
-        val (chunkX, chunkY) = getChunkCoordinates(x, y)
-        val chunkKey = packCoordinates(chunkX, chunkY)
-        val chunk = chunks.computeIfAbsent(chunkKey) { createChunk() }
+    fun put(x: Int, y: Int) {
+        val (chunkX, chunkY) = getChunkXY(x, y)
+        val chunkHash = packCoordinates(chunkX, chunkY)
+        if (chunks[chunkHash] == null) chunks[chunkHash] = createChunk()
+        val chunk = chunks[chunkHash ]
         val index = localIndex(x, y, chunkX, chunkY)
-        chunk[index] = cell
+        chunk[index] = true
+
+        val cellHash = packCoordinates(x, y)
+        cells[cellHash] = true
     }
 
     fun clear() {
@@ -27,53 +31,31 @@ class MutableSpatialGrid(
         cells.clear()
     }
 
-    override fun get(x: Int, y: Int): Cell? {
-        val (chunkX, chunkY) = getChunkCoordinates(x, y)
-        val chunkKey = packCoordinates(chunkX, chunkY)
-        val chunk = chunks[chunkKey] ?: return null
+    override fun get(x: Int, y: Int): Boolean {
+        val (chunkX, chunkY) = getChunkXY(x, y)
+        val hash = packCoordinates(chunkX, chunkY)
+        val chunk = chunks[hash] ?: return false
         val index = localIndex(x, y, chunkX, chunkY)
         return chunk[index]
     }
 
-    override fun getChunk(hash: Long): Array<Cell?>? {
+    override fun getChunk(hash: Long): BooleanArray? {
         return chunks[hash]
     }
 
-    override fun contains(x: Int, y: Int): Boolean {
-        val (chunkX, chunkY) = getChunkCoordinates(x, y)
-        val chunkKey = packCoordinates(chunkX, chunkY)
-        val chunk = chunks[chunkKey] ?: return false
-        val index = localIndex(x, y, chunkX, chunkY)
-        return chunk[index] != null
+    override fun getCells(): Long2BooleanOpenHashMap = cells
+
+    private fun createChunk(): BooleanArray {
+        return BooleanArray(chunkSize * chunkSize)
     }
 
-    override fun getCells(): List<Cell> = cells
-
-    override fun forEach(action: (x: Int, y: Int, cell: Cell) -> Unit) {
-        chunks.forEach { (chunkKey, chunk) ->
-            val (chunkX, chunkY) = unpackCoordinates(chunkKey)
-            for (i in chunk.indices) {
-                val localX = i % chunkSize
-                val localY = i / chunkSize
-                val x = chunkX * chunkSize + localX
-                val y = chunkY * chunkSize + localY
-                if (chunk[i] == null) continue
-                action(x, y, chunk[i]!!)
-            }
-        }
+    private fun getChunkXY(globalX: Int, globalY: Int): Pair<Int, Int> {
+        return Pair(globalX.floorDiv(chunkSize), globalY.floorDiv(chunkSize))
     }
 
-    private fun getChunkCoordinates(x: Int, y: Int): Pair<Int, Int> {
-        return Pair(x.floorDiv(chunkSize), y.floorDiv(chunkSize))
-    }
-
-    private fun createChunk(): Array<Cell?> {
-        return Array<Cell?>(chunkSize * chunkSize) { null }
-    }
-
-    private fun localIndex(x: Int, y: Int, chunkX: Int, chunkY: Int): Int {
-        val localX = x - chunkX * chunkSize
-        val localY = y - chunkY * chunkSize
+    private fun localIndex(globalX: Int, globalY: Int, chunkX: Int, chunkY: Int): Int {
+        val localX = globalX - chunkX * chunkSize
+        val localY = globalY - chunkY * chunkSize
         return localX + localY * chunkSize
     }
 

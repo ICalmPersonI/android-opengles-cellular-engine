@@ -104,9 +104,13 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
 
     fun addCell(screenX: Float, screenY: Float, size: Int) {
         field.onClick(screenX, screenY) { x, y ->
-            Array<Cell>(size * size) { index ->
-                Cell(x.toInt() + (index / size), y.toInt() + (index % size))
-            }.also { viewModel.addCells(it) }
+            val cells = mutableListOf<Cell>()
+            for (i in -size..size) {
+                for (j in -size..size) {
+                    cells.add(Cell(x.toInt() + i, y.toInt() + j))
+                }
+            }
+            viewModel.addCells(cells)
         }
     }
 

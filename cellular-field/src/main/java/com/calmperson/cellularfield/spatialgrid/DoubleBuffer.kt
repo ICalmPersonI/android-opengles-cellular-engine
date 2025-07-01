@@ -8,9 +8,13 @@ class DoubleBuffer(chunkSize: Int) {
     val grid: SpatialGrid
         get() = _grid
 
-    fun update(block: (MutableSpatialGrid) -> Unit) {
+    fun update(cells: LongArray) {
         _nextGrid.clear()
-        block(_nextGrid)
+        for (hash in cells) {
+            if (hash == Long.MAX_VALUE) continue
+            val (x, y) = SpatialGrid.Companion.unpackCoordinates(hash)
+            _nextGrid.put(x, y)
+        }
         swap()
     }
 

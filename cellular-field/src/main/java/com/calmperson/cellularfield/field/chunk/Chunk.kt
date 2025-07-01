@@ -1,5 +1,6 @@
 package com.calmperson.cellularfield.field.chunk
 
+import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Mesh
 import com.calmperson.cellularfield.spatialgrid.Cell
 
@@ -12,20 +13,20 @@ internal class Chunk(
     val chunkSize: Int,
 ) {
 
-    fun updateMesh(cells: Array<Cell?>, cellSize: Float) {
+    fun updateMesh(cells: BooleanArray, cellSize: Float) {
         val vertices = FloatArray(maxVerticesPerMesh * 7) // x, y, z, color (4 + 3 = 7)
         val indices = ShortArray(maxIndicesPerMesh)
 
         val cellsCount = chunkSize * chunkSize
         for (index in 0 until cellsCount) {
-            val cell = cells[index] ?: continue
+            if (!cells[index]) continue
 
             val localX = index % chunkSize
             val localY = index / chunkSize
             val worldX = (chunkX * chunkSize + localX) * cellSize
             val worldY = (chunkY * chunkSize + localY) * cellSize
 
-            val color = cell.color.toFloatBits()
+            val color = Color.GRAY.toFloatBits()//cell.color.toFloatBits()
 
             val vOffset = index * 16
             vertices[vOffset] = worldX; vertices[vOffset + 1] = worldY; vertices[vOffset + 2] = 0f; vertices[vOffset + 3] = color

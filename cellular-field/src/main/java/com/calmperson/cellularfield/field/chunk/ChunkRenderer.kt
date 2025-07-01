@@ -7,7 +7,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.VertexAttribute
 import com.badlogic.gdx.graphics.VertexAttributes.Usage
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
-import com.calmperson.cellularfield.Utils.packCoordinates
+import com.calmperson.cellularfield.spatialgrid.SpatialGrid.Companion.packCoordinates
 import com.calmperson.cellularfield.spatialgrid.SpatialGridController
 import kotlin.math.floor
 
