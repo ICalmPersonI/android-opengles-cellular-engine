@@ -1,6 +1,6 @@
 package com.calmperson.cellularfield.spatialgrid
 
-import com.calmperson.cellularfield.spatialgrid.SpatialGrid.Companion.packCoordinates
+import com.calmperson.cellularfield.spatialgrid.SpatialHash.packCoordinates
 import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 
@@ -18,7 +18,7 @@ class MutableSpatialGrid(
         val (chunkX, chunkY) = getChunkXY(x, y)
         val chunkHash = packCoordinates(chunkX, chunkY)
         if (chunks[chunkHash] == null) chunks[chunkHash] = createChunk()
-        val chunk = chunks[chunkHash ]
+        val chunk = chunks[chunkHash]
         val index = localIndex(x, y, chunkX, chunkY)
         chunk[index] = true
 
@@ -32,11 +32,8 @@ class MutableSpatialGrid(
     }
 
     override fun get(x: Int, y: Int): Boolean {
-        val (chunkX, chunkY) = getChunkXY(x, y)
-        val hash = packCoordinates(chunkX, chunkY)
-        val chunk = chunks[hash] ?: return false
-        val index = localIndex(x, y, chunkX, chunkY)
-        return chunk[index]
+        val hash = packCoordinates(x, y)
+        return cells[hash]
     }
 
     override fun getChunk(hash: Long): BooleanArray? {

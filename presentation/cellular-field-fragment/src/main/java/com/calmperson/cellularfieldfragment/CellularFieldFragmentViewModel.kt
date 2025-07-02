@@ -3,10 +3,11 @@ package com.calmperson.cellularfieldfragment
 import com.badlogic.gdx.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmperson.cellularfield.spatialgrid.Cell
+import com.calmperson.cellularfield.doublebuffer.DoubleBuffer
+import com.calmperson.cellularfield.doublebuffer.DoubleBufferUpdateController
 import com.calmperson.cellularfield.rule.GameOfLife
-import com.calmperson.cellularfield.rule.Rule
-import com.calmperson.cellularfield.spatialgrid.SpatialGridController
+import com.calmperson.cellularfield.field.CellData
+import com.calmperson.cellularfield.field.CellDataHolder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +25,12 @@ class CellularFieldFragmentViewModel @Inject constructor(
         const val CHUNK_SIZE = 32
     }
 
-    val controller: SpatialGridController = SpatialGridController(CHUNK_SIZE)
+    val buffer = DoubleBuffer(CHUNK_SIZE)
+    val updateController = DoubleBufferUpdateController(buffer)
+    val rule = GameOfLife(updateController, viewModelScope)
+    val cellDataHolder = CellDataHolder()
+
+
     var fieldMode: FieldMode = FieldMode.MOVE
     var cellBrushSize: Int = 0
 
@@ -33,15 +39,17 @@ class CellularFieldFragmentViewModel @Inject constructor(
     init {
         // Temporary solution
         viewModelScope.launch(Dispatchers.Default) {
-            val cells = mutableListOf<Cell>()
-            for (x in -500 until 500) {
-                for (y in -500 until 500) {
+            val coords = mutableListOf<Pair<Int, Int>>()
+            for (x in -100 until 100) {
+                for (y in -100 until 100) {
                     if (abs(x + y) % Random.Default.nextInt(1, 3) == 0) {
-                        cells.add(Cell(x, y, Color.GRAY))
+                        val cellData = CellData(Color.GRAY, 0)
+                        cellDataHolder.put(x, y, cellData)
+                        coords.add(Pair(x, y))
                     }
                 }
             }
-            controller.addCells(cells.toTypedArray())
+            updateController.addCells(coords, true)
         }
     }
 
@@ -49,26 +57,29 @@ class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     fun start() {
-        controller.start()
-        _isRunning.value = controller.rule.isRunning
+        rule.start()
+        _isRunning.value = rule.isRunning
     }
 
     fun stop() {
-        controller.stop()
-        _isRunning.value = controller.rule.isRunning
+        rule.stop()
+        _isRunning.value = rule.isRunning
     }
 
     fun setUpdateRate(updateRate: Int) {
-        controller.scaleDelay(updateRate)
+        rule.scaleDelay(updateRate)
     }
 
-    fun addCells(cells: List<Cell>) {
-        controller.addCells(cells.toTypedArray())
+    fun addCells(cellData: List<Pair<Int, Int>>) {
+        cellData.forEach { (x, y) ->
+            cellDataHolder.put(x, y, CellData(color = Color.WHITE, generation = 0))
+        }
+        updateController.addCells(cellData, false)
     }
 
     override fun onCleared() {
         super.onCleared()
-        //controller.clear()
+        rule.stop()
     }
 
 }

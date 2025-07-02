@@ -1,18 +1,22 @@
 package com.calmperson.cellularfield.rule
 
+import com.calmperson.cellularfield.doublebuffer.DoubleBufferUpdateController
+import com.calmperson.cellularfield.spatialgrid.SpatialGrid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-abstract class Rule {
+abstract class Rule(
+    private val updateController: DoubleBufferUpdateController,
+    private val coroutineScope: CoroutineScope
+) {
 
     companion object {
         private const val BASE_DELAY_DURATION = 10L
     }
 
-    private val scope: CoroutineScope = CoroutineScope(Dispatchers.Default)
     private var job: Job? = null
 
     private var _isRunning = false
@@ -25,9 +29,9 @@ abstract class Rule {
     fun start() {
         if (_isRunning) return
         _isRunning = true
-        job = scope.launch {
-            while (isRunning) {
-                step()
+        job = coroutineScope.launch(Dispatchers.Default) {
+            while (_isRunning) {
+                step(updateController.buffer.currentGrid)
                 delay(delayDuration)
             }
         }
@@ -42,6 +46,10 @@ abstract class Rule {
         delayDuration = BASE_DELAY_DURATION * factor
     }
 
-    protected abstract fun step()
+    fun update(cells: LongArray) {
+        updateController.update(cells)
+    }
+
+    protected abstract fun step(grid: SpatialGrid)
 
 }

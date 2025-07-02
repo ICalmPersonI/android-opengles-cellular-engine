@@ -3,7 +3,6 @@ package com.calmperson.cellularfieldfragment
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
-import android.util.Log
 import android.view.GestureDetector
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -12,9 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
-import com.badlogic.gdx.math.Vector3
 import com.calmperson.cellularfield.field.CellularField
-import com.calmperson.cellularfield.spatialgrid.Cell
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -27,7 +24,11 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
     private val viewModel: CellularFieldFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val field: CellularField by lazy {
         val config = CellularField.Config(CellularFieldFragmentViewModel.CHUNK_SIZE)
-        CellularField(viewModel.controller, config)
+        CellularField(
+            config = config,
+            doubleBuffer = viewModel.buffer,
+            cellDataHolder = viewModel.cellDataHolder
+        )
     }
 
 
@@ -104,13 +105,13 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
 
     fun addCell(screenX: Float, screenY: Float, size: Int) {
         field.onClick(screenX, screenY) { x, y ->
-            val cells = mutableListOf<Cell>()
+            val cellData = mutableListOf<Pair<Int, Int>>()
             for (i in -size..size) {
                 for (j in -size..size) {
-                    cells.add(Cell(x.toInt() + i, y.toInt() + j))
+                    cellData.add(Pair(x.toInt() + i, y.toInt() + j))
                 }
             }
-            viewModel.addCells(cells)
+            viewModel.addCells(cellData)
         }
     }
 
