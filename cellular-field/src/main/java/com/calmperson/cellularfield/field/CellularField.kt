@@ -20,7 +20,7 @@ import com.calmperson.cellularfield.field.grid.GridRenderer
 class CellularField(
     private val config: Config,
     private val doubleBuffer: DoubleBuffer,
-    private val cellDataHolder: CellDataHolder
+    private val cellDataHolder: CellDataHolderDoubleBuffer
 ) : ApplicationAdapter() {
 
     companion object {

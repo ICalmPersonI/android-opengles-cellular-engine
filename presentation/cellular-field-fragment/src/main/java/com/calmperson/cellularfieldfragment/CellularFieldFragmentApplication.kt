@@ -26,8 +26,8 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         val config = CellularField.Config(CellularFieldFragmentViewModel.CHUNK_SIZE)
         CellularField(
             config = config,
-            doubleBuffer = viewModel.buffer,
-            cellDataHolder = viewModel.cellDataHolder
+            doubleBuffer = viewModel.spatialGridBuffer,
+            cellDataHolder = viewModel.cellDataHolderBuffer
         )
     }
 

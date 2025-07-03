@@ -7,7 +7,7 @@ import com.calmperson.cellularfield.doublebuffer.DoubleBuffer
 import com.calmperson.cellularfield.doublebuffer.DoubleBufferUpdateController
 import com.calmperson.cellularfield.rule.GameOfLife
 import com.calmperson.cellularfield.field.CellData
-import com.calmperson.cellularfield.field.CellDataHolder
+import com.calmperson.cellularfield.field.CellDataHolderDoubleBuffer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,10 +25,10 @@ class CellularFieldFragmentViewModel @Inject constructor(
         const val CHUNK_SIZE = 32
     }
 
-    val buffer = DoubleBuffer(CHUNK_SIZE)
-    val updateController = DoubleBufferUpdateController(buffer)
-    val rule = GameOfLife(updateController, viewModelScope)
-    val cellDataHolder = CellDataHolder()
+    val spatialGridBuffer = DoubleBuffer(CHUNK_SIZE)
+    val cellDataHolderBuffer = CellDataHolderDoubleBuffer()
+    val updateController = DoubleBufferUpdateController(spatialGridBuffer)
+    val rule = GameOfLife(updateController, viewModelScope, cellDataHolderBuffer)
 
 
     var fieldMode: FieldMode = FieldMode.MOVE
@@ -44,7 +44,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
                 for (y in -100 until 100) {
                     if (abs(x + y) % Random.Default.nextInt(1, 3) == 0) {
                         val cellData = CellData(Color.GRAY, 0)
-                        cellDataHolder.put(x, y, cellData)
+                        cellDataHolderBuffer.currentGrid.put(x, y, cellData)
                         coords.add(Pair(x, y))
                     }
                 }
@@ -72,9 +72,9 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     fun addCells(cellData: List<Pair<Int, Int>>) {
         cellData.forEach { (x, y) ->
-            cellDataHolder.put(x, y, CellData(color = Color.WHITE, generation = 0))
+            cellDataHolderBuffer.currentGrid.put(x, y, CellData(color = Color.WHITE, generation = 0))
         }
-        updateController.addCells(cellData, false)
+        updateController.addCells(cellData, !rule.isRunning)
     }
 
     override fun onCleared() {

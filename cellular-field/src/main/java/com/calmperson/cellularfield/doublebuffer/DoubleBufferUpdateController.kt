@@ -1,14 +1,21 @@
 package com.calmperson.cellularfield.doublebuffer
 
+import com.calmperson.cellularfield.field.CellDataHolder
 import com.calmperson.cellularfield.spatialgrid.SpatialHash.packCoordinates
 import java.util.concurrent.ConcurrentLinkedQueue
 
-class DoubleBufferUpdateController(val buffer: DoubleBuffer) {
+class DoubleBufferUpdateController(
+    val buffer: DoubleBuffer
+) {
 
     private val modificationQueue = ConcurrentLinkedQueue<List<Pair<Int, Int>>>()
 
     fun update(cells: LongArray) {
-        buffer.update(cells)
+        if (modificationQueue.isNotEmpty()) {
+            buffer.update(cells + mergeModificationQueue())
+        } else {
+            buffer.update(cells)
+        }
     }
 
     fun addCells(cellData: List<Pair<Int, Int>>, updateImmediately: Boolean = false) {

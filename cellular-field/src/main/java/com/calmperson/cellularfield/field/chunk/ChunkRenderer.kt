@@ -8,13 +8,13 @@ import com.badlogic.gdx.graphics.VertexAttribute
 import com.badlogic.gdx.graphics.VertexAttributes.Usage
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.calmperson.cellularfield.doublebuffer.DoubleBuffer
-import com.calmperson.cellularfield.field.CellDataHolder
+import com.calmperson.cellularfield.field.CellDataHolderDoubleBuffer
 import com.calmperson.cellularfield.spatialgrid.SpatialHash.packCoordinates
 import kotlin.math.floor
 
 internal class ChunkRenderer(
     private val doubleBuffer: DoubleBuffer,
-    private val cellDataHolder: CellDataHolder,
+    private val cellDataHolder: CellDataHolderDoubleBuffer,
     private val maxVerticesPerMesh: Int,
     private val maxIndicesPerMesh: Int,
     private val camera: OrthographicCamera,
@@ -59,7 +59,7 @@ internal class ChunkRenderer(
                     Chunk(chunkMesh, x, y, maxVerticesPerMesh, maxIndicesPerMesh, chunkSize)
                 }
 
-                chunk.updateMesh(data, cellDataHolder, cellSize)
+                chunk.updateMesh(data, cellDataHolder.currentGrid, cellSize)
                 chunk.mesh.render(shader, GL20.GL_TRIANGLES)
             }
         }
