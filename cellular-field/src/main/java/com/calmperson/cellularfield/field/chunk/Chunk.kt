@@ -2,7 +2,7 @@ package com.calmperson.cellularfield.field.chunk
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Mesh
-import com.calmperson.cellularfield.field.CellDataHolder
+import com.calmperson.cellularfield.celldataholder.CellDataHolder
 
 internal class Chunk(
     val mesh: Mesh,

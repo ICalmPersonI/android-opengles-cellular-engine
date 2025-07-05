@@ -1,0 +1,42 @@
+package com.calmperson.cellularfield.celldataholder
+
+import com.calmperson.cellularfield.spatialgrid.SpatialHash
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
+
+class MutableCellDataHolder : CellDataHolder {
+
+    private val cells = Long2ObjectOpenHashMap<CellData>()
+
+    fun put(x: Int, y: Int, cellData: CellData) {
+        val hash = SpatialHash.packCoordinates(x, y)
+        cells[hash] = cellData
+    }
+
+    override fun get(x: Int, y: Int): CellData? {
+        val hash = SpatialHash.packCoordinates(x, y)
+        return cells[hash]
+    }
+
+    fun remove(x: Int, y: Int) {
+        val hash = SpatialHash.packCoordinates(x, y)
+        cells.remove(hash)
+    }
+
+
+    fun put(hash: Long, cellData: CellData?, defaultValue: CellData) {
+        cells[hash] = cellData ?: defaultValue
+    }
+
+    override fun get(hash: Long): CellData? {
+        return cells[hash]
+    }
+
+    fun remove(hash: Long, cellData: CellData) {
+        cells.remove(hash)
+    }
+
+    fun clear() {
+        cells.clear()
+    }
+
+}

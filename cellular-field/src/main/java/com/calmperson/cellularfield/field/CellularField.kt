@@ -11,16 +11,18 @@ import com.badlogic.gdx.graphics.VertexAttribute
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.math.Vector3
 import com.calmperson.cellularfield.Utils.toRgb
-import com.calmperson.cellularfield.doublebuffer.DoubleBuffer
+import com.calmperson.cellularfield.celldataholder.CellDataHolder
+import com.calmperson.cellularfield.doublebuffer.DoubleBufferValueProvider
 import com.calmperson.cellularfield.field.chunk.ChunkRenderer
 import com.calmperson.cellularfield.field.chunk.LRUCache
 import com.calmperson.cellularfield.field.grid.Grid
 import com.calmperson.cellularfield.field.grid.GridRenderer
+import com.calmperson.cellularfield.spatialgrid.SpatialGrid
 
 class CellularField(
     private val config: Config,
-    private val doubleBuffer: DoubleBuffer,
-    private val cellDataHolder: CellDataHolderDoubleBuffer
+    private val spatialGrid: DoubleBufferValueProvider<SpatialGrid>,
+    private val cellDataHolder: DoubleBufferValueProvider<CellDataHolder>
 ) : ApplicationAdapter() {
 
     companion object {
@@ -80,7 +82,7 @@ class CellularField(
         )
 
         chuckRenderer = ChunkRenderer(
-            doubleBuffer = doubleBuffer,
+            spatialGrid = spatialGrid,
             cellDataHolder = cellDataHolder,
             maxVerticesPerMesh = maxVerticesPerMesh,
             maxIndicesPerMesh = maxIndicesPerMesh,

@@ -1,32 +1,17 @@
 package com.calmperson.cellularfield.doublebuffer
 
-import com.calmperson.cellularfield.spatialgrid.MutableSpatialGrid
-import com.calmperson.cellularfield.spatialgrid.SpatialGrid
-import com.calmperson.cellularfield.spatialgrid.SpatialHash
+abstract class DoubleBuffer<T>() : DoubleBufferValueProvider<T> {
 
-class DoubleBuffer(chunkSize: Int) {
+    protected abstract var _current: T
+    protected abstract var _next: T
 
-    @Volatile private var _currentGrid: MutableSpatialGrid = MutableSpatialGrid(chunkSize)
-    private var _nextGrid: MutableSpatialGrid = MutableSpatialGrid(chunkSize)
+    abstract fun update(hashes: LongArray)
 
-    val currentGrid: SpatialGrid
-        get() = _currentGrid
+    override fun getCurrent(): T  = _current
 
-    fun update(cells: LongArray) {
-        _nextGrid.clear()
-        for (hash in cells) {
-            if (hash == Long.MAX_VALUE) continue
-            val x = SpatialHash.unpackX(hash)
-            val y = SpatialHash.unpackY(hash)
-            _nextGrid.put(x, y)
-        }
-        swap()
+    protected fun swap() {
+        val temp = _current
+        _current = _next
+        _next = temp
     }
-
-    private fun swap() {
-        val temp = _currentGrid
-        _currentGrid = _nextGrid
-        _nextGrid = temp
-    }
-
 }

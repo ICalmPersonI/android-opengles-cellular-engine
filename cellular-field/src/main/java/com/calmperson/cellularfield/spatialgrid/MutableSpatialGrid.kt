@@ -7,9 +7,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 /**
  * This class is not thread-safe.
  */
-class MutableSpatialGrid(
-    val chunkSize: Int
-) : SpatialGrid {
+class MutableSpatialGrid(val chunkSize: Int) : SpatialGrid {
 
     private val chunks = Long2ObjectOpenHashMap<BooleanArray>()
     private val cells = Long2BooleanOpenHashMap() // Only for read

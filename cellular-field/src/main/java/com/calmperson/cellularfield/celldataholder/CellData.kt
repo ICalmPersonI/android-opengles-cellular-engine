@@ -1,4 +1,4 @@
-package com.calmperson.cellularfield.field
+package com.calmperson.cellularfield.celldataholder
 
 import com.badlogic.gdx.graphics.Color
 

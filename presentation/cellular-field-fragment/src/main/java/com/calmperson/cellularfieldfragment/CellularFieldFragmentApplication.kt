@@ -1,7 +1,6 @@
 package com.calmperson.cellularfieldfragment
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.os.Bundle
 import android.view.GestureDetector
 import android.view.LayoutInflater
@@ -11,6 +10,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
+import com.badlogic.gdx.graphics.Color
+import com.calmperson.cellularfield.celldataholder.CellData
 import com.calmperson.cellularfield.field.CellularField
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -26,14 +27,9 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         val config = CellularField.Config(CellularFieldFragmentViewModel.CHUNK_SIZE)
         CellularField(
             config = config,
-            doubleBuffer = viewModel.spatialGridBuffer,
-            cellDataHolder = viewModel.cellDataHolderBuffer
+            spatialGrid = viewModel.getSpatialGridProvider(),
+            cellDataHolder = viewModel.getCellDataHolderProvider()
         )
-    }
-
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
     }
 
     override fun onCreateView(
@@ -105,10 +101,16 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
 
     fun addCell(screenX: Float, screenY: Float, size: Int) {
         field.onClick(screenX, screenY) { x, y ->
-            val cellData = mutableListOf<Pair<Int, Int>>()
+            val cellData = mutableListOf<Triple<Int, Int, CellData>>()
             for (i in -size..size) {
                 for (j in -size..size) {
-                    cellData.add(Pair(x.toInt() + i, y.toInt() + j))
+                    cellData.add(
+                        Triple(
+                            x.toInt() + i,
+                            y.toInt() + j,
+                            CellData(color = Color.WHITE, generation = 0)
+                        )
+                    )
                 }
             }
             viewModel.addCells(cellData)

@@ -3,11 +3,13 @@ package com.calmperson.cellularfieldfragment
 import com.badlogic.gdx.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmperson.cellularfield.doublebuffer.DoubleBuffer
-import com.calmperson.cellularfield.doublebuffer.DoubleBufferUpdateController
-import com.calmperson.cellularfield.rule.GameOfLife
-import com.calmperson.cellularfield.field.CellData
-import com.calmperson.cellularfield.field.CellDataHolderDoubleBuffer
+import com.calmperson.cellularfield.contoller.CellularEngineController
+import com.calmperson.cellularfield.spatialgrid.SpatialGridDoubleBuffer
+import com.calmperson.cellularfield.celldataholder.CellData
+import com.calmperson.cellularfield.celldataholder.CellDataHolder
+import com.calmperson.cellularfield.celldataholder.CellDataHolderDoubleBuffer
+import com.calmperson.cellularfield.doublebuffer.DoubleBufferValueProvider
+import com.calmperson.cellularfield.spatialgrid.SpatialGrid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,10 +27,13 @@ class CellularFieldFragmentViewModel @Inject constructor(
         const val CHUNK_SIZE = 32
     }
 
-    val spatialGridBuffer = DoubleBuffer(CHUNK_SIZE)
-    val cellDataHolderBuffer = CellDataHolderDoubleBuffer()
-    val updateController = DoubleBufferUpdateController(spatialGridBuffer)
-    val rule = GameOfLife(updateController, viewModelScope, cellDataHolderBuffer)
+    private val spatialGridDoubleBuffer = SpatialGridDoubleBuffer(CHUNK_SIZE)
+    private val cellDataHolderDoubleBuffer = CellDataHolderDoubleBuffer()
+    val cellularEngineController = CellularEngineController(
+        spatialGridDoubleBuffer = spatialGridDoubleBuffer,
+        cellDataHolderDoubleBuffer = cellDataHolderDoubleBuffer,
+        coroutineScope = viewModelScope
+    )
 
 
     var fieldMode: FieldMode = FieldMode.MOVE
@@ -39,17 +44,16 @@ class CellularFieldFragmentViewModel @Inject constructor(
     init {
         // Temporary solution
         viewModelScope.launch(Dispatchers.Default) {
-            val coords = mutableListOf<Pair<Int, Int>>()
+            val cells = mutableListOf<Triple<Int, Int, CellData>>()
             for (x in -100 until 100) {
                 for (y in -100 until 100) {
                     if (abs(x + y) % Random.Default.nextInt(1, 3) == 0) {
                         val cellData = CellData(Color.GRAY, 0)
-                        cellDataHolderBuffer.currentGrid.put(x, y, cellData)
-                        coords.add(Pair(x, y))
+                        cells.add(Triple(x, y, cellData))
                     }
                 }
             }
-            updateController.addCells(coords, true)
+            cellularEngineController.addCells(cells)
         }
     }
 
@@ -57,29 +61,34 @@ class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     fun start() {
-        rule.start()
-        _isRunning.value = rule.isRunning
+        cellularEngineController.start()
+        _isRunning.value = cellularEngineController.isRunning()
     }
 
     fun stop() {
-        rule.stop()
-        _isRunning.value = rule.isRunning
+        cellularEngineController.stop()
+        _isRunning.value = cellularEngineController.isRunning()
     }
 
-    fun setUpdateRate(updateRate: Int) {
-        rule.scaleDelay(updateRate)
+    fun scaleUpdateRate(scaleFactor: Int) {
+        cellularEngineController.scaleUpdateRate(scaleFactor)
     }
 
-    fun addCells(cellData: List<Pair<Int, Int>>) {
-        cellData.forEach { (x, y) ->
-            cellDataHolderBuffer.currentGrid.put(x, y, CellData(color = Color.WHITE, generation = 0))
-        }
-        updateController.addCells(cellData, !rule.isRunning)
+    fun addCells(cellData: List<Triple<Int, Int, CellData>>) {
+        cellularEngineController.addCells(cellData)
+    }
+
+    fun getSpatialGridProvider(): DoubleBufferValueProvider<SpatialGrid> {
+        return spatialGridDoubleBuffer
+    }
+
+    fun getCellDataHolderProvider(): DoubleBufferValueProvider<CellDataHolder> {
+        return cellDataHolderDoubleBuffer
     }
 
     override fun onCleared() {
+        cellularEngineController.stop()
         super.onCleared()
-        rule.stop()
     }
 
 }

@@ -1,29 +1,24 @@
 package com.calmperson.cellularfield.rule
 
-import com.calmperson.cellularfield.doublebuffer.DoubleBufferUpdateController
-import com.calmperson.cellularfield.field.CellDataHolderDoubleBuffer
-import com.calmperson.cellularfield.spatialgrid.SpatialGrid
+import com.calmperson.cellularfield.contoller.UpdateController
 import com.calmperson.cellularfield.spatialgrid.SpatialHash.packCoordinates
 import com.calmperson.cellularfield.spatialgrid.SpatialHash.unpackX
 import com.calmperson.cellularfield.spatialgrid.SpatialHash.unpackY
-import it.unimi.dsi.fastutil.longs.LongArrayList
+import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap
 import kotlinx.coroutines.CoroutineScope
 
 class GameOfLife(
-    updateController: DoubleBufferUpdateController,
+    updateController: UpdateController,
     coroutineScope: CoroutineScope,
-    private val cellDataHolder: CellDataHolderDoubleBuffer,
 ) : Rule(updateController, coroutineScope) {
 
-    override fun step(grid: SpatialGrid) {
-        val cells = grid.getCells().keys
-
+    override fun step(cells: Long2BooleanOpenHashMap) {
         val m = cells.size
         val n = m * 9
 
         val candidates = LongArray(n)
         var index = 0
-        for (hash in cells) {
+        for (hash in cells.keys) {
             val x = unpackX(hash)
             val y = unpackY(hash)
             for (i in -1..1) {
@@ -33,36 +28,34 @@ class GameOfLife(
             }
         }
 
-        val result = LongArray(n)
-        val alive = LongArrayList()
+        val nextGeneration = LongArray(n)
         for (i in 0 until n) {
             val hash = candidates[i]
             val x = unpackX(hash)
             val y = unpackY(hash)
-            val neighbors = countNeighbors(grid, x, y)
-            val isAlive = grid.get(x, y)
+            val neighbors = cells.countNeighbors(hash)
+            val isAlive = cells.get(hash)
             if (isAlive && (neighbors == 2 || neighbors == 3)) {
-                result[i] = hash
-                alive.add(hash)
+                nextGeneration[i] = hash
             } else if (!isAlive && neighbors == 3) {
                 val h = packCoordinates(x, y)
-                result[i] = h
-                alive.add(h)
+                nextGeneration[i] = h
             } else {
-                result[i] = Long.MAX_VALUE
+                nextGeneration[i] = Long.MAX_VALUE
             }
         }
 
-        update(result)
-        cellDataHolder.update(alive)
+        update(nextGeneration)
     }
 
-    private fun countNeighbors(spatialGrid: SpatialGrid, x: Int, y: Int): Int {
+    private fun Long2BooleanOpenHashMap.countNeighbors(hash: Long): Int {
         var count = 0
+        val x = unpackX(hash)
+        val y = unpackY(hash)
         for (i in -1..1) {
             for (j in -1..1) {
                 if (i == 0 && j == 0) continue
-                if (spatialGrid.get(x + i, y + j)) {
+                if (get(packCoordinates(x + i, y + j))) {
                     count++
                 }
             }
