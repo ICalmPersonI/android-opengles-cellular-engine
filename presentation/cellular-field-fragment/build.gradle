@@ -36,7 +36,7 @@ android {
 
 dependencies {
 
-    implementation project(':cellular-field')
+    implementation project(':cellular-engine')
     implementation project(':presentation:arc-fab-menu')
     implementation project(':presentation:reveal-layout')
     implementation project(':presentation:directional-slider')

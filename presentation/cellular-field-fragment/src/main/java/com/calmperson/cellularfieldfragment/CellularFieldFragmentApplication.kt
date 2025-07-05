@@ -11,8 +11,8 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
 import com.badlogic.gdx.graphics.Color
-import com.calmperson.cellularfield.celldataholder.CellData
-import com.calmperson.cellularfield.field.CellularField
+import com.calmperson.cellularengine.celldataholder.CellData
+import com.calmperson.cellularengine.field.CellularField
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

@@ -34,4 +34,4 @@ project(':presentation:reveal-layout').projectDir = new File('presentation/revea
 project(':presentation:directional-slider').projectDir = new File('presentation/directional-slider')
 project(':presentation:cellular-field-fragment').projectDir = new File('presentation/cellular-field-fragment')
 
-include ':cellular-field'
+include ':cellular-engine'
