@@ -10,8 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
-import com.badlogic.gdx.graphics.Color
-import com.calmperson.cellularengine.celldataholder.CellData
 import com.calmperson.cellularengine.field.CellularField
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -80,8 +78,11 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
                             scaleListener.onTouchEvent(event)
                             scrollListener.onTouchEvent(event)
                         }
+                        FieldMode.DRAW -> {
+                            addCells(event.x, event.y, viewModel.cellBrushSize)
+                        }
                         else -> {
-                            addCell(event.x, event.y, viewModel.cellBrushSize)
+                            removeCells(event.x, event.y, viewModel.cellBrushSize)
                         }
                     }
                     return true
@@ -99,21 +100,25 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         field.setZoom(scaleFactor)
     }
 
-    fun addCell(screenX: Float, screenY: Float, size: Int) {
+    fun addCells(screenX: Float, screenY: Float, size: Int) {
         field.onClick(screenX, screenY) { x, y ->
-            val cellData = mutableListOf<Triple<Int, Int, CellData>>()
-            for (i in -size..size) {
-                for (j in -size..size) {
-                    cellData.add(
-                        Triple(
-                            x.toInt() + i,
-                            y.toInt() + j,
-                            CellData(color = Color.WHITE, generation = 0)
-                        )
-                    )
-                }
-            }
-            viewModel.addCells(cellData)
+            viewModel.addCells(
+                start = x.toInt() + -size,
+                top = y.toInt() + -size,
+                end = x.toInt() + size,
+                bottom = y.toInt() + size
+            )
+        }
+    }
+
+    fun removeCells(screenX: Float, screenY: Float, size: Int) {
+        field.onClick(screenX, screenY) { x, y ->
+            viewModel.removeCells(
+                start = x.toInt() + -size,
+                top = y.toInt() + -size,
+                end = x.toInt() + size,
+                bottom = y.toInt() + size
+            )
         }
     }
 

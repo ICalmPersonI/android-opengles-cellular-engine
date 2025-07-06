@@ -31,7 +31,7 @@ class MutableCellDataHolder : CellDataHolder {
         return cells[hash]
     }
 
-    fun remove(hash: Long, cellData: CellData) {
+    fun remove(hash: Long) {
         cells.remove(hash)
     }
 

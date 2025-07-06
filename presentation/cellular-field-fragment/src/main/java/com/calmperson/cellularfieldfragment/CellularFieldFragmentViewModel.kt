@@ -16,8 +16,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.math.abs
-import kotlin.random.Random
 
 @HiltViewModel
 class CellularFieldFragmentViewModel @Inject constructor(
@@ -44,16 +42,10 @@ class CellularFieldFragmentViewModel @Inject constructor(
     init {
         // Temporary solution
         viewModelScope.launch(Dispatchers.Default) {
-            val cells = mutableListOf<Triple<Int, Int, CellData>>()
-            for (x in -100 until 100) {
-                for (y in -100 until 100) {
-                    if (abs(x + y) % Random.Default.nextInt(1, 3) == 0) {
-                        val cellData = CellData(Color.GRAY, 0)
-                        cells.add(Triple(x, y, cellData))
-                    }
-                }
-            }
-            cellularEngineController.addCells(cells)
+            cellularEngineController.addCells(
+                start = -100, top = -100, end = 100, bottom = 100,
+                cellData = CellData(Color.GRAY, 0)
+            )
         }
     }
 
@@ -74,8 +66,12 @@ class CellularFieldFragmentViewModel @Inject constructor(
         cellularEngineController.scaleUpdateRate(scaleFactor)
     }
 
-    fun addCells(cellData: List<Triple<Int, Int, CellData>>) {
-        cellularEngineController.addCells(cellData)
+    fun addCells(start: Int, top: Int, end: Int, bottom: Int) {
+        cellularEngineController.addCells(start, top, end, bottom, CellData(Color.BLUE, 0))
+    }
+
+    fun removeCells(start: Int, top: Int, end: Int, bottom: Int) {
+        cellularEngineController.removeCells(start, top, end, bottom)
     }
 
     fun getSpatialGridProvider(): DoubleBufferValueProvider<SpatialGrid> {

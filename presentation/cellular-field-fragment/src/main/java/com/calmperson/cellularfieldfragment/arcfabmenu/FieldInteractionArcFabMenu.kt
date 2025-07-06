@@ -32,6 +32,15 @@ class FieldInteractionArcFabMenu(
         }
     )
 
+    val clearModeButton = ButtonConfig(
+        iconId = R.drawable.eraser,
+        onClick = {
+            viewModel.fieldMode = FieldMode.CLEAR
+            arcFabMenu.setRootButtonIcon(R.drawable.eraser)
+            arcFabMenu.close()
+        }
+    )
+
     init {
         if (viewModel.fieldMode == FieldMode.MOVE) {
             arcFabMenu.setRootButtonIcon(R.drawable.move)
@@ -40,7 +49,7 @@ class FieldInteractionArcFabMenu(
         }
 
         arcFabMenu.setButtons(
-            listOf(moveModeButton, drawModeButton)
+            listOf(moveModeButton, drawModeButton, clearModeButton)
         )
     }
 
