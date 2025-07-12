@@ -18,7 +18,9 @@ class GameOfLife(
 
         val candidates = LongArray(n)
         var index = 0
-        for (hash in cells.keys) {
+        val iterator = cells.keys.iterator()
+        while (iterator.hasNext()) {
+            val hash = iterator.nextLong()
             val x = unpackX(hash)
             val y = unpackY(hash)
             for (i in -1..1) {
@@ -41,7 +43,7 @@ class GameOfLife(
                 val h = packCoordinates(x, y)
                 nextGeneration[i] = h
             } else {
-                nextGeneration[i] = Long.MAX_VALUE
+                nextGeneration[i] = DEAD_CELL_VALUE
             }
         }
 

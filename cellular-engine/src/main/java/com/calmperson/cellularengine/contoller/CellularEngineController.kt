@@ -9,7 +9,6 @@ import com.calmperson.cellularengine.rule.Rule
 import com.calmperson.cellularengine.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.spatialgrid.SpatialHash.packCoordinates
 import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -30,9 +29,9 @@ class CellularEngineController(
 
     override fun update(hashes: LongArray) {
         if (modificationQueue.isNotEmpty()) {
-            val merged = mergeModificationQueue(hashes)
-            spatialGridDoubleBuffer.update(merged)
-            cellDataHolderDoubleBuffer.update(merged)
+            val merged = modificationQueue.merge()
+            spatialGridDoubleBuffer.update(hashes, merged)
+            cellDataHolderDoubleBuffer.update(hashes,merged)
         } else {
             spatialGridDoubleBuffer.update(hashes)
             cellDataHolderDoubleBuffer.update(hashes)
@@ -76,7 +75,7 @@ class CellularEngineController(
         val list = ObjectArrayList<PendingCell>(abs(end - start) * abs(bottom - end))
         for (x in start..end) {
             for (y in top..bottom) {
-                list.add(PendingCell(packCoordinates(x, y), null, true))
+                list.add(PendingCell(packCoordinates(x, y), null))
             }
         }
         modificationQueue.offer(list)
@@ -87,34 +86,24 @@ class CellularEngineController(
         }
     }
 
-    private fun mergeModificationQueue(hashes: LongArray): Long2ObjectOpenHashMap<CellData?> {
-        val m = modificationQueue.size
-        val lists = ObjectArrayList<List<PendingCell>>(m)
+    private fun ConcurrentLinkedQueue<ObjectArrayList<PendingCell>>.merge(): ObjectArrayList<PendingCell> {
+        val m = this.size
+        val lists = ObjectArrayList<ObjectArrayList<PendingCell>>(m)
         for (i in 0 until m) {
-            val list = modificationQueue.poll()
+            val list = this.poll()
             if (list == null) continue
             lists.add(list)
         }
 
-        val result = Long2ObjectOpenHashMap<CellData?>()
-        for (hash in hashes) {
-            result.put(hash, cellDataHolderDoubleBuffer.getCurrent().get(hash))
-        }
-
+        val res = ObjectArrayList<PendingCell>()
         for (i in 0 until m) {
             for (j in 0 until lists[i].size) {
-                val cell = lists[i][j]
-                result.put(cell.hash, if (cell.shouldRemove) null else cell.data)
+                res.add(lists[i][j])
             }
         }
 
-        return result
+        return res
     }
 
-    private class PendingCell(
-        val hash: Long,
-        val data: CellData?,
-        val shouldRemove: Boolean = false
-    )
 
 }

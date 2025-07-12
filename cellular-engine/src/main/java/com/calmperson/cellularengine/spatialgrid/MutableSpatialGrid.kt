@@ -24,6 +24,18 @@ class MutableSpatialGrid(val chunkSize: Int) : SpatialGrid {
         cells[cellHash] = true
     }
 
+    fun remove(x: Int, y: Int) {
+        val (chunkX, chunkY) = getChunkXY(x, y)
+        val chunkHash = packCoordinates(chunkX, chunkY)
+        if (chunks[chunkHash] == null) chunks[chunkHash] = createChunk()
+        val chunk = chunks[chunkHash]
+        val index = localIndex(x, y, chunkX, chunkY)
+        chunk[index] = false
+
+        val cellHash = packCoordinates(x, y)
+        cells.remove(cellHash)
+    }
+
     fun clear() {
         chunks.clear()
         cells.clear()

@@ -1,37 +1,50 @@
 package com.calmperson.cellularengine.celldataholder
 
 import com.badlogic.gdx.graphics.Color
+import com.calmperson.cellularengine.contoller.PendingCell
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
+import com.calmperson.cellularengine.rule.Rule.Companion.DEAD_CELL_VALUE
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import java.util.concurrent.atomic.AtomicReference
 
 class CellDataHolderDoubleBuffer : DoubleBuffer<MutableCellDataHolder>() {
 
-    @Volatile override var _current: MutableCellDataHolder = MutableCellDataHolder()
-    override var _next: MutableCellDataHolder = MutableCellDataHolder()
+    override var _current = AtomicReference(MutableCellDataHolder())
+    override var _next = MutableCellDataHolder()
 
     override fun update(hashes: LongArray) {
         _next.clear()
         for (hash in hashes) {
-            if (hash == Long.MAX_VALUE) continue
+            if (hash == DEAD_CELL_VALUE) continue
             _next.put(
                 hash = hash,
-                cellData = _current.get(hash),
+                cellData = _current.get().get(hash),
                 defaultValue = CellData(color = Color.SKY, generation = 0)
             )
         }
         swap()
     }
 
-    override fun update(cells: Long2ObjectOpenHashMap<CellData?>) {
+    override fun update(hashes: LongArray, additional: ObjectArrayList<PendingCell>) {
         _next.clear()
-        for ((hash, data) in cells) {
-            if (hash == Long.MAX_VALUE || data == null) continue
+
+        for (hash in hashes) {
+            if (hash == DEAD_CELL_VALUE) continue
             _next.put(
                 hash = hash,
-                cellData = data,
+                cellData = _current.get().get(hash),
                 defaultValue = CellData(color = Color.SKY, generation = 0)
             )
         }
+
+        for ((hash, data) in additional) {
+            if (data == null) {
+                _next.remove(hash)
+                continue
+            }
+            _next.put(hash, data)
+        }
+
         swap()
     }
 
