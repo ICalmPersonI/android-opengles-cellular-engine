@@ -3,6 +3,9 @@ package com.calmperson.cellularengine.celldataholder
 import com.calmperson.cellularengine.spatialgrid.SpatialHash
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 
+/**
+ * This class is not thread-safe.
+ */
 class MutableCellDataHolder : CellDataHolder {
 
     private val cells = Long2ObjectOpenHashMap<CellData>()

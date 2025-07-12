@@ -13,7 +13,7 @@ import com.badlogic.gdx.math.Vector3
 import com.calmperson.cellularengine.Utils.toRgb
 import com.calmperson.cellularengine.celldataholder.CellDataHolder
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
-import com.calmperson.cellularengine.field.chunk.ChunkRenderer
+import com.calmperson.cellularengine.field.chunk.ChunksRenderer
 import com.calmperson.cellularengine.field.chunk.LRUCache
 import com.calmperson.cellularengine.field.grid.Grid
 import com.calmperson.cellularengine.field.grid.GridRenderer
@@ -55,8 +55,9 @@ class CellularField(
     private lateinit var camera: OrthographicCamera
     private lateinit var cellShader: ShaderProgram
     private lateinit var gridShader: ShaderProgram
+    private lateinit var chucksRenderer: ChunksRenderer
     private lateinit var grid: Grid
-    private lateinit var chuckRenderer: ChunkRenderer
+    private lateinit var gridRenderer: GridRenderer
 
     override fun create() {
         Gdx.app.logLevel = Application.LOG_DEBUG
@@ -81,16 +82,7 @@ class CellularField(
             fragmentPath = "shaders/line_fragment.glsl"
         )
 
-        chuckRenderer = ChunkRenderer(
-            spatialGrid = spatialGrid,
-            cellDataHolder = cellDataHolder,
-            maxVerticesPerMesh = maxVerticesPerMesh,
-            maxIndicesPerMesh = maxIndicesPerMesh,
-            camera = camera,
-            chunkSize = config.chunkSize,
-            cellSize = CELL_SIZE,
-            shader = cellShader
-        )
+        updateRenderers()
 
         Gdx.gl.glEnable(GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
@@ -98,10 +90,9 @@ class CellularField(
 
     override fun render() {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
-        camera.update()
         renderBackground()
-        renderChunks()
-        renderGrid()
+        chucksRenderer.render(chunks)
+        gridRenderer.render()
     }
 
     override fun resize(width: Int, height: Int) {
@@ -120,10 +111,14 @@ class CellularField(
     fun moveCamera(deltaX: Float, deltaY: Float) {
         camera.position.x += deltaX * camera.zoom
         camera.position.y -= deltaY * camera.zoom
+        camera.update()
     }
 
     fun setZoom(scaleFactor: Float) {
-        camera.zoom = (camera.zoom * scaleFactor).coerceIn(MIN_ZOOM, MAX_ZOOM)
+        val zoom = (camera.zoom * scaleFactor).coerceIn(MIN_ZOOM, MAX_ZOOM)
+        camera.zoom = zoom
+        camera.update()
+        updateRenderers()
     }
 
     fun onClick(screenX: Float, screenY: Float, action: (x: Float, y: Float) -> Unit) {
@@ -133,29 +128,39 @@ class CellularField(
         action(x, y)
     }
 
-    private fun renderBackground() {
-        val (r, g, b) = config.backgroundColor.toRgb()
-        Gdx.gl.glClearColor(r, g, b, 1f)
-    }
+    fun updateRenderers() {
+        val chunksRendererContext = ChunksRenderer.Context(
+            spatialGrid = spatialGrid,
+            cellDataHolder = cellDataHolder,
+            maxVerticesPerMesh = maxVerticesPerMesh,
+            maxIndicesPerMesh = maxIndicesPerMesh,
+            camera = camera,
+            chunkSize = config.chunkSize,
+            cellSize = CELL_SIZE,
+            shader = cellShader
+        )
+        chucksRenderer = when {
+            camera.zoom < ChunksRenderer.Detailed.MAX_CAMERA_ZOOM -> ChunksRenderer.Detailed(chunksRendererContext)
+            else -> ChunksRenderer.Simple(chunksRendererContext)
+        }
 
-    private fun renderGrid() {
-        val context = GridRenderer.Context(
+        val gridRenderedContext = GridRenderer.Context(
             camera = camera,
             grid = grid,
             shader = gridShader,
             color = config.gridColor,
             cellSize = CELL_SIZE
         )
-        when {
-            camera.zoom < GridRenderer.Full.MAX_CAMERA_ZOOM -> GridRenderer.Full(context)
-            camera.zoom < GridRenderer.OnlyBorder.MAX_CAMERA_ZOOM -> GridRenderer.OnlyBorder(context)
-            else -> GridRenderer.None(context)
-        }.render()
+        gridRenderer = when {
+            camera.zoom < GridRenderer.Full.MAX_CAMERA_ZOOM -> GridRenderer.Full(gridRenderedContext)
+            camera.zoom < GridRenderer.OnlyBorder.MAX_CAMERA_ZOOM -> GridRenderer.OnlyBorder(gridRenderedContext)
+            else -> GridRenderer.None(gridRenderedContext)
+        }
     }
 
-    private fun renderChunks() {
-        chuckRenderer.setUniformMatrix()
-        chuckRenderer.renderVisibleChunks(chunks)
+    private fun renderBackground() {
+        val (r, g, b) = config.backgroundColor.toRgb()
+        Gdx.gl.glClearColor(r, g, b, 1f)
     }
 
     private fun loadShader(vertexPath: String, fragmentPath: String): ShaderProgram = ShaderProgram(

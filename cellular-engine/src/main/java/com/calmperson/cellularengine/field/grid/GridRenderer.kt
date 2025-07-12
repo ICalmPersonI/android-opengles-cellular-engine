@@ -21,12 +21,12 @@ internal sealed class GridRenderer(
 
     abstract fun render()
 
-    fun setUniformMatrix() = with(context) {
+    protected fun setUniformMatrix() = with(context) {
         shader.bind()
         shader.setUniformMatrix("u_projTrans", camera.combined)
     }
 
-    fun renderCells(alpha: Float, lineWidth: Float) = with(context) {
+    protected fun renderCells(alpha: Float, lineWidth: Float) = with(context) {
         val (r, g, b) = color.toRgb()
         grid.updateGrid(camera, cellSize)
         shader.setUniformf("u_color", r, g, b, alpha)
@@ -34,7 +34,7 @@ internal sealed class GridRenderer(
         grid.mesh.render(shader, GL20.GL_LINES)
     }
 
-    fun renderChunkBorders(alpha: Float, lineWidth: Float) = with(context) {
+    protected fun renderChunkBorders(alpha: Float, lineWidth: Float) = with(context) {
         val (r, g, b) = color.toRgb()
         grid.updateBorders(camera, cellSize)
         shader.setUniformf("u_color", r, g, b, alpha)
