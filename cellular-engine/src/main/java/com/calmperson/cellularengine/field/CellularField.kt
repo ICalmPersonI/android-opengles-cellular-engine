@@ -15,9 +15,12 @@ import com.calmperson.cellularengine.celldataholder.CellDataHolder
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
 import com.calmperson.cellularengine.field.chunk.ChunksRenderer
 import com.calmperson.cellularengine.field.chunk.LRUCache
+import com.calmperson.cellularengine.field.chunk.PointChunk
+import com.calmperson.cellularengine.field.chunk.SquareChunk
 import com.calmperson.cellularengine.field.grid.Grid
 import com.calmperson.cellularengine.field.grid.GridRenderer
 import com.calmperson.cellularengine.spatialgrid.SpatialGrid
+import kotlin.math.max
 
 class CellularField(
     private val config: Config,
@@ -33,7 +36,7 @@ class CellularField(
         private const val CELL_SIZE = 20f
 
         private const val MIN_ZOOM = 0.1f
-        private const val MAX_ZOOM = 10f
+        private const val MAX_ZOOM = 100f
 
         private const val GRID_CHUNK_SIZE = 10
 
@@ -50,20 +53,31 @@ class CellularField(
     private val maxVerticesPerMesh = config.chunkSize * config.chunkSize * 4
     private val maxIndicesPerMesh = config.chunkSize * config.chunkSize * 6
 
-    private val chunks = LRUCache(MAX_CACHE_SIZE)
+    private val squareChunks = LRUCache<SquareChunk>(MAX_CACHE_SIZE)
+    private val pointChunks = LRUCache<PointChunk>(MAX_CACHE_SIZE)
 
     private lateinit var camera: OrthographicCamera
+
+    private lateinit var pointShader: ShaderProgram
     private lateinit var cellShader: ShaderProgram
     private lateinit var gridShader: ShaderProgram
+
     private lateinit var chucksRenderer: ChunksRenderer
-    private lateinit var grid: Grid
     private lateinit var gridRenderer: GridRenderer
+
+    private lateinit var grid: Grid
+
+    private var height: Int = 0
+    private var width: Int = 0
 
     override fun create() {
         Gdx.app.logLevel = Application.LOG_DEBUG
 
+        height = Gdx.graphics.height
+        width = Gdx.graphics.width
+
         camera = OrthographicCamera()
-        camera.setToOrtho(false, Gdx.graphics.width.toFloat(), Gdx.graphics.height.toFloat())
+        camera.setToOrtho(false, width.toFloat(), height.toFloat())
         camera.position.set(0f, 0f, 0f)
 
         grid = Grid(
@@ -72,11 +86,14 @@ class CellularField(
             chunkGridSize = GRID_CHUNK_SIZE
         )
 
+        pointShader = loadShader(
+            vertexPath = "shaders/point_vertex.glsl",
+            fragmentPath = "shaders/point_fragment.glsl"
+        )
         cellShader = loadShader(
             vertexPath = "shaders/cell_vertex.glsl",
             fragmentPath = "shaders/cell_fragment.glsl"
         )
-
         gridShader = loadShader(
             vertexPath = "shaders/line_vertex.glsl",
             fragmentPath = "shaders/line_fragment.glsl"
@@ -91,21 +108,25 @@ class CellularField(
     override fun render() {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
         renderBackground()
-        chucksRenderer.render(chunks)
+        chucksRenderer.render()
         gridRenderer.render()
     }
 
     override fun resize(width: Int, height: Int) {
+        this.width = width
+        this.height = height
         camera.viewportWidth = width.toFloat()
         camera.viewportHeight = height.toFloat()
         camera.update()
     }
 
     override fun dispose() {
-        chunks.values.forEach { it.mesh.dispose() }
+        squareChunks.values.forEach { it.mesh.dispose() }
+        pointChunks.values.forEach { it.mesh.dispose() }
+        squareChunks.clear()
+        pointChunks.clear()
         grid.mesh.dispose()
         grid.border.dispose()
-        chunks.clear()
     }
 
     fun moveCamera(deltaX: Float, deltaY: Float) {
@@ -136,12 +157,11 @@ class CellularField(
             maxIndicesPerMesh = maxIndicesPerMesh,
             camera = camera,
             chunkSize = config.chunkSize,
-            cellSize = CELL_SIZE,
-            shader = cellShader
+            cellSize = CELL_SIZE
         )
         chucksRenderer = when {
-            camera.zoom < ChunksRenderer.Detailed.MAX_CAMERA_ZOOM -> ChunksRenderer.Detailed(chunksRendererContext)
-            else -> ChunksRenderer.Simple(chunksRendererContext)
+            doesCellEqualPixel() -> ChunksRenderer.Simple(chunksRendererContext, pointShader, pointChunks)
+            else -> ChunksRenderer.Detailed(chunksRendererContext, cellShader, squareChunks)
         }
 
         val gridRenderedContext = GridRenderer.Context(
@@ -170,6 +190,12 @@ class CellularField(
         if (!it.isCompiled) {
             throw RuntimeException("Shader error: $it.log")
         }
+    }
+
+    private fun doesCellEqualPixel(): Boolean {
+        val zoomX = (CELL_SIZE * width) / camera.viewportWidth
+        val zoomY = (CELL_SIZE * height) / camera.viewportHeight
+        return camera.zoom >= max(zoomY, zoomX)
     }
 
 }

@@ -13,8 +13,9 @@ import com.calmperson.cellularengine.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.spatialgrid.SpatialHash.packCoordinates
 import kotlin.math.floor
 
+
 internal sealed class ChunksRenderer(
-    protected val context: Context
+    protected val context: Context,
 ) {
 
     data class Context(
@@ -24,13 +25,12 @@ internal sealed class ChunksRenderer(
         val maxIndicesPerMesh: Int,
         val camera: OrthographicCamera,
         val chunkSize: Int,
-        val cellSize: Float,
-        val shader: ShaderProgram
+        val cellSize: Float
     )
 
-    abstract fun render(chunks: LRUCache)
+    abstract fun render()
 
-    protected fun setUniformMatrix() = with(context) {
+    protected fun setUniformMatrix(shader: ShaderProgram) = with(context) {
         shader.bind()
         shader.setUniformMatrix("u_projTrans", camera.combined)
     }
@@ -54,14 +54,14 @@ internal sealed class ChunksRenderer(
         return Pair(minChunkX..maxChunkX, minChunkY..maxChunkY)
     }
 
-    class Detailed(context: Context) : ChunksRenderer(context) {
+    class Detailed(
+        context: Context,
+        private val shader: ShaderProgram,
+        private val chunks: LRUCache<SquareChunk>
+    ) : ChunksRenderer(context) {
 
-        companion object {
-            const val MAX_CAMERA_ZOOM = 6f
-        }
-
-        override fun render(chunks: LRUCache) = with(context) {
-            setUniformMatrix()
+        override fun render() = with(context) {
+            setUniformMatrix(shader)
             val (xAxisRange, yAxisRange) = calculateVisibleChunksRages()
             for (x in xAxisRange) {
                 for (y in yAxisRange) {
@@ -75,7 +75,7 @@ internal sealed class ChunksRenderer(
                             VertexAttribute(Usage.Position, 3, "a_position"),
                             VertexAttribute(Usage.ColorPacked, 4, "a_color")
                         )
-                        Chunk(chunkMesh, x, y, maxVerticesPerMesh, maxIndicesPerMesh, chunkSize)
+                        SquareChunk(chunkMesh, x, y, maxVerticesPerMesh, maxIndicesPerMesh, chunkSize)
                     }
 
                     chunk.updateMesh(data, cellDataHolder.getCurrent(), cellSize)
@@ -85,9 +85,32 @@ internal sealed class ChunksRenderer(
         }
     }
 
-    class Simple(context: Context) : ChunksRenderer(context) {
-        override fun render(chunks: LRUCache) {
-            setUniformMatrix()
+    class Simple(
+        context: Context,
+        private val shader: ShaderProgram,
+        private val chunks: LRUCache<PointChunk>
+    ) : ChunksRenderer(context) {
+        override fun render() = with(context) {
+            setUniformMatrix(shader)
+            val (xAxisRange, yAxisRange) = calculateVisibleChunksRages()
+            for (x in xAxisRange) {
+                for (y in yAxisRange) {
+                    val chunkHash = packCoordinates(x, y)
+                    val data = spatialGrid.getCurrent().getChunk(chunkHash) ?: continue
+
+                    val chunk = chunks.getOrPut(chunkHash) {
+                        val chunkMesh = Mesh(
+                            false, maxVerticesPerMesh, 0,
+                            VertexAttribute(Usage.Position, 2, "a_position"),
+                            VertexAttribute(Usage.ColorPacked, 4, "a_color")
+                        )
+                        PointChunk(chunkMesh, x, y, maxVerticesPerMesh, chunkSize)
+                    }
+
+                    chunk.updateMesh(data, cellDataHolder.getCurrent(), cellSize)
+                    chunk.mesh.render(shader, GL20.GL_POINTS)
+                }
+            }
         }
     }
 
