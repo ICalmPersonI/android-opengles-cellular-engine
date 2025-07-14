@@ -17,10 +17,4 @@ internal object SpatialHash {
         return (hash and 0xFFFFFFFFL).toInt()
     }
 
-    fun unpackCoordinates(hash: Long): Pair<Int, Int> {
-        val x = (hash shr 32).toInt()
-        val y = (hash and 0xFFFFFFFFL).toInt()
-        return Pair(x, y)
-    }
-
 }

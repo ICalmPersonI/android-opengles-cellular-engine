@@ -16,9 +16,9 @@ class CellDataHolderDoubleBuffer : DoubleBuffer<MutableCellDataHolder>() {
         _next.clear()
         for (hash in hashes) {
             if (hash == DEAD_CELL_VALUE) continue
-            _next.put(
+            _next.putRaw(
                 hash = hash,
-                cellData = _current.get().get(hash),
+                value = _current.get().getRaw(hash),
                 defaultValue = CellData(color = Color.SKY, generation = 0)
             )
         }
@@ -30,9 +30,9 @@ class CellDataHolderDoubleBuffer : DoubleBuffer<MutableCellDataHolder>() {
 
         for (hash in hashes) {
             if (hash == DEAD_CELL_VALUE) continue
-            _next.put(
+            _next.putRaw(
                 hash = hash,
-                cellData = _current.get().get(hash),
+                value = _current.get().getRaw(hash),
                 defaultValue = CellData(color = Color.SKY, generation = 0)
             )
         }
