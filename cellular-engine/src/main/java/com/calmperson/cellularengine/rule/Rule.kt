@@ -1,7 +1,8 @@
 package com.calmperson.cellularengine.rule
 
+import com.calmperson.cellularengine.adapter.CoordinateAdapter
 import com.calmperson.cellularengine.contoller.UpdateController
-import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap
+import it.unimi.dsi.fastutil.longs.Long2BooleanMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -12,7 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 abstract class Rule(
     private val updateController: UpdateController,
     private val coroutineScope: CoroutineScope
-) {
+) : CoordinateAdapter() {
 
     companion object {
         const val DEAD_CELL_VALUE = Long.MAX_VALUE
@@ -48,10 +49,10 @@ abstract class Rule(
         delayDuration = BASE_DELAY_DURATION * factor
     }
 
-    fun update(hashes: LongArray) {
-        updateController.update(hashes)
+    fun update(nextGen: LongArray) {
+        updateController.update(nextGen)
     }
 
-    protected abstract fun step(cells: Long2BooleanOpenHashMap)
+    protected abstract fun step(cells: Long2BooleanMap)
 
 }

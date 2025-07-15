@@ -4,12 +4,12 @@ import com.badlogic.gdx.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.cellularengine.contoller.CellularEngineController
-import com.calmperson.cellularengine.spatialgrid.SpatialGridDoubleBuffer
-import com.calmperson.cellularengine.celldataholder.CellData
-import com.calmperson.cellularengine.celldataholder.CellDataHolder
-import com.calmperson.cellularengine.celldataholder.CellDataHolderDoubleBuffer
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGridDoubleBuffer
+import com.calmperson.cellularengine.data.celldataholder.CellData
+import com.calmperson.cellularengine.data.celldataholder.CellDataHolder
+import com.calmperson.cellularengine.data.celldataholder.CellDataHolderDoubleBuffer
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
-import com.calmperson.cellularengine.spatialgrid.SpatialGrid
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,11 +21,7 @@ import javax.inject.Inject
 class CellularFieldFragmentViewModel @Inject constructor(
 ) : ViewModel() {
 
-    companion object {
-        const val CHUNK_SIZE = 32
-    }
-
-    private val spatialGridDoubleBuffer = SpatialGridDoubleBuffer(CHUNK_SIZE)
+    private val spatialGridDoubleBuffer = SpatialGridDoubleBuffer()
     private val cellDataHolderDoubleBuffer = CellDataHolderDoubleBuffer()
     val cellularEngineController = CellularEngineController(
         spatialGridDoubleBuffer = spatialGridDoubleBuffer,
@@ -43,8 +39,8 @@ class CellularFieldFragmentViewModel @Inject constructor(
         // Temporary solution
         viewModelScope.launch(Dispatchers.Default) {
             cellularEngineController.addCells(
-                start = -100, top = -100, end = 100, bottom = 100,
-                cellData = CellData(Color.GRAY, 0)
+                start = -200, top = -200, end = 200, bottom = 200,
+                cellData = CellData(Color.GRAY, 0, 0, 0, 0)
             )
         }
     }
@@ -67,7 +63,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
     }
 
     fun addCells(start: Int, top: Int, end: Int, bottom: Int) {
-        cellularEngineController.addCells(start, top, end, bottom, CellData(Color.BLUE, 0))
+        cellularEngineController.addCells(start, top, end, bottom, CellData(Color.BLUE, 0, 0, 0, 0))
     }
 
     fun removeCells(start: Int, top: Int, end: Int, bottom: Int) {

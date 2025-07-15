@@ -11,15 +11,14 @@ import com.badlogic.gdx.graphics.VertexAttribute
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.math.Vector3
 import com.calmperson.cellularengine.Utils.toRgb
-import com.calmperson.cellularengine.celldataholder.CellDataHolder
+import com.calmperson.cellularengine.data.celldataholder.CellDataHolder
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
 import com.calmperson.cellularengine.field.chunk.ChunksRenderer
-import com.calmperson.cellularengine.field.chunk.LRUCache
 import com.calmperson.cellularengine.field.chunk.PointChunk
 import com.calmperson.cellularengine.field.chunk.SquareChunk
 import com.calmperson.cellularengine.field.grid.Grid
 import com.calmperson.cellularengine.field.grid.GridRenderer
-import com.calmperson.cellularengine.spatialgrid.SpatialGrid
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import kotlin.math.max
 
 class CellularField(

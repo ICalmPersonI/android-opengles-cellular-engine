@@ -7,16 +7,17 @@ import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.VertexAttribute
 import com.badlogic.gdx.graphics.VertexAttributes.Usage
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
-import com.calmperson.cellularengine.celldataholder.CellDataHolder
+import com.calmperson.cellularengine.adapter.CoordinateAdapter
+import com.calmperson.cellularengine.data.celldataholder.CellDataHolder
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
-import com.calmperson.cellularengine.spatialgrid.SpatialGrid
-import com.calmperson.cellularengine.spatialgrid.SpatialHash.packCoordinates
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
+import com.calmperson.cellularengine.field.LRUCache
 import kotlin.math.floor
 
 
 internal sealed class ChunksRenderer(
     protected val context: Context,
-) {
+) : CoordinateAdapter() {
 
     data class Context(
         val spatialGrid: DoubleBufferValueProvider<SpatialGrid>,
@@ -65,10 +66,11 @@ internal sealed class ChunksRenderer(
             val (xAxisRange, yAxisRange) = calculateVisibleChunksRages()
             for (x in xAxisRange) {
                 for (y in yAxisRange) {
-                    val chunkHash = packCoordinates(x, y)
-                    val data = spatialGrid.getCurrent().getChunk(chunkHash) ?: continue
+                    val chunkKey = pack(x, y)
+                    if (!spatialGrid.getCurrent().containsChunk(chunkKey)) continue
+                    val data = spatialGrid.getCurrent().getChunk(chunkKey)
 
-                    val chunk = chunks.getOrPut(chunkHash) {
+                    val chunk = chunks.getOrPut(chunkKey) {
                         val chunkMesh = Mesh(
                             false,
                             maxVerticesPerMesh, maxIndicesPerMesh,
@@ -95,10 +97,10 @@ internal sealed class ChunksRenderer(
             val (xAxisRange, yAxisRange) = calculateVisibleChunksRages()
             for (x in xAxisRange) {
                 for (y in yAxisRange) {
-                    val chunkHash = packCoordinates(x, y)
-                    val data = spatialGrid.getCurrent().getChunk(chunkHash) ?: continue
-
-                    val chunk = chunks.getOrPut(chunkHash) {
+                    val chunkKey = pack(x, y)
+                    if (!spatialGrid.getCurrent().containsChunk(chunkKey)) continue
+                    val data = spatialGrid.getCurrent().getChunk(chunkKey)
+                    val chunk = chunks.getOrPut(chunkKey) {
                         val chunkMesh = Mesh(
                             false, maxVerticesPerMesh, 0,
                             VertexAttribute(Usage.Position, 2, "a_position"),

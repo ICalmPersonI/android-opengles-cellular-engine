@@ -1,14 +1,13 @@
 package com.calmperson.cellularengine.contoller
 
 import com.badlogic.gdx.graphics.Color
-import com.calmperson.cellularengine.celldataholder.CellData
-import com.calmperson.cellularengine.celldataholder.MutableCellDataHolder
+import com.calmperson.cellularengine.data.celldataholder.CellData
+import com.calmperson.cellularengine.data.celldataholder.MutableCellDataHolder
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
 import com.calmperson.cellularengine.rule.GameOfLife
 import com.calmperson.cellularengine.rule.Rule
-import com.calmperson.cellularengine.spatialgrid.MutableSpatialGrid
-import com.calmperson.cellularengine.spatialgrid.SpatialHash.packCoordinates
-import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap
+import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
+import it.unimi.dsi.fastutil.longs.Long2BooleanMap
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -21,7 +20,7 @@ class CellularEngineController(
 ) : UpdateController {
 
     companion object {
-        private val DEFAULT_CELL_SATE = CellData(Color.WHITE, 0)
+        private val DEFAULT_CELL_SATE = CellData(Color.WHITE, 0, 0, 0, 0)
     }
 
     private val modificationQueue = ConcurrentLinkedQueue<ObjectArrayList<PendingCell>>()
@@ -38,7 +37,7 @@ class CellularEngineController(
         }
     }
 
-    override fun getCells(): Long2BooleanOpenHashMap = spatialGridDoubleBuffer.getCurrent().getCells()
+    override fun getCells(): Long2BooleanMap = spatialGridDoubleBuffer.getCurrent().all
 
     fun start() {
         rule.start()
@@ -60,13 +59,13 @@ class CellularEngineController(
         val list = ObjectArrayList<PendingCell>(abs(end - start) * abs(bottom - end))
         for (x in start..end) {
             for (y in top..bottom) {
-                list.add(PendingCell(packCoordinates(x, y), cellData))
+                list.add(PendingCell(x, y, cellData))
             }
         }
         modificationQueue.offer(list)
         if (!rule.isRunning) {
             update(
-                spatialGridDoubleBuffer.getCurrent().getCells().keys.toLongArray()
+                spatialGridDoubleBuffer.getCurrent().all.keys.toLongArray()
             )
         }
     }
@@ -75,13 +74,13 @@ class CellularEngineController(
         val list = ObjectArrayList<PendingCell>(abs(end - start) * abs(bottom - end))
         for (x in start..end) {
             for (y in top..bottom) {
-                list.add(PendingCell(packCoordinates(x, y), null))
+                list.add(PendingCell(x, y, null))
             }
         }
         modificationQueue.offer(list)
         if (!rule.isRunning) {
             update(
-                spatialGridDoubleBuffer.getCurrent().getCells().keys.toLongArray()
+                spatialGridDoubleBuffer.getCurrent().all.keys.toLongArray()
             )
         }
     }

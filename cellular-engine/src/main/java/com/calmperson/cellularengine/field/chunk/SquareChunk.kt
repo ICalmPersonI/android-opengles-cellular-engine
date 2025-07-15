@@ -1,8 +1,8 @@
 package com.calmperson.cellularengine.field.chunk
 
-import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Mesh
-import com.calmperson.cellularengine.celldataholder.CellDataHolder
+import com.calmperson.cellularengine.adapter.CellDataAdapter
+import com.calmperson.cellularengine.data.celldataholder.CellDataHolder
 
 class SquareChunk(
     override val mesh: Mesh,
@@ -11,7 +11,7 @@ class SquareChunk(
     val maxVerticesPerMesh: Int,
     val maxIndicesPerMesh: Int,
     val chunkSize: Int,
-) : Chunk {
+) : Chunk, CellDataAdapter() {
 
     override fun updateMesh(cells: BooleanArray, cellDataHolder: CellDataHolder, cellSize: Float) {
         val vertices = FloatArray(maxVerticesPerMesh * 7) // x, y, z, color (4 + 3 = 7)
@@ -32,7 +32,7 @@ class SquareChunk(
             val worldX = (chunkX * chunkSize + localX) * cellSize
             val worldY = (chunkY * chunkSize + localY) * cellSize
 
-            val color = (cellData?.color ?: Color.WHITE).toFloatBits()
+            val color = getColor(cellData).toFloatBits()
 
             val vOffset = index * 16
             vertices[vOffset] = worldX; vertices[vOffset + 1] = worldY; vertices[vOffset + 2] = 0f; vertices[vOffset + 3] = color

@@ -1,8 +1,8 @@
 package com.calmperson.cellularengine.field.chunk
 
-import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Mesh
-import com.calmperson.cellularengine.celldataholder.CellDataHolder
+import com.calmperson.cellularengine.adapter.CellDataAdapter
+import com.calmperson.cellularengine.data.celldataholder.CellDataHolder
 
 class PointChunk(
     override val mesh: Mesh,
@@ -10,7 +10,7 @@ class PointChunk(
     val chunkY: Int,
     val maxVerticesPerMesh: Int,
     val chunkSize: Int,
-) : Chunk {
+) : Chunk, CellDataAdapter() {
 
     override fun updateMesh(cells: BooleanArray, cellDataHolder: CellDataHolder, cellSize: Float) {
         val vertices = FloatArray(maxVerticesPerMesh * 3) // 2 pos + 1 color
@@ -30,7 +30,7 @@ class PointChunk(
             val worldX = (chunkX * chunkSize + localX) * cellSize
             val worldY = (chunkY * chunkSize + localY) * cellSize
 
-            val color = (cellData?.color ?: Color.WHITE).toFloatBits()
+            val color = getColor(cellData).toFloatBits()
 
             val vOffset = index * 3
             vertices[vOffset] = worldX; vertices[vOffset + 1] = worldY; vertices[vOffset + 2] = color
