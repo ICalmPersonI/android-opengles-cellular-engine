@@ -2,10 +2,14 @@ package com.calmperson.cellularengine.data.spatialgrid;
 
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 
+import java.util.Arrays;
+
 import it.unimi.dsi.fastutil.longs.Long2BooleanMap;
 import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 
 /**
  * This class is not thread-safe.
@@ -93,7 +97,9 @@ public class MutableSpatialGrid extends CoordinateAdapter implements SpatialGrid
     }
 
     public void clear() {
-        chunks.clear();
+        for (boolean[] chunk : chunks.values()) {
+            Arrays.fill(chunk, false);
+        }
         cells.clear();
     }
 

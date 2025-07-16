@@ -49,7 +49,7 @@ public class CellDataHolderDoubleBuffer extends DoubleBuffer<MutableCellDataHold
     }
 
     @Override
-    public MutableCellDataHolder getCurrent() {
+    public MutableCellDataHolder get() {
         return current.get();
     }
 

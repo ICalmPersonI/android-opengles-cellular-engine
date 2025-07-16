@@ -46,7 +46,7 @@ public class SpatialGridDoubleBuffer extends DoubleBuffer<MutableSpatialGrid> {
     }
 
     @Override
-    public MutableSpatialGrid getCurrent() {
+    public MutableSpatialGrid get() {
         return current.get();
     }
 

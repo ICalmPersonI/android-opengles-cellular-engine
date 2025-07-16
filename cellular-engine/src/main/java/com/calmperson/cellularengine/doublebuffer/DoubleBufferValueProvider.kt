@@ -1,5 +1,5 @@
 package com.calmperson.cellularengine.doublebuffer
 
-interface DoubleBufferValueProvider<out T> {
-    fun getCurrent(): T
+public interface DoubleBufferValueProvider<out T> {
+    public fun get(): T
 }

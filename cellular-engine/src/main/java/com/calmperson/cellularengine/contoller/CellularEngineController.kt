@@ -13,13 +13,13 @@ import kotlinx.coroutines.CoroutineScope
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.abs
 
-class CellularEngineController(
+public class CellularEngineController(
     private val spatialGridDoubleBuffer: DoubleBuffer<MutableSpatialGrid>,
     private val cellDataHolderDoubleBuffer: DoubleBuffer<MutableCellDataHolder>,
     coroutineScope: CoroutineScope
 ) : UpdateController {
 
-    companion object {
+    public companion object {
         private val DEFAULT_CELL_SATE = CellData(Color.WHITE, 0, 0, 0, 0)
     }
 
@@ -37,25 +37,25 @@ class CellularEngineController(
         }
     }
 
-    override fun getCells(): Long2BooleanMap = spatialGridDoubleBuffer.getCurrent().all
+    override fun getCells(): Long2BooleanMap = spatialGridDoubleBuffer.get().all
 
-    fun start() {
+    public fun start() {
         rule.start()
     }
 
-    fun stop() {
+    public fun stop() {
         rule.stop()
     }
 
-    fun scaleUpdateRate(scaleFactor: Int) {
+    public fun scaleUpdateRate(scaleFactor: Int) {
         rule.scaleDelay(scaleFactor)
     }
 
-    fun isRunning(): Boolean {
+    public fun isRunning(): Boolean {
         return rule.isRunning
     }
 
-    fun addCells(start: Int, top: Int, end: Int, bottom: Int, cellData: CellData = DEFAULT_CELL_SATE) {
+    public fun addCells(start: Int, top: Int, end: Int, bottom: Int, cellData: CellData = DEFAULT_CELL_SATE) {
         val list = ObjectArrayList<PendingCell>(abs(end - start) * abs(bottom - end))
         for (x in start..end) {
             for (y in top..bottom) {
@@ -65,12 +65,12 @@ class CellularEngineController(
         modificationQueue.offer(list)
         if (!rule.isRunning) {
             update(
-                spatialGridDoubleBuffer.getCurrent().all.keys.toLongArray()
+                spatialGridDoubleBuffer.get().all.keys.toLongArray()
             )
         }
     }
 
-    fun removeCells(start: Int, top: Int, end: Int, bottom: Int) {
+    public fun removeCells(start: Int, top: Int, end: Int, bottom: Int) {
         val list = ObjectArrayList<PendingCell>(abs(end - start) * abs(bottom - end))
         for (x in start..end) {
             for (y in top..bottom) {
@@ -80,7 +80,7 @@ class CellularEngineController(
         modificationQueue.offer(list)
         if (!rule.isRunning) {
             update(
-                spatialGridDoubleBuffer.getCurrent().all.keys.toLongArray()
+                spatialGridDoubleBuffer.get().all.keys.toLongArray()
             )
         }
     }

@@ -6,7 +6,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 public abstract class DoubleBuffer<T> implements DoubleBufferValueProvider<T> {
 
-    public abstract T getCurrent();
+    public abstract T get();
     protected abstract void setCurrent(T t);
     protected abstract T getNext();
     protected abstract void setNext(T t);
@@ -15,7 +15,7 @@ public abstract class DoubleBuffer<T> implements DoubleBufferValueProvider<T> {
     public abstract void update(long[] coordinates, ObjectArrayList<PendingCell> additional);
 
     protected void swap() {
-        T temp = getCurrent();
+        T temp = get();
         setCurrent(getNext());
         setNext(temp);
     }

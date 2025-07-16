@@ -1,7 +1,7 @@
 package com.calmperson.cellularengine
 
-object Constants {
+public object Constants {
 
-    const val CHUNK_SIZE = 32
+    public const val CHUNK_SIZE: Int = 32
 
 }

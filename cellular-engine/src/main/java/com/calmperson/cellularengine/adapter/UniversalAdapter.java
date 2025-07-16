@@ -24,9 +24,12 @@ public abstract class UniversalAdapter {
         return cellDataAdapter.pack(value);
     }
 
+    /*
     protected Color getColor(long value) {
         return cellDataAdapter.getColor(value);
     }
+
+     */
 
     protected int getGeneration(long value) {
         return cellDataAdapter.getGeneration(value);
@@ -44,8 +47,11 @@ public abstract class UniversalAdapter {
         return cellDataAdapter.getHeat(value);
     }
 
+    /*
     protected CellData unpack(long value) {
         return cellDataAdapter.unpack(value);
     }
+
+     */
 
 }

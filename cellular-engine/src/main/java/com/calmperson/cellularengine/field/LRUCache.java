@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.field;
 
-import com.calmperson.cellularengine.field.chunk.Chunk;
+import com.calmperson.cellularengine.field.renderer.chunk.Chunk;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 
@@ -15,7 +15,7 @@ public class LRUCache<T extends Chunk> extends Long2ObjectLinkedOpenHashMap<T> {
         T oldValue = super.putAndMoveToLast(key, value);
         if (size() > super.size) {
             long firstKey = firstLongKey();
-            remove(firstKey).getMesh().dispose();
+            remove(firstKey).clear();
         }
         return oldValue;
     }

@@ -10,13 +10,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
-abstract class Rule(
+public abstract class Rule(
     private val updateController: UpdateController,
     private val coroutineScope: CoroutineScope
 ) : CoordinateAdapter() {
 
-    companion object {
-        const val DEAD_CELL_VALUE = Long.MAX_VALUE
+    public companion object {
+        public const val DEAD_CELL_VALUE: Long = Long.MAX_VALUE
         private const val BASE_DELAY_DURATION = 10L
     }
 
@@ -25,11 +25,11 @@ abstract class Rule(
     private val _isRunning = AtomicBoolean()
     private var delayDuration = BASE_DELAY_DURATION
 
-    val isRunning: Boolean
+    public val isRunning: Boolean
         get() = _isRunning.get()
 
 
-    fun start() {
+    public fun start() {
         if (_isRunning.get()) return
         _isRunning.set(true)
         job = coroutineScope.launch(Dispatchers.Default) {
@@ -40,16 +40,16 @@ abstract class Rule(
         }
     }
 
-    fun stop() {
+    public fun stop() {
         _isRunning.set(false)
         job?.cancel()
     }
 
-    fun scaleDelay(factor: Int) {
+    public fun scaleDelay(factor: Int) {
         delayDuration = BASE_DELAY_DURATION * factor
     }
 
-    fun update(nextGen: LongArray) {
+    public fun update(nextGen: LongArray) {
         updateController.update(nextGen)
     }
 

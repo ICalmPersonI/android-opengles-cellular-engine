@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.adapter;
 
-import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.utils.NumberUtils;
 import com.calmperson.cellularengine.data.celldataholder.CellData;
 
 public abstract class CellDataAdapter {
@@ -18,6 +18,24 @@ public abstract class CellDataAdapter {
                 ( (long) value.getHeat() & 0x0F);
     }
 
+    protected float getColorFloatBits(long value) {
+        int rgb = (int) (value >> 32);
+        return toFloatColorFromRGB(
+                ((rgb >> 24) & 0xFF) / 255f,
+                ((rgb >> 16) & 0xFF) / 255f,
+                ((rgb >> 8)  & 0xFF) / 255f
+        );
+    }
+
+    private float toFloatColorFromRGB(float r, float g, float b) {
+        int rInt = (int)(r * 255.0f);
+        int gInt = (int)(g * 255.0f);
+        int bInt = (int)(b * 255.0f);
+        int rgba = (255 << 24) | (rInt << 16) | (gInt << 8) | bInt;
+        return NumberUtils.intToFloatColor(rgba);
+    }
+
+    /*
     protected Color getColor(long value) {
         int rgb = (int) (value >> 32);
         Color color = new Color();
@@ -27,6 +45,8 @@ public abstract class CellDataAdapter {
         color.a = 1.0f;
         return color;
     }
+
+     */
 
     protected int getGeneration(long value) {
         return (int) (value >> 16) & 0xFFFF;
@@ -44,10 +64,13 @@ public abstract class CellDataAdapter {
         return (int) value & 0x0F;
     }
 
+    /*
     protected CellData unpack(long value) {
         return new CellData(
                 getColor(value), getGeneration(value), getType(value),
                 getOpacity(value), getHeat(value)
         );
     }
+
+     */
 }
