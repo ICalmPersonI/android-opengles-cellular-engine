@@ -10,18 +10,14 @@ import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.VertexAttribute
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.math.Vector3
-import com.calmperson.cellularengine.Utils.toRgb
 import com.calmperson.cellularengine.data.celldataholder.CellDataHolder
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
-import com.calmperson.cellularengine.field.renderer.chunk.PointChunk
-import com.calmperson.cellularengine.field.renderer.chunk.SquareChunk
-import com.calmperson.cellularengine.field.renderer.grid.Grid
-import com.calmperson.cellularengine.field.renderer.grid.GridRenderer
+import com.calmperson.cellularengine.field.chunk.ChunksRenderer
+import com.calmperson.cellularengine.field.chunk.PointChunk
+import com.calmperson.cellularengine.field.chunk.SquareChunk
+import com.calmperson.cellularengine.field.grid.Grid
+import com.calmperson.cellularengine.field.grid.GridRenderer
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
-import com.calmperson.cellularengine.field.renderer.chunk.ChunkRender
-import com.calmperson.cellularengine.field.renderer.chunk.PointChunkRenderer
-import com.calmperson.cellularengine.field.renderer.chunk.ChunkRenderer
-import com.calmperson.cellularengine.field.renderer.chunk.SquareChunkRenderer
 import kotlin.math.max
 
 public class CellularField(
@@ -35,7 +31,7 @@ public class CellularField(
 
         private const val MAX_CACHE_SIZE = 512
 
-        private const val CELL_SIZE = 20
+        private const val CELL_SIZE = 20f
 
         private const val MIN_ZOOM = 0.1f
         private const val MAX_ZOOM = 100f
@@ -46,10 +42,10 @@ public class CellularField(
         private val DEFAULT_GRID_COLOR = Color.WHITE
     }
 
-    public data class Config(
-        val chunkSize: Int,
-        val gridColor: Color = DEFAULT_GRID_COLOR,
-        val backgroundColor: Color = DEFAULT_BACKGROUND_COLOR
+    public class Config(
+        public val chunkSize: Int,
+        public val gridColor: Color = DEFAULT_GRID_COLOR,
+        public val backgroundColor: Color = DEFAULT_BACKGROUND_COLOR
     )
 
     private val maxVerticesPerMesh = config.chunkSize * config.chunkSize * 4
@@ -64,7 +60,7 @@ public class CellularField(
     private lateinit var squareShader: ShaderProgram
     private lateinit var gridShader: ShaderProgram
 
-    private lateinit var chucksRenderer: ChunkRenderer
+    private lateinit var chucksRenderer: ChunksRenderer
     private lateinit var gridRenderer: GridRenderer
 
     private lateinit var grid: Grid
@@ -83,10 +79,9 @@ public class CellularField(
         camera.position.set(0f, 0f, 0f)
 
         grid = Grid(
-            Mesh(true, 10000, 0, VertexAttribute.Position()),
-            Mesh(true, 10000 / 3, 0, VertexAttribute.Position()),
-            GRID_CHUNK_SIZE,
-            CELL_SIZE
+            mesh = Mesh(true, 10000, 0, VertexAttribute.Position()),
+            border = Mesh(true, 10000 / 3, 0, VertexAttribute.Position()),
+            chunkGridSize = GRID_CHUNK_SIZE
         )
 
         pointShader = loadShader(
@@ -112,7 +107,7 @@ public class CellularField(
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
         renderBackground()
         chucksRenderer.render()
-        gridRenderer.render(gridShader)
+        gridRenderer.render()
     }
 
     override fun resize(width: Int, height: Int) {
@@ -124,11 +119,12 @@ public class CellularField(
     }
 
     override fun dispose() {
-        squareChunks.values.forEach { it.clear() }
-        pointChunks.values.forEach { it.clear() }
+        squareChunks.values.forEach { it.mesh.dispose() }
+        pointChunks.values.forEach { it.mesh.dispose() }
         squareChunks.clear()
         pointChunks.clear()
-        grid.clear()
+        grid.mesh.dispose()
+        grid.border.dispose()
     }
 
     public fun moveCamera(deltaX: Float, deltaY: Float) {
@@ -152,33 +148,37 @@ public class CellularField(
     }
 
     public fun updateRenderers() {
-        val chunksRendererContext = ChunkRender.Context(
-            camera,
-            spatialGrid,
-            cellDataHolder,
-            maxVerticesPerMesh,
-            maxIndicesPerMesh,
-            config.chunkSize,
-            CELL_SIZE
+        val chunksRendererContext = ChunksRenderer.Context(
+            spatialGrid = spatialGrid,
+            cellDataHolder = cellDataHolder,
+            maxVerticesPerMesh = maxVerticesPerMesh,
+            maxIndicesPerMesh = maxIndicesPerMesh,
+            camera = camera,
+            chunkSize = config.chunkSize,
+            cellSize = CELL_SIZE
         )
         chucksRenderer = when {
-            doesCellEqualPixel() -> PointChunkRenderer(chunksRendererContext, pointChunks, pointShader)
-            else -> SquareChunkRenderer(chunksRendererContext, squareChunks, squareShader)
+            doesCellEqualPixel() -> ChunksRenderer.Simple(chunksRendererContext, pointShader, pointChunks)
+            else -> ChunksRenderer.Detailed(chunksRendererContext, squareShader, squareChunks)
         }
 
         val gridRenderedContext = GridRenderer.Context(
-            camera, grid, config.gridColor, CELL_SIZE
+            camera = camera,
+            grid = grid,
+            shader = gridShader,
+            color = config.gridColor,
+            cellSize = CELL_SIZE
         )
         gridRenderer = when {
             camera.zoom < GridRenderer.Full.MAX_CAMERA_ZOOM -> GridRenderer.Full(gridRenderedContext)
-            camera.zoom < GridRenderer.OnlyBorders.MAX_CAMERA_ZOOM -> GridRenderer.OnlyBorders(gridRenderedContext)
+            camera.zoom < GridRenderer.OnlyBorder.MAX_CAMERA_ZOOM -> GridRenderer.OnlyBorder(gridRenderedContext)
             else -> GridRenderer.None(gridRenderedContext)
         }
     }
 
     private fun renderBackground() {
-        val (r, g, b) = config.backgroundColor.toRgb()
-        Gdx.gl.glClearColor(r, g, b, 1f)
+        val color = config.backgroundColor
+        Gdx.gl.glClearColor(color.r, color.g, color.b, 1f)
     }
 
     private fun loadShader(vertexPath: String, fragmentPath: String): ShaderProgram = ShaderProgram(
@@ -195,5 +195,6 @@ public class CellularField(
         val zoomY = (CELL_SIZE * height) / camera.viewportHeight
         return camera.zoom >= max(zoomY, zoomX)
     }
+
 
 }

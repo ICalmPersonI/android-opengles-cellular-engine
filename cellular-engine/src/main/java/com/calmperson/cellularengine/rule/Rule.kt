@@ -16,7 +16,6 @@ public abstract class Rule(
 ) : CoordinateAdapter() {
 
     public companion object {
-        public const val DEAD_CELL_VALUE: Long = Long.MAX_VALUE
         private const val BASE_DELAY_DURATION = 10L
     }
 
@@ -28,6 +27,8 @@ public abstract class Rule(
     public val isRunning: Boolean
         get() = _isRunning.get()
 
+
+    protected abstract fun step(cells: Long2BooleanMap)
 
     public fun start() {
         if (_isRunning.get()) return
@@ -52,7 +53,5 @@ public abstract class Rule(
     public fun update(nextGen: LongArray) {
         updateController.update(nextGen)
     }
-
-    protected abstract fun step(cells: Long2BooleanMap)
 
 }

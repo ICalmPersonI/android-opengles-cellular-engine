@@ -1,7 +1,7 @@
 package com.calmperson.cellularengine.data.spatialgrid;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
-import static com.calmperson.cellularengine.rule.Rule.DEAD_CELL_VALUE;
+import static com.calmperson.cellularengine.Constants.DEAD_CELL_VALUE;
 
 import com.calmperson.cellularengine.contoller.PendingCell;
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer;

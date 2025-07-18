@@ -1,5 +1,7 @@
 package com.calmperson.cellularengine.rule;
 
+import static com.calmperson.cellularengine.Constants.DEAD_CELL_VALUE;
+
 import com.calmperson.cellularengine.contoller.UpdateController;
 
 
@@ -61,4 +63,5 @@ public class GameOfLife extends Rule {
         }
         return count;
     }
+
 }

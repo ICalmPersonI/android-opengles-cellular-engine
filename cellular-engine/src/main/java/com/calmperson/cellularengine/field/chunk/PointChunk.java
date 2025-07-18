@@ -1,12 +1,8 @@
-package com.calmperson.cellularengine.field.renderer.chunk;
+package com.calmperson.cellularengine.field.chunk;
 
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Mesh;
-import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.calmperson.cellularengine.adapter.CellDataAdapter;
 import com.calmperson.cellularengine.data.celldataholder.CellDataHolder;
-
-import java.util.Arrays;
 
 public class PointChunk extends CellDataAdapter implements Chunk {
 
@@ -25,10 +21,10 @@ public class PointChunk extends CellDataAdapter implements Chunk {
     }
 
     @Override
-    public void update(boolean[] cells, CellDataHolder cellDataHolder, float cellSize) {
-        Arrays.fill(vertices, 0f);
+    public void updateMesh(boolean[] state, CellDataHolder cellDataHolder, float cellSize) {
+        int index = 0;
         for (int i = 0; i < chunkSize * chunkSize; i++) {
-            if (!cells[i]) continue;
+            if (!state[i]) continue;
 
             int localX = i % chunkSize;
             int localY = i / chunkSize;
@@ -43,20 +39,16 @@ public class PointChunk extends CellDataAdapter implements Chunk {
             float worldX = cellX * cellSize;
             float worldY = cellY * cellSize;
 
-            int vOffset = i * 3;
+            int vOffset = index * 3;
             vertices[vOffset] = worldX; vertices[vOffset + 1] = worldY; vertices[vOffset + 2] = color;
+            index++;
         }
 
-        mesh.setVertices(vertices);
+        mesh.setVertices(vertices, 0, index * 3);
     }
 
     @Override
-    public void render(ShaderProgram shader) {
-        mesh.render(shader, GL20.GL_POINTS);
-    }
-
-    @Override
-    public void clear() {
-        mesh.dispose();
+    public Mesh getMesh() {
+        return this.mesh;
     }
 }

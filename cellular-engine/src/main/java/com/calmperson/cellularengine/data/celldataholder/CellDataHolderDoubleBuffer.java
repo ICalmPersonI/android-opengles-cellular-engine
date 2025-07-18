@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.data.celldataholder;
 
-import static com.calmperson.cellularengine.rule.Rule.DEAD_CELL_VALUE;
+import static com.calmperson.cellularengine.Constants.DEAD_CELL_VALUE;
 
 import com.calmperson.cellularengine.contoller.PendingCell;
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer;
