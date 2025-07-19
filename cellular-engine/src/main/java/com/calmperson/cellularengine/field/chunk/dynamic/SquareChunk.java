@@ -1,43 +1,56 @@
-package com.calmperson.cellularengine.field.chunk;
+package com.calmperson.cellularengine.field.chunk.dynamic;
 
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Mesh;
-import com.calmperson.cellularengine.adapter.CellDataAdapter;
+import com.badlogic.gdx.graphics.VertexAttribute;
+import com.badlogic.gdx.graphics.VertexAttributes;
+import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.calmperson.cellularengine.adapter.CellDataLongAdapter;
 import com.calmperson.cellularengine.data.celldataholder.CellDataHolder;
 
 
-public class SquareChunk extends CellDataAdapter implements Chunk {
+public class SquareChunk implements DynamicChunk {
+
+    private final CellDataLongAdapter longAdapter = new CellDataLongAdapter();
+
+    private final int x;
+    private final int y;
+    private final int size;
 
     private final Mesh mesh;
     private final float[] vertices; // x, y, z, color (4 + 3 = 7)
     private final short[] indices;
-    private final int x;
-    private final int y;
-    private final int chunkSize;
 
-    public SquareChunk(Mesh mesh, int x, int y, int maxVerticesPerMesh, int maxIndicesPerMesh, int chunkSize) {
-        this.mesh = mesh;
-        this.vertices = new float[maxVerticesPerMesh * 7];
-        this.indices = new short[maxIndicesPerMesh];
+    public SquareChunk(int x, int y, int size, int maxContentVertices, int maxContentIndices) {
         this.x = x;
         this.y = y;
-        this.chunkSize = chunkSize;
+        this.size = size;
+
+        this.mesh = new Mesh(
+                false,
+                maxContentVertices, maxContentIndices,
+                new VertexAttribute(VertexAttributes.Usage.Position, 3, "a_position"),
+                new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
+        );
+        this.vertices = new float[maxContentVertices * 7];
+        this.indices = new short[maxContentIndices];
     }
 
     @Override
-    public void updateMesh(boolean[] state, CellDataHolder cellDataHolder, float cellSize) {
+    public void update(boolean[] state, CellDataHolder cellDataHolder, float cellSize) {
         int index = 0;
-        for (int i = 0; i < chunkSize * chunkSize; i++) {
+        for (int i = 0; i < size * size; i++) {
             if (!state[i]) continue;
 
-            int localX = i % chunkSize;
-            int localY = i / chunkSize;
+            int localX = i % size;
+            int localY = i / size;
 
             //cell
-            int cellX = x * chunkSize + localX;
-            int cellY = y * chunkSize + localY;
+            int cellX = x * size + localX;
+            int cellY = y * size + localY;
 
             long data = cellDataHolder.get(cellX, cellY);
-            float color = getColorFloatBits(data);
+            float color = longAdapter.getColorFloatBits(data);
 
             float worldX = cellX * cellSize;
             float worldY = cellY * cellSize;
@@ -61,8 +74,13 @@ public class SquareChunk extends CellDataAdapter implements Chunk {
     }
 
     @Override
-    public Mesh getMesh() {
-        return this.mesh;
+    public void render(ShaderProgram shader) {
+        mesh.render(shader, GL20.GL_TRIANGLES);
+    }
+
+    @Override
+    public void dispose() {
+        mesh.dispose();
     }
 
 }

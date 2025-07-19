@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.rule
 
-import com.calmperson.cellularengine.adapter.CoordinateAdapter
+import com.calmperson.cellularengine.adapter.CoordinateLongAdapter
 import com.calmperson.cellularengine.contoller.UpdateController
 import it.unimi.dsi.fastutil.longs.Long2BooleanMap
 import kotlinx.coroutines.CoroutineScope
@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 public abstract class Rule(
     private val updateController: UpdateController,
     private val coroutineScope: CoroutineScope
-) : CoordinateAdapter() {
+) : CoordinateLongAdapter() {
 
     public companion object {
         private const val BASE_DELAY_DURATION = 10L

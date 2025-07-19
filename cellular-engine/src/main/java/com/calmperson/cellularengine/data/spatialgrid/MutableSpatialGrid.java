@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.data.spatialgrid;
 
-import com.calmperson.cellularengine.adapter.CoordinateAdapter;
+import com.calmperson.cellularengine.adapter.CoordinateLongAdapter;
 
 import java.util.Arrays;
 
@@ -8,13 +8,11 @@ import it.unimi.dsi.fastutil.longs.Long2BooleanMap;
 import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongIterator;
-import it.unimi.dsi.fastutil.objects.ObjectIterator;
 
 /**
  * This class is not thread-safe.
  */
-public class MutableSpatialGrid extends CoordinateAdapter implements SpatialGrid {
+public class MutableSpatialGrid implements SpatialGrid {
 
     private final int chunkSize;
 
@@ -25,16 +23,18 @@ public class MutableSpatialGrid extends CoordinateAdapter implements SpatialGrid
     private final Long2ObjectMap<boolean[]> chunks = new Long2ObjectOpenHashMap<>();
     private final Long2BooleanMap cells = new Long2BooleanOpenHashMap(); // Only for read
 
+    private final CoordinateLongAdapter longAdapter = new CoordinateLongAdapter();
+
 
     @Override
     public boolean get(int globalX, int globalY) {
-        long key = pack(globalX, globalY);
+        long key = longAdapter.pack(globalX, globalY);
         return cells.get(key);
     }
 
     @Override
     public boolean[] getChunk(int globalX, int globalY) {
-        long key = pack(globalX, globalY);
+        long key = longAdapter.pack(globalX, globalY);
         return chunks.get(key);
     }
 
@@ -45,7 +45,7 @@ public class MutableSpatialGrid extends CoordinateAdapter implements SpatialGrid
 
     @Override
     public boolean containsChunk(int globalX, int globalY) {
-        long key = pack(globalX, globalY);
+        long key = longAdapter.pack(globalX, globalY);
         return chunks.containsKey(key);
     }
 
@@ -65,16 +65,16 @@ public class MutableSpatialGrid extends CoordinateAdapter implements SpatialGrid
             chunks.put(chunkKey, createChunk());
         }
         boolean[] chunk = chunks.get(chunkKey);
-        int index = localIndex(globalX, globalY, getX(chunkKey), getY(chunkKey));
+        int index = localIndex(globalX, globalY, longAdapter.getX(chunkKey), longAdapter.getY(chunkKey));
         chunk[index] = true;
 
-        long cellKey = pack(globalX, globalY);
+        long cellKey = longAdapter.pack(globalX, globalY);
         cells.put(cellKey, true);
     }
 
     public void put(long coordinates) {
-        int globalX = getX(coordinates);
-        int globalY = getY(coordinates);
+        int globalX = longAdapter.getX(coordinates);
+        int globalY = longAdapter.getY(coordinates);
         put(globalX, globalY);
     }
 
@@ -83,16 +83,16 @@ public class MutableSpatialGrid extends CoordinateAdapter implements SpatialGrid
         if (!chunks.containsKey(chunkKey)) return;
 
         boolean[] chunk = chunks.get(chunkKey);
-        int index = localIndex(globalX, globalY, getX(chunkKey), getY(chunkKey));
+        int index = localIndex(globalX, globalY, longAdapter.getX(chunkKey), longAdapter.getY(chunkKey));
         chunk[index] = false;
 
-        long cellKey = pack(globalX, globalY);
+        long cellKey = longAdapter.pack(globalX, globalY);
         cells.remove(cellKey);
     }
 
     public void remove(long coordinates) {
-        int globalX = getX(coordinates);
-        int globalY = getY(coordinates);
+        int globalX = longAdapter.getX(coordinates);
+        int globalY = longAdapter.getY(coordinates);
         remove(globalX, globalY);
     }
 
@@ -108,7 +108,7 @@ public class MutableSpatialGrid extends CoordinateAdapter implements SpatialGrid
     }
 
     private long getChunkKey(int globalX, int globalY) {
-        return pack(Math.floorDiv(globalX, chunkSize), Math.floorDiv(globalY, chunkSize));
+        return longAdapter.pack(Math.floorDiv(globalX, chunkSize), Math.floorDiv(globalY, chunkSize));
     }
 
     private int localIndex(int globalX, int globalY, int chunkX, int chunkY) {

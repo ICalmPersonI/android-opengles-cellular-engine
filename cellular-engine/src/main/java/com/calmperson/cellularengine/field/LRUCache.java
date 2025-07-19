@@ -15,7 +15,7 @@ public class LRUCache<T extends Chunk> extends Long2ObjectLinkedOpenHashMap<T> {
         T oldValue = super.putAndMoveToLast(key, value);
         if (size() > super.size) {
             long firstKey = firstLongKey();
-            remove(firstKey).getMesh().dispose();
+            remove(firstKey).dispose();
         }
         return oldValue;
     }

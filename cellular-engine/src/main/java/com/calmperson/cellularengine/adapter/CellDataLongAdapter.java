@@ -3,9 +3,9 @@ package com.calmperson.cellularengine.adapter;
 import com.badlogic.gdx.utils.NumberUtils;
 import com.calmperson.cellularengine.data.celldataholder.CellData;
 
-public abstract class CellDataAdapter {
+public class CellDataLongAdapter {
 
-    protected long pack(CellData value) {
+    public long pack(CellData value) {
         long abgr = ((long) value.getColor().toIntBits()) & 0xFFFFFFFFL;
         long rgba = ((abgr & 0x000000FF) << 24) | // R
                 ((abgr & 0x0000FF00) << 8)  | // G
@@ -18,7 +18,7 @@ public abstract class CellDataAdapter {
                 ( (long) value.getHeat() & 0x0F);
     }
 
-    protected float getColorFloatBits(long value) {
+    public float getColorFloatBits(long value) {
         int rgb = (int) (value >> 32);
         return toFloatColorFromRGB(
                 ((rgb >> 24) & 0xFF) / 255f,
