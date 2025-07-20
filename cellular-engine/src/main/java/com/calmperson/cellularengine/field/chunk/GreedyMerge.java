@@ -1,51 +1,50 @@
 package com.calmperson.cellularengine.field.chunk;
 
-import com.calmperson.cellularengine.data.celldataholder.CellDataHolder;
+import static com.calmperson.cellularengine.Constants.DEAD_CELL_VALUE;
 
 import java.util.Arrays;
 
 public class GreedyMerge {
 
-    private final int[] buffer;
+    private final long[] buffer;
     private final boolean[] visited;
     private final int chunkSize;
 
     private int bIndex = 0;
 
     public GreedyMerge(int chunkSize) {
-        this.buffer = new int[chunkSize * chunkSize * 4];
+        this.buffer = new long[chunkSize * chunkSize * 5];
         this.visited = new boolean[chunkSize * chunkSize];
         this.chunkSize = chunkSize;
     }
 
-    public void merge(boolean[] isAlive, CellDataHolder cellDataHolder, int xOffset, int yOffset) {
+    public void merge(long[] state, int xOffset, int yOffset) {
         clear();
 
         for (int y = 0; y < chunkSize; y++) {
             for (int x = 0; x < chunkSize; x++) {
                 int i = y * chunkSize + x;
-                if (!isAlive[i] || visited[i]) continue;
+                if (state[i] == DEAD_CELL_VALUE || visited[i]) continue;
 
-                int cellX = xOffset * chunkSize + x;
-                int cellY = yOffset * chunkSize + y;
-                long state = cellDataHolder.get(cellX, cellY);
+                long cell = state[i];
+                int width = 1, height = 1;
 
-                int width = 1;
-                int height = 1;
 
                 while (x + width < chunkSize &&
-                        isAlive[i + width] &&
-                        state == cellDataHolder.get(globalX(xOffset, x + width), globalY(yOffset, y)) &&
-                        !visited[i + width]
-                ) {
+                        state[y * chunkSize + x + width] != DEAD_CELL_VALUE &&
+                        cell == state[y * chunkSize + x + width] &&
+                        !visited[y * chunkSize + x + width]) {
                     width++;
                 }
+
 
                 boolean canExpand = true;
                 while (y + height < chunkSize && canExpand) {
                     for (int dx = 0; dx < width; dx++) {
-                        int di = (y + height) * chunkSize + x + dx;
-                        if (!isAlive[di] || visited[di] || state != cellDataHolder.get(globalX(xOffset, x + dx), globalY(yOffset, y + height))) {
+                        int idx = (y + height) * chunkSize + x + dx;
+                        if (state[idx] == DEAD_CELL_VALUE ||
+                                visited[idx] ||
+                                state[idx] != cell) {
                             canExpand = false;
                             break;
                         }
@@ -53,21 +52,25 @@ public class GreedyMerge {
                     if (canExpand) height++;
                 }
 
+
                 for (int dy = 0; dy < height; dy++) {
                     for (int dx = 0; dx < width; dx++) {
-                        int di = (y + dy) * chunkSize + x + dx;
-                        visited[di] = true;
+                        visited[(y + dy) * chunkSize + x + dx] = true;
                     }
                 }
 
-                buffer[bIndex++] = globalX(xOffset, x); buffer[bIndex++] = globalY(yOffset, y);
-                buffer[bIndex++] = globalX(xOffset, x + width); buffer[bIndex++] = globalY(yOffset, y + height);
+
+                buffer[bIndex++] = globalX(xOffset, x);
+                buffer[bIndex++] = globalY(yOffset, y);
+                buffer[bIndex++] = globalX(xOffset, x + width);
+                buffer[bIndex++] = globalY(yOffset, y + height);
+                buffer[bIndex++] = cell;
             }
         }
     }
 
 
-    public int[] getBuffer() {
+    public long[] getBuffer() {
         return buffer;
     }
 

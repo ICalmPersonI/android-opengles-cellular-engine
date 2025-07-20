@@ -1,11 +1,15 @@
 package com.calmperson.cellularengine.data.spatialgrid;
 
+import static com.calmperson.cellularengine.Constants.DEAD_CELL_VALUE;
+
+import com.calmperson.cellularengine.adapter.CellDataLongAdapter;
 import com.calmperson.cellularengine.adapter.CoordinateLongAdapter;
+import com.calmperson.cellularengine.data.celldataholder.CellData;
 
 import java.util.Arrays;
 
-import it.unimi.dsi.fastutil.longs.Long2BooleanMap;
-import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2LongMap;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
@@ -20,32 +24,38 @@ public class MutableSpatialGrid implements SpatialGrid {
         this.chunkSize = chunkSize;
     }
 
-    private final Long2ObjectMap<boolean[]> chunks = new Long2ObjectOpenHashMap<>();
-    private final Long2BooleanMap cells = new Long2BooleanOpenHashMap(); // Only for read
+    private final Long2ObjectMap<long[]> chunks = new Long2ObjectOpenHashMap<>();
+    private final Long2LongMap cells = new Long2LongOpenHashMap(); // Only for read
 
-    private final CoordinateLongAdapter longAdapter = new CoordinateLongAdapter();
+    private final CoordinateLongAdapter coordinateAdapter = new CoordinateLongAdapter();
+    private final CellDataLongAdapter cellDataAdapter = new CellDataLongAdapter();
 
 
     @Override
-    public boolean get(int globalX, int globalY) {
-        long key = longAdapter.pack(globalX, globalY);
+    public long get(int globalX, int globalY) {
+        long key = coordinateAdapter.pack(globalX, globalY);
         return cells.get(key);
     }
 
     @Override
-    public boolean[] getChunk(int globalX, int globalY) {
-        long key = longAdapter.pack(globalX, globalY);
+    public long get(long key) {
+        return get(coordinateAdapter.getX(key), coordinateAdapter.getY(key));
+    }
+
+    @Override
+    public long[] getChunk(int globalX, int globalY) {
+        long key = coordinateAdapter.pack(globalX, globalY);
         return chunks.get(key);
     }
 
     @Override
-    public boolean[] getChunk(long key) {
+    public long[] getChunk(long key) {
         return chunks.get(key);
     }
 
     @Override
-    public boolean containsChunk(int globalX, int globalY) {
-        long key = longAdapter.pack(globalX, globalY);
+    public boolean containsChunk(int x, int y) {
+        long key = coordinateAdapter.pack(x, y);
         return chunks.containsKey(key);
     }
 
@@ -55,60 +65,77 @@ public class MutableSpatialGrid implements SpatialGrid {
     }
 
     @Override
-    public Long2BooleanMap getAll() {
+    public boolean containsValue(int globalX, int globalY) {
+        long key = coordinateAdapter.pack(globalX, globalY);
+        return cells.containsKey(key);
+    }
+
+    @Override
+    public boolean containsValue(long key) {
+        return cells.containsKey(key);
+    }
+
+    @Override
+    public Long2LongMap getAll() {
         return cells;
     }
 
-    public void put(int globalX, int globalY) {
+    public void put(int globalX, int globalY, CellData value) {
+        put(globalX, globalY, cellDataAdapter.pack(value));
+    }
+
+    public void put(int globalX, int globalY, long value) {
         long chunkKey = getChunkKey(globalX, globalY);
         if (!chunks.containsKey(chunkKey)) {
             chunks.put(chunkKey, createChunk());
         }
-        boolean[] chunk = chunks.get(chunkKey);
-        int index = localIndex(globalX, globalY, longAdapter.getX(chunkKey), longAdapter.getY(chunkKey));
-        chunk[index] = true;
+        long[] chunk = chunks.get(chunkKey);
+        int index = localIndex(globalX, globalY, coordinateAdapter.getX(chunkKey), coordinateAdapter.getY(chunkKey));
+        chunk[index] = value;
 
-        long cellKey = longAdapter.pack(globalX, globalY);
-        cells.put(cellKey, true);
+        long cellKey = coordinateAdapter.pack(globalX, globalY);
+        cells.put(cellKey, value);
     }
 
-    public void put(long coordinates) {
-        int globalX = longAdapter.getX(coordinates);
-        int globalY = longAdapter.getY(coordinates);
-        put(globalX, globalY);
+    public void put(long coordinates, long value) {
+        int globalX = coordinateAdapter.getX(coordinates);
+        int globalY = coordinateAdapter.getY(coordinates);
+        put(globalX, globalY, value);
     }
 
     public void remove(int globalX, int globalY) {
         long chunkKey = getChunkKey(globalX, globalY);
         if (!chunks.containsKey(chunkKey)) return;
 
-        boolean[] chunk = chunks.get(chunkKey);
-        int index = localIndex(globalX, globalY, longAdapter.getX(chunkKey), longAdapter.getY(chunkKey));
-        chunk[index] = false;
+        long[] chunk = chunks.get(chunkKey);
+        int index = localIndex(globalX, globalY, coordinateAdapter.getX(chunkKey), coordinateAdapter.getY(chunkKey));
+        chunk[index] = DEAD_CELL_VALUE;
 
-        long cellKey = longAdapter.pack(globalX, globalY);
+        long cellKey = coordinateAdapter.pack(globalX, globalY);
         cells.remove(cellKey);
     }
 
     public void remove(long coordinates) {
-        int globalX = longAdapter.getX(coordinates);
-        int globalY = longAdapter.getY(coordinates);
+        int globalX = coordinateAdapter.getX(coordinates);
+        int globalY = coordinateAdapter.getY(coordinates);
         remove(globalX, globalY);
     }
 
     public void clear() {
-        for (boolean[] chunk : chunks.values()) {
-            Arrays.fill(chunk, false);
+        for (long[] chunk : chunks.values()) {
+            Arrays.fill(chunk, DEAD_CELL_VALUE);
         }
         cells.clear();
     }
 
-    private boolean[] createChunk() {
-        return new boolean[chunkSize * chunkSize];
+    private long[] createChunk() {
+        long[] chunk = new long[chunkSize * chunkSize];
+        Arrays.fill(chunk, DEAD_CELL_VALUE);
+        return chunk;
     }
 
     private long getChunkKey(int globalX, int globalY) {
-        return longAdapter.pack(Math.floorDiv(globalX, chunkSize), Math.floorDiv(globalY, chunkSize));
+        return coordinateAdapter.pack(Math.floorDiv(globalX, chunkSize), Math.floorDiv(globalY, chunkSize));
     }
 
     private int localIndex(int globalX, int globalY, int chunkX, int chunkY) {

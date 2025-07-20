@@ -2,12 +2,11 @@ package com.calmperson.cellularengine.contoller
 
 import com.badlogic.gdx.graphics.Color
 import com.calmperson.cellularengine.data.celldataholder.CellData
-import com.calmperson.cellularengine.data.celldataholder.MutableCellDataHolder
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
 import com.calmperson.cellularengine.rule.GameOfLife
 import com.calmperson.cellularengine.rule.Rule
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
-import it.unimi.dsi.fastutil.longs.Long2BooleanMap
+import it.unimi.dsi.fastutil.longs.Long2LongMap
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -15,7 +14,6 @@ import kotlin.math.abs
 
 public class CellularEngineController(
     private val spatialGridDoubleBuffer: DoubleBuffer<MutableSpatialGrid>,
-    private val cellDataHolderDoubleBuffer: DoubleBuffer<MutableCellDataHolder>,
     coroutineScope: CoroutineScope
 ) : UpdateController {
 
@@ -30,14 +28,12 @@ public class CellularEngineController(
         if (modificationQueue.isNotEmpty()) {
             val merged = modificationQueue.merge()
             spatialGridDoubleBuffer.update(hashes, merged)
-            cellDataHolderDoubleBuffer.update(hashes,merged)
         } else {
             spatialGridDoubleBuffer.update(hashes)
-            cellDataHolderDoubleBuffer.update(hashes)
         }
     }
 
-    override fun getCells(): Long2BooleanMap = spatialGridDoubleBuffer.get().all
+    override fun getCells(): Long2LongMap = spatialGridDoubleBuffer.get().all
 
     public fun start() {
         rule.start()

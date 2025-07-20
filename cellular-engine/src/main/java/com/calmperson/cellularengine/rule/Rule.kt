@@ -2,7 +2,7 @@ package com.calmperson.cellularengine.rule
 
 import com.calmperson.cellularengine.adapter.CoordinateLongAdapter
 import com.calmperson.cellularengine.contoller.UpdateController
-import it.unimi.dsi.fastutil.longs.Long2BooleanMap
+import it.unimi.dsi.fastutil.longs.Long2LongMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -28,7 +28,7 @@ public abstract class Rule(
         get() = _isRunning.get()
 
 
-    protected abstract fun step(cells: Long2BooleanMap)
+    protected abstract fun step(cells: Long2LongMap)
 
     public fun start() {
         if (_isRunning.get()) return

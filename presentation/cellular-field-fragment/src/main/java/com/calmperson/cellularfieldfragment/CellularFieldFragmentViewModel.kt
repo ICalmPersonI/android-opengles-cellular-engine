@@ -6,8 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.calmperson.cellularengine.contoller.CellularEngineController
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGridDoubleBuffer
 import com.calmperson.cellularengine.data.celldataholder.CellData
-import com.calmperson.cellularengine.data.celldataholder.CellDataHolder
-import com.calmperson.cellularengine.data.celldataholder.CellDataHolderDoubleBuffer
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,10 +20,8 @@ class CellularFieldFragmentViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val spatialGridDoubleBuffer = SpatialGridDoubleBuffer()
-    private val cellDataHolderDoubleBuffer = CellDataHolderDoubleBuffer()
     val cellularEngineController = CellularEngineController(
         spatialGridDoubleBuffer = spatialGridDoubleBuffer,
-        cellDataHolderDoubleBuffer = cellDataHolderDoubleBuffer,
         coroutineScope = viewModelScope
     )
 
@@ -39,7 +35,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
         // Temporary solution
         viewModelScope.launch(Dispatchers.Default) {
             cellularEngineController.addCells(
-                start = -500, top = -500, end = 500, bottom = 500,
+                start = -200, top = -200, end = 200, bottom = 200,
                 cellData = CellData(Color.GRAY, 0, 0, 0, 0)
             )
         }
@@ -72,10 +68,6 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     fun getSpatialGridProvider(): DoubleBufferValueProvider<SpatialGrid> {
         return spatialGridDoubleBuffer
-    }
-
-    fun getCellDataHolderProvider(): DoubleBufferValueProvider<CellDataHolder> {
-        return cellDataHolderDoubleBuffer
     }
 
     override fun onCleared() {

@@ -12,6 +12,8 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 public class SpatialGridDoubleBuffer extends DoubleBuffer<MutableSpatialGrid> {
 
+    private static final long DEFAULT_CELL_DATA_VALUE = 72057591890411279L;
+
     private final AtomicReference<MutableSpatialGrid> current = new AtomicReference<>(new MutableSpatialGrid(CHUNK_SIZE));
     private MutableSpatialGrid next = new MutableSpatialGrid(CHUNK_SIZE);
 
@@ -21,7 +23,9 @@ public class SpatialGridDoubleBuffer extends DoubleBuffer<MutableSpatialGrid> {
         for (int i = 0; i < coordinates.length; i++) {
             long key = coordinates[i];
             if (key == DEAD_CELL_VALUE) continue;
-            next.put(key);
+            long value = DEFAULT_CELL_DATA_VALUE;
+
+            next.put(key, value);
         }
         swap();
     }
@@ -32,7 +36,8 @@ public class SpatialGridDoubleBuffer extends DoubleBuffer<MutableSpatialGrid> {
         for (int i = 0; i < coordinates.length; i++) {
             long key = coordinates[i];
             if (key == DEAD_CELL_VALUE) continue;
-            next.put(key);
+            long value = DEFAULT_CELL_DATA_VALUE;
+            next.put(key, value);
         }
 
         for (PendingCell cell : additional) {
@@ -40,7 +45,7 @@ public class SpatialGridDoubleBuffer extends DoubleBuffer<MutableSpatialGrid> {
                 next.remove(cell.getX(), cell.getY());
                 continue;
             }
-            next.put(cell.getX(), cell.getY());
+            next.put(cell.getX(), cell.getY(), cell.getData());
         }
         swap();
     }

@@ -5,7 +5,7 @@ import static com.calmperson.cellularengine.Constants.DEAD_CELL_VALUE;
 import com.calmperson.cellularengine.contoller.UpdateController;
 
 
-import it.unimi.dsi.fastutil.longs.Long2BooleanMap;
+import it.unimi.dsi.fastutil.longs.Long2LongMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import kotlinx.coroutines.CoroutineScope;
 
@@ -16,7 +16,7 @@ public class GameOfLife extends Rule {
     }
 
     @Override
-    protected void step(Long2BooleanMap cells) {
+    protected void step(Long2LongMap cells) {
         int m = cells.size();
         int n = m * 9;
 
@@ -40,7 +40,7 @@ public class GameOfLife extends Rule {
             int x = getX(key);
             int y = getY(key);
             int neighbors = countNeighbors(cells, x, y);
-            boolean isAlive = cells.get(key);
+            boolean isAlive = cells.containsKey(key);
             if (isAlive && (neighbors == 2 || neighbors == 3)) {
                 nextGen[i] = key;
             } else if (!isAlive && neighbors == 3) {
@@ -53,7 +53,7 @@ public class GameOfLife extends Rule {
         update(nextGen);
     }
 
-    private int countNeighbors(Long2BooleanMap cells, int x, int y) {
+    private int countNeighbors(Long2LongMap cells, int x, int y) {
         int count = 0;
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {

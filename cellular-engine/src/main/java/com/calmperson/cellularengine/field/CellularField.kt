@@ -10,7 +10,6 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.math.Vector3
-import com.calmperson.cellularengine.data.celldataholder.CellDataHolder
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
 import com.calmperson.cellularengine.field.chunk.dynamic.PointChunk
@@ -24,8 +23,7 @@ import kotlin.math.max
 
 public class CellularField(
     private val config: Config,
-    private val spatialGrid: DoubleBufferValueProvider<SpatialGrid>,
-    private val cellDataHolder: DoubleBufferValueProvider<CellDataHolder>,
+    private val spatialGrid: DoubleBufferValueProvider<SpatialGrid>
 ) : ApplicationAdapter() {
 
     public companion object {
@@ -102,8 +100,8 @@ public class CellularField(
             fragmentPath = "shaders/line_fragment.glsl"
         )
 
-        squareChunkRenderer = SquareChunkRenderer(spatialGrid, cellDataHolder, squareChunks)
-        pointChunkRenderer = PointChunkRenderer(spatialGrid, cellDataHolder, pointChunks)
+        squareChunkRenderer = SquareChunkRenderer(spatialGrid,squareChunks)
+        pointChunkRenderer = PointChunkRenderer(spatialGrid,pointChunks)
         gridRenderer = ChunkGridRenderer(
             DEFAULT_GRID_COLOR, DEFAULT_CHUNK_BORDER_COLOR,
             DEFAULT_GRID_LINE_WIDTH, DEFAULT_CHUNK_BORDER_LINE_WIDTH,

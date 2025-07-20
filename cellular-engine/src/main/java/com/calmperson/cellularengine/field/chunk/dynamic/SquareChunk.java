@@ -6,7 +6,6 @@ import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.calmperson.cellularengine.adapter.CellDataLongAdapter;
-import com.calmperson.cellularengine.data.celldataholder.CellDataHolder;
 import com.calmperson.cellularengine.field.chunk.GreedyMerge;
 
 
@@ -16,7 +15,6 @@ public class SquareChunk implements DynamicChunk {
 
     private final int x;
     private final int y;
-    private final int size;
 
     private final Mesh mesh;
     private final float[] vertices; // x, y, z, color (4 + 3 = 7)
@@ -27,7 +25,6 @@ public class SquareChunk implements DynamicChunk {
     public SquareChunk(int x, int y, int size, int maxContentVertices, int maxContentIndices) {
         this.x = x;
         this.y = y;
-        this.size = size;
 
         this.mesh = new Mesh(
                 false,
@@ -42,22 +39,17 @@ public class SquareChunk implements DynamicChunk {
     }
 
     @Override
-    public void update(boolean[] state, CellDataHolder cellDataHolder, float cellSize) {
-        greedyMerge.merge(state, cellDataHolder, x, y);
-        int[] buffer = greedyMerge.getBuffer();
+    public void update(long[] state, float cellSize) {
+        greedyMerge.merge(state, x, y);
+        long[] buffer = greedyMerge.getBuffer();
 
         int index = 0;
-        for (int i = 0; i < greedyMerge.getBufferSize(); i += 4) {
-            int cellX = buffer[i];
-            int cellY = buffer[i + 1];
-
-            long data = cellDataHolder.get(cellX, cellY);
-            float color = longAdapter.getColorFloatBits(data);
-
+        for (int i = 0; i < greedyMerge.getBufferSize(); i += 5) {
             float startX = buffer[i] * cellSize;
             float startY = buffer[i + 1] * cellSize;
             float endX = buffer[i + 2] * cellSize;
             float endY = buffer[i + 3] * cellSize;
+            float color = longAdapter.getColorFloatBits(buffer[i + 4]);
 
 
             int vOffset = index * 16;

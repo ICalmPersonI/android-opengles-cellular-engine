@@ -2,7 +2,6 @@ package com.calmperson.cellularengine.field.renderer.dynamic;
 
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.cellularengine.data.celldataholder.CellDataHolder;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider;
 import com.calmperson.cellularengine.field.LRUCache;
@@ -12,10 +11,9 @@ public class SquareChunkRenderer extends DynamicChunkRenderer<SquareChunk> {
 
     public SquareChunkRenderer(
             DoubleBufferValueProvider<SpatialGrid> spatialGrid,
-            DoubleBufferValueProvider<CellDataHolder> cellDataHolder,
             LRUCache<SquareChunk> cache
     ) {
-        super(spatialGrid, cellDataHolder, cache);
+        super(spatialGrid, cache);
     }
 
     @Override
@@ -34,14 +32,14 @@ public class SquareChunkRenderer extends DynamicChunkRenderer<SquareChunk> {
             for (int y = minChunkY; y <= maxChunkY; y++) {
                 long chunkKey = longAdapter.pack(x, y);
                 if (!spatialGrid.get().containsChunk(chunkKey)) continue;
-                boolean[] state = spatialGrid.get().getChunk(chunkKey);
+                long[] state = spatialGrid.get().getChunk(chunkKey);
 
                 SquareChunk chunk = getOrCreateChunk(
                         chunkKey, cache,
                         chunkSize, maxVerticesPerMesh, maxIndicesPerMesh
                 );
 
-                chunk.update(state, cellDataHolder.get(), cellSize);
+                chunk.update(state, cellSize);
                 chunk.render(shader);
             }
         }
