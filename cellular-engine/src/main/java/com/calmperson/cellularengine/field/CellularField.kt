@@ -6,13 +6,15 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.OrthographicCamera
+import com.badlogic.gdx.graphics.g2d.BitmapFont
+import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.math.Vector3
 import com.calmperson.cellularengine.data.celldataholder.CellDataHolder
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
 import com.calmperson.cellularengine.field.chunk.dynamic.PointChunk
 import com.calmperson.cellularengine.field.chunk.dynamic.SquareChunk
-import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.field.chunk.staticc.ChunkGrid
 import com.calmperson.cellularengine.field.renderer.dynamic.DynamicChunkRenderer
 import com.calmperson.cellularengine.field.renderer.dynamic.PointChunkRenderer
@@ -23,13 +25,13 @@ import kotlin.math.max
 public class CellularField(
     private val config: Config,
     private val spatialGrid: DoubleBufferValueProvider<SpatialGrid>,
-    private val cellDataHolder: DoubleBufferValueProvider<CellDataHolder>
+    private val cellDataHolder: DoubleBufferValueProvider<CellDataHolder>,
 ) : ApplicationAdapter() {
 
     public companion object {
         private val TAG = CellularField::class.simpleName
 
-        private const val MAX_CACHE_SIZE = 512
+        private const val MAX_CACHE_SIZE = 1024
 
         private const val CELL_SIZE = 20f
 
@@ -47,7 +49,7 @@ public class CellularField(
     public class Config(
         public val chunkSize: Int,
         public val gridColor: Color = DEFAULT_GRID_COLOR,
-        public val backgroundColor: Color = DEFAULT_BACKGROUND_COLOR
+        public val backgroundColor: Color = DEFAULT_BACKGROUND_COLOR,
     )
 
     private val maxVerticesPerMesh = config.chunkSize * config.chunkSize * 4
@@ -59,16 +61,20 @@ public class CellularField(
     private val gridCache = LRUCache<ChunkGrid>(MAX_CACHE_SIZE)
 
     private lateinit var camera: OrthographicCamera
+    private lateinit var uiCamera: OrthographicCamera
 
     private lateinit var pointShader: ShaderProgram
     private lateinit var squareShader: ShaderProgram
-    private lateinit var gridShader: ShaderProgram
+    private lateinit var lineShader: ShaderProgram
     private lateinit var squareChunkRenderer: DynamicChunkRenderer<SquareChunk>
     private lateinit var pointChunkRenderer: DynamicChunkRenderer<PointChunk>
     private lateinit var gridRenderer: ChunkGridRenderer
 
     private var height: Int = 0
     private var width: Int = 0
+
+    private lateinit var fpsSpriteBatch: SpriteBatch
+    private lateinit var fpsFont: BitmapFont
 
     override fun create() {
         Gdx.app.logLevel = Application.LOG_DEBUG
@@ -80,6 +86,9 @@ public class CellularField(
         camera.setToOrtho(false, width.toFloat(), height.toFloat())
         camera.position.set(0f, 0f, 0f)
 
+        uiCamera = OrthographicCamera()
+        uiCamera.setToOrtho(false, height.toFloat(), width.toFloat())
+
         pointShader = loadShader(
             vertexPath = "shaders/point_vertex.glsl",
             fragmentPath = "shaders/point_fragment.glsl"
@@ -88,7 +97,7 @@ public class CellularField(
             vertexPath = "shaders/square_vertex.glsl",
             fragmentPath = "shaders/square_fragment.glsl"
         )
-        gridShader = loadShader(
+        lineShader = loadShader(
             vertexPath = "shaders/line_vertex.glsl",
             fragmentPath = "shaders/line_fragment.glsl"
         )
@@ -101,6 +110,9 @@ public class CellularField(
             gridCache
         )
 
+        fpsSpriteBatch = SpriteBatch()
+        fpsFont = BitmapFont()
+
         Gdx.gl.glEnable(GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
     }
@@ -108,38 +120,30 @@ public class CellularField(
     override fun render() {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
         renderBackground()
-        if (doesCellEqualPixel()) {
-            pointChunkRenderer.render(
-                camera.position.x, camera.position.y, camera.zoom,
-                config.chunkSize, CELL_SIZE,
-                maxVerticesPerMesh, maxIndicesPerMesh,
-                pointShader, camera.combined,
-            )
-        } else {
-            squareChunkRenderer.render(
-                camera.position.x, camera.position.y, camera.zoom,
-                config.chunkSize, CELL_SIZE,
-                maxVerticesPerMesh, maxIndicesPerMesh,
-                pointShader, camera.combined,
-            )
-        }
-
-        if (camera.zoom < 3f) {
+        squareChunkRenderer.render(
+            camera.position.x, camera.position.y, camera.zoom,
+            config.chunkSize, CELL_SIZE,
+            maxVerticesPerMesh, maxIndicesPerMesh,
+            squareShader, camera.combined,
+        )
+        if (camera.zoom < 2f) {
             gridRenderer.render(
                 camera.position.x, camera.position.y, camera.zoom,
                 config.chunkSize, CELL_SIZE,
                 maxVerticesPerGridMesh,
-                gridShader, camera.combined
+                lineShader, camera.combined
             )
         } else if (camera.zoom < 10f) {
             gridRenderer.renderBorder(
                 camera.position.x, camera.position.y, camera.zoom,
                 config.chunkSize, CELL_SIZE,
                 maxVerticesPerGridMesh,
-                gridShader, camera.combined
+                lineShader, camera.combined
             )
         }
 
+        uiCamera.update()
+        renderFpsText()
     }
 
     override fun resize(width: Int, height: Int) {
@@ -148,6 +152,10 @@ public class CellularField(
         camera.viewportWidth = width.toFloat()
         camera.viewportHeight = height.toFloat()
         camera.update()
+
+        uiCamera.viewportWidth = width.toFloat()
+        uiCamera.viewportHeight = height.toFloat()
+        uiCamera.update()
     }
 
     override fun dispose() {
@@ -155,6 +163,8 @@ public class CellularField(
         pointChunks.values.forEach { it.dispose() }
         squareChunks.clear()
         pointChunks.clear()
+        fpsSpriteBatch.dispose()
+        fpsFont.dispose()
     }
 
     public fun moveCamera(deltaX: Float, deltaY: Float) {
@@ -179,6 +189,16 @@ public class CellularField(
     private fun renderBackground() {
         val color = config.backgroundColor
         Gdx.gl.glClearColor(color.r, color.g, color.b, 1f)
+    }
+
+    private fun renderFpsText() {
+        fpsSpriteBatch.setProjectionMatrix(uiCamera.combined)
+        fpsSpriteBatch.begin()
+        fpsFont.data.setScale(2f)
+        val x = uiCamera.position.x - width * 0.5f + 25f
+        val y = uiCamera.position.y + height * 0.5f - 25f
+        fpsFont.draw(fpsSpriteBatch, "FPS: " + Gdx.graphics.framesPerSecond, x, y)
+        fpsSpriteBatch.end()
     }
 
     private fun loadShader(vertexPath: String, fragmentPath: String): ShaderProgram = ShaderProgram(

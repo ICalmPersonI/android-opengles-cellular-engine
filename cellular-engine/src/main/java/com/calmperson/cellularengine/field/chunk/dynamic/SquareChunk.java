@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.calmperson.cellularengine.adapter.CellDataLongAdapter;
 import com.calmperson.cellularengine.data.celldataholder.CellDataHolder;
+import com.calmperson.cellularengine.field.chunk.GreedyMerge;
 
 
 public class SquareChunk implements DynamicChunk {
@@ -21,6 +22,8 @@ public class SquareChunk implements DynamicChunk {
     private final float[] vertices; // x, y, z, color (4 + 3 = 7)
     private final short[] indices;
 
+    private final GreedyMerge greedyMerge;
+
     public SquareChunk(int x, int y, int size, int maxContentVertices, int maxContentIndices) {
         this.x = x;
         this.y = y;
@@ -34,32 +37,35 @@ public class SquareChunk implements DynamicChunk {
         );
         this.vertices = new float[maxContentVertices * 7];
         this.indices = new short[maxContentIndices];
+
+        this.greedyMerge = new GreedyMerge(size);
     }
 
     @Override
     public void update(boolean[] state, CellDataHolder cellDataHolder, float cellSize) {
+        greedyMerge.merge(state, cellDataHolder, x, y);
+        int[] buffer = greedyMerge.getBuffer();
+
         int index = 0;
-        for (int i = 0; i < size * size; i++) {
-            if (!state[i]) continue;
-
-            int localX = i % size;
-            int localY = i / size;
-
-            //cell
-            int cellX = x * size + localX;
-            int cellY = y * size + localY;
+        for (int i = 0; i < greedyMerge.getBufferSize(); i += 4) {
+            int cellX = buffer[i];
+            int cellY = buffer[i + 1];
 
             long data = cellDataHolder.get(cellX, cellY);
             float color = longAdapter.getColorFloatBits(data);
 
-            float worldX = cellX * cellSize;
-            float worldY = cellY * cellSize;
+            float startX = buffer[i] * cellSize;
+            float startY = buffer[i + 1] * cellSize;
+            float endX = buffer[i + 2] * cellSize;
+            float endY = buffer[i + 3] * cellSize;
+
 
             int vOffset = index * 16;
-            vertices[vOffset] = worldX; vertices[vOffset + 1] = worldY; vertices[vOffset + 2] = 0f; vertices[vOffset + 3] = color;
-            vertices[vOffset + 4] = worldX + cellSize; vertices[vOffset + 5] = worldY; vertices[vOffset + 6] = 0f; vertices[vOffset + 7] = color;
-            vertices[vOffset + 8] = worldX + cellSize; vertices[vOffset + 9] = worldY + cellSize; vertices[vOffset + 10] = 0f; vertices[vOffset + 11] = color;
-            vertices[vOffset + 12] = worldX; vertices[vOffset + 13] = worldY + cellSize; vertices[vOffset + 14] = 0f; vertices[vOffset + 15] = color;
+            vertices[vOffset]     = startX; vertices[vOffset + 1]  = startY; vertices[vOffset + 2]  = 0f; vertices[vOffset + 3]  = color;
+            vertices[vOffset + 4] = endX;   vertices[vOffset + 5]  = startY; vertices[vOffset + 6]  = 0f; vertices[vOffset + 7]  = color;
+            vertices[vOffset + 8] = endX;   vertices[vOffset + 9]  = endY;   vertices[vOffset + 10] = 0f; vertices[vOffset + 11] = color;
+            vertices[vOffset + 12]= startX; vertices[vOffset + 13] = endY;   vertices[vOffset + 14] = 0f; vertices[vOffset + 15] = color;
+
 
             short base = (short) (index * 4);
             int iOffset = index * 6;

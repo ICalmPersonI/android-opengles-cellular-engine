@@ -39,7 +39,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
         // Temporary solution
         viewModelScope.launch(Dispatchers.Default) {
             cellularEngineController.addCells(
-                start = -200, top = -200, end = 200, bottom = 200,
+                start = -500, top = -500, end = 500, bottom = 500,
                 cellData = CellData(Color.GRAY, 0, 0, 0, 0)
             )
         }

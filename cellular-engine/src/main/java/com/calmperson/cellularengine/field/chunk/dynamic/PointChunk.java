@@ -29,7 +29,7 @@ public class PointChunk implements DynamicChunk {
                 new VertexAttribute(VertexAttributes.Usage.Position, 2, "a_position"),
                 new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
         );
-        this.vertices = new float[maxVertices * 3];
+        this.vertices = new float[maxVertices * 2];
     }
 
     @Override
