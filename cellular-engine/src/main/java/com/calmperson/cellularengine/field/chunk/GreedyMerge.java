@@ -80,6 +80,7 @@ public class GreedyMerge {
 
     private void clear() {
         Arrays.fill(visited, false);
+        Arrays.fill(buffer, 0);
         bIndex = 0;
     }
 
