@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.field.chunk.dynamic;
 
-import static com.calmperson.cellularengine.Constants.DEAD_CELL_VALUE;
+import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Mesh;
@@ -37,7 +37,7 @@ public class PointChunk implements DynamicChunk {
     public void update(long[] state, float cellSize) {
         int index = 0;
         for (int i = 0; i < size * size; i++) {
-            if (state[i] == DEAD_CELL_VALUE) continue;
+            if (state[i] == DEAD_CELL) continue;
 
             int localX = i % size;
             int localY = i / size;

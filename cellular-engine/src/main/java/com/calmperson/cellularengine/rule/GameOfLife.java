@@ -1,64 +1,70 @@
 package com.calmperson.cellularengine.rule;
 
-import static com.calmperson.cellularengine.Constants.DEAD_CELL_VALUE;
+import static com.calmperson.cellularengine.Constants.DEAD_CELL;
+import static com.calmperson.cellularengine.Constants.DEFAULT_CELL_DATA;
 
 import com.calmperson.cellularengine.contoller.UpdateController;
+import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid;
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 
 
-import it.unimi.dsi.fastutil.longs.Long2LongMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashBigSet;
 import kotlinx.coroutines.CoroutineScope;
 
 public class GameOfLife extends Rule {
 
-    public GameOfLife(UpdateController updateController, CoroutineScope coroutineScope) {
-        super(updateController, coroutineScope);
+    public GameOfLife(
+            UpdateController updateController,
+            CoroutineScope coroutineScope,
+            int bufferChunkSize
+    ) {
+        super(updateController, coroutineScope, bufferChunkSize);
     }
 
     @Override
-    protected void step(Long2LongMap cells) {
-        int m = cells.size();
-        int n = m * 9;
+    protected void step(SpatialGrid currentGen) {
+        getNextGenBuffer().clear();
+        getCandidatesBuffer().clear();
 
-        long[] candidates = new long[n];
-        int index = 0;
-        LongIterator iterator = cells.keySet().longIterator();
+        LongOpenHashBigSet candidates = getCandidatesBuffer();
+        LongIterator iterator = currentGen.getCells().longIterator();
         while (iterator.hasNext()) {
             long key = iterator.nextLong();
             int x = getX(key);
             int y = getY(key);
             for (int i = -1; i <= 1; i++) {
                 for (int j = -1; j <= 1; j++) {
-                    candidates[index++] = pack(x + i, y + j);
+                    candidates.add(pack(x + i, y + j));
                 }
             }
         }
 
-        long[] nextGen = new long[n];
-        for (int i = 0; i < n; i++) {
-            long key = candidates[i];
+        MutableSpatialGrid nextGenBuffer = getNextGenBuffer();
+        LongIterator candidatesIterator = candidates.longIterator();
+        while (candidatesIterator.hasNext()) {
+            long key = candidatesIterator.nextLong();
             int x = getX(key);
             int y = getY(key);
-            int neighbors = countNeighbors(cells, x, y);
-            boolean isAlive = cells.containsKey(key);
-            if (isAlive && (neighbors == 2 || neighbors == 3)) {
-                nextGen[i] = key;
-            } else if (!isAlive && neighbors == 3) {
-                nextGen[i] = pack(x, y);
-            } else {
-                nextGen[i] = DEAD_CELL_VALUE;
-            }
-        }
+            int neighbors = countNeighbors(currentGen, x, y);
+            boolean isAlive = currentGen.getValueOrDefault(x, y, DEAD_CELL) != DEAD_CELL;
 
-        update(nextGen);
+            if (isAlive && (neighbors == 2 || neighbors == 3)) {
+                nextGenBuffer.put(x, y, currentGen.getValue(x, y));
+            } else if (!isAlive && neighbors == 3) {
+                nextGenBuffer.put(x, y, DEFAULT_CELL_DATA);
+            }
+
+        }
+        update();
     }
 
-    private int countNeighbors(Long2LongMap cells, int x, int y) {
+    private int countNeighbors(SpatialGrid grid, int x, int y) {
         int count = 0;
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
                 if (i == 0 && j == 0) continue;
-                if (cells.containsKey(pack(x + i, y + j))) count++;
+                if (grid.getValueOrDefault(x + i, y + j, DEAD_CELL) != DEAD_CELL) count++;
             }
         }
         return count;

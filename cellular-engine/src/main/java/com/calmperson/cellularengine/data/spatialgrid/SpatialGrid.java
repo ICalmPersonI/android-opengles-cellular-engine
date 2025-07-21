@@ -1,15 +1,15 @@
 package com.calmperson.cellularengine.data.spatialgrid;
 
-import it.unimi.dsi.fastutil.longs.Long2LongMap;
+import it.unimi.dsi.fastutil.longs.LongSet;
 
 public interface SpatialGrid {
-    long get(int x, int y);
-    long get(long key);
-    long[] getChunk(int x, int y);
+    long getValue(int globalX, int globalY);
+    long getValueOrDefault(int globalX, int globalY, long d);
+
+    long[] getChunk(int chunkX, int chunkY);
     long[] getChunk(long key);
-    boolean containsChunk(int x, int y);
+    boolean containsChunk(int chunkX, int chunkY);
     boolean containsChunk(long key);
-    boolean containsValue(int x, int y);
-    boolean containsValue(long key);
-    Long2LongMap getAll();
+
+    LongSet getCells();
 }

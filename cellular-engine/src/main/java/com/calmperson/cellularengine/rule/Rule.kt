@@ -2,7 +2,9 @@ package com.calmperson.cellularengine.rule
 
 import com.calmperson.cellularengine.adapter.CoordinateLongAdapter
 import com.calmperson.cellularengine.contoller.UpdateController
-import it.unimi.dsi.fastutil.longs.Long2LongMap
+import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
+import it.unimi.dsi.fastutil.longs.LongOpenHashBigSet
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -12,7 +14,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 public abstract class Rule(
     private val updateController: UpdateController,
-    private val coroutineScope: CoroutineScope
+    private val coroutineScope: CoroutineScope,
+    bufferChunkSize: Int,
 ) : CoordinateLongAdapter() {
 
     public companion object {
@@ -24,18 +27,21 @@ public abstract class Rule(
     private val _isRunning = AtomicBoolean()
     private var delayDuration = BASE_DELAY_DURATION
 
+    protected val nextGenBuffer: MutableSpatialGrid = MutableSpatialGrid(bufferChunkSize)
+    protected val candidatesBuffer: LongOpenHashBigSet = LongOpenHashBigSet()
+
     public val isRunning: Boolean
         get() = _isRunning.get()
 
 
-    protected abstract fun step(cells: Long2LongMap)
+    protected abstract fun step(cells: SpatialGrid)
 
     public fun start() {
         if (_isRunning.get()) return
         _isRunning.set(true)
         job = coroutineScope.launch(Dispatchers.Default) {
             while (_isRunning.get()) {
-                step(updateController.getCells())
+                step(updateController.getCurrent())
                 delay(delayDuration)
             }
         }
@@ -50,8 +56,10 @@ public abstract class Rule(
         delayDuration = BASE_DELAY_DURATION * factor
     }
 
-    public fun update(nextGen: LongArray) {
-        updateController.update(nextGen)
+    public fun update() {
+        updateController.update(nextGenBuffer)
+        nextGenBuffer.clear()
+        candidatesBuffer.clear()
     }
 
 }

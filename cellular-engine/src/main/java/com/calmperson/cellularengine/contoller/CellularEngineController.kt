@@ -1,12 +1,13 @@
 package com.calmperson.cellularengine.contoller
 
 import com.badlogic.gdx.graphics.Color
+import com.calmperson.cellularengine.Constants.CHUNK_SIZE
 import com.calmperson.cellularengine.data.celldataholder.CellData
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
 import com.calmperson.cellularengine.rule.GameOfLife
 import com.calmperson.cellularengine.rule.Rule
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
-import it.unimi.dsi.fastutil.longs.Long2LongMap
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -22,18 +23,18 @@ public class CellularEngineController(
     }
 
     private val modificationQueue = ConcurrentLinkedQueue<ObjectArrayList<PendingCell>>()
-    private var rule: Rule = GameOfLife(this, coroutineScope)
+    private var rule: Rule = GameOfLife(this, coroutineScope, CHUNK_SIZE)
 
-    override fun update(hashes: LongArray) {
+    override fun update(grid: SpatialGrid) {
         if (modificationQueue.isNotEmpty()) {
             val merged = modificationQueue.merge()
-            spatialGridDoubleBuffer.update(hashes, merged)
+            spatialGridDoubleBuffer.update(grid as MutableSpatialGrid, merged)
         } else {
-            spatialGridDoubleBuffer.update(hashes)
+            spatialGridDoubleBuffer.update(grid as MutableSpatialGrid)
         }
     }
 
-    override fun getCells(): Long2LongMap = spatialGridDoubleBuffer.get().all
+    override fun getCurrent(): SpatialGrid = spatialGridDoubleBuffer.get()
 
     public fun start() {
         rule.start()
@@ -61,7 +62,7 @@ public class CellularEngineController(
         modificationQueue.offer(list)
         if (!rule.isRunning) {
             update(
-                spatialGridDoubleBuffer.get().all.keys.toLongArray()
+                spatialGridDoubleBuffer.get()
             )
         }
     }
@@ -76,7 +77,7 @@ public class CellularEngineController(
         modificationQueue.offer(list)
         if (!rule.isRunning) {
             update(
-                spatialGridDoubleBuffer.get().all.keys.toLongArray()
+                spatialGridDoubleBuffer.get()
             )
         }
     }

@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.field.chunk;
 
-import static com.calmperson.cellularengine.Constants.DEAD_CELL_VALUE;
+import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
 import java.util.Arrays;
 
@@ -24,14 +24,14 @@ public class GreedyMerge {
         for (int y = 0; y < chunkSize; y++) {
             for (int x = 0; x < chunkSize; x++) {
                 int i = y * chunkSize + x;
-                if (state[i] == DEAD_CELL_VALUE || visited[i]) continue;
+                if (state[i] == DEAD_CELL || visited[i]) continue;
 
                 long cell = state[i];
                 int width = 1, height = 1;
 
 
                 while (x + width < chunkSize &&
-                        state[y * chunkSize + x + width] != DEAD_CELL_VALUE &&
+                        state[y * chunkSize + x + width] != DEAD_CELL &&
                         cell == state[y * chunkSize + x + width] &&
                         !visited[y * chunkSize + x + width]) {
                     width++;
@@ -42,7 +42,7 @@ public class GreedyMerge {
                 while (y + height < chunkSize && canExpand) {
                     for (int dx = 0; dx < width; dx++) {
                         int idx = (y + height) * chunkSize + x + dx;
-                        if (state[idx] == DEAD_CELL_VALUE ||
+                        if (state[idx] == DEAD_CELL ||
                                 visited[idx] ||
                                 state[idx] != cell) {
                             canExpand = false;

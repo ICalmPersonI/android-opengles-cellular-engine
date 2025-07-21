@@ -1,23 +1,20 @@
-package com.calmperson.cellularengine.doublebuffer;
+package com.calmperson.cellularengine.doublebuffer
 
-import com.calmperson.cellularengine.contoller.PendingCell;
+import com.calmperson.cellularengine.contoller.PendingCell
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import java.util.concurrent.atomic.AtomicReference
 
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+public abstract class DoubleBuffer<T> : DoubleBufferValueProvider<T> {
 
-public abstract class DoubleBuffer<T> implements DoubleBufferValueProvider<T> {
+    protected abstract val current: AtomicReference<T>
+    protected abstract var next: T
 
-    public abstract T get();
-    protected abstract void setCurrent(T t);
-    protected abstract T getNext();
-    protected abstract void setNext(T t);
+    public abstract fun update(t: T)
+    public abstract fun update(t: T, additional: ObjectArrayList<PendingCell>)
 
-    public abstract void update(long[] coordinates);
-    public abstract void update(long[] coordinates, ObjectArrayList<PendingCell> additional);
-
-    protected void swap() {
-        T temp = get();
-        setCurrent(getNext());
-        setNext(temp);
+    protected fun swap() {
+        val temp = current.get()
+        current.set(next)
+        next = temp
     }
-
 }

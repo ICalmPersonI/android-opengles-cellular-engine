@@ -1,8 +1,8 @@
 package com.calmperson.cellularengine.contoller
 
-import it.unimi.dsi.fastutil.longs.Long2LongMap
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 
 public interface UpdateController {
-    public fun update(hashes: LongArray)
-    public fun getCells(): Long2LongMap
+    public fun update(grid: SpatialGrid)
+    public fun getCurrent(): SpatialGrid
 }
