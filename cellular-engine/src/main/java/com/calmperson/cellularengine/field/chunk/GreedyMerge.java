@@ -75,12 +75,11 @@ public class GreedyMerge {
     }
 
     public int getBufferSize() {
-        return bIndex + 1;
+        return bIndex;
     }
 
     private void clear() {
         Arrays.fill(visited, false);
-        Arrays.fill(buffer, 0);
         bIndex = 0;
     }
 
