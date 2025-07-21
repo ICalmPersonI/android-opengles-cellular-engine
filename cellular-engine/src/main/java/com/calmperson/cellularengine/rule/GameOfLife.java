@@ -8,6 +8,8 @@ import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 
 
+import java.util.PrimitiveIterator;
+
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashBigSet;
 import kotlinx.coroutines.CoroutineScope;
@@ -28,7 +30,7 @@ public class GameOfLife extends Rule {
         getCandidatesBuffer().clear();
 
         LongOpenHashBigSet candidates = getCandidatesBuffer();
-        LongIterator iterator = currentGen.getCells().longIterator();
+        PrimitiveIterator.OfLong iterator = currentGen.getCells().iterator();
         while (iterator.hasNext()) {
             long key = iterator.nextLong();
             int x = getX(key);

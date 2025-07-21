@@ -5,14 +5,13 @@ import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 import com.calmperson.cellularengine.adapter.CellDataLongAdapter;
 import com.calmperson.cellularengine.adapter.CoordinateLongAdapter;
 import com.calmperson.cellularengine.data.celldataholder.CellData;
+import com.calmperson.cellularengine.data.tilearray.TileArray;
 
 import java.util.Arrays;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
-import it.unimi.dsi.fastutil.longs.LongOpenHashBigSet;
-import it.unimi.dsi.fastutil.longs.LongSet;
 
 /**
  * This class is not thread-safe.
@@ -20,13 +19,14 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 public class MutableSpatialGrid implements SpatialGrid {
 
     private final int chunkSize;
+    private final TileArray cells;
 
     public MutableSpatialGrid(int chunkSize) {
         this.chunkSize = chunkSize;
+        this.cells = new TileArray(chunkSize);
     }
 
     private final Long2ObjectMap<long[]> chunks = new Long2ObjectOpenHashMap<>();
-    private final LongOpenHashBigSet cells = new LongOpenHashBigSet();
 
     private final CoordinateLongAdapter coordinateAdapter = new CoordinateLongAdapter();
     private final CellDataLongAdapter cellDataAdapter = new CellDataLongAdapter();
@@ -82,7 +82,7 @@ public class MutableSpatialGrid implements SpatialGrid {
     }
 
     @Override
-    public LongSet getCells() {
+    public TileArray getCells() {
         return cells;
     }
 
@@ -113,9 +113,9 @@ public class MutableSpatialGrid implements SpatialGrid {
         cells.remove(coordinateAdapter.pack(globalX, globalY));
     }
 
-    public void fillSet(LongSet set) {
+    public void fillSet(TileArray array) {
         cells.clear();
-        cells.addAll(set);
+        cells.addAll(array);
     }
 
     public void copyTo(MutableSpatialGrid to) {

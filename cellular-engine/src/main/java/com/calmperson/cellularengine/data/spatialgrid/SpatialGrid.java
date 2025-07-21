@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.data.spatialgrid;
 
-import it.unimi.dsi.fastutil.longs.LongSet;
+import com.calmperson.cellularengine.data.tilearray.TileArray;
 
 public interface SpatialGrid {
     long getValue(int globalX, int globalY);
@@ -11,5 +11,5 @@ public interface SpatialGrid {
     boolean containsChunk(int chunkX, int chunkY);
     boolean containsChunk(long key);
 
-    LongSet getCells();
+    TileArray getCells();
 }
