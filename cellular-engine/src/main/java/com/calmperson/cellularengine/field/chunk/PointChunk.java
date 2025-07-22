@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.field.chunk.dynamic;
+package com.calmperson.cellularengine.field.chunk;
 
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
@@ -7,11 +7,9 @@ import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.cellularengine.adapter.CellDataLongAdapter;
+import com.calmperson.cellularengine.data.cellsstate.CellStateRepository;
 
-public class PointChunk implements DynamicChunk {
-
-    private final CellDataLongAdapter longAdapter = new CellDataLongAdapter();
+public class PointChunk implements Chunk {
 
     private final int x;
     private final int y;
@@ -33,8 +31,7 @@ public class PointChunk implements DynamicChunk {
         this.vertices = new float[maxVertices * 2];
     }
 
-    @Override
-    public void update(long[] state, float cellSize) {
+    public void update(short[] state, float cellSize) {
         int index = 0;
         for (int i = 0; i < size * size; i++) {
             if (state[i] == DEAD_CELL) continue;
@@ -47,8 +44,8 @@ public class PointChunk implements DynamicChunk {
             int cellY = y * size + localY;
 
             int temp = localY * size + localY;
-            long data = state[temp];
-            float color = longAdapter.getColorFloatBits(data);
+            int data = state[temp];
+            float color = CellStateRepository.STATES[state[i]].getColor().toFloatBits();
 
             float worldX = cellX * cellSize;
             float worldY = cellY * cellSize;

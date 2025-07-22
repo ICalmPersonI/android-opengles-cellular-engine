@@ -3,17 +3,19 @@ package com.calmperson.cellularengine.field.renderer;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.cellularengine.adapter.CoordinateLongAdapter;
-import com.calmperson.cellularengine.field.LRUCache;
-import com.calmperson.cellularengine.field.chunk.Chunk;
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
+import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider;
+import com.calmperson.cellularengine.field.chunk.SquareChunk;
 
-public abstract class ChunkRenderer<T extends Chunk> {
+public abstract class Renderer {
 
-    protected final CoordinateLongAdapter longAdapter = new CoordinateLongAdapter();
-    protected final LRUCache<T> cache;
+    protected final SquareChunk squareChunk = new SquareChunk();
+    //protected final ChunkGrid chunkGrid = new ChunkGrid();
 
-    public ChunkRenderer(LRUCache<T> cache) {
-        this.cache = cache;
+    protected final DoubleBufferValueProvider<SpatialGrid> spatialGridValueProvider;
+
+    protected Renderer(DoubleBufferValueProvider<SpatialGrid> spatialGridValueProvider) {
+        this.spatialGridValueProvider = spatialGridValueProvider;
     }
 
     private float getHalfWidth(float zoom) {
@@ -49,6 +51,10 @@ public abstract class ChunkRenderer<T extends Chunk> {
     protected void setUniformMatrix(ShaderProgram shader, Matrix4 combined) {
         shader.bind();
         shader.setUniformMatrix("u_projTrans", combined);
+    }
+
+    protected SpatialGrid getSpatialGrid() {
+        return spatialGridValueProvider.get();
     }
 
 }

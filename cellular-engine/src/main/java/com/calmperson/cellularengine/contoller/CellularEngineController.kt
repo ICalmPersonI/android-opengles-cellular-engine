@@ -1,8 +1,7 @@
 package com.calmperson.cellularengine.contoller
 
-import com.badlogic.gdx.graphics.Color
 import com.calmperson.cellularengine.Constants.CHUNK_SIZE
-import com.calmperson.cellularengine.data.celldataholder.CellData
+import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
 import com.calmperson.cellularengine.rule.GameOfLife
 import com.calmperson.cellularengine.rule.Rule
@@ -17,10 +16,6 @@ public class CellularEngineController(
     private val spatialGridDoubleBuffer: DoubleBuffer<MutableSpatialGrid>,
     coroutineScope: CoroutineScope
 ) : UpdateController {
-
-    public companion object {
-        private val DEFAULT_CELL_SATE = CellData(Color.WHITE, 0, 0, 0, 0)
-    }
 
     private val modificationQueue = ConcurrentLinkedQueue<ObjectArrayList<PendingCell>>()
     private var rule: Rule = GameOfLife(this, coroutineScope, CHUNK_SIZE)
@@ -52,7 +47,9 @@ public class CellularEngineController(
         return rule.isRunning
     }
 
-    public fun addCells(start: Int, top: Int, end: Int, bottom: Int, cellData: CellData = DEFAULT_CELL_SATE) {
+    public fun addCells(
+        start: Int, top: Int, end: Int, bottom: Int, cellData: Short = DEFAULT_CELL_STATE
+    ) {
         val list = ObjectArrayList<PendingCell>(abs(end - start) * abs(bottom - end))
         for (x in start..end) {
             for (y in top..bottom) {

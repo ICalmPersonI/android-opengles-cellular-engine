@@ -2,9 +2,7 @@ package com.calmperson.cellularengine.data.spatialgrid;
 
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
-import com.calmperson.cellularengine.adapter.CellDataLongAdapter;
-import com.calmperson.cellularengine.adapter.CoordinateLongAdapter;
-import com.calmperson.cellularengine.data.celldataholder.CellData;
+import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.tilearray.TileArray;
 
 import java.util.Arrays;
@@ -19,50 +17,48 @@ import it.unimi.dsi.fastutil.longs.LongIterator;
 public class MutableSpatialGrid implements SpatialGrid {
 
     private final int chunkSize;
-    private final TileArray cells;
+    //private final TileArray cells;
 
     public MutableSpatialGrid(int chunkSize) {
         this.chunkSize = chunkSize;
-        this.cells = new TileArray(chunkSize);
+        //this.cells = new TileArray(chunkSize);
     }
 
-    private final Long2ObjectMap<long[]> chunks = new Long2ObjectOpenHashMap<>();
-
-    private final CoordinateLongAdapter coordinateAdapter = new CoordinateLongAdapter();
-    private final CellDataLongAdapter cellDataAdapter = new CellDataLongAdapter();
+    private final Long2ObjectMap<short[]> chunks = new Long2ObjectOpenHashMap<>();
+    private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
 
 
     @Override
-    public long getValue(int globalX, int globalY) {
+    public short getValue(int globalX, int globalY) {
         long chunkKey = getChunkKey(globalX, globalY);
-        long[] chunk = chunks.get(chunkKey);
+        short[] chunk = chunks.get(chunkKey);
         int index = localIndex(globalX, globalY, chunkKey);
         return chunk[index];
     }
 
     @Override
-    public long getValueOrDefault(int globalX, int globalY, long d) {
+    public short getValueOrDefault(int globalX, int globalY, short def) {
         long chunkKey = getChunkKey(globalX, globalY);
-        if (!chunks.containsKey(chunkKey)) return d;
-        long[] chunk = chunks.get(chunkKey);
+        if (!chunks.containsKey(chunkKey)) return def;
+        short[] chunk = chunks.get(chunkKey);
         int index = localIndex(globalX, globalY, chunkKey);
         return chunk[index];
     }
 
     @Override
-    public long[] getChunk(int globalX, int globalY) {
+    public short[] getChunk(int globalX, int globalY) {
         long key = coordinateAdapter.pack(globalX, globalY);
         return chunks.get(key);
     }
 
     @Override
-    public long[] getChunk(long key) {
+    public short[] getChunk(long key) {
         return chunks.get(key);
     }
 
-    public long[] getOrCreateChunk(long key) {
+    public short[] getOrCreateChunk(long key) {
         if (!chunks.containsKey(key)) {
-            long[] chunk = createChunk();
+            short[] chunk = createChunk();
             chunks.put(key, chunk);
             return chunk;
         } else {
@@ -83,39 +79,36 @@ public class MutableSpatialGrid implements SpatialGrid {
 
     @Override
     public TileArray getCells() {
-        return cells;
+        //return cells;
+        return null;
     }
 
-    public void put(int globalX, int globalY, CellData value) {
-        put(globalX, globalY, cellDataAdapter.pack(value));
-    }
-
-    public void put(int globalX, int globalY, long value) {
+    public void put(int globalX, int globalY, short cellSate) {
         long chunkKey = getChunkKey(globalX, globalY);
         if (!chunks.containsKey(chunkKey)) {
             chunks.put(chunkKey, createChunk());
         }
-        long[] chunk = chunks.get(chunkKey);
+        short[] chunk = chunks.get(chunkKey);
         int index = localIndex(globalX, globalY, chunkKey);
-        chunk[index] = value;
+        chunk[index] = cellSate;
 
-        cells.add(coordinateAdapter.pack(globalX, globalY));
+        //cells.add(coordinateAdapter.pack(globalX, globalY));
     }
 
     public void remove(int globalX, int globalY) {
         long chunkKey = getChunkKey(globalX, globalY);
         if (!chunks.containsKey(chunkKey)) return;
 
-        long[] chunk = chunks.get(chunkKey);
+        short[] chunk = chunks.get(chunkKey);
         int index = localIndex(globalX, globalY, chunkKey);
         chunk[index] = DEAD_CELL;
 
-        cells.remove(coordinateAdapter.pack(globalX, globalY));
+        //cells.remove(coordinateAdapter.pack(globalX, globalY));
     }
 
     public void fillSet(TileArray array) {
-        cells.clear();
-        cells.addAll(array);
+        //cells.clear();
+        //cells.addAll(array);
     }
 
     public void copyTo(MutableSpatialGrid to) {
@@ -123,20 +116,20 @@ public class MutableSpatialGrid implements SpatialGrid {
         while (iterator.hasNext()) {
             long key = iterator.nextLong();
             System.arraycopy(chunks.get(key), 0, to.getOrCreateChunk(key), 0, chunkSize * chunkSize);
-            to.fillSet(cells);
+            //to.fillSet(cells);
 
         }
     }
 
     public void clear() {
-        for (long[] chunk : chunks.values()) {
+        for (short[] chunk : chunks.values()) {
             Arrays.fill(chunk, DEAD_CELL);
         }
-        cells.clear();
+        //cells.clear();
     }
 
-    private long[] createChunk() {
-        long[] chunk = new long[chunkSize * chunkSize];
+    private short[] createChunk() {
+        short[] chunk = new short[chunkSize * chunkSize];
         Arrays.fill(chunk, DEAD_CELL);
         return chunk;
     }

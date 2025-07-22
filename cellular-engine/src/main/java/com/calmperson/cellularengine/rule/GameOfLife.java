@@ -1,7 +1,7 @@
 package com.calmperson.cellularengine.rule;
 
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
-import static com.calmperson.cellularengine.Constants.DEFAULT_CELL_DATA;
+import static com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE;
 
 import com.calmperson.cellularengine.contoller.UpdateController;
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid;
@@ -54,7 +54,7 @@ public class GameOfLife extends Rule {
             if (isAlive && (neighbors == 2 || neighbors == 3)) {
                 nextGenBuffer.put(x, y, currentGen.getValue(x, y));
             } else if (!isAlive && neighbors == 3) {
-                nextGenBuffer.put(x, y, DEFAULT_CELL_DATA);
+                nextGenBuffer.put(x, y, DEFAULT_CELL_STATE);
             }
 
         }

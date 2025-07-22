@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.field.chunk.staticc;
+package com.calmperson.cellularengine.field.chunk;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -7,7 +7,7 @@ import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 
-public class ChunkGrid implements StaticChunk {
+public class ChunkGrid implements Chunk {
 
     private final int x;
     private final int y;

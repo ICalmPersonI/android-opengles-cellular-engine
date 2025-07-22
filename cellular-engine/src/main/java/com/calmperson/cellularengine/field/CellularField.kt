@@ -12,29 +12,21 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.math.Vector3
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
-import com.calmperson.cellularengine.field.chunk.dynamic.PointChunk
-import com.calmperson.cellularengine.field.chunk.dynamic.SquareChunk
-import com.calmperson.cellularengine.field.chunk.staticc.ChunkGrid
-import com.calmperson.cellularengine.field.renderer.dynamic.DynamicChunkRenderer
-import com.calmperson.cellularengine.field.renderer.dynamic.PointChunkRenderer
-import com.calmperson.cellularengine.field.renderer.dynamic.SquareChunkRenderer
-import com.calmperson.cellularengine.field.renderer.staticc.ChunkGridRenderer
+import com.calmperson.cellularengine.field.renderer.WorldRenderer
 import kotlin.math.max
 
 public class CellularField(
     private val config: Config,
-    private val spatialGrid: DoubleBufferValueProvider<SpatialGrid>
+    private val spatialGridValueProvider: DoubleBufferValueProvider<SpatialGrid>
 ) : ApplicationAdapter() {
 
     public companion object {
         private val TAG = CellularField::class.simpleName
 
-        private const val MAX_CACHE_SIZE = 1024
-
         private const val CELL_SIZE = 20f
 
         private const val MIN_ZOOM = 0.1f
-        private const val MAX_ZOOM = 100f
+        private const val MAX_ZOOM = 200f
 
         private val DEFAULT_BACKGROUND_COLOR = Color.BLACK
         private val DEFAULT_GRID_COLOR = Color.WHITE.set(255f, 255f, 255f, 0.3f)
@@ -50,23 +42,13 @@ public class CellularField(
         public val backgroundColor: Color = DEFAULT_BACKGROUND_COLOR,
     )
 
-    private val maxVerticesPerMesh = config.chunkSize * config.chunkSize * 4
-    private val maxIndicesPerMesh = config.chunkSize * config.chunkSize * 6
-    private val maxVerticesPerGridMesh = config.chunkSize * config.chunkSize
-
-    private val squareChunks = LRUCache<SquareChunk>(MAX_CACHE_SIZE)
-    private val pointChunks = LRUCache<PointChunk>(MAX_CACHE_SIZE)
-    private val gridCache = LRUCache<ChunkGrid>(MAX_CACHE_SIZE)
-
     private lateinit var camera: OrthographicCamera
     private lateinit var uiCamera: OrthographicCamera
 
     private lateinit var pointShader: ShaderProgram
     private lateinit var squareShader: ShaderProgram
     private lateinit var lineShader: ShaderProgram
-    private lateinit var squareChunkRenderer: DynamicChunkRenderer<SquareChunk>
-    private lateinit var pointChunkRenderer: DynamicChunkRenderer<PointChunk>
-    private lateinit var gridRenderer: ChunkGridRenderer
+    private lateinit var worldRenderer: WorldRenderer
 
     private var height: Int = 0
     private var width: Int = 0
@@ -100,30 +82,25 @@ public class CellularField(
             fragmentPath = "shaders/line_fragment.glsl"
         )
 
-        squareChunkRenderer = SquareChunkRenderer(spatialGrid,squareChunks)
-        pointChunkRenderer = PointChunkRenderer(spatialGrid,pointChunks)
-        gridRenderer = ChunkGridRenderer(
-            DEFAULT_GRID_COLOR, DEFAULT_CHUNK_BORDER_COLOR,
-            DEFAULT_GRID_LINE_WIDTH, DEFAULT_CHUNK_BORDER_LINE_WIDTH,
-            gridCache
-        )
+        worldRenderer = WorldRenderer(spatialGridValueProvider)
 
         fpsSpriteBatch = SpriteBatch()
         fpsFont = BitmapFont()
 
         Gdx.gl.glEnable(GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
+
     }
 
     override fun render() {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
         renderBackground()
-        squareChunkRenderer.render(
+        worldRenderer.render(
             camera.position.x, camera.position.y, camera.zoom,
             config.chunkSize, CELL_SIZE,
-            maxVerticesPerMesh, maxIndicesPerMesh,
             squareShader, camera.combined,
         )
+        /*
         if (camera.zoom < 2f) {
             gridRenderer.render(
                 camera.position.x, camera.position.y, camera.zoom,
@@ -139,6 +116,8 @@ public class CellularField(
                 lineShader, camera.combined
             )
         }
+
+         */
 
         uiCamera.update()
         renderFpsText()
@@ -157,10 +136,7 @@ public class CellularField(
     }
 
     override fun dispose() {
-        squareChunks.values.forEach { it.dispose() }
-        pointChunks.values.forEach { it.dispose() }
-        squareChunks.clear()
-        pointChunks.clear()
+        worldRenderer.dispose()
         fpsSpriteBatch.dispose()
         fpsFont.dispose()
     }

@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.rule
 
-import com.calmperson.cellularengine.adapter.CoordinateLongAdapter
+import com.calmperson.cellularengine.adapter.CoordinateAdapter
 import com.calmperson.cellularengine.contoller.UpdateController
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
@@ -16,7 +16,7 @@ public abstract class Rule(
     private val updateController: UpdateController,
     private val coroutineScope: CoroutineScope,
     bufferChunkSize: Int,
-) : CoordinateLongAdapter() {
+) : CoordinateAdapter() {
 
     public companion object {
         private const val BASE_DELAY_DURATION = 10L

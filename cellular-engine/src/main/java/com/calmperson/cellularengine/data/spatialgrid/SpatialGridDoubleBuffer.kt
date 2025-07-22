@@ -1,7 +1,7 @@
 package com.calmperson.cellularengine.data.spatialgrid
 
 import com.calmperson.cellularengine.Constants.CHUNK_SIZE
-import com.calmperson.cellularengine.Constants.DEFAULT_CELL_DATA
+import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.contoller.PendingCell
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
@@ -13,15 +13,14 @@ public class SpatialGridDoubleBuffer : DoubleBuffer<MutableSpatialGrid>() {
     override var next: MutableSpatialGrid = MutableSpatialGrid(CHUNK_SIZE)
 
     init {
-        /*
+
         val curr = current.get()
-        for (x in -300..300) {
-            for (y in -300..300) {
-                curr.put(x, y, DEFAULT_CELL_DATA)
+        for (x in -5000..5000) {
+            for (y in -5000..5000) {
+                curr.put(x, y, DEFAULT_CELL_STATE)
             }
         }
 
-         */
     }
 
     override fun update(grid: MutableSpatialGrid) {
@@ -35,11 +34,11 @@ public class SpatialGridDoubleBuffer : DoubleBuffer<MutableSpatialGrid>() {
         grid.copyTo(next)
 
         for (cell in additional) {
-            if (cell.data == null) {
+            if (cell.state == null) {
                 next.remove(cell.x, cell.y)
                 continue
             }
-            next.put(cell.x, cell.y, cell.data)
+            next.put(cell.x, cell.y, cell.state)
         }
         swap()
     }
