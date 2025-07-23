@@ -24,34 +24,31 @@ public class SquareChunk implements Chunk {
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
 
-    private static final boolean[] visited = new boolean[CHUNK_SIZE * CHUNK_SIZE];
+    private final boolean[] visited = new boolean[CHUNK_SIZE * CHUNK_SIZE];
 
-
-
-    public void update(int chunkX, int chunkY, int chunkSize, short[] state, float cellSize) {
+    public void update(int chunkX, int chunkY, float cellSize, short[] state) {
         int index = 0;
-
-        for (int y = 0; y < chunkSize; y++) {
-            for (int x = 0; x < chunkSize; x++) {
-                int i = y * chunkSize + x;
+        for (int y = 0; y < CHUNK_SIZE; y++) {
+            for (int x = 0; x < CHUNK_SIZE; x++) {
+                int i = y * CHUNK_SIZE + x;
                 if (state[i] == DEAD_CELL || visited[i]) continue;
 
                 int cellState = state[i];
                 int width = 1, height = 1;
 
 
-                while (x + width < chunkSize &&
-                        state[y * chunkSize + x + width] != DEAD_CELL &&
-                        cellState == state[y * chunkSize + x + width] &&
-                        !visited[y * chunkSize + x + width]) {
+                while (x + width < CHUNK_SIZE &&
+                        state[y * CHUNK_SIZE + x + width] != DEAD_CELL &&
+                        cellState == state[y * CHUNK_SIZE + x + width] &&
+                        !visited[y * CHUNK_SIZE + x + width]) {
                     width++;
                 }
 
 
                 boolean canExpand = true;
-                while (y + height < chunkSize && canExpand) {
+                while (y + height < CHUNK_SIZE && canExpand) {
                     for (int dx = 0; dx < width; dx++) {
-                        int idx = (y + height) * chunkSize + x + dx;
+                        int idx = (y + height) * CHUNK_SIZE + x + dx;
                         if (state[idx] == DEAD_CELL || visited[idx] || state[idx] != cellState) {
                             canExpand = false;
                             break;
@@ -63,14 +60,14 @@ public class SquareChunk implements Chunk {
 
                 for (int dy = 0; dy < height; dy++) {
                     for (int dx = 0; dx < width; dx++) {
-                        visited[(y + dy) * chunkSize + x + dx] = true;
+                        visited[(y + dy) * CHUNK_SIZE + x + dx] = true;
                     }
                 }
 
-                float startX = (chunkX * chunkSize + x) * cellSize;
-                float startY = (chunkY * chunkSize + y) * cellSize;
-                float endX = (chunkX * chunkSize + x + width) * cellSize;
-                float endY = (chunkY * chunkSize + y + height) * cellSize;
+                float startX = (chunkX * CHUNK_SIZE + x) * cellSize;
+                float startY = (chunkY * CHUNK_SIZE + y) * cellSize;
+                float endX = (chunkX * CHUNK_SIZE + x + width) * cellSize;
+                float endY = (chunkY * CHUNK_SIZE + y + height) * cellSize;
                 float color = CellStateRepository.STATES[cellState].getColor().toFloatBits();
 
 
@@ -98,6 +95,7 @@ public class SquareChunk implements Chunk {
 
     @Override
     public void render(ShaderProgram shader) {
+
         mesh.render(shader, GL20.GL_TRIANGLES);
     }
 

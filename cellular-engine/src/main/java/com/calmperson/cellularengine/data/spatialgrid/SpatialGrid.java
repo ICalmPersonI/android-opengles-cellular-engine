@@ -10,6 +10,8 @@ public interface SpatialGrid {
     short[] getChunk(long key);
     boolean containsChunk(int chunkX, int chunkY);
     boolean containsChunk(long key);
+    boolean isChunkDirty(int chunkX, int chunkY);
+    void markChunkClean(int chunkX, int chunkY);
 
     TileArray getCells();
 }

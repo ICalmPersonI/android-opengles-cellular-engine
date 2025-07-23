@@ -1,5 +1,6 @@
 package com.calmperson.cellularengine.field.chunk;
 
+import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
 import com.badlogic.gdx.graphics.GL20;
@@ -11,50 +12,31 @@ import com.calmperson.cellularengine.data.cellsstate.CellStateRepository;
 
 public class PointChunk implements Chunk {
 
-    private final int x;
-    private final int y;
-    private final int size;
+    private static final float[] vertices = new float[CHUNK_SIZE * CHUNK_SIZE * 4 * 2];
+    private final Mesh mesh = new Mesh(
+            Mesh.VertexDataType.VertexBufferObjectSubData,
+            false,
+            CHUNK_SIZE * CHUNK_SIZE * 4, 0,
+            new VertexAttribute(VertexAttributes.Usage.Position, 2, "a_position"),
+            new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
+    );
 
-    private final Mesh mesh;
-    private final float[] vertices; // 2 pos + 1 color
-
-    public PointChunk(int x, int y, int size, int maxVertices) {
-        this.x = x;
-        this.y = y;
-        this.size = size;
-
-        this.mesh = new Mesh(
-                false, maxVertices, 0,
-                new VertexAttribute(VertexAttributes.Usage.Position, 2, "a_position"),
-                new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
-        );
-        this.vertices = new float[maxVertices * 2];
-    }
-
-    public void update(short[] state, float cellSize) {
+    public void update(short[] state) {
         int index = 0;
-        for (int i = 0; i < size * size; i++) {
-            if (state[i] == DEAD_CELL) continue;
+        for (int y = 0; y < CHUNK_SIZE; y++) {
+            for (int x = 0; x < CHUNK_SIZE; x++) {
+                int i = y * CHUNK_SIZE + x;
+                if (state[i] == DEAD_CELL) continue;
 
-            int localX = i % size;
-            int localY = i / size;
+                float color = CellStateRepository.STATES[state[i]].getColor().toFloatBits();
 
-            //cell
-            int cellX = x * size + localX;
-            int cellY = y * size + localY;
-
-            int temp = localY * size + localY;
-            int data = state[temp];
-            float color = CellStateRepository.STATES[state[i]].getColor().toFloatBits();
-
-            float worldX = cellX * cellSize;
-            float worldY = cellY * cellSize;
-
-            int vOffset = index * 3;
-            vertices[vOffset] = worldX; vertices[vOffset + 1] = worldY; vertices[vOffset + 2] = color;
-            index++;
+                int vOffset = index * 3;
+                vertices[vOffset] = x;
+                vertices[vOffset + 1] = y;
+                vertices[vOffset + 2] = color;
+                index++;
+            }
         }
-
         mesh.setVertices(vertices, 0, index * 3);
     }
 

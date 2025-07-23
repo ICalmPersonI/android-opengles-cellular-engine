@@ -1,11 +1,13 @@
 package com.calmperson.cellularengine.data.spatialgrid
 
 import com.calmperson.cellularengine.Constants.CHUNK_SIZE
+import com.calmperson.cellularengine.Constants.DEAD_CELL
 import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.contoller.PendingCell
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.random.Random
 
 public class SpatialGridDoubleBuffer : DoubleBuffer<MutableSpatialGrid>() {
 
@@ -13,11 +15,12 @@ public class SpatialGridDoubleBuffer : DoubleBuffer<MutableSpatialGrid>() {
     override var next: MutableSpatialGrid = MutableSpatialGrid(CHUNK_SIZE)
 
     init {
-
         val curr = current.get()
-        for (x in -5000..5000) {
-            for (y in -5000..5000) {
-                curr.put(x, y, DEFAULT_CELL_STATE)
+        for (x in -6000..6000) {
+            for (y in -6000..6000) {
+                if ((x + y) % Random.nextInt(1, 5) == 0) {
+                    curr.put(x, y, DEFAULT_CELL_STATE)
+                }
             }
         }
 
