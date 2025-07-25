@@ -1,12 +1,15 @@
 package com.calmperson.cellularengine.data.spatialgrid
 
 import com.calmperson.cellularengine.Constants.CHUNK_SIZE
-import com.calmperson.cellularengine.Constants.DEAD_CELL
 import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.contoller.PendingCell
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 public class SpatialGridDoubleBuffer : DoubleBuffer<MutableSpatialGrid>() {
@@ -16,9 +19,13 @@ public class SpatialGridDoubleBuffer : DoubleBuffer<MutableSpatialGrid>() {
 
     init {
         val curr = current.get()
-        for (x in -6000..6000) {
-            for (y in -6000..6000) {
-                if ((x + y) % Random.nextInt(1, 5) == 0) {
+        for (x in -5000..5000) {
+            for (y in -5000..5000) {
+                val r = sqrt((x * x + y * y).toDouble())
+                val angle = atan2(y.toDouble(), x.toDouble())
+                val value = sin(r / 20 + cos(angle * 3))
+
+                if (value > 0.9) {
                     curr.put(x, y, DEFAULT_CELL_STATE)
                 }
             }

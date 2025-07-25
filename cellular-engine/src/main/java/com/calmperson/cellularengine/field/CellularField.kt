@@ -11,14 +11,16 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
+import com.badlogic.gdx.utils.BufferUtils
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
 import com.calmperson.cellularengine.field.renderer.WorldRenderer
 import kotlin.math.max
 
+
 public class CellularField(
     private val config: Config,
-    private val spatialGridValueProvider: DoubleBufferValueProvider<SpatialGrid>
+    private val spatialGridValueProvider: DoubleBufferValueProvider<SpatialGrid>,
 ) : ApplicationAdapter() {
 
     public companion object {
@@ -35,6 +37,21 @@ public class CellularField(
 
         private const val DEFAULT_GRID_LINE_WIDTH = 1f
         private const val DEFAULT_CHUNK_BORDER_LINE_WIDTH = 2f
+
+        @JvmStatic
+        public fun getMaxTextureImageUnits(): Int {
+            val buf = BufferUtils.newIntBuffer(16)
+            Gdx.gl.glGetIntegerv(GL20.GL_MAX_TEXTURE_IMAGE_UNITS, buf)
+            return buf.get()
+        }
+
+        @JvmStatic
+        public fun getTextureBindings(): Int {
+            val buf = BufferUtils.newIntBuffer(16)
+            Gdx.gl.glGetIntegerv(GL20.GL_TEXTURE_BINDING_2D, buf)
+            return buf.get()
+        }
+
     }
 
     public class Config(
@@ -46,9 +63,11 @@ public class CellularField(
     private lateinit var camera: OrthographicCamera
     private lateinit var uiCamera: OrthographicCamera
 
-    private lateinit var pointShader: ShaderProgram
-    private lateinit var squareShader: ShaderProgram
-    private lateinit var lineShader: ShaderProgram
+    private lateinit var pointShaderProgram: ShaderProgram
+    private lateinit var squareShaderProgram: ShaderProgram
+    private lateinit var lineShaderProgram: ShaderProgram
+    private lateinit var textureShaderProgram: ShaderProgram
+
     private lateinit var worldRenderer: WorldRenderer
 
     private lateinit var profiler: GLProfiler
@@ -56,8 +75,8 @@ public class CellularField(
     private var height: Int = 0
     private var width: Int = 0
 
-    private lateinit var fpsSpriteBatch: SpriteBatch
-    private lateinit var fpsFont: BitmapFont
+    private lateinit var debugInformationBatch: SpriteBatch
+    private lateinit var debugInfoFont: BitmapFont
 
     override fun create() {
         Gdx.app.logLevel = Application.LOG_DEBUG
@@ -72,30 +91,39 @@ public class CellularField(
         uiCamera = OrthographicCamera()
         uiCamera.setToOrtho(false, height.toFloat(), width.toFloat())
 
-        pointShader = loadShader(
+        pointShaderProgram = loadShaderProgram(
             vertexPath = "shaders/point_vertex.glsl",
             fragmentPath = "shaders/point_fragment.glsl"
         )
-        squareShader = loadShader(
+        squareShaderProgram = loadShaderProgram(
             vertexPath = "shaders/square_vertex.glsl",
             fragmentPath = "shaders/square_fragment.glsl"
         )
-        lineShader = loadShader(
+        lineShaderProgram = loadShaderProgram(
             vertexPath = "shaders/line_vertex.glsl",
             fragmentPath = "shaders/line_fragment.glsl"
         )
 
+        textureShaderProgram = loadShaderProgram(
+            vertexPath = "shaders/texture_vertex.glsl",
+            fragmentPath = when (getMaxTextureImageUnits()) {
+                8 -> "shaders/texture8_fragment.glsl"
+                16 -> "shaders/texture16_fragment.glsl"
+                32 -> "shaders/texture32_fragment.glsl"
+                else -> throw IllegalArgumentException()
+            }
+        )
+
         worldRenderer = WorldRenderer(spatialGridValueProvider)
 
-        fpsSpriteBatch = SpriteBatch()
-        fpsFont = BitmapFont()
+        debugInformationBatch = SpriteBatch()
+        debugInfoFont = BitmapFont()
 
         profiler = GLProfiler(Gdx.graphics)
         profiler.enable()
 
         Gdx.gl.glEnable(GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
-
     }
 
     override fun render() {
@@ -106,12 +134,12 @@ public class CellularField(
         if (doesCellEqualPixel()) {
             worldRenderer.optimizedRender(
                 camera.position.x, camera.position.y, camera.zoom,
-                config.backgroundColor, pointShader, camera.combined
+                config.backgroundColor, pointShaderProgram, camera.combined
             )
         } else {
             worldRenderer.straightRender(
                 camera.position.x, camera.position.y, camera.zoom,
-                squareShader, camera.combined,
+                squareShaderProgram, camera.combined,
             )
         }
         /*
@@ -134,7 +162,7 @@ public class CellularField(
          */
 
         uiCamera.update()
-        renderFpsText()
+        renderDebugInformation()
     }
 
     override fun resize(width: Int, height: Int) {
@@ -152,8 +180,8 @@ public class CellularField(
     override fun dispose() {
         profiler.disable()
         worldRenderer.dispose()
-        fpsSpriteBatch.dispose()
-        fpsFont.dispose()
+        debugInformationBatch.dispose()
+        debugInfoFont.dispose()
     }
 
     public fun moveCamera(deltaX: Float, deltaY: Float) {
@@ -180,22 +208,24 @@ public class CellularField(
         Gdx.gl.glClearColor(color.r, color.g, color.b, 1f)
     }
 
-    private fun renderFpsText() {
-        fpsSpriteBatch.setProjectionMatrix(uiCamera.combined)
-        fpsSpriteBatch.begin()
-        fpsFont.data.setScale(2f)
+    private fun renderDebugInformation() {
+        debugInformationBatch.setProjectionMatrix(uiCamera.combined)
+        debugInformationBatch.begin()
+        debugInfoFont.data.setScale(2f)
         val x = uiCamera.position.x - width * 0.5f + 25f
         val y = uiCamera.position.y + height * 0.5f - 25f
-        fpsFont.draw(fpsSpriteBatch, "FPS: " + Gdx.graphics.framesPerSecond, x, y)
-        fpsFont.draw(fpsSpriteBatch, "Zoom: " + camera.zoom, x, y - 30f)
-        fpsFont.draw(fpsSpriteBatch, "Point render type: " + doesCellEqualPixel(), x, y - 60f)
-        fpsFont.draw(fpsSpriteBatch, "x: " + camera.position.x, x, y - 90f)
-        fpsFont.draw(fpsSpriteBatch, "y: " + camera.position.y, x, y - 120f)
-        fpsFont.draw(fpsSpriteBatch, "Draw calls: " + profiler.drawCalls, x, y - 150f)
-        fpsSpriteBatch.end()
+        debugInfoFont.draw(debugInformationBatch, "FPS: " + Gdx.graphics.framesPerSecond, x, y)
+        debugInfoFont.draw(debugInformationBatch, "Zoom: " + camera.zoom, x, y - 30f)
+        debugInfoFont.draw(debugInformationBatch, "Point render type: " + doesCellEqualPixel(), x, y - 60f)
+        debugInfoFont.draw(debugInformationBatch, "x: " + camera.position.x, x, y - 90f)
+        debugInfoFont.draw(debugInformationBatch, "y: " + camera.position.y, x, y - 120f)
+        debugInfoFont.draw(debugInformationBatch, "Draw calls: " + profiler.drawCalls, x, y - 150f)
+        debugInfoFont.draw(debugInformationBatch, "Max texture image unit: " + getMaxTextureImageUnits(), x, y - 180f)
+        debugInfoFont.draw(debugInformationBatch, "Texture binds: " + getTextureBindings(), x, y - 210f)
+        debugInformationBatch.end()
     }
 
-    private fun loadShader(vertexPath: String, fragmentPath: String): ShaderProgram = ShaderProgram(
+    private fun loadShaderProgram(vertexPath: String, fragmentPath: String): ShaderProgram = ShaderProgram(
         Gdx.files.classpath(vertexPath).readString(),
         Gdx.files.classpath(fragmentPath).readString()
     ).also {
@@ -209,6 +239,5 @@ public class CellularField(
         val zoomY = (CELL_SIZE * height) / camera.viewportHeight
         return camera.zoom >= max(zoomY, zoomX)
     }
-
 
 }

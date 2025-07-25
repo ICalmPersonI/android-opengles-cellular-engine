@@ -12,7 +12,7 @@ import com.calmperson.cellularengine.data.cellsstate.CellStateRepository;
 
 public class PointChunk implements Chunk {
 
-    private static final float[] vertices = new float[CHUNK_SIZE * CHUNK_SIZE * 4 * 2];
+    private final float[] vertices = new float[CHUNK_SIZE * CHUNK_SIZE * 4 * 2];
     private final Mesh mesh = new Mesh(
             Mesh.VertexDataType.VertexBufferObjectSubData,
             false,
