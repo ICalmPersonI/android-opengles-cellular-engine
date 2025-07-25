@@ -12,7 +12,6 @@ import com.badlogic.gdx.math.Matrix4;
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider;
-import com.calmperson.cellularengine.field.chunk.MetaChunk;
 import com.calmperson.cellularengine.field.chunk.PointChunk;
 import com.calmperson.cellularengine.field.chunk.SquareChunk;
 
@@ -30,7 +29,7 @@ public abstract class Renderer {
     protected final Matrix4 chunkFbProjection = new Matrix4().setToOrtho2D(
             0, 0, CHUNK_SIZE, CHUNK_SIZE
     );
-    protected final SpriteBatch spriteBatch = new SpriteBatch();
+    protected final SpriteBatch renderSpriteBatch = new SpriteBatch();
     private final Long2ObjectOpenHashMap<FrameBuffer> fbCache = new Long2ObjectOpenHashMap<>(10000);
 
 
@@ -86,7 +85,7 @@ public abstract class Renderer {
 
     protected void dispose() {
         fbCache.values().forEach(GLFrameBuffer::dispose);
-        spriteBatch.dispose();
+        renderSpriteBatch.dispose();
         squareChunk.dispose();
         pointChunk.dispose();
         //metaChunk.dispose();

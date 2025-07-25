@@ -7,9 +7,6 @@ import static com.calmperson.cellularengine.field.CellularField.CELL_SIZE;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
@@ -30,15 +27,7 @@ import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider;
 public class WorldRenderer extends Renderer {
 
     private final static String U_PROJ_TRANS = "u_projTrans";
-
-    private final int cacheSize = 200;
-    private final Matrix4 cacheFbProjection = new Matrix4().setToOrtho2D(
-            0, 0, CHUNK_SIZE, cacheSize * CHUNK_SIZE
-    );
-    private final FrameBuffer cache = new FrameBuffer(
-            Pixmap.Format.RGBA8888, CHUNK_SIZE, cacheSize * CHUNK_SIZE, false
-    );
-    private final SpriteBatch secondSpriteBatch = new SpriteBatch();
+    private final RenderCache renderCache = new RenderCache(20);
 
     public WorldRenderer(
             DoubleBufferValueProvider<SpatialGrid> spatialGridValueProvider
@@ -76,6 +65,7 @@ public class WorldRenderer extends Renderer {
             float cameraX, float cameraY, float zoom, Color backgroundColor,
             ShaderProgram shaderProgram, Matrix4 combined
     ) {
+        SpatialGrid grid = getSpatialGrid();
         float haftWidth = getHalfWidth(zoom);
         float halfHeight = getHalfHeight(zoom);
         int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
@@ -83,10 +73,10 @@ public class WorldRenderer extends Renderer {
         int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
         int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
 
+
         shaderProgram.bind();
         shaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFbProjection);
 
-        SpatialGrid grid = getSpatialGrid();
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
                 if (!grid.containsChunk(x, y)) continue;
@@ -109,68 +99,44 @@ public class WorldRenderer extends Renderer {
         }
 
 
-        secondSpriteBatch.setProjectionMatrix(combined);
-        spriteBatch.setProjectionMatrix(cacheFbProjection);
-        for (int x = minChunkX; x <= maxChunkX; x++) {
-            int startY = minChunkY;
-            int dy = 0;
 
-            cache.begin();
-            Gdx.gl.glClearColor(0, 0, 0, 1);
-            Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-            spriteBatch.begin();
-            for (int y = minChunkY; y <= maxChunkY; y++) {
+        renderSpriteBatch.setProjectionMatrix(combined);
 
-                if (grid.containsChunk(x, y)) {
-                    FrameBuffer fb = getOrCreateFrameBuffer(x, y);
-                    spriteBatch.draw(
-                            fb.getColorBufferTexture(),
-                            0, dy * CHUNK_SIZE,
-                            CHUNK_SIZE, CHUNK_SIZE,
-                            0, 0, 1, 1
-                    );
+        int blockSize = renderCache.getSize();
+
+        for (int blockX = minChunkX; blockX <= maxChunkX; blockX += blockSize) {
+            for (int blockY = minChunkY; blockY <= maxChunkY; blockY += blockSize) {
+
+                renderCache.begin();
+
+                for (int dx = 0; dx < blockSize; dx++) {
+                    for (int dy = 0; dy < blockSize; dy++) {
+                        int chunkX = blockX + dx;
+                        int chunkY = blockY + dy;
+
+                        if (chunkX > maxChunkX || chunkY > maxChunkY) continue;
+
+                        if (grid.containsChunk(chunkX, chunkY)) {
+                            FrameBuffer fb = getOrCreateFrameBuffer(chunkX, chunkY);
+                            renderCache.add(dx, dy, fb);
+                        }
+                    }
                 }
-                dy++;
 
-                if (dy >= cacheSize || y == maxChunkY) {
-                    spriteBatch.end();
-                    cache.end();
-
-                    secondSpriteBatch.begin();
-                    secondSpriteBatch.draw(
-                            cache.getColorBufferTexture(),
-                            x * CHUNK_SIZE * CELL_SIZE,
-                            startY * CHUNK_SIZE * CELL_SIZE,
-                            CHUNK_SIZE * CELL_SIZE,
-                            cacheSize * CHUNK_SIZE * CELL_SIZE,
-                            0, 0, 1, 1
-                    );
-                    secondSpriteBatch.end();
-
-                    startY = y + 1;
-                    dy = 0;
-
-                    cache.begin();
-
-                    Color color = Color.GRAY;
-                    Gdx.gl.glClearColor(color.r, color.g, color.b, 1);
-                    //Gdx.gl.glClearColor(0, 0, 0, 1);
-                    Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-                    spriteBatch.begin();
-                }
+                renderCache.render(blockX, blockY, renderSpriteBatch);
+                renderCache.end();
             }
 
-            spriteBatch.end();
-            cache.end();
         }
+
 
     }
 
     public void dispose() {
         squareChunk.dispose();
         pointChunk.dispose();
-        cache.dispose();
+        renderCache.dispose();
         super.dispose();
     }
 
