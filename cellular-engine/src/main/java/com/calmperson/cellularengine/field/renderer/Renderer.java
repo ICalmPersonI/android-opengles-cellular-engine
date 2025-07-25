@@ -5,13 +5,13 @@ import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.GLFrameBuffer;
 import com.badlogic.gdx.math.Matrix4;
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider;
+import com.calmperson.cellularengine.field.chunk.MetaChunk;
 import com.calmperson.cellularengine.field.chunk.PointChunk;
 import com.calmperson.cellularengine.field.chunk.SquareChunk;
 
@@ -19,24 +19,26 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
 public abstract class Renderer {
 
-    //protected final MetaChunk metaChunk = new MetaChunk();
-    protected final SquareChunk squareChunk = new SquareChunk();
-    protected final PointChunk pointChunk = new PointChunk();
+    protected final static String U_PROJ_TRANS = "u_projTrans";
 
+    protected final Matrix4 chunkFbProjection = new Matrix4().setToOrtho2D(0, 0, CHUNK_SIZE, CHUNK_SIZE);
     private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
-
-
-    protected final Matrix4 chunkFbProjection = new Matrix4().setToOrtho2D(
-            0, 0, CHUNK_SIZE, CHUNK_SIZE
-    );
-    protected final SpriteBatch renderSpriteBatch = new SpriteBatch();
     private final Long2ObjectOpenHashMap<FrameBuffer> fbCache = new Long2ObjectOpenHashMap<>(10000);
 
+    protected final MetaChunk metaChunk = new MetaChunk();
+    protected final SquareChunk squareChunk = new SquareChunk();
+    protected final PointChunk pointChunk = new PointChunk();
+    protected final Texture blankTexture;
 
     protected final DoubleBufferValueProvider<SpatialGrid> spatialGridValueProvider;
 
     protected Renderer(DoubleBufferValueProvider<SpatialGrid> spatialGridValueProvider) {
         this.spatialGridValueProvider = spatialGridValueProvider;
+
+        Pixmap blankPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        blankPixmap.setColor(0, 0, 0, 0);
+        blankPixmap.fill();
+        blankTexture = new Texture(blankPixmap);
     }
 
     protected float getHalfWidth(float zoom) {
@@ -83,12 +85,12 @@ public abstract class Renderer {
         return fb;
     }
 
-    protected void dispose() {
+    public void dispose() {
         fbCache.values().forEach(GLFrameBuffer::dispose);
-        renderSpriteBatch.dispose();
         squareChunk.dispose();
         pointChunk.dispose();
-        //metaChunk.dispose();
+        metaChunk.dispose();
+        blankTexture.dispose();
     }
 
 }

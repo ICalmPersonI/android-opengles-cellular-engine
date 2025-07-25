@@ -3,6 +3,8 @@ package com.calmperson.cellularengine.field.renderer;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.field.CellularField.CELL_SIZE;
+import static com.calmperson.cellularengine.field.chunk.MetaChunk.HEIGHT;
+import static com.calmperson.cellularengine.field.chunk.MetaChunk.WIDTH;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -13,28 +15,11 @@ import com.badlogic.gdx.math.Matrix4;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider;
 
-/*
-    square
- zoom = 25 fps=28
- zoom = 30 fps=18
- zoom = 60 fps=6
 
-    point
- zoom = 25 fps=46
- zoom = 30 fps=30
- zoom = 60 fps=10
- */
 public class WorldRenderer extends Renderer {
 
-    private final static String U_PROJ_TRANS = "u_projTrans";
-    private final RenderCache renderCache = new RenderCache(20);
-
-    public WorldRenderer(
-            DoubleBufferValueProvider<SpatialGrid> spatialGridValueProvider
-    ) {
+    public WorldRenderer(DoubleBufferValueProvider<SpatialGrid> spatialGridValueProvider) {
         super(spatialGridValueProvider);
-        //cache.getColorBufferTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        //cache.getColorBufferTexture().setWrap(Texture.TextureWrap.ClampToEdge, Texture.TextureWrap.ClampToEdge);
     }
 
     public void straightRender(
@@ -63,7 +48,7 @@ public class WorldRenderer extends Renderer {
 
     public void optimizedRender(
             float cameraX, float cameraY, float zoom, Color backgroundColor,
-            ShaderProgram shaderProgram, Matrix4 combined
+            ShaderProgram shaderProgram, Matrix4 combined, ShaderProgram textureShaderProgram
     ) {
         SpatialGrid grid = getSpatialGrid();
         float haftWidth = getHalfWidth(zoom);
@@ -101,17 +86,16 @@ public class WorldRenderer extends Renderer {
 
 
 
-        renderSpriteBatch.setProjectionMatrix(combined);
 
-        int blockSize = renderCache.getSize();
+        textureShaderProgram.bind();
+        textureShaderProgram.setUniformMatrix(U_PROJ_TRANS, combined);
 
-        for (int blockX = minChunkX; blockX <= maxChunkX; blockX += blockSize) {
-            for (int blockY = minChunkY; blockY <= maxChunkY; blockY += blockSize) {
+        for (int blockX = minChunkX; blockX <= maxChunkX; blockX += WIDTH) {
+            for (int blockY = minChunkY; blockY <= maxChunkY; blockY += HEIGHT) {
 
-                renderCache.begin();
-
-                for (int dx = 0; dx < blockSize; dx++) {
-                    for (int dy = 0; dy < blockSize; dy++) {
+                int index = 0;
+                for (int dx = 0; dx < WIDTH; dx++) {
+                    for (int dy = 0; dy < HEIGHT; dy++) {
                         int chunkX = blockX + dx;
                         int chunkY = blockY + dy;
 
@@ -119,25 +103,30 @@ public class WorldRenderer extends Renderer {
 
                         if (grid.containsChunk(chunkX, chunkY)) {
                             FrameBuffer fb = getOrCreateFrameBuffer(chunkX, chunkY);
-                            renderCache.add(dx, dy, fb);
+                            metaChunk.bindTexture(textureShaderProgram, fb.getColorBufferTexture(), index++);
+                        } else {
+                            metaChunk.bindTexture(textureShaderProgram, blankTexture, index++);
                         }
                     }
                 }
 
-                renderCache.render(blockX, blockY, renderSpriteBatch);
-                renderCache.end();
+                for (int i = index; i < HEIGHT * WIDTH; i++) {
+                    metaChunk.bindTexture(textureShaderProgram, blankTexture, i);
+                }
+
+                metaChunk.update(blockX, blockY);
+                metaChunk.render(textureShaderProgram);
             }
 
         }
 
+        for (int i = 0; i < HEIGHT * WIDTH; i++) {
+            Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0 + i);
+            Gdx.gl.glBindTexture(GL20.GL_TEXTURE_2D, 0);
+        }
+        Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0);
 
-    }
 
-    public void dispose() {
-        squareChunk.dispose();
-        pointChunk.dispose();
-        renderCache.dispose();
-        super.dispose();
     }
 
 }

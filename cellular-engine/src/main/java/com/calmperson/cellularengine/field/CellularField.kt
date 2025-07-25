@@ -110,6 +110,8 @@ public class CellularField(
                 8 -> "shaders/texture8_fragment.glsl"
                 16 -> "shaders/texture16_fragment.glsl"
                 32 -> "shaders/texture32_fragment.glsl"
+                64 -> "shaders/texture64_fragment.glsl"
+                128 -> "shaders/texture128_fragment.glsl"
                 else -> throw IllegalArgumentException()
             }
         )
@@ -134,7 +136,8 @@ public class CellularField(
         if (doesCellEqualPixel()) {
             worldRenderer.optimizedRender(
                 camera.position.x, camera.position.y, camera.zoom,
-                config.backgroundColor, pointShaderProgram, camera.combined
+                config.backgroundColor, pointShaderProgram, camera.combined,
+                textureShaderProgram
             )
         } else {
             worldRenderer.straightRender(
@@ -209,19 +212,22 @@ public class CellularField(
     }
 
     private fun renderDebugInformation() {
-        debugInformationBatch.setProjectionMatrix(uiCamera.combined)
-        debugInformationBatch.begin()
         debugInfoFont.data.setScale(2f)
         val x = uiCamera.position.x - width * 0.5f + 25f
         val y = uiCamera.position.y + height * 0.5f - 25f
-        debugInfoFont.draw(debugInformationBatch, "FPS: " + Gdx.graphics.framesPerSecond, x, y)
-        debugInfoFont.draw(debugInformationBatch, "Zoom: " + camera.zoom, x, y - 30f)
-        debugInfoFont.draw(debugInformationBatch, "Point render type: " + doesCellEqualPixel(), x, y - 60f)
-        debugInfoFont.draw(debugInformationBatch, "x: " + camera.position.x, x, y - 90f)
-        debugInfoFont.draw(debugInformationBatch, "y: " + camera.position.y, x, y - 120f)
-        debugInfoFont.draw(debugInformationBatch, "Draw calls: " + profiler.drawCalls, x, y - 150f)
-        debugInfoFont.draw(debugInformationBatch, "Max texture image unit: " + getMaxTextureImageUnits(), x, y - 180f)
-        debugInfoFont.draw(debugInformationBatch, "Texture binds: " + getTextureBindings(), x, y - 210f)
+
+        debugInformationBatch.setProjectionMatrix(uiCamera.combined)
+        debugInformationBatch.begin()
+        with(debugInfoFont) {
+            draw(debugInformationBatch, "FPS: " + Gdx.graphics.framesPerSecond, x, y)
+            draw(debugInformationBatch, "Zoom: " + camera.zoom, x, y - 30f)
+            draw(debugInformationBatch, "Point render type: " + doesCellEqualPixel(), x, y - 60f)
+            draw(debugInformationBatch, "x: " + camera.position.x, x, y - 90f)
+            draw(debugInformationBatch, "y: " + camera.position.y, x, y - 120f)
+            draw(debugInformationBatch, "Draw calls: " + profiler.drawCalls, x, y - 150f)
+            draw(debugInformationBatch, "Max texture image unit: " + getMaxTextureImageUnits(), x, y - 180f)
+            draw(debugInformationBatch, "Texture binds: " + getTextureBindings(), x, y - 210f)
+        }
         debugInformationBatch.end()
     }
 
