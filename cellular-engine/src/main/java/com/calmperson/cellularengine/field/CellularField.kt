@@ -134,10 +134,13 @@ public class CellularField(
         renderBackground()
 
         if (doesCellEqualPixel()) {
-            worldRenderer.optimizedRender(
+            worldRenderer.updateCache(
                 camera.position.x, camera.position.y, camera.zoom,
-                config.backgroundColor, pointShaderProgram, camera.combined,
-                textureShaderProgram
+                config.backgroundColor, pointShaderProgram,
+            )
+            worldRenderer.renderCache(
+                camera.position.x, camera.position.y, camera.zoom,
+                textureShaderProgram, camera.combined
             )
         } else {
             worldRenderer.straightRender(

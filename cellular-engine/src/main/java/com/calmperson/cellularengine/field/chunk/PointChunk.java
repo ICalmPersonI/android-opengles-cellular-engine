@@ -31,8 +31,13 @@ public class PointChunk implements Chunk {
                 float color = CellStateRepository.STATES[state[i]].getColor().toFloatBits();
 
                 int vOffset = index * 3;
-                vertices[vOffset] = x;
-                vertices[vOffset + 1] = y;
+                /*
+                    Offset vertex position by 0.5 to align drawing with pixel centers.
+                    This avoids artifacts like seams or blurry edges when rendering per-pixel meshes into a FrameBuffer.
+                    Without this, rasterization may sample between pixels due to float precision or interpolation.
+                 */
+                vertices[vOffset] = x + 0.5f;
+                vertices[vOffset + 1] = y + 0.5f;
                 vertices[vOffset + 2] = color;
                 index++;
             }

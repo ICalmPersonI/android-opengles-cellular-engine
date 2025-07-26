@@ -80,7 +80,6 @@ public abstract class Renderer {
         if (fbCache.containsKey(key)) return fbCache.get(key);
         FrameBuffer fb = new FrameBuffer(Pixmap.Format.RGBA8888, CHUNK_SIZE, CHUNK_SIZE, false);
         fb.getColorBufferTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        fb.getColorBufferTexture().setWrap(Texture.TextureWrap.ClampToEdge, Texture.TextureWrap.ClampToEdge);
         fbCache.put(key, fb);
         return fb;
     }

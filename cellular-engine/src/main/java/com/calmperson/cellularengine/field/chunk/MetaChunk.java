@@ -92,6 +92,15 @@ public class MetaChunk implements Chunk {
         shader.setUniformi("u_textures[" + i + "]", i);
     }
 
+    public void clearBinds() {
+        for (int i = 0; i < HEIGHT * WIDTH; i++) {
+            Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0 + i);
+            Gdx.gl.glBindTexture(GL20.GL_TEXTURE_2D, 0);
+        }
+        Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0);
+    }
+
+
     @Override
     public void render(ShaderProgram shader) {
         mesh.render(shader, GL20.GL_TRIANGLES);

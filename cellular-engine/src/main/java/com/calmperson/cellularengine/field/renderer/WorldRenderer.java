@@ -46,11 +46,12 @@ public class WorldRenderer extends Renderer {
         }
     }
 
-    public void optimizedRender(
+    public void updateCache(
             float cameraX, float cameraY, float zoom, Color backgroundColor,
-            ShaderProgram shaderProgram, Matrix4 combined, ShaderProgram textureShaderProgram
+            ShaderProgram pointShaderProgram
     ) {
         SpatialGrid grid = getSpatialGrid();
+
         float haftWidth = getHalfWidth(zoom);
         float halfHeight = getHalfHeight(zoom);
         int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
@@ -58,9 +59,8 @@ public class WorldRenderer extends Renderer {
         int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
         int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
 
-
-        shaderProgram.bind();
-        shaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFbProjection);
+        pointShaderProgram.bind();
+        pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFbProjection);
 
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
@@ -76,19 +76,27 @@ public class WorldRenderer extends Renderer {
                     Gdx.gl.glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, 1f);
                     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
                     pointChunk.update(state);
-                    pointChunk.render(shaderProgram);
+                    pointChunk.render(pointShaderProgram);
                     fb.end();
-
                 }
             }
         }
+    }
 
+    public void renderCache(
+            float cameraX, float cameraY, float zoom,
+            ShaderProgram shaderProgram, Matrix4 combined
+    ) {
+        SpatialGrid grid = getSpatialGrid();
+        float haftWidth = getHalfWidth(zoom);
+        float halfHeight = getHalfHeight(zoom);
+        int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
+        int maxChunkX = maxChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
+        int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
+        int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
 
-
-
-
-        textureShaderProgram.bind();
-        textureShaderProgram.setUniformMatrix(U_PROJ_TRANS, combined);
+        shaderProgram.bind();
+        shaderProgram.setUniformMatrix(U_PROJ_TRANS, combined);
 
         for (int blockX = minChunkX; blockX <= maxChunkX; blockX += WIDTH) {
             for (int blockY = minChunkY; blockY <= maxChunkY; blockY += HEIGHT) {
@@ -99,34 +107,28 @@ public class WorldRenderer extends Renderer {
                         int chunkX = blockX + dx;
                         int chunkY = blockY + dy;
 
-                        if (chunkX > maxChunkX || chunkY > maxChunkY) continue;
-
-                        if (grid.containsChunk(chunkX, chunkY)) {
+                        if (chunkX > maxChunkX || chunkY > maxChunkY) {
+                            metaChunk.bindTexture(shaderProgram, blankTexture, index++);
+                        } else if (grid.containsChunk(chunkX, chunkY)) {
                             FrameBuffer fb = getOrCreateFrameBuffer(chunkX, chunkY);
-                            metaChunk.bindTexture(textureShaderProgram, fb.getColorBufferTexture(), index++);
+                            metaChunk.bindTexture(shaderProgram, fb.getColorBufferTexture(), index++);
                         } else {
-                            metaChunk.bindTexture(textureShaderProgram, blankTexture, index++);
+                            metaChunk.bindTexture(shaderProgram, blankTexture, index++);
                         }
                     }
                 }
 
+                //Fill empty chunks
                 for (int i = index; i < HEIGHT * WIDTH; i++) {
-                    metaChunk.bindTexture(textureShaderProgram, blankTexture, i);
+                    metaChunk.bindTexture(shaderProgram, blankTexture, i);
                 }
 
                 metaChunk.update(blockX, blockY);
-                metaChunk.render(textureShaderProgram);
+                metaChunk.render(shaderProgram);
             }
 
         }
-
-        for (int i = 0; i < HEIGHT * WIDTH; i++) {
-            Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0 + i);
-            Gdx.gl.glBindTexture(GL20.GL_TEXTURE_2D, 0);
-        }
-        Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0);
-
-
+        metaChunk.clearBinds();
     }
 
 }
