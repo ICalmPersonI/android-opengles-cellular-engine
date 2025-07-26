@@ -32,11 +32,10 @@ public class CellularField(
         private const val MAX_ZOOM = 300f
 
         private val DEFAULT_BACKGROUND_COLOR = Color.BLACK
-        private val DEFAULT_GRID_COLOR = Color.WHITE.set(255f, 255f, 255f, 0.3f)
-        private val DEFAULT_CHUNK_BORDER_COLOR = Color.WHITE.set(255f, 255f, 255f, 0.5f)
 
-        private const val DEFAULT_GRID_LINE_WIDTH = 1f
-        private const val DEFAULT_CHUNK_BORDER_LINE_WIDTH = 2f
+
+        public val DEFAULT_GRID_COLOR: Color = Color(255f, 255f, 255f, 0.3f)
+        public val DEFAULT_CHUNK_BORDER_COLOR: Color = Color(255f, 255f, 255f, 0.5f)
 
         @JvmStatic
         public fun getMaxTextureImageUnits(): Int {
@@ -63,10 +62,10 @@ public class CellularField(
     private lateinit var camera: OrthographicCamera
     private lateinit var uiCamera: OrthographicCamera
 
-    private lateinit var pointShaderProgram: ShaderProgram
-    private lateinit var squareShaderProgram: ShaderProgram
-    private lateinit var lineShaderProgram: ShaderProgram
-    private lateinit var textureShaderProgram: ShaderProgram
+    private lateinit var pointChunkShaderProgram: ShaderProgram
+    private lateinit var squareChunkShaderProgram: ShaderProgram
+    private lateinit var gridShaderProgram: ShaderProgram
+    private lateinit var metaChunkShaderProgram: ShaderProgram
 
     private lateinit var worldRenderer: WorldRenderer
 
@@ -91,27 +90,27 @@ public class CellularField(
         uiCamera = OrthographicCamera()
         uiCamera.setToOrtho(false, height.toFloat(), width.toFloat())
 
-        pointShaderProgram = loadShaderProgram(
-            vertexPath = "shaders/point_vertex.glsl",
-            fragmentPath = "shaders/point_fragment.glsl"
+        pointChunkShaderProgram = loadShaderProgram(
+            vertexPath = "shaders/pointChunk_vertex.glsl",
+            fragmentPath = "shaders/pointChunk_fragment.glsl"
         )
-        squareShaderProgram = loadShaderProgram(
-            vertexPath = "shaders/square_vertex.glsl",
-            fragmentPath = "shaders/square_fragment.glsl"
+        squareChunkShaderProgram = loadShaderProgram(
+            vertexPath = "shaders/squareChunk_vertex.glsl",
+            fragmentPath = "shaders/squareChunk_fragment.glsl"
         )
-        lineShaderProgram = loadShaderProgram(
-            vertexPath = "shaders/line_vertex.glsl",
-            fragmentPath = "shaders/line_fragment.glsl"
+        gridShaderProgram = loadShaderProgram(
+            vertexPath = "shaders/grid_vertex.glsl",
+            fragmentPath = "shaders/grid_fragment.glsl"
         )
 
-        textureShaderProgram = loadShaderProgram(
-            vertexPath = "shaders/texture_vertex.glsl",
+        metaChunkShaderProgram = loadShaderProgram(
+            vertexPath = "shaders/metaChunk_vertex.glsl",
             fragmentPath = when (getMaxTextureImageUnits()) {
-                8 -> "shaders/texture8_fragment.glsl"
-                16 -> "shaders/texture16_fragment.glsl"
-                32 -> "shaders/texture32_fragment.glsl"
-                64 -> "shaders/texture64_fragment.glsl"
-                128 -> "shaders/texture128_fragment.glsl"
+                8 -> "shaders/metaChunk8_fragment.glsl"
+                16 -> "shaders/metaChunk16_fragment.glsl"
+                32 -> "shaders/metaChunk32_fragment.glsl"
+                64 -> "shaders/metaChunk64_fragment.glsl"
+                128 -> "shaders/metaChunk128_fragment.glsl"
                 else -> throw IllegalArgumentException()
             }
         )
@@ -123,49 +122,44 @@ public class CellularField(
 
         profiler = GLProfiler(Gdx.graphics)
         profiler.enable()
-
-        Gdx.gl.glEnable(GL20.GL_BLEND)
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
     }
 
     override fun render() {
         profiler.reset()
+
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
         renderBackground()
 
         if (doesCellEqualPixel()) {
             worldRenderer.updateCache(
                 camera.position.x, camera.position.y, camera.zoom,
-                config.backgroundColor, pointShaderProgram,
+                config.backgroundColor, pointChunkShaderProgram,
             )
             worldRenderer.renderCache(
                 camera.position.x, camera.position.y, camera.zoom,
-                textureShaderProgram, camera.combined
+                metaChunkShaderProgram, camera.combined
             )
         } else {
             worldRenderer.straightRender(
                 camera.position.x, camera.position.y, camera.zoom,
-                squareShaderProgram, camera.combined,
-            )
-        }
-        /*
-        if (camera.zoom < 2f) {
-            gridRenderer.render(
-                camera.position.x, camera.position.y, camera.zoom,
-                config.chunkSize, CELL_SIZE,
-                maxVerticesPerGridMesh,
-                lineShader, camera.combined
-            )
-        } else if (camera.zoom < 10f) {
-            gridRenderer.renderBorder(
-                camera.position.x, camera.position.y, camera.zoom,
-                config.chunkSize, CELL_SIZE,
-                maxVerticesPerGridMesh,
-                lineShader, camera.combined
+                squareChunkShaderProgram, camera.combined,
             )
         }
 
-         */
+        Gdx.gl.glEnable(GL20.GL_BLEND)
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
+        if (camera.zoom < 3f) {
+            worldRenderer.renderGrid(
+                camera.position.x, camera.position.y, camera.zoom,
+                gridShaderProgram, camera.combined
+            )
+        } else if (camera.zoom < 30f) {
+            worldRenderer.renderBorder(
+                camera.position.x, camera.position.y, camera.zoom,
+                gridShaderProgram, camera.combined
+            )
+        }
+        Gdx.gl.glDisable(GL20.GL_BLEND)
 
         uiCamera.update()
         renderDebugInformation()

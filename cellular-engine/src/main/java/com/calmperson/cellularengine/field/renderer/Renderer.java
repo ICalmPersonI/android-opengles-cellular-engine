@@ -11,6 +11,7 @@ import com.badlogic.gdx.math.Matrix4;
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider;
+import com.calmperson.cellularengine.field.chunk.ChunkGrid;
 import com.calmperson.cellularengine.field.chunk.MetaChunk;
 import com.calmperson.cellularengine.field.chunk.PointChunk;
 import com.calmperson.cellularengine.field.chunk.SquareChunk;
@@ -28,6 +29,7 @@ public abstract class Renderer {
     protected final MetaChunk metaChunk = new MetaChunk();
     protected final SquareChunk squareChunk = new SquareChunk();
     protected final PointChunk pointChunk = new PointChunk();
+    protected final ChunkGrid chunkGrid = new ChunkGrid();
     protected final Texture blankTexture;
 
     protected final DoubleBufferValueProvider<SpatialGrid> spatialGridValueProvider;
@@ -89,6 +91,7 @@ public abstract class Renderer {
         squareChunk.dispose();
         pointChunk.dispose();
         metaChunk.dispose();
+        chunkGrid.dispose();
         blankTexture.dispose();
     }
 
