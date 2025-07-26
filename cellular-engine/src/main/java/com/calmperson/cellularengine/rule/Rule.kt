@@ -34,14 +34,18 @@ public abstract class Rule(
         get() = _isRunning.get()
 
 
-    protected abstract fun step(cells: SpatialGrid)
+    protected abstract fun step(cells: SpatialGrid, keys: LongArray, start: Int, end: Int)
 
     public fun start() {
         if (_isRunning.get()) return
         _isRunning.set(true)
         job = coroutineScope.launch(Dispatchers.Default) {
             while (_isRunning.get()) {
-                step(updateController.getCurrent())
+                nextGenBuffer.clear()
+                candidatesBuffer.clear()
+                val currentGen = updateController.getCurrent()
+                step(currentGen, currentGen.chunkKeys, 0, currentGen.chunkKeys.size)
+                update()
                 delay(delayDuration)
             }
         }

@@ -153,7 +153,7 @@ public class CellularField(
                 camera.position.x, camera.position.y, camera.zoom,
                 gridShaderProgram, camera.combined
             )
-        } else if (camera.zoom < 30f) {
+        } else if (camera.zoom < 15f) {
             worldRenderer.renderBorder(
                 camera.position.x, camera.position.y, camera.zoom,
                 gridShaderProgram, camera.combined

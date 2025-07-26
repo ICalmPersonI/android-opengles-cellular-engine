@@ -1,5 +1,6 @@
 package com.calmperson.cellularengine.rule;
 
+import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 import static com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE;
 
@@ -8,7 +9,8 @@ import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 
 
-import java.util.PrimitiveIterator;
+import org.jetbrains.annotations.NotNull;
+
 
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashBigSet;
@@ -25,21 +27,30 @@ public class GameOfLife extends Rule {
     }
 
     @Override
-    protected void step(SpatialGrid currentGen) {
-        getNextGenBuffer().clear();
-        getCandidatesBuffer().clear();
-
+    protected void step(@NotNull SpatialGrid currentGen, long @NotNull [] keys, int start, int end) {
         LongOpenHashBigSet candidates = getCandidatesBuffer();
-        PrimitiveIterator.OfLong iterator = currentGen.getCells().iterator();
-        while (iterator.hasNext()) {
-            long key = iterator.nextLong();
-            int x = getX(key);
-            int y = getY(key);
-            for (int i = -1; i <= 1; i++) {
-                for (int j = -1; j <= 1; j++) {
-                    candidates.add(pack(x + i, y + j));
+        for (int index = start; index < end; index++) {
+            long key = keys[index];
+            short[] chunk = currentGen.getChunk(key);
+            int chunkX = getX(key);
+            int chunkY = getY(key);
+
+            for (int x = 0; x < CHUNK_SIZE; x++) {
+                int globalX = x + (chunkX * CHUNK_SIZE);
+                for (int y = 0; y < CHUNK_SIZE; y++) {
+                    int globalY = y + (chunkY * CHUNK_SIZE);
+
+                    if (chunk[localIndex(globalX, globalY, chunkX, chunkY)] == DEAD_CELL) continue;
+
+                    for (int i = -1; i <= 1; i++) {
+                        for (int j = -1; j <= 1; j++) {
+                            candidates.add(pack(globalX + i, globalY + j));
+                        }
+                    }
+
                 }
             }
+
         }
 
         MutableSpatialGrid nextGenBuffer = getNextGenBuffer();
@@ -58,7 +69,12 @@ public class GameOfLife extends Rule {
             }
 
         }
-        update();
+    }
+
+    private int localIndex(int globalX, int globalY, int chunkX, int chunkY) {
+        int localX = globalX - chunkX * CHUNK_SIZE;
+        int localY = globalY - chunkY * CHUNK_SIZE;
+        return localX + localY * CHUNK_SIZE;
     }
 
     private int countNeighbors(SpatialGrid grid, int x, int y) {

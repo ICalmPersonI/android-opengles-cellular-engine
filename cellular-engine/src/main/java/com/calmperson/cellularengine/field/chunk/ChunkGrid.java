@@ -14,8 +14,8 @@ import com.calmperson.cellularengine.field.CellularField;
 
 public class ChunkGrid implements Chunk {
 
-    public final static float DEFAULT_GRID_LINE_WIDTH = 1f;
-    public final static float DEFAULT_CHUNK_BORDER_LINE_WIDTH = 2f;
+    public final static float DEFAULT_GRID_LINE_WIDTH = 0.5f;
+    public final static float DEFAULT_CHUNK_BORDER_LINE_WIDTH = 1f;
     
     private final Mesh gridMesh = new Mesh(
             false, CHUNK_SIZE * CHUNK_SIZE * 3, 0,

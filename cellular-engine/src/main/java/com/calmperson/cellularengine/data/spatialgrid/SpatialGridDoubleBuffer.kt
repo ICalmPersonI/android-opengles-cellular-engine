@@ -18,8 +18,8 @@ public class SpatialGridDoubleBuffer : DoubleBuffer<MutableSpatialGrid>() {
 
     init {
         val curr = current.get()
-        for (x in -3000..3000) {
-            for (y in -3000..3000) {
+        for (x in -2000..2000) {
+            for (y in -2000..2000) {
 
                 val r = sqrt((x * x + y * y).toDouble())
                 val angle = atan2(y.toDouble(), x.toDouble())
@@ -50,6 +50,7 @@ public class SpatialGridDoubleBuffer : DoubleBuffer<MutableSpatialGrid>() {
             }
             next.put(cell.x, cell.y, cell.state)
         }
+
         swap()
     }
 
