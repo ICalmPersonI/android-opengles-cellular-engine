@@ -58,7 +58,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        cellularEngineController.stop()
+        cellularEngineController.clear()
         super.onCleared()
     }
 

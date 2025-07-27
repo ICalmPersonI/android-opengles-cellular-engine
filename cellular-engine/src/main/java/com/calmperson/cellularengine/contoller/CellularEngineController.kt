@@ -1,12 +1,10 @@
 package com.calmperson.cellularengine.contoller
 
-import com.calmperson.cellularengine.Constants.CHUNK_SIZE
 import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
-import com.calmperson.cellularengine.rule.GameOfLife
-import com.calmperson.cellularengine.rule.Rule
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
+import com.calmperson.cellularengine.rule.RuleExecutor
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -18,7 +16,7 @@ public class CellularEngineController(
 ) : UpdateController {
 
     private val modificationQueue = ConcurrentLinkedQueue<ObjectArrayList<PendingCell>>()
-    private var rule: Rule = GameOfLife(this, coroutineScope, CHUNK_SIZE)
+    private var ruleExecutor = RuleExecutor(coroutineScope, this)
 
     override fun update(grid: SpatialGrid) {
         if (modificationQueue.isNotEmpty()) {
@@ -32,19 +30,19 @@ public class CellularEngineController(
     override fun getCurrent(): SpatialGrid = spatialGridDoubleBuffer.get()
 
     public fun start() {
-        rule.start()
+        ruleExecutor.start()
     }
 
     public fun stop() {
-        rule.stop()
+        ruleExecutor.stop()
     }
 
     public fun scaleUpdateRate(scaleFactor: Int) {
-        rule.scaleDelay(scaleFactor)
+        ruleExecutor.scaleDelay(scaleFactor)
     }
 
     public fun isRunning(): Boolean {
-        return rule.isRunning
+        return ruleExecutor.isRunning
     }
 
     public fun addCells(
@@ -57,7 +55,7 @@ public class CellularEngineController(
             }
         }
         modificationQueue.offer(list)
-        if (!rule.isRunning) {
+        if (!ruleExecutor.isRunning) {
             update(
                 spatialGridDoubleBuffer.get()
             )
@@ -72,7 +70,7 @@ public class CellularEngineController(
             }
         }
         modificationQueue.offer(list)
-        if (!rule.isRunning) {
+        if (!ruleExecutor.isRunning) {
             update(
                 spatialGridDoubleBuffer.get()
             )
@@ -96,6 +94,10 @@ public class CellularEngineController(
         }
 
         return res
+    }
+
+    public fun clear() {
+        ruleExecutor.clear();
     }
 
 
