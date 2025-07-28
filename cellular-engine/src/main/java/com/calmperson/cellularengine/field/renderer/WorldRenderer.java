@@ -13,6 +13,7 @@ import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGridChunk;
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider;
 
 
@@ -39,7 +40,7 @@ public class WorldRenderer extends Renderer {
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
                 if (!grid.containsChunk(x ,y)) continue;
-                short[] state = grid.getChunk(x, y);
+                short[] state = grid.getChunk(x, y).getState();
                 squareChunk.update(x, y, CELL_SIZE, state);
                 squareChunk.render(shaderProgram);
             }
@@ -66,14 +67,14 @@ public class WorldRenderer extends Renderer {
 
                 FrameBuffer fb = getOrCreateFrameBuffer(x, y);
 
-                short[] state = grid.getChunk(x, y);
-                if (grid.isChunkDirty(x, y)) {
-                    grid.markChunkClean(x, y);
+                SpatialGridChunk chunk = grid.getChunk(x, y);
+                if (chunk.isDirty()) {
+                    chunk.markClean();
 
                     fb.begin();
                     Gdx.gl.glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, 1f);
                     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-                    pointChunk.update(state);
+                    pointChunk.update(chunk.getState());
                     pointChunk.render(shaderProgram);
                     fb.end();
 

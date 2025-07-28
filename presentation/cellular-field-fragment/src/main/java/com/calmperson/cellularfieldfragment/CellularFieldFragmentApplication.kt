@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
-import com.calmperson.cellularengine.Constants.CHUNK_SIZE
 import com.calmperson.cellularengine.field.CellularField
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -23,7 +22,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
 
     private val viewModel: CellularFieldFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val field: CellularField by lazy {
-        val config = CellularField.Config(CHUNK_SIZE)
+        val config = CellularField.Config()
         CellularField(
             config = config,
             spatialGridValueProvider = viewModel.getSpatialGridProvider()

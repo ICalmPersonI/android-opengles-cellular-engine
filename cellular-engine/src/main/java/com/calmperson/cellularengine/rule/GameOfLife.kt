@@ -23,8 +23,8 @@ public class GameOfLife(
         val candidatesIterator: LongIterator = candidatesBuffer.longIterator()
         while (candidatesIterator.hasNext()) {
             val key = candidatesIterator.nextLong()
-            val x = helper.coordinateAdapter.getX(key)
-            val y = helper.coordinateAdapter.getY(key)
+            val x = helper.adapter.getX(key)
+            val y = helper.adapter.getY(key)
             val neighbors = helper.countNeighbors(currentGen, x, y)
             val isAlive = currentGen.getValueOrDefault(x, y, Constants.DEAD_CELL) != Constants.DEAD_CELL
 

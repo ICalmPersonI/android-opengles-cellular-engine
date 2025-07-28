@@ -1,16 +1,19 @@
 package com.calmperson.cellularengine.rule
 
+import com.badlogic.gdx.Gdx
 import com.calmperson.cellularengine.contoller.UpdateController
+import com.calmperson.cellularengine.rule.workerpool.WorkerPool
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.max
 import kotlin.math.min
+import kotlin.system.measureTimeMillis
 
 public class RuleExecutor(
     private val coroutineScope: CoroutineScope,
@@ -19,24 +22,26 @@ public class RuleExecutor(
 
 
     public companion object {
+        private val TAG = RuleExecutor::class.simpleName
         private const val BASE_DELAY_DURATION = 10L
-        private const val ASYNC_NUMBER = 500
     }
 
     private var job: Job? = null
     private var delayDuration = BASE_DELAY_DURATION
 
 
-    private val ruleBuffer = RuleBuffer(ASYNC_NUMBER)
+    private val threads = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
+    private val workerCount = threads * 4
+
+    private val ruleBuffer = RuleBuffer(workerCount + 1)
     private val rule: Rule = GameOfLife(ruleBuffer)
+
+    private val workerPool = WorkerPool(coroutineScope, workerCount, rule)
 
 
     private val _isRunning = AtomicBoolean()
     public val isRunning: Boolean
         get() = _isRunning.get()
-
-    //private val numThreads = Runtime.getRuntime().availableProcessors()
-    //private val executor = Executors.newFixedThreadPool(numThreads)
 
     public fun start() {
         if (_isRunning.get()) return
@@ -47,19 +52,19 @@ public class RuleExecutor(
                 val currGen = updateController.getCurrent()
                 val keys = currGen.chunkKeys
                 val size = keys.size
-                val tileSize = keys.size / 16
+                val tileSize = max(1, keys.size / workerCount)
 
                 val tasks = mutableListOf<Deferred<Unit>>()
-                var bufferIndex = 0
+                var tileId = 0
                 for (start in 0 until size step tileSize) {
                     val end = min(start + tileSize, size)
-                    tasks.add(
-                        async {
-                            rule.step(keys, start, end, currGen, bufferIndex++)
-                        }
-                    )
+                    tasks += workerPool.submit(keys, start, end, currGen, tileId++)
                 }
-                tasks.awaitAll()
+                val duration = measureTimeMillis {
+                    tasks.awaitAll()
+                }
+                Gdx.app.log(TAG, "Gen step took $duration ms.")
+                tasks.clear()
 
                 update()
                 ruleBuffer.clear()

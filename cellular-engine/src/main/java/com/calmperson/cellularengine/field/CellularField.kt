@@ -54,7 +54,6 @@ public class CellularField(
     }
 
     public class Config(
-        public val chunkSize: Int,
         public val gridColor: Color = DEFAULT_GRID_COLOR,
         public val backgroundColor: Color = DEFAULT_BACKGROUND_COLOR,
     )

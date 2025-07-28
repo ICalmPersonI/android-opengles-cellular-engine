@@ -10,7 +10,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashBigSet;
 
 public class RuleHelper {
 
-    public final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
+    public final CoordinateAdapter adapter = new CoordinateAdapter();
 
     public void collectCandidates(
             LongOpenHashBigSet container,
@@ -18,28 +18,20 @@ public class RuleHelper {
             long[] keys, int start, int end
     ) {
         try {
-            for (int index = start; index < end; index++) {
-                long key = keys[index];
-                short[] chunk = source.getChunk(key);
-                int chunkX = coordinateAdapter.getX(key);
-                int chunkY = coordinateAdapter.getY(key);
-
-                for (int x = 0; x < CHUNK_SIZE; x++) {
-                    int globalX = x + (chunkX * CHUNK_SIZE);
-                    for (int y = 0; y < CHUNK_SIZE; y++) {
-                        int globalY = y + (chunkY * CHUNK_SIZE);
-
-                        if (chunk[localIndex(globalX, globalY, chunkX, chunkY)] == DEAD_CELL) continue;
-
-                        for (int i = -1; i <= 1; i++) {
-                            for (int j = -1; j <= 1; j++) {
-                                container.add(coordinateAdapter.pack(globalX + i, globalY + j));
-                            }
+            for (int chunkIndex = start; chunkIndex < end; chunkIndex++) {
+                long chunkKey = keys[chunkIndex];
+                if (source.getChunk(chunkKey).isDead()) continue;
+                short[] chunk = source.getChunk(chunkKey).getState();
+                for (int i = 0; i < CHUNK_SIZE * CHUNK_SIZE; i++) {
+                    if (chunk[i] == DEAD_CELL) continue;
+                    int x = adapter.getX(chunkKey) * CHUNK_SIZE + (i % CHUNK_SIZE);
+                    int y = adapter.getY(chunkKey) * CHUNK_SIZE + (i / CHUNK_SIZE);
+                    for (int dx = -1; dx <= 1; dx++) {
+                        for (int dy = -1; dy <= 1; dy++) {
+                            container.add(adapter.pack(x + dx, y + dy));
                         }
-
                     }
                 }
-
             }
         } catch (Exception e) {
             System.err.println("start =" + start + " end=" + end);
@@ -56,11 +48,5 @@ public class RuleHelper {
             }
         }
         return count;
-    }
-
-    private int localIndex(int globalX, int globalY, int chunkX, int chunkY) {
-        int localX = globalX - chunkX * CHUNK_SIZE;
-        int localY = globalY - chunkY * CHUNK_SIZE;
-        return localX + localY * CHUNK_SIZE;
     }
 }
