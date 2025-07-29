@@ -17,6 +17,7 @@ public class SpatialGridChunk {
         Arrays.fill(state, DEAD_CELL);
         this.size = size;
         this.dirty = true;
+        this.dead = true;
     }
 
     public void put(int x, int y, short value) {

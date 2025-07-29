@@ -7,12 +7,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.math.max
-import kotlin.math.min
 import kotlin.system.measureTimeMillis
 
 public class RuleExecutor(
@@ -30,13 +29,13 @@ public class RuleExecutor(
     private var delayDuration = BASE_DELAY_DURATION
 
 
-    private val threads = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
-    private val workerCount = threads * 4
+    private val threadCount = Runtime.getRuntime().availableProcessors().coerceAtLeast(4)
 
-    private val ruleBuffer = RuleBuffer(workerCount + 1)
-    private val rule: Rule = GameOfLife(ruleBuffer)
+    private val helper = RuleHelper()
+    private val ruleBuffer = RuleBuffer(threadCount + 1)
+    private val rule: Rule = GameOfLife(updateController)
 
-    private val workerPool = WorkerPool(coroutineScope, workerCount, rule)
+    private val workerPool = WorkerPool(coroutineScope, threadCount, rule)
 
 
     private val _isRunning = AtomicBoolean()
@@ -48,26 +47,33 @@ public class RuleExecutor(
         _isRunning.set(true)
         job = coroutineScope.launch(Dispatchers.Default) {
             while (_isRunning.get()) {
+                updateController.clear()
+                ruleBuffer.clear()
 
-                val currGen = updateController.getCurrent()
-                val keys = currGen.chunkKeys
-                val size = keys.size
-                val tileSize = max(1, keys.size / workerCount)
-
+                val currGen = updateController.getCurrentGen()
                 val tasks = mutableListOf<Deferred<Unit>>()
-                var tileId = 0
-                for (start in 0 until size step tileSize) {
-                    val end = min(start + tileSize, size)
-                    tasks += workerPool.submit(keys, start, end, currGen, tileId++)
-                }
                 val duration = measureTimeMillis {
+                    repeat(threadCount) { index ->
+                        val rs = async {
+                            val start = -30 + index
+                            val end = 30
+                            val step = threadCount
+                            helper.collectCandidatesInsideChunk(ruleBuffer.getCandidatesBuffer(index), currGen, start, end, step)
+                            rule.step(currGen, ruleBuffer.getCandidatesBuffer(index))
+                        }
+                        tasks.add(rs)
+                    }
+
                     tasks.awaitAll()
+
+                    helper.collectCandidatesInBorders(ruleBuffer.getCandidatesBuffer(threadCount), currGen)
+                    rule.step(currGen, ruleBuffer.getCandidatesBuffer(threadCount))
                 }
+
                 Gdx.app.log(TAG, "Gen step took $duration ms.")
                 tasks.clear()
 
-                update()
-                ruleBuffer.clear()
+                updateController.update()
                 delay(delayDuration)
             }
         }
@@ -81,10 +87,6 @@ public class RuleExecutor(
 
     public fun scaleDelay(factor: Int) {
         delayDuration = BASE_DELAY_DURATION * factor
-    }
-
-    public fun update() {
-        updateController.update(ruleBuffer.nextGenBuffer)
     }
 
     public fun clear() {

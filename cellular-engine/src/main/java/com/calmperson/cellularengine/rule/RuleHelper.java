@@ -12,30 +12,96 @@ public class RuleHelper {
 
     public final CoordinateAdapter adapter = new CoordinateAdapter();
 
-    public void collectCandidates(
+    public void collectCandidatesInBorders(
             LongOpenHashBigSet container,
-            SpatialGrid source,
-            long[] keys, int start, int end
+            SpatialGrid source
     ) {
-        try {
-            for (int chunkIndex = start; chunkIndex < end; chunkIndex++) {
-                long chunkKey = keys[chunkIndex];
-                if (source.getChunk(chunkKey).isDead()) continue;
-                short[] chunk = source.getChunk(chunkKey).getState();
-                for (int i = 0; i < CHUNK_SIZE * CHUNK_SIZE; i++) {
-                    if (chunk[i] == DEAD_CELL) continue;
-                    int x = adapter.getX(chunkKey) * CHUNK_SIZE + (i % CHUNK_SIZE);
-                    int y = adapter.getY(chunkKey) * CHUNK_SIZE + (i / CHUNK_SIZE);
-                    for (int dx = -1; dx <= 1; dx++) {
-                        for (int dy = -1; dy <= 1; dy++) {
-                            container.add(adapter.pack(x + dx, y + dy));
+        for (int chunkX = -30; chunkX <= 30; chunkX++) {
+            for (int chunkY = -30; chunkY <= 30; chunkY++) {
+                if (source.getChunk(chunkX, chunkY).isDead()) continue;
+
+                short[] chunk = source.getChunk(chunkX, chunkY).getState();
+
+                for (int x = 0; x < CHUNK_SIZE; x++) {
+                    int index = x;
+                    if (chunk[index] != DEAD_CELL) {
+                        int worldX = chunkX * CHUNK_SIZE + x;
+                        int worldY = chunkY * CHUNK_SIZE;
+                        for (int dx = -1; dx <= 1; dx++) {
+                            for (int dy = -1; dy <= 1; dy++) {
+                                container.add(adapter.pack(worldX + dx, worldY + dy));
+                            }
+                        }
+                    }
+                }
+
+                for (int x = 0; x < CHUNK_SIZE; x++) {
+                    int index = (CHUNK_SIZE - 1) * CHUNK_SIZE + x;
+                    if (chunk[index] != DEAD_CELL) {
+                        int worldX = chunkX * CHUNK_SIZE + x;
+                        int worldY = chunkY * CHUNK_SIZE + CHUNK_SIZE - 1;
+                        for (int dx = -1; dx <= 1; dx++) {
+                            for (int dy = -1; dy <= 1; dy++) {
+                                container.add(adapter.pack(worldX + dx, worldY + dy));
+                            }
+                        }
+                    }
+                }
+
+                for (int y = 1; y < CHUNK_SIZE - 1; y++) {
+                    int index = y * CHUNK_SIZE;
+                    if (chunk[index] != DEAD_CELL) {
+                        int worldX = chunkX * CHUNK_SIZE;
+                        int worldY = chunkY * CHUNK_SIZE + y;
+                        for (int dx = -1; dx <= 1; dx++) {
+                            for (int dy = -1; dy <= 1; dy++) {
+                                container.add(adapter.pack(worldX + dx, worldY + dy));
+                            }
+                        }
+                    }
+                }
+
+                for (int y = 1; y < CHUNK_SIZE - 1; y++) {
+                    int index = y * CHUNK_SIZE + (CHUNK_SIZE - 1);
+                    if (chunk[index] != DEAD_CELL) {
+                        int worldX = chunkX * CHUNK_SIZE + CHUNK_SIZE - 1;
+                        int worldY = chunkY * CHUNK_SIZE + y;
+                        for (int dx = -1; dx <= 1; dx++) {
+                            for (int dy = -1; dy <= 1; dy++) {
+                                container.add(adapter.pack(worldX + dx, worldY + dy));
+                            }
                         }
                     }
                 }
             }
-        } catch (Exception e) {
-            System.err.println("start =" + start + " end=" + end);
-            e.printStackTrace();
+        }
+    }
+
+    public void collectCandidatesInsideChunk(
+            LongOpenHashBigSet container,
+            SpatialGrid source,
+            int start, int end, int step
+    ) {
+        for (int chunkX = start; chunkX <= end; chunkX += step) {
+            for (int chunkY = start; chunkY <= end; chunkY++) {
+                if (source.getChunk(chunkX, chunkY).isDead()) continue;
+
+                short[] chunk = source.getChunk(chunkX, chunkY).getState();
+                for (int x = 1; x < CHUNK_SIZE - 1; x++) {
+                    for (int y = 1; y < CHUNK_SIZE - 1; y++) {
+                        if (chunk[y * CHUNK_SIZE + x] == DEAD_CELL) continue;
+
+                        int worldX = chunkX * CHUNK_SIZE + x;
+                        int worldY = chunkY * CHUNK_SIZE + y;
+                        for (int dx = -1; dx <= 1; dx++) {
+                            for (int dy = -1; dy <= 1; dy++) {
+                                container.add(adapter.pack(worldX + dx, worldY + dy));
+                            }
+                        }
+                    }
+                }
+
+            }
         }
     }
 

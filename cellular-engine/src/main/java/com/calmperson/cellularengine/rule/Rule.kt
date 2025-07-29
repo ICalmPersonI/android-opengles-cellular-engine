@@ -1,15 +1,13 @@
 package com.calmperson.cellularengine.rule
 
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
+import it.unimi.dsi.fastutil.longs.LongOpenHashBigSet
 
 public interface Rule {
 
     public fun step(
-        keys: LongArray,
-        start: Int,
-        end: Int,
         currentGen: SpatialGrid,
-        candidatesBufferIndex: Int
+        candidates: LongOpenHashBigSet
     )
 
 }

@@ -4,9 +4,6 @@ import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongIterator;
-
 
 /**
  * This class is not thread-safe.
@@ -14,41 +11,46 @@ import it.unimi.dsi.fastutil.longs.LongIterator;
 public class MutableSpatialGrid implements SpatialGrid {
 
     private final int chunkSize;
+    private final SpatialGridChunk[][] chunks;
 
     public MutableSpatialGrid(int chunkSize) {
         this.chunkSize = chunkSize;
+        this.chunks = new SpatialGridChunk[61][61];
+        for (int x = 0; x < chunks.length; x++) {
+            for (int y = 0; y < chunks.length; y++) {
+                chunks[x][y] = new SpatialGridChunk(chunkSize);
+            }
+        }
     }
 
-    private final Long2ObjectOpenHashMap<SpatialGridChunk> chunks = new Long2ObjectOpenHashMap<>();
     private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
 
 
     @Override
     public short getValue(int globalX, int globalY) {
-        long chunkKey = getChunkKey(globalX, globalY);
-        SpatialGridChunk chunk = chunks.get(chunkKey);
-        return chunk.get(localX(globalX, chunkKey), localY(globalY, chunkKey));
+        int chunkX = chunkX(globalX);
+        int chunkY = chunkY(globalY);
+        SpatialGridChunk chunk = chunks[chunkX + 30][chunkY + 30];
+        return chunk.get(localX(globalX, chunkX), localY(globalY, chunkY));
     }
 
     @Override
     public short getValueOrDefault(int globalX, int globalY, short def) {
-        long chunkKey = getChunkKey(globalX, globalY);
-        if (!chunks.containsKey(chunkKey)) return def;
-        SpatialGridChunk chunk = chunks.get(chunkKey);
-        return chunk.get(localX(globalX, chunkKey), localY(globalY, chunkKey));
+        short value = getValue(globalX, globalY);
+        return value == DEAD_CELL ? def : value;
     }
 
     @Override
-    public SpatialGridChunk getChunk(int globalX, int globalY) {
-        long key = coordinateAdapter.pack(globalX, globalY);
-        return chunks.get(key);
+    public SpatialGridChunk getChunk(int chunkX, int chunkY) {
+        return chunks[chunkX + 30][chunkY + 30];
     }
 
     @Override
     public SpatialGridChunk getChunk(long key) {
-        return chunks.get(key);
+        return getChunk(coordinateAdapter.getX(key), coordinateAdapter.getY(key));
     }
 
+    /*
     public SpatialGridChunk getOrCreateChunk(long key) {
         if (chunks.containsKey(key)) return chunks.get(key);
         SpatialGridChunk chunk = new SpatialGridChunk(chunkSize);
@@ -56,29 +58,23 @@ public class MutableSpatialGrid implements SpatialGrid {
         return chunk;
     }
 
+     */
+
     @Override
     public boolean containsChunk(int chunkX, int chunkY) {
-        long key = coordinateAdapter.pack(chunkX, chunkY);
-        return chunks.containsKey(key);
+        return chunkX >= -30 && chunkX <= 30 && chunkY >= -30 && chunkY <= 30;
     }
 
     @Override
     public boolean containsChunk(long key) {
-        return chunks.containsKey(key);
-    }
-
-
-    @Override
-    public long[] getChunkKeys() {
-        return chunks.keySet().toLongArray();
+        return containsChunk(coordinateAdapter.getX(key), coordinateAdapter.getY(key));
     }
 
     public void put(int globalX, int globalY, short value) {
-        long chunkKey = getChunkKey(globalX, globalY);
-        SpatialGridChunk chunk = getOrCreateChunk(chunkKey);
-        int x = localX(globalX, chunkKey);
-        int y = localY(globalY, chunkKey);
-        chunk.put(x, y, value);
+        int chunkX = chunkX(globalX);
+        int chunkY = chunkY(globalY);
+        SpatialGridChunk chunk = chunks[chunkX + 30][chunkY + 30];
+        chunk.put(localX(globalX, chunkX), localY(globalY, chunkY), value);
     }
 
     public void remove(int globalX, int globalY) {
@@ -86,29 +82,35 @@ public class MutableSpatialGrid implements SpatialGrid {
     }
 
     public void copyTo(MutableSpatialGrid to) {
-        LongIterator iterator = chunks.keySet().longIterator();
-        while (iterator.hasNext()) {
-            long key = iterator.nextLong();
-            to.getOrCreateChunk(key).repaceWith(chunks.get(key));
+        for (int x = 0; x < chunks.length; x++) {
+            for (int y = 0; y < chunks.length; y++) {
+                to.getChunk(x - 30, y - 30).repaceWith(chunks[x][y]);
+            }
         }
     }
 
     public void clear() {
-        for (SpatialGridChunk chunk : chunks.values()) {
-            chunk.clear();
+        for (int x = 0; x < chunks.length; x++) {
+            for (int y = 0; y < chunks.length; y++) {
+                chunks[x][y].clear();
+            }
         }
     }
 
-    private long getChunkKey(int globalX, int globalY) {
-        return coordinateAdapter.pack(Math.floorDiv(globalX, chunkSize), Math.floorDiv(globalY, chunkSize));
+    private int chunkX(int globalX) {
+        return Math.floorDiv(globalX, chunkSize);
     }
 
-    private int localX(int globalX, long chunkKey) {
-        return globalX - coordinateAdapter.getX(chunkKey) * chunkSize;
+    private int chunkY(int globalY) {
+        return Math.floorDiv(globalY, chunkSize);
     }
 
-    private int localY(int globalY, long chunkKey) {
-        return globalY - coordinateAdapter.getY(chunkKey) * chunkSize;
+    private int localX(int globalX, int chunkX) {
+        return globalX - chunkX * chunkSize;
+    }
+
+    private int localY(int globalY, int chunkY) {
+        return globalY - chunkY * chunkSize;
     }
 
 }

@@ -74,7 +74,7 @@ public abstract class Renderer {
     }
 
     protected SpatialGrid getSpatialGrid() {
-        return spatialGridValueProvider.get();
+        return spatialGridValueProvider.getActive();
     }
 
     protected FrameBuffer getOrCreateFrameBuffer(int x, int y) {

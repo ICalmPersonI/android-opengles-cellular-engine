@@ -1,26 +1,22 @@
 package com.calmperson.cellularengine.rule
 
 import com.calmperson.cellularengine.Constants
+import com.calmperson.cellularengine.contoller.UpdateController
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import it.unimi.dsi.fastutil.longs.LongIterator
+import it.unimi.dsi.fastutil.longs.LongOpenHashBigSet
 
 public class GameOfLife(
-    private val buffer: RuleBuffer
+    private val updateController: UpdateController,
 ) : Rule {
 
     private val helper = RuleHelper()
 
     override fun step(
-        keys: LongArray,
-        start: Int,
-        end: Int,
         currentGen: SpatialGrid,
-        candidatesBufferIndex: Int
+        candidates: LongOpenHashBigSet
     ) {
-        val candidatesBuffer = buffer.getCandidatesBuffer(candidatesBufferIndex)
-        helper.collectCandidates(candidatesBuffer, currentGen, keys, start, end)
-
-        val candidatesIterator: LongIterator = candidatesBuffer.longIterator()
+        val candidatesIterator: LongIterator = candidates.longIterator()
         while (candidatesIterator.hasNext()) {
             val key = candidatesIterator.nextLong()
             val x = helper.adapter.getX(key)
@@ -29,9 +25,9 @@ public class GameOfLife(
             val isAlive = currentGen.getValueOrDefault(x, y, Constants.DEAD_CELL) != Constants.DEAD_CELL
 
             if (isAlive && (neighbors == 2 || neighbors == 3)) {
-                buffer.put(x, y, currentGen.getValue(x, y))
+                updateController.put(x, y, currentGen.getValue(x, y))
             } else if (!isAlive && neighbors == 3) {
-                buffer.put(x, y, Constants.DEFAULT_CELL_STATE)
+                updateController.put(x, y, Constants.DEFAULT_CELL_STATE)
             }
         }
     }
