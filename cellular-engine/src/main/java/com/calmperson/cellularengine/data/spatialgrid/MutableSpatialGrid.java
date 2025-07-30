@@ -14,6 +14,7 @@ public class MutableSpatialGrid implements SpatialGrid {
 
     private final int size;
     private final int chunkSize;
+    private final int chunkSizeLog2;
     private final short[][][] chunks;
     private final int offset;
 
@@ -26,6 +27,7 @@ public class MutableSpatialGrid implements SpatialGrid {
     public MutableSpatialGrid(int size, int chunkSize) {
         this.size = size + 1;
         this.chunkSize = chunkSize;
+        this.chunkSizeLog2 = (int) (Math.log(chunkSize) / Math.log(2));
         this.chunks = new short[this.size][this.size][chunkSize * chunkSize];
         this.offset = size / 2;
 
@@ -40,10 +42,10 @@ public class MutableSpatialGrid implements SpatialGrid {
 
     @Override
     public short getValue(int globalX, int globalY) {
-        int chunkX = chunkX(globalX);
-        int chunkY = chunkY(globalY);
+        int chunkX = globalX >> chunkSizeLog2;
+        int chunkY = globalY >> chunkSizeLog2;
         short[] chunk = chunks[chunkX + offset][chunkY + offset];
-        return chunk[localY(globalY, chunkY) * chunkSize + localX(globalX, chunkX)];
+        return chunk[(globalY & (chunkSize - 1)) * chunkSize + (globalX & (chunkSize - 1))];
     }
 
     @Override
@@ -98,10 +100,10 @@ public class MutableSpatialGrid implements SpatialGrid {
     }
 
     public void put(int globalX, int globalY, short value) {
-        int chunkX = chunkX(globalX);
-        int chunkY = chunkY(globalY);
+        int chunkX = globalX >> chunkSizeLog2;
+        int chunkY = globalY >> chunkSizeLog2;
         short[] chunk = chunks[chunkX + offset][chunkY + offset];
-        chunk[localY(globalY, chunkY) * chunkSize + localX(globalX, chunkX)] = value;
+        chunk[(globalY & (chunkSize - 1)) * chunkSize + (globalX & (chunkSize - 1))] = value;
     }
 
     public void remove(int globalX, int globalY) {
@@ -151,22 +153,6 @@ public class MutableSpatialGrid implements SpatialGrid {
                 );
             }
         }
-    }
-
-    private int chunkX(int globalX) {
-        return Math.floorDiv(globalX, chunkSize);
-    }
-
-    private int chunkY(int globalY) {
-        return Math.floorDiv(globalY, chunkSize);
-    }
-
-    private int localX(int globalX, int chunkX) {
-        return globalX - chunkX * chunkSize;
-    }
-
-    private int localY(int globalY, int chunkY) {
-        return globalY - chunkY * chunkSize;
     }
 
 }

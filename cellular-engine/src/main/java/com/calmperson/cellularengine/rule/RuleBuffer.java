@@ -10,12 +10,14 @@ public class RuleBuffer {
     private final short[][][] chunks;
     private final int size;
     private final int chunkSize;
+    private final int chunkSizeLog2;
     private final int offset;
     private boolean empty = true;
 
     public RuleBuffer(int size, int chunkSize) {
         this.size = size + 1;
         this.chunkSize = chunkSize;
+        this.chunkSizeLog2 = (int) (Math.log(chunkSize) / Math.log(2));
         this.chunks = new short[this.size][this.size][chunkSize * chunkSize];
         this.offset = size / 2;
         clear();
@@ -23,10 +25,10 @@ public class RuleBuffer {
 
     public void put(int globalX, int globalY, short value) {
         empty = false;
-        int chunkX = chunkX(globalX);
-        int chunkY = chunkY(globalY);
+        int chunkX = globalX >> chunkSizeLog2;
+        int chunkY = globalY >> chunkSizeLog2;
         short[] chunk = chunks[chunkX + offset][chunkY + offset];
-        chunk[localY(globalY, chunkY) * chunkSize + localX(globalX, chunkX)] = value;
+        chunk[(globalY & (chunkSize - 1)) * chunkSize + (globalX & (chunkSize - 1))] = value;
     }
 
     public void clear() {
@@ -46,19 +48,4 @@ public class RuleBuffer {
         return empty;
     }
 
-    private int chunkX(int globalX) {
-        return Math.floorDiv(globalX, chunkSize);
-    }
-
-    private int chunkY(int globalY) {
-        return Math.floorDiv(globalY, chunkSize);
-    }
-
-    private int localX(int globalX, int chunkX) {
-        return globalX - chunkX * chunkSize;
-    }
-
-    private int localY(int globalY, int chunkY) {
-        return globalY - chunkY * chunkSize;
-    }
 }
