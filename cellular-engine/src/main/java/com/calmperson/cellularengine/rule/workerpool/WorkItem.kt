@@ -1,16 +1,14 @@
 package com.calmperson.cellularengine.rule.workerpool
 
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
-import it.unimi.dsi.fastutil.longs.LongArrayList
+import com.calmperson.cellularengine.rule.RuleExecutor
 import kotlinx.coroutines.CompletableDeferred
 
 public data class WorkItem(
-    val keys: LongArrayList,
+    val ruleExecutor: RuleExecutor,
+    val currGen: SpatialGrid,
     val start: Int,
     val end: Int,
-    val currGen: SpatialGrid,
-    val index: Int,
+    val step: Int,
     val done: CompletableDeferred<Unit>
-) {
-
-}
+)

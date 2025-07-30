@@ -1,9 +1,12 @@
 package com.calmperson.cellularengine.contoller
 
+import com.calmperson.cellularengine.Constants.CHUNK_SIZE
 import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
+import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
-import com.calmperson.cellularengine.rule.RuleExecutor
+import com.calmperson.cellularengine.rule.RuleBuffer
+import com.calmperson.cellularengine.rule.RuleController
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
@@ -13,23 +16,24 @@ public class CellularEngineController(
     coroutineScope: CoroutineScope
 )  {
 
-    private val updateController = UpdateController(spatialGridDoubleBuffer)
-    private var ruleExecutor = RuleExecutor(coroutineScope, updateController)
+    private val ruleBuffer = RuleBuffer(SPATIAL_GRID_SIZE, CHUNK_SIZE)
+    private val updateController = UpdateController(spatialGridDoubleBuffer, ruleBuffer)
+    private val ruleController = RuleController(coroutineScope, updateController, ruleBuffer)
 
     public fun start() {
-        ruleExecutor.start()
+        ruleController.start()
     }
 
     public fun stop() {
-        ruleExecutor.stop()
+        ruleController.stop()
     }
 
     public fun scaleUpdateRate(scaleFactor: Int) {
-        ruleExecutor.scaleDelay(scaleFactor)
+        ruleController.scaleDelay(scaleFactor)
     }
 
     public fun isRunning(): Boolean {
-        return ruleExecutor.isRunning
+        return ruleController.isRunning
     }
 
     public fun addCells(
@@ -42,7 +46,7 @@ public class CellularEngineController(
             }
         }
         updateController.addToQueue(list)
-        if (!ruleExecutor.isRunning) {
+        if (!ruleController.isRunning) {
             updateController.copyFromActiveToPendingBuffer()
             updateController.update()
         }
@@ -56,14 +60,14 @@ public class CellularEngineController(
             }
         }
         updateController.addToQueue(list)
-        if (!ruleExecutor.isRunning) {
+        if (!ruleController.isRunning) {
             updateController.copyFromActiveToPendingBuffer()
             updateController.update()
         }
     }
 
     public fun clear() {
-        ruleExecutor.clear()
+        ruleController.clear()
     }
 
 }

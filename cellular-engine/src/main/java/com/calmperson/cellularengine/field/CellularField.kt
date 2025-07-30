@@ -222,7 +222,7 @@ public class CellularField(
             draw(debugInformationBatch, "y: " + camera.position.y, x, y - 120f)
             draw(debugInformationBatch, "Draw calls: " + profiler.drawCalls, x, y - 150f)
             draw(debugInformationBatch, "Max texture image unit: " + getMaxTextureImageUnits(), x, y - 180f)
-            draw(debugInformationBatch, "Texture binds: " + getTextureBindings(), x, y - 210f)
+            draw(debugInformationBatch, "Alive cells: " + spatialGridValueProvider.getActive().occupiedCellCount, x, y - 210f)
         }
         debugInformationBatch.end()
     }

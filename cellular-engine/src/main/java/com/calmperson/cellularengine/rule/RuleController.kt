@@ -1,27 +1,28 @@
 package com.calmperson.cellularengine.rule
 
 import com.badlogic.gdx.Gdx
+import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
 import com.calmperson.cellularengine.contoller.UpdateController
 import com.calmperson.cellularengine.rule.workerpool.WorkerPool
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureTimeMillis
 
-public class RuleExecutor(
+public class RuleController(
     private val coroutineScope: CoroutineScope,
     private val updateController: UpdateController,
+    private val ruleBuffer: RuleBuffer
 ) {
 
 
     public companion object {
-        private val TAG = RuleExecutor::class.simpleName
+        private val TAG = RuleController::class.simpleName
         private const val BASE_DELAY_DURATION = 10L
     }
 
@@ -29,13 +30,12 @@ public class RuleExecutor(
     private var delayDuration = BASE_DELAY_DURATION
 
 
-    private val threadCount = Runtime.getRuntime().availableProcessors().coerceAtLeast(4)
+    private val threadCount = Runtime.getRuntime().availableProcessors().coerceAtLeast(2)
 
-    private val helper = RuleHelper()
-    private val ruleBuffer = RuleBuffer(threadCount + 1)
-    private val rule: Rule = GameOfLife(updateController)
+    private val rule: Rule = GameOfLife(ruleBuffer)
+    private val ruleExecutor = Array(threadCount + 1) { RuleExecutor(rule) }
 
-    private val workerPool = WorkerPool(coroutineScope, threadCount, rule)
+    private val workerPool = WorkerPool(coroutineScope, threadCount)
 
 
     private val _isRunning = AtomicBoolean()
@@ -47,31 +47,28 @@ public class RuleExecutor(
         _isRunning.set(true)
         job = coroutineScope.launch(Dispatchers.Default) {
             while (_isRunning.get()) {
-                updateController.clear()
                 ruleBuffer.clear()
 
                 val currGen = updateController.getCurrentGen()
                 val tasks = mutableListOf<Deferred<Unit>>()
                 val duration = measureTimeMillis {
                     repeat(threadCount) { index ->
-                        val rs = async {
-                            val start = -30 + index
-                            val end = 30
-                            val step = threadCount
-                            helper.collectCandidatesInsideChunk(ruleBuffer.getCandidatesBuffer(index), currGen, start, end, step)
-                            rule.step(currGen, ruleBuffer.getCandidatesBuffer(index))
-                        }
-                        tasks.add(rs)
+                        val start = -(SPATIAL_GRID_SIZE / 2) + index
+                        val end = (SPATIAL_GRID_SIZE / 2)
+                        val step = threadCount
+                        tasks.add(workerPool.submit(ruleExecutor[index], currGen, start, end, step))
                     }
-
                     tasks.awaitAll()
+                    tasks.clear()
 
-                    helper.collectCandidatesInBorders(ruleBuffer.getCandidatesBuffer(threadCount), currGen)
-                    rule.step(currGen, ruleBuffer.getCandidatesBuffer(threadCount))
+                    ruleExecutor[threadCount].executeChunkBorders(
+                        currGen,
+                        -(SPATIAL_GRID_SIZE / 2),
+                        SPATIAL_GRID_SIZE / 2
+                    )
                 }
 
                 Gdx.app.log(TAG, "Gen step took $duration ms.")
-                tasks.clear()
 
                 updateController.update()
                 delay(delayDuration)
@@ -92,6 +89,6 @@ public class RuleExecutor(
     public fun clear() {
         _isRunning.set(false)
         job?.cancel()
-        //executor.close();
+        workerPool.close()
     }
 }

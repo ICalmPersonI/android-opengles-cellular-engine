@@ -4,23 +4,35 @@ import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 
+import java.util.Arrays;
+
 
 /**
  * This class is not thread-safe.
  */
 public class MutableSpatialGrid implements SpatialGrid {
 
+    private final int size;
     private final int chunkSize;
-    private final SpatialGridChunk[][] chunks;
+    private final short[][][] chunks;
+    private final int offset;
 
-    public MutableSpatialGrid(int chunkSize) {
+    private final boolean[][] isDirty;
+    private final boolean[][] isDead;
+    private final boolean[][] isStable;
+
+    private long occupiedCellCount = 0;
+
+    public MutableSpatialGrid(int size, int chunkSize) {
+        this.size = size + 1;
         this.chunkSize = chunkSize;
-        this.chunks = new SpatialGridChunk[61][61];
-        for (int x = 0; x < chunks.length; x++) {
-            for (int y = 0; y < chunks.length; y++) {
-                chunks[x][y] = new SpatialGridChunk(chunkSize);
-            }
-        }
+        this.chunks = new short[this.size][this.size][chunkSize * chunkSize];
+        this.offset = size / 2;
+
+        this.isDirty = new boolean[this.size][this.size];
+        this.isDead = new boolean[this.size][this.size];
+        this.isStable = new boolean[this.size][this.size];
+        clear();
     }
 
     private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
@@ -30,8 +42,8 @@ public class MutableSpatialGrid implements SpatialGrid {
     public short getValue(int globalX, int globalY) {
         int chunkX = chunkX(globalX);
         int chunkY = chunkY(globalY);
-        SpatialGridChunk chunk = chunks[chunkX + 30][chunkY + 30];
-        return chunk.get(localX(globalX, chunkX), localY(globalY, chunkY));
+        short[] chunk = chunks[chunkX + offset][chunkY + offset];
+        return chunk[localY(globalY, chunkY) * chunkSize + localX(globalX, chunkX)];
     }
 
     @Override
@@ -41,28 +53,18 @@ public class MutableSpatialGrid implements SpatialGrid {
     }
 
     @Override
-    public SpatialGridChunk getChunk(int chunkX, int chunkY) {
-        return chunks[chunkX + 30][chunkY + 30];
+    public short[] getChunk(int chunkX, int chunkY) {
+        return chunks[chunkX + offset][chunkY + offset];
     }
 
     @Override
-    public SpatialGridChunk getChunk(long key) {
+    public short[] getChunk(long key) {
         return getChunk(coordinateAdapter.getX(key), coordinateAdapter.getY(key));
     }
 
-    /*
-    public SpatialGridChunk getOrCreateChunk(long key) {
-        if (chunks.containsKey(key)) return chunks.get(key);
-        SpatialGridChunk chunk = new SpatialGridChunk(chunkSize);
-        chunks.put(key, chunk);
-        return chunk;
-    }
-
-     */
-
     @Override
     public boolean containsChunk(int chunkX, int chunkY) {
-        return chunkX >= -30 && chunkX <= 30 && chunkY >= -30 && chunkY <= 30;
+        return chunkX >= -offset && chunkX <= offset && chunkY >= -offset && chunkY <= offset;
     }
 
     @Override
@@ -70,29 +72,83 @@ public class MutableSpatialGrid implements SpatialGrid {
         return containsChunk(coordinateAdapter.getX(key), coordinateAdapter.getY(key));
     }
 
+    @Override
+    public boolean isChunkDirty(int chunkX, int chunkY) {
+        return isDirty[chunkX + offset][chunkY + offset];
+    }
+
+    @Override
+    public void markChunkClean(int chunkX, int chunkY) {
+        isDirty[chunkX + offset][chunkY + offset] = false;
+    }
+
+    @Override
+    public boolean isChunkDead(int chunkX, int chunkY) {
+        return isDead[chunkX + offset][chunkY + offset];
+    }
+
+    @Override
+    public boolean isChunkStable(int chunkX, int chunkY) {
+        return isStable[chunkX + offset][chunkY + offset];
+    }
+
+    @Override
+    public long getOccupiedCellCount() {
+        return occupiedCellCount;
+    }
+
     public void put(int globalX, int globalY, short value) {
         int chunkX = chunkX(globalX);
         int chunkY = chunkY(globalY);
-        SpatialGridChunk chunk = chunks[chunkX + 30][chunkY + 30];
-        chunk.put(localX(globalX, chunkX), localY(globalY, chunkY), value);
+        short[] chunk = chunks[chunkX + offset][chunkY + offset];
+        chunk[localY(globalY, chunkY) * chunkSize + localX(globalX, chunkX)] = value;
     }
 
     public void remove(int globalX, int globalY) {
         put(globalX, globalY, DEAD_CELL);
     }
 
-    public void copyTo(MutableSpatialGrid to) {
-        for (int x = 0; x < chunks.length; x++) {
-            for (int y = 0; y < chunks.length; y++) {
-                to.getChunk(x - 30, y - 30).repaceWith(chunks[x][y]);
+    public void replace(short[][][] chunks) {
+        for (int x = 0; x < size; x++) {
+            for (int y = 0; y < size; y++) {
+                isDead[x][y] = true;
+                isDirty[x][y] = false;
+                isStable[x][y] = true;
+                for (int i = 0; i < chunkSize * chunkSize; i++) {
+                    if (chunks[x][y][i] != DEAD_CELL) {
+                        isDead[x][y] = false;
+                        occupiedCellCount++;
+                    }
+                    if (this.chunks[x][y][i] != chunks[x][y][i]) {
+                        isDirty[x][y] = true;
+                        isStable[x][y] = false;
+                    }
+                    this.chunks[x][y][i] = chunks[x][y][i];
+                }
             }
         }
     }
 
     public void clear() {
-        for (int x = 0; x < chunks.length; x++) {
-            for (int y = 0; y < chunks.length; y++) {
-                chunks[x][y].clear();
+        for (int x = 0; x < size; x++) {
+            Arrays.fill(isDirty[x], true);
+            Arrays.fill(isDead[x], false);
+            Arrays.fill(isStable[x], false);
+            for (int y = 0; y < size; y++) {
+                Arrays.fill(chunks[x][y], DEAD_CELL);
+            }
+        }
+        occupiedCellCount = 0;
+    }
+
+    public void copyTo(MutableSpatialGrid to) {
+        for (int x = 0; x < size; x++) {
+            for (int y = 0; y < size; y++) {
+                System.arraycopy(
+                        getChunk(x - offset, y - offset), 0,
+                        to.getChunk(x - offset, y - offset), 0,
+                        chunkSize * chunkSize
+                );
             }
         }
     }
