@@ -46,7 +46,7 @@ public class UpdateController(
 
     public fun update() {
         val pendingBuffer = doubleBuffer.getPendingBuffer()
-        pendingBuffer.replace(ruleBuffer.chunks)
+        pendingBuffer.replace(doubleBuffer.getActive().chunks, ruleBuffer.chunks)
         if (queue.isNotEmpty()) {
             for (cell in queue.merge()) {
                 if (cell.state == null) {

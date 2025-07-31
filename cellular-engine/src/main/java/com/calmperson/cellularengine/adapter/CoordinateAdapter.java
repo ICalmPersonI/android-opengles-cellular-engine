@@ -2,7 +2,7 @@ package com.calmperson.cellularengine.adapter;
 
 public class CoordinateAdapter {
 
-    private static final int SHIFT = 1 << 31;
+    private static final int SHIFT = 1 << 23;
 
     public long pack(int x, int y) {
         long ux = x + SHIFT;

@@ -7,7 +7,9 @@ import java.util.Arrays;
 
 public class RuleBuffer {
 
-    private final short[][][] chunks;
+    private final short[] EMPTY_CHUNK_ARRAY;
+
+    private final short[][] chunks;
     private final int size;
     private final int chunkSize;
     private final int chunkSizeLog2;
@@ -18,29 +20,30 @@ public class RuleBuffer {
         this.size = size + 1;
         this.chunkSize = chunkSize;
         this.chunkSizeLog2 = (int) (Math.log(chunkSize) / Math.log(2));
-        this.chunks = new short[this.size][this.size][chunkSize * chunkSize];
+        this.chunks = new short[this.size * this.size][chunkSize * chunkSize];
         this.offset = size / 2;
+
+        this.EMPTY_CHUNK_ARRAY = new short[chunkSize * chunkSize];
+        Arrays.fill(EMPTY_CHUNK_ARRAY, DEAD_CELL);
+
         clear();
     }
 
     public void put(int globalX, int globalY, short value) {
-        empty = false;
         int chunkX = globalX >> chunkSizeLog2;
         int chunkY = globalY >> chunkSizeLog2;
-        short[] chunk = chunks[chunkX + offset][chunkY + offset];
+        short[] chunk = chunks[(chunkY + offset) * size + (chunkX + offset)];
         chunk[(globalY & (chunkSize - 1)) * chunkSize + (globalX & (chunkSize - 1))] = value;
     }
 
     public void clear() {
-        for (int x = 0; x < size; x++) {
-            for (int y = 0; y < size; y++) {
-                Arrays.fill(chunks[x][y], DEAD_CELL);
-            }
+        for (int i = 0; i < size * size; i++) {
+            System.arraycopy(EMPTY_CHUNK_ARRAY, 0, chunks[i], 0, chunkSize * chunkSize);
         }
         //empty = true;
     }
 
-    public short[][][] getChunks() {
+    public short[][] getChunks() {
         return chunks;
     }
 

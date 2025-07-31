@@ -66,9 +66,10 @@ public class RuleController(
                         -(SPATIAL_GRID_SIZE / 2),
                         SPATIAL_GRID_SIZE / 2
                     )
+
                 }
 
-                Gdx.app.log(TAG, "Gen step took $duration ms.")
+                Gdx.app.log(TAG, "Gen step took $duration ms. Alive cells: ${currGen.occupiedCellCount}")
 
                 updateController.update()
                 delay(delayDuration)
