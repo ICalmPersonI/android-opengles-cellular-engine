@@ -17,7 +17,7 @@ import kotlin.system.measureTimeMillis
 public class RuleController(
     private val coroutineScope: CoroutineScope,
     private val updateController: UpdateController,
-    private val ruleBuffer: RuleBuffer
+    ruleBuffer: RuleBuffer
 ) {
 
 
@@ -47,8 +47,6 @@ public class RuleController(
         _isRunning.set(true)
         job = coroutineScope.launch(Dispatchers.Default) {
             while (_isRunning.get()) {
-                ruleBuffer.clear()
-
                 val currGen = updateController.getCurrentGen()
                 val tasks = mutableListOf<Deferred<Unit>>()
                 val duration = measureTimeMillis {

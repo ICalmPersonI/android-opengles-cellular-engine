@@ -1,5 +1,6 @@
 package com.calmperson.cellularengine.contoller
 
+import com.calmperson.cellularengine.Constants.DEAD_CELL
 import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
@@ -50,14 +51,15 @@ public class UpdateController(
         if (queue.isNotEmpty()) {
             for (cell in queue.merge()) {
                 if (cell.state == null) {
-                    pendingBuffer.remove(cell.x, cell.y)
+                    //Remove cell
+                    pendingBuffer.put(cell.x, cell.y, DEAD_CELL)
                     continue
                 }
                 pendingBuffer.put(cell.x, cell.y, cell.state)
             }
         }
         doubleBuffer.swap()
-        doubleBuffer.getPendingBuffer().clear()
+        ruleBuffer.clear()
     }
 
     public fun addToQueue(arr: ObjectArrayList<PendingCell>) {
@@ -69,7 +71,7 @@ public class UpdateController(
     }
 
     public fun copyFromActiveToPendingBuffer() {
-        doubleBuffer.getActive().copyTo(doubleBuffer.getPendingBuffer())
+        doubleBuffer.getActive().copyTo(doubleBuffer.getPendingBuffer().chunks)
     }
 
     private fun ConcurrentLinkedQueue<ObjectArrayList<PendingCell>>.merge(): ObjectArrayList<PendingCell> {

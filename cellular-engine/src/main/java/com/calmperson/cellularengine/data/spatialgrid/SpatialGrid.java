@@ -3,7 +3,7 @@ package com.calmperson.cellularengine.data.spatialgrid;
 
 
 public interface SpatialGrid {
-    int countNeighbors(int globalX, int globalY);
+    long countNeighbors(int globalX, int globalY);
 
     short getValueOrDefault(int globalX, int globalY, short def);
 

@@ -14,7 +14,6 @@ public class RuleBuffer {
     private final int chunkSize;
     private final int chunkSizeLog2;
     private final int offset;
-    private boolean empty = true;
 
     public RuleBuffer(int size, int chunkSize) {
         this.size = size + 1;
@@ -33,22 +32,20 @@ public class RuleBuffer {
         int chunkX = globalX >> chunkSizeLog2;
         int chunkY = globalY >> chunkSizeLog2;
         short[] chunk = chunks[(chunkY + offset) * size + (chunkX + offset)];
-        chunk[(globalY & (chunkSize - 1)) * chunkSize + (globalX & (chunkSize - 1))] = value;
+
+        int cellX = (globalX & (chunkSize - 1));
+        int cellY = (globalY & (chunkSize - 1));
+        chunk[(cellY << chunkSizeLog2) + cellX] = value;
     }
 
     public void clear() {
         for (int i = 0; i < size * size; i++) {
             System.arraycopy(EMPTY_CHUNK_ARRAY, 0, chunks[i], 0, chunkSize * chunkSize);
         }
-        //empty = true;
     }
 
     public short[][] getChunks() {
         return chunks;
-    }
-
-    public boolean isEmpty() {
-        return empty;
     }
 
 }

@@ -3,15 +3,13 @@ package com.calmperson.cellularengine.rule;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 import static com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE;
 
-import com.calmperson.cellularengine.adapter.RuleCellStateAdapter;
+import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 
-import it.unimi.dsi.fastutil.longs.LongIterator;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 
 public class GameOfLife implements Rule {
 
-    private final RuleCellStateAdapter adapter = new RuleCellStateAdapter();
+    private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
     private final RuleBuffer buffer;
 
     public GameOfLife(RuleBuffer buffer) {
@@ -19,23 +17,26 @@ public class GameOfLife implements Rule {
     }
 
     @Override
-    public void step(SpatialGrid currentGen, LongOpenHashSet candidates) {
-        LongIterator iterator = candidates.longIterator();
-        while (iterator.hasNext()) {
-            long key = iterator.nextLong();
+    public void step(SpatialGrid currentGen, long[] candidates, int candidatesBufferSize) {
+        for (int i = 0; i < candidatesBufferSize; i++) {
+            long key = candidates[i];
 
-            int x = adapter.getX(key);
-            int y = adapter.getY(key);
-            short state = adapter.getState(key);
+            int x = coordinateAdapter.getX(key);
+            int y = coordinateAdapter.getY(key);
 
-            int neighbors = currentGen.countNeighbors(x, y);
-            boolean isAlive = state != DEAD_CELL;
+            long packed = currentGen.countNeighbors(x, y);
+            int neighbors = (int) (packed >>> 16);
+            short state = (short) (packed & 0xFFFF);
+
+            boolean  isAlive = state != DEAD_CELL;
 
             if (isAlive && (neighbors == 2 || neighbors == 3)) {
                 buffer.put(x, y, state);
             } else if (!isAlive && neighbors == 3) {
                 buffer.put(x, y, DEFAULT_CELL_STATE);
             }
+
+
         }
     }
 
