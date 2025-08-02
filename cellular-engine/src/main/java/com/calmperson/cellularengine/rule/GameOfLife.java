@@ -24,7 +24,7 @@ public class GameOfLife implements Rule {
             int x = coordinateAdapter.getX(key);
             int y = coordinateAdapter.getY(key);
 
-            long packed = currentGen.countNeighbors(x, y);
+            long packed = currentGen.getCellState(x, y);
             int neighbors = (int) (packed >>> 16);
             short state = (short) (packed & 0xFFFF);
 
@@ -35,7 +35,6 @@ public class GameOfLife implements Rule {
             } else if (!isAlive && neighbors == 3) {
                 buffer.put(x, y, DEFAULT_CELL_STATE);
             }
-
 
         }
     }

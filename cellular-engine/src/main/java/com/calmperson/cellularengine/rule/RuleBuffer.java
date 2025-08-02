@@ -28,23 +28,23 @@ public class RuleBuffer {
         clear();
     }
 
-    public void put(int globalX, int globalY, short value) {
-        int chunkX = globalX >> chunkSizeLog2;
-        int chunkY = globalY >> chunkSizeLog2;
-        short[] chunk = chunks[(chunkY + offset) * size + (chunkX + offset)];
+    public final void put(int globalX, int globalY, short value) {
+        int chunkX = (globalX >> chunkSizeLog2) + offset;
+        int chunkY = (globalY >> chunkSizeLog2) + offset;
+        short[] chunk = chunks[chunkY * size + chunkX];
 
         int cellX = (globalX & (chunkSize - 1));
         int cellY = (globalY & (chunkSize - 1));
         chunk[(cellY << chunkSizeLog2) + cellX] = value;
     }
 
-    public void clear() {
+    public final void clear() {
         for (int i = 0; i < size * size; i++) {
             System.arraycopy(EMPTY_CHUNK_ARRAY, 0, chunks[i], 0, chunkSize * chunkSize);
         }
     }
 
-    public short[][] getChunks() {
+    public final short[][] getChunks() {
         return chunks;
     }
 

@@ -45,43 +45,70 @@ public class MutableSpatialGrid implements SpatialGrid {
     }
 
     @Override
-    public long countNeighbors(int globalX, int globalY) {
-        int chunkX = globalX >> chunkSizeLog2;
-        int chunkY = globalY >> chunkSizeLog2;
+    public final long getCellState(int globalX, int globalY) {
+         int mask = chunkSize - 1;
+         int chunkX = (globalX >> chunkSizeLog2) + offset;
+         int chunkY = (globalY >> chunkSizeLog2) + offset;
+         int cellX = globalX & mask;
+         int cellY = globalY & mask;
 
-        int chunkIndex = (chunkY + offset) * gridSize + (chunkX + offset);
-        short[] chunk = chunks[chunkIndex];
+         short[] center = chunks[chunkY * gridSize + chunkX];
 
-        int cellX = (globalX & (chunkSize - 1));
-        int cellY = (globalY & (chunkSize - 1));
+         short state = center[cellY * chunkSize + cellX];
 
         int count = 0;
-        if (cellX > CHUNK_SIZE - 2 || cellX < 2 || cellY > CHUNK_SIZE - 2 || cellY < 2) {
-            count += getValueOrDefault(globalX - 1, globalY + 1, DEAD_CELL) != DEAD_CELL ? 1 : 0;
-            count += getValueOrDefault(globalX - 1, globalY, DEAD_CELL) != DEAD_CELL ? 1 : 0;
-            count += getValueOrDefault(globalX - 1, globalY - 1, DEAD_CELL) != DEAD_CELL ? 1 : 0;
-            count += getValueOrDefault(globalX, globalY + 1, DEAD_CELL) != DEAD_CELL ? 1 : 0;
-            count += getValueOrDefault(globalX, globalY - 1, DEAD_CELL) != DEAD_CELL ? 1 : 0;
-            count += getValueOrDefault(globalX + 1, globalY + 1, DEAD_CELL) != DEAD_CELL ? 1 : 0;
-            count += getValueOrDefault(globalX + 1, globalY, DEAD_CELL) != DEAD_CELL ? 1 : 0;
-            count += getValueOrDefault(globalX + 1, globalY - 1, DEAD_CELL) != DEAD_CELL ? 1 : 0;
+
+        if (cellX > 1 && cellX < CHUNK_SIZE - 2 && cellY > 1 && cellY < CHUNK_SIZE - 2) {
+             int rowUp = (cellY - 1) * chunkSize;
+             int rowDown = (cellY + 1) * chunkSize;
+             int rowMid = cellY * chunkSize;
+
+            count += center[rowUp + (cellX - 1)] != DEAD_CELL ? 1 : 0;
+            count += center[rowUp + cellX] != DEAD_CELL ? 1 : 0;
+            count += center[rowUp + (cellX + 1)] != DEAD_CELL ? 1 : 0;
+
+            count += center[rowMid + (cellX - 1)] != DEAD_CELL ? 1 : 0;
+            count += center[rowMid + (cellX + 1)] != DEAD_CELL ? 1 : 0;
+
+            count += center[rowDown + (cellX - 1)] != DEAD_CELL ? 1 : 0;
+            count += center[rowDown + cellX] != DEAD_CELL ? 1 : 0;
+            count += center[rowDown + (cellX + 1)] != DEAD_CELL ? 1 : 0;
+
         } else {
-            count += chunk[(cellY - 1) * chunkSize + (cellX - 1)] != DEAD_CELL ? 1 : 0;
-            count += chunk[(cellY - 1) * chunkSize + cellX] != DEAD_CELL ? 1 : 0;
-            count += chunk[(cellY - 1) * chunkSize + (cellX + 1)] != DEAD_CELL ? 1 : 0;
-            count += chunk[cellY * chunkSize + (cellX - 1)] != DEAD_CELL ? 1 : 0;
-            count += chunk[cellY * chunkSize + (cellX + 1)] != DEAD_CELL ? 1 : 0;
-            count += chunk[(cellY + 1) * chunkSize + (cellX - 1)] != DEAD_CELL ? 1 : 0;
-            count += chunk[(cellY + 1) * chunkSize + cellX] != DEAD_CELL ? 1 : 0;
-            count += chunk[(cellY + 1) * chunkSize + (cellX + 1)] != DEAD_CELL ? 1 : 0;
+             int globalXm1 = globalX - 1;
+             int globalXp1 = globalX + 1;
+             int globalYm1 = globalY - 1;
+             int globalYp1 = globalY + 1;
+
+             int leftChunk = (globalXm1 >> chunkSizeLog2) + offset;
+             int rightChunk = (globalXp1 >> chunkSizeLog2) + offset;
+             int topChunk = (globalYp1 >> chunkSizeLog2) + offset;
+             int bottomChunk = (globalYm1 >> chunkSizeLog2) + offset;
+
+             int lx = globalXm1 & mask;
+             int cx = globalX & mask;
+             int rx = globalXp1 & mask;
+             int ty = globalYp1 & mask;
+             int cy = globalY & mask;
+             int by = globalYm1 & mask;
+
+            count += chunks[bottomChunk * gridSize + leftChunk][by * chunkSize + lx] != DEAD_CELL ? 1 : 0;
+            count += chunks[bottomChunk * gridSize + chunkX][by * chunkSize + cx] != DEAD_CELL ? 1 : 0;
+            count += chunks[bottomChunk * gridSize + rightChunk][by * chunkSize + rx] != DEAD_CELL ? 1 : 0;
+
+            count += chunks[chunkY * gridSize + leftChunk][cy * chunkSize + lx] != DEAD_CELL ? 1 : 0;
+            count += chunks[chunkY * gridSize + rightChunk][cy * chunkSize + rx] != DEAD_CELL ? 1 : 0;
+
+            count += chunks[topChunk * gridSize + leftChunk][ty * chunkSize + lx] != DEAD_CELL ? 1 : 0;
+            count += chunks[topChunk * gridSize + chunkX][ty * chunkSize + cx] != DEAD_CELL ? 1 : 0;
+            count += chunks[topChunk * gridSize + rightChunk][ty * chunkSize + rx] != DEAD_CELL ? 1 : 0;
         }
 
-        short state = chunk[cellY * chunkSize + cellX];
         return ((long) count << 16) | (state & 0xFFFF);
     }
 
     @Override
-    public short getValueOrDefault(int globalX, int globalY, short def) {
+    public final short getValueOrDefault(int globalX, int globalY, short def) {
         int chunkX = globalX >> chunkSizeLog2;
         int chunkY = globalY >> chunkSizeLog2;
         short[] chunk = chunks[(chunkY + offset) * gridSize + (chunkX + offset)];
@@ -128,7 +155,7 @@ public class MutableSpatialGrid implements SpatialGrid {
         return occupiedCellCount;
     }
 
-    public void put(int globalX, int globalY, short value) {
+    public final void put(int globalX, int globalY, short value) {
         int chunkX = globalX >> chunkSizeLog2;
         int chunkY = globalY >> chunkSizeLog2;
         int chunkIndex = (chunkY + offset) * gridSize + (chunkX + offset);
@@ -139,12 +166,11 @@ public class MutableSpatialGrid implements SpatialGrid {
         int cellIndex = (cellY << chunkSizeLog2) + cellX;
         chunk[(cellY << chunkSizeLog2) + cellX] = value;
 
-        isDirty[chunkIndex] = chunk[cellIndex] != value;
+        isDirty[chunkIndex] = !isDirty[chunkIndex] && chunk[cellIndex] != value;
     }
 
-    public void replace(short[][] prev, short[][] next) {
+    public final void replace(short[][] prev, short[][] next) {
         occupiedCellCount = 0;
-
         for (int i = 0; i < gridSize * gridSize; i++) {
 
             isDead[i] = true;
@@ -180,7 +206,7 @@ public class MutableSpatialGrid implements SpatialGrid {
         }
     }
 
-    public void clear() {
+    public final void clear() {
         System.arraycopy(EMPTY_STAT_ARRAY, 0, isDead, 0, gridSize * gridSize);
         System.arraycopy(EMPTY_STAT_ARRAY, 0, isDirty, 0, gridSize * gridSize);
         System.arraycopy(EMPTY_STAT_ARRAY, 0, isStable, 0, gridSize * gridSize);
@@ -190,13 +216,14 @@ public class MutableSpatialGrid implements SpatialGrid {
         occupiedCellCount = 0;
     }
 
-    public void copyTo(short[][] dest) {
+    public final void copyTo(short[][] dest) {
         for (int i = 0; i < gridSize * gridSize; i++) {
             System.arraycopy(chunks[i], 0, dest[i], 0, chunkSize * chunkSize);
         }
     }
 
-    public short[][] getChunks() {
+    public final short[][] getChunks() {
         return chunks;
     }
+
 }

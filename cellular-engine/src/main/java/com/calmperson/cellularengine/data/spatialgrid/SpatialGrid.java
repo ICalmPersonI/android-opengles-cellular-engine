@@ -3,7 +3,8 @@ package com.calmperson.cellularengine.data.spatialgrid;
 
 
 public interface SpatialGrid {
-    long countNeighbors(int globalX, int globalY);
+
+    long getCellState(int globalX, int globalY);
 
     short getValueOrDefault(int globalX, int globalY, short def);
 
@@ -18,4 +19,5 @@ public interface SpatialGrid {
     boolean isChunkStable(int chunkX, int chunkY);
 
     long getOccupiedCellCount();
+
 }
