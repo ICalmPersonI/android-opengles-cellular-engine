@@ -5,7 +5,6 @@ import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
-import com.calmperson.cellularengine.rule.RuleBuffer
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.atan2
@@ -16,7 +15,7 @@ import kotlin.system.measureTimeMillis
 
 public class UpdateController(
     private val doubleBuffer: DoubleBuffer<MutableSpatialGrid>,
-    private val ruleBuffer: RuleBuffer
+    private val updateBuffer: UpdateBuffer
 ) {
 
     public companion object {
@@ -46,20 +45,19 @@ public class UpdateController(
     }
 
     public fun update() {
-        val pendingBuffer = doubleBuffer.getPendingBuffer()
-        pendingBuffer.replace(doubleBuffer.getActive().chunks, ruleBuffer.chunks)
         if (queue.isNotEmpty()) {
             for (cell in queue.merge()) {
                 if (cell.state == null) {
                     //Remove cell
-                    pendingBuffer.put(cell.x, cell.y, DEAD_CELL)
+                    updateBuffer.put(cell.x, cell.y, DEAD_CELL)
                     continue
                 }
-                pendingBuffer.put(cell.x, cell.y, cell.state)
+                updateBuffer.put(cell.x, cell.y, cell.state)
             }
         }
+        doubleBuffer.getPendingBuffer().replace(doubleBuffer.getActive().chunks, updateBuffer)
         doubleBuffer.swap()
-        ruleBuffer.clear()
+        updateBuffer.clear()
     }
 
     public fun addToQueue(arr: ObjectArrayList<PendingCell>) {
@@ -71,7 +69,7 @@ public class UpdateController(
     }
 
     public fun copyFromActiveToPendingBuffer() {
-        doubleBuffer.getActive().copyTo(doubleBuffer.getPendingBuffer().chunks)
+        doubleBuffer.getActive().copyTo(updateBuffer.chunks)
     }
 
     private fun ConcurrentLinkedQueue<ObjectArrayList<PendingCell>>.merge(): ObjectArrayList<PendingCell> {

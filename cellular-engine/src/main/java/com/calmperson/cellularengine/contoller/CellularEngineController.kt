@@ -5,7 +5,6 @@ import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
-import com.calmperson.cellularengine.rule.RuleBuffer
 import com.calmperson.cellularengine.rule.RuleController
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
@@ -16,9 +15,9 @@ public class CellularEngineController(
     coroutineScope: CoroutineScope
 )  {
 
-    private val ruleBuffer = RuleBuffer(SPATIAL_GRID_SIZE, CHUNK_SIZE)
-    private val updateController = UpdateController(spatialGridDoubleBuffer, ruleBuffer)
-    private val ruleController = RuleController(coroutineScope, updateController, ruleBuffer)
+    private val updateBuffer = UpdateBuffer(SPATIAL_GRID_SIZE, CHUNK_SIZE)
+    private val updateController = UpdateController(spatialGridDoubleBuffer, updateBuffer)
+    private val ruleController = RuleController(coroutineScope, updateController, updateBuffer)
 
     public fun start() {
         ruleController.start()

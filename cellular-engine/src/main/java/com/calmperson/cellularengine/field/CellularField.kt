@@ -38,17 +38,19 @@ public class CellularField(
         public val DEFAULT_CHUNK_BORDER_COLOR: Color = Color(255f, 255f, 255f, 0.5f)
 
         @JvmStatic
+        private val glInfoBuffer = BufferUtils.newIntBuffer(16);
+        @JvmStatic
         public fun getMaxTextureImageUnits(): Int {
-            val buf = BufferUtils.newIntBuffer(16)
-            Gdx.gl.glGetIntegerv(GL20.GL_MAX_TEXTURE_IMAGE_UNITS, buf)
-            return buf.get()
+            glInfoBuffer.clear()
+            Gdx.gl.glGetIntegerv(GL20.GL_MAX_TEXTURE_IMAGE_UNITS, glInfoBuffer)
+            return glInfoBuffer.get()
         }
 
         @JvmStatic
         public fun getTextureBindings(): Int {
-            val buf = BufferUtils.newIntBuffer(16)
-            Gdx.gl.glGetIntegerv(GL20.GL_TEXTURE_BINDING_2D, buf)
-            return buf.get()
+            glInfoBuffer.clear()
+            Gdx.gl.glGetIntegerv(GL20.GL_TEXTURE_BINDING_2D, glInfoBuffer)
+            return glInfoBuffer.get()
         }
 
     }
@@ -181,6 +183,7 @@ public class CellularField(
         worldRenderer.dispose()
         debugInformationBatch.dispose()
         debugInfoFont.dispose()
+        glInfoBuffer.clear()
     }
 
     public fun moveCamera(deltaX: Float, deltaY: Float) {

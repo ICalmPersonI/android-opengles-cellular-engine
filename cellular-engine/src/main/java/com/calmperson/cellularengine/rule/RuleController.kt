@@ -2,6 +2,7 @@ package com.calmperson.cellularengine.rule
 
 import com.badlogic.gdx.Gdx
 import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
+import com.calmperson.cellularengine.contoller.UpdateBuffer
 import com.calmperson.cellularengine.contoller.UpdateController
 import com.calmperson.cellularengine.rule.workerpool.WorkerPool
 import kotlinx.coroutines.CoroutineScope
@@ -17,7 +18,7 @@ import kotlin.system.measureTimeMillis
 public class RuleController(
     private val coroutineScope: CoroutineScope,
     private val updateController: UpdateController,
-    ruleBuffer: RuleBuffer
+    updateBuffer: UpdateBuffer
 ) {
 
 
@@ -32,7 +33,7 @@ public class RuleController(
 
     private val threadCount = Runtime.getRuntime().availableProcessors().coerceAtLeast(2)
 
-    private val rule: Rule = GameOfLife(ruleBuffer)
+    private val rule: Rule = GameOfLife(updateBuffer)
     private val ruleExecutor = Array(threadCount + 1) { RuleExecutor(rule) }
 
     private val workerPool = WorkerPool(coroutineScope, threadCount)

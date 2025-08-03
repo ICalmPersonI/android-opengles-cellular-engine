@@ -3,6 +3,8 @@ package com.calmperson.cellularengine.data.spatialgrid;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
+import com.calmperson.cellularengine.contoller.UpdateBuffer;
+
 import java.util.Arrays;
 
 
@@ -10,9 +12,7 @@ import java.util.Arrays;
  * This class is not thread-safe.
  */
 public class MutableSpatialGrid implements SpatialGrid {
-
     private final short[] EMPTY_CHUNK_ARRAY;
-    private final boolean[] EMPTY_STAT_ARRAY;
 
     private final int gridSize;
     private final int offset;
@@ -20,8 +20,8 @@ public class MutableSpatialGrid implements SpatialGrid {
     private final int chunkSizeLog2;
     private final short[][] chunks;
 
-    private final boolean[] isDirty;
     private final boolean[] isDead;
+    private final boolean[] isDirty;
     private final boolean[] isStable;
 
     private long occupiedCellCount = 0;
@@ -33,13 +33,12 @@ public class MutableSpatialGrid implements SpatialGrid {
         this.chunkSizeLog2 = (int) (Math.log(chunkSize) / Math.log(2));
         this.chunks = new short[this.gridSize * this.gridSize][chunkSize * chunkSize];
 
-        this.isDirty = new boolean[this.gridSize * this.gridSize];
         this.isDead = new boolean[this.gridSize * this.gridSize];
+        this.isDirty = new boolean[this.gridSize * this.gridSize];
         this.isStable = new boolean[this.gridSize * this.gridSize];
 
         this.EMPTY_CHUNK_ARRAY = new short[chunkSize * chunkSize];
         Arrays.fill(EMPTY_CHUNK_ARRAY, DEAD_CELL);
-        this.EMPTY_STAT_ARRAY = new boolean[this.gridSize * this.gridSize];
 
         clear();
     }
@@ -156,60 +155,69 @@ public class MutableSpatialGrid implements SpatialGrid {
     }
 
     public final void put(int globalX, int globalY, short value) {
-        int chunkX = globalX >> chunkSizeLog2;
-        int chunkY = globalY >> chunkSizeLog2;
-        int chunkIndex = (chunkY + offset) * gridSize + (chunkX + offset);
+        int chunkX = (globalX >> chunkSizeLog2) + offset;
+        int chunkY = (globalY >> chunkSizeLog2) + offset;
+        int chunkIndex = chunkY * gridSize + chunkX;
         short[] chunk = chunks[chunkIndex];
 
         int cellX = (globalX & (chunkSize - 1));
         int cellY = (globalY & (chunkSize - 1));
-        int cellIndex = (cellY << chunkSizeLog2) + cellX;
         chunk[(cellY << chunkSizeLog2) + cellX] = value;
 
-        isDirty[chunkIndex] = !isDirty[chunkIndex] && chunk[cellIndex] != value;
+        isDead[chunkIndex] = false;
+        isStable[chunkIndex] = false;
+        isDirty[chunkIndex] = true;
     }
 
-    public final void replace(short[][] prev, short[][] next) {
+    public final void replace(short[][] prev, UpdateBuffer nextBuffer) {
+        short[][] next = nextBuffer.getChunks();
+
         occupiedCellCount = 0;
+        int flatChunkSize = chunkSize * chunkSize;
         for (int i = 0; i < gridSize * gridSize; i++) {
 
-            isDead[i] = true;
-            isDirty[i] = false;
-            isStable[i] = true;
-
-            int size = chunkSize * chunkSize;
-            for (int j = 0; j < size / 2; j++) {
-                int left = j;
-                int right = size - j - 1;
-
-                if (next[i][left] != DEAD_CELL) {
-                    isDead[i] = false;
-                    occupiedCellCount++;
-                }
-                if (prev[i][left] != next[i][left]) {
-                    isDirty[i] = true;
-                    isStable[i] = false;
-                }
-                this.chunks[i][left] = next[i][left];
-
-
-                if (next[i][right] != DEAD_CELL) {
-                    isDead[i] = false;
-                    occupiedCellCount++;
-                }
-                if (prev[i][right] != next[i][right]) {
-                    isDirty[i] = true;
-                    isStable[i] = false;
-                }
-                this.chunks[i][right] = next[i][right];
+            if (nextBuffer.isChunkDead(i)) {
+                if (isDead[i]) continue;
+                System.arraycopy(EMPTY_CHUNK_ARRAY, 0, this.chunks[i], 0, flatChunkSize);
+                isStable[i] = true;
+                isDead[i] = true;
+                continue;
             }
+
+            boolean dead = true;
+            boolean dirty = false;
+            boolean stable = true;
+
+            short[] src = next[i];
+            short[] prevChunk = prev[i];
+            short[] dst = chunks[i];
+
+            for (int j = 0; j < flatChunkSize; j++) {
+                short cell = src[j];
+                if (cell != DEAD_CELL) {
+                    dead = false;
+                    occupiedCellCount++;
+                }
+
+                if (prevChunk[j] != cell) {
+                    dirty = true;
+                    stable = false;
+                }
+
+                dst[j] = cell;
+            }
+
+            isDead[i] = dead;
+            isDirty[i] = dirty;
+            isStable[i] = stable;
+
         }
     }
 
     public final void clear() {
-        System.arraycopy(EMPTY_STAT_ARRAY, 0, isDead, 0, gridSize * gridSize);
-        System.arraycopy(EMPTY_STAT_ARRAY, 0, isDirty, 0, gridSize * gridSize);
-        System.arraycopy(EMPTY_STAT_ARRAY, 0, isStable, 0, gridSize * gridSize);
+        Arrays.fill(isDead, true);
+        Arrays.fill(isStable, false);
+        Arrays.fill(isDirty, true);
         for (int i = 0; i < gridSize * gridSize; i++) {
             System.arraycopy(EMPTY_CHUNK_ARRAY, 0, chunks[i], 0, chunkSize * chunkSize);
         }

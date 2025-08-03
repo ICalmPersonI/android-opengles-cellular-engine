@@ -15,7 +15,6 @@ public interface SpatialGrid {
     void markChunkClean(int chunkX, int chunkY);
 
     boolean isChunkDead(int chunkX, int chunkY);
-
     boolean isChunkStable(int chunkX, int chunkY);
 
     long getOccupiedCellCount();
