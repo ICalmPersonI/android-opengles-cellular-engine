@@ -12,6 +12,8 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
+import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
+import com.calmperson.cellularengine.data.filedstate.FiledStateRepository
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
 import com.calmperson.cellularengine.field.renderer.WorldRenderer
@@ -225,7 +227,7 @@ public class CellularField(
             draw(debugInformationBatch, "y: " + camera.position.y, x, y - 120f)
             draw(debugInformationBatch, "Draw calls: " + profiler.drawCalls, x, y - 150f)
             draw(debugInformationBatch, "Max texture image unit: " + getMaxTextureImageUnits(), x, y - 180f)
-            draw(debugInformationBatch, "Alive cells: " + spatialGridValueProvider.getActive().occupiedCellCount, x, y - 210f)
+            draw(debugInformationBatch, "Alive cells: " + FiledStateRepository.get(DEFAULT_CELL_STATE), x, y - 210f)
         }
         debugInformationBatch.end()
     }

@@ -1,9 +1,13 @@
 package com.calmperson.cellularengine.rule
 
 import com.badlogic.gdx.Gdx
+import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
 import com.calmperson.cellularengine.contoller.UpdateBuffer
 import com.calmperson.cellularengine.contoller.UpdateController
+import com.calmperson.cellularengine.data.filedstate.FiledStateRepository
+import com.calmperson.cellularengine.rule.executor.RuleExecutor1D
+import com.calmperson.cellularengine.rule.executor.RuleExecutor2D
 import com.calmperson.cellularengine.rule.workerpool.WorkerPool
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -18,7 +22,7 @@ import kotlin.system.measureTimeMillis
 public class RuleController(
     private val coroutineScope: CoroutineScope,
     private val updateController: UpdateController,
-    updateBuffer: UpdateBuffer
+    updateBuffer: UpdateBuffer,
 ) {
 
 
@@ -34,7 +38,10 @@ public class RuleController(
     private val threadCount = Runtime.getRuntime().availableProcessors().coerceAtLeast(2)
 
     private val rule: Rule = GameOfLife(updateBuffer)
-    private val ruleExecutor = Array(threadCount + 1) { RuleExecutor(rule) }
+    private val ruleExecutor = Array(threadCount + 1) { RuleExecutor2D(rule) }
+
+    //private val rule: Rule = Rule30(updateBuffer)
+    //private val ruleExecutor = Array(threadCount + 1) { RuleExecutor1D(rule) }
 
     private val workerPool = WorkerPool(coroutineScope, threadCount)
 
@@ -68,7 +75,7 @@ public class RuleController(
 
                 }
 
-                Gdx.app.log(TAG, "Gen step took $duration ms. Alive cells: ${currGen.occupiedCellCount}")
+                Gdx.app.log(TAG, "Gen step took $duration ms. Alive cells: ${FiledStateRepository.get(DEFAULT_CELL_STATE)}")
 
                 updateController.update()
                 delay(delayDuration)

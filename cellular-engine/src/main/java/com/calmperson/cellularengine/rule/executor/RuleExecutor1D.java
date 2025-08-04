@@ -1,41 +1,41 @@
-package com.calmperson.cellularengine.rule;
+package com.calmperson.cellularengine.rule.executor;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
-import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
+import com.calmperson.cellularengine.rule.Rule;
 
-public class RuleExecutor {
+public class RuleExecutor1D extends RuleExecutor {
 
-    private final Rule rule;
-
-    RuleExecutor(Rule rule) {
-        this.rule = rule;
+    public RuleExecutor1D(Rule rule) {
+        super(rule, CHUNK_SIZE * CHUNK_SIZE * 3);
     }
 
-    private final long[] buffer = new long[CHUNK_SIZE * CHUNK_SIZE * 9];
-    private int bIndex = 0;
-
-    public void executeChunkBorders(SpatialGrid source, int start, int end) {
+    @Override
+    public final void executeChunkBorders(SpatialGrid source, int start, int end) {
         for (int chunkX = start; chunkX <= end; chunkX++) {
             for (int chunkY = start; chunkY <= end; chunkY++) {
 
                 short[] chunk = source.getChunk(chunkX, chunkY);
-                if (source.isChunkDead(chunkX, chunkY) || source.isChunkStable(chunkX, chunkY)) continue;
+                if (source.isChunkStable(chunkX, chunkY)) continue;
 
                 for (int x = 0; x < CHUNK_SIZE; x++) {
                     for (int y = 0; y < 2; y++) {
                         if (chunk[y * CHUNK_SIZE + x] != DEAD_CELL) {
                             int worldX = chunkX * CHUNK_SIZE + x;
                             int worldY = chunkY * CHUNK_SIZE + y;
-                            addCandidatesToBuffer(worldX, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX - 1, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX + 1, worldY);
                         }
 
                         if (chunk[(CHUNK_SIZE - y - 1) * CHUNK_SIZE + x] != DEAD_CELL) {
                             int worldX = chunkX * CHUNK_SIZE + x;
                             int worldY = chunkY * CHUNK_SIZE + CHUNK_SIZE - y - 1;
-                            addCandidatesToBuffer(worldX, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX - 1, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX + 1, worldY);
                         }
                     }
                 }
@@ -45,24 +45,30 @@ public class RuleExecutor {
                         if (chunk[y * CHUNK_SIZE + x] != DEAD_CELL) {
                             int worldX = chunkX * CHUNK_SIZE + x;
                             int worldY = chunkY * CHUNK_SIZE + y;
-                            addCandidatesToBuffer(worldX, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX - 1, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX + 1, worldY);
                         }
 
                         if (chunk[y * CHUNK_SIZE + CHUNK_SIZE - x - 1] != DEAD_CELL) {
                             int worldX = chunkX * CHUNK_SIZE + CHUNK_SIZE - x - 1;
                             int worldY = chunkY * CHUNK_SIZE + y;
-                            addCandidatesToBuffer(worldX, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX - 1, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX + 1, worldY);
                         }
                     }
                 }
 
                 rule.step(source, buffer, bIndex);
                 bIndex = 0;
+
             }
         }
     }
 
-    public void executeInnerChunkArea(
+    @Override
+    public final void executeInnerChunkArea(
             SpatialGrid source,
             int start, int end, int step
     ) {
@@ -71,35 +77,24 @@ public class RuleExecutor {
             for (int chunkY = start; chunkY <= end; chunkY++) {
 
                 short[] chunk = source.getChunk(chunkX, chunkY);
-                if (source.isChunkDead(chunkX, chunkY) || source.isChunkStable(chunkX, chunkY)) continue;
+                if (source.isChunkStable(chunkX, chunkY)) continue;
 
-                for (int x = 2; x < CHUNK_SIZE - 2; x++) {
-                    for (int y = 2; y < CHUNK_SIZE - 2; y++) {
+                for (int y = 2; y < CHUNK_SIZE - 2; y++) {
+                    for (int x = 2; x < CHUNK_SIZE - 2; x++) {
                         if (chunk[y * CHUNK_SIZE + x] != DEAD_CELL) {
                             int worldX = chunkX * CHUNK_SIZE + x;
                             int worldY = chunkY * CHUNK_SIZE + y;
-                            addCandidatesToBuffer(worldX, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX - 1, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX, worldY);
+                            buffer[bIndex++] = coordinateAdapter.pack(worldX + 1, worldY);
                         }
                     }
                 }
-
                 rule.step(source, buffer, bIndex);
                 bIndex = 0;
 
             }
         }
-    }
-
-    private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
-
-    public void addCandidatesToBuffer(int worldX, int worldY) {
-        buffer[bIndex++] = coordinateAdapter.pack(worldX - 1, worldY - 1);
-        buffer[bIndex++] = coordinateAdapter.pack(worldX - 1, worldY);
-        buffer[bIndex++] = coordinateAdapter.pack(worldX - 1, worldY + 1);
-        buffer[bIndex++] = coordinateAdapter.pack(worldX, worldY);
-        buffer[bIndex++] = coordinateAdapter.pack(worldX + 1, worldY - 1);
-        buffer[bIndex++] = coordinateAdapter.pack(worldX + 1, worldY);
-        buffer[bIndex++] = coordinateAdapter.pack(worldX + 1, worldY + 1);
     }
 
 }

@@ -3,6 +3,7 @@ package com.calmperson.cellularengine.contoller
 import com.calmperson.cellularengine.Constants.CHUNK_SIZE
 import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
+import com.calmperson.cellularengine.ErrorBroadcast
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.rule.RuleController
@@ -38,35 +39,36 @@ public class CellularEngineController(
     public fun addCells(
         start: Int, top: Int, end: Int, bottom: Int, cellData: Short = DEFAULT_CELL_STATE
     ) {
+        if (ruleController.isRunning) {
+            ErrorBroadcast.emit("You cannot add cells while simulation is running.")
+            return
+        }
         val list = ObjectArrayList<PendingCell>(abs(end - start) * abs(bottom - end))
         for (x in start..end) {
             for (y in top..bottom) {
                 list.add(PendingCell(x, y, cellData))
             }
         }
-        updateController.addToQueue(list)
-        if (!ruleController.isRunning) {
-            updateController.copyFromActiveToPendingBuffer()
-            updateController.update()
-        }
+        updateController.addCells(list)
     }
 
     public fun removeCells(start: Int, top: Int, end: Int, bottom: Int) {
+        if (ruleController.isRunning) {
+            ErrorBroadcast.emit("You cannot remove cells while simulation is running.")
+            return
+        }
         val list = ObjectArrayList<PendingCell>(abs(end - start) * abs(bottom - end))
         for (x in start..end) {
             for (y in top..bottom) {
                 list.add(PendingCell(x, y, null))
             }
         }
-        updateController.addToQueue(list)
-        if (!ruleController.isRunning) {
-            updateController.copyFromActiveToPendingBuffer()
-            updateController.update()
-        }
+        updateController.addCells(list)
     }
 
     public fun clear() {
         ruleController.clear()
+        ErrorBroadcast.clear()
     }
 
 }

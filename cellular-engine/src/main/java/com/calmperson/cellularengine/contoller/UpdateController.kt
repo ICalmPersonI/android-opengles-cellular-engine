@@ -5,8 +5,6 @@ import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
-import it.unimi.dsi.fastutil.objects.ObjectArrayList
-import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -22,11 +20,9 @@ public class UpdateController(
         private val TAG = UpdateController::class.simpleName
     }
 
-    private val queue = ConcurrentLinkedQueue<ObjectArrayList<PendingCell>>()
-
     init {
         val duration = measureTimeMillis {
-            val curr = doubleBuffer.getActive()
+            /*
             for (x in -3000..3000) {
                 for (y in -3000..3000) {
 
@@ -34,61 +30,48 @@ public class UpdateController(
                     val angle = atan2(y.toDouble(), x.toDouble())
                     val value = sin(r / 20 + cos(angle * 3))
                     if (value > 0.9) {
-                        curr.put(x, y, DEFAULT_CELL_STATE)
+                        updateBuffer.put(x, y, DEFAULT_CELL_STATE)
                     }
 
                 }
             }
+             */
+
+            for (x in -10..10) {
+                for (y in -10..10) {
+                    updateBuffer.put(x, y, DEFAULT_CELL_STATE)
+                }
+            }
+
         }
         System.err.println("Spatial Grid filling took $duration ms.")
+        update()
 
     }
 
     public fun update() {
-        if (queue.isNotEmpty()) {
-            for (cell in queue.merge()) {
-                if (cell.state == null) {
-                    //Remove cell
-                    updateBuffer.put(cell.x, cell.y, DEAD_CELL)
-                    continue
-                }
-                updateBuffer.put(cell.x, cell.y, cell.state)
-            }
-        }
-        doubleBuffer.getPendingBuffer().replace(doubleBuffer.getActive().chunks, updateBuffer)
+        doubleBuffer.getPendingBuffer().replace(updateBuffer)
         doubleBuffer.swap()
         updateBuffer.clear()
     }
 
-    public fun addToQueue(arr: ObjectArrayList<PendingCell>) {
-        queue.offer(arr)
-    }
 
     public fun getCurrentGen(): SpatialGrid {
         return doubleBuffer.getActive()
     }
 
-    public fun copyFromActiveToPendingBuffer() {
-        doubleBuffer.getActive().copyTo(updateBuffer.chunks)
-    }
-
-    private fun ConcurrentLinkedQueue<ObjectArrayList<PendingCell>>.merge(): ObjectArrayList<PendingCell> {
-        val m = this.size
-        val lists = ObjectArrayList<ObjectArrayList<PendingCell>>(m)
-        for (i in 0 until m) {
-            val list = this.poll()
-            if (list == null) continue
-            lists.add(list)
-        }
-
-        val res = ObjectArrayList<PendingCell>()
-        for (i in 0 until m) {
-            for (j in 0 until lists[i].size) {
-                res.add(lists[i][j])
+    public fun addCells(cells: List<PendingCell>) {
+        updateBuffer.copyFrom(doubleBuffer.getActive())
+        for (cell in cells) {
+            if (cell.state == null) {
+                //Remove cell
+                updateBuffer.put(cell.x, cell.y, DEAD_CELL)
+                continue
             }
+            updateBuffer.put(cell.x, cell.y, cell.state)
         }
-
-        return res
+        doubleBuffer.getPendingBuffer().replace(updateBuffer)
+        doubleBuffer.swap()
     }
 
 }

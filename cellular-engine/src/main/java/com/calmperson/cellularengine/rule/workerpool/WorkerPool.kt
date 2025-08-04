@@ -1,7 +1,7 @@
 package com.calmperson.cellularengine.rule.workerpool
 
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
-import com.calmperson.cellularengine.rule.RuleExecutor
+import com.calmperson.cellularengine.rule.executor.RuleExecutor
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
