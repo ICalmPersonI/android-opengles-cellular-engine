@@ -21,7 +21,7 @@ public class PointChunk implements Chunk {
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
 
-    public void update(short[] state) {
+    public void update(byte[] state) {
         int index = 0;
         for (int y = 0; y < CHUNK_SIZE; y++) {
             for (int x = 0; x < CHUNK_SIZE; x++) {

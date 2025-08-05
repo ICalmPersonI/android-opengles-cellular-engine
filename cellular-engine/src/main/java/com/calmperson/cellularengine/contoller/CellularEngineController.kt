@@ -37,7 +37,7 @@ public class CellularEngineController(
     }
 
     public fun addCells(
-        start: Int, top: Int, end: Int, bottom: Int, cellData: Short = DEFAULT_CELL_STATE
+        start: Int, top: Int, end: Int, bottom: Int, cellData: Byte = DEFAULT_CELL_STATE
     ) {
         if (ruleController.isRunning) {
             ErrorBroadcast.emit("You cannot add cells while simulation is running.")

@@ -18,7 +18,7 @@ public class RuleExecutor2D extends RuleExecutor {
         for (int chunkX = start; chunkX <= end; chunkX++) {
             for (int chunkY = start; chunkY <= end; chunkY++) {
 
-                short[] chunk = source.getChunk(chunkX, chunkY);
+                byte[] chunk = source.getChunk(chunkX, chunkY);
                 if (source.isChunkStable(chunkX, chunkY)) continue;
 
                 for (int x = 0; x < CHUNK_SIZE; x++) {
@@ -68,7 +68,7 @@ public class RuleExecutor2D extends RuleExecutor {
         for (int chunkX = start; chunkX <= end; chunkX += step) {
             for (int chunkY = start; chunkY <= end; chunkY++) {
 
-                short[] chunk = source.getChunk(chunkX, chunkY);
+                byte[] chunk = source.getChunk(chunkX, chunkY);
                 if (source.isChunkStable(chunkX, chunkY)) continue;
 
                 for (int x = 2; x < CHUNK_SIZE - 2; x++) {

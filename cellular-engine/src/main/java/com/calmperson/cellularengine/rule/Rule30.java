@@ -24,12 +24,12 @@ public class Rule30 implements Rule {
             int x = coordinateAdapter.getX(key);
             int y = coordinateAdapter.getY(key);
 
-            short left = currentGen.getValueOrDefault(x - 1, y - 1, DEAD_CELL);
-            short center = currentGen.getValueOrDefault(x, y - 1, DEAD_CELL);
-            short right = currentGen.getValueOrDefault(x + 1, y - 1, DEAD_CELL);
+            byte left = currentGen.getValueOrDefault(x - 1, y - 1, DEAD_CELL);
+            byte center = currentGen.getValueOrDefault(x, y - 1, DEAD_CELL);
+            byte right = currentGen.getValueOrDefault(x + 1, y - 1, DEAD_CELL);
 
             int pattern = (left << 2) | (center << 1) | right;
-            short result = ((30 >> pattern) & 1) == 1 ? DEFAULT_CELL_STATE : DEAD_CELL;
+            byte result = ((30 >> pattern) & 1) == 1 ? DEFAULT_CELL_STATE : DEAD_CELL;
             buffer.put(x, y + 1, result);
             buffer.put(x, y, result);
         }

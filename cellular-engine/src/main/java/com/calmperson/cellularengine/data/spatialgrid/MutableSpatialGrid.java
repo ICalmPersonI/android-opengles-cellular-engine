@@ -1,5 +1,6 @@
 package com.calmperson.cellularengine.data.spatialgrid;
 
+import static com.calmperson.cellularengine.Constants.CELL_STATE_NUMBER;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
@@ -12,29 +13,35 @@ import java.util.Arrays;
  * This class is not thread-safe.
  */
 public class MutableSpatialGrid implements SpatialGrid {
-    private final short[] EMPTY_CHUNK_ARRAY;
+    private final byte[] EMPTY_CHUNK_ARRAY;
+    private final int[] EMPTY_CHUNK_STAT_ARRAY;
 
     private final int gridSize;
     private final int offset;
     private final int chunkSize;
     private final int chunkSizeLog2;
-    private final short[][] chunks;
+    private final byte[][] chunks;
 
     private final boolean[] isDirty;
     private final boolean[] isStable;
+
+    private final int[][] statistic;
 
     public MutableSpatialGrid(int gridSize, int chunkSize) {
         this.gridSize = gridSize + 1;
         this.offset = gridSize / 2;
         this.chunkSize = chunkSize;
         this.chunkSizeLog2 = (int) (Math.log(chunkSize) / Math.log(2));
-        this.chunks = new short[this.gridSize * this.gridSize][chunkSize * chunkSize];
+        this.chunks = new byte[this.gridSize * this.gridSize][chunkSize * chunkSize];
 
         this.isDirty = new boolean[this.gridSize * this.gridSize];
         this.isStable = new boolean[this.gridSize * this.gridSize];
 
-        this.EMPTY_CHUNK_ARRAY = new short[chunkSize * chunkSize];
+        this.statistic = new int[this.gridSize * this.gridSize][CELL_STATE_NUMBER];
+
+        this.EMPTY_CHUNK_ARRAY = new byte[chunkSize * chunkSize];
         Arrays.fill(EMPTY_CHUNK_ARRAY, DEAD_CELL);
+        this.EMPTY_CHUNK_STAT_ARRAY = new int[CELL_STATE_NUMBER];
 
         clear();
     }
@@ -47,9 +54,9 @@ public class MutableSpatialGrid implements SpatialGrid {
          int cellX = globalX & mask;
          int cellY = globalY & mask;
 
-         short[] center = chunks[chunkY * gridSize + chunkX];
+         byte[] center = chunks[chunkY * gridSize + chunkX];
 
-         short state = center[cellY * chunkSize + cellX];
+         byte state = center[cellY * chunkSize + cellX];
 
         int count = 0;
 
@@ -99,24 +106,24 @@ public class MutableSpatialGrid implements SpatialGrid {
             count += chunks[topChunk * gridSize + rightChunk][ty * chunkSize + rx] != DEAD_CELL ? 1 : 0;
         }
 
-        return ((long) count << 16) | (state & 0xFFFF);
+        return ((long) count << 16) | (state & 0xFF);
     }
 
     @Override
-    public final short getValueOrDefault(int globalX, int globalY, short def) {
+    public final byte getValueOrDefault(int globalX, int globalY, byte def) {
         int chunkX = globalX >> chunkSizeLog2;
         int chunkY = globalY >> chunkSizeLog2;
-        short[] chunk = chunks[(chunkY + offset) * gridSize + (chunkX + offset)];
+        byte[] chunk = chunks[(chunkY + offset) * gridSize + (chunkX + offset)];
 
         int cellX = (globalX & (chunkSize - 1));
         int cellY = (globalY & (chunkSize - 1));
-        short value = chunk[cellY * chunkSize + cellX];
+        byte value = chunk[cellY * chunkSize + cellX];
 
         return value == DEAD_CELL ? def : value;
     }
 
     @Override
-    public short[] getChunk(int chunkX, int chunkY) {
+    public byte[] getChunk(int chunkX, int chunkY) {
         return chunks[(chunkY + offset) * gridSize + (chunkX + offset)];
     }
 
@@ -140,14 +147,33 @@ public class MutableSpatialGrid implements SpatialGrid {
         return isStable[(chunkY + offset) * gridSize + (chunkX + offset)];
     }
 
+    @Override
+    public final int[] getStatistic() {
+        int[] res = new int[CELL_STATE_NUMBER];
+        for (int i = 0; i < gridSize * gridSize; i++) {
+            for (int j = 0; j < CELL_STATE_NUMBER; j++) {
+                res[j] += statistic[i][j];
+            }
+        }
+        return res;
+    }
+
     public final void replace(UpdateBuffer nextBuffer) {
-        short[][] next = nextBuffer.getChunks();
+        byte[][] next = nextBuffer.getChunks();
+        int[][] nextStat = nextBuffer.getStatistic();
         for (int i = 0; i < gridSize * gridSize; i++) {
 
-            isStable[i] = !nextBuffer.isDirty(i);
-            isDirty[i] = nextBuffer.isDirty(i);
+            boolean isNextChunkDirty = nextBuffer.isDirty(i);
+            isStable[i] = !isNextChunkDirty;
+            isDirty[i] = isNextChunkDirty;
 
-            short[] temp = this.chunks[i];
+            if (isNextChunkDirty) {
+                int[] temp = this.statistic[i];
+                this.statistic[i] = nextStat[i];
+                nextStat[i] = temp;
+            }
+
+            byte[] temp = this.chunks[i];
             this.chunks[i] = next[i];
             next[i] = temp;
 
@@ -158,11 +184,12 @@ public class MutableSpatialGrid implements SpatialGrid {
         Arrays.fill(isStable, false);
         Arrays.fill(isDirty, true);
         for (int i = 0; i < gridSize * gridSize; i++) {
+            System.arraycopy(EMPTY_CHUNK_STAT_ARRAY, 0, statistic[i], 0, Byte.MAX_VALUE);
             System.arraycopy(EMPTY_CHUNK_ARRAY, 0, chunks[i], 0, chunkSize * chunkSize);
         }
     }
 
-    public final short[][] getChunks() {
+    public final byte[][] getChunks() {
         return chunks;
     }
 

@@ -39,7 +39,7 @@ public class WorldRenderer extends Renderer {
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
                 if (!grid.containsChunk(x ,y)) continue;
-                short[] state = grid.getChunk(x, y);
+                byte[] state = grid.getChunk(x, y);
                 squareChunk.update(x, y, CELL_SIZE, state);
                 squareChunk.render(shaderProgram);
             }
@@ -65,7 +65,7 @@ public class WorldRenderer extends Renderer {
                 if (!grid.containsChunk(x, y)) continue;
 
                 FrameBuffer fb = getOrCreateFrameBuffer(x, y);
-                short[] chunk = grid.getChunk(x, y);
+                byte[] chunk = grid.getChunk(x, y);
 
                 if (grid.isChunkDirty(x, y)) {
                     grid.markChunkClean(x, y);

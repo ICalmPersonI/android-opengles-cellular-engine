@@ -6,14 +6,16 @@ public interface SpatialGrid {
 
     long getCellState(int globalX, int globalY);
 
-    short getValueOrDefault(int globalX, int globalY, short def);
+    byte getValueOrDefault(int globalX, int globalY, byte def);
 
-    short[] getChunk(int chunkX, int chunkY);
+    byte[] getChunk(int chunkX, int chunkY);
     boolean containsChunk(int chunkX, int chunkY);
 
     boolean isChunkDirty(int chunkX, int chunkY);
     void markChunkClean(int chunkX, int chunkY);
 
     boolean isChunkStable(int chunkX, int chunkY);
+
+    int[] getStatistic();
 
 }

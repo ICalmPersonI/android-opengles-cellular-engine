@@ -12,8 +12,6 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
-import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
-import com.calmperson.cellularengine.data.filedstate.FiledStateRepository
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
 import com.calmperson.cellularengine.field.renderer.WorldRenderer
@@ -40,7 +38,8 @@ public class CellularField(
         public val DEFAULT_CHUNK_BORDER_COLOR: Color = Color(255f, 255f, 255f, 0.5f)
 
         @JvmStatic
-        private val glInfoBuffer = BufferUtils.newIntBuffer(16);
+        private val glInfoBuffer = BufferUtils.newIntBuffer(16)
+
         @JvmStatic
         public fun getMaxTextureImageUnits(): Int {
             glInfoBuffer.clear()
@@ -227,7 +226,6 @@ public class CellularField(
             draw(debugInformationBatch, "y: " + camera.position.y, x, y - 120f)
             draw(debugInformationBatch, "Draw calls: " + profiler.drawCalls, x, y - 150f)
             draw(debugInformationBatch, "Max texture image unit: " + getMaxTextureImageUnits(), x, y - 180f)
-            draw(debugInformationBatch, "Alive cells: " + FiledStateRepository.get(DEFAULT_CELL_STATE), x, y - 210f)
         }
         debugInformationBatch.end()
     }

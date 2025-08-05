@@ -27,7 +27,7 @@ public class GameOfLife implements Rule {
 
             long packed = currentGen.getCellState(x, y);
             int neighbors = (int) (packed >>> 16);
-            short state = (short) (packed & 0xFFFF);
+            byte state = (byte) (packed & 0xFF);
 
             boolean  isAlive = state != DEAD_CELL;
 

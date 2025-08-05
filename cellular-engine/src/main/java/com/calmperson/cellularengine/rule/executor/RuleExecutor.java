@@ -33,5 +33,4 @@ public abstract class RuleExecutor {
         System.arraycopy(EMPTY_WAS_ADDED_ARRAY, 0, wasAdded, 0, CHUNK_SIZE * CHUNK_SIZE);
     }
 
-
 }

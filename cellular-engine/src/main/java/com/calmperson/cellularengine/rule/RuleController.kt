@@ -3,9 +3,9 @@ package com.calmperson.cellularengine.rule
 import com.badlogic.gdx.Gdx
 import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
+import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.contoller.UpdateBuffer
 import com.calmperson.cellularengine.contoller.UpdateController
-import com.calmperson.cellularengine.data.filedstate.FiledStateRepository
 import com.calmperson.cellularengine.rule.executor.RuleExecutor1D
 import com.calmperson.cellularengine.rule.executor.RuleExecutor2D
 import com.calmperson.cellularengine.rule.workerpool.WorkerPool
@@ -15,6 +15,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureTimeMillis
@@ -54,6 +56,11 @@ public class RuleController(
         if (_isRunning.get()) return
         _isRunning.set(true)
         job = coroutineScope.launch(Dispatchers.Default) {
+
+            StatsTracker.broadcaster.onEach {
+                Gdx.app.log(TAG, "Alive cells ${it[DEFAULT_CELL_STATE.toInt()]}.")
+            }.launchIn(this)
+
             while (_isRunning.get()) {
                 val currGen = updateController.getCurrentGen()
                 val tasks = mutableListOf<Deferred<Unit>>()
@@ -75,7 +82,8 @@ public class RuleController(
 
                 }
 
-                Gdx.app.log(TAG, "Gen step took $duration ms. Alive cells: ${FiledStateRepository.get(DEFAULT_CELL_STATE)}")
+                StatsTracker.emit(currGen.statistic)
+                Gdx.app.log(TAG, "Gen step took $duration ms.")
 
                 updateController.update()
                 delay(delayDuration)

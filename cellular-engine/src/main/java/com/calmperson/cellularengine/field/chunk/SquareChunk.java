@@ -10,11 +10,10 @@ import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.calmperson.cellularengine.data.cellsstate.CellStateRepository;
 
-import java.util.Arrays;
-
 
 public class SquareChunk implements Chunk {
-    
+    private final boolean[] EMPTY_VISITED_ARRAY = new boolean[CHUNK_SIZE * CHUNK_SIZE];
+
     private final float[] vertices = new float[CHUNK_SIZE * CHUNK_SIZE * 4 * 7];
     private final short[] indices = new short[CHUNK_SIZE * CHUNK_SIZE * 6];
     private final Mesh mesh = new Mesh(
@@ -26,7 +25,7 @@ public class SquareChunk implements Chunk {
 
     private final boolean[] visited = new boolean[CHUNK_SIZE * CHUNK_SIZE];
 
-    public void update(int chunkX, int chunkY, float cellSize, short[] state) {
+    public void update(int chunkX, int chunkY, float cellSize, byte[] state) {
         int index = 0;
         for (int y = 0; y < CHUNK_SIZE; y++) {
             for (int x = 0; x < CHUNK_SIZE; x++) {
@@ -87,7 +86,7 @@ public class SquareChunk implements Chunk {
             }
         }
 
-        Arrays.fill(visited, false);
+        System.arraycopy(EMPTY_VISITED_ARRAY, 0, visited, 0, CHUNK_SIZE * CHUNK_SIZE);
 
         mesh.setVertices(vertices, 0, index * 16);
         mesh.setIndices(indices, 0, index * 6);
@@ -95,7 +94,6 @@ public class SquareChunk implements Chunk {
 
     @Override
     public void render(ShaderProgram shader) {
-
         mesh.render(shader, GL20.GL_TRIANGLES);
     }
 
