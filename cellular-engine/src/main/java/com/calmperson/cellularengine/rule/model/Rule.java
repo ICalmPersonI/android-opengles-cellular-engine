@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.rule;
+package com.calmperson.cellularengine.rule.model;
 
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 

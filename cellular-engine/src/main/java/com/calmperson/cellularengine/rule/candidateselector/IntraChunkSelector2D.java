@@ -1,13 +1,12 @@
-package com.calmperson.cellularengine.rule.gameoflife;
+package com.calmperson.cellularengine.rule.candidateselector;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
-import com.calmperson.cellularengine.rule.Collector;
 
-public class ChunkCollector implements Collector {
+public class IntraChunkSelector2D implements CandidateSelector {
 
     private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
 
@@ -17,7 +16,7 @@ public class ChunkCollector implements Collector {
     private final boolean[] wasAdded;
     private int bIndex;
 
-    public ChunkCollector() {
+    public IntraChunkSelector2D() {
         this.buffer = new long[CHUNK_SIZE * CHUNK_SIZE * 9];
         this.wasAdded = new boolean[CHUNK_SIZE * CHUNK_SIZE];
         this.EMPTY_WAS_ADDED_ARRAY = new boolean[CHUNK_SIZE * CHUNK_SIZE];
@@ -25,7 +24,7 @@ public class ChunkCollector implements Collector {
     }
 
     @Override
-    public void collect(SpatialGrid grid, int chunkX, int chunkY) {
+    public final void select(SpatialGrid grid, int chunkX, int chunkY) {
         byte[] chunk = grid.getChunk(chunkX, chunkY);
         if (grid.isChunkStable(chunkX, chunkY)) return;
 
@@ -38,17 +37,17 @@ public class ChunkCollector implements Collector {
     }
 
     @Override
-    public long[] getBuffer() {
+    public final long[] getBuffer() {
         return buffer;
     }
 
     @Override
-    public int getBufferSize() {
+    public final int getBufferSize() {
         return bIndex;
     }
 
     @Override
-    public void clear() {
+    public final void clear() {
         System.arraycopy(EMPTY_WAS_ADDED_ARRAY, 0, wasAdded, 0, CHUNK_SIZE * CHUNK_SIZE);
         bIndex = 0;
     }
@@ -108,4 +107,5 @@ public class ChunkCollector implements Collector {
             wasAdded[bottomRightIndex] = true;
         }
     }
+
 }

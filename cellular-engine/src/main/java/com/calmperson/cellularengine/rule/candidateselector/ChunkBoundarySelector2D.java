@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.rule.gameoflife;
+package com.calmperson.cellularengine.rule.candidateselector;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
@@ -6,12 +6,11 @@ import static com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE;
 
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
-import com.calmperson.cellularengine.rule.Collector;
 
-public class ChunkBorderCollector implements Collector {
+public class ChunkBoundarySelector2D implements CandidateSelector {
+    private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
 
     private final int offset = (SPATIAL_GRID_SIZE * CHUNK_SIZE) / 2;
-    private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
     private final boolean[] EMPTY_VISITED = new boolean[SPATIAL_GRID_SIZE * CHUNK_SIZE];
 
     private final boolean[][] visited = new boolean[SPATIAL_GRID_SIZE * CHUNK_SIZE][SPATIAL_GRID_SIZE * CHUNK_SIZE];
@@ -20,7 +19,7 @@ public class ChunkBorderCollector implements Collector {
     private int bIndex = 0;
 
     @Override
-    public void collect(SpatialGrid grid, int chunkX, int chunkY) {
+    public final void select(SpatialGrid grid, int chunkX, int chunkY) {
         byte[] chunk = grid.getChunk(chunkX, chunkY);
         if (grid.isChunkStable(chunkX, chunkY)) return;
 
@@ -50,17 +49,17 @@ public class ChunkBorderCollector implements Collector {
     }
 
     @Override
-    public long[] getBuffer() {
-        return new long[0];
+    public final long[] getBuffer() {
+        return buffer;
     }
 
     @Override
-    public int getBufferSize() {
-        return 0;
+    public final int getBufferSize() {
+        return bIndex;
     }
 
     @Override
-    public void clear() {
+    public final void clear() {
         for (int i = 0; i < SPATIAL_GRID_SIZE * CHUNK_SIZE; i++) {
             System.arraycopy(EMPTY_VISITED, 0, visited[i], 0, SPATIAL_GRID_SIZE * CHUNK_SIZE);
         }
@@ -157,4 +156,5 @@ public class ChunkBorderCollector implements Collector {
             visited[bottomRightX][bottomRightY] = true;
         }
     }
+
 }

@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.rule.rule30;
+package com.calmperson.cellularengine.rule.model;
 
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 import static com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE;
@@ -6,7 +6,6 @@ import static com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE;
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.contoller.UpdateBuffer;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
-import com.calmperson.cellularengine.rule.Rule;
 
 public class Rule30 implements Rule {
 
@@ -18,7 +17,7 @@ public class Rule30 implements Rule {
     }
 
     @Override
-    public void step(SpatialGrid currentGen, long[] candidates, int candidatesBufferSize) {
+    public final void step(SpatialGrid currentGen, long[] candidates, int candidatesBufferSize) {
         for (int i = 0; i < candidatesBufferSize; i++) {
             long key = candidates[i];
 

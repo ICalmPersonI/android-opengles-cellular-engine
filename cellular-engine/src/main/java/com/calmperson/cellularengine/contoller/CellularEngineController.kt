@@ -6,7 +6,7 @@ import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
 import com.calmperson.cellularengine.ErrorBroadcast
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
-import com.calmperson.cellularengine.rule.RuleExecutor
+import com.calmperson.cellularengine.rule.RuleController
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
@@ -18,28 +18,28 @@ public class CellularEngineController(
 
     private val updateBuffer = UpdateBuffer(SPATIAL_GRID_SIZE, CHUNK_SIZE)
     private val updateController = UpdateController(spatialGridDoubleBuffer, updateBuffer)
-    private val ruleExecutor = RuleExecutor(coroutineScope, updateController, updateBuffer)
+    private val ruleController = RuleController(coroutineScope, updateController, updateBuffer)
 
     public fun start() {
-        ruleExecutor.start()
+        ruleController.start()
     }
 
     public fun stop() {
-        ruleExecutor.stop()
+        ruleController.stop()
     }
 
     public fun scaleUpdateRate(scaleFactor: Int) {
-        ruleExecutor.scaleDelay(scaleFactor)
+        ruleController.scaleDelay(scaleFactor)
     }
 
     public fun isRunning(): Boolean {
-        return ruleExecutor.isRunning
+        return ruleController.isRunning
     }
 
     public fun addCells(
         start: Int, top: Int, end: Int, bottom: Int, cellData: Byte = DEFAULT_CELL_STATE
     ) {
-        if (ruleExecutor.isRunning) {
+        if (ruleController.isRunning) {
             ErrorBroadcast.emit("You cannot add cells while simulation is running.")
             return
         }
@@ -53,7 +53,7 @@ public class CellularEngineController(
     }
 
     public fun removeCells(start: Int, top: Int, end: Int, bottom: Int) {
-        if (ruleExecutor.isRunning) {
+        if (ruleController.isRunning) {
             ErrorBroadcast.emit("You cannot remove cells while simulation is running.")
             return
         }
@@ -67,7 +67,7 @@ public class CellularEngineController(
     }
 
     public fun clear() {
-        ruleExecutor.clear()
+        ruleController.clear()
         ErrorBroadcast.clear()
     }
 
