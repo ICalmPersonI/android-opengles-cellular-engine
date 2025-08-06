@@ -2,7 +2,7 @@ package com.calmperson.cellularengine;
 
 public class Constants {
 
-    public final static int TOTAL_CELLS = 80_000_000;
+    public final static int TOTAL_CELLS = 70_000_000;
     public final static int CHUNK_SIZE = 128; // MAX = 256
     public final static int SPATIAL_GRID_SIZE = (int) Math.sqrt((double) TOTAL_CELLS / (CHUNK_SIZE * CHUNK_SIZE));
 

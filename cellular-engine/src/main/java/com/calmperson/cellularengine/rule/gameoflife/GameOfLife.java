@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.rule;
+package com.calmperson.cellularengine.rule.gameoflife;
 
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 import static com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE;
@@ -6,6 +6,8 @@ import static com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE;
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.contoller.UpdateBuffer;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
+import com.calmperson.cellularengine.rule.Rule;
+import com.calmperson.cellularengine.rule.RuleApplier;
 
 
 public class GameOfLife implements Rule {

@@ -23,8 +23,8 @@ public class UpdateController(
     init {
         val duration = measureTimeMillis {
 
-            for (x in -4000..4000) {
-                for (y in -4000..4000) {
+            for (x in -3000..3000) {
+                for (y in -3000..3000) {
 
                     val r = sqrt((x * x + y * y).toDouble())
                     val angle = atan2(y.toDouble(), x.toDouble())
