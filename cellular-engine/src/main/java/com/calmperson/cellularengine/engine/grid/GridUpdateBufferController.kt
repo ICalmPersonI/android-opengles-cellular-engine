@@ -1,23 +1,24 @@
-package com.calmperson.cellularengine.contoller
+package com.calmperson.cellularengine.engine.grid
 
-import com.calmperson.cellularengine.Constants.DEAD_CELL
-import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
+import com.calmperson.cellularengine.Constants
+import com.calmperson.cellularengine.contoller.PendingCell
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
+import com.calmperson.cellularengine.engine.core.UpdateBufferController
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.system.measureTimeMillis
 
-public class UpdateController(
+public class GridUpdateBufferController(
     private val doubleBuffer: DoubleBuffer<MutableSpatialGrid>,
-    private val updateBuffer: UpdateBuffer
-) {
+    private val updateBuffer: GridUpdateBuffer
+) : UpdateBufferController {
 
     public companion object {
-        private val TAG = UpdateController::class.simpleName
+        private val TAG = GridUpdateBufferController::class.simpleName
     }
 
     init {
@@ -30,7 +31,7 @@ public class UpdateController(
                     val angle = atan2(y.toDouble(), x.toDouble())
                     val value = sin(r / 20 + cos(angle * 3))
                     if (value > 0.9) {
-                        updateBuffer.put(x, y, DEFAULT_CELL_STATE)
+                        updateBuffer.put(x, y, Constants.DEFAULT_CELL_STATE)
                     }
 
                 }
@@ -42,14 +43,14 @@ public class UpdateController(
 
     }
 
-    public fun update() {
+    public override fun update() {
         doubleBuffer.getPendingBuffer().replace(updateBuffer)
         doubleBuffer.swap()
         updateBuffer.clear()
     }
 
 
-    public fun getCurrentGen(): SpatialGrid {
+    public override fun getCurrentGen(): SpatialGrid {
         return doubleBuffer.getActive()
     }
 
@@ -58,7 +59,7 @@ public class UpdateController(
         for (cell in cells) {
             if (cell.state == null) {
                 //Remove cell
-                updateBuffer.put(cell.x, cell.y, DEAD_CELL)
+                updateBuffer.put(cell.x, cell.y, Constants.DEAD_CELL)
                 continue
             }
             updateBuffer.put(cell.x, cell.y, cell.state)

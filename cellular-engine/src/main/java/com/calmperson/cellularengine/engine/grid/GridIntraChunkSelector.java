@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.rule.candidateselector;
+package com.calmperson.cellularengine.engine.grid;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
@@ -6,7 +6,7 @@ import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 
-public class IntraChunkSelector2D implements CandidateSelector {
+public class GridIntraChunkSelector implements GridCandidateSelector {
 
     private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
 
@@ -16,7 +16,7 @@ public class IntraChunkSelector2D implements CandidateSelector {
     private final boolean[] wasAdded;
     private int bIndex;
 
-    public IntraChunkSelector2D() {
+    public GridIntraChunkSelector() {
         this.buffer = new long[CHUNK_SIZE * CHUNK_SIZE * 9];
         this.wasAdded = new boolean[CHUNK_SIZE * CHUNK_SIZE];
         this.EMPTY_WAS_ADDED_ARRAY = new boolean[CHUNK_SIZE * CHUNK_SIZE];

@@ -6,7 +6,9 @@ import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
 import com.calmperson.cellularengine.ErrorBroadcast
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
-import com.calmperson.cellularengine.rule.RuleController
+import com.calmperson.cellularengine.engine.line.LineRuleController
+import com.calmperson.cellularengine.engine.line.LineUpdateBuffer
+import com.calmperson.cellularengine.engine.line.LineUpdateBufferController
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
@@ -16,9 +18,17 @@ public class CellularEngineController(
     coroutineScope: CoroutineScope
 )  {
 
-    private val updateBuffer = UpdateBuffer(SPATIAL_GRID_SIZE, CHUNK_SIZE)
-    private val updateController = UpdateController(spatialGridDoubleBuffer, updateBuffer)
-    private val ruleController = RuleController(coroutineScope, updateController, updateBuffer)
+    /*
+    private val updateBuffer = GridUpdateBuffer(SPATIAL_GRID_SIZE, CHUNK_SIZE)
+    private val updateController = GridUpdateBufferController(spatialGridDoubleBuffer, updateBuffer)
+    private val ruleController = GridRuleController(coroutineScope, updateController, updateBuffer)
+
+     */
+
+    private val updateBuffer = LineUpdateBuffer(SPATIAL_GRID_SIZE, CHUNK_SIZE)
+    private val updateController = LineUpdateBufferController(spatialGridDoubleBuffer, updateBuffer)
+    private val ruleController = LineRuleController(coroutineScope, updateController, updateBuffer)
+
 
     public fun start() {
         ruleController.start()
@@ -49,7 +59,7 @@ public class CellularEngineController(
                 list.add(PendingCell(x, y, cellData))
             }
         }
-        updateController.addCells(list)
+        //updateController.addCells(list)
     }
 
     public fun removeCells(start: Int, top: Int, end: Int, bottom: Int) {
@@ -63,7 +73,7 @@ public class CellularEngineController(
                 list.add(PendingCell(x, y, null))
             }
         }
-        updateController.addCells(list)
+        //updateController.addCells(list)
     }
 
     public fun clear() {

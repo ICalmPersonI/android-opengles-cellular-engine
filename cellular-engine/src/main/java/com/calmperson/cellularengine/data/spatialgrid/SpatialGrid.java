@@ -4,9 +4,9 @@ package com.calmperson.cellularengine.data.spatialgrid;
 
 public interface SpatialGrid {
 
-    long getCellState(int globalX, int globalY);
+    long getCellState(int worldX, int worldY);
 
-    byte getValueOrDefault(int globalX, int globalY, byte def);
+    byte getValueOrDefault(int worldX, int worldY, byte def);
 
     byte[] getChunk(int chunkX, int chunkY);
     boolean containsChunk(int chunkX, int chunkY);

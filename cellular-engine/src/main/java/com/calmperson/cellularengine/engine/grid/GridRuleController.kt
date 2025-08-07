@@ -1,39 +1,32 @@
-package com.calmperson.cellularengine.rule
+package com.calmperson.cellularengine.engine.grid
 
 import com.badlogic.gdx.Gdx
 import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
 import com.calmperson.cellularengine.StatsTracker
-import com.calmperson.cellularengine.contoller.UpdateBuffer
-import com.calmperson.cellularengine.contoller.UpdateController
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
-import com.calmperson.cellularengine.rule.candidateselector.CandidateSelector
-import com.calmperson.cellularengine.rule.candidateselector.ChunkBoundarySelector2D
-import com.calmperson.cellularengine.rule.candidateselector.IntraChunkSelector2D
-import com.calmperson.cellularengine.rule.model.GameOfLife
-import com.calmperson.cellularengine.rule.model.Rule
-import com.calmperson.cellularengine.rule.ruleexecutor.RuleExecutor
-import com.calmperson.cellularengine.rule.ruleexecutor.RuleExecutor2D
+import com.calmperson.cellularengine.engine.core.RuleController
+import com.calmperson.cellularengine.engine.core.CandidateSelector
+import com.calmperson.cellularengine.engine.grid.rule.GameOfLife
+import com.calmperson.cellularengine.engine.grid.rule.GridRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureTimeMillis
 
-public class RuleController(
+public class GridRuleController(
     private val coroutineScope: CoroutineScope,
-    private val updateController: UpdateController,
-    updateBuffer: UpdateBuffer,
-) {
+    private val updateController: GridUpdateBufferController,
+    updateBuffer: GridUpdateBuffer,
+) : RuleController() {
 
     public data class WorkItem(
-        val rule: Rule,
-        val executor: RuleExecutor,
+        val rule: GridRule,
+        val executor: GridRuleExecutor,
         val selector: CandidateSelector,
         val currGen: SpatialGrid,
         val start: Int,
@@ -60,7 +53,7 @@ public class RuleController(
         }
 
         public suspend fun submit(
-            rule: Rule, ruleExecutor: RuleExecutor, selector: CandidateSelector,
+            rule: GridRule, ruleExecutor: GridRuleExecutor, selector: CandidateSelector,
             currGen: SpatialGrid, start: Int, end: Int, step: Int
         ): Deferred<Unit> {
             val done = CompletableDeferred<Unit>()
@@ -75,33 +68,25 @@ public class RuleController(
 
 
     public companion object {
-        private val TAG = RuleController::class.simpleName
+        private val TAG = GridRuleController::class.simpleName
         private val THREAD_COUNT = Runtime.getRuntime().availableProcessors().coerceAtLeast(2)
-        private const val BASE_DELAY_DURATION = 10L
     }
 
-    private var job: Job? = null
-    private var delayDuration = BASE_DELAY_DURATION
-
     private val rule = GameOfLife(updateBuffer)
-    private val ruleExecutor = RuleExecutor2D()
-    private val intraChunkSelectors = Array(THREAD_COUNT) { IntraChunkSelector2D() }
-    private val chunkBoundarySelector = ChunkBoundarySelector2D()
+    private val ruleExecutor = GridRuleExecutor()
+    private val intraChunkSelectors = Array(THREAD_COUNT) { GridIntraChunkSelector() }
+    private val chunkBoundarySelector = GridChunkBoundarySelector()
 
-
-    private val _isRunning = AtomicBoolean()
-    public val isRunning: Boolean
-        get() = _isRunning.get()
 
     private val workerPool = WorkerPool(coroutineScope, THREAD_COUNT)
 
-    public fun start() {
+    public override fun start() {
         if (_isRunning.get()) return
         _isRunning.set(true)
         job = coroutineScope.launch(Dispatchers.Default) {
 
             while (_isRunning.get()) {
-                val currGen = updateController.getCurrentGen()
+                val currGen = updateController.currentGen
                 val tasks = mutableListOf<Deferred<Unit>>()
                 val duration = measureTimeMillis {
                     repeat(THREAD_COUNT) { index ->
@@ -127,26 +112,17 @@ public class RuleController(
 
                 }
 
-                StatsTracker.emit(currGen.statistic)
                 Gdx.app.log(TAG, "Gen step took $duration ms.")
 
                 updateController.update()
+                StatsTracker.emit(currGen.statistic)
                 delay(delayDuration)
             }
         }
     }
 
 
-    public fun stop() {
-        _isRunning.set(false)
-        job?.cancel()
-    }
-
-    public fun scaleDelay(factor: Int) {
-        delayDuration = BASE_DELAY_DURATION * factor
-    }
-
-    public fun clear() {
+    public override fun clear() {
         _isRunning.set(false)
         job?.cancel()
         workerPool.close()

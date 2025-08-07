@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.rule.candidateselector;
+package com.calmperson.cellularengine.engine.grid;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
@@ -7,7 +7,7 @@ import static com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE;
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 
-public class ChunkBoundarySelector2D implements CandidateSelector {
+public class GridChunkBoundarySelector implements GridCandidateSelector {
     private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
 
     private final int offset = (SPATIAL_GRID_SIZE * CHUNK_SIZE) / 2;

@@ -1,7 +1,7 @@
-package com.calmperson.cellularengine.rule.model;
+package com.calmperson.cellularengine.engine.grid.rule;
 
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 
-public interface Rule {
+public interface GridRule {
     void step(SpatialGrid currentGen, long[] candidates, int candidatesBufferSize);
 }
