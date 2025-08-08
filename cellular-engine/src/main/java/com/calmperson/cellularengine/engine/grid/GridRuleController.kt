@@ -6,6 +6,7 @@ import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.engine.core.RuleController
 import com.calmperson.cellularengine.engine.core.CandidateSelector
+import com.calmperson.cellularengine.engine.core.UpdateBuffer
 import com.calmperson.cellularengine.engine.grid.rule.GameOfLife
 import com.calmperson.cellularengine.engine.grid.rule.GridRule
 import kotlinx.coroutines.CompletableDeferred
@@ -21,7 +22,7 @@ import kotlin.system.measureTimeMillis
 public class GridRuleController(
     private val coroutineScope: CoroutineScope,
     private val updateController: GridUpdateBufferController,
-    updateBuffer: GridUpdateBuffer,
+    updateBuffer: UpdateBuffer,
 ) : RuleController() {
 
     public data class WorkItem(
@@ -115,7 +116,7 @@ public class GridRuleController(
                 Gdx.app.log(TAG, "Gen step took $duration ms.")
 
                 updateController.update()
-                StatsTracker.emit(currGen.statistic)
+                StatsTracker.emit(currGen.summaryStatistic())
                 delay(delayDuration)
             }
         }

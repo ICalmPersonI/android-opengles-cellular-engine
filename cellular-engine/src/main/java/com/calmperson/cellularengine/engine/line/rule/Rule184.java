@@ -5,15 +5,15 @@ import static com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE;
 
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
-import com.calmperson.cellularengine.engine.line.LineUpdateBuffer;
+import com.calmperson.cellularengine.engine.core.UpdateBuffer;
 
 public class Rule184 implements LineRule {
 
     private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
-    private final LineUpdateBuffer buffer;
+    private final UpdateBuffer buffer;
     private final byte[][][] condition;
 
-    public Rule184(LineUpdateBuffer buffer) {
+    public Rule184(UpdateBuffer buffer) {
         this.buffer = buffer;
         this.condition = new byte[8][8][8];
         condition[1][1][1] = DEFAULT_CELL_STATE;

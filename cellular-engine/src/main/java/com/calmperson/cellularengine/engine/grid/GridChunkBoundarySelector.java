@@ -11,9 +11,9 @@ public class GridChunkBoundarySelector implements GridCandidateSelector {
     private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
 
     private final int offset = (SPATIAL_GRID_SIZE * CHUNK_SIZE) / 2;
-    private final boolean[] EMPTY_VISITED = new boolean[SPATIAL_GRID_SIZE * CHUNK_SIZE];
+    private final boolean[] EMPTY_WAS_ADDED = new boolean[SPATIAL_GRID_SIZE * CHUNK_SIZE];
 
-    private final boolean[][] visited = new boolean[SPATIAL_GRID_SIZE * CHUNK_SIZE][SPATIAL_GRID_SIZE * CHUNK_SIZE];
+    private final boolean[][] wasAdded = new boolean[SPATIAL_GRID_SIZE * CHUNK_SIZE][SPATIAL_GRID_SIZE * CHUNK_SIZE];
     private final long[] buffer = new long[CHUNK_SIZE * 8 * SPATIAL_GRID_SIZE * SPATIAL_GRID_SIZE];
 
     private int bIndex = 0;
@@ -61,7 +61,7 @@ public class GridChunkBoundarySelector implements GridCandidateSelector {
     @Override
     public final void clear() {
         for (int i = 0; i < SPATIAL_GRID_SIZE * CHUNK_SIZE; i++) {
-            System.arraycopy(EMPTY_VISITED, 0, visited[i], 0, SPATIAL_GRID_SIZE * CHUNK_SIZE);
+            System.arraycopy(EMPTY_WAS_ADDED, 0, wasAdded[i], 0, SPATIAL_GRID_SIZE * CHUNK_SIZE);
         }
         bIndex = 0;
     }
@@ -117,43 +117,43 @@ public class GridChunkBoundarySelector implements GridCandidateSelector {
 
 
 
-        if (!visited[topLeftX][topLeftY]) {
+        if (!wasAdded[topLeftX][topLeftY]) {
             buffer[bIndex++] = topLeftKey;
-            visited[topLeftX][topLeftY] = true;
+            wasAdded[topLeftX][topLeftY] = true;
         }
-        if (!visited[topX][topY]) {
+        if (!wasAdded[topX][topY]) {
             buffer[bIndex++] = topKey;
-            visited[topX][topY] = true;
+            wasAdded[topX][topY] = true;
         }
-        if (!visited[topRightX][topRightY]) {
+        if (!wasAdded[topRightX][topRightY]) {
             buffer[bIndex++] = topRightKey;
-            visited[topRightX][topRightY] = true;
+            wasAdded[topRightX][topRightY] = true;
         }
 
-        if (!visited[leftX][leftY]) {
+        if (!wasAdded[leftX][leftY]) {
             buffer[bIndex++] = leftKey;
-            visited[leftX][leftY] = true;
+            wasAdded[leftX][leftY] = true;
         }
-        if (!visited[centerX][centerY]) {
+        if (!wasAdded[centerX][centerY]) {
             buffer[bIndex++] = centerKey;
-            visited[centerX][centerY] = true;
+            wasAdded[centerX][centerY] = true;
         }
-        if (!visited[rightX][rightY]) {
+        if (!wasAdded[rightX][rightY]) {
             buffer[bIndex++] = rightKey;
-            visited[rightX][rightY] = true;
+            wasAdded[rightX][rightY] = true;
         }
 
-        if (!visited[bottomLeftX][bottomLeftY]) {
+        if (!wasAdded[bottomLeftX][bottomLeftY]) {
             buffer[bIndex++] = bottomLeftKey;
-            visited[bottomLeftX][bottomLeftY] = true;
+            wasAdded[bottomLeftX][bottomLeftY] = true;
         }
-        if (!visited[bottomX][bottomY]) {
+        if (!wasAdded[bottomX][bottomY]) {
             buffer[bIndex++] = bottomKey;
-            visited[bottomX][bottomY] = true;
+            wasAdded[bottomX][bottomY] = true;
         }
-        if (!visited[bottomRightX][bottomRightY]) {
+        if (!wasAdded[bottomRightX][bottomRightY]) {
             buffer[bIndex++] = bottomRightKey;
-            visited[bottomRightX][bottomRightY] = true;
+            wasAdded[bottomRightX][bottomRightY] = true;
         }
     }
 

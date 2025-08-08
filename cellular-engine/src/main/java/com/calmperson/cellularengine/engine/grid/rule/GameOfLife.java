@@ -4,16 +4,16 @@ import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 import static com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE;
 
 import com.calmperson.cellularengine.adapter.CoordinateAdapter;
-import com.calmperson.cellularengine.engine.grid.GridUpdateBuffer;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
+import com.calmperson.cellularengine.engine.core.UpdateBuffer;
 
 
 public class GameOfLife implements GridRule {
 
     private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
-    private final GridUpdateBuffer buffer;
+    private final UpdateBuffer buffer;
 
-    public GameOfLife(GridUpdateBuffer buffer) {
+    public GameOfLife(UpdateBuffer buffer) {
         this.buffer = buffer;
     }
 

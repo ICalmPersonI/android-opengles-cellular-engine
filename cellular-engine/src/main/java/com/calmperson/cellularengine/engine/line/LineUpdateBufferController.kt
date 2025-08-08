@@ -2,15 +2,15 @@ package com.calmperson.cellularengine.engine.line
 
 import com.calmperson.cellularengine.Constants
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
-import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
+import com.calmperson.cellularengine.engine.core.UpdateBuffer
 import com.calmperson.cellularengine.engine.core.UpdateBufferController
 import kotlin.random.Random
 
 public class LineUpdateBufferController(
     private val doubleBuffer: DoubleBuffer<MutableSpatialGrid>,
-    private val updateBuffer: LineUpdateBuffer
-) : UpdateBufferController {
+    private val updateBuffer: UpdateBuffer
+) : UpdateBufferController(doubleBuffer, updateBuffer) {
 
     private var _worldY: Int = 0
     public val worldY: Int
@@ -30,13 +30,8 @@ public class LineUpdateBufferController(
     override fun update() {
         doubleBuffer.getPendingBuffer().copy(updateBuffer)
         doubleBuffer.swap()
-        updateBuffer.clear()
+        updateBuffer.clear(false)
         _worldY++
     }
-
-    override fun getCurrentGen(): SpatialGrid {
-        return doubleBuffer.getActive()
-    }
-
 
 }

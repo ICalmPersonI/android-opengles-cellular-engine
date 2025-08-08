@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx
 import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
 import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.engine.core.RuleController
+import com.calmperson.cellularengine.engine.core.UpdateBuffer
 import com.calmperson.cellularengine.engine.line.rule.Rule184
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,7 +15,7 @@ import kotlin.system.measureTimeMillis
 public class LineRuleController(
     private val coroutineScope: CoroutineScope,
     private val updateController: LineUpdateBufferController,
-    updateBuffer: LineUpdateBuffer
+    updateBuffer: UpdateBuffer
 ) : RuleController() {
 
     public companion object {
@@ -40,7 +41,7 @@ public class LineRuleController(
                 Gdx.app.log(TAG, "Gen step took $duration ms.")
 
                 updateController.update()
-                StatsTracker.emit(currGen.statistic)
+                StatsTracker.emit(currGen.summaryStatistic())
                 delay(delayDuration)
             }
         }

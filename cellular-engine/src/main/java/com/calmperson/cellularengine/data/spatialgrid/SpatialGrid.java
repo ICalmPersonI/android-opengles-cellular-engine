@@ -16,6 +16,6 @@ public interface SpatialGrid {
 
     boolean isChunkStable(int chunkX, int chunkY);
 
-    int[] getStatistic();
+    int[] summaryStatistic();
 
 }

@@ -2,11 +2,17 @@ package com.calmperson.cellularengine.engine.core;
 
 import static com.calmperson.cellularengine.Constants.CELL_STATE_NUMBER;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE_LOG_2;
+import static com.calmperson.cellularengine.Constants.DEAD_CELL;
+
+import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid;
+
+import java.util.Arrays;
 
 
-public abstract class UpdateBuffer {
+public class UpdateBuffer {
     protected final boolean[] EMPTY_IS_DIRTY_CHUNK_ARRAY;
     protected final int[] EMPTY_CHUNK_STAT_ARRAY;
+    private final byte[] EMPTY_CHUNK_ARRAY;
 
     protected final byte[][] chunks;
     protected final boolean[] isChunkDirty;
@@ -29,6 +35,10 @@ public abstract class UpdateBuffer {
 
         this.EMPTY_IS_DIRTY_CHUNK_ARRAY = new boolean[this.size * this.size];
         this.EMPTY_CHUNK_STAT_ARRAY = new int[CELL_STATE_NUMBER];
+        this.EMPTY_CHUNK_ARRAY = new byte[chunkSize * chunkSize];
+        Arrays.fill(EMPTY_CHUNK_ARRAY, DEAD_CELL);
+
+        clear(true);
     }
 
     public final void put(int worldX, int worldY, byte value) {
@@ -39,14 +49,36 @@ public abstract class UpdateBuffer {
 
         int cellX = (worldX & (chunkSize - 1));
         int cellY = (worldY & (chunkSize - 1));
-        chunk[(cellY << chunkSizeLog2) + cellX] = value;
+        int cellIndex = (cellY << chunkSizeLog2) + cellX;
+        if (chunk[cellIndex] != value) {
+            statistic[chunkIndex][value]++;
+        }
+        chunk[cellIndex] = value;
         if (!isChunkDirty[chunkIndex]) {
             isChunkDirty[chunkIndex] = true;
         }
-        statistic[chunkIndex][value]++;
     }
 
-    public abstract void clear();
+    public final void copyFrom(MutableSpatialGrid from) {
+        Arrays.fill(isChunkDirty, true);
+        byte[][] source = from.getChunks();
+        int[][] sourceStatistic = from.getStatistic();
+        for (int i = 0; i < size * size; i++) {
+            System.arraycopy(EMPTY_CHUNK_STAT_ARRAY, 0, statistic[i], 0, Byte.MAX_VALUE);
+            this.statistic[i] = sourceStatistic[i];
+            this.chunks[i] = source[i];
+        }
+    }
+
+    public final void clear(boolean clearChunks) {
+        System.arraycopy(EMPTY_IS_DIRTY_CHUNK_ARRAY, 0, isChunkDirty, 0, this.size * this.size);
+        for (int i = 0; i < size * size; i++) {
+            System.arraycopy(EMPTY_CHUNK_STAT_ARRAY, 0, statistic[i], 0, Byte.MAX_VALUE);
+            if (clearChunks) {
+                System.arraycopy(EMPTY_CHUNK_ARRAY, 0, chunks[i], 0, chunkSize * chunkSize);
+            }
+        }
+    }
 
     public final byte[][] getChunks() { return chunks; }
     public final int[][] getStatistic() {

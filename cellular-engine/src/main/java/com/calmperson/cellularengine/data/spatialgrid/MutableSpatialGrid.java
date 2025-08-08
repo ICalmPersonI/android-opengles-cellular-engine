@@ -149,7 +149,7 @@ public class MutableSpatialGrid implements SpatialGrid {
     }
 
     @Override
-    public final int[] getStatistic() {
+    public final int[] summaryStatistic() {
         int[] res = new int[CELL_STATE_NUMBER];
         for (int i = 0; i < gridSize * gridSize; i++) {
             for (int j = 0; j < CELL_STATE_NUMBER; j++) {
@@ -217,4 +217,7 @@ public class MutableSpatialGrid implements SpatialGrid {
         return chunks;
     }
 
+    public int[][] getStatistic() {
+        return statistic;
+    }
 }

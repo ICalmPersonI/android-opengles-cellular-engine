@@ -1,10 +1,9 @@
 package com.calmperson.cellularengine.engine.grid
 
 import com.calmperson.cellularengine.Constants
-import com.calmperson.cellularengine.contoller.PendingCell
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
-import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
+import com.calmperson.cellularengine.engine.core.UpdateBuffer
 import com.calmperson.cellularengine.engine.core.UpdateBufferController
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -14,8 +13,8 @@ import kotlin.system.measureTimeMillis
 
 public class GridUpdateBufferController(
     private val doubleBuffer: DoubleBuffer<MutableSpatialGrid>,
-    private val updateBuffer: GridUpdateBuffer
-) : UpdateBufferController {
+    private val updateBuffer: UpdateBuffer
+) : UpdateBufferController(doubleBuffer, updateBuffer) {
 
     public companion object {
         private val TAG = GridUpdateBufferController::class.simpleName
@@ -46,26 +45,7 @@ public class GridUpdateBufferController(
     public override fun update() {
         doubleBuffer.getPendingBuffer().replace(updateBuffer)
         doubleBuffer.swap()
-        updateBuffer.clear()
-    }
-
-
-    public override fun getCurrentGen(): SpatialGrid {
-        return doubleBuffer.getActive()
-    }
-
-    public fun addCells(cells: List<PendingCell>) {
-        updateBuffer.copyFrom(doubleBuffer.getActive())
-        for (cell in cells) {
-            if (cell.state == null) {
-                //Remove cell
-                updateBuffer.put(cell.x, cell.y, Constants.DEAD_CELL)
-                continue
-            }
-            updateBuffer.put(cell.x, cell.y, cell.state)
-        }
-        doubleBuffer.getPendingBuffer().replace(updateBuffer)
-        doubleBuffer.swap()
+        updateBuffer.clear(true)
     }
 
 }
