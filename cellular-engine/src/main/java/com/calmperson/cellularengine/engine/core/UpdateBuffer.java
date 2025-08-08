@@ -3,6 +3,7 @@ package com.calmperson.cellularengine.engine.core;
 import static com.calmperson.cellularengine.Constants.CELL_STATE_NUMBER;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE_LOG_2;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
+import static com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE;
 
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid;
 
@@ -44,6 +45,7 @@ public class UpdateBuffer {
     public final void put(int worldX, int worldY, byte value) {
         int chunkX = (worldX >> chunkSizeLog2) + offset;
         int chunkY = (worldY >> chunkSizeLog2) + offset;
+        if (chunkX < 0 || chunkX >= SPATIAL_GRID_SIZE || chunkY < 0 || chunkY >= SPATIAL_GRID_SIZE) return;
         int chunkIndex = chunkY * size + chunkX;
         byte[] chunk = chunks[chunkIndex];
 

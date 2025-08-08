@@ -4,6 +4,7 @@ import static com.calmperson.cellularengine.Constants.CELL_STATE_NUMBER;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE_LOG_2;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
+import static com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE;
 
 import com.calmperson.cellularengine.engine.core.UpdateBuffer;
 
@@ -112,9 +113,11 @@ public class MutableSpatialGrid implements SpatialGrid {
 
     @Override
     public final byte getValueOrDefault(int worldX, int worldY, byte def) {
-        int chunkX = worldX >> chunkSizeLog2;
-        int chunkY = worldY >> chunkSizeLog2;
-        byte[] chunk = chunks[(chunkY + offset) * gridSize + (chunkX + offset)];
+        int chunkX = (worldX >> chunkSizeLog2) + offset;
+        int chunkY = (worldY >> chunkSizeLog2) + offset;
+        if (chunkX < 0 || chunkX >= SPATIAL_GRID_SIZE || chunkY < 0 || chunkY >= SPATIAL_GRID_SIZE) return def;
+        int chunkIndex = chunkY * gridSize + chunkX;
+        byte[] chunk = chunks[chunkIndex];
 
         int cellX = (worldX & (chunkSize - 1));
         int cellY = (worldY & (chunkSize - 1));

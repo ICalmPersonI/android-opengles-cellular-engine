@@ -10,7 +10,7 @@ import com.calmperson.cellularengine.doublebuffer.DoubleBuffer;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
-public abstract class UpdateBufferController {
+public class UpdateBufferController {
 
     private final DoubleBuffer<MutableSpatialGrid> doubleBuffer;
     private final UpdateBuffer updateBuffer;
@@ -23,7 +23,10 @@ public abstract class UpdateBufferController {
         this.updateBuffer = updateBuffer;
     }
 
-    public abstract void update();
+    public void update() {
+        doubleBuffer.getPendingBuffer().copy(updateBuffer);
+        doubleBuffer.swap();
+    }
 
     public final SpatialGrid getCurrentGen() {
         return doubleBuffer.getActive();

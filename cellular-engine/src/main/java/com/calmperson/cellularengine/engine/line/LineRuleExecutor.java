@@ -7,11 +7,51 @@ import com.calmperson.cellularengine.engine.line.rule.LineRule;
 
 public class LineRuleExecutor {
 
-    public void execute(LineRule rule, SpatialGrid gird, LineCandidateSelector selector, int start, int end, int worldY) {
-        for (int chunkX = start; chunkX <= end; chunkX++) {
-            selector.select(gird, chunkX, worldY >> CHUNK_SIZE_LOG_2, worldY);
+    private int worldY = 0;
+    private int worldX = 0;
+    private Direction direction = Direction.TOP;
+
+    public void execute(LineRule rule, SpatialGrid gird, LineCandidateSelector selector, int start, int end) {
+        if (direction == Direction.TOP || direction == Direction.BOTTOM) {
+            executeHorizontally(rule, gird, selector, start, end);
+        } else {
+            executeVertically(rule, gird, selector, start, end);
         }
-        rule.step(gird, selector.getBuffer(), selector.getBufferSize());
-        selector.clear();
     }
+
+    private void executeHorizontally(LineRule rule, SpatialGrid gird, LineCandidateSelector selector, int start, int end) {
+        for (int chunkX = start; chunkX <= end; chunkX++) {
+            selector.selectHorizontally(gird, chunkX, worldY >> CHUNK_SIZE_LOG_2, worldY);
+        }
+        rule.step(gird, selector.getBuffer(), selector.getBufferSize(), direction);
+        selector.clear();
+        if (direction == Direction.TOP) {
+            worldY++;
+        } else {
+            worldY--;
+        }
+    }
+
+    private void executeVertically(LineRule rule, SpatialGrid gird, LineCandidateSelector selector, int start, int end) {
+        for (int chunkY = start; chunkY <= end; chunkY++) {
+            selector.selectVertically(gird, worldX >> CHUNK_SIZE_LOG_2, chunkY, worldX);
+        }
+        rule.step(gird, selector.getBuffer(), selector.getBufferSize(), direction);
+        selector.clear();
+        if (direction == Direction.RIGHT) {
+            worldX++;
+        } else {
+            worldX--;
+        }
+    }
+
+    public void setStartPoint(int worldX, int worldY) {
+        this.worldX = worldX;
+        this.worldY = worldY;
+    }
+
+    public void setDirection(Direction direction) {
+        this.direction = direction;
+    }
+
 }

@@ -1,7 +1,10 @@
 package com.calmperson.cellularengine.engine.grid.rule;
 
-import com.calmperson.cellularengine.engine.core.Rule;
+import com.calmperson.cellularengine.adapter.CoordinateAdapter;
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 
-public interface GridRule extends Rule {
+public abstract class GridRule {
 
+    protected final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
+    public abstract void step(SpatialGrid currentGen, long[] candidates, int candidatesBufferSize);
 }

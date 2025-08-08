@@ -8,11 +8,13 @@ import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.engine.core.UpdateBuffer
+import com.calmperson.cellularengine.engine.core.UpdateBufferController
+import com.calmperson.cellularengine.engine.line.Direction
 import com.calmperson.cellularengine.engine.line.LineRuleController
-import com.calmperson.cellularengine.engine.line.LineUpdateBufferController
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
+import kotlin.random.Random
 
 public class CellularEngineController(
     spatialGridDoubleBuffer: DoubleBuffer<MutableSpatialGrid>,
@@ -26,8 +28,18 @@ public class CellularEngineController(
      */
 
     private val updateBuffer = UpdateBuffer(SPATIAL_GRID_SIZE, CHUNK_SIZE)
-    private val updateController = LineUpdateBufferController(spatialGridDoubleBuffer, updateBuffer)
+    private val updateController = UpdateBufferController(spatialGridDoubleBuffer, updateBuffer)
     private val ruleController = LineRuleController(coroutineScope, updateController, updateBuffer)
+
+    init {
+        ruleController.setStartPoint(0, 0, Direction.BOTTOM)
+        for (x in -1000..1000) {
+            if (Random.nextInt() % 2 == 0) {
+                updateBuffer.put(x, 0, DEFAULT_CELL_STATE)
+            }
+        }
+        updateController.update()
+    }
 
 
     public fun start() {

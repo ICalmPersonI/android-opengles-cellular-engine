@@ -5,6 +5,7 @@ import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
 import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.engine.core.RuleController
 import com.calmperson.cellularengine.engine.core.UpdateBuffer
+import com.calmperson.cellularengine.engine.core.UpdateBufferController
 import com.calmperson.cellularengine.engine.line.rule.Rule184
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,8 +15,8 @@ import kotlin.system.measureTimeMillis
 
 public class LineRuleController(
     private val coroutineScope: CoroutineScope,
-    private val updateController: LineUpdateBufferController,
-    updateBuffer: UpdateBuffer
+    private val updateController: UpdateBufferController,
+    private val updateBuffer: UpdateBuffer
 ) : RuleController() {
 
     public companion object {
@@ -31,20 +32,30 @@ public class LineRuleController(
         _isRunning.set(true)
         job = coroutineScope.launch(Dispatchers.Default) {
             while (_isRunning.get()) {
-                val currGen = updateController.currentGen
-                val duration = measureTimeMillis {
-                    val start = -(SPATIAL_GRID_SIZE / 2)
-                    val end = (SPATIAL_GRID_SIZE / 2)
-                    lineRuleExecutor.execute(rule, currGen, selector, start, end, updateController.worldY)
-                }
-
-                Gdx.app.log(TAG, "Gen step took $duration ms.")
-
-                updateController.update()
-                StatsTracker.emit(currGen.summaryStatistic())
+                next()
                 delay(delayDuration)
             }
         }
+    }
+
+    private fun next() {
+        val currGen = updateController.currentGen
+        val duration = measureTimeMillis {
+            val start = -(SPATIAL_GRID_SIZE / 2)
+            val end = (SPATIAL_GRID_SIZE / 2)
+            lineRuleExecutor.execute(rule, currGen, selector, start, end)
+        }
+
+        Gdx.app.log(TAG, "Gen step took $duration ms.")
+
+        updateController.update()
+        StatsTracker.emit(currGen.summaryStatistic())
+        updateBuffer.clear(false)
+    }
+
+    public fun setStartPoint(startX: Int, startY: Int, direction: Direction) {
+        lineRuleExecutor.setStartPoint(startX, startY)
+        lineRuleExecutor.setDirection(direction)
     }
 
     override fun clear() {
