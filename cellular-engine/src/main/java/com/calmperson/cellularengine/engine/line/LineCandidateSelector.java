@@ -1,17 +1,14 @@
 package com.calmperson.cellularengine.engine.line;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
-import static com.calmperson.cellularengine.Constants.GRID_HEIGHT;
-import static com.calmperson.cellularengine.Constants.GRID_WIDTH;
+import static com.calmperson.cellularengine.Constants.GRID_CELL_SIZE;
 import static com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE;
+import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
 
-import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.engine.core.CandidateSelector;
 
 public class LineCandidateSelector implements CandidateSelector {
-
-    private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
 
     private final int offset = (SPATIAL_GRID_SIZE * CHUNK_SIZE) / 2;
     private final boolean[] EMPTY_WAS_ADDED_ARRAY = new boolean[SPATIAL_GRID_SIZE * CHUNK_SIZE];
@@ -57,19 +54,19 @@ public class LineCandidateSelector implements CandidateSelector {
         int center = worldY + offset;
         int top = worldY + 1 + offset;
 
-        long bottomKey      = coordinateAdapter.pack(worldX, worldY - 1);
-        long centerKey      = coordinateAdapter.pack(worldX,        worldY);
-        long topKey         = coordinateAdapter.pack(worldX, worldY + 1);
+        long bottomKey      = pack(worldX, worldY - 1);
+        long centerKey      = pack(worldX,        worldY);
+        long topKey         = pack(worldX, worldY + 1);
 
-        if (bottom >= 0 && bottom < GRID_HEIGHT && !wasAdded[bottom]) {
+        if (bottom >= 0 && bottom < GRID_CELL_SIZE && !wasAdded[bottom]) {
             buffer[bIndex++] = bottomKey;
             wasAdded[bottom] = true;
         }
-        if (center >= 0 && center < GRID_HEIGHT && !wasAdded[center]) {
+        if (center >= 0 && center < GRID_CELL_SIZE && !wasAdded[center]) {
             buffer[bIndex++] = centerKey;
             wasAdded[center] = true;
         }
-        if (top >= 0 && top < GRID_HEIGHT && !wasAdded[top]) {
+        if (top >= 0 && top < GRID_CELL_SIZE && !wasAdded[top]) {
             buffer[bIndex++] = topKey;
             wasAdded[top] = true;
         }
@@ -83,20 +80,19 @@ public class LineCandidateSelector implements CandidateSelector {
         int center = worldX + offset;
         int right = worldX - 1 + offset;
 
-        long leftKey         = coordinateAdapter.pack(worldX - 1, worldY);
-        long centerKey       = coordinateAdapter.pack(worldX,        worldY);
-        long rightKey        = coordinateAdapter.pack(worldX + 1, worldY);
+        long leftKey         = pack(worldX - 1, worldY);
+        long centerKey       = pack(worldX,        worldY);
+        long rightKey        = pack(worldX + 1, worldY);
 
-        if (left >= 0 && left < GRID_WIDTH && !wasAdded[left]) {
-
+        if (left >= 0 && left < GRID_CELL_SIZE && !wasAdded[left]) {
             buffer[bIndex++] = leftKey;
             wasAdded[left] = true;
         }
-        if (center >= 0 && center < GRID_WIDTH && !wasAdded[center]) {
+        if (center >= 0 && center < GRID_CELL_SIZE && !wasAdded[center]) {
             buffer[bIndex++] = centerKey;
             wasAdded[center] = true;
         }
-        if (right >= 0 && right < GRID_WIDTH && !wasAdded[right]) {
+        if (right >= 0 && right < GRID_CELL_SIZE && !wasAdded[right]) {
             buffer[bIndex++] = rightKey;
             wasAdded[right] = true;
         }

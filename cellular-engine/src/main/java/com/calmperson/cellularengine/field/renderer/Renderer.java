@@ -1,6 +1,7 @@
 package com.calmperson.cellularengine.field.renderer;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
+import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -8,7 +9,6 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.GLFrameBuffer;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider;
 import com.calmperson.cellularengine.field.chunk.ChunkGrid;
@@ -23,7 +23,6 @@ public abstract class Renderer {
     protected final static String U_PROJ_TRANS = "u_projTrans";
 
     protected final Matrix4 chunkFbProjection = new Matrix4().setToOrtho2D(0, 0, CHUNK_SIZE, CHUNK_SIZE);
-    private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
     private final Long2ObjectOpenHashMap<FrameBuffer> fbCache = new Long2ObjectOpenHashMap<>(10000);
 
     protected final MetaChunk metaChunk = new MetaChunk();
@@ -78,7 +77,7 @@ public abstract class Renderer {
     }
 
     protected FrameBuffer getOrCreateFrameBuffer(int x, int y) {
-        long key = coordinateAdapter.pack(x, y);
+        long key = pack(x, y);
         if (fbCache.containsKey(key)) return fbCache.get(key);
         FrameBuffer fb = new FrameBuffer(Pixmap.Format.RGBA8888, CHUNK_SIZE, CHUNK_SIZE, false);
         fb.getColorBufferTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);

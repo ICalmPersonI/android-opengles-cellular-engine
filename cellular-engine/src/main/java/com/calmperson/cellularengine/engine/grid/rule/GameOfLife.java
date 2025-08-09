@@ -2,6 +2,8 @@ package com.calmperson.cellularengine.engine.grid.rule;
 
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 import static com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE;
+import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getX;
+import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getY;
 
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.engine.core.UpdateBuffer;
@@ -20,8 +22,8 @@ public class GameOfLife extends GridRule {
         for (int i = 0; i < candidatesBufferSize; i++) {
             long key = candidates[i];
 
-            int x = coordinateAdapter.getX(key);
-            int y = coordinateAdapter.getY(key);
+            int x = getX(key);
+            int y = getY(key);
 
             long packed = currentGen.getCellState(x, y);
             int neighbors = (int) (packed >>> 16);

@@ -2,13 +2,15 @@ package com.calmperson.cellularengine.engine.grid;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
+import static com.calmperson.cellularengine.Constants.GRID_CELL_SIZE;
 import static com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE;
+import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
 
-import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
+import com.calmperson.cellularengine.engine.grid.neighborhood.Neighborhood;
 
 public class GridChunkBoundarySelector implements GridCandidateSelector {
-    private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
+
 
     private final int offset = (SPATIAL_GRID_SIZE * CHUNK_SIZE) / 2;
     private final boolean[] EMPTY_WAS_ADDED = new boolean[SPATIAL_GRID_SIZE * CHUNK_SIZE];
@@ -17,6 +19,12 @@ public class GridChunkBoundarySelector implements GridCandidateSelector {
     private final long[] buffer = new long[CHUNK_SIZE * 8 * SPATIAL_GRID_SIZE * SPATIAL_GRID_SIZE];
 
     private int bIndex = 0;
+
+    private final Neighborhood neighborhood;
+
+    public GridChunkBoundarySelector(Neighborhood neighborhood) {
+        this.neighborhood = neighborhood;
+    }
 
     @Override
     public final void select(SpatialGrid grid, int chunkX, int chunkY) {
@@ -70,91 +78,20 @@ public class GridChunkBoundarySelector implements GridCandidateSelector {
         int worldX = chunkX * CHUNK_SIZE + x;
         int worldY = chunkY * CHUNK_SIZE + y;
 
-
-
-        int topLeftX = worldX - 1 + offset;
-        int topLeftY = worldY - 1 + offset;
-
-        int topX = worldX + offset;
-        int topY = worldY - 1 + offset;
-
-        int topRightX = worldX + 1 + offset;
-        int topRightY = worldY - 1 + offset;
-
-
-        int leftX = worldX - 1 + offset;
-        int leftY = worldY + offset;
-
-        int centerX = worldX + offset;
-        int centerY = worldY + offset;
-
-        int rightX = worldX - 1 + offset;
-        int rightY = worldY + offset;
-
-
-        int bottomLeftX = worldX - 1 + offset;
-        int bottomLeftY = worldY + 1 + offset;
-
-        int bottomX = worldX + offset;
-        int bottomY = worldY + 1 + offset;
-
-        int bottomRightX = worldX + 1 + offset;
-        int bottomRightY = worldY + 1 + offset;
-
-
-
-        long topLeftKey      = coordinateAdapter.pack(worldX - 1, worldY - 1);
-        long topKey          = coordinateAdapter.pack(worldX,        worldY - 1);
-        long topRightKey     = coordinateAdapter.pack(worldX + 1, worldY - 1);
-
-        long leftKey         = coordinateAdapter.pack(worldX - 1, worldY);
-        long centerKey       = coordinateAdapter.pack(worldX,        worldY);
-        long rightKey        = coordinateAdapter.pack(worldX + 1, worldY);
-
-        long bottomLeftKey   = coordinateAdapter.pack(worldX - 1, worldY + 1);
-        long bottomKey       = coordinateAdapter.pack(worldX,        worldY + 1);
-        long bottomRightKey  = coordinateAdapter.pack(worldX + 1, worldY + 1);
-
-
-
-        if (!wasAdded[topLeftX][topLeftY]) {
-            buffer[bIndex++] = topLeftKey;
-            wasAdded[topLeftX][topLeftY] = true;
-        }
-        if (!wasAdded[topX][topY]) {
-            buffer[bIndex++] = topKey;
-            wasAdded[topX][topY] = true;
-        }
-        if (!wasAdded[topRightX][topRightY]) {
-            buffer[bIndex++] = topRightKey;
-            wasAdded[topRightX][topRightY] = true;
+        int radius = neighborhood.getRadius();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dy = -radius; dy <= radius; dy++) {
+                if (!neighborhood.isNeighbor(dx, dy)) continue;
+                int ddx = worldX + dx + offset;
+                int ddy = worldY + dy + offset;
+                if (ddx < 0 || ddx >= GRID_CELL_SIZE) continue;
+                if (ddy < 0 || ddy >= GRID_CELL_SIZE) continue;
+                if (wasAdded[ddx][ddy]) continue;
+                buffer[bIndex++] = pack(worldX + dx, worldY + dy);
+                wasAdded[ddx][ddy] = true;
+            }
         }
 
-        if (!wasAdded[leftX][leftY]) {
-            buffer[bIndex++] = leftKey;
-            wasAdded[leftX][leftY] = true;
-        }
-        if (!wasAdded[centerX][centerY]) {
-            buffer[bIndex++] = centerKey;
-            wasAdded[centerX][centerY] = true;
-        }
-        if (!wasAdded[rightX][rightY]) {
-            buffer[bIndex++] = rightKey;
-            wasAdded[rightX][rightY] = true;
-        }
-
-        if (!wasAdded[bottomLeftX][bottomLeftY]) {
-            buffer[bIndex++] = bottomLeftKey;
-            wasAdded[bottomLeftX][bottomLeftY] = true;
-        }
-        if (!wasAdded[bottomX][bottomY]) {
-            buffer[bIndex++] = bottomKey;
-            wasAdded[bottomX][bottomY] = true;
-        }
-        if (!wasAdded[bottomRightX][bottomRightY]) {
-            buffer[bIndex++] = bottomRightKey;
-            wasAdded[bottomRightX][bottomRightY] = true;
-        }
     }
 
 }

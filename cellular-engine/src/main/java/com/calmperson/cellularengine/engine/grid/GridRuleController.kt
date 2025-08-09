@@ -8,6 +8,7 @@ import com.calmperson.cellularengine.engine.core.RuleController
 import com.calmperson.cellularengine.engine.core.CandidateSelector
 import com.calmperson.cellularengine.engine.core.UpdateBuffer
 import com.calmperson.cellularengine.engine.core.UpdateBufferController
+import com.calmperson.cellularengine.engine.grid.neighborhood.Moore
 import com.calmperson.cellularengine.engine.grid.rule.GameOfLife
 import com.calmperson.cellularengine.engine.grid.rule.GridRule
 import kotlinx.coroutines.CompletableDeferred
@@ -76,8 +77,8 @@ public class GridRuleController(
 
     private val rule = GameOfLife(updateBuffer)
     private val ruleExecutor = GridRuleExecutor()
-    private val intraChunkSelectors = Array(THREAD_COUNT) { GridIntraChunkSelector() }
-    private val chunkBoundarySelector = GridChunkBoundarySelector()
+    private val intraChunkSelectors = Array(THREAD_COUNT) { GridIntraChunkSelector(Moore.neighborhood) }
+    private val chunkBoundarySelector = GridChunkBoundarySelector(Moore.neighborhood)
 
 
     private val workerPool = WorkerPool(coroutineScope, THREAD_COUNT)

@@ -1,15 +1,15 @@
 package com.calmperson.cellularengine.engine.line.rule;
 
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
+import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getX;
+import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getY;
 
-import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.engine.core.UpdateBuffer;
 import com.calmperson.cellularengine.engine.line.Direction;
 
 public abstract class LineRule  {
 
-    private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
     protected final byte[][][] condition = new byte[8][8][8];
     private final UpdateBuffer buffer;
 
@@ -20,8 +20,8 @@ public abstract class LineRule  {
     public final void step(SpatialGrid currentGen, long[] candidates, int candidatesBufferSize, Direction direction) {
         for (int i = 0; i < candidatesBufferSize; i++) {
             long key = candidates[i];
-            int x = coordinateAdapter.getX(key);
-            int y = coordinateAdapter.getY(key);
+            int x = getX(key);
+            int y = getY(key);
             byte left, center, right;
             if (direction == Direction.LEFT || direction == Direction.RIGHT) {
                 left = currentGen.getValueOrDefault(x, y - 1, DEAD_CELL);

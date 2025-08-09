@@ -2,21 +2,22 @@ package com.calmperson.cellularengine.engine.grid;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
+import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
 
-import com.calmperson.cellularengine.adapter.CoordinateAdapter;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
+import com.calmperson.cellularengine.engine.grid.neighborhood.Neighborhood;
 
 public class GridIntraChunkSelector implements GridCandidateSelector {
 
-    private final CoordinateAdapter coordinateAdapter = new CoordinateAdapter();
-
     private final boolean[] EMPTY_WAS_ADDED_ARRAY;
 
+    private final Neighborhood neighborhood;
     private final long[] buffer;
     private final boolean[] wasAdded;
     private int bIndex;
 
-    public GridIntraChunkSelector() {
+    public GridIntraChunkSelector(Neighborhood neighborhood) {
+        this.neighborhood = neighborhood;
         this.buffer = new long[CHUNK_SIZE * CHUNK_SIZE * 9];
         this.wasAdded = new boolean[CHUNK_SIZE * CHUNK_SIZE];
         this.EMPTY_WAS_ADDED_ARRAY = new boolean[CHUNK_SIZE * CHUNK_SIZE];
@@ -53,58 +54,18 @@ public class GridIntraChunkSelector implements GridCandidateSelector {
     }
 
     private void addCandidatesToBuffer(int chunkX, int chunkY, int x, int y) {
-        int topLeftIndex     = (y - 1) * CHUNK_SIZE + (x - 1);
-        int topIndex         = (y - 1) * CHUNK_SIZE + x;
-        int topRightIndex    = (y - 1) * CHUNK_SIZE + (x + 1);
-
-        int leftIndex        = y * CHUNK_SIZE + (x - 1);
-        int centerIndex      = y * CHUNK_SIZE + x;
-        int rightIndex       = y * CHUNK_SIZE + (x + 1);
-
-        int bottomLeftIndex  = (y + 1) * CHUNK_SIZE + (x - 1);
-        int bottomIndex      = (y + 1) * CHUNK_SIZE + x;
-        int bottomRightIndex = (y + 1) * CHUNK_SIZE + (x + 1);
-
         int worldX = chunkX * CHUNK_SIZE + x;
         int worldY = chunkY * CHUNK_SIZE + y;
 
-        if (!wasAdded[topLeftIndex]) {
-            buffer[bIndex++] = coordinateAdapter.pack(worldX - 1, worldY - 1);
-            wasAdded[topLeftIndex] = true;
-        }
-        if (!wasAdded[topIndex]) {
-            buffer[bIndex++] = coordinateAdapter.pack(worldX, worldY - 1);
-            wasAdded[topIndex] = true;
-        }
-        if (!wasAdded[topRightIndex]) {
-            buffer[bIndex++] = coordinateAdapter.pack(worldX + 1, worldY - 1);
-            wasAdded[topRightIndex] = true;
-        }
-
-        if (!wasAdded[leftIndex]) {
-            buffer[bIndex++] = coordinateAdapter.pack(worldX - 1, worldY);
-            wasAdded[leftIndex] = true;
-        }
-        if (!wasAdded[centerIndex]) {
-            buffer[bIndex++] = coordinateAdapter.pack(worldX, worldY);
-            wasAdded[centerIndex] = true;
-        }
-        if (!wasAdded[rightIndex]) {
-            buffer[bIndex++] = coordinateAdapter.pack(worldX + 1, worldY);
-            wasAdded[rightIndex] = true;
-        }
-
-        if (!wasAdded[bottomLeftIndex]) {
-            buffer[bIndex++] = coordinateAdapter.pack(worldX - 1, worldY + 1);
-            wasAdded[bottomLeftIndex] = true;
-        }
-        if (!wasAdded[bottomIndex]) {
-            buffer[bIndex++] = coordinateAdapter.pack(worldX, worldY + 1);
-            wasAdded[bottomIndex] = true;
-        }
-        if (!wasAdded[bottomRightIndex]) {
-            buffer[bIndex++] = coordinateAdapter.pack(worldX + 1, worldY + 1);
-            wasAdded[bottomRightIndex] = true;
+        int radius = neighborhood.getRadius();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dy = -radius; dy <= radius; dy++) {
+                if (!neighborhood.isNeighbor(dx, dy)) continue;
+                int i = (y + dy) * CHUNK_SIZE + (x + dx);
+                if (wasAdded[i]) continue;
+                buffer[bIndex++] = pack(worldX + dx, worldY + dy);
+                wasAdded[i] = true;
+            }
         }
     }
 
