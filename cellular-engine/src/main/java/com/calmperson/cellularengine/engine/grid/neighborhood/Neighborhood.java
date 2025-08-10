@@ -5,7 +5,7 @@ import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getY;
 
 import java.util.List;
 
-public class Neighborhood {
+public abstract class Neighborhood {
 
     public static final int MAX_RADIUS = 24;
     public static final int MIN_RADIUS = 1;
@@ -36,8 +36,8 @@ public class Neighborhood {
         }
     }
 
-    public final boolean isNeighbor(int dx, int dy) {
-        return neighborhoodPattern[dx + radius][dy + radius];
+    public boolean[][] getNeighborhoodPattern() {
+        return neighborhoodPattern;
     }
 
     public final int getRadius() {

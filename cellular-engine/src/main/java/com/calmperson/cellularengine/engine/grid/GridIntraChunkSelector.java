@@ -11,13 +11,16 @@ public class GridIntraChunkSelector implements GridCandidateSelector {
 
     private final boolean[] EMPTY_WAS_ADDED_ARRAY;
 
-    private final Neighborhood neighborhood;
     private final long[] buffer;
     private final boolean[] wasAdded;
     private int bIndex;
 
+    private final int neighborhoodRadius;
+    private final boolean[][] neighborhoodPattern;
+
     public GridIntraChunkSelector(Neighborhood neighborhood) {
-        this.neighborhood = neighborhood;
+        this.neighborhoodRadius = neighborhood.getRadius();
+        this.neighborhoodPattern = neighborhood.getNeighborhoodPattern();
         this.buffer = new long[CHUNK_SIZE * CHUNK_SIZE * 9];
         this.wasAdded = new boolean[CHUNK_SIZE * CHUNK_SIZE];
         this.EMPTY_WAS_ADDED_ARRAY = new boolean[CHUNK_SIZE * CHUNK_SIZE];
@@ -57,10 +60,9 @@ public class GridIntraChunkSelector implements GridCandidateSelector {
         int worldX = chunkX * CHUNK_SIZE + x;
         int worldY = chunkY * CHUNK_SIZE + y;
 
-        int radius = neighborhood.getRadius();
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dy = -radius; dy <= radius; dy++) {
-                if (!neighborhood.isNeighbor(dx, dy)) continue;
+        for (int dx = -neighborhoodRadius; dx <= neighborhoodRadius; dx++) {
+            for (int dy = -neighborhoodRadius; dy <= neighborhoodRadius; dy++) {
+                if (!neighborhoodPattern[dx + neighborhoodRadius][dy + neighborhoodRadius]) continue;
                 int i = (y + dy) * CHUNK_SIZE + (x + dx);
                 if (wasAdded[i]) continue;
                 buffer[bIndex++] = pack(worldX + dx, worldY + dy);

@@ -20,10 +20,12 @@ public class GridChunkBoundarySelector implements GridCandidateSelector {
 
     private int bIndex = 0;
 
-    private final Neighborhood neighborhood;
+    private final int neighborhoodRadius;
+    private final boolean[][] neighborhoodPattern;
 
     public GridChunkBoundarySelector(Neighborhood neighborhood) {
-        this.neighborhood = neighborhood;
+        this.neighborhoodRadius = neighborhood.getRadius();
+        this.neighborhoodPattern = neighborhood.getNeighborhoodPattern();
     }
 
     @Override
@@ -78,10 +80,9 @@ public class GridChunkBoundarySelector implements GridCandidateSelector {
         int worldX = chunkX * CHUNK_SIZE + x;
         int worldY = chunkY * CHUNK_SIZE + y;
 
-        int radius = neighborhood.getRadius();
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dy = -radius; dy <= radius; dy++) {
-                if (!neighborhood.isNeighbor(dx, dy)) continue;
+        for (int dx = -neighborhoodRadius; dx <= neighborhoodRadius; dx++) {
+            for (int dy = -neighborhoodRadius; dy <= neighborhoodRadius; dy++) {
+                if (!neighborhoodPattern[dx + neighborhoodRadius][dy + neighborhoodRadius]) continue;
                 int ddx = worldX + dx + offset;
                 int ddy = worldY + dy + offset;
                 if (ddx < 0 || ddx >= GRID_CELL_SIZE) continue;
