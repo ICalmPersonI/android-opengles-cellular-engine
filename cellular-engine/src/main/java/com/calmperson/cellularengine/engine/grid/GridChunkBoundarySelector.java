@@ -1,31 +1,46 @@
 package com.calmperson.cellularengine.engine.grid;
 
-import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
-import static com.calmperson.cellularengine.Constants.GRID_CELL_SIZE;
-import static com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
 
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.engine.grid.neighborhood.Neighborhood;
 
 public class GridChunkBoundarySelector implements GridCandidateSelector {
+    private final boolean[] EMPTY_WAS_ADDED;
 
+    private final int gridWidth;
+    private final int gridHeight;
+    private final int totalWidth;
+    private final int totalHeight;
+    private final int gridWidthOffset;
+    private final int gridHeightOffset;
+    private final int chunkSize;
 
-    private final int offset = (SPATIAL_GRID_SIZE * CHUNK_SIZE) / 2;
-    private final boolean[] EMPTY_WAS_ADDED = new boolean[SPATIAL_GRID_SIZE * CHUNK_SIZE];
-
-    private final boolean[][] wasAdded = new boolean[SPATIAL_GRID_SIZE * CHUNK_SIZE][SPATIAL_GRID_SIZE * CHUNK_SIZE];
-    private final long[] buffer = new long[CHUNK_SIZE * 8 * SPATIAL_GRID_SIZE * SPATIAL_GRID_SIZE];
+    private final boolean[][] wasAdded;
+    private final long[] buffer;
 
     private int bIndex = 0;
 
     private final int neighborhoodRadius;
     private final boolean[][] neighborhoodPattern;
 
-    public GridChunkBoundarySelector(Neighborhood neighborhood) {
+    public GridChunkBoundarySelector(Neighborhood neighborhood, int gridWidth, int gridHeight, int chunkSize) {
+        this.gridWidth = gridWidth + 1;
+        this.gridHeight = gridHeight + 1;
+        this.totalWidth = gridWidth * chunkSize;
+        this.totalHeight = gridHeight * chunkSize;
+        this.gridWidthOffset = gridWidth / 2;
+        this.gridHeightOffset = gridHeight / 2;
+        this.chunkSize = chunkSize;
+
+        this.wasAdded = new boolean[this.totalWidth][this.totalHeight];
+        this.buffer = new long[chunkSize * 8 * this.gridWidth * this.gridHeight];
+
         this.neighborhoodRadius = neighborhood.getRadius();
         this.neighborhoodPattern = neighborhood.getNeighborhoodPattern();
+
+        this.EMPTY_WAS_ADDED = new boolean[this.totalHeight];
     }
 
     @Override
@@ -35,24 +50,24 @@ public class GridChunkBoundarySelector implements GridCandidateSelector {
 
         // Horizontal edges
         for (int y = 0; y < 2; y++) {
-            for (int x = 0; x < CHUNK_SIZE; x++) {
-                if (chunk[y * CHUNK_SIZE + x] != DEAD_CELL) {
+            for (int x = 0; x < chunkSize; x++) {
+                if (chunk[y * chunkSize + x] != DEAD_CELL) {
                     addCandidatesToBuffer(chunkX, chunkY, x, y);
                 }
-                if (chunk[(CHUNK_SIZE - 1 - y) * CHUNK_SIZE + x] != DEAD_CELL) {
-                    addCandidatesToBuffer(chunkX, chunkY, x, CHUNK_SIZE - 1 - y);
+                if (chunk[(chunkSize - 1 - y) * chunkSize + x] != DEAD_CELL) {
+                    addCandidatesToBuffer(chunkX, chunkY, x, chunkSize - 1 - y);
                 }
             }
         }
 
         // Vertical edges
         for (int x = 0; x < 2; x++) {
-            for (int y = 0; y < CHUNK_SIZE; y++) {
-                if (chunk[y * CHUNK_SIZE + x] != DEAD_CELL) {
+            for (int y = 0; y < chunkSize; y++) {
+                if (chunk[y * chunkSize + x] != DEAD_CELL) {
                     addCandidatesToBuffer(chunkX, chunkY, x, y);
                 }
-                if (chunk[y * CHUNK_SIZE + (CHUNK_SIZE - 1 - x)] != DEAD_CELL) {
-                    addCandidatesToBuffer(chunkX, chunkY, CHUNK_SIZE - 1 - x, y);
+                if (chunk[y * chunkSize + (chunkSize - 1 - x)] != DEAD_CELL) {
+                    addCandidatesToBuffer(chunkX, chunkY, chunkSize - 1 - x, y);
                 }
             }
         }
@@ -70,23 +85,23 @@ public class GridChunkBoundarySelector implements GridCandidateSelector {
 
     @Override
     public final void clear() {
-        for (int i = 0; i < SPATIAL_GRID_SIZE * CHUNK_SIZE; i++) {
-            System.arraycopy(EMPTY_WAS_ADDED, 0, wasAdded[i], 0, SPATIAL_GRID_SIZE * CHUNK_SIZE);
+        for (int i = 0; i < wasAdded.length; i++) {
+            System.arraycopy(EMPTY_WAS_ADDED, 0, wasAdded[i], 0, EMPTY_WAS_ADDED.length);
         }
         bIndex = 0;
     }
 
     private void addCandidatesToBuffer(int chunkX, int chunkY, int x, int y) {
-        int worldX = chunkX * CHUNK_SIZE + x;
-        int worldY = chunkY * CHUNK_SIZE + y;
+        int worldX = chunkX * chunkSize + x;
+        int worldY = chunkY * chunkSize + y;
 
         for (int dx = -neighborhoodRadius; dx <= neighborhoodRadius; dx++) {
             for (int dy = -neighborhoodRadius; dy <= neighborhoodRadius; dy++) {
                 if (!neighborhoodPattern[dx + neighborhoodRadius][dy + neighborhoodRadius]) continue;
-                int ddx = worldX + dx + offset;
-                int ddy = worldY + dy + offset;
-                if (ddx < 0 || ddx >= GRID_CELL_SIZE) continue;
-                if (ddy < 0 || ddy >= GRID_CELL_SIZE) continue;
+                int ddx = worldX + dx + gridWidthOffset;
+                int ddy = worldY + dy + gridHeightOffset;
+                if (ddx < 0 || ddx >= totalWidth) continue;
+                if (ddy < 0 || ddy >= totalHeight) continue;
                 if (wasAdded[ddx][ddy]) continue;
                 buffer[bIndex++] = pack(worldX + dx, worldY + dy);
                 wasAdded[ddx][ddy] = true;

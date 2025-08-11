@@ -23,10 +23,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
     private val viewModel: CellularFieldFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val field: CellularField by lazy {
         val config = CellularField.Config()
-        CellularField(
-            config = config,
-            spatialGridValueProvider = viewModel.getSpatialGridProvider()
-        )
+        CellularField(config)
     }
 
     override fun onCreateView(
@@ -101,23 +98,29 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
 
     fun addCells(screenX: Float, screenY: Float, size: Int) {
         field.onClick(screenX, screenY) { x, y ->
+            /*
             viewModel.addCells(
                 start = x.toInt() + -size,
                 top = y.toInt() + -size,
                 end = x.toInt() + size,
                 bottom = y.toInt() + size
             )
+
+             */
         }
     }
 
     fun removeCells(screenX: Float, screenY: Float, size: Int) {
         field.onClick(screenX, screenY) { x, y ->
+            /*
             viewModel.removeCells(
                 start = x.toInt() + -size,
                 top = y.toInt() + -size,
                 end = x.toInt() + size,
                 bottom = y.toInt() + size
             )
+
+             */
         }
     }
 

@@ -6,9 +6,13 @@ import com.calmperson.cellularengine.engine.grid.rule.GridRule;
 
 public class GridRuleExecutor {
 
-    public final void executeIntraChunks(GridRule rule, SpatialGrid grid, CandidateSelector selector, int start, int end, int step) {
-        for (int chunkX = start; chunkX <= end; chunkX += step) {
-            for (int chunkY = start; chunkY <= end; chunkY++) {
+    public final void executeIntraChunks(
+            GridRule rule, SpatialGrid grid, CandidateSelector selector,
+            int startX, int endX, int stepX,
+            int startY, int endY
+    ) {
+        for (int chunkX = startX; chunkX <= endX; chunkX += stepX) {
+            for (int chunkY = startY; chunkY <= endY; chunkY++) {
                 ((GridCandidateSelector) selector).select(grid, chunkX, chunkY);
                 rule.step(grid, selector.getBuffer(), selector.getBufferSize());
                 selector.clear();
@@ -16,9 +20,13 @@ public class GridRuleExecutor {
         }
     }
 
-    public final void executeChunkBoundary(GridRule rule, SpatialGrid grid, CandidateSelector selector, int start, int end) {
-        for (int chunkX = start; chunkX <= end; chunkX++) {
-            for (int chunkY = start; chunkY <= end; chunkY++) {
+    public final void executeChunkBoundary(
+            GridRule rule, SpatialGrid grid, CandidateSelector selector,
+            int startX, int endX,
+            int startY, int endY
+    ) {
+        for (int chunkX = startX; chunkX <= endX; chunkX++) {
+            for (int chunkY = startY; chunkY <= endY; chunkY++) {
                 ((GridCandidateSelector) selector).select(grid, chunkX, chunkY);
             }
         }

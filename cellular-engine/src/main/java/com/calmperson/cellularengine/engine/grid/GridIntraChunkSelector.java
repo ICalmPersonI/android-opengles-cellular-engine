@@ -1,6 +1,5 @@
 package com.calmperson.cellularengine.engine.grid;
 
-import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
 
@@ -11,20 +10,23 @@ public class GridIntraChunkSelector implements GridCandidateSelector {
 
     private final boolean[] EMPTY_WAS_ADDED_ARRAY;
 
+    private final int chunkSize;
+
     private final long[] buffer;
     private final boolean[] wasAdded;
-    private int bIndex;
+    private int bIndex = 0;
 
     private final int neighborhoodRadius;
     private final boolean[][] neighborhoodPattern;
 
-    public GridIntraChunkSelector(Neighborhood neighborhood) {
+    public GridIntraChunkSelector(Neighborhood neighborhood, int chunkSize) {
+        this.chunkSize = chunkSize;
+        this.buffer = new long[chunkSize * chunkSize * 9];
+        this.wasAdded = new boolean[chunkSize * chunkSize];
+        this.EMPTY_WAS_ADDED_ARRAY = new boolean[chunkSize * chunkSize];
+
         this.neighborhoodRadius = neighborhood.getRadius();
         this.neighborhoodPattern = neighborhood.getNeighborhoodPattern();
-        this.buffer = new long[CHUNK_SIZE * CHUNK_SIZE * 9];
-        this.wasAdded = new boolean[CHUNK_SIZE * CHUNK_SIZE];
-        this.EMPTY_WAS_ADDED_ARRAY = new boolean[CHUNK_SIZE * CHUNK_SIZE];
-        this.bIndex = 0;
     }
 
     @Override
@@ -32,9 +34,9 @@ public class GridIntraChunkSelector implements GridCandidateSelector {
         byte[] chunk = grid.getChunk(chunkX, chunkY);
         if (grid.isChunkStable(chunkX, chunkY)) return;
 
-        for (int x = 2; x < CHUNK_SIZE - 2; x++) {
-            for (int y = 2; y < CHUNK_SIZE - 2; y++) {
-                if (chunk[y * CHUNK_SIZE + x] == DEAD_CELL) continue;
+        for (int x = 2; x < chunkSize - 2; x++) {
+            for (int y = 2; y < chunkSize - 2; y++) {
+                if (chunk[y * chunkSize + x] == DEAD_CELL) continue;
                 addCandidatesToBuffer(chunkX, chunkY, x, y);
             }
         }
@@ -52,18 +54,18 @@ public class GridIntraChunkSelector implements GridCandidateSelector {
 
     @Override
     public final void clear() {
-        System.arraycopy(EMPTY_WAS_ADDED_ARRAY, 0, wasAdded, 0, CHUNK_SIZE * CHUNK_SIZE);
+        System.arraycopy(EMPTY_WAS_ADDED_ARRAY, 0, wasAdded, 0, chunkSize * chunkSize);
         bIndex = 0;
     }
 
     private void addCandidatesToBuffer(int chunkX, int chunkY, int x, int y) {
-        int worldX = chunkX * CHUNK_SIZE + x;
-        int worldY = chunkY * CHUNK_SIZE + y;
+        int worldX = chunkX * chunkSize + x;
+        int worldY = chunkY * chunkSize + y;
 
         for (int dx = -neighborhoodRadius; dx <= neighborhoodRadius; dx++) {
             for (int dy = -neighborhoodRadius; dy <= neighborhoodRadius; dy++) {
                 if (!neighborhoodPattern[dx + neighborhoodRadius][dy + neighborhoodRadius]) continue;
-                int i = (y + dy) * CHUNK_SIZE + (x + dx);
+                int i = (y + dy) * chunkSize + (x + dx);
                 if (wasAdded[i]) continue;
                 buffer[bIndex++] = pack(worldX + dx, worldY + dy);
                 wasAdded[i] = true;

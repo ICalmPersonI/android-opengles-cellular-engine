@@ -2,7 +2,7 @@ package com.calmperson.cellularengine.engine.core;
 
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
-import com.calmperson.cellularengine.contoller.PendingCell;
+import com.calmperson.cellularengine.window.PendingCell;
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer;

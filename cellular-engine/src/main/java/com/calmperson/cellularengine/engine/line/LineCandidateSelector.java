@@ -1,21 +1,34 @@
 package com.calmperson.cellularengine.engine.line;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
-import static com.calmperson.cellularengine.Constants.GRID_CELL_SIZE;
-import static com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
 
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.engine.core.CandidateSelector;
 
 public class LineCandidateSelector implements CandidateSelector {
+    private final boolean[] EMPTY_WAS_ADDED_ARRAY;
 
-    private final int offset = (SPATIAL_GRID_SIZE * CHUNK_SIZE) / 2;
-    private final boolean[] EMPTY_WAS_ADDED_ARRAY = new boolean[SPATIAL_GRID_SIZE * CHUNK_SIZE];
 
-    private final boolean[] wasAdded = new boolean[SPATIAL_GRID_SIZE * CHUNK_SIZE];
-    private final long[] buffer = new long[SPATIAL_GRID_SIZE * CHUNK_SIZE];
+    private final int gridSize;
+    private final int chunkSize;
+
+    private final int offset;
+
+    private final boolean[] wasAdded;
+    private final long[] buffer;
     private int bIndex = 0;
+
+    public LineCandidateSelector(int gridSize, int chunkSize) {
+        this.gridSize = gridSize;
+        this.chunkSize = chunkSize;
+
+        this.offset = (gridSize * chunkSize) / 2;
+        this.wasAdded = new boolean[gridSize * chunkSize];
+        this.buffer = new long[gridSize * chunkSize];
+
+        this.EMPTY_WAS_ADDED_ARRAY = new boolean[gridSize * chunkSize];
+    }
 
     public final void selectHorizontally(SpatialGrid grid, int chunkX, int chunkY, int worldY) {
         if (grid.isChunkStable(chunkX, chunkY)) return;
@@ -43,7 +56,7 @@ public class LineCandidateSelector implements CandidateSelector {
 
     @Override
     public final void clear() {
-        System.arraycopy(EMPTY_WAS_ADDED_ARRAY, 0, wasAdded, 0, SPATIAL_GRID_SIZE * CHUNK_SIZE);
+        System.arraycopy(EMPTY_WAS_ADDED_ARRAY, 0, wasAdded, 0, EMPTY_WAS_ADDED_ARRAY.length);
         bIndex = 0;
     }
 
@@ -58,15 +71,15 @@ public class LineCandidateSelector implements CandidateSelector {
         long centerKey      = pack(worldX,        worldY);
         long topKey         = pack(worldX, worldY + 1);
 
-        if (bottom >= 0 && bottom < GRID_CELL_SIZE && !wasAdded[bottom]) {
+        if (bottom >= 0 && bottom < gridSize * chunkSize && !wasAdded[bottom]) {
             buffer[bIndex++] = bottomKey;
             wasAdded[bottom] = true;
         }
-        if (center >= 0 && center < GRID_CELL_SIZE && !wasAdded[center]) {
+        if (center >= 0 && center < gridSize * chunkSize && !wasAdded[center]) {
             buffer[bIndex++] = centerKey;
             wasAdded[center] = true;
         }
-        if (top >= 0 && top < GRID_CELL_SIZE && !wasAdded[top]) {
+        if (top >= 0 && top < gridSize * chunkSize && !wasAdded[top]) {
             buffer[bIndex++] = topKey;
             wasAdded[top] = true;
         }
@@ -84,15 +97,15 @@ public class LineCandidateSelector implements CandidateSelector {
         long centerKey       = pack(worldX,        worldY);
         long rightKey        = pack(worldX + 1, worldY);
 
-        if (left >= 0 && left < GRID_CELL_SIZE && !wasAdded[left]) {
+        if (left >= 0 && left < gridSize * chunkSize && !wasAdded[left]) {
             buffer[bIndex++] = leftKey;
             wasAdded[left] = true;
         }
-        if (center >= 0 && center < GRID_CELL_SIZE && !wasAdded[center]) {
+        if (center >= 0 && center < gridSize * chunkSize && !wasAdded[center]) {
             buffer[bIndex++] = centerKey;
             wasAdded[center] = true;
         }
-        if (right >= 0 && right < GRID_CELL_SIZE && !wasAdded[right]) {
+        if (right >= 0 && right < gridSize * chunkSize && !wasAdded[right]) {
             buffer[bIndex++] = rightKey;
             wasAdded[right] = true;
         }

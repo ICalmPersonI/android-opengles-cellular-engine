@@ -21,7 +21,7 @@ public object ErrorBroadcast {
         }
     }
 
-    internal fun clear() {
+    public fun clear() {
         scope.cancel()
     }
 

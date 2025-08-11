@@ -1,7 +1,6 @@
 package com.calmperson.cellularengine.engine.line
 
 import com.badlogic.gdx.Gdx
-import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
 import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.engine.core.RuleController
 import com.calmperson.cellularengine.engine.core.UpdateBuffer
@@ -16,7 +15,9 @@ import kotlin.system.measureTimeMillis
 public class LineRuleController(
     private val coroutineScope: CoroutineScope,
     private val updateController: UpdateBufferController,
-    private val updateBuffer: UpdateBuffer
+    private val updateBuffer: UpdateBuffer,
+    private val gridSize: Int,
+    chunkSize: Int
 ) : RuleController() {
 
     public companion object {
@@ -24,7 +25,7 @@ public class LineRuleController(
     }
 
     private val rule = Rule184(updateBuffer)
-    private val selector = LineCandidateSelector()
+    private val selector = LineCandidateSelector(gridSize, chunkSize)
     private val lineRuleExecutor = LineRuleExecutor()
 
     override fun start() {
@@ -41,8 +42,8 @@ public class LineRuleController(
     private fun next() {
         val currGen = updateController.currentGen
         val duration = measureTimeMillis {
-            val start = -(SPATIAL_GRID_SIZE / 2)
-            val end = (SPATIAL_GRID_SIZE / 2)
+            val start = -(gridSize / 2)
+            val end = (gridSize / 2)
             lineRuleExecutor.execute(rule, currGen, selector, start, end)
         }
 

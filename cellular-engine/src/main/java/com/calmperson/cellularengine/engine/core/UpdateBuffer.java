@@ -3,7 +3,6 @@ package com.calmperson.cellularengine.engine.core;
 import static com.calmperson.cellularengine.Constants.CELL_STATE_NUMBER;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE_LOG_2;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
-import static com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE;
 
 import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid;
 
@@ -11,30 +10,38 @@ import java.util.Arrays;
 
 
 public class UpdateBuffer {
-    protected final boolean[] EMPTY_IS_DIRTY_CHUNK_ARRAY;
-    protected final int[] EMPTY_CHUNK_STAT_ARRAY;
+    private final boolean[] EMPTY_IS_DIRTY_CHUNK_ARRAY;
+    private final int[] EMPTY_CHUNK_STAT_ARRAY;
     private final byte[] EMPTY_CHUNK_ARRAY;
 
-    protected final byte[][] chunks;
-    protected final boolean[] isChunkDirty;
-    protected final int[][] statistic;
+    private final int width;
+    private final int height;
+    private final int totalWidth;
+    private final int totalHeight;
+    private final int widthOffset;
+    private final int heighOffset;
+    private final int chunkSize;
+    private final int chunkSizeLog2;
 
-    protected final int size;
-    protected final int chunkSize;
-    protected final int chunkSizeLog2;
-    protected final int offset;
+    private final byte[][] chunks;
+    private final boolean[] isChunkDirty;
+    private final int[][] statistic;
 
-    public UpdateBuffer(int size, int chunkSize) {
-        this.size = size + 1;
+    public UpdateBuffer(int width, int height, int chunkSize) {
+        this.width = width + 1;
+        this.height = height + 1;
+        this.totalWidth = width * chunkSize;
+        this.totalHeight = height * chunkSize;
+        this.widthOffset = width / 2;
+        this.heighOffset = height / 2;
         this.chunkSize = chunkSize;
         this.chunkSizeLog2 = CHUNK_SIZE_LOG_2;
-        this.offset = size / 2;
 
-        this.chunks = new byte[this.size * this.size][chunkSize * chunkSize];
-        this.isChunkDirty = new boolean[this.size * this.size];
-        this.statistic = new int[this.size * this.size][CELL_STATE_NUMBER];
+        this.chunks = new byte[this.width * this.height][chunkSize * chunkSize];
+        this.isChunkDirty = new boolean[this.width * this.height];
+        this.statistic = new int[this.width * this.height][CELL_STATE_NUMBER];
 
-        this.EMPTY_IS_DIRTY_CHUNK_ARRAY = new boolean[this.size * this.size];
+        this.EMPTY_IS_DIRTY_CHUNK_ARRAY = new boolean[this.width * this.height];
         this.EMPTY_CHUNK_STAT_ARRAY = new int[CELL_STATE_NUMBER];
         this.EMPTY_CHUNK_ARRAY = new byte[chunkSize * chunkSize];
         Arrays.fill(EMPTY_CHUNK_ARRAY, DEAD_CELL);
@@ -43,10 +50,10 @@ public class UpdateBuffer {
     }
 
     public final void put(int worldX, int worldY, byte value) {
-        int chunkX = (worldX >> chunkSizeLog2) + offset;
-        int chunkY = (worldY >> chunkSizeLog2) + offset;
-        if (chunkX < 0 || chunkX >= SPATIAL_GRID_SIZE || chunkY < 0 || chunkY >= SPATIAL_GRID_SIZE) return;
-        int chunkIndex = chunkY * size + chunkX;
+        int chunkX = (worldX >> chunkSizeLog2) + widthOffset;
+        int chunkY = (worldY >> chunkSizeLog2) + heighOffset;
+        if (chunkX < 0 || chunkX >= totalWidth || chunkY < 0 || chunkY >= totalHeight) return;
+        int chunkIndex = chunkY * width + chunkX;
         byte[] chunk = chunks[chunkIndex];
 
         int cellX = (worldX & (chunkSize - 1));
@@ -65,7 +72,7 @@ public class UpdateBuffer {
         Arrays.fill(isChunkDirty, true);
         byte[][] source = from.getChunks();
         int[][] sourceStatistic = from.getStatistic();
-        for (int i = 0; i < size * size; i++) {
+        for (int i = 0; i < this.width * this.height; i++) {
             System.arraycopy(EMPTY_CHUNK_STAT_ARRAY, 0, statistic[i], 0, Byte.MAX_VALUE);
             this.statistic[i] = sourceStatistic[i];
             this.chunks[i] = source[i];
@@ -73,8 +80,8 @@ public class UpdateBuffer {
     }
 
     public final void clear(boolean clearChunks) {
-        System.arraycopy(EMPTY_IS_DIRTY_CHUNK_ARRAY, 0, isChunkDirty, 0, this.size * this.size);
-        for (int i = 0; i < size * size; i++) {
+        System.arraycopy(EMPTY_IS_DIRTY_CHUNK_ARRAY, 0, isChunkDirty, 0, this.width * this.height);
+        for (int i = 0; i < this.width * this.height; i++) {
             System.arraycopy(EMPTY_CHUNK_STAT_ARRAY, 0, statistic[i], 0, Byte.MAX_VALUE);
             if (clearChunks) {
                 System.arraycopy(EMPTY_CHUNK_ARRAY, 0, chunks[i], 0, chunkSize * chunkSize);

@@ -9,8 +9,6 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.GLFrameBuffer;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
-import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider;
 import com.calmperson.cellularengine.field.chunk.ChunkGrid;
 import com.calmperson.cellularengine.field.chunk.MetaChunk;
 import com.calmperson.cellularengine.field.chunk.PointChunk;
@@ -31,11 +29,7 @@ public abstract class Renderer {
     protected final ChunkGrid chunkGrid = new ChunkGrid();
     protected final Texture blankTexture;
 
-    protected final DoubleBufferValueProvider<SpatialGrid> spatialGridValueProvider;
-
-    protected Renderer(DoubleBufferValueProvider<SpatialGrid> spatialGridValueProvider) {
-        this.spatialGridValueProvider = spatialGridValueProvider;
-
+    protected Renderer() {
         Pixmap blankPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         blankPixmap.setColor(0, 0, 0, 0);
         blankPixmap.fill();
@@ -72,17 +66,19 @@ public abstract class Renderer {
         return (int) Math.floor(camTop / chunkSize);
     }
 
-    protected SpatialGrid getSpatialGrid() {
-        return spatialGridValueProvider.getActive();
-    }
-
-    protected FrameBuffer getOrCreateFrameBuffer(int x, int y) {
-        long key = pack(x, y);
+    protected FrameBuffer getOrCreateFrameBuffer(int chunkX, int chunkY) {
+        long key = pack(chunkX, chunkY);
         if (fbCache.containsKey(key)) return fbCache.get(key);
         FrameBuffer fb = new FrameBuffer(Pixmap.Format.RGBA8888, CHUNK_SIZE, CHUNK_SIZE, false);
         fb.getColorBufferTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         fbCache.put(key, fb);
         return fb;
+    }
+
+    protected FrameBuffer getFrameBufferOrNull(int chunkX, int chunkY) {
+        long key = pack(chunkX, chunkY);
+        if (fbCache.containsKey(key)) return fbCache.get(key);
+        return null;
     }
 
     public void dispose() {

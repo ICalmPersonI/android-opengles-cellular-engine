@@ -1,17 +1,13 @@
-package com.calmperson.cellularengine.contoller
+package com.calmperson.cellularengine.window
 
 import com.calmperson.cellularengine.Constants.CHUNK_SIZE
 import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
-import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
 import com.calmperson.cellularengine.ErrorBroadcast
-import com.calmperson.cellularengine.StatsTracker
-import com.calmperson.cellularengine.doublebuffer.DoubleBuffer
-import com.calmperson.cellularengine.data.spatialgrid.MutableSpatialGrid
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
+import com.calmperson.cellularengine.data.spatialgrid.SpatialGridDoubleBuffer
 import com.calmperson.cellularengine.engine.core.UpdateBuffer
 import com.calmperson.cellularengine.engine.core.UpdateBufferController
 import com.calmperson.cellularengine.engine.grid.GridRuleController
-import com.calmperson.cellularengine.engine.line.Direction
-import com.calmperson.cellularengine.engine.line.LineRuleController
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
@@ -19,36 +15,26 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
-import kotlin.random.Random
 
-public class CellularEngineController(
-    spatialGridDoubleBuffer: DoubleBuffer<MutableSpatialGrid>,
-    coroutineScope: CoroutineScope
-)  {
+public class Window(
+    private val x: Int, private val y: Int,
+    public val width: Int, public val height: Int,
+    coroutineScope: CoroutineScope,
+) {
 
-    private val updateBuffer = UpdateBuffer(SPATIAL_GRID_SIZE, CHUNK_SIZE)
+    public val gridWidth: Int = roundUpToMultiple(width) / CHUNK_SIZE
+    public val gridHeight: Int = roundUpToMultiple(height) / CHUNK_SIZE
 
-    private val updateController = UpdateBufferController(spatialGridDoubleBuffer, updateBuffer)
-    private val ruleController = GridRuleController(coroutineScope, updateController, updateBuffer)
-
-
-    //private val updateController = UpdateBufferController(spatialGridDoubleBuffer, updateBuffer)
-    //private val ruleController = LineRuleController(coroutineScope, updateController, updateBuffer)
+    private val updateBuffer = UpdateBuffer(gridWidth, gridHeight, CHUNK_SIZE)
+    private val spatialGridDoubleBuffer = SpatialGridDoubleBuffer(gridWidth, gridHeight, CHUNK_SIZE)
+    private val updateBufferController = UpdateBufferController(spatialGridDoubleBuffer, updateBuffer)
+    private val ruleController = GridRuleController(coroutineScope, updateBufferController, updateBuffer, gridWidth, gridHeight, CHUNK_SIZE)
 
     init {
-        /*
-        ruleController.setStartPoint(0, 0, Direction.BOTTOM)
-        for (x in -1000..1000) {
-            if (Random.nextInt() % 2 == 0) {
-                updateBuffer.put(x, 0, DEFAULT_CELL_STATE)
-            }
-        }
-        updateController.update()
-
-         */
-
-        for (x in -3000..3000) {
-            for (y in -3000..3000) {
+        val w = width / 2
+        val h = height / 2
+        for (x in -w..w) {
+            for (y in -h..h) {
 
                 val r = sqrt((x * x + y * y).toDouble())
                 val angle = atan2(y.toDouble(), x.toDouble())
@@ -59,7 +45,7 @@ public class CellularEngineController(
 
             }
         }
-        updateController.update()
+        updateBufferController.update()
     }
 
 
@@ -92,7 +78,7 @@ public class CellularEngineController(
                 list.add(PendingCell(x, y, cellData))
             }
         }
-        updateController.addCells(list)
+        updateBufferController.addCells(list)
     }
 
     public fun removeCells(start: Int, top: Int, end: Int, bottom: Int) {
@@ -106,13 +92,27 @@ public class CellularEngineController(
                 list.add(PendingCell(x, y, null))
             }
         }
-        updateController.addCells(list)
+        updateBufferController.addCells(list)
+    }
+
+    public fun getY(): Int {
+        return y
+    }
+
+    public fun getX(): Int {
+        return x
+    }
+
+    public fun getGrid(): SpatialGrid {
+        return spatialGridDoubleBuffer.getActive()
     }
 
     public fun clear() {
         ruleController.clear()
-        StatsTracker.clear()
-        ErrorBroadcast.clear()
+    }
+
+    private fun roundUpToMultiple(value: Int): Int {
+        return ((value + CHUNK_SIZE - 1) / CHUNK_SIZE) * CHUNK_SIZE
     }
 
 }

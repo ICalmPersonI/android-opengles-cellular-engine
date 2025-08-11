@@ -1,7 +1,6 @@
 package com.calmperson.cellularengine.engine.grid
 
 import com.badlogic.gdx.Gdx
-import com.calmperson.cellularengine.Constants.SPATIAL_GRID_SIZE
 import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.engine.core.RuleController
@@ -24,6 +23,9 @@ public class GridRuleController(
     private val coroutineScope: CoroutineScope,
     private val updateController: UpdateBufferController,
     private val updateBuffer: UpdateBuffer,
+    private val gridWidth: Int,
+    private val gridHeight: Int,
+    private val chunkSize: Int
 ) : RuleController() {
 
     public data class WorkItem(
@@ -31,9 +33,8 @@ public class GridRuleController(
         val executor: GridRuleExecutor,
         val selector: CandidateSelector,
         val currGen: SpatialGrid,
-        val start: Int,
-        val end: Int,
-        val step: Int,
+        val startX: Int, val endX: Int, val stepX: Int,
+        val startY: Int, val endY: Int,
         val done: CompletableDeferred<Unit>
     )
 
@@ -46,8 +47,12 @@ public class GridRuleController(
         init {
             repeat(threadCount) {
                 scope.launch(Dispatchers.Default) {
-                    for ((rule, executor, selector, currGen, start, end, step, done) in channel) {
-                        executor.executeIntraChunks(rule, currGen, selector, start, end, step)
+                    for ((rule, executor, selector, currGen, startX, endX, stepX, startY, endY, done) in channel) {
+                        executor.executeIntraChunks(
+                            rule, currGen, selector,
+                            startX, endX, stepX,
+                            startY, endY
+                        )
                         done.complete(Unit)
                     }
                 }
@@ -56,10 +61,17 @@ public class GridRuleController(
 
         public suspend fun submit(
             rule: GridRule, ruleExecutor: GridRuleExecutor, selector: CandidateSelector,
-            currGen: SpatialGrid, start: Int, end: Int, step: Int
+            currGen: SpatialGrid,
+            startX: Int, endX: Int, stepX: Int,
+            startY: Int, endY: Int,
         ): Deferred<Unit> {
             val done = CompletableDeferred<Unit>()
-            channel.send(WorkItem(rule, ruleExecutor, selector, currGen, start, end, step, done))
+            channel.send(WorkItem(
+                rule, ruleExecutor, selector, currGen,
+                startX, endX, stepX,
+                startY, endY,
+                done
+            ))
             return done
         }
 
@@ -76,8 +88,8 @@ public class GridRuleController(
 
     private val rule = GameOfLife(updateBuffer)
     private val ruleExecutor = GridRuleExecutor()
-    private val intraChunkSelectors = Array(THREAD_COUNT) { GridIntraChunkSelector(rule.neighborhood) }
-    private val chunkBoundarySelector = GridChunkBoundarySelector(rule.neighborhood)
+    private val intraChunkSelectors = Array(THREAD_COUNT) { GridIntraChunkSelector(rule.neighborhood, chunkSize) }
+    private val chunkBoundarySelector = GridChunkBoundarySelector(rule.neighborhood, gridWidth, gridHeight, chunkSize)
 
 
     private val workerPool = WorkerPool(coroutineScope, THREAD_COUNT)
@@ -92,13 +104,16 @@ public class GridRuleController(
                 val tasks = mutableListOf<Deferred<Unit>>()
                 val duration = measureTimeMillis {
                     repeat(THREAD_COUNT) { index ->
-                        val start = -(SPATIAL_GRID_SIZE / 2) + index
-                        val end = (SPATIAL_GRID_SIZE / 2)
-                        val step = THREAD_COUNT
+                        val startX = -(gridWidth / 2) + index
+                        val endX = (gridWidth / 2)
+                        val stepX = THREAD_COUNT
+                        val startY = -(gridHeight / 2)
+                        val endY = gridHeight / 2
                         tasks.add(
                             workerPool.submit(
                                 rule, ruleExecutor, intraChunkSelectors[index], currGen,
-                                start, end, step
+                                startX, endX, stepX,
+                                startY, endY
                             )
                         )
                     }
@@ -107,8 +122,8 @@ public class GridRuleController(
 
                     ruleExecutor.executeChunkBoundary(
                         rule, currGen, chunkBoundarySelector,
-                        -(SPATIAL_GRID_SIZE / 2),
-                        SPATIAL_GRID_SIZE / 2
+                        -(gridWidth / 2), gridWidth / 2,
+                        -(gridHeight / 2), gridHeight / 2
                     )
 
 

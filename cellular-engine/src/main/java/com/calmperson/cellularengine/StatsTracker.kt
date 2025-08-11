@@ -26,7 +26,7 @@ public object StatsTracker {
         }
     }
 
-    internal fun clear() {
+    public fun clear() {
         scope.cancel()
     }
 

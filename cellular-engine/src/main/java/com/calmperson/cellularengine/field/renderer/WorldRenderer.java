@@ -2,6 +2,7 @@ package com.calmperson.cellularengine.field.renderer;
 
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
+import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
 import static com.calmperson.cellularengine.field.CellularField.CELL_SIZE;
 import static com.calmperson.cellularengine.field.chunk.MetaChunk.HEIGHT;
 import static com.calmperson.cellularengine.field.chunk.MetaChunk.WIDTH;
@@ -13,13 +14,14 @@ import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
 import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid;
-import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider;
+import com.calmperson.cellularengine.data.window.WindowRepository;
+import com.calmperson.cellularengine.window.Window;
 
 
 public class WorldRenderer extends Renderer {
 
-    public WorldRenderer(DoubleBufferValueProvider<SpatialGrid> spatialGridValueProvider) {
-        super(spatialGridValueProvider);
+    public WorldRenderer() {
+        super();
     }
 
     public void straightRender(
@@ -35,11 +37,14 @@ public class WorldRenderer extends Renderer {
 
         shaderProgram.bind();
         shaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-        SpatialGrid grid = getSpatialGrid();
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
-                if (!grid.containsChunk(x ,y)) continue;
-                byte[] state = grid.getChunk(x, y);
+                long key = pack(x, y);
+                Window window = WindowRepository.lup.getOrDefault(key, null);
+                if (window == null) continue;
+                int dx = x - window.getX() - window.getGridWidth() / 2;
+                int dy = y - window.getY() + window.getGridHeight() / 2;
+                byte[] state = window.getGrid().getChunk(dx, dy);
                 squareChunk.update(x, y, CELL_SIZE, state);
                 squareChunk.render(shaderProgram);
             }
@@ -50,6 +55,7 @@ public class WorldRenderer extends Renderer {
             float cameraX, float cameraY, float zoom, Color backgroundColor,
             ShaderProgram shaderProgram
     ) {
+
         float haftWidth = getHalfWidth(zoom);
         float halfHeight = getHalfHeight(zoom);
         int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
@@ -59,16 +65,21 @@ public class WorldRenderer extends Renderer {
 
         shaderProgram.bind();
         shaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFbProjection);
-        SpatialGrid grid = getSpatialGrid();
+
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
-                if (!grid.containsChunk(x, y)) continue;
+                long key = pack(x, y);
+                Window window = WindowRepository.lup.getOrDefault(key, null);
+                if (window == null) continue;
+                int dx = x - window.getX() - window.getGridWidth() / 2;
+                int dy = y - window.getY() + window.getGridHeight() / 2;
 
                 FrameBuffer fb = getOrCreateFrameBuffer(x, y);
-                byte[] chunk = grid.getChunk(x, y);
+                SpatialGrid grid = window.getGrid();
+                byte[] chunk = grid.getChunk(dx, dy);
 
-                if (grid.isChunkDirty(x, y)) {
-                    grid.markChunkClean(x, y);
+                if (grid.isChunkDirty(dx, dy)) {
+                    grid.markChunkClean(dx, dy);
 
                     fb.begin();
                     Gdx.gl.glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, 1f);
@@ -81,12 +92,15 @@ public class WorldRenderer extends Renderer {
 
             }
         }
+
+
     }
 
     public void renderCache(
             float cameraX, float cameraY, float zoom,
             ShaderProgram shaderProgram, Matrix4 cameraProjection
     ) {
+
         float haftWidth = getHalfWidth(zoom);
         float halfHeight = getHalfHeight(zoom);
         int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
@@ -96,7 +110,6 @@ public class WorldRenderer extends Renderer {
 
         shaderProgram.bind();
         shaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-        SpatialGrid grid = getSpatialGrid();
         for (int blockX = minChunkX; blockX <= maxChunkX; blockX += WIDTH) {
             for (int blockY = minChunkY; blockY <= maxChunkY; blockY += HEIGHT) {
 
@@ -108,8 +121,11 @@ public class WorldRenderer extends Renderer {
 
                         if (chunkX > maxChunkX || chunkY > maxChunkY) {
                             metaChunk.bindTexture(shaderProgram, blankTexture, index++);
-                        } else if (grid.containsChunk(chunkX, chunkY)) {
-                            FrameBuffer fb = getOrCreateFrameBuffer(chunkX, chunkY);
+                            continue;
+                        }
+
+                        FrameBuffer fb = getFrameBufferOrNull(chunkX, chunkY);
+                        if (fb != null) {
                             metaChunk.bindTexture(shaderProgram, fb.getColorBufferTexture(), index++);
                         } else {
                             metaChunk.bindTexture(shaderProgram, blankTexture, index++);
@@ -128,6 +144,8 @@ public class WorldRenderer extends Renderer {
 
         }
         metaChunk.clearBinds();
+
+
     }
 
 

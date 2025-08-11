@@ -12,15 +12,12 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
-import com.calmperson.cellularengine.data.spatialgrid.SpatialGrid
-import com.calmperson.cellularengine.doublebuffer.DoubleBufferValueProvider
 import com.calmperson.cellularengine.field.renderer.WorldRenderer
 import kotlin.math.max
 
 
 public class CellularField(
     private val config: Config,
-    private val spatialGridValueProvider: DoubleBufferValueProvider<SpatialGrid>,
 ) : ApplicationAdapter() {
 
     public companion object {
@@ -117,7 +114,7 @@ public class CellularField(
             }
         )
 
-        worldRenderer = WorldRenderer(spatialGridValueProvider)
+        worldRenderer = WorldRenderer()
 
         debugInformationBatch = SpriteBatch()
         debugInfoFont = BitmapFont()

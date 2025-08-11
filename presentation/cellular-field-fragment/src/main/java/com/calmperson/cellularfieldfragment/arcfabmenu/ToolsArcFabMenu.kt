@@ -26,7 +26,7 @@ class ToolsArcFabMenu(
         iconId = if (viewModel.isRunning.value) R.drawable.pause else R.drawable.play,
         onClick = {
             with(viewModel) {
-                if (isRunning.value) stop() else start()
+                //if (isRunning.value) stop() else start()
             }
         }
     )
