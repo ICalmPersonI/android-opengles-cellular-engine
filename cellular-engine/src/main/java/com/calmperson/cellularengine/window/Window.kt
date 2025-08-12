@@ -22,8 +22,8 @@ public class Window(
     coroutineScope: CoroutineScope,
 ) {
 
-    public val gridWidth: Int = roundUpToMultiple(width) / CHUNK_SIZE
-    public val gridHeight: Int = roundUpToMultiple(height) / CHUNK_SIZE
+    public val gridWidth: Int = roundUpToChunkSize(width) / CHUNK_SIZE
+    public val gridHeight: Int = roundUpToChunkSize(height) / CHUNK_SIZE
 
     private val updateBuffer = UpdateBuffer(gridWidth, gridHeight, CHUNK_SIZE)
     private val spatialGridDoubleBuffer = SpatialGridDoubleBuffer(gridWidth, gridHeight, CHUNK_SIZE)
@@ -111,7 +111,7 @@ public class Window(
         ruleController.clear()
     }
 
-    private fun roundUpToMultiple(value: Int): Int {
+    private fun roundUpToChunkSize(value: Int): Int {
         return ((value + CHUNK_SIZE - 1) / CHUNK_SIZE) * CHUNK_SIZE
     }
 

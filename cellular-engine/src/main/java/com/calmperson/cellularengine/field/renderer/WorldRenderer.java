@@ -26,7 +26,7 @@ public class WorldRenderer extends Renderer {
 
     public void straightRender(
             float cameraX, float cameraY, float zoom,
-            ShaderProgram shaderProgram, Matrix4 cameraProjection
+            ShaderProgram squareChunkShaderProgram, Matrix4 cameraProjection
     ) {
         float haftWidth = getHalfWidth(zoom);
         float halfHeight = getHalfHeight(zoom);
@@ -35,8 +35,8 @@ public class WorldRenderer extends Renderer {
         int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
         int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
 
-        shaderProgram.bind();
-        shaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+        squareChunkShaderProgram.bind();
+        squareChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
                 long key = pack(x, y);
@@ -46,14 +46,14 @@ public class WorldRenderer extends Renderer {
                 int dy = y - window.getY() + window.getGridHeight() / 2;
                 byte[] state = window.getGrid().getChunk(dx, dy);
                 squareChunk.update(x, y, CELL_SIZE, state);
-                squareChunk.render(shaderProgram);
+                squareChunk.render(squareChunkShaderProgram);
             }
         }
     }
 
     public void updateCache(
             float cameraX, float cameraY, float zoom, Color backgroundColor,
-            ShaderProgram shaderProgram
+            ShaderProgram pointChunkShaderProgram
     ) {
 
         float haftWidth = getHalfWidth(zoom);
@@ -63,8 +63,8 @@ public class WorldRenderer extends Renderer {
         int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
         int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
 
-        shaderProgram.bind();
-        shaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFbProjection);
+        pointChunkShaderProgram.bind();
+        pointChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFbProjection);
 
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
@@ -85,7 +85,7 @@ public class WorldRenderer extends Renderer {
                     Gdx.gl.glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, 1f);
                     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
                     pointChunk.update(chunk);
-                    pointChunk.render(shaderProgram);
+                    pointChunk.render(pointChunkShaderProgram);
                     fb.end();
 
                 }
@@ -98,7 +98,7 @@ public class WorldRenderer extends Renderer {
 
     public void renderCache(
             float cameraX, float cameraY, float zoom,
-            ShaderProgram shaderProgram, Matrix4 cameraProjection
+            ShaderProgram metaChunkShaderProgram, Matrix4 cameraProjection
     ) {
 
         float haftWidth = getHalfWidth(zoom);
@@ -108,8 +108,8 @@ public class WorldRenderer extends Renderer {
         int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
         int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
 
-        shaderProgram.bind();
-        shaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+        metaChunkShaderProgram.bind();
+        metaChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         for (int blockX = minChunkX; blockX <= maxChunkX; blockX += WIDTH) {
             for (int blockY = minChunkY; blockY <= maxChunkY; blockY += HEIGHT) {
 
@@ -120,26 +120,26 @@ public class WorldRenderer extends Renderer {
                         int chunkY = blockY + dy;
 
                         if (chunkX > maxChunkX || chunkY > maxChunkY) {
-                            metaChunk.bindTexture(shaderProgram, blankTexture, index++);
+                            metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
                             continue;
                         }
 
                         FrameBuffer fb = getFrameBufferOrNull(chunkX, chunkY);
                         if (fb != null) {
-                            metaChunk.bindTexture(shaderProgram, fb.getColorBufferTexture(), index++);
+                            metaChunk.bindTexture(metaChunkShaderProgram, fb.getColorBufferTexture(), index++);
                         } else {
-                            metaChunk.bindTexture(shaderProgram, blankTexture, index++);
+                            metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
                         }
                     }
                 }
 
                 //Fill empty chunks
                 for (int i = index; i < HEIGHT * WIDTH; i++) {
-                    metaChunk.bindTexture(shaderProgram, blankTexture, i);
+                    metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, i);
                 }
 
                 metaChunk.update(blockX, blockY);
-                metaChunk.render(shaderProgram);
+                metaChunk.render(metaChunkShaderProgram);
             }
 
         }
@@ -151,7 +151,7 @@ public class WorldRenderer extends Renderer {
 
     public void renderGrid(
             float cameraX, float cameraY, float zoom,
-            ShaderProgram shaderProgram, Matrix4 cameraProjection
+            ShaderProgram gridShaderProgram, Matrix4 cameraProjection
     ) {
         float haftWidth = getHalfWidth(zoom);
         float halfHeight = getHalfHeight(zoom);
@@ -160,20 +160,20 @@ public class WorldRenderer extends Renderer {
         int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
         int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
 
-        shaderProgram.bind();
-        shaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-        shaderProgram.setUniformf("u_offset", CHUNK_SIZE * CELL_SIZE);
+        gridShaderProgram.bind();
+        gridShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+        gridShaderProgram.setUniformf("u_offset", CHUNK_SIZE * CELL_SIZE);
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
-                shaderProgram.setUniformf("u_worldPos", x, y);
-                chunkGrid.render(shaderProgram);
+                gridShaderProgram.setUniformf("u_worldPos", x, y);
+                chunkGrid.render(gridShaderProgram);
             }
         }
     }
 
     public void renderBorder(
             float cameraX, float cameraY, float zoom,
-            ShaderProgram shaderProgram, Matrix4 cameraProjection
+            ShaderProgram gridShaderProgram, Matrix4 cameraProjection
     ) {
         float haftWidth = getHalfWidth(zoom);
         float halfHeight = getHalfHeight(zoom);
@@ -182,13 +182,13 @@ public class WorldRenderer extends Renderer {
         int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
         int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
 
-        shaderProgram.bind();
-        shaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-        shaderProgram.setUniformf("u_offset", CHUNK_SIZE * CELL_SIZE);
+        gridShaderProgram.bind();
+        gridShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+        gridShaderProgram.setUniformf("u_offset", CHUNK_SIZE * CELL_SIZE);
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
-                shaderProgram.setUniformf("u_worldPos", x, y);
-                chunkGrid.renderBorder(shaderProgram);
+                gridShaderProgram.setUniformf("u_worldPos", x, y);
+                chunkGrid.renderBorder(gridShaderProgram);
             }
         }
     }

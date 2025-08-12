@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
 import com.calmperson.cellularengine.field.CellularField
+import com.calmperson.cellularfieldfragment.createnewwindowdialog.CreateNewWindowDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -20,6 +21,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         private val TAG = this::class.simpleName
     }
 
+    private lateinit var createNewWindowDialogFragment: CreateNewWindowDialogFragment
     private val viewModel: CellularFieldFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val field: CellularField by lazy {
         val config = CellularField.Config()
@@ -31,6 +33,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+        createNewWindowDialogFragment = CreateNewWindowDialogFragment()
         return initializeForView(field).apply {
             initListeners(this)
         }
@@ -77,6 +80,10 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
                         FieldMode.DRAW -> {
                             addCells(event.x, event.y, viewModel.cellBrushSize)
                         }
+                        FieldMode.CREATE_WINDOW -> {
+                            if (event.action != MotionEvent.ACTION_DOWN) return false
+                            createNewWindow(event.x, event.y)
+                        }
                         else -> {
                             removeCells(event.x, event.y, viewModel.cellBrushSize)
                         }
@@ -94,6 +101,14 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
 
     fun setZoom(scaleFactor: Float) {
         field.setZoom(scaleFactor)
+    }
+
+    fun createNewWindow(screenX: Float, screenY: Float) {
+        field.onClick(screenX, screenY) { x, y ->
+            CreateNewWindowDialogFragment.newInstance(
+                x.toInt(), y.toInt()
+            ).show(parentFragmentManager, CreateNewWindowDialogFragment.TAG)
+        }
     }
 
     fun addCells(screenX: Float, screenY: Float, size: Int) {

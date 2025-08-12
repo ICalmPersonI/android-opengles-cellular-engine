@@ -102,8 +102,8 @@ public class MetaChunk implements Chunk {
 
 
     @Override
-    public void render(ShaderProgram shader) {
-        mesh.render(shader, GL20.GL_TRIANGLES);
+    public void render(ShaderProgram sp) {
+        mesh.render(sp, GL20.GL_TRIANGLES);
     }
 
     @Override

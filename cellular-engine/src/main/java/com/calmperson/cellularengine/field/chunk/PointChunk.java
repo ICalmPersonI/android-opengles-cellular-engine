@@ -46,8 +46,8 @@ public class PointChunk implements Chunk {
     }
 
     @Override
-    public void render(ShaderProgram shader) {
-        mesh.render(shader, GL20.GL_POINTS);
+    public void render(ShaderProgram sp) {
+        mesh.render(sp, GL20.GL_POINTS);
     }
 
     @Override

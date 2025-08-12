@@ -137,14 +137,14 @@ public class ChunkGrid implements Chunk {
 
 
     @Override
-    public void render(ShaderProgram shader) {
+    public void render(ShaderProgram sp) {
         Gdx.gl.glLineWidth(gridLineWidth);
-        gridMesh.render(shader, GL20.GL_LINES);
+        gridMesh.render(sp, GL20.GL_LINES);
     }
 
-    public void renderBorder(ShaderProgram shader) {
+    public void renderBorder(ShaderProgram sp) {
         Gdx.gl.glLineWidth(borderLineWidth);
-        borderMesh.render(shader, GL20.GL_LINES);
+        borderMesh.render(sp, GL20.GL_LINES);
     }
 
     public void setBorderColor(Color borderColor) {

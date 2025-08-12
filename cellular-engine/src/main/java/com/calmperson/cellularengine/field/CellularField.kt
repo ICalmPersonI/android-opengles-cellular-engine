@@ -65,6 +65,7 @@ public class CellularField(
     private lateinit var squareChunkShaderProgram: ShaderProgram
     private lateinit var gridShaderProgram: ShaderProgram
     private lateinit var metaChunkShaderProgram: ShaderProgram
+    private lateinit var lineShaderProgram: ShaderProgram
 
     private lateinit var worldRenderer: WorldRenderer
 
@@ -101,7 +102,6 @@ public class CellularField(
             vertexPath = "shaders/grid_vertex.glsl",
             fragmentPath = "shaders/grid_fragment.glsl"
         )
-
         metaChunkShaderProgram = loadShaderProgram(
             vertexPath = "shaders/metaChunk_vertex.glsl",
             fragmentPath = when (getMaxTextureImageUnits()) {
@@ -112,6 +112,10 @@ public class CellularField(
                 128 -> "shaders/metaChunk128_fragment.glsl"
                 else -> throw IllegalArgumentException()
             }
+        )
+        lineShaderProgram = loadShaderProgram(
+            vertexPath = "shaders/line_vertex.glsl",
+            fragmentPath = "shaders/line_fragment.glsl"
         )
 
         worldRenderer = WorldRenderer()

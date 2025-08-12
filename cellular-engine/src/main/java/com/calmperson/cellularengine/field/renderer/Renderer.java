@@ -27,6 +27,7 @@ public abstract class Renderer {
     protected final SquareChunk squareChunk = new SquareChunk();
     protected final PointChunk pointChunk = new PointChunk();
     protected final ChunkGrid chunkGrid = new ChunkGrid();
+
     protected final Texture blankTexture;
 
     protected Renderer() {

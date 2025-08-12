@@ -2,6 +2,7 @@ package com.calmperson.cellularfieldfragment
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.calmperson.cellularengine.Constants.CHUNK_SIZE_LOG_2
 import com.calmperson.cellularengine.ErrorBroadcast
 import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.data.window.WindowRepository
@@ -23,9 +24,10 @@ class CellularFieldFragmentViewModel @Inject constructor(
     val isRunning: StateFlow<Boolean>
         get() = _isRunning
 
-    init {
-        WindowRepository.create(1, 1, 1000, 500,  viewModelScope)
-        WindowRepository.create(-30, 1, 1000, 500,  viewModelScope)
+    fun createWindow(x: Int, y: Int, width: Int, height: Int) {
+        val chunkX = x shr CHUNK_SIZE_LOG_2
+        val chunkY = y shr CHUNK_SIZE_LOG_2
+        WindowRepository.create(chunkX , chunkY , width, height, viewModelScope)
     }
 
     override fun onCleared() {

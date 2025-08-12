@@ -1,5 +1,5 @@
 package com.calmperson.cellularfieldfragment
 
 enum class FieldMode {
-    MOVE, DRAW, CLEAR
+    MOVE, DRAW, CLEAR, CREATE_WINDOW
 }
