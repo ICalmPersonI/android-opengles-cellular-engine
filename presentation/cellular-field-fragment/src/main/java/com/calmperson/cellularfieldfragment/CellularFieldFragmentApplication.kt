@@ -10,8 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
-import com.calmperson.cellularengine.field.CellularField
-import com.calmperson.cellularfieldfragment.createnewwindowdialog.CreateNewWindowDialogFragment
+import com.calmperson.cellularengine.presentation.CellularField
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -21,11 +20,11 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         private val TAG = this::class.simpleName
     }
 
-    private lateinit var createNewWindowDialogFragment: CreateNewWindowDialogFragment
+    private lateinit var createNewSimulationDialogFragment: CreateNewSimulationDialogFragment
     private val viewModel: CellularFieldFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val field: CellularField by lazy {
         val config = CellularField.Config()
-        CellularField(config)
+        CellularField(config, viewModel.simulationManager)
     }
 
     override fun onCreateView(
@@ -33,13 +32,13 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        createNewWindowDialogFragment = CreateNewWindowDialogFragment()
+        createNewSimulationDialogFragment = CreateNewSimulationDialogFragment()
         return initializeForView(field).apply {
             initListeners(this)
         }
     }
 
-    private fun initListeners(view: View) {
+    private fun initListeners(field: View) {
 
         val scaleListener = ScaleGestureDetector(
             requireContext(),
@@ -67,13 +66,16 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
             }
         )
 
-        view.setOnTouchListener(
+        field.setOnTouchListener(
             object : View.OnTouchListener {
                 @SuppressLint("ClickableViewAccessibility")
                 override fun onTouch(p0: View?, event: MotionEvent?): Boolean {
                     if (event == null) return false
                     when(viewModel.fieldMode) {
                         FieldMode.MOVE -> {
+                            if (event.action == MotionEvent.ACTION_DOWN) {
+                                openSimulationControlDialog(event.x, event.y)
+                            }
                             scaleListener.onTouchEvent(event)
                             scrollListener.onTouchEvent(event)
                         }
@@ -95,6 +97,15 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         )
     }
 
+    fun openSimulationControlDialog(screenX: Float, screenY: Float) {
+        field.onClick(screenX, screenY) { x, y ->
+            if (viewModel.simulationManager.get(x.toInt(), y.toInt()) == null) return@onClick
+            SimulationControlDialogFragment.newInstance(
+                x.toInt(), y.toInt()
+            ).show(parentFragmentManager, CreateNewSimulationDialogFragment.TAG)
+        }
+    }
+
     fun moveCamera(deltaX: Float, deltaY: Float) {
         field.moveCamera(deltaX, deltaY)
     }
@@ -105,9 +116,9 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
 
     fun createNewWindow(screenX: Float, screenY: Float) {
         field.onClick(screenX, screenY) { x, y ->
-            CreateNewWindowDialogFragment.newInstance(
+            CreateNewSimulationDialogFragment.newInstance(
                 x.toInt(), y.toInt()
-            ).show(parentFragmentManager, CreateNewWindowDialogFragment.TAG)
+            ).show(parentFragmentManager, CreateNewSimulationDialogFragment.TAG)
         }
     }
 
