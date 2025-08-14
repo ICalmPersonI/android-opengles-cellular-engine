@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 public class Simulation(
     public val id: Short,
     public val chunkX: Int, public val chunkY: Int,
-    public val width: Int, public val height: Int,
+    width: Int, height: Int,
     coroutineScope: CoroutineScope,
 ) {
 

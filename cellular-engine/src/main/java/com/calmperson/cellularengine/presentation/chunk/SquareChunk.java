@@ -17,6 +17,7 @@ public class SquareChunk implements Chunk {
     private final float[] vertices = new float[CHUNK_SIZE * CHUNK_SIZE * 4 * 7];
     private final short[] indices = new short[CHUNK_SIZE * CHUNK_SIZE * 6];
     private final Mesh mesh = new Mesh(
+            Mesh.VertexDataType.VertexBufferObjectSubData,
             false,
             CHUNK_SIZE * CHUNK_SIZE * 4, CHUNK_SIZE * CHUNK_SIZE * 6,
             new VertexAttribute(VertexAttributes.Usage.Position, 3, "a_position"),

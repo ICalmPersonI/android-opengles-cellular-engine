@@ -9,6 +9,8 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.GLFrameBuffer;
 import com.badlogic.gdx.math.Matrix4;
+import com.calmperson.cellularengine.presentation.frame.LineFrame;
+import com.calmperson.cellularengine.presentation.frame.ShapeFrame;
 import com.calmperson.cellularengine.presentation.chunk.ChunkGrid;
 import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
 import com.calmperson.cellularengine.presentation.chunk.PointChunk;
@@ -27,6 +29,9 @@ public abstract class Renderer {
     protected final SquareChunk squareChunk = new SquareChunk();
     protected final PointChunk pointChunk = new PointChunk();
     protected final ChunkGrid chunkGrid = new ChunkGrid();
+
+    protected final ShapeFrame shapeFrame = new ShapeFrame();
+    protected final LineFrame lineFrame = new LineFrame();
 
     protected final Texture blankTexture;
 
@@ -84,10 +89,15 @@ public abstract class Renderer {
 
     public void dispose() {
         fbCache.values().forEach(GLFrameBuffer::dispose);
+
         squareChunk.dispose();
         pointChunk.dispose();
         metaChunk.dispose();
         chunkGrid.dispose();
+
+        shapeFrame.dispose();
+        lineFrame.dispose();
+
         blankTexture.dispose();
     }
 

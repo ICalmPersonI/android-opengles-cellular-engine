@@ -63,11 +63,10 @@ public class CellularField(
     private lateinit var camera: OrthographicCamera
     private lateinit var uiCamera: OrthographicCamera
 
-    private lateinit var pointChunkShaderProgram: ShaderProgram
-    private lateinit var squareChunkShaderProgram: ShaderProgram
+    private lateinit var pointShaderProgram: ShaderProgram
+    private lateinit var shapeShaderProgram: ShaderProgram
     private lateinit var gridShaderProgram: ShaderProgram
     private lateinit var metaChunkShaderProgram: ShaderProgram
-    private lateinit var lineShaderProgram: ShaderProgram
 
     private lateinit var worldRenderer: WorldRenderer
 
@@ -92,13 +91,13 @@ public class CellularField(
         uiCamera = OrthographicCamera()
         uiCamera.setToOrtho(false, height.toFloat(), width.toFloat())
 
-        pointChunkShaderProgram = loadShaderProgram(
-            vertexPath = "shaders/pointChunk_vertex.glsl",
-            fragmentPath = "shaders/pointChunk_fragment.glsl"
+        pointShaderProgram = loadShaderProgram(
+            vertexPath = "shaders/point_vertex.glsl",
+            fragmentPath = "shaders/point_fragment.glsl"
         )
-        squareChunkShaderProgram = loadShaderProgram(
-            vertexPath = "shaders/squareChunk_vertex.glsl",
-            fragmentPath = "shaders/squareChunk_fragment.glsl"
+        shapeShaderProgram = loadShaderProgram(
+            vertexPath = "shaders/shape_vertex.glsl",
+            fragmentPath = "shaders/shape_fragment.glsl"
         )
         gridShaderProgram = loadShaderProgram(
             vertexPath = "shaders/grid_vertex.glsl",
@@ -114,10 +113,6 @@ public class CellularField(
                 128 -> "shaders/metaChunk128_fragment.glsl"
                 else -> throw IllegalArgumentException()
             }
-        )
-        lineShaderProgram = loadShaderProgram(
-            vertexPath = "shaders/line_vertex.glsl",
-            fragmentPath = "shaders/line_fragment.glsl"
         )
 
         worldRenderer = WorldRenderer(simulationManagerValueProvider)
@@ -138,16 +133,24 @@ public class CellularField(
         if (doesCellEqualPixel()) {
             worldRenderer.updateCache(
                 camera.position.x, camera.position.y, camera.zoom,
-                config.backgroundColor, pointChunkShaderProgram,
+                config.backgroundColor, pointShaderProgram,
             )
             worldRenderer.renderCache(
                 camera.position.x, camera.position.y, camera.zoom,
                 metaChunkShaderProgram, camera.combined
             )
+            worldRenderer.renderLineFrame(
+                camera.position.x, camera.position.y, camera.zoom,
+                pointShaderProgram, camera.combined
+            )
         } else {
             worldRenderer.straightRender(
                 camera.position.x, camera.position.y, camera.zoom,
-                squareChunkShaderProgram, camera.combined,
+                shapeShaderProgram, camera.combined,
+            )
+            worldRenderer.renderShapeFrame(
+                camera.position.x, camera.position.y, camera.zoom,
+                shapeShaderProgram, camera.combined
             )
         }
 
@@ -159,7 +162,7 @@ public class CellularField(
                 gridShaderProgram, camera.combined
             )
         } else if (camera.zoom < 15f) {
-            worldRenderer.renderBorder(
+            worldRenderer.renderChunkBorders(
                 camera.position.x, camera.position.y, camera.zoom,
                 gridShaderProgram, camera.combined
             )

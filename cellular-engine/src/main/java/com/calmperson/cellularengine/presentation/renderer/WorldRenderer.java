@@ -25,9 +25,9 @@ public class WorldRenderer extends Renderer {
         this.simValueProvider = simValueProvider;
     }
 
-    public void straightRender(
+    public void renderShapeFrame(
             float cameraX, float cameraY, float zoom,
-            ShaderProgram squareChunkShaderProgram, Matrix4 cameraProjection
+            ShaderProgram shapeShaderProgram, Matrix4 cameraProjection
     ) {
         float haftWidth = getHalfWidth(zoom);
         float halfHeight = getHalfHeight(zoom);
@@ -36,24 +36,90 @@ public class WorldRenderer extends Renderer {
         int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
         int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
 
-        squareChunkShaderProgram.bind();
-        squareChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+        shapeShaderProgram.bind();
+        shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
                 Simulation simulation = simValueProvider.getByChunkCoords(x, y);
                 if (simulation == null) continue;
+
                 int dx = x - simulation.getX() - simulation.getGridWidth() / 2;
                 int dy = y - simulation.getY() + simulation.getGridHeight() / 2;
                 byte[] state = simulation.getGrid().getChunk(dx, dy);
                 squareChunk.update(x, y, CELL_SIZE, state);
-                squareChunk.render(squareChunkShaderProgram);
+                squareChunk.render(shapeShaderProgram);
+
+                int frameWidth = simulation.getGridWidth() * CHUNK_SIZE;
+                int frameHeight = simulation.getGridHeight() * CHUNK_SIZE;
+                float strokeWidth = 5f;
+                shapeFrame.update(
+                        simulation.getX(), simulation.getY(), frameWidth, frameHeight,
+                        CELL_SIZE, strokeWidth, Color.LIGHT_GRAY
+                );
+                shapeFrame.render(shapeShaderProgram);
+            }
+        }
+    }
+
+    public void renderLineFrame(
+            float cameraX, float cameraY, float zoom,
+            ShaderProgram pointShaderProgram, Matrix4 cameraProjection
+    ) {
+        float haftWidth = getHalfWidth(zoom);
+        float halfHeight = getHalfHeight(zoom);
+        int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
+        int maxChunkX = maxChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
+        int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
+        int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
+
+        pointShaderProgram.bind();
+        pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+        for (int x = minChunkX; x <= maxChunkX; x++) {
+            for (int y = minChunkY; y <= maxChunkY; y++) {
+                Simulation simulation = simValueProvider.getByChunkCoords(x, y);
+                if (simulation == null) continue;
+
+                int frameWidth = simulation.getGridWidth() * CHUNK_SIZE;
+                int frameHeight = simulation.getGridHeight() * CHUNK_SIZE;
+                lineFrame.update(
+                        simulation.getX(), simulation.getY(), frameWidth, frameHeight,
+                        CELL_SIZE, Color.LIGHT_GRAY
+                );
+                lineFrame.render(pointShaderProgram);
+            }
+        }
+    }
+
+    public void straightRender(
+            float cameraX, float cameraY, float zoom,
+            ShaderProgram shapeShaderProgram, Matrix4 cameraProjection
+    ) {
+        float haftWidth = getHalfWidth(zoom);
+        float halfHeight = getHalfHeight(zoom);
+        int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
+        int maxChunkX = maxChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
+        int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
+        int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
+
+        shapeShaderProgram.bind();
+        shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+        for (int x = minChunkX; x <= maxChunkX; x++) {
+            for (int y = minChunkY; y <= maxChunkY; y++) {
+                Simulation simulation = simValueProvider.getByChunkCoords(x, y);
+                if (simulation == null) continue;
+
+                int dx = x - simulation.getX() - simulation.getGridWidth() / 2;
+                int dy = y - simulation.getY() + simulation.getGridHeight() / 2;
+                byte[] state = simulation.getGrid().getChunk(dx, dy);
+                squareChunk.update(x, y, CELL_SIZE, state);
+                squareChunk.render(shapeShaderProgram);
             }
         }
     }
 
     public void updateCache(
             float cameraX, float cameraY, float zoom, Color backgroundColor,
-            ShaderProgram pointChunkShaderProgram
+            ShaderProgram pointShaderProgram
     ) {
 
         float haftWidth = getHalfWidth(zoom);
@@ -63,8 +129,8 @@ public class WorldRenderer extends Renderer {
         int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
         int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
 
-        pointChunkShaderProgram.bind();
-        pointChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFbProjection);
+        pointShaderProgram.bind();
+        pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFbProjection);
 
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
@@ -76,7 +142,6 @@ public class WorldRenderer extends Renderer {
                 FrameBuffer fb = getOrCreateFrameBuffer(x, y);
                 SpatialGrid grid = simulation.getGrid();
                 byte[] chunk = grid.getChunk(dx, dy);
-
                 if (grid.isChunkDirty(dx, dy)) {
                     grid.markChunkClean(dx, dy);
 
@@ -84,7 +149,7 @@ public class WorldRenderer extends Renderer {
                     Gdx.gl.glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, 1f);
                     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
                     pointChunk.update(chunk);
-                    pointChunk.render(pointChunkShaderProgram);
+                    pointChunk.render(pointShaderProgram);
                     fb.end();
 
                 }
@@ -170,7 +235,7 @@ public class WorldRenderer extends Renderer {
         }
     }
 
-    public void renderBorder(
+    public void renderChunkBorders(
             float cameraX, float cameraY, float zoom,
             ShaderProgram gridShaderProgram, Matrix4 cameraProjection
     ) {
