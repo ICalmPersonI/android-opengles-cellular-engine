@@ -20,22 +20,14 @@ public class WorldRenderer extends Renderer {
 
     private final SimulationManagerValueProvider simValueProvider;
 
+    private final Matrix4 cameraProjection = new Matrix4();
+
     public WorldRenderer(SimulationManagerValueProvider simValueProvider) {
         super();
         this.simValueProvider = simValueProvider;
     }
 
-    public void renderShapeFrame(
-            float cameraX, float cameraY, float zoom,
-            ShaderProgram shapeShaderProgram, Matrix4 cameraProjection
-    ) {
-        float haftWidth = getHalfWidth(zoom);
-        float halfHeight = getHalfHeight(zoom);
-        int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkX = maxChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-
+    public void renderShapeFrame(ShaderProgram shapeShaderProgram) {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         for (int x = minChunkX; x <= maxChunkX; x++) {
@@ -61,17 +53,7 @@ public class WorldRenderer extends Renderer {
         }
     }
 
-    public void renderLineFrame(
-            float cameraX, float cameraY, float zoom,
-            ShaderProgram pointShaderProgram, Matrix4 cameraProjection
-    ) {
-        float haftWidth = getHalfWidth(zoom);
-        float halfHeight = getHalfHeight(zoom);
-        int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkX = maxChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-
+    public void renderLineFrame(ShaderProgram pointShaderProgram) {
         pointShaderProgram.bind();
         pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         for (int x = minChunkX; x <= maxChunkX; x++) {
@@ -90,17 +72,7 @@ public class WorldRenderer extends Renderer {
         }
     }
 
-    public void straightRender(
-            float cameraX, float cameraY, float zoom,
-            ShaderProgram shapeShaderProgram, Matrix4 cameraProjection
-    ) {
-        float haftWidth = getHalfWidth(zoom);
-        float halfHeight = getHalfHeight(zoom);
-        int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkX = maxChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-
+    public void straightRender(ShaderProgram shapeShaderProgram) {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         for (int x = minChunkX; x <= maxChunkX; x++) {
@@ -117,18 +89,7 @@ public class WorldRenderer extends Renderer {
         }
     }
 
-    public void updateCache(
-            float cameraX, float cameraY, float zoom, Color backgroundColor,
-            ShaderProgram pointShaderProgram
-    ) {
-
-        float haftWidth = getHalfWidth(zoom);
-        float halfHeight = getHalfHeight(zoom);
-        int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkX = maxChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-
+    public void updateCache(Color backgroundColor, ShaderProgram pointShaderProgram) {
         pointShaderProgram.bind();
         pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFbProjection);
 
@@ -160,18 +121,7 @@ public class WorldRenderer extends Renderer {
 
     }
 
-    public void renderCache(
-            float cameraX, float cameraY, float zoom,
-            ShaderProgram metaChunkShaderProgram, Matrix4 cameraProjection
-    ) {
-
-        float haftWidth = getHalfWidth(zoom);
-        float halfHeight = getHalfHeight(zoom);
-        int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkX = maxChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-
+    public void renderCache(ShaderProgram metaChunkShaderProgram) {
         metaChunkShaderProgram.bind();
         metaChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         for (int blockX = minChunkX; blockX <= maxChunkX; blockX += MetaChunk.WIDTH) {
@@ -208,22 +158,10 @@ public class WorldRenderer extends Renderer {
 
         }
         metaChunk.clearBinds();
-
-
     }
 
 
-    public void renderGrid(
-            float cameraX, float cameraY, float zoom,
-            ShaderProgram gridShaderProgram, Matrix4 cameraProjection
-    ) {
-        float haftWidth = getHalfWidth(zoom);
-        float halfHeight = getHalfHeight(zoom);
-        int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkX = maxChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-
+    public void renderGrid(ShaderProgram gridShaderProgram) {
         gridShaderProgram.bind();
         gridShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         gridShaderProgram.setUniformf("u_offset", CHUNK_SIZE * CELL_SIZE);
@@ -235,17 +173,7 @@ public class WorldRenderer extends Renderer {
         }
     }
 
-    public void renderChunkBorders(
-            float cameraX, float cameraY, float zoom,
-            ShaderProgram gridShaderProgram, Matrix4 cameraProjection
-    ) {
-        float haftWidth = getHalfWidth(zoom);
-        float halfHeight = getHalfHeight(zoom);
-        int minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkX = maxChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        int minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-        int maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-
+    public void renderChunkBorders(ShaderProgram gridShaderProgram) {
         gridShaderProgram.bind();
         gridShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         gridShaderProgram.setUniformf("u_offset", CHUNK_SIZE * CELL_SIZE);
@@ -255,6 +183,10 @@ public class WorldRenderer extends Renderer {
                 chunkGrid.renderBorder(gridShaderProgram);
             }
         }
+    }
+
+    public void setCameraProjection(Matrix4 cameraProjection) {
+        this.cameraProjection.set(cameraProjection);
     }
 
 }

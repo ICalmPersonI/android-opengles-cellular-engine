@@ -2,6 +2,7 @@ package com.calmperson.cellularengine.presentation.renderer;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
+import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -35,11 +36,26 @@ public abstract class Renderer {
 
     protected final Texture blankTexture;
 
+
+    protected int minChunkX;
+    protected int minChunkY;
+    protected int maxChunkY;
+    protected int maxChunkX;
+
     protected Renderer() {
         Pixmap blankPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         blankPixmap.setColor(0, 0, 0, 0);
         blankPixmap.fill();
         blankTexture = new Texture(blankPixmap);
+    }
+
+    public void calculateVisibleChunksBounds(float cameraX, float cameraY, float zoom) {
+        float haftWidth = getHalfWidth(zoom);
+        float halfHeight = getHalfHeight(zoom);
+        minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
+        maxChunkX = maxChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
+        minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
+        maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
     }
 
     protected float getHalfWidth(float zoom) {

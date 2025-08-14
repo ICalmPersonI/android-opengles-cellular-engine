@@ -130,42 +130,26 @@ public class CellularField(
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
         renderBackground()
 
+        worldRenderer.calculateVisibleChunksBounds(
+            camera.position.x, camera.position.y, camera.zoom
+        )
+        worldRenderer.setCameraProjection(camera.combined)
+
         if (doesCellEqualPixel()) {
-            worldRenderer.updateCache(
-                camera.position.x, camera.position.y, camera.zoom,
-                config.backgroundColor, pointShaderProgram,
-            )
-            worldRenderer.renderCache(
-                camera.position.x, camera.position.y, camera.zoom,
-                metaChunkShaderProgram, camera.combined
-            )
-            worldRenderer.renderLineFrame(
-                camera.position.x, camera.position.y, camera.zoom,
-                pointShaderProgram, camera.combined
-            )
+            worldRenderer.updateCache(config.backgroundColor, pointShaderProgram)
+            worldRenderer.renderCache(metaChunkShaderProgram)
+            worldRenderer.renderLineFrame(pointShaderProgram)
         } else {
-            worldRenderer.straightRender(
-                camera.position.x, camera.position.y, camera.zoom,
-                shapeShaderProgram, camera.combined,
-            )
-            worldRenderer.renderShapeFrame(
-                camera.position.x, camera.position.y, camera.zoom,
-                shapeShaderProgram, camera.combined
-            )
+            worldRenderer.straightRender(shapeShaderProgram)
+            worldRenderer.renderShapeFrame(shapeShaderProgram)
         }
 
         Gdx.gl.glEnable(GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
         if (camera.zoom < 3f) {
-            worldRenderer.renderGrid(
-                camera.position.x, camera.position.y, camera.zoom,
-                gridShaderProgram, camera.combined
-            )
+            worldRenderer.renderGrid(gridShaderProgram)
         } else if (camera.zoom < 15f) {
-            worldRenderer.renderChunkBorders(
-                camera.position.x, camera.position.y, camera.zoom,
-                gridShaderProgram, camera.combined
-            )
+            worldRenderer.renderChunkBorders(gridShaderProgram)
         }
         Gdx.gl.glDisable(GL20.GL_BLEND)
 
