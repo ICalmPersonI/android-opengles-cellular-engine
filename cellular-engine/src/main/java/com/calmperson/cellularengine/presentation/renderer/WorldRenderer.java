@@ -91,7 +91,7 @@ public class WorldRenderer extends Renderer {
 
     public void updateCache(Color backgroundColor, ShaderProgram pointShaderProgram) {
         pointShaderProgram.bind();
-        pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFbProjection);
+        pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFrameBufferProjection);
 
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {

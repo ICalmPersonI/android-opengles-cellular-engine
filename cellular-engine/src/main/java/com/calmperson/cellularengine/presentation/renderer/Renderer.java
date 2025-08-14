@@ -23,7 +23,7 @@ public abstract class Renderer {
 
     protected final static String U_PROJ_TRANS = "u_projTrans";
 
-    protected final Matrix4 chunkFbProjection = new Matrix4().setToOrtho2D(0, 0, CHUNK_SIZE, CHUNK_SIZE);
+    protected final Matrix4 chunkFrameBufferProjection = new Matrix4().setToOrtho2D(0, 0, CHUNK_SIZE, CHUNK_SIZE);
     private final Long2ObjectOpenHashMap<FrameBuffer> fbCache = new Long2ObjectOpenHashMap<>(10000);
 
     protected final MetaChunk metaChunk = new MetaChunk();
@@ -52,40 +52,40 @@ public abstract class Renderer {
     public void calculateVisibleChunksBounds(float cameraX, float cameraY, float zoom) {
         float haftWidth = getHalfWidth(zoom);
         float halfHeight = getHalfHeight(zoom);
-        minChunkX = minChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        maxChunkX = maxChunkX(cameraX, haftWidth, CELL_SIZE, CHUNK_SIZE);
-        minChunkY = minChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
-        maxChunkY = maxChunkY(cameraY, halfHeight, CELL_SIZE, CHUNK_SIZE);
+        minChunkX = minChunkX(cameraX, haftWidth);
+        maxChunkX = maxChunkX(cameraX, haftWidth);
+        minChunkY = minChunkY(cameraY, halfHeight);
+        maxChunkY = maxChunkY(cameraY, halfHeight);
     }
 
-    protected float getHalfWidth(float zoom) {
+    private float getHalfWidth(float zoom) {
         float zoomedWidth = Gdx.graphics.getWidth() * zoom;
         return zoomedWidth * 0.5f;
     }
 
-    protected float getHalfHeight(float zoom) {
+    private float getHalfHeight(float zoom) {
         float zoomedHeight = Gdx.graphics.getHeight() * zoom;
         return zoomedHeight * 0.5f;
     }
 
-    protected int minChunkX(float cameraX, float halfWidth, float cellSize, float chunkSize) {
-        float camLeft = (cameraX - halfWidth) / cellSize;
-        return (int) Math.floor(camLeft / chunkSize);
+    private int minChunkX(float cameraX, float halfWidth) {
+        float camLeft = (cameraX - halfWidth) / CELL_SIZE;
+        return (int) Math.floor(camLeft / CHUNK_SIZE);
     }
 
-    protected int maxChunkX(float cameraX, float halfWidth, float cellSize, float chunkSize) {
-        float camRight = (cameraX + halfWidth) / cellSize;
-        return (int) Math.floor(camRight / chunkSize);
+    private int maxChunkX(float cameraX, float halfWidth) {
+        float camRight = (cameraX + halfWidth) / CELL_SIZE;
+        return (int) Math.floor(camRight / CHUNK_SIZE);
     }
 
-    protected  int minChunkY(float cameraY, float halfHeight, float cellSize, float chunkSize) {
-        float camBottom = (cameraY - halfHeight) / cellSize;
-        return (int) Math.floor(camBottom / chunkSize);
+    private  int minChunkY(float cameraY, float halfHeight) {
+        float camBottom = (cameraY - halfHeight) / CELL_SIZE;
+        return (int) Math.floor(camBottom / CHUNK_SIZE);
     }
 
-    protected  int maxChunkY(float cameraY, float halfHeight, float cellSize, float chunkSize) {
-        float camTop = (cameraY + halfHeight) / cellSize;
-        return (int) Math.floor(camTop / chunkSize);
+    private  int maxChunkY(float cameraY, float halfHeight) {
+        float camTop = (cameraY + halfHeight) / CELL_SIZE;
+        return (int) Math.floor(camTop / CHUNK_SIZE);
     }
 
     protected FrameBuffer getOrCreateFrameBuffer(int chunkX, int chunkY) {
