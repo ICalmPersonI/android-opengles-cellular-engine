@@ -20,30 +20,30 @@ public class ShapeFrame {
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
 
-    public void update(int chunkX, int chunkY, int width, int height, int cellSize, float strokeWidth, Color frameColor) {
+    public void update(int chunkX, int chunkY, int width, int height, int cellSize, float thickness, Color frameColor) {
         float color = frameColor.toFloatBits();
         float startX, startY, endX, endY;
         for (int i = 0; i < 4; i++) {
             if (i == 0) {
                 startX = (chunkX * CHUNK_SIZE) * cellSize;
                 startY = (chunkY * CHUNK_SIZE) * cellSize;
-                endX = (chunkX * CHUNK_SIZE + width - strokeWidth) * cellSize;
-                endY = (chunkY * CHUNK_SIZE - strokeWidth) * cellSize;
+                endX = (chunkX * CHUNK_SIZE + width - thickness) * cellSize;
+                endY = (chunkY * CHUNK_SIZE - thickness) * cellSize;
             } else if (i == 1) {
-                startX = (chunkX * CHUNK_SIZE + width - strokeWidth) * cellSize;
+                startX = (chunkX * CHUNK_SIZE + width - thickness) * cellSize;
                 startY = (chunkY * CHUNK_SIZE) * cellSize;
                 endX = (chunkX * CHUNK_SIZE + width) * cellSize;
                 endY = (chunkY * CHUNK_SIZE - height) * cellSize;
             } else if (i == 2) {
                 startX = (chunkX * CHUNK_SIZE) * cellSize;
                 startY = (chunkY * CHUNK_SIZE) * cellSize;
-                endX = (chunkX * CHUNK_SIZE + strokeWidth) * cellSize;
+                endX = (chunkX * CHUNK_SIZE + thickness) * cellSize;
                 endY = (chunkY * CHUNK_SIZE - height) * cellSize;
             } else {
                 startX = (chunkX * CHUNK_SIZE) * cellSize;
                 startY = (chunkY * CHUNK_SIZE - height) * cellSize;
                 endX = (chunkX * CHUNK_SIZE + width) * cellSize;
-                endY = (chunkY * CHUNK_SIZE - height + strokeWidth) * cellSize;
+                endY = (chunkY * CHUNK_SIZE - height + thickness) * cellSize;
             }
 
             int vOffset = i * 16;

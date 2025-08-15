@@ -41,15 +41,6 @@ class FieldInteractionArcFabMenu(
         }
     )
 
-    val createNewWindowModeButton = ButtonConfig(
-        iconId = R.drawable.new_window,
-        onClick = {
-            viewModel.fieldMode = FieldMode.CREATE_WINDOW
-            arcFabMenu.setRootButtonIcon(R.drawable.new_window)
-            arcFabMenu.close()
-        }
-    )
-
     init {
         if (viewModel.fieldMode == FieldMode.MOVE) {
             arcFabMenu.setRootButtonIcon(R.drawable.move)
@@ -58,7 +49,7 @@ class FieldInteractionArcFabMenu(
         }
 
         arcFabMenu.setButtons(
-            listOf(moveModeButton, drawModeButton, clearModeButton, createNewWindowModeButton)
+            listOf(moveModeButton, drawModeButton, clearModeButton)
         )
     }
 

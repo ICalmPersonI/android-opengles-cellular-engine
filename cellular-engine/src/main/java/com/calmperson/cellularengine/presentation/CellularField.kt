@@ -141,7 +141,7 @@ public class CellularField(
             worldRenderer.renderLineFrame(pointShaderProgram)
         } else {
             worldRenderer.straightRender(shapeShaderProgram)
-            worldRenderer.renderShapeFrame(shapeShaderProgram)
+            worldRenderer.renderShapeFrame(shapeShaderProgram, 5)
         }
 
         Gdx.gl.glEnable(GL20.GL_BLEND)
@@ -189,11 +189,11 @@ public class CellularField(
         camera.update()
     }
 
-    public fun onClick(screenX: Float, screenY: Float, action: (x: Float, y: Float) -> Unit) {
+    public fun onClick(screenX: Float, screenY: Float, action: (x: Int, y: Int) -> Unit) {
         val worldCoordinates = camera.unproject(Vector3(screenX, screenY, 0f))
         val x = worldCoordinates.x / CELL_SIZE
         val y = worldCoordinates.y / CELL_SIZE
-        action(x, y)
+        action(x.toInt(), y.toInt())
     }
 
     private fun renderBackground() {

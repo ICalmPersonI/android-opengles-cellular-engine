@@ -32,8 +32,8 @@ public class Simulation(
     private val ruleController = GridRuleController(coroutineScope, updateBufferController, updateBuffer, gridWidth, gridHeight, CHUNK_SIZE)
 
     init {
-        val w = width / 2
-        val h = height / 2
+        val w = ((gridWidth * CHUNK_SIZE) / 2) - 1
+        val h = ((gridHeight * CHUNK_SIZE) / 2) - 1
         for (x in -w..w) {
             for (y in -h..h) {
 

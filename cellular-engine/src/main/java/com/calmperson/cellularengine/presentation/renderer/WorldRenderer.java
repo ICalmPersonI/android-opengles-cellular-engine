@@ -19,34 +19,26 @@ import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
 public class WorldRenderer extends Renderer {
 
     private final SimulationManagerValueProvider simValueProvider;
-
-    private final Matrix4 cameraProjection = new Matrix4();
+    private final Matrix4 cameraProjection;
 
     public WorldRenderer(SimulationManagerValueProvider simValueProvider) {
         super();
         this.simValueProvider = simValueProvider;
+        this.cameraProjection = new Matrix4();
     }
 
-    public void renderShapeFrame(ShaderProgram shapeShaderProgram) {
+    public void renderShapeFrame(ShaderProgram shapeShaderProgram, int frameThickness) {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
                 Simulation simulation = simValueProvider.getByChunkCoords(x, y);
                 if (simulation == null) continue;
-
-                int dx = x - simulation.getX() - simulation.getGridWidth() / 2;
-                int dy = y - simulation.getY() + simulation.getGridHeight() / 2;
-                byte[] state = simulation.getGrid().getChunk(dx, dy);
-                squareChunk.update(x, y, CELL_SIZE, state);
-                squareChunk.render(shapeShaderProgram);
-
-                int frameWidth = simulation.getGridWidth() * CHUNK_SIZE;
-                int frameHeight = simulation.getGridHeight() * CHUNK_SIZE;
-                float strokeWidth = 5f;
+                int width = simulation.getGridWidth() * CHUNK_SIZE;
+                int height = simulation.getGridHeight() * CHUNK_SIZE;
                 shapeFrame.update(
-                        simulation.getX(), simulation.getY(), frameWidth, frameHeight,
-                        CELL_SIZE, strokeWidth, Color.LIGHT_GRAY
+                        simulation.getX(), simulation.getY(), width, height,
+                        CELL_SIZE, frameThickness, Color.LIGHT_GRAY
                 );
                 shapeFrame.render(shapeShaderProgram);
             }
