@@ -30,11 +30,15 @@ public class CellularField(
         private const val MIN_ZOOM = 0.1f
         private const val MAX_ZOOM = 300f
 
-        private val DEFAULT_BACKGROUND_COLOR = Color.BLACK
+        private const val DEBUG_INFO_SCALE = 2f
 
+        private val DEFAULT_BACKGROUND_COLOR = Color.BLACK
 
         public val DEFAULT_GRID_COLOR: Color = Color(255f, 255f, 255f, 0.3f)
         public val DEFAULT_CHUNK_BORDER_COLOR: Color = Color(255f, 255f, 255f, 0.5f)
+
+        private val DEFAULT_SIMULATION_FRAME_COLOR = Color(211f, 211f, 211f, 0.5f)
+
 
         @JvmStatic
         private val glInfoBuffer = BufferUtils.newIntBuffer(16)
@@ -60,7 +64,7 @@ public class CellularField(
         public val backgroundColor: Color = DEFAULT_BACKGROUND_COLOR,
     )
 
-    private lateinit var camera: OrthographicCamera
+    private lateinit var worldCamera: OrthographicCamera
     private lateinit var uiCamera: OrthographicCamera
 
     private lateinit var pointShaderProgram: ShaderProgram
@@ -84,9 +88,9 @@ public class CellularField(
         height = Gdx.graphics.height
         width = Gdx.graphics.width
 
-        camera = OrthographicCamera()
-        camera.setToOrtho(false, width.toFloat(), height.toFloat())
-        camera.position.set(0f, 0f, 0f)
+        worldCamera = OrthographicCamera()
+        worldCamera.setToOrtho(false, width.toFloat(), height.toFloat())
+        worldCamera.position.set(0f, 0f, 0f)
 
         uiCamera = OrthographicCamera()
         uiCamera.setToOrtho(false, height.toFloat(), width.toFloat())
@@ -122,35 +126,41 @@ public class CellularField(
 
         profiler = GLProfiler(Gdx.graphics)
         profiler.enable()
+
     }
 
     override fun render() {
         profiler.reset()
 
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT or GL20.GL_DEPTH_BUFFER_BIT)
         renderBackground()
 
-        worldRenderer.calculateVisibleChunksBounds(
-            camera.position.x, camera.position.y, camera.zoom
-        )
-        worldRenderer.setCameraProjection(camera.combined)
+        val cameraX = worldCamera.position.x
+        val cameraY = worldCamera.position.y
+        val cameraZoom = worldCamera.zoom
+
+        worldRenderer.calculateVisibleChunksBounds(cameraX, cameraY, cameraZoom)
+        worldRenderer.setCameraProjection(worldCamera.combined)
 
         if (doesCellEqualPixel()) {
             worldRenderer.updateCache(config.backgroundColor, pointShaderProgram)
             worldRenderer.renderCache(metaChunkShaderProgram)
-            worldRenderer.renderLineFrame(pointShaderProgram)
         } else {
-            worldRenderer.straightRender(shapeShaderProgram)
-            worldRenderer.renderShapeFrame(shapeShaderProgram, 5)
+            worldRenderer.renderChunk(shapeShaderProgram)
         }
 
         Gdx.gl.glEnable(GL20.GL_BLEND)
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
-        if (camera.zoom < 3f) {
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE)
+
+        val frameThickness: Int = if (doesCellEqualPixel()) (0.25 * cameraZoom).toInt() else 5
+        worldRenderer.renderShapeFrame(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+
+        if (cameraZoom < 3f) {
             worldRenderer.renderGrid(gridShaderProgram)
-        } else if (camera.zoom < 15f) {
+        } else if (cameraZoom < 15f) {
             worldRenderer.renderChunkBorders(gridShaderProgram)
         }
+
         Gdx.gl.glDisable(GL20.GL_BLEND)
 
         uiCamera.update()
@@ -160,9 +170,9 @@ public class CellularField(
     override fun resize(width: Int, height: Int) {
         this.width = width
         this.height = height
-        camera.viewportWidth = width.toFloat()
-        camera.viewportHeight = height.toFloat()
-        camera.update()
+        worldCamera.viewportWidth = width.toFloat()
+        worldCamera.viewportHeight = height.toFloat()
+        worldCamera.update()
 
         uiCamera.viewportWidth = width.toFloat()
         uiCamera.viewportHeight = height.toFloat()
@@ -178,22 +188,22 @@ public class CellularField(
     }
 
     public fun moveCamera(deltaX: Float, deltaY: Float) {
-        camera.position.x += deltaX * camera.zoom
-        camera.position.y -= deltaY * camera.zoom
-        camera.update()
+        worldCamera.position.x += deltaX * worldCamera.zoom
+        worldCamera.position.y -= deltaY * worldCamera.zoom
+        worldCamera.update()
     }
 
     public fun setZoom(scaleFactor: Float) {
-        val zoom = (camera.zoom * scaleFactor).coerceIn(MIN_ZOOM, MAX_ZOOM)
-        camera.zoom = zoom
-        camera.update()
+        val zoom = (worldCamera.zoom * scaleFactor).coerceIn(MIN_ZOOM, MAX_ZOOM)
+        worldCamera.zoom = zoom
+        worldCamera.update()
     }
 
-    public fun onClick(screenX: Float, screenY: Float, action: (x: Int, y: Int) -> Unit) {
-        val worldCoordinates = camera.unproject(Vector3(screenX, screenY, 0f))
+    public fun screenToWorld(screenX: Float, screenY: Float): Pair<Int, Int> {
+        val worldCoordinates = worldCamera.unproject(Vector3(screenX, screenY, 0f))
         val x = worldCoordinates.x / CELL_SIZE
         val y = worldCoordinates.y / CELL_SIZE
-        action(x.toInt(), y.toInt())
+        return Pair(x.toInt(), y.toInt())
     }
 
     private fun renderBackground() {
@@ -202,7 +212,7 @@ public class CellularField(
     }
 
     private fun renderDebugInformation() {
-        debugInfoFont.data.setScale(2f)
+        debugInfoFont.data.setScale(DEBUG_INFO_SCALE)
         val x = uiCamera.position.x - width * 0.5f + 25f
         val y = uiCamera.position.y + height * 0.5f - 25f
 
@@ -210,10 +220,10 @@ public class CellularField(
         debugInformationBatch.begin()
         with(debugInfoFont) {
             draw(debugInformationBatch, "FPS: " + Gdx.graphics.framesPerSecond, x, y)
-            draw(debugInformationBatch, "Zoom: " + camera.zoom, x, y - 30f)
+            draw(debugInformationBatch, "Zoom: " + worldCamera.zoom, x, y - 30f)
             draw(debugInformationBatch, "Point render type: " + doesCellEqualPixel(), x, y - 60f)
-            draw(debugInformationBatch, "x: " + camera.position.x, x, y - 90f)
-            draw(debugInformationBatch, "y: " + camera.position.y, x, y - 120f)
+            draw(debugInformationBatch, "x: " + worldCamera.position.x, x, y - 90f)
+            draw(debugInformationBatch, "y: " + worldCamera.position.y, x, y - 120f)
             draw(debugInformationBatch, "Draw calls: " + profiler.drawCalls, x, y - 150f)
             draw(debugInformationBatch, "Max texture image unit: " + getMaxTextureImageUnits(), x, y - 180f)
         }
@@ -230,9 +240,9 @@ public class CellularField(
     }
 
     private fun doesCellEqualPixel(): Boolean {
-        val zoomX = (CELL_SIZE * width) / camera.viewportWidth
-        val zoomY = (CELL_SIZE * height) / camera.viewportHeight
-        return camera.zoom >= max(zoomY, zoomX)
+        val zoomX = (CELL_SIZE * width) / worldCamera.viewportWidth
+        val zoomY = (CELL_SIZE * height) / worldCamera.viewportHeight
+        return worldCamera.zoom >= max(zoomY, zoomX)
     }
 
 }

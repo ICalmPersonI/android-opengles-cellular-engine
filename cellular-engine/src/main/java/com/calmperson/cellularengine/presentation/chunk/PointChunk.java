@@ -9,8 +9,9 @@ import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.calmperson.cellularengine.data.repository.CellStateRepository;
+import com.calmperson.cellularengine.presentation.Renderable;
 
-public class PointChunk implements Chunk {
+public class PointChunk implements Renderable {
 
     private final float[] vertices = new float[CHUNK_SIZE * CHUNK_SIZE * 4 * 2];
     private final Mesh mesh = new Mesh(

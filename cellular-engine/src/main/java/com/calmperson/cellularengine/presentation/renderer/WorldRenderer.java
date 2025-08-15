@@ -15,6 +15,8 @@ import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
 import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
 
+import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
+
 
 public class WorldRenderer extends Renderer {
 
@@ -27,44 +29,32 @@ public class WorldRenderer extends Renderer {
         this.cameraProjection = new Matrix4();
     }
 
-    public void renderShapeFrame(ShaderProgram shapeShaderProgram, int frameThickness) {
+    private final ShortOpenHashSet renderedSimulationFrames = new ShortOpenHashSet();
+
+    public void renderShapeFrame(ShaderProgram shapeShaderProgram, Color color, int frameThickness) {
+        renderedSimulationFrames.clear();
+
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
                 Simulation simulation = simValueProvider.getByChunkCoords(x, y);
-                if (simulation == null) continue;
+                if (simulation == null || renderedSimulationFrames.contains(simulation.getId())) continue;
+
                 int width = simulation.getGridWidth() * CHUNK_SIZE;
                 int height = simulation.getGridHeight() * CHUNK_SIZE;
                 shapeFrame.update(
-                        simulation.getX(), simulation.getY(), width, height,
-                        CELL_SIZE, frameThickness, Color.LIGHT_GRAY
+                        simulation.getChunkX(), simulation.getChunkY(), width, height,
+                        CELL_SIZE, frameThickness, color
                 );
                 shapeFrame.render(shapeShaderProgram);
+
+                renderedSimulationFrames.add(simulation.getId());
             }
         }
     }
 
-    public void renderLineFrame(ShaderProgram pointShaderProgram) {
-        pointShaderProgram.bind();
-        pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-        for (int x = minChunkX; x <= maxChunkX; x++) {
-            for (int y = minChunkY; y <= maxChunkY; y++) {
-                Simulation simulation = simValueProvider.getByChunkCoords(x, y);
-                if (simulation == null) continue;
-
-                int frameWidth = simulation.getGridWidth() * CHUNK_SIZE;
-                int frameHeight = simulation.getGridHeight() * CHUNK_SIZE;
-                lineFrame.update(
-                        simulation.getX(), simulation.getY(), frameWidth, frameHeight,
-                        CELL_SIZE, Color.LIGHT_GRAY
-                );
-                lineFrame.render(pointShaderProgram);
-            }
-        }
-    }
-
-    public void straightRender(ShaderProgram shapeShaderProgram) {
+    public void renderChunk(ShaderProgram shapeShaderProgram) {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         for (int x = minChunkX; x <= maxChunkX; x++) {
@@ -72,8 +62,8 @@ public class WorldRenderer extends Renderer {
                 Simulation simulation = simValueProvider.getByChunkCoords(x, y);
                 if (simulation == null) continue;
 
-                int dx = x - simulation.getX() - simulation.getGridWidth() / 2;
-                int dy = y - simulation.getY() + simulation.getGridHeight() / 2;
+                int dx = x - simulation.getChunkX() - simulation.getGridWidth() / 2;
+                int dy = y - simulation.getChunkY() + simulation.getGridHeight() / 2;
                 byte[] state = simulation.getGrid().getChunk(dx, dy);
                 squareChunk.update(x, y, CELL_SIZE, state);
                 squareChunk.render(shapeShaderProgram);
@@ -89,8 +79,8 @@ public class WorldRenderer extends Renderer {
             for (int y = minChunkY; y <= maxChunkY; y++) {
                 Simulation simulation = simValueProvider.getByChunkCoords(x, y);
                 if (simulation == null) continue;
-                int dx = x - simulation.getX() - simulation.getGridWidth() / 2;
-                int dy = y - simulation.getY() + simulation.getGridHeight() / 2;
+                int dx = x - simulation.getChunkX() - simulation.getGridWidth() / 2;
+                int dy = y - simulation.getChunkY() + simulation.getGridHeight() / 2;
 
                 FrameBuffer fb = getOrCreateFrameBuffer(x, y);
                 SpatialGrid grid = simulation.getGrid();

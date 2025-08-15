@@ -11,8 +11,9 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.calmperson.cellularengine.presentation.Renderable;
 
-public class MetaChunk implements Chunk {
+public class MetaChunk implements Renderable {
 
     public static final int HEIGHT;
     public static final int WIDTH;

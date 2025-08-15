@@ -16,8 +16,6 @@ public class UpdateBuffer {
 
     private final int width;
     private final int height;
-    private final int totalWidth;
-    private final int totalHeight;
     private final int widthOffset;
     private final int heighOffset;
     private final int chunkSize;
@@ -30,8 +28,6 @@ public class UpdateBuffer {
     public UpdateBuffer(int width, int height, int chunkSize) {
         this.width = width + 1;
         this.height = height + 1;
-        this.totalWidth = width * chunkSize;
-        this.totalHeight = height * chunkSize;
         this.widthOffset = width / 2;
         this.heighOffset = height / 2;
         this.chunkSize = chunkSize;
@@ -52,7 +48,7 @@ public class UpdateBuffer {
     public final void put(int worldX, int worldY, byte value) {
         int chunkX = (worldX >> chunkSizeLog2) + widthOffset;
         int chunkY = (worldY >> chunkSizeLog2) + heighOffset;
-        if (chunkX < 0 || chunkX >= totalWidth || chunkY < 0 || chunkY >= totalHeight) return;
+        if (chunkX < 0 || chunkX >= width - 1 || chunkY < 0 || chunkY >= height - 1) return;
         int chunkIndex = chunkY * width + chunkX;
         byte[] chunk = chunks[chunkIndex];
 

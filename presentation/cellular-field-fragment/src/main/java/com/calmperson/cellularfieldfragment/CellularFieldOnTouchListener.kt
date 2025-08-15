@@ -61,12 +61,11 @@ class CellularFieldOnTouchListener(
     }
 
     fun openSimulationControlDialogOrCreateSimulation(screenX: Float, screenY: Float) {
-        field.onClick(screenX, screenY) { worldX, worldY ->
-            if (viewModel.simulationManager.get(worldX, worldY) == null) {
-                openCreateNewSimulationDialog(worldX, worldY)
-            } else {
-                openSimulationControlDialog(worldX, worldY)
-            }
+        val (worldX, worldY) = field.screenToWorld(screenX, screenY)
+        if (viewModel.simulationManager.get(worldX, worldY) == null) {
+            openCreateNewSimulationDialog(worldX, worldY)
+        } else {
+            openSimulationControlDialog(worldX, worldY)
         }
     }
 
@@ -91,7 +90,7 @@ class CellularFieldOnTouchListener(
     }
 
     fun addCells(screenX: Float, screenY: Float, size: Int) {
-        field.onClick(screenX, screenY) { worldX, worldY ->
+        val (worldX, worldY) = field.screenToWorld(screenX, screenY)
             /*
             viewModel.addCells(
                 start = x.toInt() + -size,
@@ -101,11 +100,10 @@ class CellularFieldOnTouchListener(
             )
 
              */
-        }
     }
 
     fun removeCells(screenX: Float, screenY: Float, size: Int) {
-        field.onClick(screenX, screenY) { worldX, worldY ->
+        val (worldX, worldY) = field.screenToWorld(screenX, screenY)
             /*
             viewModel.removeCells(
                 start = x.toInt() + -size,
@@ -115,7 +113,6 @@ class CellularFieldOnTouchListener(
             )
 
              */
-        }
     }
 
 }

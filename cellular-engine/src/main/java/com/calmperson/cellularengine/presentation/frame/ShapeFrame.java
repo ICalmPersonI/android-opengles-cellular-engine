@@ -8,8 +8,9 @@ import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.calmperson.cellularengine.presentation.Renderable;
 
-public class ShapeFrame {
+public class ShapeFrame implements Renderable {
 
     private final float[] vertices = new float[4 * 4 * 7];
     private final short[] indices = new short[4 * 6];
@@ -36,13 +37,13 @@ public class ShapeFrame {
                 endY = (chunkY * CHUNK_SIZE - height) * cellSize;
             } else if (i == 2) {
                 startX = (chunkX * CHUNK_SIZE) * cellSize;
-                startY = (chunkY * CHUNK_SIZE) * cellSize;
+                startY = (chunkY * CHUNK_SIZE - thickness) * cellSize;
                 endX = (chunkX * CHUNK_SIZE + thickness) * cellSize;
                 endY = (chunkY * CHUNK_SIZE - height) * cellSize;
             } else {
-                startX = (chunkX * CHUNK_SIZE) * cellSize;
+                startX = (chunkX * CHUNK_SIZE + thickness) * cellSize;
                 startY = (chunkY * CHUNK_SIZE - height) * cellSize;
-                endX = (chunkX * CHUNK_SIZE + width) * cellSize;
+                endX = (chunkX * CHUNK_SIZE + width - thickness) * cellSize;
                 endY = (chunkY * CHUNK_SIZE - height + thickness) * cellSize;
             }
 
@@ -63,10 +64,12 @@ public class ShapeFrame {
         mesh.setIndices(indices, 0, 4 * 6);
     }
 
+    @Override
     public void render(ShaderProgram sp) {
         mesh.render(sp, GL20.GL_TRIANGLES);
     }
 
+    @Override
     public void dispose() {
         mesh.dispose();
     }

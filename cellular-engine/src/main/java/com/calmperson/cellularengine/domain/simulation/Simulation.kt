@@ -96,14 +96,6 @@ public class Simulation(
         updateBufferController.addCells(list)
     }
 
-    public fun getY(): Int {
-        return chunkY
-    }
-
-    public fun getX(): Int {
-        return chunkX
-    }
-
     public fun getGrid(): SpatialGrid {
         return spatialGridDoubleBuffer.getActive()
     }

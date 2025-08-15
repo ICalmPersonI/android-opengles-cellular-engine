@@ -57,22 +57,23 @@ public class MutableSpatialGrid implements SpatialGrid {
 
     @Override
     public final long getCellState(int worldX, int worldY) {
-         int mask = chunkSize - 1;
-         int chunkX = (worldX >> chunkSizeLog2) + widthOffset;
-         int chunkY = (worldY >> chunkSizeLog2) + heighOffset;
-         int cellX = worldX & mask;
-         int cellY = worldY & mask;
+        int mask = chunkSize - 1;
+        int chunkX = (worldX >> chunkSizeLog2) + widthOffset;
+        int chunkY = (worldY >> chunkSizeLog2) + heighOffset;
+        int cellX = worldX & mask;
+        int cellY = worldY & mask;
 
-         byte[] center = chunks[chunkY * width + chunkX];
+        if (chunkY < 0 || chunkY >= height - 1 || chunkX < 0 || chunkX >= width - 1) return ((long) 0 << 16) | (0);
 
-         byte state = center[cellY * chunkSize + cellX];
+        byte[] center = chunks[chunkY * width + chunkX];
+
+        byte state = center[cellY * chunkSize + cellX];
 
         int count = 0;
-
         if (cellX > 1 && cellX < CHUNK_SIZE - 2 && cellY > 1 && cellY < CHUNK_SIZE - 2) {
-             int rowUp = (cellY - 1) * chunkSize;
-             int rowDown = (cellY + 1) * chunkSize;
-             int rowMid = cellY * chunkSize;
+            int rowUp = (cellY - 1) * chunkSize;
+            int rowDown = (cellY + 1) * chunkSize;
+            int rowMid = cellY * chunkSize;
 
             count += center[rowUp + (cellX - 1)] != DEAD_CELL ? 1 : 0;
             count += center[rowUp + cellX] != DEAD_CELL ? 1 : 0;
@@ -86,33 +87,50 @@ public class MutableSpatialGrid implements SpatialGrid {
             count += center[rowDown + (cellX + 1)] != DEAD_CELL ? 1 : 0;
 
         } else {
-             int globalXm1 = worldX - 1;
-             int globalXp1 = worldX + 1;
-             int globalYm1 = worldY - 1;
-             int globalYp1 = worldY + 1;
+            int globalXm1 = worldX - 1;
+            int globalXp1 = worldX + 1;
+            int globalYm1 = worldY - 1;
+            int globalYp1 = worldY + 1;
 
-             int leftChunk = (globalXm1 >> chunkSizeLog2) + widthOffset;
-             int rightChunk = (globalXp1 >> chunkSizeLog2) + widthOffset;
-             int topChunk = (globalYp1 >> chunkSizeLog2) + heighOffset;
-             int bottomChunk = (globalYm1 >> chunkSizeLog2) + heighOffset;
+            int leftChunk = (globalXm1 >> chunkSizeLog2) + widthOffset;
+            int rightChunk = (globalXp1 >> chunkSizeLog2) + widthOffset;
+            int topChunk = (globalYp1 >> chunkSizeLog2) + heighOffset;
+            int bottomChunk = (globalYm1 >> chunkSizeLog2) + heighOffset;
 
-             int lx = globalXm1 & mask;
-             int cx = worldX & mask;
-             int rx = globalXp1 & mask;
-             int ty = globalYp1 & mask;
-             int cy = worldY & mask;
-             int by = globalYm1 & mask;
+            int lx = globalXm1 & mask;
+            int cx = worldX & mask;
+            int rx = globalXp1 & mask;
+            int ty = globalYp1 & mask;
+            int cy = worldY & mask;
+            int by = globalYm1 & mask;
 
-            count += chunks[bottomChunk * width + leftChunk][by * chunkSize + lx] != DEAD_CELL ? 1 : 0;
-            count += chunks[bottomChunk * width + chunkX][by * chunkSize + cx] != DEAD_CELL ? 1 : 0;
-            count += chunks[bottomChunk * width + rightChunk][by * chunkSize + rx] != DEAD_CELL ? 1 : 0;
 
-            count += chunks[chunkY * width + leftChunk][cy * chunkSize + lx] != DEAD_CELL ? 1 : 0;
-            count += chunks[chunkY * width + rightChunk][cy * chunkSize + rx] != DEAD_CELL ? 1 : 0;
+            if (bottomChunk >= 0 && bottomChunk < height && leftChunk >= 0 && leftChunk < width) {
+                count += chunks[bottomChunk * width + leftChunk][by * chunkSize + lx] != DEAD_CELL ? 1 : 0;
+            }
+            if (bottomChunk >= 0 && bottomChunk < height) {
+                count += chunks[bottomChunk * width + chunkX][by * chunkSize + cx] != DEAD_CELL ? 1 : 0;
+            }
+            if (bottomChunk >= 0 && bottomChunk < height && rightChunk >= 0 && rightChunk < width) {
+                count += chunks[bottomChunk * width + rightChunk][by * chunkSize + rx] != DEAD_CELL ? 1 : 0;
+            }
 
-            count += chunks[topChunk * width + leftChunk][ty * chunkSize + lx] != DEAD_CELL ? 1 : 0;
-            count += chunks[topChunk * width + chunkX][ty * chunkSize + cx] != DEAD_CELL ? 1 : 0;
-            count += chunks[topChunk * width + rightChunk][ty * chunkSize + rx] != DEAD_CELL ? 1 : 0;
+            if (leftChunk >= 0 && leftChunk < width) {
+                count += chunks[chunkY * width + leftChunk][cy * chunkSize + lx] != DEAD_CELL ? 1 : 0;
+            }
+            if (rightChunk >= 0 && rightChunk < width) {
+                count += chunks[chunkY * width + rightChunk][cy * chunkSize + rx] != DEAD_CELL ? 1 : 0;
+            }
+
+            if (topChunk >= 0 && topChunk < height && leftChunk >= 0 && leftChunk < width) {
+                count += chunks[topChunk * width + leftChunk][ty * chunkSize + lx] != DEAD_CELL ? 1 : 0;
+            }
+            if (topChunk >= 0 && topChunk < height) {
+                count += chunks[topChunk * width + chunkX][ty * chunkSize + cx] != DEAD_CELL ? 1 : 0;
+            }
+            if (topChunk >= 0 && topChunk < height && rightChunk >= 0 && rightChunk < width) {
+                count += chunks[topChunk * width + rightChunk][ty * chunkSize + rx] != DEAD_CELL ? 1 : 0;
+            }
         }
 
         return ((long) count << 16) | (state & 0xFF);

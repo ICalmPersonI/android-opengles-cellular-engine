@@ -11,8 +11,9 @@ import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.calmperson.cellularengine.presentation.CellularField;
+import com.calmperson.cellularengine.presentation.Renderable;
 
-public class ChunkGrid implements Chunk {
+public class ChunkGrid implements Renderable {
 
     public final static float DEFAULT_GRID_LINE_WIDTH = 0.5f;
     public final static float DEFAULT_CHUNK_BORDER_LINE_WIDTH = 1f;
