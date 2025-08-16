@@ -32,7 +32,8 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         return initializeForView(field).apply {
             setOnTouchListener(
                 CellularFieldOnTouchListener(
-                    viewModel, field, parentFragmentManager, requireContext(),
+                    this@CellularFieldFragmentApplication,
+                    viewModel, field, requireContext(),
                 )
             )
         }

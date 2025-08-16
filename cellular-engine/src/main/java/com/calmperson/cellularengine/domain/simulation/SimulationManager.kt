@@ -48,9 +48,9 @@ public class SimulationManager(
     private fun addIndicesToLookupTable(simulation: Simulation) {
         val chunkX = simulation.chunkX
         val chunkY = simulation.chunkY
-        for (dx in 0..simulation.gridWidth) {
-            for (dy in 0..simulation.gridHeight) {
-                lookup.put(pack(chunkX + dx, chunkY - dy), simulation)
+        for (dx in 0 until simulation.gridWidth) {
+            for (dy in 0 until simulation.gridHeight) {
+                lookup.put(pack(chunkX + dx, chunkY + dy), simulation)
             }
         }
     }

@@ -15,7 +15,7 @@ import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
 import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
 
-import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
+import it.unimi.dsi.fastutil.shorts.ShortLinkedOpenHashSet;
 
 
 public class WorldRenderer extends Renderer {
@@ -29,7 +29,7 @@ public class WorldRenderer extends Renderer {
         this.cameraProjection = new Matrix4();
     }
 
-    private final ShortOpenHashSet renderedSimulationFrames = new ShortOpenHashSet();
+    private final ShortLinkedOpenHashSet renderedSimulationFrames = new ShortLinkedOpenHashSet();
 
     public void renderShapeFrame(ShaderProgram shapeShaderProgram, Color color, int frameThickness) {
         renderedSimulationFrames.clear();
@@ -63,7 +63,7 @@ public class WorldRenderer extends Renderer {
                 if (simulation == null) continue;
 
                 int dx = x - simulation.getChunkX() - simulation.getGridWidth() / 2;
-                int dy = y - simulation.getChunkY() + simulation.getGridHeight() / 2;
+                int dy = y - simulation.getChunkY() - simulation.getGridHeight() / 2;
                 byte[] state = simulation.getGrid().getChunk(dx, dy);
                 squareChunk.update(x, y, CELL_SIZE, state);
                 squareChunk.render(shapeShaderProgram);
@@ -80,7 +80,7 @@ public class WorldRenderer extends Renderer {
                 Simulation simulation = simValueProvider.getByChunkCoords(x, y);
                 if (simulation == null) continue;
                 int dx = x - simulation.getChunkX() - simulation.getGridWidth() / 2;
-                int dy = y - simulation.getChunkY() + simulation.getGridHeight() / 2;
+                int dy = y - simulation.getChunkY() - simulation.getGridHeight() / 2;
 
                 FrameBuffer fb = getOrCreateFrameBuffer(x, y);
                 SpatialGrid grid = simulation.getGrid();

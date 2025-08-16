@@ -21,30 +21,30 @@ public class ShapeFrame implements Renderable {
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
 
-    public void update(int chunkX, int chunkY, int width, int height, int cellSize, float thickness, Color frameColor) {
+    public void update(int startChunkX, int startChunkY, int width, int height, int cellSize, float thickness, Color frameColor) {
         float color = frameColor.toFloatBits();
         float startX, startY, endX, endY;
         for (int i = 0; i < 4; i++) {
-            if (i == 0) {
-                startX = (chunkX * CHUNK_SIZE) * cellSize;
-                startY = (chunkY * CHUNK_SIZE) * cellSize;
-                endX = (chunkX * CHUNK_SIZE + width - thickness) * cellSize;
-                endY = (chunkY * CHUNK_SIZE - thickness) * cellSize;
-            } else if (i == 1) {
-                startX = (chunkX * CHUNK_SIZE + width - thickness) * cellSize;
-                startY = (chunkY * CHUNK_SIZE) * cellSize;
-                endX = (chunkX * CHUNK_SIZE + width) * cellSize;
-                endY = (chunkY * CHUNK_SIZE - height) * cellSize;
-            } else if (i == 2) {
-                startX = (chunkX * CHUNK_SIZE) * cellSize;
-                startY = (chunkY * CHUNK_SIZE - thickness) * cellSize;
-                endX = (chunkX * CHUNK_SIZE + thickness) * cellSize;
-                endY = (chunkY * CHUNK_SIZE - height) * cellSize;
-            } else {
-                startX = (chunkX * CHUNK_SIZE + thickness) * cellSize;
-                startY = (chunkY * CHUNK_SIZE - height) * cellSize;
-                endX = (chunkX * CHUNK_SIZE + width - thickness) * cellSize;
-                endY = (chunkY * CHUNK_SIZE - height + thickness) * cellSize;
+            if (i == 0) { //up
+                startX = (startChunkX * CHUNK_SIZE) * cellSize;
+                startY = (startChunkY * CHUNK_SIZE) * cellSize;
+                endX = (startChunkX * CHUNK_SIZE + thickness) * cellSize;
+                endY = (startChunkY * CHUNK_SIZE + height) * cellSize;
+            } else if (i == 1) { // right
+                startX = (startChunkX * CHUNK_SIZE + thickness) * cellSize;
+                startY = (startChunkY * CHUNK_SIZE + height - thickness) * cellSize;
+                endX = (startChunkX * CHUNK_SIZE + width) * cellSize;
+                endY = (startChunkY * CHUNK_SIZE + height) * cellSize;
+            } else if (i == 2) { // bottom
+                startX = (startChunkX * CHUNK_SIZE + width) * cellSize;
+                startY = (startChunkY * CHUNK_SIZE + height - thickness) * cellSize;
+                endX = (startChunkX * CHUNK_SIZE + width - thickness) * cellSize;
+                endY = (startChunkY * CHUNK_SIZE) * cellSize;
+            } else { // left
+                startX = (startChunkX * CHUNK_SIZE + width - thickness) * cellSize;
+                startY = (startChunkY * CHUNK_SIZE) * cellSize;
+                endX = (startChunkX * CHUNK_SIZE + thickness) * cellSize;
+                endY = (startChunkY * CHUNK_SIZE + thickness) * cellSize;
             }
 
             int vOffset = i * 16;

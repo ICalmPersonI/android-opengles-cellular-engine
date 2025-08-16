@@ -5,13 +5,14 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
-import androidx.fragment.app.FragmentManager
+import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.backends.android.AndroidFragmentApplication
 import com.calmperson.cellularengine.presentation.CellularField
 
 class CellularFieldOnTouchListener(
+    private val fragment: AndroidFragmentApplication,
     private val viewModel: CellularFieldFragmentViewModel,
     private val field: CellularField,
-    private val fragmentManager: FragmentManager,
     context: Context
 ) : View.OnTouchListener {
 
@@ -32,7 +33,7 @@ class CellularFieldOnTouchListener(
             }
 
             override fun onLongPress(e: MotionEvent) {
-                openSimulationControlDialogOrCreateSimulation(e.x, e.y)
+                openSimulationControlOrCreateSimulationDialog(e.x, e.y)
             }
         }
     )
@@ -60,37 +61,42 @@ class CellularFieldOnTouchListener(
         return true
     }
 
-    fun openSimulationControlDialogOrCreateSimulation(screenX: Float, screenY: Float) {
-        val (worldX, worldY) = field.screenToWorld(screenX, screenY)
-        if (viewModel.simulationManager.get(worldX, worldY) == null) {
-            openCreateNewSimulationDialog(worldX, worldY)
-        } else {
-            openSimulationControlDialog(worldX, worldY)
+    fun openSimulationControlOrCreateSimulationDialog(screenX: Float, screenY: Float) {
+        Gdx.app.postRunnable {
+            val (x, y) = field.screenToWorld(screenX, screenY)
+            fragment.runOnUiThread {
+                if (viewModel.simulationManager.get(x, y) == null) {
+                    openCreateNewSimulationDialog(x, y)
+                } else {
+                    openSimulationControlDialog(x, y)
+                }
+            }
         }
+    }
+
+    private fun moveCamera(deltaX: Float, deltaY: Float) = Gdx.app.postRunnable {
+        field.moveCamera(deltaX, deltaY)
+    }
+
+    private fun setZoom(scaleFactor: Float) = Gdx.app.postRunnable {
+        field.setZoom(scaleFactor)
     }
 
     private fun openSimulationControlDialog(worldX: Int, worldY: Int) {
         SimulationControlDialogFragment.newInstance(
             worldX, worldY
-        ).show(fragmentManager, CreateNewSimulationDialogFragment.TAG)
+        ).show(fragment.parentFragmentManager, CreateNewSimulationDialogFragment.TAG)
     }
 
-    fun openCreateNewSimulationDialog(worldX: Int, worldY: Int) {
+    private fun openCreateNewSimulationDialog(worldX: Int, worldY: Int) {
         CreateNewSimulationDialogFragment.newInstance(
             worldX, worldY
-        ).show(fragmentManager, CreateNewSimulationDialogFragment.TAG)
+        ).show(fragment.parentFragmentManager, CreateNewSimulationDialogFragment.TAG)
     }
 
-    private fun moveCamera(deltaX: Float, deltaY: Float) {
-        field.moveCamera(deltaX, deltaY)
-    }
-
-    private fun setZoom(scaleFactor: Float) {
-        field.setZoom(scaleFactor)
-    }
-
-    fun addCells(screenX: Float, screenY: Float, size: Int) {
-        val (worldX, worldY) = field.screenToWorld(screenX, screenY)
+    fun addCells(screenX: Float, screenY: Float, size: Int) = Gdx.app.postRunnable {
+        fragment.runOnUiThread {
+            val (worldX, worldY) = field.screenToWorld(screenX, screenY)
             /*
             viewModel.addCells(
                 start = x.toInt() + -size,
@@ -100,10 +106,12 @@ class CellularFieldOnTouchListener(
             )
 
              */
+        }
     }
 
-    fun removeCells(screenX: Float, screenY: Float, size: Int) {
-        val (worldX, worldY) = field.screenToWorld(screenX, screenY)
+    fun removeCells(screenX: Float, screenY: Float, size: Int) = Gdx.app.postRunnable  {
+        fragment.runOnUiThread {
+            val (worldX, worldY) = field.screenToWorld(screenX, screenY)
             /*
             viewModel.removeCells(
                 start = x.toInt() + -size,
@@ -113,6 +121,7 @@ class CellularFieldOnTouchListener(
             )
 
              */
+        }
     }
 
 }
