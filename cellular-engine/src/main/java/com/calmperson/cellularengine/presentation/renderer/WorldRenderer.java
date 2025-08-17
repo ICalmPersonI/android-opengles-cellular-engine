@@ -10,22 +10,24 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.cellularengine.domain.simulation.SimulationManagerValueProvider;
+import com.calmperson.cellularengine.domain.simulation.SimulationBounds;
+import com.calmperson.cellularengine.domain.simulation.lookuptable.SimulationLookupTable;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
 import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
+import com.calmperson.cellularengine.triplebuffer.TripleBufferActiveBufferValueProvider;
 
 import it.unimi.dsi.fastutil.shorts.ShortLinkedOpenHashSet;
 
 
 public class WorldRenderer extends Renderer {
 
-    private final SimulationManagerValueProvider simValueProvider;
+    private final TripleBufferActiveBufferValueProvider<SimulationLookupTable> simulationLookupTableProvider;
     private final Matrix4 cameraProjection;
 
-    public WorldRenderer(SimulationManagerValueProvider simValueProvider) {
+    public WorldRenderer(TripleBufferActiveBufferValueProvider<SimulationLookupTable> simulationLookupTableProvider) {
         super();
-        this.simValueProvider = simValueProvider;
+        this.simulationLookupTableProvider = simulationLookupTableProvider;
         this.cameraProjection = new Matrix4();
     }
 
@@ -36,15 +38,20 @@ public class WorldRenderer extends Renderer {
 
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+
+        SimulationLookupTable lookupTable = simulationLookupTableProvider.getActiveBuffer();
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
-                Simulation simulation = simValueProvider.getByChunkCoords(x, y);
-                if (simulation == null || renderedSimulationFrames.contains(simulation.getId())) continue;
+                SimulationBounds simulationBounds = lookupTable.getByChunk(x, y);
+                if (simulationBounds == null) continue;
+
+                Simulation simulation = simulationBounds.getSimulation();
+                if (renderedSimulationFrames.contains(simulation.getId())) continue;
 
                 int width = simulation.getGridWidth() * CHUNK_SIZE;
                 int height = simulation.getGridHeight() * CHUNK_SIZE;
                 shapeFrame.update(
-                        simulation.getChunkX(), simulation.getChunkY(), width, height,
+                        simulationBounds.getStartChunk(),simulationBounds.getTopChunk(), width, height,
                         CELL_SIZE, frameThickness, color
                 );
                 shapeFrame.render(shapeShaderProgram);
@@ -57,13 +64,17 @@ public class WorldRenderer extends Renderer {
     public void renderChunk(ShaderProgram shapeShaderProgram) {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+
+        SimulationLookupTable lookupTable = simulationLookupTableProvider.getActiveBuffer();
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
-                Simulation simulation = simValueProvider.getByChunkCoords(x, y);
-                if (simulation == null) continue;
+                SimulationBounds simulationBounds = lookupTable.getByChunk(x, y);
+                if (simulationBounds == null) continue;
 
-                int dx = x - simulation.getChunkX() - simulation.getGridWidth() / 2;
-                int dy = y - simulation.getChunkY() - simulation.getGridHeight() / 2;
+                Simulation simulation = simulationBounds.getSimulation();
+
+                int dx = x - simulationBounds.getStartChunk() - simulation.getGridWidth() / 2;
+                int dy = y - simulationBounds.getTopChunk() - simulation.getGridHeight() / 2;
                 byte[] state = simulation.getGrid().getChunk(dx, dy);
                 squareChunk.update(x, y, CELL_SIZE, state);
                 squareChunk.render(shapeShaderProgram);
@@ -75,12 +86,19 @@ public class WorldRenderer extends Renderer {
         pointShaderProgram.bind();
         pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFrameBufferProjection);
 
+        SimulationLookupTable lookupTable = simulationLookupTableProvider.getActiveBuffer();
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
-                Simulation simulation = simValueProvider.getByChunkCoords(x, y);
-                if (simulation == null) continue;
-                int dx = x - simulation.getChunkX() - simulation.getGridWidth() / 2;
-                int dy = y - simulation.getChunkY() - simulation.getGridHeight() / 2;
+                SimulationBounds simulationBounds = lookupTable.getByChunk(x, y);
+                if (simulationBounds == null) {
+                    removeFrameBuffer(x, y);
+                    continue;
+                }
+
+                Simulation simulation = simulationBounds.getSimulation();
+
+                int dx = x - simulationBounds.getStartChunk() - simulation.getGridWidth() / 2;
+                int dy = y - simulationBounds.getTopChunk() - simulation.getGridHeight() / 2;
 
                 FrameBuffer fb = getOrCreateFrameBuffer(x, y);
                 SpatialGrid grid = simulation.getGrid();

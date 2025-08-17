@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.calmperson.cellularengine.ErrorBroadcast
 import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.data.repository.SimulationRepositoryImpl
+import com.calmperson.cellularengine.domain.simulation.lookuptable.SimulationLookupTableTripleBuffer
 import com.calmperson.cellularengine.domain.simulation.SimulationManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,10 +17,12 @@ class CellularFieldFragmentViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val simulationRepository = SimulationRepositoryImpl()
-    val simulationManager = SimulationManager(simulationRepository)
+    val simulationLookupTableTripleBuffer = SimulationLookupTableTripleBuffer()
+    val simulationManager = SimulationManager(simulationRepository, simulationLookupTableTripleBuffer)
 
     var fieldMode: FieldMode = FieldMode.MOVE
     var cellBrushSize: Int = 0
+    var selectedSimulationId: Short = -1
 
     private val _isRunning: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
@@ -27,8 +30,8 @@ class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     init {
+        createWindow(0, 0, 128, 128)
         createWindow(1500, 1500, 1000, 1000)
-        createWindow(0, 0, 1000, 1000)
         createWindow(-1500, -1500, 1000, 1000)
     }
 

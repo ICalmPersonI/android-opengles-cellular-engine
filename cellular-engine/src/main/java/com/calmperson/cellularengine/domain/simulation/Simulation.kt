@@ -18,7 +18,7 @@ import kotlin.math.sqrt
 
 public class Simulation(
     public val id: Short,
-    public val chunkX: Int, public val chunkY: Int,
+    public var chunkX: Int, public var chunkY: Int,
     width: Int, height: Int,
     coroutineScope: CoroutineScope,
 ) {
@@ -98,6 +98,14 @@ public class Simulation(
 
     public fun getGrid(): SpatialGrid {
         return spatialGridDoubleBuffer.getActive()
+    }
+
+    public fun markAllChunksDirty() {
+        if (!ruleController.isRunning) {
+            spatialGridDoubleBuffer.getActive().markAllChunksDirty()
+            return
+        }
+        updateBufferController.markAllChunksDirty()
     }
 
     public fun clear() {

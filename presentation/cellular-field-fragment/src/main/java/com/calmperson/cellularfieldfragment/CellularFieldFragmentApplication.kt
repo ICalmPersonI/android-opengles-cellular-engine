@@ -20,7 +20,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
     private val viewModel: CellularFieldFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val field: CellularField by lazy {
         val config = CellularField.Config()
-        CellularField(config, viewModel.simulationManager)
+        CellularField(config, viewModel.simulationLookupTableTripleBuffer)
     }
 
     override fun onCreateView(

@@ -12,14 +12,15 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
-import com.calmperson.cellularengine.domain.simulation.SimulationManagerValueProvider
+import com.calmperson.cellularengine.domain.simulation.lookuptable.SimulationLookupTable
 import com.calmperson.cellularengine.presentation.renderer.WorldRenderer
+import com.calmperson.cellularengine.triplebuffer.TripleBuffer
 import kotlin.math.max
 
 
 public class CellularField(
     private val config: Config,
-    private val simulationManagerValueProvider: SimulationManagerValueProvider
+    private val simulationLookupTipleBuffer: TripleBuffer<SimulationLookupTable>
 ) : ApplicationAdapter() {
 
     public companion object {
@@ -119,7 +120,7 @@ public class CellularField(
             }
         )
 
-        worldRenderer = WorldRenderer(simulationManagerValueProvider)
+        worldRenderer = WorldRenderer(simulationLookupTipleBuffer)
 
         debugInformationBatch = SpriteBatch()
         debugInfoFont = BitmapFont()
@@ -165,6 +166,8 @@ public class CellularField(
 
         uiCamera.update()
         renderDebugInformation()
+
+        simulationLookupTipleBuffer.swap()
     }
 
     override fun resize(width: Int, height: Int) {

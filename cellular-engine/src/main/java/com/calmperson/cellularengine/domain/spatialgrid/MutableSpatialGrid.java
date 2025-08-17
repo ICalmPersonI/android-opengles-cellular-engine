@@ -187,6 +187,11 @@ public class MutableSpatialGrid implements SpatialGrid {
         return res;
     }
 
+
+    public void markAllChunksDirty() {
+        Arrays.fill(isDirty, true);
+    }
+
     public final void replace(UpdateBuffer nextBuffer) {
         byte[][] next = nextBuffer.getChunks();
         int[][] nextStat = nextBuffer.getStatistic();

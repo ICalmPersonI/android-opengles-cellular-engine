@@ -40,36 +40,56 @@ class CellularFieldOnTouchListener(
 
     override fun onTouch(view: View?, event: MotionEvent?): Boolean {
         if (event == null) return false
-
-        val x = event.x
-        val y = event.y
+        if (event.action == MotionEvent.ACTION_UP) {
+            viewModel.selectedSimulationId = -1
+        }
+        val screenX = event.x
+        val screenY = event.y
         when (viewModel.fieldMode) {
             FieldMode.MOVE -> {
+                viewModel.selectedSimulationId.takeIf { it.toInt() != -1 }?.let {
+                    move(it, screenX, screenY)
+                }
                 scaleGestureDetector.onTouchEvent(event)
                 gestureDetector.onTouchEvent(event)
             }
 
             FieldMode.DRAW -> {
-                addCells(x, y, viewModel.cellBrushSize)
+                addCells(screenX, screenY, viewModel.cellBrushSize)
             }
 
             else -> {
-                removeCells(x, y, viewModel.cellBrushSize)
+                removeCells(screenX, screenY, viewModel.cellBrushSize)
             }
         }
 
         return true
     }
 
+    fun move(id: Short, screenX: Float, screenY: Float) {
+        Gdx.app.postRunnable {
+            val (x, y) = field.screenToWorld(screenX, screenY)
+            fragment.runOnUiThread {
+                viewModel.simulationManager.move(id, x, y)
+            }
+        }
+    }
+
     fun openSimulationControlOrCreateSimulationDialog(screenX: Float, screenY: Float) {
         Gdx.app.postRunnable {
             val (x, y) = field.screenToWorld(screenX, screenY)
             fragment.runOnUiThread {
+                viewModel.simulationLookupTableTripleBuffer.getActive().get(x, y)?.let {
+                    viewModel.selectedSimulationId = it.simulation.id
+                }
+                /*
                 if (viewModel.simulationManager.get(x, y) == null) {
                     openCreateNewSimulationDialog(x, y)
                 } else {
                     openSimulationControlDialog(x, y)
                 }
+
+                 */
             }
         }
     }

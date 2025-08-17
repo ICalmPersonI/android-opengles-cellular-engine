@@ -1,58 +1,55 @@
 package com.calmperson.cellularengine.domain.simulation
 
 import com.calmperson.cellularengine.Constants.CHUNK_SIZE_LOG_2
-import com.calmperson.cellularengine.adapter.CoordinateAdapter.pack
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
+import com.calmperson.cellularengine.domain.simulation.lookuptable.MutableSimulationLookupTable
+import com.calmperson.cellularengine.domain.simulation.lookuptable.SimulationLookupTable
+import com.calmperson.cellularengine.triplebuffer.TripleBuffer
 import kotlinx.coroutines.CoroutineScope
 
 
 public class SimulationManager(
-    private val simulationRepository: SimulationRepository
-) : SimulationManagerValueProvider {
-
-    private val lookup = Long2ObjectOpenHashMap<Simulation>()
+    private val simulationRepository: SimulationRepository,
+    private val lookupTable: TripleBuffer<SimulationLookupTable>
+) {
 
     public fun create(worldX: Int, worldY: Int, width: Int, height: Int, scope: CoroutineScope) {
         val chunkX = worldX shr CHUNK_SIZE_LOG_2
         val chunkY = worldY shr CHUNK_SIZE_LOG_2
         val id = simulationRepository.getNextId()
         val simulation = Simulation(id, chunkX, chunkY, width, height, scope)
-        addIndicesToLookupTable(simulation)
         simulationRepository.put(simulation)
+
+        val modifier = (lookupTable.modifier as MutableSimulationLookupTable)
+        modifier.put(
+            simulation.id,
+            SimulationBounds(
+                simulation = simulation,
+                startChunk = chunkX,
+                topChunk = chunkY,
+                endChunk = chunkX + simulation.gridWidth,
+                bottomChunk = chunkY + simulation.gridHeight
+            )
+        )
+        lookupTable.update()
     }
 
-    override fun get(id: Short): Simulation? {
+    public fun get(id: Short): Simulation? {
         return simulationRepository.get(id)
     }
 
-    override fun get(worldX: Int, worldY: Int): Simulation? {
-        val chunkX = worldX shr CHUNK_SIZE_LOG_2
-        val chunkY = worldY shr CHUNK_SIZE_LOG_2
-        return lookup.get(pack(chunkX, chunkY))
-    }
+    public fun move(id: Short, worldX: Int, worldY: Int) {
+        simulationRepository.get(id)?.let {
+            val chunkX = worldX shr CHUNK_SIZE_LOG_2
+            val chunkY = worldY shr CHUNK_SIZE_LOG_2
+            if (chunkX == it.chunkX && chunkY == it.chunkY) return@let
 
-    override fun getByChunkCoords(chunkX: Int, chunkY: Int): Simulation? {
-        return lookup.get(pack(chunkX, chunkY))
-    }
+            val modifier = (lookupTable.modifier as MutableSimulationLookupTable)
+            modifier.edit(it.id, chunkX, chunkY)
 
-    public fun remove(id: Short) {
-        simulationRepository.remove(id)?.let { simulation ->
-            for ((key, value) in lookup.long2ObjectEntrySet()) {
-                if (value.id == simulation.id) {
-                    lookup.remove(key)
-                }
-            }
+            it.markAllChunksDirty()
+            lookupTable.update()
         }
-    }
 
-    private fun addIndicesToLookupTable(simulation: Simulation) {
-        val chunkX = simulation.chunkX
-        val chunkY = simulation.chunkY
-        for (dx in 0 until simulation.gridWidth) {
-            for (dy in 0 until simulation.gridHeight) {
-                lookup.put(pack(chunkX + dx, chunkY + dy), simulation)
-            }
-        }
     }
 
 }

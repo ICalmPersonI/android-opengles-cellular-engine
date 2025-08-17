@@ -101,6 +101,11 @@ public abstract class Renderer {
         return null;
     }
 
+    protected void removeFrameBuffer(int chunkX, int chunkY) {
+        long key = pack(chunkX, chunkY);
+        fbCache.remove(key);
+    }
+
     public void dispose() {
         fbCache.values().forEach(GLFrameBuffer::dispose);
 
