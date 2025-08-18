@@ -13,6 +13,7 @@ import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
 import com.calmperson.cellularengine.domain.simulation.lookuptable.SimulationLookupTable
+import com.calmperson.cellularengine.presentation.renderer.SimulationFrameBufferCache
 import com.calmperson.cellularengine.presentation.renderer.WorldRenderer
 import com.calmperson.cellularengine.triplebuffer.TripleBuffer
 import kotlin.math.max
@@ -120,7 +121,10 @@ public class CellularField(
             }
         )
 
-        worldRenderer = WorldRenderer(simulationLookupTipleBuffer)
+        worldRenderer = WorldRenderer(
+            simulationLookupTipleBuffer,
+            SimulationFrameBufferCache()
+        )
 
         debugInformationBatch = SpriteBatch()
         debugInfoFont = BitmapFont()

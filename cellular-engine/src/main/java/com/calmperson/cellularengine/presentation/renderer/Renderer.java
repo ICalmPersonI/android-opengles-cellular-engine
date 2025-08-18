@@ -1,29 +1,25 @@
 package com.calmperson.cellularengine.presentation.renderer;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
-import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
 import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.glutils.FrameBuffer;
-import com.badlogic.gdx.graphics.glutils.GLFrameBuffer;
 import com.badlogic.gdx.math.Matrix4;
+import com.calmperson.cellularengine.domain.simulation.lookuptable.SimulationLookupTable;
 import com.calmperson.cellularengine.presentation.frame.ShapeFrame;
 import com.calmperson.cellularengine.presentation.chunk.ChunkGrid;
 import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
 import com.calmperson.cellularengine.presentation.chunk.PointChunk;
 import com.calmperson.cellularengine.presentation.chunk.SquareChunk;
-
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import com.calmperson.cellularengine.triplebuffer.TripleBufferActiveBufferValueProvider;
 
 public abstract class Renderer {
 
     protected final static String U_PROJ_TRANS = "u_projTrans";
 
     protected final Matrix4 chunkFrameBufferProjection = new Matrix4().setToOrtho2D(0, 0, CHUNK_SIZE, CHUNK_SIZE);
-    private final Long2ObjectOpenHashMap<FrameBuffer> fbCache = new Long2ObjectOpenHashMap<>(10000);
 
     protected final MetaChunk metaChunk = new MetaChunk();
     protected final SquareChunk squareChunk = new SquareChunk();
@@ -34,13 +30,21 @@ public abstract class Renderer {
 
     protected final Texture blankTexture;
 
+    protected final TripleBufferActiveBufferValueProvider<SimulationLookupTable> simulationLookupTableProvider;
+    protected final SimulationFrameBufferCache simulationFrameBufferCache;
 
     protected int minChunkX;
     protected int minChunkY;
     protected int maxChunkY;
     protected int maxChunkX;
 
-    protected Renderer() {
+    protected Renderer(
+            TripleBufferActiveBufferValueProvider<SimulationLookupTable> simulationLookupTableProvider,
+            SimulationFrameBufferCache simulationFrameBufferCache
+    ) {
+        this.simulationLookupTableProvider = simulationLookupTableProvider;
+        this.simulationFrameBufferCache = simulationFrameBufferCache;
+
         Pixmap blankPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         blankPixmap.setColor(0, 0, 0, 0);
         blankPixmap.fill();
@@ -86,28 +90,8 @@ public abstract class Renderer {
         return (int) Math.floor(camTop / CHUNK_SIZE);
     }
 
-    protected FrameBuffer getOrCreateFrameBuffer(int chunkX, int chunkY) {
-        long key = pack(chunkX, chunkY);
-        if (fbCache.containsKey(key)) return fbCache.get(key);
-        FrameBuffer fb = new FrameBuffer(Pixmap.Format.RGBA8888, CHUNK_SIZE, CHUNK_SIZE, false);
-        fb.getColorBufferTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        fbCache.put(key, fb);
-        return fb;
-    }
-
-    protected FrameBuffer getFrameBufferOrNull(int chunkX, int chunkY) {
-        long key = pack(chunkX, chunkY);
-        if (fbCache.containsKey(key)) return fbCache.get(key);
-        return null;
-    }
-
-    protected void removeFrameBuffer(int chunkX, int chunkY) {
-        long key = pack(chunkX, chunkY);
-        fbCache.remove(key);
-    }
-
     public void dispose() {
-        fbCache.values().forEach(GLFrameBuffer::dispose);
+        simulationFrameBufferCache.dispose();
 
         squareChunk.dispose();
         pointChunk.dispose();

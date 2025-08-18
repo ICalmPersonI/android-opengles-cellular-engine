@@ -46,7 +46,6 @@ public class SimulationManager(
             val modifier = (lookupTable.modifier as MutableSimulationLookupTable)
             modifier.edit(it.id, chunkX, chunkY)
 
-            it.markAllChunksDirty()
             lookupTable.update()
         }
 

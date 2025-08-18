@@ -8,15 +8,12 @@ import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.doublebuffer.DoubleBuffer;
 
 
-import java.util.concurrent.atomic.AtomicBoolean;
-
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 public class UpdateBufferController {
 
     private final DoubleBuffer<MutableSpatialGrid> doubleBuffer;
     private final UpdateBuffer updateBuffer;
-    private final AtomicBoolean markAllChunksDirty;
 
     public UpdateBufferController(
             DoubleBuffer<MutableSpatialGrid> doubleBuffer,
@@ -24,15 +21,10 @@ public class UpdateBufferController {
     ) {
         this.doubleBuffer = doubleBuffer;
         this.updateBuffer = updateBuffer;
-        this.markAllChunksDirty = new AtomicBoolean(false);
     }
 
     public void update() {
         doubleBuffer.getPendingBuffer().copy(updateBuffer);
-        if (markAllChunksDirty.get()) {
-            doubleBuffer.getPendingBuffer().markAllChunksDirty();
-            markAllChunksDirty.set(false);
-        }
         doubleBuffer.swap();
     }
 
@@ -53,10 +45,6 @@ public class UpdateBufferController {
         }
         doubleBuffer.getPendingBuffer().replace(updateBuffer);
         doubleBuffer.swap();
-    }
-
-    public final void markAllChunksDirty() {
-        markAllChunksDirty.set(true);
     }
 
 }

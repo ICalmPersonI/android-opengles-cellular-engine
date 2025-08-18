@@ -100,14 +100,6 @@ public class Simulation(
         return spatialGridDoubleBuffer.getActive()
     }
 
-    public fun markAllChunksDirty() {
-        if (!ruleController.isRunning) {
-            spatialGridDoubleBuffer.getActive().markAllChunksDirty()
-            return
-        }
-        updateBufferController.markAllChunksDirty()
-    }
-
     public fun clear() {
         ruleController.clear()
     }
