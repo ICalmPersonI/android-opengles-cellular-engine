@@ -1,14 +1,13 @@
 package com.calmperson.cellularengine.domain.engine.grid
 
 import com.badlogic.gdx.Gdx
-import com.calmperson.cellularengine.StatsTracker
-import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
-import com.calmperson.cellularengine.domain.engine.core.RuleController
-import com.calmperson.cellularengine.domain.engine.core.CandidateSelector
-import com.calmperson.cellularengine.domain.engine.core.UpdateBuffer
-import com.calmperson.cellularengine.domain.engine.core.UpdateBufferController
+import com.calmperson.cellularengine.domain.doublebuffer.ThreadSafeDoubleBuffer
+import com.calmperson.cellularengine.domain.engine.RuleController
+import com.calmperson.cellularengine.domain.engine.CandidateSelector
+import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.domain.engine.grid.rule.GameOfLife
 import com.calmperson.cellularengine.domain.engine.grid.rule.GridRule
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -21,8 +20,7 @@ import kotlin.system.measureTimeMillis
 
 public class GridRuleController(
     private val coroutineScope: CoroutineScope,
-    private val updateController: UpdateBufferController,
-    private val updateBuffer: UpdateBuffer,
+    private val doubleBuffer: ThreadSafeDoubleBuffer<SpatialGrid, MutableSpatialGrid>,
     private val gridWidth: Int,
     private val gridHeight: Int,
     private val chunkSize: Int
@@ -86,7 +84,7 @@ public class GridRuleController(
         private val THREAD_COUNT = Runtime.getRuntime().availableProcessors().coerceAtLeast(2)
     }
 
-    private val rule = GameOfLife(updateBuffer)
+    private val rule = GameOfLife()
     private val ruleExecutor = GridRuleExecutor()
     private val intraChunkSelectors = Array(THREAD_COUNT) { GridIntraChunkSelector(rule.neighborhood, chunkSize) }
     private val chunkBoundarySelector = GridChunkBoundarySelector(rule.neighborhood, gridWidth, gridHeight, chunkSize)
@@ -100,7 +98,12 @@ public class GridRuleController(
         job = coroutineScope.launch(Dispatchers.Default) {
 
             while (_isRunning.get()) {
-                val currGen = updateController.currentGen
+                if (!doubleBuffer.isReadyToUpdate()) continue
+
+                doubleBuffer.getPendingBuffer().clear(true)
+                rule.setBuffer(doubleBuffer.getPendingBuffer())
+
+                val currGen = doubleBuffer.getActiveBuffer()
                 val tasks = mutableListOf<Deferred<Unit>>()
                 val duration = measureTimeMillis {
                     repeat(THREAD_COUNT) { index ->
@@ -131,9 +134,7 @@ public class GridRuleController(
 
                 Gdx.app.log(TAG, "Gen step took $duration ms.")
 
-                updateController.update()
-                StatsTracker.emit(updateController.currentGen.summaryStatistic())
-                updateBuffer.clear(true)
+                doubleBuffer.update()
                 delay(delayDuration)
             }
         }

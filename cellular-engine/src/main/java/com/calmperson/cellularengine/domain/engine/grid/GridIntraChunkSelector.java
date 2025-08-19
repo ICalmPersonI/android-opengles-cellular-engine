@@ -3,8 +3,8 @@ package com.calmperson.cellularengine.domain.engine.grid;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
 
-import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.engine.grid.neighborhood.Neighborhood;
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 
 public class GridIntraChunkSelector implements GridCandidateSelector {
 

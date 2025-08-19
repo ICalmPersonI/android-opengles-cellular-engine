@@ -3,11 +3,13 @@ package com.calmperson.cellularengine.domain.simulation
 import com.calmperson.cellularengine.Constants.CHUNK_SIZE
 import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.ErrorBroadcast
+import com.calmperson.cellularengine.domain.doublebuffer.ThreadSafeDoubleBuffer
+import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid
+import com.calmperson.cellularengine.domain.engine.grid.GridRuleController
+import com.calmperson.cellularengine.domain.simulation.model.PendingCell
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridDoubleBuffer
-import com.calmperson.cellularengine.domain.engine.core.UpdateBuffer
-import com.calmperson.cellularengine.domain.engine.core.UpdateBufferController
-import com.calmperson.cellularengine.domain.engine.grid.GridRuleController
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
@@ -26,10 +28,8 @@ public class Simulation(
     public val gridWidth: Int = (((width + CHUNK_SIZE - 1) / CHUNK_SIZE) * CHUNK_SIZE) / CHUNK_SIZE
     public val gridHeight: Int = (((height + CHUNK_SIZE - 1) / CHUNK_SIZE) * CHUNK_SIZE) / CHUNK_SIZE
 
-    private val updateBuffer = UpdateBuffer(gridWidth, gridHeight, CHUNK_SIZE)
-    private val spatialGridDoubleBuffer = SpatialGridDoubleBuffer(gridWidth, gridHeight, CHUNK_SIZE)
-    private val updateBufferController = UpdateBufferController(spatialGridDoubleBuffer, updateBuffer)
-    private val ruleController = GridRuleController(coroutineScope, updateBufferController, updateBuffer, gridWidth, gridHeight, CHUNK_SIZE)
+    public val spatialGridDoubleBuffer: ThreadSafeDoubleBuffer<SpatialGrid, MutableSpatialGrid> = SpatialGridDoubleBuffer(gridWidth, gridHeight, CHUNK_SIZE)
+    private val ruleController = GridRuleController(coroutineScope, spatialGridDoubleBuffer, gridWidth, gridHeight, CHUNK_SIZE)
 
     init {
         val w = ((gridWidth * CHUNK_SIZE) / 2) - 1
@@ -41,12 +41,12 @@ public class Simulation(
                 val angle = atan2(y.toDouble(), x.toDouble())
                 val value = sin(r / 20 + cos(angle * 3))
                 if (value > 0.9) {
-                    updateBuffer.put(x, y, DEFAULT_CELL_STATE)
+                    spatialGridDoubleBuffer.getPendingBuffer().put(x, y, DEFAULT_CELL_STATE)
                 }
 
             }
         }
-        updateBufferController.update()
+        spatialGridDoubleBuffer.update()
     }
 
 
@@ -79,7 +79,7 @@ public class Simulation(
                 list.add(PendingCell(x, y, cellData))
             }
         }
-        updateBufferController.addCells(list)
+        //updateBufferController.addCells(list)
     }
 
     public fun removeCells(start: Int, top: Int, end: Int, bottom: Int) {
@@ -93,11 +93,7 @@ public class Simulation(
                 list.add(PendingCell(x, y, null))
             }
         }
-        updateBufferController.addCells(list)
-    }
-
-    public fun getGrid(): SpatialGrid {
-        return spatialGridDoubleBuffer.getActive()
+        //updateBufferController.addCells(list)
     }
 
     public fun clear() {

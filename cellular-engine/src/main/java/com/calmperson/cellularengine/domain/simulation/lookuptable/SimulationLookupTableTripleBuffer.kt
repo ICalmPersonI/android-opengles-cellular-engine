@@ -1,24 +1,25 @@
 package com.calmperson.cellularengine.domain.simulation.lookuptable
 
-import com.calmperson.cellularengine.domain.triplebuffer.TripleBuffer
-import com.calmperson.cellularengine.domain.triplebuffer.TripleBufferActiveBufferValueProvider
-import java.util.concurrent.atomic.AtomicReference
+import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 
-public class SimulationLookupTableTripleBuffer :
-    TripleBuffer<SimulationLookupTable, MutableSimulationLookupTable>(),
-    TripleBufferActiveBufferValueProvider<SimulationLookupTable> {
+public class SimulationLookupTableTripleBuffer : ThreadSafeTripleBuffer<SimulationLookupTable, MutableSimulationLookupTable>() {
 
-    override val _active: AtomicReference<SimulationLookupTable> =
-        AtomicReference(MutableSimulationLookupTable())
+    override var active: SimulationLookupTable = MutableSimulationLookupTable()
     override var pending: SimulationLookupTable = MutableSimulationLookupTable()
     override val modifier: MutableSimulationLookupTable = MutableSimulationLookupTable()
+
+    override fun swap() {
+        if (!hasChanged.get()) return
+        val temp = active
+        active = pending
+        pending = temp
+
+        hasChanged.set(false)
+    }
 
     override fun update() {
         (pending as MutableSimulationLookupTable).replace(modifier)
         hasChanged.set(true)
     }
 
-    override fun getActiveBuffer(): SimulationLookupTable {
-        return _active.get()
-    }
 }

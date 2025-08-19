@@ -1,7 +1,7 @@
-package com.calmperson.cellularengine.domain.simulation
+package com.calmperson.cellularengine.domain.simulation.model
 
 public data class SimulationBounds(
-    val simulation: Simulation,
+    val simulationId: Short,
     var startChunk: Int,
     var topChunk: Int,
     var endChunk: Int,

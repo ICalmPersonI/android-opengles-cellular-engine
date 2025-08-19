@@ -2,7 +2,7 @@ package com.calmperson.cellularengine.domain.simulation.lookuptable;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE_LOG_2;
 
-import com.calmperson.cellularengine.domain.simulation.SimulationBounds;
+import com.calmperson.cellularengine.domain.simulation.model.SimulationBounds;
 
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
@@ -43,11 +43,10 @@ public class MutableSimulationLookupTable implements SimulationLookupTable {
         bounds.setTopChunk(newChunkY);
         bounds.setEndChunk(newChunkX + width);
         bounds.setBottomChunk(newChunkY + height);
-
     }
 
-    public void put(short simulationId, SimulationBounds bounds) {
-        table.put(simulationId, bounds);
+    public void put(short simulationId, int startChunk, int topChunk, int endChunk, int bottomChunk) {
+        table.put(simulationId, new SimulationBounds(simulationId, startChunk, topChunk, endChunk, bottomChunk));
     }
 
     public Short2ObjectMap<SimulationBounds> getTable() {

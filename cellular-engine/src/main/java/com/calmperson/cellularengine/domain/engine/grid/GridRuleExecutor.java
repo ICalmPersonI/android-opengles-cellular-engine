@@ -1,8 +1,8 @@
 package com.calmperson.cellularengine.domain.engine.grid;
 
-import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
-import com.calmperson.cellularengine.domain.engine.core.CandidateSelector;
+import com.calmperson.cellularengine.domain.engine.CandidateSelector;
 import com.calmperson.cellularengine.domain.engine.grid.rule.GridRule;
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 
 public class GridRuleExecutor {
 

@@ -3,8 +3,8 @@ package com.calmperson.cellularengine.domain.engine.line;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
 
+import com.calmperson.cellularengine.domain.engine.CandidateSelector;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
-import com.calmperson.cellularengine.domain.engine.core.CandidateSelector;
 
 public class LineCandidateSelector implements CandidateSelector {
     private final boolean[] EMPTY_WAS_ADDED_ARRAY;

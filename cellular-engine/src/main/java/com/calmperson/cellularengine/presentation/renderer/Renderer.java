@@ -7,13 +7,14 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Matrix4;
+import com.calmperson.cellularengine.domain.simulation.lookuptable.MutableSimulationLookupTable;
 import com.calmperson.cellularengine.domain.simulation.lookuptable.SimulationLookupTable;
+import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
 import com.calmperson.cellularengine.presentation.frame.ShapeFrame;
 import com.calmperson.cellularengine.presentation.chunk.ChunkGrid;
 import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
 import com.calmperson.cellularengine.presentation.chunk.PointChunk;
 import com.calmperson.cellularengine.presentation.chunk.SquareChunk;
-import com.calmperson.cellularengine.domain.triplebuffer.TripleBufferActiveBufferValueProvider;
 
 public abstract class Renderer {
 
@@ -30,7 +31,7 @@ public abstract class Renderer {
 
     protected final Texture blankTexture;
 
-    protected final TripleBufferActiveBufferValueProvider<SimulationLookupTable> simulationLookupTableProvider;
+    protected final ThreadSafeTripleBuffer<SimulationLookupTable, MutableSimulationLookupTable> simulationLookupTable;
     protected final SimulationFrameBufferCache simulationFrameBufferCache;
 
     protected int minChunkX;
@@ -39,10 +40,10 @@ public abstract class Renderer {
     protected int maxChunkX;
 
     protected Renderer(
-            TripleBufferActiveBufferValueProvider<SimulationLookupTable> simulationLookupTableProvider,
+            ThreadSafeTripleBuffer<SimulationLookupTable, MutableSimulationLookupTable> simulationLookupTable,
             SimulationFrameBufferCache simulationFrameBufferCache
     ) {
-        this.simulationLookupTableProvider = simulationLookupTableProvider;
+        this.simulationLookupTable = simulationLookupTable;
         this.simulationFrameBufferCache = simulationFrameBufferCache;
 
         Pixmap blankPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);

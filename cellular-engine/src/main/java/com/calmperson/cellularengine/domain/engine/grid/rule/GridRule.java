@@ -4,11 +4,11 @@ import static com.calmperson.cellularengine.Constants.CELL_STATE_NUMBER;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getX;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getY;
 
-import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
-import com.calmperson.cellularengine.domain.engine.core.UpdateBuffer;
+import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid;
 import com.calmperson.cellularengine.domain.engine.grid.neighborhood.Moore;
 import com.calmperson.cellularengine.domain.engine.grid.neighborhood.Neighborhood;
 import com.calmperson.cellularengine.domain.engine.grid.neighborhood.VonNeumann;
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 
 import java.util.ArrayList;
 
@@ -45,11 +45,10 @@ public abstract class GridRule {
 
     private final byte[][] lut = new byte[CELL_STATE_NUMBER][24 * 8];
     private final Neighborhood neighborhood;
-    private final UpdateBuffer buffer;
 
-    public GridRule(Context context, UpdateBuffer buffer) {
-        this.buffer = buffer;
+    private MutableSpatialGrid buffer;
 
+    public GridRule(Context context) {
         if (context.neighborhood.equals(Moore.ID)) {
             this.neighborhood = new Moore();
         } else if (context.neighborhood.equals(VonNeumann.ID)) {
@@ -81,5 +80,9 @@ public abstract class GridRule {
 
     public Neighborhood getNeighborhood() {
         return neighborhood;
+    }
+
+    public void setBuffer(MutableSpatialGrid buffer) {
+        this.buffer = buffer;
     }
 }

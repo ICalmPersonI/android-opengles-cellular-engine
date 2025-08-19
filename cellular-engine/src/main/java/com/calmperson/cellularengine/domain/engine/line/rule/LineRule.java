@@ -4,17 +4,16 @@ import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getX;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getY;
 
-import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
-import com.calmperson.cellularengine.domain.engine.core.UpdateBuffer;
+import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid;
 import com.calmperson.cellularengine.domain.engine.line.Direction;
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 
 public abstract class LineRule  {
 
     protected final byte[][][] condition = new byte[8][8][8];
-    private final UpdateBuffer buffer;
+    private MutableSpatialGrid buffer;
 
-    public LineRule(UpdateBuffer buffer) {
-        this.buffer = buffer;
+    public LineRule() {
     }
 
     public final void step(SpatialGrid currentGen, long[] candidates, int candidatesBufferSize, Direction direction) {
@@ -34,5 +33,9 @@ public abstract class LineRule  {
             }
             buffer.put(x + direction.getX(), y + direction.getY(), condition[left][center][right]);
         }
+    }
+
+    public void setBuffer(MutableSpatialGrid buffer) {
+        this.buffer = buffer;
     }
 }

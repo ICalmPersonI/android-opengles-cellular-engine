@@ -2,8 +2,8 @@ package com.calmperson.cellularengine.domain.engine.line;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE_LOG_2;
 
-import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.engine.line.rule.LineRule;
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 
 public class LineRuleExecutor {
 

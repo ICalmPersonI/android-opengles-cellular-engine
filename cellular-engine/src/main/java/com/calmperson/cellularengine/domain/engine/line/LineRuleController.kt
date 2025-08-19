@@ -1,11 +1,11 @@
 package com.calmperson.cellularengine.domain.engine.line
 
 import com.badlogic.gdx.Gdx
-import com.calmperson.cellularengine.StatsTracker
-import com.calmperson.cellularengine.domain.engine.core.RuleController
-import com.calmperson.cellularengine.domain.engine.core.UpdateBuffer
-import com.calmperson.cellularengine.domain.engine.core.UpdateBufferController
+import com.calmperson.cellularengine.domain.doublebuffer.ThreadSafeDoubleBuffer
+import com.calmperson.cellularengine.domain.engine.RuleController
+import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.domain.engine.line.rule.Rule184
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -14,8 +14,7 @@ import kotlin.system.measureTimeMillis
 
 public class LineRuleController(
     private val coroutineScope: CoroutineScope,
-    private val updateController: UpdateBufferController,
-    private val updateBuffer: UpdateBuffer,
+    private val doubleBuffer: ThreadSafeDoubleBuffer<SpatialGrid, MutableSpatialGrid>,
     private val gridSize: Int,
     chunkSize: Int
 ) : RuleController() {
@@ -24,7 +23,7 @@ public class LineRuleController(
         private val TAG = LineRuleController::class.simpleName
     }
 
-    private val rule = Rule184(updateBuffer)
+    private val rule = Rule184()
     private val selector = LineCandidateSelector(gridSize, chunkSize)
     private val lineRuleExecutor = LineRuleExecutor()
 
@@ -33,6 +32,11 @@ public class LineRuleController(
         _isRunning.set(true)
         job = coroutineScope.launch(Dispatchers.Default) {
             while (_isRunning.get()) {
+                if (!doubleBuffer.isReadyToUpdate()) continue
+
+                doubleBuffer.getPendingBuffer().clear(false)
+                rule.setBuffer(doubleBuffer.getPendingBuffer())
+
                 next()
                 delay(delayDuration)
             }
@@ -40,7 +44,7 @@ public class LineRuleController(
     }
 
     private fun next() {
-        val currGen = updateController.currentGen
+        val currGen = doubleBuffer.getActiveBuffer()
         val duration = measureTimeMillis {
             val start = -(gridSize / 2)
             val end = (gridSize / 2)
@@ -49,9 +53,7 @@ public class LineRuleController(
 
         Gdx.app.log(TAG, "Gen step took $duration ms.")
 
-        updateController.update()
-        StatsTracker.emit(currGen.summaryStatistic())
-        updateBuffer.clear(false)
+        doubleBuffer.update()
     }
 
     public fun setStartPoint(startX: Int, startY: Int, direction: Direction) {

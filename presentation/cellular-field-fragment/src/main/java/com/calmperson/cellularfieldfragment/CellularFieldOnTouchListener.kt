@@ -79,17 +79,21 @@ class CellularFieldOnTouchListener(
         Gdx.app.postRunnable {
             val (x, y) = field.screenToWorld(screenX, screenY)
             fragment.runOnUiThread {
-                viewModel.simulationLookupTableTripleBuffer.getActive().get(x, y)?.let {
-                    viewModel.selectedSimulationId = it.simulation.id
-                }
+
                 /*
-                if (viewModel.simulationManager.get(x, y) == null) {
+                viewModel.simulationLookupTableTripleBuffer.getActiveBuffer().get(x, y)?.let {
+                    viewModel.selectedSimulationId = it.simulationId
+                }
+
+                 */
+
+
+                if (viewModel.simulationLookupTableTripleBuffer.getActiveBuffer().get(x, y) == null) {
                     openCreateNewSimulationDialog(x, y)
                 } else {
                     openSimulationControlDialog(x, y)
                 }
 
-                 */
             }
         }
     }

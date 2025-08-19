@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.domain.engine.core
+package com.calmperson.cellularengine.domain.engine
 
 import kotlinx.coroutines.Job
 import java.util.concurrent.atomic.AtomicBoolean

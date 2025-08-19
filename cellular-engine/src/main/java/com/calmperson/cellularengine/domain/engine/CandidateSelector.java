@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.domain.engine.core;
+package com.calmperson.cellularengine.domain.engine;
 
 
 public interface CandidateSelector {
