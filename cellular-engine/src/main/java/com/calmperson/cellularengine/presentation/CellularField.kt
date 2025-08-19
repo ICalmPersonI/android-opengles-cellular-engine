@@ -12,16 +12,17 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
+import com.calmperson.cellularengine.domain.simulation.lookuptable.MutableSimulationLookupTable
 import com.calmperson.cellularengine.domain.simulation.lookuptable.SimulationLookupTable
 import com.calmperson.cellularengine.presentation.renderer.SimulationFrameBufferCache
 import com.calmperson.cellularengine.presentation.renderer.WorldRenderer
-import com.calmperson.cellularengine.triplebuffer.TripleBuffer
+import com.calmperson.cellularengine.domain.triplebuffer.TripleBuffer
 import kotlin.math.max
 
 
 public class CellularField(
     private val config: Config,
-    private val simulationLookupTipleBuffer: TripleBuffer<SimulationLookupTable>
+    private val simulationLookupTipleBuffer: TripleBuffer<SimulationLookupTable, MutableSimulationLookupTable>
 ) : ApplicationAdapter() {
 
     public companion object {

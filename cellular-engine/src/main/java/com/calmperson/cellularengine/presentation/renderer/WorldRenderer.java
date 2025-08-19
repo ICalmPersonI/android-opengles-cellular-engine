@@ -15,7 +15,7 @@ import com.calmperson.cellularengine.domain.simulation.lookuptable.SimulationLoo
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
 import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
-import com.calmperson.cellularengine.triplebuffer.TripleBufferActiveBufferValueProvider;
+import com.calmperson.cellularengine.domain.triplebuffer.TripleBufferActiveBufferValueProvider;
 
 import it.unimi.dsi.fastutil.shorts.ShortLinkedOpenHashSet;
 

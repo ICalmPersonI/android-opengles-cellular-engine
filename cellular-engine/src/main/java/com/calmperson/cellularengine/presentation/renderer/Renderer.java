@@ -13,7 +13,7 @@ import com.calmperson.cellularengine.presentation.chunk.ChunkGrid;
 import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
 import com.calmperson.cellularengine.presentation.chunk.PointChunk;
 import com.calmperson.cellularengine.presentation.chunk.SquareChunk;
-import com.calmperson.cellularengine.triplebuffer.TripleBufferActiveBufferValueProvider;
+import com.calmperson.cellularengine.domain.triplebuffer.TripleBufferActiveBufferValueProvider;
 
 public abstract class Renderer {
 

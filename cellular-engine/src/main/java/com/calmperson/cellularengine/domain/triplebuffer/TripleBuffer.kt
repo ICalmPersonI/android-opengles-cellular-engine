@@ -1,13 +1,13 @@
-package com.calmperson.cellularengine.triplebuffer
+package com.calmperson.cellularengine.domain.triplebuffer
 
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
-public abstract class TripleBuffer<T> : TripleBufferActiveBufferValueProvider<T> {
+public abstract class TripleBuffer<T, E : T> : TripleBufferActiveBufferValueProvider<T> {
 
     protected abstract val _active: AtomicReference<T>
     protected abstract var pending: T
-    public abstract val modifier: T
+    public abstract val modifier: E
 
     protected val hasChanged: AtomicBoolean = AtomicBoolean(false)
 
