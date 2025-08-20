@@ -13,36 +13,33 @@ import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridDoubleBuffer
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 public class Simulation(
     public val id: Short,
-    public var chunkX: Int, public var chunkY: Int,
-    width: Int, height: Int,
+    public val width: Int, public val height: Int,
+    public val widthInChunks: Int, public val heightInChunks: Int,
     coroutineScope: CoroutineScope,
 ) {
 
-    public val gridWidth: Int = (((width + CHUNK_SIZE - 1) / CHUNK_SIZE) * CHUNK_SIZE) / CHUNK_SIZE
-    public val gridHeight: Int = (((height + CHUNK_SIZE - 1) / CHUNK_SIZE) * CHUNK_SIZE) / CHUNK_SIZE
-
-    public val spatialGridDoubleBuffer: ThreadSafeDoubleBuffer<SpatialGrid, MutableSpatialGrid> = SpatialGridDoubleBuffer(gridWidth, gridHeight, CHUNK_SIZE)
-    private val ruleController = GridRuleController(coroutineScope, spatialGridDoubleBuffer, gridWidth, gridHeight, CHUNK_SIZE)
+    public val spatialGridDoubleBuffer: ThreadSafeDoubleBuffer<SpatialGrid, MutableSpatialGrid> = SpatialGridDoubleBuffer(widthInChunks, heightInChunks, CHUNK_SIZE)
+    private val ruleController = GridRuleController(coroutineScope, spatialGridDoubleBuffer, widthInChunks, heightInChunks, CHUNK_SIZE)
 
     init {
-        val w = ((gridWidth * CHUNK_SIZE) / 2) - 1
-        val h = ((gridHeight * CHUNK_SIZE) / 2) - 1
+        val w = ((widthInChunks * CHUNK_SIZE) / 2) - 1
+        val h = ((heightInChunks * CHUNK_SIZE) / 2) - 1
         for (x in -w..w) {
             for (y in -h..h) {
 
+                /*
                 val r = sqrt((x * x + y * y).toDouble())
                 val angle = atan2(y.toDouble(), x.toDouble())
                 val value = sin(r / 20 + cos(angle * 3))
                 if (value > 0.9) {
                     spatialGridDoubleBuffer.getPendingBuffer().put(x, y, DEFAULT_CELL_STATE)
                 }
+
+                 */
+                spatialGridDoubleBuffer.getPendingBuffer().put(x, y, DEFAULT_CELL_STATE)
 
             }
         }

@@ -28,35 +28,41 @@ public class MutableSimulationLookupTable implements SimulationLookupTable {
             int top = obj.getTopChunk();
             int end = obj.getEndChunk();
             int bottom = obj.getBottomChunk();
-            if (start <= chunkX && end >= chunkX && top <= chunkY && bottom >= chunkY) {
+            if (start <= chunkX && end >= chunkX && bottom <= chunkY && chunkY <= top) {
                 return obj;
             }
         }
         return null;
     }
 
-    public void edit(short simulationId, int newChunkX, int newChunkY) {
-        SimulationBounds bounds = table.get(simulationId);
-        int width = bounds.getEndChunk() - bounds.getStartChunk();
-        int height = bounds.getBottomChunk() - bounds.getTopChunk();
-        bounds.setStartChunk(newChunkX);
-        bounds.setTopChunk(newChunkY);
-        bounds.setEndChunk(newChunkX + width);
-        bounds.setBottomChunk(newChunkY + height);
+    public SimulationBounds get(short simulationId) {
+        return table.get(simulationId);
     }
 
-    public void put(short simulationId, int startChunk, int topChunk, int endChunk, int bottomChunk) {
-        table.put(simulationId, new SimulationBounds(simulationId, startChunk, topChunk, endChunk, bottomChunk));
+    public void put(SimulationBounds simulationBounds) {
+        table.put(simulationBounds.getSimulationId(), simulationBounds);
     }
 
     public Short2ObjectMap<SimulationBounds> getTable() {
         return table;
     }
 
-    public void replace(MutableSimulationLookupTable table) {
+    public void copy(MutableSimulationLookupTable table) {
         this.table.clear();
         for (Short2ObjectMap.Entry<SimulationBounds> obj : table.getTable().short2ObjectEntrySet()) {
-            this.table.put(obj.getShortKey(), obj.getValue());
+            SimulationBounds old = obj.getValue();
+            this.table.put(
+                    obj.getShortKey(),
+                    new SimulationBounds(
+                            old.getSimulationId(),
+                            old.getCenterChunkX(),
+                            old.getCenterChunkY(),
+                            old.getStartChunk(),
+                            old.getTopChunk(),
+                            old.getEndChunk(),
+                            old.getBottomChunk()
+                    )
+            );
         }
     }
 }

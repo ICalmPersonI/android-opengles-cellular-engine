@@ -57,10 +57,10 @@ public class WorldRenderer extends Renderer {
 
                 if (renderedSimulationFrames.contains(simulation.getId())) continue;
 
-                int width = simulation.getGridWidth() * CHUNK_SIZE;
-                int height = simulation.getGridHeight() * CHUNK_SIZE;
+                int width = simulation.getWidthInChunks() * CHUNK_SIZE;
+                int height = simulation.getHeightInChunks() * CHUNK_SIZE;
                 shapeFrame.update(
-                        simulationBounds.getStartChunk(),simulationBounds.getTopChunk(), width, height,
+                        simulationBounds.getStartChunk(), simulationBounds.getBottomChunk(), width, height,
                         CELL_SIZE, frameThickness, color
                 );
                 shapeFrame.render(shapeShaderProgram);
@@ -83,10 +83,9 @@ public class WorldRenderer extends Renderer {
                 short simId = simulationBounds.getSimulationId();
                 Simulation simulation = simRepository.get(simId);
                 if (simulation == null) continue;
-
-                int dx = x - simulationBounds.getStartChunk() - simulation.getGridWidth() / 2;
-                int dy = y - simulationBounds.getTopChunk() - simulation.getGridHeight() / 2;
-                byte[] state = simulation.getSpatialGridDoubleBuffer().getActiveBuffer().getChunk(dx, dy);
+                int localX = x - simulationBounds.getCenterChunkX();
+                int localY = y - simulationBounds.getCenterChunkY();
+                byte[] state = simulation.getSpatialGridDoubleBuffer().getActiveBuffer().getChunk(localX, localY);
                 squareChunk.update(x, y, CELL_SIZE, state);
                 squareChunk.render(shapeShaderProgram);
             }
@@ -107,16 +106,14 @@ public class WorldRenderer extends Renderer {
                 Simulation simulation = simRepository.get(simId);
                 if (simulation == null) continue;
 
-                int simWidth = simulation.getGridWidth();
-                int simHeight = simulation.getGridHeight();
-                int dx = x - simulationBounds.getStartChunk() - simWidth / 2;
-                int dy = y - simulationBounds.getTopChunk() - simHeight / 2;
+                int localX = x - simulationBounds.getCenterChunkX();
+                int localY = y - simulationBounds.getCenterChunkY();
 
-                FrameBuffer fb = simulationFrameBufferCache.getOrCreateFrameBuffer(simId, dx, dy, simWidth, simHeight);
+                FrameBuffer fb = simulationFrameBufferCache.getOrCreateFrameBuffer(simId, localX, localY, simulationBounds);
                 SpatialGrid grid = simulation.getSpatialGridDoubleBuffer().getActiveBuffer();
-                byte[] chunk = grid.getChunk(dx, dy);
-                if (grid.isChunkDirty(dx, dy)) {
-                    grid.markChunkClean(dx, dy);
+                byte[] chunk = grid.getChunk(localX, localY);
+                if (grid.isChunkDirty(localX, localY)) {
+                    grid.markChunkClean(localX, localY);
 
                     fb.begin();
                     Gdx.gl.glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, 1f);
@@ -126,6 +123,7 @@ public class WorldRenderer extends Renderer {
                     fb.end();
 
                 }
+
 
             }
         }
@@ -157,12 +155,10 @@ public class WorldRenderer extends Renderer {
                         Simulation simulation = simRepository.get(simId);
                         if (simulation == null) continue;
 
-                        int simWidth = simulation.getGridWidth();
-                        int simHeight = simulation.getGridHeight();
-                        int chunkDX = chunkX - simulationBounds.getStartChunk() - simWidth / 2;
-                        int chunkDY = chunkY - simulationBounds.getTopChunk() - simHeight / 2;
+                        int localX = chunkX - simulationBounds.getCenterChunkX();
+                        int localY = chunkY - simulationBounds.getCenterChunkY();
 
-                        FrameBuffer fb = simulationFrameBufferCache.getFrameBufferOrNull(simId, chunkDX, chunkDY, simWidth, simHeight);
+                        FrameBuffer fb = simulationFrameBufferCache.getFrameBufferOrNull(simId, localX, localY, simulationBounds);
                         if (fb != null) {
                             metaChunk.bindTexture(metaChunkShaderProgram, fb.getColorBufferTexture(), index++);
                         } else {

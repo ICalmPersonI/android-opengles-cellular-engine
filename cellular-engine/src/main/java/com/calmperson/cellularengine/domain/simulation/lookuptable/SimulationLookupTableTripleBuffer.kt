@@ -18,7 +18,7 @@ public class SimulationLookupTableTripleBuffer : ThreadSafeTripleBuffer<Simulati
     }
 
     override fun update() {
-        (pending as MutableSimulationLookupTable).replace(modifier)
+        (pending as MutableSimulationLookupTable).copy(modifier)
         hasChanged.set(true)
     }
 
