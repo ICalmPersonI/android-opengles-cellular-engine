@@ -32,6 +32,9 @@ class CellularFieldFragmentViewModel @Inject constructor(
     init {
         createWindow(0, 0, 128, 128)
         createWindow(1500, 1500, 1000, 1000)
+        createWindow(1500, 1500, 1000, 1000)
+        createWindow(1500, 1500, 1000, 1000)
+        createWindow(1500, 1500, 1000, 1000)
         //createWindow(-4500, -4500, 9000, 9000)
     }
 
