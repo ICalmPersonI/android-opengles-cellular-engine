@@ -2,7 +2,7 @@ package com.calmperson.cellularengine.domain.triplebuffer
 
 import java.util.concurrent.atomic.AtomicBoolean
 
-public abstract class ThreadSafeTripleBuffer<T, E : T> {
+public abstract class ThreadSafeTripleBuffer<T, E> {
 
     protected abstract var active: T
     protected abstract var pending: T
@@ -15,6 +15,10 @@ public abstract class ThreadSafeTripleBuffer<T, E : T> {
 
     public fun getActiveBuffer(): T {
         return active
+    }
+
+    public fun getPendingBuffer(): T {
+        return pending
     }
 
 }

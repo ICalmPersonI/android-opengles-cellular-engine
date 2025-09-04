@@ -16,17 +16,19 @@ import kotlin.math.abs
 
 public class Simulation(
     public val id: Short,
-    public val width: Int, public val height: Int,
-    public val widthInChunks: Int, public val heightInChunks: Int,
+    public val gridWidth: Int, public val gridHeight: Int,
     coroutineScope: CoroutineScope,
 ) {
 
-    public val spatialGridDoubleBuffer: ThreadSafeDoubleBuffer<SpatialGrid, MutableSpatialGrid> = SpatialGridDoubleBuffer(widthInChunks, heightInChunks, CHUNK_SIZE)
-    private val ruleController = GridRuleController(coroutineScope, spatialGridDoubleBuffer, widthInChunks, heightInChunks, CHUNK_SIZE)
+    public val spatialGridDoubleBuffer: ThreadSafeDoubleBuffer<SpatialGrid, MutableSpatialGrid> = SpatialGridDoubleBuffer(gridWidth, gridHeight, CHUNK_SIZE)
+    private val ruleController = GridRuleController(coroutineScope, spatialGridDoubleBuffer, gridWidth, gridHeight, CHUNK_SIZE)
 
     init {
-        val w = ((widthInChunks * CHUNK_SIZE) / 2) - 1
-        val h = ((heightInChunks * CHUNK_SIZE) / 2) - 1
+        val totalWidth = gridWidth * CHUNK_SIZE
+        val totalHeight = gridHeight * CHUNK_SIZE
+        val w = totalWidth / 2
+        val h = totalHeight / 2
+
         for (x in -w..w) {
             for (y in -h..h) {
 

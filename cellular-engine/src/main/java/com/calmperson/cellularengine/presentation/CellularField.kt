@@ -12,19 +12,20 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
-import com.calmperson.cellularengine.domain.simulation.SimulationRepository
-import com.calmperson.cellularengine.domain.simulation.lookuptable.MutableSimulationLookupTable
-import com.calmperson.cellularengine.domain.simulation.lookuptable.SimulationLookupTable
+import com.calmperson.cellularengine.domain.simulation.SimulationManager
+import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds
 import com.calmperson.cellularengine.presentation.renderer.SimulationFrameBufferCache
 import com.calmperson.cellularengine.presentation.renderer.WorldRenderer
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap
+import it.unimi.dsi.fastutil.shorts.Short2ObjectMap
 import kotlin.math.max
 
 
 public class CellularField(
     private val config: Config,
-    private val simulationLookupTipleBuffer: ThreadSafeTripleBuffer<SimulationLookupTable, MutableSimulationLookupTable>,
-    private val simulationRepository: SimulationRepository
+    private val simulationBoundsTripleBuffer: ThreadSafeTripleBuffer<Long2ObjectMap<SimulationBounds>, Short2ObjectMap<SimulationBounds>>,
+    private val simulationManager: SimulationManager
 ) : ApplicationAdapter() {
 
     public companion object {
@@ -125,9 +126,9 @@ public class CellularField(
         )
 
         worldRenderer = WorldRenderer(
-            simulationLookupTipleBuffer,
+            simulationBoundsTripleBuffer,
             SimulationFrameBufferCache(),
-            simulationRepository
+            simulationManager
         )
 
         debugInformationBatch = SpriteBatch()
@@ -175,8 +176,8 @@ public class CellularField(
         uiCamera.update()
         renderDebugInformation()
 
-        simulationLookupTipleBuffer.swap()
-        for (sim in simulationRepository.getAll()) {
+        simulationBoundsTripleBuffer.swap()
+        for (sim in simulationManager.getAll()) {
             sim.spatialGridDoubleBuffer.swap()
         }
     }

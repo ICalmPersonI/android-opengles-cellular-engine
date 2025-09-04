@@ -18,7 +18,7 @@ public class MutableSpatialGrid extends SpatialGrid {
     public final void put(int worldX, int worldY, byte value) {
         int chunkX = (worldX >> chunkSizeLog2) + widthOffset;
         int chunkY = (worldY >> chunkSizeLog2) + heighOffset;
-        if (chunkX < 0 || chunkX >= width - 1 || chunkY < 0 || chunkY >= height - 1) return;
+        if (chunkX < 0 || chunkX >= width || chunkY < 0 || chunkY >= height) return;
         int chunkIndex = chunkY * width + chunkX;
         byte[] chunk = chunks[chunkIndex];
 

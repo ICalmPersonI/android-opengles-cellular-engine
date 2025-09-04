@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.calmperson.cellularengine.ErrorBroadcast
 import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.data.repository.SimulationRepositoryImpl
-import com.calmperson.cellularengine.domain.simulation.lookuptable.SimulationLookupTableTripleBuffer
 import com.calmperson.cellularengine.domain.simulation.SimulationManager
+import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBoundsTripleBuffer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,8 +17,8 @@ class CellularFieldFragmentViewModel @Inject constructor(
 ) : ViewModel() {
 
     val simulationRepository = SimulationRepositoryImpl()
-    val simulationLookupTableTripleBuffer = SimulationLookupTableTripleBuffer()
-    val simulationManager = SimulationManager(simulationRepository, simulationLookupTableTripleBuffer)
+    val simulationTreeTripleBuffer = SimulationBoundsTripleBuffer()
+    val simulationManager = SimulationManager(simulationRepository, simulationTreeTripleBuffer)
 
     var fieldMode: FieldMode = FieldMode.MOVE
     var cellBrushSize: Int = 0
@@ -31,11 +31,11 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     init {
         createWindow(0, 0, 128, 128)
-        createWindow(1500, 1500, 1000, 1000)
-        createWindow(1500, 1500, 1000, 1000)
-        createWindow(1500, 1500, 1000, 1000)
-        createWindow(1500, 1500, 1000, 1000)
-        //createWindow(-4500, -4500, 9000, 9000)
+        //createWindow(1500, 1500, 1000, 1000)
+        //createWindow(1500, 1500, 1000, 1000)
+        //createWindow(1500, 1500, 1000, 1000)
+        createWindow(1500, 1500, 1128, 1128)
+        createWindow(-4500, -4500, 7000, 7000)
     }
 
     fun createWindow(x: Int, y: Int, width: Int, height: Int) {

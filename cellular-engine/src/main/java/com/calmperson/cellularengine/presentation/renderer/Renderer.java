@@ -7,14 +7,16 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.cellularengine.domain.simulation.lookuptable.MutableSimulationLookupTable;
-import com.calmperson.cellularengine.domain.simulation.lookuptable.SimulationLookupTable;
+import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
 import com.calmperson.cellularengine.presentation.frame.ShapeFrame;
 import com.calmperson.cellularengine.presentation.chunk.ChunkGrid;
 import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
 import com.calmperson.cellularengine.presentation.chunk.PointChunk;
 import com.calmperson.cellularengine.presentation.chunk.SquareChunk;
+
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 
 public abstract class Renderer {
 
@@ -31,7 +33,7 @@ public abstract class Renderer {
 
     protected final Texture blankTexture;
 
-    protected final ThreadSafeTripleBuffer<SimulationLookupTable, MutableSimulationLookupTable> simulationLookupTable;
+    protected final ThreadSafeTripleBuffer<Long2ObjectMap<SimulationBounds>, Short2ObjectMap<SimulationBounds>> simulationBoundsTripleBuffer;
     protected final SimulationFrameBufferCache simulationFrameBufferCache;
 
     protected int minChunkX;
@@ -40,10 +42,10 @@ public abstract class Renderer {
     protected int maxChunkX;
 
     protected Renderer(
-            ThreadSafeTripleBuffer<SimulationLookupTable, MutableSimulationLookupTable> simulationLookupTable,
+            ThreadSafeTripleBuffer<Long2ObjectMap<SimulationBounds>, Short2ObjectMap<SimulationBounds>> simulationBoundsTripleBuffer,
             SimulationFrameBufferCache simulationFrameBufferCache
     ) {
-        this.simulationLookupTable = simulationLookupTable;
+        this.simulationBoundsTripleBuffer = simulationBoundsTripleBuffer;
         this.simulationFrameBufferCache = simulationFrameBufferCache;
 
         Pixmap blankPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);

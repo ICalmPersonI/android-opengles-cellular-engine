@@ -41,9 +41,10 @@ class SimulationControlDialogFragment : DialogFragment() {
         val x = args.getInt(TOUCH_X)
         val y = args.getInt(TOUCH_Y)
 
-        val simulation = viewModel.simulationLookupTableTripleBuffer.getActiveBuffer().get(x, y)?.simulationId?.let {
-            viewModel.simulationRepository.get(it)
-        }
+        val id = viewModel.simulationManager.find(x, y)
+        if (id.toInt() == -1) return binding.root
+
+        val simulation = viewModel.simulationRepository.get(id)
         if (simulation == null) {
             dismiss()
             return binding.root

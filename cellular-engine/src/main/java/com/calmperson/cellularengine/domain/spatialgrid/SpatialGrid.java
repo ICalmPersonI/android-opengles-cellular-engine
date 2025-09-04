@@ -8,9 +8,6 @@ import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 import java.util.Arrays;
 
 
-/**
- * This class is not thread-safe.
- */
 public abstract class SpatialGrid {
 
     protected final byte[] EMPTY_CHUNK_ARRAY;
@@ -18,8 +15,6 @@ public abstract class SpatialGrid {
 
     protected final int width;
     protected final int height;
-    private final int totalWidth;
-    private final int totalHeight;
     protected final int widthOffset;
     protected final int heighOffset;
     protected final int chunkSize;
@@ -31,15 +26,9 @@ public abstract class SpatialGrid {
 
     protected final int[][] statistic;
 
-    public static SpatialGrid newInstance(int width, int height, int chunkSize) {
-        return new SpatialGrid(width, height, chunkSize) { };
-    }
-
     public SpatialGrid(int width, int height, int chunkSize) {
         this.width = width + 1;
         this.height = height + 1;
-        this.totalWidth = width * chunkSize;
-        this.totalHeight = height * chunkSize;
         this.widthOffset = width / 2;
         this.heighOffset = height / 2;
         this.chunkSize = chunkSize;
@@ -65,7 +54,7 @@ public abstract class SpatialGrid {
         int cellX = worldX & mask;
         int cellY = worldY & mask;
 
-        if (chunkY < 0 || chunkY >= height - 1 || chunkX < 0 || chunkX >= width - 1) return ((long) 0 << 16) | (0);
+        if (chunkY < 0 || chunkY >= height || chunkX < 0 || chunkX >= width) return ((long) 0 << 16) | (0);
 
         byte[] center = chunks[chunkY * width + chunkX];
 
@@ -142,7 +131,7 @@ public abstract class SpatialGrid {
     public final byte getValueOrDefault(int worldX, int worldY, byte def) {
         int chunkX = (worldX >> chunkSizeLog2) + widthOffset;
         int chunkY = (worldY >> chunkSizeLog2) + heighOffset;
-        if (chunkX < 0 || chunkX >= totalWidth || chunkY < 0 || chunkY >= totalHeight) return def;
+        if (chunkX < 0 || chunkX >= width || chunkY < 0 || chunkY >= height) return def;
         int chunkIndex = chunkY * width + chunkX;
         byte[] chunk = chunks[chunkIndex];
 
@@ -155,10 +144,6 @@ public abstract class SpatialGrid {
 
     public byte[] getChunk(int chunkX, int chunkY) {
         return chunks[(chunkY + heighOffset) * width + (chunkX + widthOffset)];
-    }
-
-    public boolean containsChunk(int chunkX, int chunkY) {
-        return chunkX >= -widthOffset && chunkX <= widthOffset && chunkY >= -heighOffset && chunkY <= heighOffset;
     }
 
     public boolean isChunkDirty(int chunkX, int chunkY) {

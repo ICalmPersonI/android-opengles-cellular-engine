@@ -22,8 +22,8 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         val config = CellularField.Config()
         CellularField(
             config,
-            viewModel.simulationLookupTableTripleBuffer,
-            viewModel.simulationRepository
+            viewModel.simulationTreeTripleBuffer,
+            viewModel.simulationManager
         )
     }
 

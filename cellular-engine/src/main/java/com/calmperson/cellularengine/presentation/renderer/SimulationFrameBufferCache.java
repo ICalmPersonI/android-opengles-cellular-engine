@@ -5,7 +5,7 @@ import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
-import com.calmperson.cellularengine.domain.simulation.model.SimulationBounds;
+import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds;
 
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 

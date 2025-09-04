@@ -70,7 +70,7 @@ class CellularFieldOnTouchListener(
         Gdx.app.postRunnable {
             val (x, y) = field.screenToWorld(screenX, screenY)
             fragment.runOnUiThread {
-                viewModel.simulationManager.move(id, x, y)
+                viewModel.simulationManager.update(id, x, y)
             }
         }
     }
@@ -80,8 +80,9 @@ class CellularFieldOnTouchListener(
             val (x, y) = field.screenToWorld(screenX, screenY)
             fragment.runOnUiThread {
 
-                viewModel.simulationLookupTableTripleBuffer.getActiveBuffer().get(x, y)?.let {
-                    viewModel.selectedSimulationId = it.simulationId
+                val id = viewModel.simulationManager.find(x, y)
+                if (id.toInt() != -1) {
+                    viewModel.selectedSimulationId = id
                 }
 
                 /*
