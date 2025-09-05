@@ -7,7 +7,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds;
+import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBoundsLookup;
+import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBoundsLookup;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
 import com.calmperson.cellularengine.presentation.frame.ShapeFrame;
 import com.calmperson.cellularengine.presentation.chunk.ChunkGrid;
@@ -15,8 +16,6 @@ import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
 import com.calmperson.cellularengine.presentation.chunk.PointChunk;
 import com.calmperson.cellularengine.presentation.chunk.SquareChunk;
 
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 
 public abstract class Renderer {
 
@@ -33,7 +32,7 @@ public abstract class Renderer {
 
     protected final Texture blankTexture;
 
-    protected final ThreadSafeTripleBuffer<Long2ObjectMap<SimulationBounds>, Short2ObjectMap<SimulationBounds>> simulationBoundsTripleBuffer;
+    protected final ThreadSafeTripleBuffer<SimulationBoundsLookup, MutableSimulationBoundsLookup> simulationBoundsTripleBuffer;
     protected final SimulationFrameBufferCache simulationFrameBufferCache;
 
     protected int minChunkX;
@@ -42,7 +41,7 @@ public abstract class Renderer {
     protected int maxChunkX;
 
     protected Renderer(
-            ThreadSafeTripleBuffer<Long2ObjectMap<SimulationBounds>, Short2ObjectMap<SimulationBounds>> simulationBoundsTripleBuffer,
+            ThreadSafeTripleBuffer<SimulationBoundsLookup, MutableSimulationBoundsLookup> simulationBoundsTripleBuffer,
             SimulationFrameBufferCache simulationFrameBufferCache
     ) {
         this.simulationBoundsTripleBuffer = simulationBoundsTripleBuffer;

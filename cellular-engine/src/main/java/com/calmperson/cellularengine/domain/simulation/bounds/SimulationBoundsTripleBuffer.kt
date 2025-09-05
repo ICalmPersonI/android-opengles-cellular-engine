@@ -1,65 +1,24 @@
-package com.calmperson.cellularengine.domain.simulation.bounds;
+package com.calmperson.cellularengine.domain.simulation.bounds
 
-import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
+import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 
-import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
+public class SimulationBoundsTripleBuffer : ThreadSafeTripleBuffer<SimulationBoundsLookup, MutableSimulationBoundsLookup>() {
 
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
-import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
+    override var active: SimulationBoundsLookup = MutableSimulationBoundsLookup()
+    override var pending: SimulationBoundsLookup = MutableSimulationBoundsLookup()
+    override val modifier: MutableSimulationBoundsLookup = MutableSimulationBoundsLookup()
 
-public class SimulationBoundsTripleBuffer extends ThreadSafeTripleBuffer<Long2ObjectMap<SimulationBounds>, Short2ObjectMap<SimulationBounds>> {
+    override fun swap() {
+        if (!hasChanged.get()) return
+        val temp = active
+        active = pending
+        pending = temp
 
-    private Long2ObjectMap<SimulationBounds> active = new Long2ObjectOpenHashMap<>();
-    private Long2ObjectMap<SimulationBounds> pending = new Long2ObjectOpenHashMap<>();
-    private final Short2ObjectMap<SimulationBounds> modifier = new Short2ObjectOpenHashMap<>();
-
-    @Override
-    public void swap() {
-        if (!getHasChanged().get()) return;
-
-        Long2ObjectMap<SimulationBounds> temp = active;
-        active = pending;
-        pending = temp;
-
-        getHasChanged().set(false);
+        hasChanged.set(false)
     }
 
-    @Override
-    public void update() {
-        pending.clear();
-        for (SimulationBounds bounds : modifier.values()) {
-            SimulationBounds value = bounds.copy();
-            for (int x = value.getStartChunk(); x <= value.getEndChunk(); x++) {
-                for (int y = value.getBottomChunk(); y <= value.getTopChunk(); y++) {
-                    pending.put(pack(x, y), value);
-                }
-            }
-        }
-        getHasChanged().set(true);
+    override fun update() {
+        pending.copy(modifier)
+        hasChanged.set(true)
     }
-
-    @Override
-    protected Long2ObjectMap<SimulationBounds> getActive() {
-        return active;
-    }
-
-    @Override
-    protected void setActive(Long2ObjectMap<SimulationBounds> long2ShortMap) {
-    }
-
-    @Override
-    protected Long2ObjectMap<SimulationBounds> getPending() {
-        return pending;
-    }
-
-    @Override
-    protected void setPending(Long2ObjectMap<SimulationBounds> long2ShortMap) { }
-
-    @Override
-    public Short2ObjectMap<SimulationBounds> getModifier() {
-        return modifier;
-    }
-
 }

@@ -13,18 +13,17 @@ import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
 import com.calmperson.cellularengine.domain.simulation.SimulationManager
-import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds
+import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBoundsLookup
+import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBoundsLookup
 import com.calmperson.cellularengine.presentation.renderer.SimulationFrameBufferCache
 import com.calmperson.cellularengine.presentation.renderer.WorldRenderer
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap
-import it.unimi.dsi.fastutil.shorts.Short2ObjectMap
 import kotlin.math.max
 
 
 public class CellularField(
     private val config: Config,
-    private val simulationBoundsTripleBuffer: ThreadSafeTripleBuffer<Long2ObjectMap<SimulationBounds>, Short2ObjectMap<SimulationBounds>>,
+    private val simulationBoundsTripleBuffer: ThreadSafeTripleBuffer<SimulationBoundsLookup, MutableSimulationBoundsLookup>,
     private val simulationManager: SimulationManager
 ) : ApplicationAdapter() {
 
@@ -163,7 +162,7 @@ public class CellularField(
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE)
 
         val frameThickness: Int = if (doesCellEqualPixel()) (0.25 * cameraZoom).toInt() else 5
-        worldRenderer.renderShapeFrame(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+        worldRenderer.renderSimulationsFrames(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
 
         if (cameraZoom < 3f) {
             worldRenderer.renderGrid(gridShaderProgram)
