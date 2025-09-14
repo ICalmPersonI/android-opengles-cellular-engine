@@ -1,39 +1,69 @@
 package com.calmperson.cellularengine.domain.simulation.bounds
 
+import com.calmperson.cellularengine.domain.quadtree.Rectangle
+
 public abstract class SimulationBounds(
-    public open val simulationId: Short,
-    public open val centerChunkX: Int, public open val centerChunkY: Int,
-    public open val startChunk: Int, public open val topChunk: Int, public open val endChunk: Int, public open val bottomChunk: Int,
+    id: Short,
+    x: Int, y: Int,
+    left: Int, top: Int, right: Int, bottom: Int,
+    layer: Short
+) : Rectangle(
+    id,
+    x, y,
+    left, top, right, bottom,
+    layer
 ) {
+
+    public val simulationId: Short
+        get() = id
+    public val centerChunkX: Int
+        get() = x
+    public val centerChunkY: Int
+        get() = y
+    public val leftChunk: Int
+        get() = left
+    public val topChunk: Int
+        get() = top
+    public val rightChunk: Int
+        get() = right
+    public val bottomChunk: Int
+        get() = bottom
+    public val simulationLayer: Short
+        get() = layer
 
     public companion object {
         public fun of(
             simulationId: Short,
             centerChunkX: Int, centerChunkY: Int,
             startChunk: Int, topChunk: Int, endChunk: Int, bottomChunk: Int,
+            simulationLayer: Short
         ): SimulationBounds {
             return object : SimulationBounds(
                 simulationId,
                 centerChunkX, centerChunkY,
-                startChunk, topChunk, endChunk, bottomChunk
+                startChunk, topChunk, endChunk, bottomChunk,
+                simulationLayer
             ) { }
         }
     }
 
-    public fun copy(): SimulationBounds {
+    public override fun copy(): SimulationBounds {
         return of(
             simulationId,
             centerChunkX, centerChunkY,
-            startChunk, topChunk, endChunk, bottomChunk
+            leftChunk, topChunk, rightChunk, bottomChunk,
+            simulationLayer
         )
     }
 
 
     override fun toString(): String {
         return "SimulationBounds(" +
-                "_simulationId=$simulationId," +
-                " _centerChunkX=$centerChunkX, _centerChunkY=$centerChunkY," +
-                " _startChunk=$startChunk, _topChunk=$topChunk, _endChunk=$endChunk, _bottomChunk=$bottomChunk" +
+                "simulationId=$simulationId," +
+                " centerChunkX=$centerChunkX, centerChunkY=$centerChunkY," +
+                " leftChunk=$leftChunk, topChunk=$topChunk, rightChunk=$rightChunk, bottomChunk=$bottomChunk," +
+                " width=$width, height=$height," +
+                " layer=$simulationLayer" +
                 ")"
     }
 
@@ -46,10 +76,11 @@ public abstract class SimulationBounds(
         if (simulationId != other.simulationId) return false
         if (centerChunkX != other.centerChunkX) return false
         if (centerChunkY != other.centerChunkY) return false
-        if (startChunk != other.startChunk) return false
+        if (leftChunk != other.leftChunk) return false
         if (topChunk != other.topChunk) return false
-        if (endChunk != other.endChunk) return false
+        if (rightChunk != other.rightChunk) return false
         if (bottomChunk != other.bottomChunk) return false
+        if (simulationLayer != other.simulationLayer) return false
 
         return true
     }
@@ -58,10 +89,11 @@ public abstract class SimulationBounds(
         var result = simulationId.toInt()
         result = 31 * result + centerChunkX
         result = 31 * result + centerChunkY
-        result = 31 * result + startChunk
+        result = 31 * result + leftChunk
         result = 31 * result + topChunk
-        result = 31 * result + endChunk
+        result = 31 * result + rightChunk
         result = 31 * result + bottomChunk
+        result = 31 * result + simulationLayer
         return result
     }
 }

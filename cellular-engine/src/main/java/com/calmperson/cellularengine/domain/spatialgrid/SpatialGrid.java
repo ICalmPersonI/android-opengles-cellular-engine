@@ -15,8 +15,8 @@ public abstract class SpatialGrid {
 
     protected final int width;
     protected final int height;
-    protected final int widthOffset;
-    protected final int heighOffset;
+    protected final int totalWidth;
+    protected final int totalHeight;
     protected final int chunkSize;
     protected final int chunkSizeLog2;
     protected final byte[][] chunks;
@@ -27,18 +27,18 @@ public abstract class SpatialGrid {
     protected final int[][] statistic;
 
     public SpatialGrid(int width, int height, int chunkSize) {
-        this.width = width + 1;
-        this.height = height + 1;
-        this.widthOffset = width / 2;
-        this.heighOffset = height / 2;
+        this.width = width;
+        this.height = height;
+        this.totalWidth = width * chunkSize;
+        this.totalHeight = height * chunkSize;
         this.chunkSize = chunkSize;
         this.chunkSizeLog2 = CHUNK_SIZE_LOG_2;
-        this.chunks = new byte[this.width * this.height][chunkSize * chunkSize];
+        this.chunks = new byte[width * height][chunkSize * chunkSize];
 
-        this.isDirty = new boolean[this.width * this.height];
-        this.isStable = new boolean[this.width * this.height];
+        this.isDirty = new boolean[width * height];
+        this.isStable = new boolean[width * height];
 
-        this.statistic = new int[this.width * this.height][CELL_STATE_NUMBER];
+        this.statistic = new int[width * height][CELL_STATE_NUMBER];
 
         this.EMPTY_CHUNK_ARRAY = new byte[chunkSize * chunkSize];
         Arrays.fill(EMPTY_CHUNK_ARRAY, DEAD_CELL);
@@ -47,12 +47,12 @@ public abstract class SpatialGrid {
         clear();
     }
 
-    public final long getCellState(int worldX, int worldY) {
-        int mask = chunkSize - 1;
-        int chunkX = (worldX >> chunkSizeLog2) + widthOffset;
-        int chunkY = (worldY >> chunkSizeLog2) + heighOffset;
-        int cellX = worldX & mask;
-        int cellY = worldY & mask;
+    public final long getCellState(int x, int y) {
+        int mask  = chunkSize - 1;
+        int chunkX = (x >> chunkSizeLog2);
+        int chunkY = (y >> chunkSizeLog2);
+        int cellX = x & mask;
+        int cellY = y & mask;
 
         if (chunkY < 0 || chunkY >= height || chunkX < 0 || chunkX >= width) return ((long) 0 << 16) | (0);
 
@@ -78,21 +78,21 @@ public abstract class SpatialGrid {
             count += center[rowDown + (cellX + 1)] != DEAD_CELL ? 1 : 0;
 
         } else {
-            int globalXm1 = worldX - 1;
-            int globalXp1 = worldX + 1;
-            int globalYm1 = worldY - 1;
-            int globalYp1 = worldY + 1;
+            int globalXm1 = x - 1;
+            int globalXp1 = x + 1;
+            int globalYm1 = y - 1;
+            int globalYp1 = y + 1;
 
-            int leftChunk = (globalXm1 >> chunkSizeLog2) + widthOffset;
-            int rightChunk = (globalXp1 >> chunkSizeLog2) + widthOffset;
-            int topChunk = (globalYp1 >> chunkSizeLog2) + heighOffset;
-            int bottomChunk = (globalYm1 >> chunkSizeLog2) + heighOffset;
+            int leftChunk = (globalXm1 >> chunkSizeLog2);
+            int rightChunk = (globalXp1 >> chunkSizeLog2);
+            int topChunk = (globalYp1 >> chunkSizeLog2);
+            int bottomChunk = (globalYm1 >> chunkSizeLog2);
 
             int lx = globalXm1 & mask;
-            int cx = worldX & mask;
+            int cx = x & mask;
             int rx = globalXp1 & mask;
             int ty = globalYp1 & mask;
-            int cy = worldY & mask;
+            int cy = y & mask;
             int by = globalYm1 & mask;
 
 
@@ -128,34 +128,65 @@ public abstract class SpatialGrid {
     }
 
 
-    public final byte getValueOrDefault(int worldX, int worldY, byte def) {
-        int chunkX = (worldX >> chunkSizeLog2) + widthOffset;
-        int chunkY = (worldY >> chunkSizeLog2) + heighOffset;
+    public final byte getValueOrDefault(int x, int y, byte def) {
+        int chunkX = (x >> chunkSizeLog2);
+        int chunkY = (y >> chunkSizeLog2);
         if (chunkX < 0 || chunkX >= width || chunkY < 0 || chunkY >= height) return def;
         int chunkIndex = chunkY * width + chunkX;
         byte[] chunk = chunks[chunkIndex];
 
-        int cellX = (worldX & (chunkSize - 1));
-        int cellY = (worldY & (chunkSize - 1));
+        int cellX = (x & (chunkSize - 1));
+        int cellY = (y & (chunkSize - 1));
         byte value = chunk[cellY * chunkSize + cellX];
 
         return value == DEAD_CELL ? def : value;
     }
 
     public byte[] getChunk(int chunkX, int chunkY) {
-        return chunks[(chunkY + heighOffset) * width + (chunkX + widthOffset)];
+        if (chunkX < 0 || chunkY < 0 || chunkX >= width || chunkY >= height) return null;
+        return chunks[chunkY * width + chunkX];
+    }
+
+    public byte[] getChunk(int index) {
+        if (index < 0 || index >= width * height) return null;
+        return chunks[index];
     }
 
     public boolean isChunkDirty(int chunkX, int chunkY) {
-        return isDirty[(chunkY + heighOffset) * width + (chunkX + widthOffset)];
+        return isDirty[chunkY * width + chunkX];
+    }
+
+    public boolean isChunkDirty(int index) {
+        if (index < 0 || index >= width * height) return false;
+        return isDirty[index];
     }
 
     public void markChunkClean(int chunkX, int chunkY) {
-        isDirty[(chunkY + heighOffset) * width + (chunkX + widthOffset)] = false;
+        isDirty[chunkY * width + chunkX] = false;
+    }
+
+    public void markChunkClean(int index) {
+        isDirty[index] = false;
     }
 
     public boolean isChunkStable(int chunkX, int chunkY) {
-        return isStable[(chunkY + heighOffset) * width + (chunkX + widthOffset)];
+        return isStable[chunkY * width + chunkX];
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
+
+    public int getTotalWidth() {
+        return totalWidth;
+    }
+
+    public int getTotalHeight() {
+        return totalHeight;
     }
 
     public final int[] summaryStatistic() {

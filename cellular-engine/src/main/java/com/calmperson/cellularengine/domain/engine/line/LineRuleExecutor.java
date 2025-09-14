@@ -20,7 +20,7 @@ public class LineRuleExecutor {
     }
 
     private void executeHorizontally(LineRule rule, SpatialGrid gird, LineCandidateSelector selector, int start, int end) {
-        for (int chunkX = start; chunkX <= end; chunkX++) {
+        for (int chunkX = 0; chunkX < gird.getWidth(); chunkX++) {
             selector.selectHorizontally(gird, chunkX, worldY >> CHUNK_SIZE_LOG_2, worldY);
         }
         rule.step(gird, selector.getBuffer(), selector.getBufferSize(), direction);
@@ -33,7 +33,7 @@ public class LineRuleExecutor {
     }
 
     private void executeVertically(LineRule rule, SpatialGrid gird, LineCandidateSelector selector, int start, int end) {
-        for (int chunkY = start; chunkY <= end; chunkY++) {
+        for (int chunkY = 0; chunkY < gird.getHeight(); chunkY++) {
             selector.selectVertically(gird, worldX >> CHUNK_SIZE_LOG_2, chunkY, worldX);
         }
         rule.step(gird, selector.getBuffer(), selector.getBufferSize(), direction);

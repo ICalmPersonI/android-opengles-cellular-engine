@@ -13,41 +13,49 @@ import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridDoubleBuffer
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 
-public class Simulation(
-    public val id: Short,
-    public val gridWidth: Int, public val gridHeight: Int,
-    coroutineScope: CoroutineScope,
-) {
+public class Simulation {
 
-    public val spatialGridDoubleBuffer: ThreadSafeDoubleBuffer<SpatialGrid, MutableSpatialGrid> = SpatialGridDoubleBuffer(gridWidth, gridHeight, CHUNK_SIZE)
-    private val ruleController = GridRuleController(coroutineScope, spatialGridDoubleBuffer, gridWidth, gridHeight, CHUNK_SIZE)
+    public val id: Short
+    public val spatialGridDoubleBuffer: ThreadSafeDoubleBuffer<SpatialGrid, MutableSpatialGrid>
+    private val ruleController: GridRuleController
 
-    init {
-        val totalWidth = gridWidth * CHUNK_SIZE
-        val totalHeight = gridHeight * CHUNK_SIZE
-        val w = totalWidth / 2
-        val h = totalHeight / 2
+    public constructor(id: Short, width: Int, height: Int, coroutineScope: CoroutineScope) {
+        this.id = id
 
-        for (x in -w..w) {
-            for (y in -h..h) {
+        val widthInChunks = ceil(width / CHUNK_SIZE.toDouble()).toInt()
+        val heightInChunks = ceil(height / CHUNK_SIZE.toDouble()).toInt()
+        this.spatialGridDoubleBuffer = SpatialGridDoubleBuffer(widthInChunks, heightInChunks, CHUNK_SIZE)
+        this.ruleController = GridRuleController(coroutineScope, spatialGridDoubleBuffer, CHUNK_SIZE)
 
-                /*
-                val r = sqrt((x * x + y * y).toDouble())
-                val angle = atan2(y.toDouble(), x.toDouble())
+
+        val totalWidth = widthInChunks * CHUNK_SIZE
+        val totalHeight = heightInChunks * CHUNK_SIZE
+
+        val centerX = totalWidth / 2.0
+        val centerY = totalHeight / 2.0
+
+        for (x in 0 until totalWidth) {
+            for (y in 0 until totalHeight) {
+                val shiftedX = x - centerX
+                val shiftedY = y - centerY
+
+                val r = sqrt((shiftedX * shiftedX + shiftedY * shiftedY))
+                val angle = atan2(shiftedY, shiftedX)
+
                 val value = sin(r / 20 + cos(angle * 3))
                 if (value > 0.9) {
                     spatialGridDoubleBuffer.getPendingBuffer().put(x, y, DEFAULT_CELL_STATE)
                 }
-
-                 */
-                spatialGridDoubleBuffer.getPendingBuffer().put(x, y, DEFAULT_CELL_STATE)
-
             }
         }
         spatialGridDoubleBuffer.update()
     }
-
 
     public fun start() {
         ruleController.start()

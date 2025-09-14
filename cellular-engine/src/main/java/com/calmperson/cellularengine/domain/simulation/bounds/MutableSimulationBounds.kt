@@ -1,40 +1,49 @@
 package com.calmperson.cellularengine.domain.simulation.bounds
 
 import com.calmperson.cellularengine.Constants
+import com.calmperson.cellularengine.Constants.CHUNK_SIZE
+import kotlin.math.ceil
 
 public class MutableSimulationBounds private constructor(
-    simulationId: Short,
-    centerChunkX: Int, centerChunkY: Int,
-    startChunk: Int, topChunk: Int, endChunk: Int, bottomChunk: Int,
-) : SimulationBounds(
-    simulationId,
-    centerChunkX, centerChunkY,
-    startChunk, topChunk, endChunk, bottomChunk
+    id: Short,
+    x: Int, y: Int,
+    left: Int, top: Int, right: Int, bottom: Int,
+    layer: Short
+) :  SimulationBounds(
+    id,
+    x, y,
+    left, top, right, bottom,
+    layer
 ) {
 
     public companion object {
 
         public fun of(
             simulationId: Short = -1,
-            centerWorldX: Int = 0, centerWorldY: Int = 0,
-            widthInChunks: Int = 0, heightInChunks: Int = 0,
+            worldX: Int = 0, worldY: Int = 0,
+            width: Int = 0, height: Int = 0,
+            layer: Short
         ): MutableSimulationBounds {
-            val centerChunkX: Int = centerWorldX shr Constants.CHUNK_SIZE_LOG_2
-            val centerChunkY: Int = centerWorldY shr Constants.CHUNK_SIZE_LOG_2
+            val centerChunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
+            val centerChunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
 
-            val startBound = getStartChunk(centerChunkX, widthInChunks)
+            val widthInChunks = ceil(width / CHUNK_SIZE.toDouble()).toInt()
+            val heightInChunks = ceil(height / CHUNK_SIZE.toDouble()).toInt()
+
+            val leftBound = getLeftChunk(centerChunkX, widthInChunks)
             val bottomBound = getBottomChunk(centerChunkY, heightInChunks)
-            val endBound = getEndChunk(startBound, widthInChunks)
+            val rightBound = getRightChunk(leftBound, widthInChunks)
             val topBound = getTopChunk(bottomBound, heightInChunks)
 
             return MutableSimulationBounds(
                 simulationId,
-                centerChunkX, centerChunkX,
-                startBound, topBound, endBound, bottomBound
+                centerChunkX, centerChunkY,
+                leftBound, topBound, rightBound, bottomBound,
+                layer
             )
         }
 
-        private fun getStartChunk(centerChunkX: Int, widthInChunks: Int): Int {
+        private fun getLeftChunk(centerChunkX: Int, widthInChunks: Int): Int {
             return centerChunkX - (widthInChunks / 2)
         }
 
@@ -42,8 +51,8 @@ public class MutableSimulationBounds private constructor(
             return bottomBound + heighInChunks - 1
         }
 
-        private fun getEndChunk(startBound: Int, widthInChunks: Int): Int {
-            return startBound + widthInChunks - 1
+        private fun getRightChunk(leftBound: Int, widthInChunks: Int): Int {
+            return leftBound + widthInChunks - 1
         }
 
         private fun getBottomChunk(centerChunkY: Int, heighInChunks: Int): Int {
@@ -51,76 +60,64 @@ public class MutableSimulationBounds private constructor(
         }
     }
 
-    private var _simulationId: Short = simulationId
-    private var _centerChunkX: Int = centerChunkX
-    private var _centerChunkY: Int = centerChunkY
-    private var _startChunk: Int = startChunk
-    private var _topChunk: Int = topChunk
-    private var _endChunk: Int = endChunk
-    private var _bottomChunk: Int = bottomChunk
-
-    public override val simulationId: Short
-        get() = _simulationId
-    public override val centerChunkX: Int
-        get() = _centerChunkX
-    public override val centerChunkY: Int
-        get() = _centerChunkY
-    public override val startChunk: Int
-        get() = _startChunk
-    public override val topChunk: Int
-        get() = _topChunk
-    public override val endChunk: Int
-        get() = _endChunk
-    public override val bottomChunk: Int
-        get() = _bottomChunk
-
     public fun update(
-        simulationId: Short,
-        centerWorldX: Int, centerWorldY: Int,
-        widthInChunks: Int, heightInChunks: Int
+        worldX: Int, worldY: Int,
+        layer: Short
     ) {
-        val centerChunkX: Int = centerWorldX shr Constants.CHUNK_SIZE_LOG_2
-        val centerChunkY: Int = centerWorldY shr Constants.CHUNK_SIZE_LOG_2
+        val centerChunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
+        val centerChunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
 
-        val startBound = getStartChunk(centerChunkX, widthInChunks)
-        val bottomBound = getBottomChunk(centerChunkY, heightInChunks)
-        val endBound = getEndChunk(startBound, widthInChunks)
-        val topBound = getTopChunk(bottomBound, heightInChunks)
+        val leftBound = getLeftChunk(centerChunkX, width)
+        val bottomBound = getBottomChunk(centerChunkY, height)
+        val rightBound = getRightChunk(leftBound, width)
+        val topBound = getTopChunk(bottomBound, height)
 
         replace(
-            simulationId,
             centerChunkX, centerChunkY,
-            startBound, topBound, endBound, bottomBound
+            leftBound, topBound, rightBound, bottomBound,
+            layer
         )
     }
 
     public fun update(bounds: MutableSimulationBounds) {
         replace(
-            bounds.simulationId,
             bounds.centerChunkX, bounds.centerChunkY,
-            bounds.startChunk, bounds.topChunk, bounds.endChunk, bounds.bottomChunk
+            bounds.leftChunk, bounds.topChunk, bounds.rightChunk, bounds.bottomChunk,
+            bounds.simulationLayer
         )
     }
 
     public fun replace(
-        simulationId: Short,
         centerChunkX: Int, centerChunkY: Int,
-        startChunk: Int, topChunk: Int, endChunk: Int, bottomChunk: Int,
+        leftChunk: Int, topChunk: Int, rightChunk: Int, bottomChunk: Int,
+        layer: Short
     ) {
-        this._simulationId = simulationId
-        this._centerChunkX = centerChunkX
-        this._centerChunkY = centerChunkY
-        this._startChunk = startChunk
-        this._topChunk = topChunk
-        this._endChunk = endChunk
-        this._bottomChunk = bottomChunk
+        this.x = centerChunkX
+        this.y = centerChunkY
+        this.left = leftChunk
+        this.top = topChunk
+        this.right = rightChunk
+        this.bottom = bottomChunk
+        this.width = rightChunk - leftChunk + 1
+        this.height = topChunk - bottomChunk + 1
+        this.layer = layer
     }
 
     public fun asImmutable(): SimulationBounds {
-        return of(
-            this._simulationId,
-            this._centerChunkX, this._centerChunkY,
-            this._startChunk, this._topChunk, this._endChunk, this._bottomChunk
+        return SimulationBounds.of(
+            this.id,
+            this.x, this.y,
+            this.left, this.top, this.right, this.bottom,
+            this.layer
+        )
+    }
+
+    override fun copy(): MutableSimulationBounds {
+        return MutableSimulationBounds(
+            simulationId,
+            centerChunkX, centerChunkY,
+            leftChunk, topChunk, rightChunk, bottomChunk,
+            simulationLayer
         )
     }
 

@@ -7,9 +7,12 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBoundsLookup;
-import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBoundsLookup;
+import com.calmperson.cellularengine.domain.quadtree.MutableQuadtree;
+import com.calmperson.cellularengine.domain.quadtree.Quadtree;
+import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBounds;
+import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
+import com.calmperson.cellularengine.presentation.cache.RenderCache;
 import com.calmperson.cellularengine.presentation.frame.ShapeFrame;
 import com.calmperson.cellularengine.presentation.chunk.ChunkGrid;
 import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
@@ -32,8 +35,8 @@ public abstract class Renderer {
 
     protected final Texture blankTexture;
 
-    protected final ThreadSafeTripleBuffer<SimulationBoundsLookup, MutableSimulationBoundsLookup> simulationBoundsTripleBuffer;
-    protected final SimulationFrameBufferCache simulationFrameBufferCache;
+    protected final ThreadSafeTripleBuffer<Quadtree<SimulationBounds>, MutableQuadtree<MutableSimulationBounds>> simulationBoundsTripleBuffer;
+    protected final RenderCache cache = new RenderCache();
 
     protected int minChunkX;
     protected int minChunkY;
@@ -41,11 +44,9 @@ public abstract class Renderer {
     protected int maxChunkX;
 
     protected Renderer(
-            ThreadSafeTripleBuffer<SimulationBoundsLookup, MutableSimulationBoundsLookup> simulationBoundsTripleBuffer,
-            SimulationFrameBufferCache simulationFrameBufferCache
+            ThreadSafeTripleBuffer<Quadtree<SimulationBounds>, MutableQuadtree<MutableSimulationBounds>> simulationBoundsTripleBuffer
     ) {
         this.simulationBoundsTripleBuffer = simulationBoundsTripleBuffer;
-        this.simulationFrameBufferCache = simulationFrameBufferCache;
 
         Pixmap blankPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         blankPixmap.setColor(0, 0, 0, 0);
@@ -93,7 +94,7 @@ public abstract class Renderer {
     }
 
     public void dispose() {
-        simulationFrameBufferCache.dispose();
+        cache.dispose();
 
         squareChunk.dispose();
         pointChunk.dispose();

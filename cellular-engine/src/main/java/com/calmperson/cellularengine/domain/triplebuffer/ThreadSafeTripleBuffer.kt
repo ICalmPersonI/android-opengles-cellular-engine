@@ -6,7 +6,7 @@ public abstract class ThreadSafeTripleBuffer<T, E> {
 
     protected abstract var active: T
     protected abstract var pending: T
-    public abstract val modifier: E
+    public abstract val back: E
 
     protected val hasChanged: AtomicBoolean = AtomicBoolean(false)
 

@@ -1,21 +1,21 @@
 package com.calmperson.cellularengine.domain.simulation
 
 import com.calmperson.cellularengine.Constants
-import com.calmperson.cellularengine.Constants.CHUNK_SIZE
-import com.calmperson.cellularengine.adapter.CoordinateAdapter.pack
+import com.calmperson.cellularengine.domain.quadtree.MutableQuadtree
+import com.calmperson.cellularengine.domain.quadtree.Quadtree
 import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBounds
-import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBoundsLookup
-import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBoundsLookup
+import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import it.unimi.dsi.fastutil.objects.ObjectCollection
 import kotlinx.coroutines.CoroutineScope
-import kotlin.math.ceil
 
 
 public class SimulationManager(
     private val simulationRepository: SimulationRepository,
-    private val simulationTreeTripleBuffer: ThreadSafeTripleBuffer<SimulationBoundsLookup, MutableSimulationBoundsLookup>,
+    private val simulationTreeTripleBuffer: ThreadSafeTripleBuffer<Quadtree<SimulationBounds>, MutableQuadtree<MutableSimulationBounds>>,
 ) {
+
+    private var layer: Short = 0
 
     public fun create(
         centerWorldX: Int,
@@ -24,24 +24,17 @@ public class SimulationManager(
         height: Int,
         scope: CoroutineScope,
     ) {
-        val widthInChunks = ceil(width / CHUNK_SIZE.toDouble()).toInt()
-        val heightInChunks = ceil(height / CHUNK_SIZE.toDouble()).toInt()
-
         val id = simulationRepository.getNextId()
-        val simulation = Simulation(
-            id,
-            widthInChunks,
-            heightInChunks,
-            scope
-        )
+        val simulation = Simulation(id, width, height, scope)
         simulationRepository.put(simulation)
 
         val bounds = MutableSimulationBounds.of(
             id,
             centerWorldX, centerWorldY,
-            widthInChunks, heightInChunks
+            width, height,
+            layer++
         )
-        simulationTreeTripleBuffer.modifier.put(id, bounds)
+        simulationTreeTripleBuffer.back.add(bounds)
         simulationTreeTripleBuffer.update()
     }
 
@@ -53,21 +46,31 @@ public class SimulationManager(
         return simulationRepository.getAll()
     }
 
-    public fun find(centerWorldX: Int, centerWorldY: Int): Short {
-        val chunkX: Int = centerWorldX shr Constants.CHUNK_SIZE_LOG_2
-        val chunkY: Int = centerWorldY shr Constants.CHUNK_SIZE_LOG_2
-        val key = pack(chunkX, chunkY)
-        return simulationTreeTripleBuffer.getActiveBuffer().getBounds(key)?.simulationId ?: -1
+    public fun get(worldX: Int, worldY: Int): Short {
+        val chunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
+        val chunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
+        val list = simulationTreeTripleBuffer.back.get(chunkX, chunkY)
+        for (i in list.size - 1 downTo 0) {
+            if (list[i].isNullOrEmpty()) continue
+            val first = list[i].firstOrNull()
+            if (first != null) return first.simulationId
+        }
+        return -1
     }
 
     public fun update(
-        id: Short, centerWorldX: Int, centerWorldY: Int,
+        id: Short, worldX: Int, worldY: Int,
     ): Unit? = simulationRepository.get(id)?.let { simulation ->
-        simulationTreeTripleBuffer.modifier.edit(
-            simulation.id,
-            centerWorldX, centerWorldY,
-            simulation.gridWidth, simulation.gridHeight
-        )
+        val bounds = simulationTreeTripleBuffer.back.remove(simulation.id)
+        if (bounds == null) return@let
+
+        val centerChunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
+        val centerChunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
+        if (centerChunkX != bounds.centerChunkX || centerChunkY != bounds.centerChunkY) {
+            bounds.update(worldX, worldY, bounds.simulationLayer)
+        }
+
+        simulationTreeTripleBuffer.back.add(bounds)
         simulationTreeTripleBuffer.update()
     }
 

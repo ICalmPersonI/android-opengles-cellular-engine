@@ -12,10 +12,11 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
+import com.calmperson.cellularengine.domain.quadtree.MutableQuadtree
+import com.calmperson.cellularengine.domain.quadtree.Quadtree
 import com.calmperson.cellularengine.domain.simulation.SimulationManager
-import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBoundsLookup
-import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBoundsLookup
-import com.calmperson.cellularengine.presentation.renderer.SimulationFrameBufferCache
+import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBounds
+import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds
 import com.calmperson.cellularengine.presentation.renderer.WorldRenderer
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import kotlin.math.max
@@ -23,7 +24,7 @@ import kotlin.math.max
 
 public class CellularField(
     private val config: Config,
-    private val simulationBoundsTripleBuffer: ThreadSafeTripleBuffer<SimulationBoundsLookup, MutableSimulationBoundsLookup>,
+    private val simulationBoundsTripleBuffer: ThreadSafeTripleBuffer<Quadtree<SimulationBounds>, MutableQuadtree<MutableSimulationBounds>>,
     private val simulationManager: SimulationManager
 ) : ApplicationAdapter() {
 
@@ -126,7 +127,6 @@ public class CellularField(
 
         worldRenderer = WorldRenderer(
             simulationBoundsTripleBuffer,
-            SimulationFrameBufferCache(),
             simulationManager
         )
 
@@ -151,18 +151,16 @@ public class CellularField(
         worldRenderer.calculateVisibleChunksBounds(cameraX, cameraY, cameraZoom)
         worldRenderer.setCameraProjection(worldCamera.combined)
 
-        if (doesCellEqualPixel()) {
-            worldRenderer.updateCache(config.backgroundColor, pointShaderProgram)
-            worldRenderer.renderCache(metaChunkShaderProgram)
-        } else {
-            worldRenderer.renderChunk(shapeShaderProgram)
-        }
-
         Gdx.gl.glEnable(GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE)
 
         val frameThickness: Int = if (doesCellEqualPixel()) (0.25 * cameraZoom).toInt() else 5
-        worldRenderer.renderSimulationsFrames(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+        if (doesCellEqualPixel()) {
+            worldRenderer.updateCache(config.backgroundColor, pointShaderProgram)
+            worldRenderer.renderCache(metaChunkShaderProgram, shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+        } else {
+            worldRenderer.renderChunks(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+        }
 
         if (cameraZoom < 3f) {
             worldRenderer.renderGrid(gridShaderProgram)

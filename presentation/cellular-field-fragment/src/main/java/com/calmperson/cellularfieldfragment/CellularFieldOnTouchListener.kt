@@ -80,19 +80,20 @@ class CellularFieldOnTouchListener(
             val (x, y) = field.screenToWorld(screenX, screenY)
             fragment.runOnUiThread {
 
-                val id = viewModel.simulationManager.find(x, y)
+                val id = viewModel.simulationManager.get(x, y)
+                /*
                 if (id.toInt() != -1) {
                     viewModel.selectedSimulationId = id
                 }
 
-                /*
-                if (viewModel.simulationLookupTableTripleBuffer.getActiveBuffer().get(x, y) == null) {
+                 */
+
+                if (id.toInt() == -1) {
                     openCreateNewSimulationDialog(x, y)
                 } else {
                     openSimulationControlDialog(x, y)
                 }
 
-                 */
 
             }
         }

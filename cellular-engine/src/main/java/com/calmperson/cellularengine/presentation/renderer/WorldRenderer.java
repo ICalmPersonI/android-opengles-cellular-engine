@@ -2,25 +2,25 @@ package com.calmperson.cellularengine.presentation.renderer;
 
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
-import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
 import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
+import com.calmperson.cellularengine.domain.quadtree.MutableQuadtree;
+import com.calmperson.cellularengine.domain.quadtree.Quadtree;
 import com.calmperson.cellularengine.domain.simulation.SimulationManager;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
-import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBoundsLookup;
+import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBounds;
 import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds;
-import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBoundsLookup;
-import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
+import com.calmperson.cellularengine.presentation.cache.ObjectCache;
 import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
 
-import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
+import java.util.List;
+
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 
 public class WorldRenderer extends Renderer {
@@ -29,154 +29,160 @@ public class WorldRenderer extends Renderer {
     private final Matrix4 cameraProjection;
 
     public WorldRenderer(
-            ThreadSafeTripleBuffer<SimulationBoundsLookup, MutableSimulationBoundsLookup> simulationBoundsTripleBuffer,
-            SimulationFrameBufferCache simulationFrameBufferCache,
+            ThreadSafeTripleBuffer<Quadtree<SimulationBounds>, MutableQuadtree<MutableSimulationBounds>> simulationBoundsTripleBuffer,
             SimulationManager simulationManager
     ) {
-        super(simulationBoundsTripleBuffer, simulationFrameBufferCache);
+        super(simulationBoundsTripleBuffer);
         this.simulationManager = simulationManager;
         this.cameraProjection = new Matrix4();
     }
 
-    private final ShortOpenHashSet renderedSimulationFramesIds = new ShortOpenHashSet();
-    public void renderSimulationsFrames(ShaderProgram shapeShaderProgram, Color color, int frameThickness) {
-        renderedSimulationFramesIds.clear();
-
+    public void renderChunks(ShaderProgram shapeShaderProgram, Color frameColor, int frameThickness) {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
-        SimulationBoundsLookup lookup = this.simulationBoundsTripleBuffer.getActiveBuffer();
-        for (int x = minChunkX; x <= maxChunkX; x++) {
-            for (int y = minChunkY; y <= maxChunkY; y++) {
-                long key = pack(x, y);
-                SimulationBounds bounds = lookup.getBounds(key);
-                if (bounds == null) continue;
-                Simulation simulation = simulationManager.get(bounds.getSimulationId());
+        Quadtree<SimulationBounds> quadtree = this.simulationBoundsTripleBuffer.getActiveBuffer();
+        ObjectArrayList<ObjectArrayList<SimulationBounds>> layers = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
+
+        for (short layerIndex = 0; layerIndex < layers.size(); layerIndex++) {
+            List<SimulationBounds> layer = layers.get(layerIndex);
+            if (layer == null || layer.isEmpty()) continue;
+
+            for (int i = 0; i < layer.size(); i++) {
+                SimulationBounds bounds = layer.get(i);
+                short simId = bounds.getSimulationId();
+                Simulation simulation = simulationManager.get(simId);
                 if (simulation == null) continue;
 
-                short simId = simulation.getId();
-                if (renderedSimulationFramesIds.contains(simId)) continue;
+                for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+                    for (int chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
+                        if (!bounds.contains(chunkX, chunkY)) continue;
+                        int normX = chunkX - bounds.getLeftChunk();
+                        int normY = chunkY - bounds.getBottomChunk();
+                        byte[] chunk = simulation.getSpatialGridDoubleBuffer().getActiveBuffer().getChunk(normX, normY);
+                        if (chunk == null) continue;
+                        squareChunk.update(chunkX, chunkY, CELL_SIZE, chunk);
+                        squareChunk.render(shapeShaderProgram);
+                    }
+                }
 
-                int width = simulation.getGridWidth() * CHUNK_SIZE;
-                int height = simulation.getGridHeight() * CHUNK_SIZE;
+                int width = bounds.getWidth() * CHUNK_SIZE;
+                int height = bounds.getHeight() * CHUNK_SIZE;
                 shapeFrame.update(
-                        bounds.getStartChunk(), bounds.getBottomChunk(), width, height,
-                        CELL_SIZE, frameThickness, color
+                        bounds.getLeftChunk(), bounds.getBottomChunk(), width, height,
+                        CELL_SIZE, frameThickness, frameColor
                 );
                 shapeFrame.render(shapeShaderProgram);
-
-                renderedSimulationFramesIds.add(simulation.getId());
             }
         }
-    }
 
-    public void renderChunk(ShaderProgram shapeShaderProgram) {
-        shapeShaderProgram.bind();
-        shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-
-        SimulationBoundsLookup lookup = this.simulationBoundsTripleBuffer.getActiveBuffer();
-        for (int x = minChunkX; x <= maxChunkX; x++) {
-            for (int y = minChunkY; y <= maxChunkY; y++) {
-                long key = pack(x, y);
-                SimulationBounds bounds = lookup.getBounds(key);
-                if (bounds == null) continue;
-                Simulation simulation = simulationManager.get(bounds.getSimulationId());
-                if (simulation == null) continue;
-
-                short simId = simulation.getId();
-                int localX = x - bounds.getCenterChunkX();
-                int localY = y - bounds.getCenterChunkY();
-                byte[] state = simulation.getSpatialGridDoubleBuffer().getActiveBuffer().getChunk(localX, localY);
-                squareChunk.update(x, y, CELL_SIZE, state);
-                squareChunk.render(shapeShaderProgram);
-            }
-        }
     }
 
     public void updateCache(Color backgroundColor, ShaderProgram pointShaderProgram) {
         pointShaderProgram.bind();
         pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFrameBufferProjection);
 
-        SimulationBoundsLookup lookup = this.simulationBoundsTripleBuffer.getActiveBuffer();
-        for (int x = minChunkX; x <= maxChunkX; x++) {
-            for (int y = minChunkY; y <= maxChunkY; y++) {
-                long key = pack(x, y);
-                SimulationBounds bounds = lookup.getBounds(key);
-                if (bounds == null) continue;
+        Quadtree<SimulationBounds> quadtree = this.simulationBoundsTripleBuffer.getActiveBuffer();
 
+        ObjectArrayList<ObjectArrayList<SimulationBounds>> layers = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
+
+        for (short layerIndex = 0; layerIndex < layers.size(); layerIndex++) {
+            List<SimulationBounds> layer = layers.get(layerIndex);
+            if (layer == null || layer.isEmpty()) continue;
+
+            for (int i = 0; i < layer.size(); i++) {
+                SimulationBounds bounds = layer.get(i);
                 short simId = bounds.getSimulationId();
                 Simulation simulation = simulationManager.get(simId);
                 if (simulation == null) continue;
 
-                int localX = x - bounds.getCenterChunkX();
-                int localY = y - bounds.getCenterChunkY();
-
-                FrameBuffer fb = simulationFrameBufferCache.getOrCreateFrameBuffer(simId, localX, localY, bounds);
-                SpatialGrid grid = simulation.getSpatialGridDoubleBuffer().getActiveBuffer();
-                byte[] chunk = grid.getChunk(localX, localY);
-                if (grid.isChunkDirty(localX, localY)) {
-                    grid.markChunkClean(localX, localY);
-
-                    fb.begin();
-                    Gdx.gl.glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, 1f);
-                    Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-                    pointChunk.update(chunk);
-                    pointChunk.render(pointShaderProgram);
-                    fb.end();
-
-                }
-
-
+                int width = bounds.getWidth();
+                int height = bounds.getHeight();
+                ObjectCache objectCache = cache.getOrCreate(simId, width, height);
+                objectCache.update(
+                        simulation.getSpatialGridDoubleBuffer().getActiveBuffer(),
+                        pointChunk, pointShaderProgram,
+                        backgroundColor
+                );
             }
-        }
 
+        }
 
     }
 
-    public void renderCache(ShaderProgram metaChunkShaderProgram) {
-        metaChunkShaderProgram.bind();
-        metaChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-
-        SimulationBoundsLookup lookup = this.simulationBoundsTripleBuffer.getActiveBuffer();
+    public void renderCache(
+            ShaderProgram metaChunkShaderProgram,
+            ShaderProgram shapeShaderProgram, Color frameColor, int frameThickness
+    ) {
+        Quadtree<SimulationBounds> quadtree = this.simulationBoundsTripleBuffer.getActiveBuffer();
         for (int blockX = minChunkX; blockX <= maxChunkX; blockX += MetaChunk.WIDTH) {
             for (int blockY = minChunkY; blockY <= maxChunkY; blockY += MetaChunk.HEIGHT) {
 
-                int index = 0;
-                for (int dx = 0; dx < MetaChunk.WIDTH; dx++) {
-                    for (int dy = 0; dy < MetaChunk.HEIGHT; dy++) {
-                        int chunkX = blockX + dx;
-                        int chunkY = blockY + dy;
+                ObjectArrayList<ObjectArrayList<SimulationBounds>> layers = quadtree.get(
+                        blockX, blockY,
+                        blockX + MetaChunk.WIDTH, blockY + MetaChunk.HEIGHT
+                );
 
-                        long key = pack(chunkX, chunkY);
-                        SimulationBounds bounds = lookup.getBounds(key);
-                        if (chunkX > maxChunkX || chunkY > maxChunkY || bounds == null) {
-                            metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
-                            continue;
-                        }
+                for (short layerIndex = 0; layerIndex < layers.size(); layerIndex++) {
+                    metaChunkShaderProgram.bind();
+                    metaChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
+                    List<SimulationBounds> layer = layers.get(layerIndex);
+                    if (layer == null || layer.isEmpty()) continue;
+
+                    for (int i = 0; i < layer.size(); i++) {
+                        SimulationBounds bounds = layer.get(i);
                         short simId = bounds.getSimulationId();
-                        int localX = chunkX - bounds.getCenterChunkX();
-                        int localY = chunkY - bounds.getCenterChunkY();
 
-                        FrameBuffer fb = simulationFrameBufferCache.getFrameBufferOrNull(simId, localX, localY, bounds);
-                        if (fb != null) {
-                            metaChunk.bindTexture(metaChunkShaderProgram, fb.getColorBufferTexture(), index++);
-                        } else {
+                        int index = 0;
+                        for (int dx = 0; dx < MetaChunk.WIDTH; dx++) {
+                            for (int dy = 0; dy < MetaChunk.HEIGHT; dy++) {
+                                int chunkX = blockX + dx;
+                                int chunkY = blockY + dy;
+                                if (chunkX > maxChunkX || chunkY > maxChunkY) {
+                                    metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
+                                    continue;
+                                }
+
+                                int normX = chunkX - bounds.getLeftChunk();
+                                int normY = chunkY - bounds.getBottomChunk();
+                                ObjectCache objectCache = cache.get(simId);
+                                if (objectCache == null) {
+                                    metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
+                                } else {
+                                    FrameBuffer fb = objectCache.get(normX, normY);
+                                    if (fb != null) {
+                                        metaChunk.bindTexture(metaChunkShaderProgram, fb.getColorBufferTexture(), index++);
+                                    } else {
+                                        metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
+                                    }
+                                }
+                            }
+                        }
+
+                        //Fill empty chunks
+                        while (index < MetaChunk.HEIGHT * MetaChunk.WIDTH) {
                             metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
                         }
+
+                        metaChunk.update(blockX, blockY);
+                        metaChunk.render(metaChunkShaderProgram);
+
+
+                        shapeShaderProgram.bind();
+                        shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+                        int width = bounds.getWidth() * CHUNK_SIZE;
+                        int height = bounds.getHeight() * CHUNK_SIZE;
+                        shapeFrame.update(
+                                bounds.getLeftChunk(), bounds.getBottomChunk(), width, height,
+                                CELL_SIZE, frameThickness, frameColor
+                        );
+                        shapeFrame.render(shapeShaderProgram);
                     }
                 }
-
-                //Fill empty chunks
-                for (int i = index; i < MetaChunk.HEIGHT * MetaChunk.WIDTH; i++) {
-                    metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, i);
-                }
-
-                metaChunk.update(blockX, blockY);
-                metaChunk.render(metaChunkShaderProgram);
             }
-
         }
+
         metaChunk.clearBinds();
     }
 
