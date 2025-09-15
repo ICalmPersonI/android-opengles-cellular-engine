@@ -1,9 +1,10 @@
 package com.calmperson.cellularengine.domain.spatialgrid;
 
-import java.util.Arrays;
+import com.calmperson.cellularengine.domain.triplebuffer.Mutable;
 
 
-public class MutableSpatialGrid extends SpatialGrid {
+
+public class MutableSpatialGrid extends SpatialGrid implements Mutable {
     private final boolean[] EMPTY_HAS_CHANGED_CHUNK_ARRAY;
 
     private final boolean[] hasChanged;
@@ -34,6 +35,7 @@ public class MutableSpatialGrid extends SpatialGrid {
         }
     }
 
+    /*
     public final void copyFrom(SpatialGrid from) {
         Arrays.fill(hasChanged, true);
         byte[][] source = from.getChunks();
@@ -44,6 +46,8 @@ public class MutableSpatialGrid extends SpatialGrid {
             this.chunks[i] = source[i];
         }
     }
+
+     */
 
     public final void clear(boolean clearChunks) {
         System.arraycopy(EMPTY_HAS_CHANGED_CHUNK_ARRAY, 0, hasChanged, 0, this.width * this.height);

@@ -3,12 +3,9 @@ package com.calmperson.cellularengine.domain.simulation
 import com.calmperson.cellularengine.Constants.CHUNK_SIZE
 import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.ErrorBroadcast
-import com.calmperson.cellularengine.domain.doublebuffer.ThreadSafeDoubleBuffer
-import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.domain.engine.grid.GridRuleController
 import com.calmperson.cellularengine.domain.simulation.model.PendingCell
-import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
-import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridDoubleBuffer
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.coroutines.CoroutineScope
@@ -21,8 +18,9 @@ import kotlin.math.sqrt
 
 public class Simulation {
 
+
     public val id: Short
-    public val spatialGridDoubleBuffer: ThreadSafeDoubleBuffer<SpatialGrid, MutableSpatialGrid>
+    public val spatialGridTripleBuffer: SpatialGridTripleBuffer
     private val ruleController: GridRuleController
 
     public constructor(id: Short, width: Int, height: Int, coroutineScope: CoroutineScope) {
@@ -30,8 +28,8 @@ public class Simulation {
 
         val widthInChunks = ceil(width / CHUNK_SIZE.toDouble()).toInt()
         val heightInChunks = ceil(height / CHUNK_SIZE.toDouble()).toInt()
-        this.spatialGridDoubleBuffer = SpatialGridDoubleBuffer(widthInChunks, heightInChunks, CHUNK_SIZE)
-        this.ruleController = GridRuleController(coroutineScope, spatialGridDoubleBuffer, CHUNK_SIZE)
+        this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id, widthInChunks, heightInChunks, CHUNK_SIZE)
+        this.ruleController = GridRuleController(coroutineScope, spatialGridTripleBuffer, CHUNK_SIZE)
 
 
         val totalWidth = widthInChunks * CHUNK_SIZE
@@ -50,11 +48,11 @@ public class Simulation {
 
                 val value = sin(r / 20 + cos(angle * 3))
                 if (value > 0.9) {
-                    spatialGridDoubleBuffer.getPendingBuffer().put(x, y, DEFAULT_CELL_STATE)
+                    spatialGridTripleBuffer.back.put(x, y, DEFAULT_CELL_STATE)
                 }
             }
         }
-        spatialGridDoubleBuffer.update()
+        spatialGridTripleBuffer.update()
     }
 
     public fun start() {

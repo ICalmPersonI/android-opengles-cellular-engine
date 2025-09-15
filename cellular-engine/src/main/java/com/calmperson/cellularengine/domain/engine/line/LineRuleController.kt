@@ -1,11 +1,11 @@
 package com.calmperson.cellularengine.domain.engine.line
 
 import com.badlogic.gdx.Gdx
-import com.calmperson.cellularengine.domain.doublebuffer.ThreadSafeDoubleBuffer
 import com.calmperson.cellularengine.domain.engine.RuleController
 import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.domain.engine.line.rule.Rule184
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
+import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -14,16 +14,15 @@ import kotlin.system.measureTimeMillis
 
 public class LineRuleController(
     private val coroutineScope: CoroutineScope,
-    private val doubleBuffer: ThreadSafeDoubleBuffer<SpatialGrid, MutableSpatialGrid>,
-    private val gridSize: Int,
-    chunkSize: Int
+    private val tripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>,
+    gridSize: Int, chunkSize: Int
 ) : RuleController() {
 
     public companion object {
         private val TAG = LineRuleController::class.simpleName
     }
 
-    private val rule = Rule184()
+    private val rule = Rule184().apply { setBuffer(tripleBuffer.back) }
     private val selector = LineCandidateSelector(gridSize, chunkSize)
     private val lineRuleExecutor = LineRuleExecutor()
 
@@ -32,28 +31,18 @@ public class LineRuleController(
         _isRunning.set(true)
         job = coroutineScope.launch(Dispatchers.Default) {
             while (_isRunning.get()) {
-                if (!doubleBuffer.isReadyToUpdate()) continue
+                tripleBuffer.back.clear(false)
 
-                doubleBuffer.getPendingBuffer().clear(false)
-                rule.setBuffer(doubleBuffer.getPendingBuffer())
+                val currGen = tripleBuffer.getCurrentReadBuffer()
+                val duration = measureTimeMillis {
+                    lineRuleExecutor.execute(rule, currGen, selector)
+                }
+                Gdx.app.log(TAG, "Gen step took $duration ms.")
 
-                next()
+                tripleBuffer.update()
                 delay(delayDuration)
             }
         }
-    }
-
-    private fun next() {
-        val currGen = doubleBuffer.getActiveBuffer()
-        val duration = measureTimeMillis {
-            val start = -(gridSize / 2)
-            val end = (gridSize / 2)
-            lineRuleExecutor.execute(rule, currGen, selector, start, end)
-        }
-
-        Gdx.app.log(TAG, "Gen step took $duration ms.")
-
-        doubleBuffer.update()
     }
 
     public fun setStartPoint(startX: Int, startY: Int, direction: Direction) {

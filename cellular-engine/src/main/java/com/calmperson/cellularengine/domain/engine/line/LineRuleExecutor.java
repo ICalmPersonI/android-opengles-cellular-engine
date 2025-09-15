@@ -11,15 +11,15 @@ public class LineRuleExecutor {
     private int worldX = 0;
     private Direction direction = Direction.TOP;
 
-    public void execute(LineRule rule, SpatialGrid gird, LineCandidateSelector selector, int start, int end) {
+    public void execute(LineRule rule, SpatialGrid gird, LineCandidateSelector selector) {
         if (direction == Direction.TOP || direction == Direction.BOTTOM) {
-            executeHorizontally(rule, gird, selector, start, end);
+            executeHorizontally(rule, gird, selector);
         } else {
-            executeVertically(rule, gird, selector, start, end);
+            executeVertically(rule, gird, selector);
         }
     }
 
-    private void executeHorizontally(LineRule rule, SpatialGrid gird, LineCandidateSelector selector, int start, int end) {
+    private void executeHorizontally(LineRule rule, SpatialGrid gird, LineCandidateSelector selector) {
         for (int chunkX = 0; chunkX < gird.getWidth(); chunkX++) {
             selector.selectHorizontally(gird, chunkX, worldY >> CHUNK_SIZE_LOG_2, worldY);
         }
@@ -32,7 +32,7 @@ public class LineRuleExecutor {
         }
     }
 
-    private void executeVertically(LineRule rule, SpatialGrid gird, LineCandidateSelector selector, int start, int end) {
+    private void executeVertically(LineRule rule, SpatialGrid gird, LineCandidateSelector selector) {
         for (int chunkY = 0; chunkY < gird.getHeight(); chunkY++) {
             selector.selectVertically(gird, worldX >> CHUNK_SIZE_LOG_2, chunkY, worldX);
         }

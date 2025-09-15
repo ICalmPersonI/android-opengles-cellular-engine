@@ -81,11 +81,11 @@ class CellularFieldOnTouchListener(
             fragment.runOnUiThread {
 
                 val id = viewModel.simulationManager.get(x, y)
+
                 /*
                 if (id.toInt() != -1) {
                     viewModel.selectedSimulationId = id
                 }
-
                  */
 
                 if (id.toInt() == -1) {

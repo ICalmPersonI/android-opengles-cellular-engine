@@ -1,11 +1,11 @@
 package com.calmperson.cellularengine.domain.engine.grid
 
 import com.badlogic.gdx.Gdx
-import com.calmperson.cellularengine.domain.doublebuffer.ThreadSafeDoubleBuffer
 import com.calmperson.cellularengine.domain.engine.RuleController
 import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.domain.engine.grid.rule.GameOfLife
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
+import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -14,7 +14,7 @@ import kotlin.system.measureTimeMillis
 
 public class GridRuleController(
     private val coroutineScope: CoroutineScope,
-    private val doubleBuffer: ThreadSafeDoubleBuffer<SpatialGrid, MutableSpatialGrid>,
+    private val tripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>,
     chunkSize: Int
 ) : RuleController() {
 
@@ -22,12 +22,12 @@ public class GridRuleController(
         private val TAG = GridRuleController::class.simpleName
     }
 
-    private val rule = GameOfLife()
+    private val rule = GameOfLife().apply { setBuffer(tripleBuffer.back) }
     private val ruleExecutor = GridRuleExecutor()
     private val candidateSelector = GridCandidateSelector(
         rule.neighborhood, chunkSize,
-        doubleBuffer.getActiveBuffer().totalWidth,
-        doubleBuffer.getActiveBuffer().totalHeight
+        tripleBuffer.getActiveBuffer().totalWidth,
+        tripleBuffer.getActiveBuffer().totalHeight
     )
 
     public override fun start() {
@@ -36,18 +36,15 @@ public class GridRuleController(
         job = coroutineScope.launch(Dispatchers.Default) {
 
             while (_isRunning.get()) {
-                if (!doubleBuffer.isReadyToUpdate()) continue
+                tripleBuffer.back.clear(true)
 
-                doubleBuffer.getPendingBuffer().clear(true)
-                rule.setBuffer(doubleBuffer.getPendingBuffer())
-
-                val currGen = doubleBuffer.getActiveBuffer()
+                val currGen = tripleBuffer.getCurrentReadBuffer()
                 val duration = measureTimeMillis {
                     ruleExecutor.execute(rule, currGen, candidateSelector)
                 }
                 Gdx.app.log(TAG, "Gen step took $duration ms.")
 
-                doubleBuffer.update()
+                tripleBuffer.update()
                 delay(delayDuration)
             }
         }

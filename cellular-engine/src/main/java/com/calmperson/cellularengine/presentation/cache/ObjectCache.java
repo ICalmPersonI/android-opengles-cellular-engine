@@ -43,11 +43,11 @@ public class ObjectCache {
     ) {
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
-                FrameBuffer fb = chunks[x][y];
                 int index = y * width + x;
                 byte[] chunk = grid.getChunk(index);
                 if (grid.isChunkDirty(index)) {
                     grid.markChunkClean(index);
+                    FrameBuffer fb = chunks[x][y];
 
                     fb.begin();
                     Gdx.gl.glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, 1f);

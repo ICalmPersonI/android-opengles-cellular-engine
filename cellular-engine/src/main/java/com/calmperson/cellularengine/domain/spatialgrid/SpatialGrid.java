@@ -5,10 +5,15 @@ import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE_LOG_2;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
+import com.calmperson.cellularengine.domain.triplebuffer.Immutable;
+import com.calmperson.cellularengine.domain.triplebuffer.Mutable;
+
+import org.jetbrains.annotations.NotNull;
+
 import java.util.Arrays;
 
 
-public abstract class SpatialGrid {
+public class SpatialGrid implements Immutable {
 
     protected final byte[] EMPTY_CHUNK_ARRAY;
     protected final int[] EMPTY_CHUNK_STAT_ARRAY;
@@ -157,7 +162,7 @@ public abstract class SpatialGrid {
     }
 
     public boolean isChunkDirty(int index) {
-        if (index < 0 || index >= width * height) return false;
+        //if (index < 0 || index >= width * height) return false;
         return isDirty[index];
     }
 
@@ -199,16 +204,16 @@ public abstract class SpatialGrid {
         return res;
     }
 
-    public final void replace(MutableSpatialGrid replaceFrom) {
-        byte[][] fromGrid = replaceFrom.getChunks();
-        int[][] fromStatistic = replaceFrom.getStatistic();
+    @Override
+    public void copyFrom(@NotNull Mutable mutable) {
+        MutableSpatialGrid grid = (MutableSpatialGrid) mutable;
+        byte[][] fromGrid = grid.getChunks();
+        int[][] fromStatistic = grid.getStatistic();
         for (int i = 0; i < this.width * this.height; i++) {
 
-            boolean isChunkDirty = replaceFrom.hasChanged(i);
+            boolean isChunkDirty = grid.hasChanged(i);
             isStable[i] = !isChunkDirty;
-            if (!isDirty[i]) {
-                isDirty[i] = isChunkDirty;
-            }
+            isDirty[i] = isChunkDirty;
 
             if (isChunkDirty) {
                 int[] temp = this.statistic[i];
@@ -220,25 +225,6 @@ public abstract class SpatialGrid {
             this.chunks[i] = fromGrid[i];
             fromGrid[i] = temp;
 
-        }
-    }
-
-    public final void copy(SpatialGrid copyFrom) {
-        byte[][] fromGrid = copyFrom.getChunks();
-        int[][] fromStatistic = copyFrom.getStatistic();
-        boolean[] formIsDirty = copyFrom.getIsDirtyArray();
-        for (int i = 0; i < this.width * this.height; i++) {
-
-            boolean isChunkDirty = formIsDirty[i];
-            isStable[i] = !isChunkDirty;
-            if (!isDirty[i]) {
-                isDirty[i] = isChunkDirty;
-            }
-
-            if (isChunkDirty) {
-                System.arraycopy(fromStatistic[i], 0, this.statistic[i], 0, statistic[i].length);
-            }
-            System.arraycopy(fromGrid[i], 0, chunks[i], 0, chunkSize * chunkSize);
         }
     }
 
@@ -260,5 +246,4 @@ public abstract class SpatialGrid {
     public final boolean[] getIsDirtyArray() {
         return isDirty;
     }
-
 }

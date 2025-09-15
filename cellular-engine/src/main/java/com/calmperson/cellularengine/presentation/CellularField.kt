@@ -17,15 +17,18 @@ import com.calmperson.cellularengine.domain.quadtree.Quadtree
 import com.calmperson.cellularengine.domain.simulation.SimulationManager
 import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBounds
 import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds
-import com.calmperson.cellularengine.presentation.renderer.WorldRenderer
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
+import com.calmperson.cellularengine.presentation.renderer.WorldRenderer
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
+import java.util.function.Consumer
 import kotlin.math.max
 
 
 public class CellularField(
     private val config: Config,
     private val simulationBoundsTripleBuffer: ThreadSafeTripleBuffer<Quadtree<SimulationBounds>, MutableQuadtree<MutableSimulationBounds>>,
-    private val simulationManager: SimulationManager
+    private val simulationManager: SimulationManager,
 ) : ApplicationAdapter() {
 
     public companion object {
@@ -88,6 +91,8 @@ public class CellularField(
     private lateinit var debugInformationBatch: SpriteBatch
     private lateinit var debugInfoFont: BitmapFont
 
+    private lateinit var currentSimulationBuffers: ObjectOpenHashSet<SpatialGridTripleBuffer>
+
     override fun create() {
         Gdx.app.logLevel = Application.LOG_DEBUG
 
@@ -125,7 +130,10 @@ public class CellularField(
             }
         )
 
+        currentSimulationBuffers = ObjectOpenHashSet<SpatialGridTripleBuffer>()
+
         worldRenderer = WorldRenderer(
+            currentSimulationBuffers,
             simulationBoundsTripleBuffer,
             simulationManager
         )
@@ -151,6 +159,8 @@ public class CellularField(
         worldRenderer.calculateVisibleChunksBounds(cameraX, cameraY, cameraZoom)
         worldRenderer.setCameraProjection(worldCamera.combined)
 
+        worldRenderer.collectVisibleSimulations()
+
         Gdx.gl.glEnable(GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE)
 
@@ -173,10 +183,9 @@ public class CellularField(
         uiCamera.update()
         renderDebugInformation()
 
+        currentSimulationBuffers.forEach(Consumer(SpatialGridTripleBuffer::swap))
+        currentSimulationBuffers.clear()
         simulationBoundsTripleBuffer.swap()
-        for (sim in simulationManager.getAll()) {
-            sim.spatialGridDoubleBuffer.swap()
-        }
     }
 
     override fun resize(width: Int, height: Int) {

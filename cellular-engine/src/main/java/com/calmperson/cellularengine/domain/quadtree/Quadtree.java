@@ -1,19 +1,22 @@
 package com.calmperson.cellularengine.domain.quadtree;
 
+import com.calmperson.cellularengine.domain.triplebuffer.Immutable;
+import com.calmperson.cellularengine.domain.triplebuffer.Mutable;
+
+import org.jetbrains.annotations.NotNull;
+
 import java.util.List;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
-public abstract class Quadtree<T extends Rectangle> {
+public class Quadtree<T extends Rectangle> implements Immutable {
 
     protected QuadtreeNode root = new QuadtreeNode(0, 0, 0, 0);
 
-    public static <T extends Rectangle> Quadtree<T> create() {
-        return new Quadtree<>() { };
-    }
-
-    public void copyFrom(Quadtree<? extends Rectangle> quadtree) {
-        this.root = quadtree.root.copy();
+    @SuppressWarnings("unchecked")
+    @Override
+    public void copyFrom(@NotNull Mutable mutable) {
+        this.root = ((MutableQuadtree<T>) mutable).root.copy();
     }
 
     public void printTree() {
@@ -92,4 +95,5 @@ public abstract class Quadtree<T extends Rectangle> {
             printTree(child, level + 1);
         }
     }
+
 }

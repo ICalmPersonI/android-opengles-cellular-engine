@@ -2,7 +2,7 @@ package com.calmperson.cellularengine.domain.triplebuffer
 
 import java.util.concurrent.atomic.AtomicBoolean
 
-public abstract class ThreadSafeTripleBuffer<T, E> {
+public abstract class ThreadSafeTripleBuffer<T : Immutable, E : Mutable> {
 
     protected abstract var active: T
     protected abstract var pending: T
@@ -10,15 +10,26 @@ public abstract class ThreadSafeTripleBuffer<T, E> {
 
     protected val hasChanged: AtomicBoolean = AtomicBoolean(false)
 
-    public abstract fun swap()
-    public abstract fun update()
+    public fun swap() {
+        if (!hasChanged.get()) return
+        val temp = active
+        active = pending
+        pending = temp
+
+        hasChanged.set(false)
+    }
+
+    public fun update() {
+        pending.copyFrom(back)
+        hasChanged.set(true)
+    }
 
     public fun getActiveBuffer(): T {
         return active
     }
 
-    public fun getPendingBuffer(): T {
-        return pending
+    public fun getCurrentReadBuffer(): T {
+        return if (hasChanged.get()) pending else active
     }
 
 }

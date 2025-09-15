@@ -14,6 +14,7 @@ import com.calmperson.cellularengine.domain.simulation.SimulationManager;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
 import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBounds;
 import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds;
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
 import com.calmperson.cellularengine.presentation.cache.ObjectCache;
 import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
@@ -21,31 +22,39 @@ import com.calmperson.cellularengine.presentation.chunk.MetaChunk;
 import java.util.List;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 
 public class WorldRenderer extends Renderer {
 
     private final SimulationManager simulationManager;
+    private final ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers;
     private final Matrix4 cameraProjection;
 
     public WorldRenderer(
+            ObjectOpenHashSet<SpatialGridTripleBuffer>  currentSimulationBuffers,
             ThreadSafeTripleBuffer<Quadtree<SimulationBounds>, MutableQuadtree<MutableSimulationBounds>> simulationBoundsTripleBuffer,
             SimulationManager simulationManager
     ) {
         super(simulationBoundsTripleBuffer);
+        this.currentSimulationBuffers = currentSimulationBuffers;
         this.simulationManager = simulationManager;
         this.cameraProjection = new Matrix4();
+    }
+
+    private ObjectArrayList<ObjectArrayList<SimulationBounds>> visibleSimulations;
+
+    public void collectVisibleSimulations() {
+        Quadtree<SimulationBounds> quadtree = this.simulationBoundsTripleBuffer.getActiveBuffer();
+        visibleSimulations = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
     }
 
     public void renderChunks(ShaderProgram shapeShaderProgram, Color frameColor, int frameThickness) {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
-        Quadtree<SimulationBounds> quadtree = this.simulationBoundsTripleBuffer.getActiveBuffer();
-        ObjectArrayList<ObjectArrayList<SimulationBounds>> layers = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
-
-        for (short layerIndex = 0; layerIndex < layers.size(); layerIndex++) {
-            List<SimulationBounds> layer = layers.get(layerIndex);
+        for (short layerIndex = 0; layerIndex < visibleSimulations.size(); layerIndex++) {
+            List<SimulationBounds> layer = visibleSimulations.get(layerIndex);
             if (layer == null || layer.isEmpty()) continue;
 
             for (int i = 0; i < layer.size(); i++) {
@@ -54,12 +63,14 @@ public class WorldRenderer extends Renderer {
                 Simulation simulation = simulationManager.get(simId);
                 if (simulation == null) continue;
 
+                currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
+
                 for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
                     for (int chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
                         if (!bounds.contains(chunkX, chunkY)) continue;
                         int normX = chunkX - bounds.getLeftChunk();
                         int normY = chunkY - bounds.getBottomChunk();
-                        byte[] chunk = simulation.getSpatialGridDoubleBuffer().getActiveBuffer().getChunk(normX, normY);
+                        byte[] chunk = simulation.getSpatialGridTripleBuffer().getActiveBuffer().getChunk(normX, normY);
                         if (chunk == null) continue;
                         squareChunk.update(chunkX, chunkY, CELL_SIZE, chunk);
                         squareChunk.render(shapeShaderProgram);
@@ -82,12 +93,8 @@ public class WorldRenderer extends Renderer {
         pointShaderProgram.bind();
         pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFrameBufferProjection);
 
-        Quadtree<SimulationBounds> quadtree = this.simulationBoundsTripleBuffer.getActiveBuffer();
-
-        ObjectArrayList<ObjectArrayList<SimulationBounds>> layers = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
-
-        for (short layerIndex = 0; layerIndex < layers.size(); layerIndex++) {
-            List<SimulationBounds> layer = layers.get(layerIndex);
+        for (short layerIndex = 0; layerIndex < visibleSimulations.size(); layerIndex++) {
+            List<SimulationBounds> layer = visibleSimulations.get(layerIndex);
             if (layer == null || layer.isEmpty()) continue;
 
             for (int i = 0; i < layer.size(); i++) {
@@ -96,11 +103,13 @@ public class WorldRenderer extends Renderer {
                 Simulation simulation = simulationManager.get(simId);
                 if (simulation == null) continue;
 
+                currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
+
                 int width = bounds.getWidth();
                 int height = bounds.getHeight();
                 ObjectCache objectCache = cache.getOrCreate(simId, width, height);
                 objectCache.update(
-                        simulation.getSpatialGridDoubleBuffer().getActiveBuffer(),
+                        simulation.getSpatialGridTripleBuffer().getActiveBuffer(),
                         pointChunk, pointShaderProgram,
                         backgroundColor
                 );
@@ -133,6 +142,10 @@ public class WorldRenderer extends Renderer {
                     for (int i = 0; i < layer.size(); i++) {
                         SimulationBounds bounds = layer.get(i);
                         short simId = bounds.getSimulationId();
+                        Simulation simulation = simulationManager.get(simId);
+                        if (simulation == null) continue;
+
+                        currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
 
                         int index = 0;
                         for (int dx = 0; dx < MetaChunk.WIDTH; dx++) {

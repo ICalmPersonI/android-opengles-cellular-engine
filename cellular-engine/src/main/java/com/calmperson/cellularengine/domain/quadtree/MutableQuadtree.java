@@ -4,12 +4,14 @@ package com.calmperson.cellularengine.domain.quadtree;
 
 import static java.lang.Math.max;
 
+import com.calmperson.cellularengine.domain.triplebuffer.Mutable;
+
 import java.util.List;
 
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 
-public class MutableQuadtree<T extends Rectangle> extends Quadtree<T> {
+public class MutableQuadtree<T extends Rectangle> extends Quadtree<T> implements Mutable {
 
     private final int maxDepth;
     private final Short2ObjectMap<QuadtreeNode> lookup = new Short2ObjectOpenHashMap<>();
