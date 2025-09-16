@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.presentation.frame;
+package com.calmperson.cellularengine.presentation.renderables;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 
@@ -8,7 +8,6 @@ import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.cellularengine.presentation.Renderable;
 
 public class ShapeFrame implements Renderable {
 

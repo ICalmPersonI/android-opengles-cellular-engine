@@ -10,7 +10,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
-import com.calmperson.cellularengine.presentation.chunk.PointChunk;
+import com.calmperson.cellularengine.presentation.renderables.PointChunk;
 
 public class ObjectCache {
 

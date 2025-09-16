@@ -19,7 +19,8 @@ import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationB
 import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
-import com.calmperson.cellularengine.presentation.renderer.WorldRenderer
+import com.calmperson.cellularengine.presentation.renderer.CachedRenderer
+import com.calmperson.cellularengine.presentation.renderer.DirectRenderer
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.util.function.Consumer
 import kotlin.math.max
@@ -81,7 +82,8 @@ public class CellularField(
     private lateinit var gridShaderProgram: ShaderProgram
     private lateinit var metaChunkShaderProgram: ShaderProgram
 
-    private lateinit var worldRenderer: WorldRenderer
+    private lateinit var directRenderer: DirectRenderer
+    private lateinit var cachedRenderer: CachedRenderer
 
     private lateinit var profiler: GLProfiler
 
@@ -132,10 +134,15 @@ public class CellularField(
 
         currentSimulationBuffers = ObjectOpenHashSet<SpatialGridTripleBuffer>()
 
-        worldRenderer = WorldRenderer(
-            currentSimulationBuffers,
+        directRenderer = DirectRenderer(
+            simulationManager,
             simulationBoundsTripleBuffer,
-            simulationManager
+            currentSimulationBuffers,
+        )
+        cachedRenderer = CachedRenderer(
+            simulationManager,
+            simulationBoundsTripleBuffer,
+            currentSimulationBuffers,
         )
 
         debugInformationBatch = SpriteBatch()
@@ -152,30 +159,30 @@ public class CellularField(
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT or GL20.GL_DEPTH_BUFFER_BIT)
         renderBackground()
 
-        val cameraX = worldCamera.position.x
-        val cameraY = worldCamera.position.y
-        val cameraZoom = worldCamera.zoom
-
-        worldRenderer.calculateVisibleChunksBounds(cameraX, cameraY, cameraZoom)
-        worldRenderer.setCameraProjection(worldCamera.combined)
-
-        worldRenderer.collectVisibleSimulations()
-
         Gdx.gl.glEnable(GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE)
 
+        val cameraX = worldCamera.position.x
+        val cameraY = worldCamera.position.y
+        val cameraZoom = worldCamera.zoom
         val frameThickness: Int = if (doesCellEqualPixel()) (0.25 * cameraZoom).toInt() else 5
+
+        cachedRenderer.calculateVisibleChunksBounds(cameraX, cameraY, cameraZoom)
+        cachedRenderer.setCameraProjection(worldCamera.combined)
+        directRenderer.calculateVisibleChunksBounds(cameraX, cameraY, cameraZoom)
+        directRenderer.setCameraProjection(worldCamera.combined)
+
         if (doesCellEqualPixel()) {
-            worldRenderer.updateCache(config.backgroundColor, pointShaderProgram)
-            worldRenderer.renderCache(metaChunkShaderProgram, shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+            cachedRenderer.updateCache(config.backgroundColor, pointShaderProgram)
+            cachedRenderer.renderCache(metaChunkShaderProgram, shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
         } else {
-            worldRenderer.renderChunks(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+            directRenderer.renderChunks(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
         }
 
         if (cameraZoom < 3f) {
-            worldRenderer.renderGrid(gridShaderProgram)
+            directRenderer.renderGrid(gridShaderProgram)
         } else if (cameraZoom < 15f) {
-            worldRenderer.renderChunkBorders(gridShaderProgram)
+            directRenderer.renderChunkBorders(gridShaderProgram)
         }
 
         Gdx.gl.glDisable(GL20.GL_BLEND)
@@ -185,6 +192,7 @@ public class CellularField(
 
         currentSimulationBuffers.forEach(Consumer(SpatialGridTripleBuffer::swap))
         currentSimulationBuffers.clear()
+
         simulationBoundsTripleBuffer.swap()
     }
 
@@ -202,7 +210,8 @@ public class CellularField(
 
     override fun dispose() {
         profiler.disable()
-        worldRenderer.dispose()
+        directRenderer.dispose()
+        cachedRenderer.dispose()
         debugInformationBatch.dispose()
         debugInfoFont.dispose()
         glInfoBuffer.clear()

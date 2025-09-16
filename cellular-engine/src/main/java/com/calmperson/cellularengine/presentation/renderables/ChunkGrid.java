@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.presentation.chunk;
+package com.calmperson.cellularengine.presentation.renderables;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE;
@@ -11,7 +11,6 @@ import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.calmperson.cellularengine.presentation.CellularField;
-import com.calmperson.cellularengine.presentation.Renderable;
 
 public class ChunkGrid implements Renderable {
 
