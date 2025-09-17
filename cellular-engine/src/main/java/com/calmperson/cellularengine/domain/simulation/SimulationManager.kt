@@ -25,7 +25,7 @@ public class SimulationManager(
         scope: CoroutineScope,
     ) {
         val id = simulationRepository.getNextId()
-        val simulation = Simulation(id, width, height, scope)
+        val simulation = Simulation(id, width, height, scope, simulationRepository)
         simulationRepository.put(simulation)
 
         val bounds = MutableSimulationBounds.of(

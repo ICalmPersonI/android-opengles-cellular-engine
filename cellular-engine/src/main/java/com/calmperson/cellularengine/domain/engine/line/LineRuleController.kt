@@ -4,6 +4,8 @@ import com.badlogic.gdx.Gdx
 import com.calmperson.cellularengine.domain.engine.RuleController
 import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.domain.engine.line.rule.Rule184
+import com.calmperson.cellularengine.domain.simulation.socket.SimulationInSocket
+import com.calmperson.cellularengine.domain.simulation.socket.SimulationOutSocket
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.CoroutineScope
@@ -14,16 +16,26 @@ import kotlin.system.measureTimeMillis
 
 public class LineRuleController(
     private val coroutineScope: CoroutineScope,
-    private val tripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>,
-    gridSize: Int, chunkSize: Int
-) : RuleController() {
+    tripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>,
+    leftSocket: SimulationOutSocket, topSocket: SimulationOutSocket,
+    rightSocket: SimulationOutSocket, bottomSocket: SimulationOutSocket,
+    leftInSocket: SimulationInSocket, topInSocket: SimulationInSocket,
+    rightInSocket: SimulationInSocket, bottomInSocket: SimulationInSocket,
+    chunkSize: Int,
+) : RuleController(
+    tripleBuffer,
+    leftSocket, topSocket,
+    rightSocket, bottomSocket,
+    leftInSocket, topInSocket,
+    rightInSocket, bottomInSocket
+) {
 
     public companion object {
         private val TAG = LineRuleController::class.simpleName
     }
 
     private val rule = Rule184().apply { setBuffer(tripleBuffer.back) }
-    private val selector = LineCandidateSelector(gridSize, chunkSize)
+    private val selector = LineCandidateSelector()
     private val lineRuleExecutor = LineRuleExecutor()
 
     override fun start() {

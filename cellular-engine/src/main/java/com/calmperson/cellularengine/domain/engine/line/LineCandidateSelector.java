@@ -7,6 +7,21 @@ import com.calmperson.cellularengine.domain.engine.CandidateSelector;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 
 public class LineCandidateSelector implements CandidateSelector {
+    @Override
+    public long[] getBuffer() {
+        return new long[0];
+    }
+
+    @Override
+    public int getBufferSize() {
+        return 0;
+    }
+
+    @Override
+    public void clear() {
+
+    }
+    /*
     private final boolean[] EMPTY_WAS_ADDED_ARRAY;
 
 
@@ -112,5 +127,7 @@ public class LineCandidateSelector implements CandidateSelector {
 
 
     }
+
+     */
 
 }
