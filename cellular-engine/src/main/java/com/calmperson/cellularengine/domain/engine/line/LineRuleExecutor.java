@@ -1,6 +1,5 @@
 package com.calmperson.cellularengine.domain.engine.line;
 
-import static com.calmperson.cellularengine.Constants.CHUNK_SIZE_LOG_2;
 
 import com.calmperson.cellularengine.domain.engine.line.rule.LineRule;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
@@ -21,7 +20,7 @@ public class LineRuleExecutor {
 
     private void executeHorizontally(LineRule rule, SpatialGrid gird, LineCandidateSelector selector) {
         for (int chunkX = 0; chunkX < gird.getWidth(); chunkX++) {
-            selector.selectHorizontally(gird, chunkX, worldY >> CHUNK_SIZE_LOG_2, worldY);
+            //selector.selectHorizontally(gird, chunkX, worldY >> CHUNK_SIZE_LOG_2, worldY);
         }
         rule.step(gird, selector.getBuffer(), selector.getBufferSize(), direction);
         selector.clear();
@@ -34,7 +33,7 @@ public class LineRuleExecutor {
 
     private void executeVertically(LineRule rule, SpatialGrid gird, LineCandidateSelector selector) {
         for (int chunkY = 0; chunkY < gird.getHeight(); chunkY++) {
-            selector.selectVertically(gird, worldX >> CHUNK_SIZE_LOG_2, chunkY, worldX);
+            //selector.selectVertically(gird, worldX >> CHUNK_SIZE_LOG_2, chunkY, worldX);
         }
         rule.step(gird, selector.getBuffer(), selector.getBufferSize(), direction);
         selector.clear();

@@ -21,7 +21,7 @@ import com.calmperson.cellularengine.presentation.cache.ObjectCache;
 import com.calmperson.cellularengine.presentation.cache.RenderCache;
 import com.calmperson.cellularengine.presentation.renderables.MetaChunk;
 import com.calmperson.cellularengine.presentation.renderables.PointChunk;
-import com.calmperson.cellularengine.presentation.renderables.ShapeFrame;
+import com.calmperson.cellularengine.presentation.renderables.SimulationFrame;
 
 import java.util.List;
 
@@ -34,7 +34,7 @@ public class CachedRenderer extends Renderer {
 
     protected final MetaChunk metaChunk = new MetaChunk();
     protected final PointChunk pointChunk = new PointChunk();
-    private final ShapeFrame shapeFrame = new ShapeFrame();
+    private final SimulationFrame simulationFrame = new SimulationFrame();
 
     protected final RenderCache cache = new RenderCache();
 
@@ -152,11 +152,11 @@ public class CachedRenderer extends Renderer {
                         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
                         int width = bounds.getWidth() * CHUNK_SIZE;
                         int height = bounds.getHeight() * CHUNK_SIZE;
-                        shapeFrame.update(
+                        simulationFrame.update(
                                 bounds.getLeftChunk(), bounds.getBottomChunk(), width, height,
                                 CELL_SIZE, frameThickness, frameColor
                         );
-                        shapeFrame.render(shapeShaderProgram);
+                        simulationFrame.render(shapeShaderProgram);
                     }
                 }
             }
@@ -167,11 +167,12 @@ public class CachedRenderer extends Renderer {
 
     @Override
     public void dispose() {
+        super.dispose();
         cache.dispose();
         pointChunk.dispose();
         metaChunk.dispose();
         blankTexture.dispose();
-        shapeFrame.dispose();
+        simulationFrame.dispose();
     }
 
 }

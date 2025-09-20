@@ -11,7 +11,7 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.calmperson.cellularengine.data.repository.CellStateRepository;
 
 
-public class SquareChunk implements Renderable {
+public class SimulationChunk implements Renderable {
     private final boolean[] EMPTY_VISITED_ARRAY = new boolean[CHUNK_SIZE * CHUNK_SIZE];
 
     private final float[] vertices = new float[CHUNK_SIZE * CHUNK_SIZE * 4 * 7];

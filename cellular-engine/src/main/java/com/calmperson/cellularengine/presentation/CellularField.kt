@@ -167,16 +167,18 @@ public class CellularField(
         val cameraZoom = worldCamera.zoom
         val frameThickness: Int = if (doesCellEqualPixel()) (0.25 * cameraZoom).toInt() else 5
 
-        cachedRenderer.calculateVisibleChunksBounds(cameraX, cameraY, cameraZoom)
+        cachedRenderer.calculateVisibleBounds(cameraX, cameraY, cameraZoom)
         cachedRenderer.setCameraProjection(worldCamera.combined)
-        directRenderer.calculateVisibleChunksBounds(cameraX, cameraY, cameraZoom)
+
+        directRenderer.calculateVisibleBounds(cameraX, cameraY, cameraZoom)
+        directRenderer.queryQuadtree()
         directRenderer.setCameraProjection(worldCamera.combined)
 
         if (doesCellEqualPixel()) {
             cachedRenderer.updateCache(config.backgroundColor, pointShaderProgram)
             cachedRenderer.renderCache(metaChunkShaderProgram, shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
         } else {
-            directRenderer.renderChunks(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+            directRenderer.renderVisibleArea(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
         }
 
         if (cameraZoom < 3f) {

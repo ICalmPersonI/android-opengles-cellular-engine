@@ -9,7 +9,7 @@ import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 
-public class ShapeFrame implements Renderable {
+public class SimulationFrame implements Renderable {
 
     private final float[] vertices = new float[4 * 4 * 7];
     private final short[] indices = new short[4 * 6];

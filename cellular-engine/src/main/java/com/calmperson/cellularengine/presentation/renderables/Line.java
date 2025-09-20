@@ -1,0 +1,63 @@
+package com.calmperson.cellularengine.presentation.renderables;
+
+import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Mesh;
+import com.badlogic.gdx.graphics.VertexAttribute;
+import com.badlogic.gdx.graphics.VertexAttributes;
+import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+
+public class Line implements Renderable {
+
+    private final float[] vertices = new float[4 * 4 * 7];
+    private final short[] indices = new short[4 * 6];
+    private final Mesh mesh = new Mesh(
+            Mesh.VertexDataType.VertexBufferObjectSubData,
+            false,
+            4 * 4, 4 * 6,
+            new VertexAttribute(VertexAttributes.Usage.Position, 3, "a_position"),
+            new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
+    );
+
+    public void update(int chunkX, int chunkY, int cellSize, boolean horizontal, float thickness, Color lineColor) {
+        float color = lineColor.toFloatBits();
+        float t = (thickness * cellSize);
+        float left, top, right, bottom;
+
+        if (horizontal) {
+            left = (chunkX * CHUNK_SIZE) * cellSize;
+            top = (chunkY * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize + t;
+            right = (chunkX * CHUNK_SIZE + CHUNK_SIZE) * cellSize;
+            bottom = (chunkY * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize - t;
+        } else {
+            left = (chunkX * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize - t;
+            top = (chunkY * CHUNK_SIZE + CHUNK_SIZE) * cellSize;
+            right = (chunkX * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize + t;
+            bottom = (chunkY * CHUNK_SIZE) * cellSize;
+        }
+
+        vertices[0]  = left;  vertices[1]  = top;    vertices[2]  = 0f; vertices[3]  = color; //top left
+        vertices[4]  = right; vertices[5]  = top;    vertices[6]  = 0f; vertices[7]  = color; //top right
+        vertices[8]  = right; vertices[9]  = bottom; vertices[10] = 0f; vertices[11] = color; //bottom right
+        vertices[12] = left;  vertices[13] = bottom; vertices[14] = 0f; vertices[15] = color; //bottom left
+
+        indices[0] = 0; indices[1] = 1; indices[2] = 2;
+        indices[3] = 0; indices[4] = 2; indices[5] = 3;
+
+        mesh.setVertices(vertices, 0, 16);
+        mesh.setIndices(indices, 0, 6);
+    }
+
+
+    @Override
+    public void render(ShaderProgram sp) {
+        mesh.render(sp, GL20.GL_TRIANGLES);
+    }
+
+    @Override
+    public void dispose() {
+        mesh.dispose();
+    }
+}
