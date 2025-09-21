@@ -1,6 +1,5 @@
 package com.calmperson.cellularengine.domain.simulation
 
-import com.badlogic.gdx.Gdx
 import com.calmperson.cellularengine.Constants.CHUNK_SIZE
 import com.calmperson.cellularengine.Constants.DEFAULT_CELL_STATE
 import com.calmperson.cellularengine.ErrorBroadcast
@@ -40,13 +39,10 @@ public class Simulation {
     private val rightInSocket: SimulationInSocket
     private val bottomInSocket: SimulationInSocket
 
-    private val simulationRepository: SimulationRepository
-
     public constructor(
         id: Short,
         width: Int, height: Int,
         coroutineScope: CoroutineScope,
-        simulationRepository: SimulationRepository
     ) {
         this.id = id
 
@@ -55,10 +51,10 @@ public class Simulation {
 
         this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id, widthInChunks, heightInChunks, CHUNK_SIZE)
 
-        this.leftOutSocket = SimulationOutSocket(spatialGridTripleBuffer.back.totalHeight)
-        this.topOutSocket = SimulationOutSocket(spatialGridTripleBuffer.back.totalWidth)
-        this.rightOutSocket = SimulationOutSocket(spatialGridTripleBuffer.back.totalHeight)
-        this.bottomOutSocket = SimulationOutSocket(spatialGridTripleBuffer.back.totalWidth)
+        this.leftOutSocket = SimulationOutSocket(id, SimulationSocketSide.LEFT, spatialGridTripleBuffer.back.totalHeight)
+        this.topOutSocket = SimulationOutSocket(id, SimulationSocketSide.TOP,spatialGridTripleBuffer.back.totalWidth)
+        this.rightOutSocket = SimulationOutSocket(id, SimulationSocketSide.RIGHT,spatialGridTripleBuffer.back.totalHeight)
+        this.bottomOutSocket = SimulationOutSocket(id, SimulationSocketSide.BOTTOM,spatialGridTripleBuffer.back.totalWidth)
 
         this.leftInSocket = SimulationInSocket()
         this.topInSocket = SimulationInSocket()
@@ -73,8 +69,6 @@ public class Simulation {
             rightInSocket, bottomInSocket,
             CHUNK_SIZE
         )
-
-        this.simulationRepository = simulationRepository
 
 
 
@@ -102,13 +96,7 @@ public class Simulation {
         spatialGridTripleBuffer.update()
     }
 
-    public fun connect(simId: Short, inSocket: SimulationSocketSide, outSocket: SimulationSocketSide) {
-        val simulation = simulationRepository.get(simId)
-        if (simulation == null) {
-            Gdx.app.log(TAG, "Cannot connect inexistent Simulation (fromSimId=$id toSimId=$simId).")
-            return
-        }
-
+    public fun connect(simulation: Simulation, inSocket: SimulationSocketSide, outSocket: SimulationSocketSide): Boolean {
         val `in` = when (inSocket) {
             SimulationSocketSide.LEFT -> leftInSocket
             SimulationSocketSide.TOP -> topInSocket
@@ -123,7 +111,23 @@ public class Simulation {
             SimulationSocketSide.BOTTOM -> simulation.bottomOutSocket
         }
 
-        `in`.connect(out)
+        return `in`.connect(out)
+    }
+
+    public fun getLeftSocketConnectedSimulationId(): Short {
+        return leftInSocket.getConnectedSimulationId()
+    }
+
+    public fun getTopSocketConnectedSimulationId(): Short {
+        return topInSocket.getConnectedSimulationId()
+    }
+
+    public fun getRightSocketConnectedSimulationId(): Short {
+        return rightInSocket.getConnectedSimulationId()
+    }
+
+    public fun getBottomSocketConnectedSimulationId(): Short {
+        return bottomInSocket.getConnectedSimulationId()
     }
 
     public fun start() {

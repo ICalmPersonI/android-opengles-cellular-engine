@@ -80,7 +80,7 @@ class CellularFieldOnTouchListener(
             val (x, y) = field.screenToWorld(screenX, screenY)
             fragment.runOnUiThread {
 
-                val id = viewModel.simulationManager.get(x, y)
+                val id = viewModel.simulationManager.getSimulationId(x, y)
 
                 /*
                 if (id.toInt() != -1) {

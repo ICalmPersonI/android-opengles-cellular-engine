@@ -5,6 +5,7 @@ import com.calmperson.cellularengine.domain.quadtree.MutableQuadtree
 import com.calmperson.cellularengine.domain.quadtree.Quadtree
 import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBounds
 import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds
+import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import it.unimi.dsi.fastutil.objects.ObjectCollection
 import kotlinx.coroutines.CoroutineScope
@@ -25,7 +26,7 @@ public class SimulationManager(
         scope: CoroutineScope,
     ) {
         val id = simulationRepository.getNextId()
-        val simulation = Simulation(id, width, height, scope, simulationRepository)
+        val simulation = Simulation(id, width, height, scope)
         simulationRepository.put(simulation)
 
         val bounds = MutableSimulationBounds.of(
@@ -38,7 +39,19 @@ public class SimulationManager(
         simulationTreeTripleBuffer.update()
     }
 
-    public fun get(id: Short): Simulation? {
+    public fun connect(inSimId: Short, inSocket: SimulationSocketSide, outSimId: Short, outSocket: SimulationSocketSide): Boolean {
+        val `in` = simulationRepository.get(inSimId)
+        if (`in` == null) return false
+        val out = simulationRepository.get(outSimId)
+        if (out == null) return false
+        return `in`.connect(out, inSocket, outSocket)
+    }
+
+    public fun getBounds(id: Short): SimulationBounds? {
+        return simulationTreeTripleBuffer.getActiveBuffer().get(id)
+    }
+
+    public fun getSimulation(id: Short): Simulation? {
         return simulationRepository.get(id)
     }
 
@@ -46,7 +59,7 @@ public class SimulationManager(
         return simulationRepository.getAll()
     }
 
-    public fun get(worldX: Int, worldY: Int): Short {
+    public fun getSimulationId(worldX: Int, worldY: Int): Short {
         val chunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
         val chunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
         val list = simulationTreeTripleBuffer.back.get(chunkX, chunkY)

@@ -41,7 +41,7 @@ public class Arc implements Renderable {
 
     public void update(int chunkX, int chunkY, int cellSize, Center center, float thickness, Color arcColor) {
         float color = arcColor.toFloatBits();
-
+        float t = (thickness * cellSize) / 2;
         int cx, cy;
 
         switch (center) {
@@ -57,10 +57,10 @@ public class Arc implements Renderable {
 
         int index = 0;
         while (index < N) {
-            innerX[index] = cx + cos(startAngle, endAngle, r, index);
-            innerY[index] = cy + sin(startAngle, endAngle, r, index);
-            outerX[index] = cx + cos(startAngle, endAngle, r + (thickness * cellSize), index);
-            outerY[index] = cy + sin(startAngle, endAngle, r + (thickness * cellSize), index);
+            innerX[index] = cx + cos(startAngle, endAngle, r - t, index);
+            innerY[index] = cy + sin(startAngle, endAngle, r - t, index);
+            outerX[index] = cx + cos(startAngle, endAngle, r + t, index);
+            outerY[index] = cy + sin(startAngle, endAngle, r + t, index);
 
             index++;
         }

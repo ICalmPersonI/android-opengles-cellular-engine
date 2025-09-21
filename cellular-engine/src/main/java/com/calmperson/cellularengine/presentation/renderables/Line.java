@@ -23,7 +23,7 @@ public class Line implements Renderable {
 
     public void update(int chunkX, int chunkY, int cellSize, boolean horizontal, float thickness, Color lineColor) {
         float color = lineColor.toFloatBits();
-        float t = (thickness * cellSize);
+        float t = (thickness * cellSize) / 2;
         float left, top, right, bottom;
 
         if (horizontal) {

@@ -1,7 +1,6 @@
 package com.calmperson.cellularengine.presentation.renderer;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
-import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -66,7 +65,7 @@ public class CachedRenderer extends Renderer {
             for (int i = 0; i < layer.size(); i++) {
                 SimulationBounds bounds = layer.get(i);
                 short simId = bounds.getSimulationId();
-                Simulation simulation = simulationManager.get(simId);
+                Simulation simulation = simulationManager.getSimulation(simId);
                 if (simulation == null) continue;
 
                 currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
@@ -108,7 +107,7 @@ public class CachedRenderer extends Renderer {
                     for (int i = 0; i < layer.size(); i++) {
                         SimulationBounds bounds = layer.get(i);
                         short simId = bounds.getSimulationId();
-                        Simulation simulation = simulationManager.get(simId);
+                        Simulation simulation = simulationManager.getSimulation(simId);
                         if (simulation == null) continue;
 
                         currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
@@ -150,13 +149,8 @@ public class CachedRenderer extends Renderer {
 
                         shapeShaderProgram.bind();
                         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-                        int width = bounds.getWidth() * CHUNK_SIZE;
-                        int height = bounds.getHeight() * CHUNK_SIZE;
-                        simulationFrame.update(
-                                bounds.getLeftChunk(), bounds.getBottomChunk(), width, height,
-                                CELL_SIZE, frameThickness, frameColor
-                        );
-                        simulationFrame.render(shapeShaderProgram);
+                        renderSimulationFrame(shapeShaderProgram, bounds, frameColor, frameThickness);
+                        renderConnections(shapeShaderProgram, simulation, bounds, frameColor, frameThickness);
                     }
                 }
             }

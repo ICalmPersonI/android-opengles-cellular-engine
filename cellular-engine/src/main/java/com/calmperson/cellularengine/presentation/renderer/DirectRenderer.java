@@ -52,7 +52,7 @@ public class DirectRenderer extends Renderer {
             for (int i = 0; i < layer.size(); i++) {
                 SimulationBounds bounds = layer.get(i);
                 short simId = bounds.getSimulationId();
-                Simulation simulation = simulationManager.get(simId);
+                Simulation simulation = simulationManager.getSimulation(simId);
                 if (simulation == null) continue;
 
                 currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
@@ -69,11 +69,12 @@ public class DirectRenderer extends Renderer {
                     }
                 }
 
-                renderSimulationFrame(bounds, shapeShaderProgram, frameColor, frameThickness);
+                renderSimulationFrame(shapeShaderProgram, bounds, frameColor, frameThickness);
+                renderConnections(shapeShaderProgram, simulation, bounds, frameColor, frameThickness);
             }
         }
 
-        renderSimulationConnections(shapeShaderProgram, frameColor, frameThickness);
+
     }
 
     public void renderGrid(ShaderProgram gridShaderProgram) {
@@ -107,4 +108,5 @@ public class DirectRenderer extends Renderer {
         grid.dispose();
         simulationFrame.dispose();
     }
+
 }

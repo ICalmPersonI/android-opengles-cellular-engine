@@ -8,19 +8,40 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
+import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 
 public class Quadtree<T extends Rectangle> implements Immutable {
 
+    protected final Short2ObjectMap<QuadtreeNode> lookup = new Short2ObjectOpenHashMap<>();
     protected QuadtreeNode root = new QuadtreeNode(0, 0, 0, 0);
 
     @SuppressWarnings("unchecked")
     @Override
     public void copyFrom(@NotNull Mutable mutable) {
-        this.root = ((MutableQuadtree<T>) mutable).root.copy();
+        MutableQuadtree<T> from = ((MutableQuadtree<T>) mutable);
+
+        lookup.clear();
+        lookup.putAll(from.lookup);
+
+        this.root = from.root.copy();
     }
 
     public void printTree() {
         printTree(root, 0);
+    }
+
+    @SuppressWarnings("unchecked")
+    public T get(short id) {
+        QuadtreeNode node = lookup.get(id);
+        if (node == null) return null;
+        List<Rectangle> leaves = node.getLeaves();
+        for (int i = 0; i < leaves.size(); i++) {
+            if (leaves.get(i).getId() == id) {
+                return (T) leaves.get(i);
+            }
+        }
+        return null;
     }
 
     private final ObjectArrayList<ObjectArrayList<T>> result = new ObjectArrayList<>();
@@ -44,6 +65,7 @@ public class Quadtree<T extends Rectangle> implements Immutable {
         return result;
     }
 
+    @SuppressWarnings("unchecked")
     private void retrieveByArea(QuadtreeNode node, int left, int top, int right, int bottom) {
         for (Rectangle rectangle : node.getLeaves()) {
             short layer = rectangle.getLayer();
@@ -63,6 +85,7 @@ public class Quadtree<T extends Rectangle> implements Immutable {
         }
     }
 
+    @SuppressWarnings("unchecked")
     private void retrieveByPoint(QuadtreeNode node, int x, int y) {
         for (Rectangle rectangle : node.getLeaves()) {
             short layer = rectangle.getLayer();
