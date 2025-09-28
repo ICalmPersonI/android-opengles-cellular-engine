@@ -70,7 +70,7 @@ class CellularFieldOnTouchListener(
         Gdx.app.postRunnable {
             val (x, y) = field.screenToWorld(screenX, screenY)
             fragment.runOnUiThread {
-                viewModel.simulationManager.update(id, x, y)
+                viewModel.simulationManager.move(id, x, y)
             }
         }
     }
@@ -80,19 +80,21 @@ class CellularFieldOnTouchListener(
             val (x, y) = field.screenToWorld(screenX, screenY)
             fragment.runOnUiThread {
 
-                val id = viewModel.simulationManager.getSimulationId(x, y)
+                val bounds = viewModel.simulationBoundsManager.get(x, y)
+
+                if (bounds != null) {
+                    viewModel.selectedSimulationId = bounds.simulationId
+                }
+
 
                 /*
-                if (id.toInt() != -1) {
-                    viewModel.selectedSimulationId = id
-                }
-                 */
-
-                if (id.toInt() == -1) {
+                if (bounds != null) {
                     openCreateNewSimulationDialog(x, y)
                 } else {
                     openSimulationControlDialog(x, y)
                 }
+
+                 */
 
 
             }

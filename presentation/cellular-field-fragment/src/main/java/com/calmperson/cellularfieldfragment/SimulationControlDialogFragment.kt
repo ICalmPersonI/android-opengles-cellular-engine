@@ -41,10 +41,10 @@ class SimulationControlDialogFragment : DialogFragment() {
         val x = args.getInt(TOUCH_X)
         val y = args.getInt(TOUCH_Y)
 
-        val id = viewModel.simulationManager.getSimulationId(x, y)
-        if (id.toInt() == -1) return binding.root
+        val bounds = viewModel.simulationBoundsManager.get(x, y)
+        if (bounds == null) return binding.root
 
-        val simulation = viewModel.simulationRepository.get(id)
+        val simulation = viewModel.simulationRepository.get(bounds.simulationId)
         if (simulation == null) {
             dismiss()
             return binding.root

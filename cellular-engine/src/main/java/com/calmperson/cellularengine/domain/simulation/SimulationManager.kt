@@ -1,90 +1,114 @@
 package com.calmperson.cellularengine.domain.simulation
 
-import com.calmperson.cellularengine.Constants
-import com.calmperson.cellularengine.domain.quadtree.MutableQuadtree
-import com.calmperson.cellularengine.domain.quadtree.Quadtree
-import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBounds
-import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds
+
+import com.badlogic.gdx.Gdx
+import com.calmperson.cellularengine.domain.scene.quadtree.MutableQuadtree
+import com.calmperson.cellularengine.domain.scene.quadtree.Quadtree
+import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBoundsManager
+import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionManager
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
-import it.unimi.dsi.fastutil.objects.ObjectCollection
 import kotlinx.coroutines.CoroutineScope
 
 
 public class SimulationManager(
     private val simulationRepository: SimulationRepository,
-    private val simulationTreeTripleBuffer: ThreadSafeTripleBuffer<Quadtree<SimulationBounds>, MutableQuadtree<MutableSimulationBounds>>,
-) {
+    private val simulationBoundsManager: SimulationBoundsManager,
+    private val simulationConnectionManager: SimulationConnectionManager,
+    private val quadtreeTripleBuffer: ThreadSafeTripleBuffer<Quadtree, MutableQuadtree>
+): SimulationDataProvider {
 
-    private var layer: Short = 0
+    private companion object {
+        private val TAG = SimulationManager::class.simpleName
+    }
 
     public fun create(
-        centerWorldX: Int,
-        centerWorldY: Int,
-        width: Int,
-        height: Int,
+        centerWorldX: Int, centerWorldY: Int,
+        width: Int, height: Int,
         scope: CoroutineScope,
     ) {
         val id = simulationRepository.getNextId()
         val simulation = Simulation(id, width, height, scope)
         simulationRepository.put(simulation)
-
-        val bounds = MutableSimulationBounds.of(
-            id,
-            centerWorldX, centerWorldY,
-            width, height,
-            layer++
-        )
-        simulationTreeTripleBuffer.back.add(bounds)
-        simulationTreeTripleBuffer.update()
+        simulationBoundsManager.create(id, centerWorldX, centerWorldY, width, height)
+        quadtreeTripleBuffer.update()
     }
 
-    public fun connect(inSimId: Short, inSocket: SimulationSocketSide, outSimId: Short, outSocket: SimulationSocketSide): Boolean {
-        val `in` = simulationRepository.get(inSimId)
-        if (`in` == null) return false
-        val out = simulationRepository.get(outSimId)
-        if (out == null) return false
-        return `in`.connect(out, inSocket, outSocket)
+    public fun connect(
+        idA: Short, sideA: SimulationSocketSide,
+        idB: Short, sideB: SimulationSocketSide
+    ): Boolean {
+        val simA = simulationRepository.get(idA)
+        val simB = simulationRepository.get(idB)
+        if (simA == null || simB == null) return false
+
+        val socketA = simA.getSocket(sideA)
+        val socketB = simB.getSocket(sideB)
+
+        if (socketA.inSocket.connect(socketB.outSocket) && socketB.inSocket.connect(socketA.outSocket)) {
+            socketA.connectedWithId = idB
+            socketA.connectedWithSide = sideB
+            socketB.connectedWithId = idA
+            socketB.connectedWithSide = sideA
+
+            val boundsA = simulationBoundsManager.get(idA)
+            val boundsB = simulationBoundsManager.get(idB)
+            if (boundsA == null || boundsB == null) return false
+            simulationConnectionManager.rebuild(boundsA, sideA, boundsB, sideB)
+            quadtreeTripleBuffer.update()
+            return true
+        }
+        return false
     }
 
-    public fun getBounds(id: Short): SimulationBounds? {
-        return simulationTreeTripleBuffer.getActiveBuffer().get(id)
+    public fun move(id: Short, worldX: Int, worldY: Int) {
+        val simulation = simulationRepository.get(id)
+        if (simulation == null) {
+            Gdx.app.error(TAG, "Unable to move: simulation with id $id was not found.")
+            return
+        }
+
+        if (simulationBoundsManager.edit(id, worldX, worldY)) {
+            val boundsA = simulationBoundsManager.get(id)
+            if (boundsA == null) return
+
+            val leftSocket = simulation.getSocket(SimulationSocketSide.LEFT)
+            val topSocket = simulation.getSocket(SimulationSocketSide.TOP)
+            val rightSocket = simulation.getSocket(SimulationSocketSide.RIGHT)
+            val bottomSocket = simulation.getSocket(SimulationSocketSide.BOTTOM)
+
+            if (leftSocket.connectedWithId != null) {
+                val sideA = SimulationSocketSide.LEFT
+                val boundsB = simulationBoundsManager.get(leftSocket.connectedWithId!!)!!
+                val sideB = leftSocket.connectedWithSide!!
+                simulationConnectionManager.rebuild(boundsA, sideA, boundsB, sideB)
+            }
+            if (topSocket.connectedWithId != null) {
+                val sideA = SimulationSocketSide.TOP
+                val boundsB = simulationBoundsManager.get(topSocket.connectedWithId!!)!!
+                val sideB = topSocket.connectedWithSide!!
+                simulationConnectionManager.rebuild(boundsA, sideA, boundsB, sideB)
+            }
+            if (rightSocket.connectedWithId != null) {
+                val sideA = SimulationSocketSide.RIGHT
+                val boundsB = simulationBoundsManager.get(rightSocket.connectedWithId!!)!!
+                val sideB = rightSocket.connectedWithSide!!
+                simulationConnectionManager.rebuild(boundsA, sideA, boundsB, sideB)
+            }
+            if (bottomSocket.connectedWithId != null) {
+                val sideA = SimulationSocketSide.BOTTOM
+                val boundsB = simulationBoundsManager.get(bottomSocket.connectedWithId!!)!!
+                val sideB = bottomSocket.connectedWithSide!!
+                simulationConnectionManager.rebuild(boundsA, sideA, boundsB, sideB)
+            }
+
+            quadtreeTripleBuffer.update()
+        }
+
     }
 
-    public fun getSimulation(id: Short): Simulation? {
+    public override fun get(id: Short): Simulation? {
         return simulationRepository.get(id)
-    }
-
-    public fun getAll(): ObjectCollection<Simulation> {
-        return simulationRepository.getAll()
-    }
-
-    public fun getSimulationId(worldX: Int, worldY: Int): Short {
-        val chunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
-        val chunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
-        val list = simulationTreeTripleBuffer.back.get(chunkX, chunkY)
-        for (i in list.size - 1 downTo 0) {
-            if (list[i].isNullOrEmpty()) continue
-            val first = list[i].firstOrNull()
-            if (first != null) return first.simulationId
-        }
-        return -1
-    }
-
-    public fun update(
-        id: Short, worldX: Int, worldY: Int,
-    ): Unit? = simulationRepository.get(id)?.let { simulation ->
-        val bounds = simulationTreeTripleBuffer.back.remove(simulation.id)
-        if (bounds == null) return@let
-
-        val centerChunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
-        val centerChunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
-        if (centerChunkX != bounds.centerChunkX || centerChunkY != bounds.centerChunkY) {
-            bounds.update(worldX, worldY, bounds.simulationLayer)
-        }
-
-        simulationTreeTripleBuffer.back.add(bounds)
-        simulationTreeTripleBuffer.update()
     }
 
 }

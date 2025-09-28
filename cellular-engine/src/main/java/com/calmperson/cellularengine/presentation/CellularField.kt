@@ -12,11 +12,9 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
-import com.calmperson.cellularengine.domain.quadtree.MutableQuadtree
-import com.calmperson.cellularengine.domain.quadtree.Quadtree
-import com.calmperson.cellularengine.domain.simulation.SimulationManager
-import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBounds
-import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds
+import com.calmperson.cellularengine.domain.scene.quadtree.MutableQuadtree
+import com.calmperson.cellularengine.domain.scene.quadtree.Quadtree
+import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import com.calmperson.cellularengine.presentation.renderer.CachedRenderer
@@ -28,8 +26,8 @@ import kotlin.math.max
 
 public class CellularField(
     private val config: Config,
-    private val simulationBoundsTripleBuffer: ThreadSafeTripleBuffer<Quadtree<SimulationBounds>, MutableQuadtree<MutableSimulationBounds>>,
-    private val simulationManager: SimulationManager,
+    private val quadtreeTripleBuffer: ThreadSafeTripleBuffer<Quadtree, MutableQuadtree>,
+    private val simulationDataProvider: SimulationDataProvider,
 ) : ApplicationAdapter() {
 
     public companion object {
@@ -135,14 +133,12 @@ public class CellularField(
         currentSimulationBuffers = ObjectOpenHashSet<SpatialGridTripleBuffer>()
 
         directRenderer = DirectRenderer(
-            simulationManager,
-            simulationBoundsTripleBuffer,
             currentSimulationBuffers,
+            quadtreeTripleBuffer, simulationDataProvider
         )
         cachedRenderer = CachedRenderer(
-            simulationManager,
-            simulationBoundsTripleBuffer,
             currentSimulationBuffers,
+            quadtreeTripleBuffer, simulationDataProvider
         )
 
         debugInformationBatch = SpriteBatch()
@@ -171,15 +167,17 @@ public class CellularField(
         cachedRenderer.setCameraProjection(worldCamera.combined)
 
         directRenderer.calculateVisibleBounds(cameraX, cameraY, cameraZoom)
-        directRenderer.queryQuadtree()
         directRenderer.setCameraProjection(worldCamera.combined)
 
         if (doesCellEqualPixel()) {
-            cachedRenderer.updateCache(config.backgroundColor, pointShaderProgram)
-            cachedRenderer.renderCache(metaChunkShaderProgram, shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+            cachedRenderer.updateCache(pointShaderProgram, config.backgroundColor)
+            cachedRenderer.renderCache(metaChunkShaderProgram)
         } else {
-            directRenderer.renderVisibleArea(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+            directRenderer.renderSimulations(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
         }
+
+        directRenderer.renderSimulationFrames(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+        directRenderer.renderSimulationConnectionSegments(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
 
         if (cameraZoom < 3f) {
             directRenderer.renderGrid(gridShaderProgram)
@@ -195,7 +193,7 @@ public class CellularField(
         currentSimulationBuffers.forEach(Consumer(SpatialGridTripleBuffer::swap))
         currentSimulationBuffers.clear()
 
-        simulationBoundsTripleBuffer.swap()
+        quadtreeTripleBuffer.swap()
     }
 
     override fun resize(width: Int, height: Int) {

@@ -1,25 +1,21 @@
-package com.calmperson.cellularengine.domain.simulation.bounds
+package com.calmperson.cellularengine.domain.scene.simulation.bounds
 
-import com.calmperson.cellularengine.domain.quadtree.Rectangle
+import com.calmperson.cellularengine.adapter.CoordinateAdapter.pack
+import com.calmperson.cellularengine.domain.scene.quadtree.Rectangle
+import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 
 public abstract class SimulationBounds(
     id: Short,
-    x: Int, y: Int,
-    left: Int, top: Int, right: Int, bottom: Int,
-    layer: Short
-) : Rectangle(
-    id,
-    x, y,
-    left, top, right, bottom,
-    layer
-) {
+    centerX: Int, centerY: Int,
+    left: Int, top: Int, right: Int, bottom: Int
+) : Rectangle(id.toInt(), centerX, centerY, left, top, right, bottom) {
 
     public val simulationId: Short
-        get() = id
+        get() = id.toShort()
     public val centerChunkX: Int
-        get() = x
+        get() = centerX
     public val centerChunkY: Int
-        get() = y
+        get() = centerY
     public val leftChunk: Int
         get() = left
     public val topChunk: Int
@@ -28,32 +24,22 @@ public abstract class SimulationBounds(
         get() = right
     public val bottomChunk: Int
         get() = bottom
-    public val simulationLayer: Short
-        get() = layer
 
-    public companion object {
-        public fun of(
-            simulationId: Short,
-            centerChunkX: Int, centerChunkY: Int,
-            startChunk: Int, topChunk: Int, endChunk: Int, bottomChunk: Int,
-            simulationLayer: Short
-        ): SimulationBounds {
-            return object : SimulationBounds(
-                simulationId,
-                centerChunkX, centerChunkY,
-                startChunk, topChunk, endChunk, bottomChunk,
-                simulationLayer
-            ) { }
+    public fun positionForSide(side: SimulationSocketSide): Long {
+        return when (side) {
+            SimulationSocketSide.LEFT -> pack(left - 1, (top + bottom) / 2)
+            SimulationSocketSide.TOP -> pack((left + right) / 2, top + 1)
+            SimulationSocketSide.RIGHT -> pack(right + 1, (top + bottom) / 2)
+            SimulationSocketSide.BOTTOM -> pack((left + right) / 2, bottom - 1)
         }
     }
 
     public override fun copy(): SimulationBounds {
-        return of(
+        return object : SimulationBounds(
             simulationId,
             centerChunkX, centerChunkY,
-            leftChunk, topChunk, rightChunk, bottomChunk,
-            simulationLayer
-        )
+            leftChunk, topChunk, rightChunk, bottomChunk
+        ) { }
     }
 
 
@@ -62,8 +48,7 @@ public abstract class SimulationBounds(
                 "simulationId=$simulationId," +
                 " centerChunkX=$centerChunkX, centerChunkY=$centerChunkY," +
                 " leftChunk=$leftChunk, topChunk=$topChunk, rightChunk=$rightChunk, bottomChunk=$bottomChunk," +
-                " width=$width, height=$height," +
-                " layer=$simulationLayer" +
+                " width=$width, height=$height" +
                 ")"
     }
 
@@ -80,7 +65,6 @@ public abstract class SimulationBounds(
         if (topChunk != other.topChunk) return false
         if (rightChunk != other.rightChunk) return false
         if (bottomChunk != other.bottomChunk) return false
-        if (simulationLayer != other.simulationLayer) return false
 
         return true
     }
@@ -93,7 +77,7 @@ public abstract class SimulationBounds(
         result = 31 * result + topChunk
         result = 31 * result + rightChunk
         result = 31 * result + bottomChunk
-        result = 31 * result + simulationLayer
+
         return result
     }
 }

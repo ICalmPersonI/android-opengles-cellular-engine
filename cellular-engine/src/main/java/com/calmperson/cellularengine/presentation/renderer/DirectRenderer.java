@@ -5,20 +5,23 @@ import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.cellularengine.domain.quadtree.MutableQuadtree;
-import com.calmperson.cellularengine.domain.quadtree.Quadtree;
+import com.calmperson.cellularengine.domain.scene.quadtree.MutableQuadtree;
+import com.calmperson.cellularengine.domain.scene.quadtree.Quadtree;
+import com.calmperson.cellularengine.domain.scene.quadtree.Rectangle;
+import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionSegment;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
-import com.calmperson.cellularengine.domain.simulation.SimulationManager;
-import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBounds;
-import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds;
+import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider;
+import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBounds;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
+import com.calmperson.cellularengine.presentation.renderables.Arc;
 import com.calmperson.cellularengine.presentation.renderables.Grid;
+import com.calmperson.cellularengine.presentation.renderables.Line;
 import com.calmperson.cellularengine.presentation.renderables.SimulationChunk;
+import com.calmperson.cellularengine.presentation.renderables.SimulationFrame;
 
 import java.util.List;
 
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 public class DirectRenderer extends Renderer {
@@ -26,33 +29,34 @@ public class DirectRenderer extends Renderer {
     private final SimulationChunk simulationChunk = new SimulationChunk();
     private final Grid grid = new Grid();
 
-    private ObjectArrayList<ObjectArrayList<SimulationBounds>> layers;
+    protected final SimulationFrame simulationFrame = new SimulationFrame();
+    protected final Arc arc = new Arc();
+    protected final Line line = new Line();
+
+    private final ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers;
 
     public DirectRenderer(
-            SimulationManager simulationManager,
-            ThreadSafeTripleBuffer<Quadtree<SimulationBounds>, MutableQuadtree<MutableSimulationBounds>> simulationBoundsTripleBuffer,
-            ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers
+            ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers,
+            ThreadSafeTripleBuffer<Quadtree, MutableQuadtree> quadtreeTripleBuffer,
+            SimulationDataProvider simulationDataProvider
     ) {
-        super(simulationManager, simulationBoundsTripleBuffer, currentSimulationBuffers);
+        super(quadtreeTripleBuffer, simulationDataProvider);
+        this.currentSimulationBuffers = currentSimulationBuffers;
     }
 
-    public void queryQuadtree() {
-        Quadtree<SimulationBounds> quadtree = this.simulationBoundsTripleBuffer.getActiveBuffer();
-        this.layers = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
-    }
-
-    public void renderVisibleArea(ShaderProgram shapeShaderProgram, Color frameColor, int frameThickness) {
+    public void renderSimulations(ShaderProgram shapeShaderProgram, Color frameColor, int frameThickness) {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
-        for (short layerIndex = 0; layerIndex < layers.size(); layerIndex++) {
-            List<SimulationBounds> layer = layers.get(layerIndex);
-            if (layer == null || layer.isEmpty()) continue;
+        Quadtree quadtree = this.quadtreeTripleBuffer.getActiveBuffer();
+        List<Rectangle> area = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
-            for (int i = 0; i < layer.size(); i++) {
-                SimulationBounds bounds = layer.get(i);
+        for (int i = 0; i < area.size(); i++) {
+            Rectangle rectangle = area.get(i);
+            if (rectangle instanceof SimulationBounds) {
+                SimulationBounds bounds = (SimulationBounds) rectangle;
                 short simId = bounds.getSimulationId();
-                Simulation simulation = simulationManager.getSimulation(simId);
+                Simulation simulation = simulationDataProvider.get(simId);
                 if (simulation == null) continue;
 
                 currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
@@ -69,11 +73,84 @@ public class DirectRenderer extends Renderer {
                     }
                 }
 
-                renderSimulationFrame(shapeShaderProgram, bounds, frameColor, frameThickness);
-                renderConnections(shapeShaderProgram, simulation, bounds, frameColor, frameThickness);
             }
+
         }
 
+    }
+
+    public void renderSimulationFrames(ShaderProgram shapeShaderProgram, Color color, int thickness) {
+        shapeShaderProgram.bind();
+        shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+
+        Quadtree quadtree = this.quadtreeTripleBuffer.getActiveBuffer();
+        List<Rectangle> area = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
+
+        for (int i = 0; i < area.size(); i++) {
+            Rectangle rectangle = area.get(i);
+            if (rectangle instanceof SimulationBounds) {
+                SimulationBounds bounds = (SimulationBounds) rectangle;
+                short simId = bounds.getSimulationId();
+                Simulation simulation = simulationDataProvider.get(simId);
+                if (simulation == null) continue;
+
+                int width = bounds.getWidth() * CHUNK_SIZE;
+                int height = bounds.getHeight() * CHUNK_SIZE;
+                simulationFrame.update(
+                        bounds.getLeftChunk(), bounds.getBottomChunk(), width, height,
+                        CELL_SIZE, thickness, color
+                );
+                simulationFrame.render(shapeShaderProgram);
+            }
+
+        }
+
+    }
+
+    public void renderSimulationConnectionSegments(
+            ShaderProgram shapeShaderProgram, Color color, int thickness
+    ) {
+        shapeShaderProgram.bind();
+        shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+
+        Quadtree quadtree = this.quadtreeTripleBuffer.getActiveBuffer();
+        List<Rectangle> area = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
+
+        for (int i = 0; i < area.size(); i++) {
+            Rectangle rectangle = area.get(i);
+            if (rectangle instanceof SimulationConnectionSegment) {
+                SimulationConnectionSegment segment = (SimulationConnectionSegment) rectangle;
+
+                SimulationConnectionSegment.SegmentType segmentType = segment.getSegmentType();
+                if (segmentType == SimulationConnectionSegment.SegmentType.LINE_HORIZONTAL || segmentType == SimulationConnectionSegment.SegmentType.LINE_VERTICAL) {
+                    line.update(
+                            segment.getX(), segment.getY(), CELL_SIZE,
+                            segmentType == SimulationConnectionSegment.SegmentType.LINE_HORIZONTAL,
+                            thickness, color
+                    );
+                    line.render(shapeShaderProgram);
+                } else {
+                    Arc.Center center;
+                    switch (segmentType) {
+                        case ARC_TOP_LEFT:
+                            center = Arc.Center.TOP_LEFT;
+                            break;
+                        case ARC_TOP_RIGHT:
+                            center = Arc.Center.TOP_RIGHT;
+                            break;
+                        case ARC_BOTTOM_LEFT:
+                            center = Arc.Center.BOTTOM_LEFT;
+                            break;
+                        default:
+                            center = Arc.Center.BOTTOM_RIGHT;
+                            break;
+                    }
+                    arc.update(segment.getX(), segment.getY(), CELL_SIZE, center, thickness, color);
+                    arc.render(shapeShaderProgram);
+                }
+            }
+
+        }
 
     }
 
@@ -103,7 +180,10 @@ public class DirectRenderer extends Renderer {
 
     @Override
     public void dispose() {
-        super.dispose();
+        simulationFrame.dispose();
+        arc.dispose();
+        line.dispose();
+
         simulationChunk.dispose();
         grid.dispose();
         simulationFrame.dispose();

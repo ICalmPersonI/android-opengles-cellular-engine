@@ -1,13 +1,14 @@
 package com.calmperson.cellularfieldfragment
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.cellularengine.ErrorBroadcast
 import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.data.repository.SimulationRepositoryImpl
+import com.calmperson.cellularengine.domain.scene.quadtree.QuadtreeTripleBuffer
+import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBoundsManager
+import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionManager
 import com.calmperson.cellularengine.domain.simulation.SimulationManager
-import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBoundsTripleBuffer
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,8 +24,11 @@ class CellularFieldFragmentViewModel @Inject constructor(
     }
 
     val simulationRepository = SimulationRepositoryImpl()
-    val simulationTreeTripleBuffer = SimulationBoundsTripleBuffer()
-    val simulationManager = SimulationManager(simulationRepository, simulationTreeTripleBuffer)
+    val quadtreeTripleBuffer = QuadtreeTripleBuffer()
+
+    val simulationBoundsManager = SimulationBoundsManager(quadtreeTripleBuffer)
+    val simulationConnectionManager = SimulationConnectionManager(quadtreeTripleBuffer)
+    val simulationManager = SimulationManager(simulationRepository, simulationBoundsManager, simulationConnectionManager, quadtreeTripleBuffer)
 
     var fieldMode: FieldMode = FieldMode.MOVE
     var cellBrushSize: Int = 0
@@ -36,6 +40,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     init {
+        /*
         createWindow(0, 0, 128, 128)
         createWindow(200, 200, 128, 128)
         createWindow(-200, -200, 128, 128)
@@ -51,8 +56,23 @@ class CellularFieldFragmentViewModel @Inject constructor(
         //createWindow(-4500, -4500, 7000, 7000)
         //simulationTreeTripleBuffer.back.printTree()
 
-        val result = simulationManager.connect(0, SimulationSocketSide.LEFT, 5, SimulationSocketSide.TOP)
-        Log.i(TAG, "0 to 5 have been connected $result")
+         */
+
+        
+        createWindow(0, 0, 128, 128)
+        createWindow(0, 0, 128, 128)
+        createWindow(0, 0, 128, 128)
+        createWindow(0, 0, 128 * 2, 128 * 2)
+        createWindow(0, 0, 128, 128)
+        createWindow(0, 0, 1128, 1128)
+        createWindow(0, 0, 1128, 1128)
+        createWindow(0, 0, 700, 700)
+
+        quadtreeTripleBuffer.back.printTree()
+
+
+        simulationManager.connect(0, SimulationSocketSide.BOTTOM, 5, SimulationSocketSide.RIGHT)
+        simulationManager.connect(0, SimulationSocketSide.LEFT, 5, SimulationSocketSide.TOP)
     }
 
     fun createWindow(x: Int, y: Int, width: Int, height: Int) {

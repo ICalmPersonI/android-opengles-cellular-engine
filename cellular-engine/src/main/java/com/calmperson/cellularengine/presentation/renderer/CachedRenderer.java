@@ -8,43 +8,47 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.cellularengine.domain.quadtree.MutableQuadtree;
-import com.calmperson.cellularengine.domain.quadtree.Quadtree;
+import com.calmperson.cellularengine.domain.scene.quadtree.MutableQuadtree;
+import com.calmperson.cellularengine.domain.scene.quadtree.Quadtree;
+import com.calmperson.cellularengine.domain.scene.quadtree.Rectangle;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
-import com.calmperson.cellularengine.domain.simulation.SimulationManager;
-import com.calmperson.cellularengine.domain.simulation.bounds.MutableSimulationBounds;
-import com.calmperson.cellularengine.domain.simulation.bounds.SimulationBounds;
+import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider;
+import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBounds;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
+import com.calmperson.cellularengine.presentation.cache.CachedObject;
 import com.calmperson.cellularengine.presentation.cache.ObjectCache;
-import com.calmperson.cellularengine.presentation.cache.RenderCache;
 import com.calmperson.cellularengine.presentation.renderables.MetaChunk;
 import com.calmperson.cellularengine.presentation.renderables.PointChunk;
 import com.calmperson.cellularengine.presentation.renderables.SimulationFrame;
 
+
 import java.util.List;
 
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 public class CachedRenderer extends Renderer {
 
-    protected final Matrix4 chunkFrameBufferProjection = new Matrix4().setToOrtho2D(0, 0, CHUNK_SIZE, CHUNK_SIZE);
+    private final Matrix4 chunkFrameBufferProjection = new Matrix4().setToOrtho2D(0, 0, CHUNK_SIZE, CHUNK_SIZE);
 
-    protected final MetaChunk metaChunk = new MetaChunk();
-    protected final PointChunk pointChunk = new PointChunk();
+    private final MetaChunk metaChunk = new MetaChunk();
+    private final PointChunk pointChunk = new PointChunk();
     private final SimulationFrame simulationFrame = new SimulationFrame();
 
-    protected final RenderCache cache = new RenderCache();
+    private final ObjectCache objectCache = new ObjectCache();
 
-    protected final Texture blankTexture;
+    private final Texture blankTexture;
+    private final ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers;
+
 
     public CachedRenderer(
-            SimulationManager simulationManager,
-            ThreadSafeTripleBuffer<Quadtree<SimulationBounds>, MutableQuadtree<MutableSimulationBounds>> simulationBoundsTripleBuffer,
-            ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers
+            ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers,
+            ThreadSafeTripleBuffer<Quadtree, MutableQuadtree> quadtreeTripleBuffer,
+            SimulationDataProvider simulationDataProvider
     ) {
-        super(simulationManager, simulationBoundsTripleBuffer, currentSimulationBuffers);
+        super(quadtreeTripleBuffer, simulationDataProvider);
+
+        this.currentSimulationBuffers = currentSimulationBuffers;
 
         Pixmap blankPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         blankPixmap.setColor(0, 0, 0, 0);
@@ -52,28 +56,29 @@ public class CachedRenderer extends Renderer {
         blankTexture = new Texture(blankPixmap);
     }
 
-    public void updateCache(Color backgroundColor, ShaderProgram pointShaderProgram) {
+    public void updateCache(ShaderProgram pointShaderProgram, Color backgroundColor) {
+
+        Quadtree quadtree = this.quadtreeTripleBuffer.getActiveBuffer();
+        List<Rectangle> area = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
+
         pointShaderProgram.bind();
         pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFrameBufferProjection);
+        for (int i = 0; i < area.size(); i++) {
+            Rectangle rectangle = area.get(i);
 
-        Quadtree<SimulationBounds> quadtree = this.simulationBoundsTripleBuffer.getActiveBuffer();
-        ObjectArrayList<ObjectArrayList<SimulationBounds>> layers  = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
-        for (short layerIndex = 0; layerIndex < layers.size(); layerIndex++) {
-            List<SimulationBounds> layer = layers.get(layerIndex);
-            if (layer == null || layer.isEmpty()) continue;
+            if (rectangle instanceof SimulationBounds) {
 
-            for (int i = 0; i < layer.size(); i++) {
-                SimulationBounds bounds = layer.get(i);
+                SimulationBounds bounds = (SimulationBounds) rectangle;
                 short simId = bounds.getSimulationId();
-                Simulation simulation = simulationManager.getSimulation(simId);
+                Simulation simulation = simulationDataProvider.get(simId);
                 if (simulation == null) continue;
 
                 currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
 
                 int width = bounds.getWidth();
                 int height = bounds.getHeight();
-                ObjectCache objectCache = cache.getOrCreate(simId, width, height);
-                objectCache.update(
+                CachedObject cachedObject = objectCache.getOrCreate(simId, width, height);
+                cachedObject.update(
                         simulation.getSpatialGridTripleBuffer().getActiveBuffer(),
                         pointChunk, pointShaderProgram,
                         backgroundColor
@@ -84,85 +89,70 @@ public class CachedRenderer extends Renderer {
 
     }
 
-    public void renderCache(
-            ShaderProgram metaChunkShaderProgram,
-            ShaderProgram shapeShaderProgram, Color frameColor, int frameThickness
-    ) {
-        Quadtree<SimulationBounds> quadtree = this.simulationBoundsTripleBuffer.getActiveBuffer();
+    public void renderCache(ShaderProgram metaChunkShaderProgram) {
+        metaChunkShaderProgram.bind();
+        metaChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+
+        Quadtree quadtree = quadtreeTripleBuffer.getActiveBuffer();
+
         for (int blockX = minChunkX; blockX <= maxChunkX; blockX += MetaChunk.WIDTH) {
             for (int blockY = minChunkY; blockY <= maxChunkY; blockY += MetaChunk.HEIGHT) {
 
-                ObjectArrayList<ObjectArrayList<SimulationBounds>> layers = quadtree.get(
+                List<Rectangle> area = quadtree.get(
                         blockX, blockY,
                         blockX + MetaChunk.WIDTH, blockY + MetaChunk.HEIGHT
                 );
 
-                for (short layerIndex = 0; layerIndex < layers.size(); layerIndex++) {
-                    metaChunkShaderProgram.bind();
-                    metaChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
+                for (int i = 0; i < area.size(); i++) {
+                    Rectangle rectangle = area.get(i);
+                    int index = 0;
+                    for (int dx = 0; dx < MetaChunk.WIDTH; dx++) {
+                        for (int dy = 0; dy < MetaChunk.HEIGHT; dy++) {
+                            int chunkX = blockX + dx;
+                            int chunkY = blockY + dy;
+                            if (chunkX > maxChunkX || chunkY > maxChunkY || rectangle == null) {
+                                metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
+                                continue;
+                            }
 
-                    List<SimulationBounds> layer = layers.get(layerIndex);
-                    if (layer == null || layer.isEmpty()) continue;
-
-                    for (int i = 0; i < layer.size(); i++) {
-                        SimulationBounds bounds = layer.get(i);
-                        short simId = bounds.getSimulationId();
-                        Simulation simulation = simulationManager.getSimulation(simId);
-                        if (simulation == null) continue;
-
-                        currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
-
-                        int index = 0;
-                        for (int dx = 0; dx < MetaChunk.WIDTH; dx++) {
-                            for (int dy = 0; dy < MetaChunk.HEIGHT; dy++) {
-                                int chunkX = blockX + dx;
-                                int chunkY = blockY + dy;
-                                if (chunkX > maxChunkX || chunkY > maxChunkY) {
-                                    metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
-                                    continue;
-                                }
-
+                            FrameBuffer frameBuffer = null;
+                            if (rectangle instanceof SimulationBounds) {
+                                SimulationBounds bounds = (SimulationBounds) rectangle;
                                 int normX = chunkX - bounds.getLeftChunk();
                                 int normY = chunkY - bounds.getBottomChunk();
-                                ObjectCache objectCache = cache.get(simId);
-                                if (objectCache == null) {
-                                    metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
-                                } else {
-                                    FrameBuffer fb = objectCache.get(normX, normY);
-                                    if (fb != null) {
-                                        metaChunk.bindTexture(metaChunkShaderProgram, fb.getColorBufferTexture(), index++);
-                                    } else {
-                                        metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
-                                    }
+                                CachedObject cache = objectCache.get(bounds.getSimulationId());
+                                if (cache != null) {
+                                    frameBuffer = cache.get(normX, normY);
                                 }
                             }
+
+                            if (frameBuffer != null) {
+                                metaChunk.bindTexture(metaChunkShaderProgram, frameBuffer.getColorBufferTexture(), index++);
+                            } else {
+                                metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
+                            }
                         }
-
-                        //Fill empty chunks
-                        while (index < MetaChunk.HEIGHT * MetaChunk.WIDTH) {
-                            metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
-                        }
-
-                        metaChunk.update(blockX, blockY);
-                        metaChunk.render(metaChunkShaderProgram);
-
-
-                        shapeShaderProgram.bind();
-                        shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-                        renderSimulationFrame(shapeShaderProgram, bounds, frameColor, frameThickness);
-                        renderConnections(shapeShaderProgram, simulation, bounds, frameColor, frameThickness);
                     }
+
+                    //Fill empty chunks
+                    while (index < MetaChunk.HEIGHT * MetaChunk.WIDTH) {
+                        metaChunk.bindTexture(metaChunkShaderProgram, blankTexture, index++);
+                    }
+
+                    metaChunk.update(blockX, blockY);
+                    metaChunk.render(metaChunkShaderProgram);
+
+                    metaChunk.clearBinds();
+
                 }
             }
         }
-
-        metaChunk.clearBinds();
     }
+
 
     @Override
     public void dispose() {
-        super.dispose();
-        cache.dispose();
+        objectCache.dispose();
         pointChunk.dispose();
         metaChunk.dispose();
         blankTexture.dispose();

@@ -12,8 +12,12 @@ public class SimulationInSocket() {
         return true
     }
 
-    public fun getConnectedSimulationId(): Short {
-        return outSocket?.simulationId ?: -1
+    public fun isConnected(): Boolean {
+        return outSocket != null
+    }
+
+    public fun getOutSocket(): SimulationOutSocket? {
+        return outSocket
     }
 
     public fun disconnect() {

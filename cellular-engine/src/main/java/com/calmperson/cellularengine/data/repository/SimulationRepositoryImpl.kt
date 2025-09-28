@@ -2,13 +2,12 @@ package com.calmperson.cellularengine.data.repository
 
 import com.calmperson.cellularengine.domain.simulation.Simulation
 import com.calmperson.cellularengine.domain.simulation.SimulationRepository
-import it.unimi.dsi.fastutil.objects.ObjectCollection
-import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap
+import java.util.concurrent.ConcurrentHashMap
 
 public class SimulationRepositoryImpl : SimulationRepository {
 
     private var id: Short = 0
-    private val map = Short2ObjectOpenHashMap<Simulation>()
+    private val map = ConcurrentHashMap<Short, Simulation>(Short.MAX_VALUE.toInt())
 
     override fun put(simulation: Simulation) {
         map.put(id++, simulation)
@@ -16,10 +15,6 @@ public class SimulationRepositoryImpl : SimulationRepository {
 
     override fun get(id: Short): Simulation? {
         return map.get(id)
-    }
-
-    override fun getAll(): ObjectCollection<Simulation> {
-        return map.values
     }
 
     override fun remove(id: Short): Simulation? {

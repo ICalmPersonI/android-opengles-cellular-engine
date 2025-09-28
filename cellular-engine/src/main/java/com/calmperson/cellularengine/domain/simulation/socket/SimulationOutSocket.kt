@@ -4,7 +4,7 @@ import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 
 public class SimulationOutSocket(
     public val simulationId: Short,
-    public val side: SimulationSocketSide,
+    public val socketSide: SimulationSocketSide,
     size: Int
 ) {
 

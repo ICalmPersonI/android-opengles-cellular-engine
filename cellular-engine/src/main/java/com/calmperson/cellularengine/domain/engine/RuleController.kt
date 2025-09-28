@@ -1,7 +1,5 @@
 package com.calmperson.cellularengine.domain.engine
 
-import com.calmperson.cellularengine.domain.simulation.socket.SimulationInSocket
-import com.calmperson.cellularengine.domain.simulation.socket.SimulationOutSocket
 import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
@@ -10,14 +8,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 public abstract class RuleController(
     protected val tripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>,
-    protected val leftOutSocket: SimulationOutSocket,
-    protected val topOutSocket: SimulationOutSocket,
-    protected val rightOutSocket: SimulationOutSocket,
-    protected val bottomOutSocket: SimulationOutSocket,
-    protected val leftInSocket: SimulationInSocket,
-    protected val topInSocket: SimulationInSocket,
-    protected val rightInSocket: SimulationInSocket,
-    protected val bottomInSocket: SimulationInSocket,
 ) {
 
     public companion object {
