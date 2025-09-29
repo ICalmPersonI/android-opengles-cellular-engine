@@ -5,11 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.calmperson.cellularengine.ErrorBroadcast
 import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.data.repository.SimulationRepositoryImpl
-import com.calmperson.cellularengine.domain.scene.quadtree.QuadtreeTripleBuffer
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.AABBTreeTripleBuffer
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBoundsManager
 import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionManager
 import com.calmperson.cellularengine.domain.simulation.SimulationManager
-import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +23,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
     }
 
     val simulationRepository = SimulationRepositoryImpl()
-    val quadtreeTripleBuffer = QuadtreeTripleBuffer()
+    val quadtreeTripleBuffer = AABBTreeTripleBuffer()
 
     val simulationBoundsManager = SimulationBoundsManager(quadtreeTripleBuffer)
     val simulationConnectionManager = SimulationConnectionManager(quadtreeTripleBuffer)
@@ -68,11 +67,11 @@ class CellularFieldFragmentViewModel @Inject constructor(
         createWindow(0, 0, 1128, 1128)
         createWindow(0, 0, 700, 700)
 
-        quadtreeTripleBuffer.back.printTree()
+        //quadtreeTripleBuffer.back.printTree()
 
 
-        simulationManager.connect(0, SimulationSocketSide.BOTTOM, 5, SimulationSocketSide.RIGHT)
-        simulationManager.connect(0, SimulationSocketSide.LEFT, 5, SimulationSocketSide.TOP)
+        //simulationManager.connect(0, SimulationSocketSide.BOTTOM, 5, SimulationSocketSide.RIGHT)
+        //simulationManager.connect(0, SimulationSocketSide.LEFT, 5, SimulationSocketSide.TOP)
     }
 
     fun createWindow(x: Int, y: Int, width: Int, height: Int) {

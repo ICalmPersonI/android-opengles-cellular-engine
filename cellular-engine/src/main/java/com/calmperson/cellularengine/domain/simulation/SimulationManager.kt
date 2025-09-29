@@ -2,8 +2,8 @@ package com.calmperson.cellularengine.domain.simulation
 
 
 import com.badlogic.gdx.Gdx
-import com.calmperson.cellularengine.domain.scene.quadtree.MutableQuadtree
-import com.calmperson.cellularengine.domain.scene.quadtree.Quadtree
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.StaticAABBTree
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBoundsManager
 import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionManager
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
@@ -15,7 +15,7 @@ public class SimulationManager(
     private val simulationRepository: SimulationRepository,
     private val simulationBoundsManager: SimulationBoundsManager,
     private val simulationConnectionManager: SimulationConnectionManager,
-    private val quadtreeTripleBuffer: ThreadSafeTripleBuffer<Quadtree, MutableQuadtree>
+    private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<StaticAABBTree, DynamicAABBTree>
 ): SimulationDataProvider {
 
     private companion object {
@@ -31,7 +31,7 @@ public class SimulationManager(
         val simulation = Simulation(id, width, height, scope)
         simulationRepository.put(simulation)
         simulationBoundsManager.create(id, centerWorldX, centerWorldY, width, height)
-        quadtreeTripleBuffer.update()
+        aabbTreeTripleBuffer.update()
     }
 
     public fun connect(
@@ -55,7 +55,7 @@ public class SimulationManager(
             val boundsB = simulationBoundsManager.get(idB)
             if (boundsA == null || boundsB == null) return false
             simulationConnectionManager.rebuild(boundsA, sideA, boundsB, sideB)
-            quadtreeTripleBuffer.update()
+            aabbTreeTripleBuffer.update()
             return true
         }
         return false
@@ -102,7 +102,7 @@ public class SimulationManager(
                 simulationConnectionManager.rebuild(boundsA, sideA, boundsB, sideB)
             }
 
-            quadtreeTripleBuffer.update()
+            aabbTreeTripleBuffer.update()
         }
 
     }

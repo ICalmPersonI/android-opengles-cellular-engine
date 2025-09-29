@@ -1,7 +1,22 @@
-package com.calmperson.cellularengine.domain.scene.quadtree
+package com.calmperson.cellularengine.domain.quadtree
 
 
 public abstract class Rectangle {
+
+    public companion object {
+
+        private class Box(
+            left: Int, top: Int, right: Int, bottom: Int
+        ) : Rectangle(left, top, right, bottom) {
+            override fun copy(): Rectangle {
+                return Box(left, top, right, bottom)
+            }
+        }
+
+        public fun of(left: Int, top: Int, right: Int, bottom: Int): Rectangle {
+            return Box(left, top, right, bottom)
+        }
+    }
 
     public val id: Int
 
@@ -29,8 +44,8 @@ public abstract class Rectangle {
         this.right = right
         this.bottom = bottom
 
-        this.width = right - left + 1
-        this.height = top - bottom + 1
+        this.width = right - left
+        this.height = top - bottom
     }
 
     public constructor(left: Int, top: Int, right: Int, bottom: Int) {
@@ -44,8 +59,8 @@ public abstract class Rectangle {
         this.right = right
         this.bottom = bottom
 
-        this.width = right - left + 1
-        this.height = top - bottom + 1
+        this.width = right - left
+        this.height = top - bottom
     }
 
     public fun update(centerX: Int, centerY: Int, left: Int, top: Int, right: Int, bottom: Int) {
@@ -57,8 +72,8 @@ public abstract class Rectangle {
         this.right = right
         this.bottom = bottom
 
-        this.width = right - left + 1
-        this.height = top - bottom + 1
+        this.width = right - left
+        this.height = top - bottom
     }
 
     public fun update(left: Int, top: Int, right: Int, bottom: Int) {
@@ -70,8 +85,8 @@ public abstract class Rectangle {
         this.right = right
         this.bottom = bottom
 
-        this.width = right - left + 1
-        this.height = top - bottom + 1
+        this.width = right - left
+        this.height = top - bottom
     }
 
     public fun fitsInside(rectangle: Rectangle): Boolean {
@@ -86,12 +101,24 @@ public abstract class Rectangle {
         return right >= x && left <= x && top >= y && bottom <= y
     }
 
-    public fun contains(rectangle: Rectangle): Boolean {
-        return contains(rectangle.left, rectangle.top, rectangle.right, rectangle.bottom)
+    public fun encloses(rectangle: Rectangle): Boolean {
+        return encloses(rectangle.left, rectangle.top, rectangle.right, rectangle.bottom)
     }
 
-    public fun contains(rectLeft: Int, rectTop: Int, rectRight: Int, rectBottom: Int): Boolean {
+    public fun encloses(rectangle: Rectangle, margin: Int): Boolean {
+        return encloses(rectangle.left - margin, rectangle.top + margin, rectangle.right + margin, rectangle.bottom - margin)
+    }
+
+    public fun encloses(rectLeft: Int, rectTop: Int, rectRight: Int, rectBottom: Int): Boolean {
         return left <= rectLeft && right >= rectRight && top >= rectTop && bottom <= rectBottom
+    }
+
+    public fun strictlyEncloses(rectangle: Rectangle): Boolean {
+        return strictlyEncloses(rectangle.left, rectangle.top, rectangle.right, rectangle.bottom)
+    }
+
+    public fun strictlyEncloses(rectLeft: Int, rectTop: Int, rectRight: Int, rectBottom: Int): Boolean {
+        return left < rectLeft && right > rectRight && top > rectTop && bottom < rectBottom
     }
 
     public fun intersects(rectangle: Rectangle): Boolean {
@@ -108,7 +135,7 @@ public abstract class Rectangle {
     public abstract fun copy(): Rectangle
 
     override fun toString(): String {
-        return "Rectangle{" +
+        return "Rectangle(" +
                 "id=" + id +
                 ", left=" + left +
                 ", top=" + top +
@@ -118,7 +145,7 @@ public abstract class Rectangle {
                 ", centerY=" + centerY +
                 ", width=" + width +
                 ", height=" + height +
-                '}'
+                ')'
     }
 
     override fun equals(other: Any?): Boolean {

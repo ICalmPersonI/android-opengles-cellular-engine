@@ -8,9 +8,9 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.cellularengine.domain.scene.quadtree.MutableQuadtree;
-import com.calmperson.cellularengine.domain.scene.quadtree.Quadtree;
-import com.calmperson.cellularengine.domain.scene.quadtree.Rectangle;
+import com.calmperson.cellularengine.domain.quadtree.Rectangle;
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree;
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.StaticAABBTree;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
 import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider;
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBounds;
@@ -43,10 +43,10 @@ public class CachedRenderer extends Renderer {
 
     public CachedRenderer(
             ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers,
-            ThreadSafeTripleBuffer<Quadtree, MutableQuadtree> quadtreeTripleBuffer,
+            ThreadSafeTripleBuffer<StaticAABBTree, DynamicAABBTree> aabbTreeTripleBuffer,
             SimulationDataProvider simulationDataProvider
     ) {
-        super(quadtreeTripleBuffer, simulationDataProvider);
+        super(aabbTreeTripleBuffer, simulationDataProvider);
 
         this.currentSimulationBuffers = currentSimulationBuffers;
 
@@ -58,8 +58,8 @@ public class CachedRenderer extends Renderer {
 
     public void updateCache(ShaderProgram pointShaderProgram, Color backgroundColor) {
 
-        Quadtree quadtree = this.quadtreeTripleBuffer.getActiveBuffer();
-        List<Rectangle> area = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
+        StaticAABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
+        List<Rectangle> area = aabbTree .get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
         pointShaderProgram.bind();
         pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFrameBufferProjection);
@@ -93,12 +93,12 @@ public class CachedRenderer extends Renderer {
         metaChunkShaderProgram.bind();
         metaChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
-        Quadtree quadtree = quadtreeTripleBuffer.getActiveBuffer();
+        StaticAABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
 
         for (int blockX = minChunkX; blockX <= maxChunkX; blockX += MetaChunk.WIDTH) {
             for (int blockY = minChunkY; blockY <= maxChunkY; blockY += MetaChunk.HEIGHT) {
 
-                List<Rectangle> area = quadtree.get(
+                List<Rectangle> area = aabbTree.get(
                         blockX, blockY,
                         blockX + MetaChunk.WIDTH, blockY + MetaChunk.HEIGHT
                 );

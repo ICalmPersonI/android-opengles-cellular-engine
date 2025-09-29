@@ -25,8 +25,8 @@ public class MutableSimulationBounds : SimulationBounds {
 
             val left = centerChunkX - (widthInChunks / 2)
             val bottom = centerChunkY - (heightInChunks / 2)
-            val top = bottom + heightInChunks - 1
-            val right = left + widthInChunks - 1
+            val top = bottom + heightInChunks
+            val right = left + widthInChunks
 
             return MutableSimulationBounds(
                 simulationId,
@@ -40,10 +40,10 @@ public class MutableSimulationBounds : SimulationBounds {
         val centerChunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
         val centerChunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
 
-        val left = centerChunkX - (this.width / 2)
-        val bottom = centerChunkY - (this.height / 2)
-        val top = bottom + this.height - 1
-        val right = left + this.width - 1
+        val left = centerChunkX - (width / 2)
+        val bottom = centerChunkY - (height / 2)
+        val top = bottom + height
+        val right = left + width
 
         this.centerX = centerChunkX
         this.centerY = centerChunkY

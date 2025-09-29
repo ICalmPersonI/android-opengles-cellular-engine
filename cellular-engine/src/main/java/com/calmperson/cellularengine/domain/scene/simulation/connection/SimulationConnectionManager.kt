@@ -3,8 +3,8 @@ package com.calmperson.cellularengine.domain.scene.simulation.connection
 import com.calmperson.cellularengine.adapter.CoordinateAdapter.getX
 import com.calmperson.cellularengine.adapter.CoordinateAdapter.getY
 import com.calmperson.cellularengine.adapter.CoordinateAdapter.pack
-import com.calmperson.cellularengine.domain.scene.quadtree.MutableQuadtree
-import com.calmperson.cellularengine.domain.scene.quadtree.Quadtree
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.StaticAABBTree
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBounds
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionSegment.SegmentType
@@ -43,12 +43,12 @@ public class SimulationConnectionManager {
         UP, DOWN, LEFT, RIGHT
     }
 
-    private val quadtreeTripleBuffer: ThreadSafeTripleBuffer<Quadtree, MutableQuadtree>
+    private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<StaticAABBTree, DynamicAABBTree>
     private val connections: Int2ObjectOpenHashMap<ObjectArrayList<SimulationConnectionSegment>>
     private val segmentTypeLookup: Array<Array<SegmentType?>>
 
-    public constructor(quadtreeTripleBuffer: ThreadSafeTripleBuffer<Quadtree, MutableQuadtree>) {
-        this.quadtreeTripleBuffer = quadtreeTripleBuffer
+    public constructor(aabbTreeTripleBuffer: ThreadSafeTripleBuffer<StaticAABBTree, DynamicAABBTree>) {
+        this.aabbTreeTripleBuffer = aabbTreeTripleBuffer
         this.connections = Int2ObjectOpenHashMap()
         this.segmentTypeLookup = Array(4) { Array<SegmentType?>(4) { null } }
 
@@ -105,10 +105,14 @@ public class SimulationConnectionManager {
             val currentDirection = determineCurrentDirection(prevX, prevY, currX, currY)
             val newDirection = determineNewDirection(currX, currY, nextX, nextY)
 
-            val segmentType = segmentTypeLookup[currentDirection.ordinal][newDirection.ordinal]!!
-            val segment = SimulationConnectionSegment(connectionKey, currX, currY, segmentType)
-            connections.get(connectionKey)!!.add(segment)
-            quadtreeTripleBuffer.back.add(segment)
+            try {
+                val segmentType = segmentTypeLookup[currentDirection.ordinal][newDirection.ordinal]!!
+                val segment = SimulationConnectionSegment(connectionKey, currX, currY, segmentType)
+                connections.get(connectionKey)!!.add(segment)
+                aabbTreeTripleBuffer.back.insert(segment)
+            } catch (e: NullPointerException) {
+
+            }
 
             i++
         }
@@ -117,7 +121,7 @@ public class SimulationConnectionManager {
     private fun remove(key: Int) {
         connections.get(key)?.let { segments ->
             for (segment in segments) {
-                quadtreeTripleBuffer.back.remove(segment)
+                aabbTreeTripleBuffer.back.remove(segment)
             }
             segments.clear()
         }
@@ -134,7 +138,7 @@ public class SimulationConnectionManager {
         dequeue.enqueueFirst(start)
         history.put(start, -1)
 
-        val back: Quadtree = quadtreeTripleBuffer.back
+        val aabbTree = aabbTreeTripleBuffer.back
         while (!dequeue.isEmpty) {
             var size = dequeue.size()
             while (size > 0) {
@@ -159,19 +163,19 @@ public class SimulationConnectionManager {
                     return true
                 }
 
-                if ((!history.containsKey(left) && !back.contains(x - 1, y, SimulationBounds::class.java)) || left == end) {
+                if ((!history.containsKey(left) && !aabbTree.contains(x - 1, y, SimulationBounds::class.java)) || left == end) {
                     dequeue.enqueue(left)
                     history.put(left, first)
                 }
-                if ((!history.containsKey(top) && !back.contains(x, y + 1, SimulationBounds::class.java)) || top == end) {
+                if ((!history.containsKey(top) && !aabbTree.contains(x, y + 1, SimulationBounds::class.java)) || top == end) {
                     dequeue.enqueue(top)
                     history.put(top, first)
                 }
-                if ((!history.containsKey(right) && !back.contains(x + 1, y, SimulationBounds::class.java)) || right == end) {
+                if ((!history.containsKey(right) && !aabbTree.contains(x + 1, y, SimulationBounds::class.java)) || right == end) {
                     dequeue.enqueue(right)
                     history.put(right, first)
                 }
-                if ((!history.containsKey(bottom) && !back.contains(x, y - 1, SimulationBounds::class.java)) || bottom == end) {
+                if ((!history.containsKey(bottom) && !aabbTree.contains(x, y - 1, SimulationBounds::class.java)) || bottom == end) {
                     dequeue.enqueue(bottom)
                     history.put(bottom, first)
                 }

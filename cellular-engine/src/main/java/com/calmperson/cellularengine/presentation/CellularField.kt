@@ -12,8 +12,8 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
-import com.calmperson.cellularengine.domain.scene.quadtree.MutableQuadtree
-import com.calmperson.cellularengine.domain.scene.quadtree.Quadtree
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.StaticAABBTree
 import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
@@ -26,7 +26,7 @@ import kotlin.math.max
 
 public class CellularField(
     private val config: Config,
-    private val quadtreeTripleBuffer: ThreadSafeTripleBuffer<Quadtree, MutableQuadtree>,
+    private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<StaticAABBTree, DynamicAABBTree>,
     private val simulationDataProvider: SimulationDataProvider,
 ) : ApplicationAdapter() {
 
@@ -134,11 +134,11 @@ public class CellularField(
 
         directRenderer = DirectRenderer(
             currentSimulationBuffers,
-            quadtreeTripleBuffer, simulationDataProvider
+            aabbTreeTripleBuffer, simulationDataProvider
         )
         cachedRenderer = CachedRenderer(
             currentSimulationBuffers,
-            quadtreeTripleBuffer, simulationDataProvider
+            aabbTreeTripleBuffer, simulationDataProvider
         )
 
         debugInformationBatch = SpriteBatch()
@@ -193,7 +193,7 @@ public class CellularField(
         currentSimulationBuffers.forEach(Consumer(SpatialGridTripleBuffer::swap))
         currentSimulationBuffers.clear()
 
-        quadtreeTripleBuffer.swap()
+        aabbTreeTripleBuffer.swap()
     }
 
     override fun resize(width: Int, height: Int) {

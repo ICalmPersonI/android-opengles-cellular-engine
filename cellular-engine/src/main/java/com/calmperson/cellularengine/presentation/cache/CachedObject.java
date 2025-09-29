@@ -21,9 +21,9 @@ public class CachedObject {
     public CachedObject(int width, int height) {
         this.width = width;
         this.height = height;
-        this.chunks = new FrameBuffer[width + 1][height + 1];
-        for (int x = 0; x < width; x++) {
-            for (int y = 0; y < height; y++) {
+        this.chunks = new FrameBuffer[this.width][this.height];
+        for (int x = 0; x < this.width; x++) {
+            for (int y = 0; y < this.height; y++) {
                 FrameBuffer fb = new FrameBuffer(Pixmap.Format.RGBA8888, CHUNK_SIZE, CHUNK_SIZE, false);
                 fb.getColorBufferTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
                 chunks[x][y] = fb;
@@ -62,8 +62,8 @@ public class CachedObject {
     }
 
     public void dispose() {
-        for (int x = 0; x < chunks.length; x++) {
-            for (int y = 0; y < chunks[x].length; y++) {
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
                 chunks[x][y].dispose();
             }
         }

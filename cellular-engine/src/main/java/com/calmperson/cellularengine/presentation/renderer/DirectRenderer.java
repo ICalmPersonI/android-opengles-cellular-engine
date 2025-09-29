@@ -5,9 +5,9 @@ import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.cellularengine.domain.scene.quadtree.MutableQuadtree;
-import com.calmperson.cellularengine.domain.scene.quadtree.Quadtree;
-import com.calmperson.cellularengine.domain.scene.quadtree.Rectangle;
+import com.calmperson.cellularengine.domain.quadtree.Rectangle;
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree;
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.StaticAABBTree;
 import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionSegment;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
 import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider;
@@ -37,10 +37,10 @@ public class DirectRenderer extends Renderer {
 
     public DirectRenderer(
             ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers,
-            ThreadSafeTripleBuffer<Quadtree, MutableQuadtree> quadtreeTripleBuffer,
+            ThreadSafeTripleBuffer<StaticAABBTree, DynamicAABBTree> aabbTreeTripleBuffer,
             SimulationDataProvider simulationDataProvider
     ) {
-        super(quadtreeTripleBuffer, simulationDataProvider);
+        super(aabbTreeTripleBuffer, simulationDataProvider);
         this.currentSimulationBuffers = currentSimulationBuffers;
     }
 
@@ -48,8 +48,8 @@ public class DirectRenderer extends Renderer {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
-        Quadtree quadtree = this.quadtreeTripleBuffer.getActiveBuffer();
-        List<Rectangle> area = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
+        StaticAABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
+        List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
         for (int i = 0; i < area.size(); i++) {
             Rectangle rectangle = area.get(i);
@@ -83,8 +83,8 @@ public class DirectRenderer extends Renderer {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
-        Quadtree quadtree = this.quadtreeTripleBuffer.getActiveBuffer();
-        List<Rectangle> area = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
+        StaticAABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
+        List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
         for (int i = 0; i < area.size(); i++) {
             Rectangle rectangle = area.get(i);
@@ -113,8 +113,8 @@ public class DirectRenderer extends Renderer {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
-        Quadtree quadtree = this.quadtreeTripleBuffer.getActiveBuffer();
-        List<Rectangle> area = quadtree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
+        StaticAABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
+        List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
         for (int i = 0; i < area.size(); i++) {
             Rectangle rectangle = area.get(i);
