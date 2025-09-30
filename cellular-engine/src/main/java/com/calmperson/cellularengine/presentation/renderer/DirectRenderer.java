@@ -5,7 +5,7 @@ import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.cellularengine.domain.quadtree.Rectangle;
+import com.calmperson.cellularengine.domain.shape.Rectangle;
 import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree;
 import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.StaticAABBTree;
 import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionSegment;

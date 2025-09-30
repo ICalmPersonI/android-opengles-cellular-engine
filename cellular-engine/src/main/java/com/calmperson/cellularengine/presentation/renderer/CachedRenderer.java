@@ -8,7 +8,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.cellularengine.domain.quadtree.Rectangle;
+import com.calmperson.cellularengine.domain.shape.Rectangle;
 import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree;
 import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.StaticAABBTree;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
@@ -59,7 +59,7 @@ public class CachedRenderer extends Renderer {
     public void updateCache(ShaderProgram pointShaderProgram, Color backgroundColor) {
 
         StaticAABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
-        List<Rectangle> area = aabbTree .get(minChunkX, minChunkY, maxChunkX, maxChunkY);
+        List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
         pointShaderProgram.bind();
         pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFrameBufferProjection);

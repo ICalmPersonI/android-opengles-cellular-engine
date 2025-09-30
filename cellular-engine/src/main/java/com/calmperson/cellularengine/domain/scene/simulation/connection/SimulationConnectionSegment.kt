@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.domain.scene.simulation.connection
 
-import com.calmperson.cellularengine.domain.quadtree.Rectangle
+import com.calmperson.cellularengine.domain.shape.Rectangle
 
 public class SimulationConnectionSegment(
     id: Int,

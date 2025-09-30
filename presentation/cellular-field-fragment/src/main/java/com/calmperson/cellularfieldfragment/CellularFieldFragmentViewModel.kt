@@ -23,11 +23,11 @@ class CellularFieldFragmentViewModel @Inject constructor(
     }
 
     val simulationRepository = SimulationRepositoryImpl()
-    val quadtreeTripleBuffer = AABBTreeTripleBuffer()
+    val aabbTreeTripleBuffer = AABBTreeTripleBuffer()
 
-    val simulationBoundsManager = SimulationBoundsManager(quadtreeTripleBuffer)
-    val simulationConnectionManager = SimulationConnectionManager(quadtreeTripleBuffer)
-    val simulationManager = SimulationManager(simulationRepository, simulationBoundsManager, simulationConnectionManager, quadtreeTripleBuffer)
+    val simulationBoundsManager = SimulationBoundsManager(aabbTreeTripleBuffer)
+    val simulationConnectionManager = SimulationConnectionManager(aabbTreeTripleBuffer)
+    val simulationManager = SimulationManager(simulationRepository, simulationBoundsManager, simulationConnectionManager, aabbTreeTripleBuffer)
 
     var fieldMode: FieldMode = FieldMode.MOVE
     var cellBrushSize: Int = 0
@@ -67,8 +67,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
         createWindow(0, 0, 1128, 1128)
         createWindow(0, 0, 700, 700)
 
-        //quadtreeTripleBuffer.back.printTree()
-
+        aabbTreeTripleBuffer.back.printTree()
 
         //simulationManager.connect(0, SimulationSocketSide.BOTTOM, 5, SimulationSocketSide.RIGHT)
         //simulationManager.connect(0, SimulationSocketSide.LEFT, 5, SimulationSocketSide.TOP)

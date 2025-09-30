@@ -121,7 +121,7 @@ public class SimulationConnectionManager {
     private fun remove(key: Int) {
         connections.get(key)?.let { segments ->
             for (segment in segments) {
-                aabbTreeTripleBuffer.back.remove(segment)
+                //aabbTreeTripleBuffer.back.remove(segment)
             }
             segments.clear()
         }

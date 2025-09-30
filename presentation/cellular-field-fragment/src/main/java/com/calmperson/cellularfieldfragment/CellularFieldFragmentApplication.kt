@@ -22,7 +22,7 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         val config = CellularField.Config()
         CellularField(
             config,
-            viewModel.quadtreeTripleBuffer,
+            viewModel.aabbTreeTripleBuffer,
             viewModel.simulationManager
         )
     }

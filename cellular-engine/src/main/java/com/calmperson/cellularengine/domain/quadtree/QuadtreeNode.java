@@ -1,6 +1,8 @@
 package com.calmperson.cellularengine.domain.quadtree;
 
 
+import com.calmperson.cellularengine.domain.shape.Rectangle;
+
 import org.jetbrains.annotations.NotNull;
 
 

@@ -30,17 +30,13 @@ public class SimulationBoundsManager(
         boundaries.put(id, bounds)
 
         val aabbTree = aabbTreeTripleBuffer.back
-        if (!aabbTree.insert(bounds, MARGIN)) {
-            /*
+
+        if (!aabbTree.insert(bounds)) {
             val resolved = aabbTree.resolveCollision(bounds, MARGIN)
-            if (!aabbTree.insert(resolved, MARGIN)) {
-                System.err.println(resolved)
-                System.err.println("Critical error: placement resolver couldn't find a new position for the rectangle.")
+            if (!aabbTree.insert(resolved)) {
+                throw IllegalStateException()
             }
-
-             */
         }
-
     }
 
 
@@ -52,19 +48,16 @@ public class SimulationBoundsManager(
 
         val centerChunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
         val centerChunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
+
+        val aabbTree = aabbTreeTripleBuffer.back
+
         if ((centerChunkX != bounds.centerChunkX || centerChunkY != bounds.centerChunkY)) {
-            val aabbTree = aabbTreeTripleBuffer.back
-            tempBounds.edit(bounds.centerChunkX, bounds.centerChunkY, bounds.width, bounds.height)
-            if (aabbTree.remove(bounds)) {
-                System.err.println("Quadtree couldn't find the bounds to remove.")
-            }
+            val oldCenterChunkX = bounds.centerChunkX
+            val oldCenterChunkY = bounds.centerChunkY
 
             bounds.edit(worldX, worldY)
-
-            if (!aabbTree.insert(bounds, MARGIN)) {
-                aabbTree.remove(bounds)
-                bounds.edit(tempBounds.centerChunkX, tempBounds.centerChunkY)
-                aabbTree.insert(bounds)
+            if (!aabbTree.move(bounds)) {
+                bounds.edit(oldCenterChunkX, oldCenterChunkY)
                 return false
             }
             return true

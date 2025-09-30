@@ -1,5 +1,4 @@
-package com.calmperson.cellularengine.domain.quadtree
-
+package com.calmperson.cellularengine.domain.shape
 
 public abstract class Rectangle {
 
@@ -38,6 +37,21 @@ public abstract class Rectangle {
 
         this.centerX = centerX
         this.centerY = centerY
+
+        this.left = left
+        this.top = top
+        this.right = right
+        this.bottom = bottom
+
+        this.width = right - left
+        this.height = top - bottom
+    }
+
+    public constructor(id: Int, left: Int, top: Int, right: Int, bottom: Int) {
+        this.id = id
+
+        this.centerX = (left + right) / 2
+        this.centerY = (bottom + top) / 2
 
         this.left = left
         this.top = top
