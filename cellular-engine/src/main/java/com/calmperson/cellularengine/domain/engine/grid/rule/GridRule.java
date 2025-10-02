@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.domain.engine.grid.rule;
 
-import static com.calmperson.cellularengine.Constants.CELL_STATE_NUMBER;
+import static com.calmperson.cellularengine.Constants.CELL_STATES_NUMBER;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getX;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getY;
 
@@ -43,7 +43,7 @@ public abstract class GridRule {
 
     }
 
-    private final byte[][] lut = new byte[CELL_STATE_NUMBER][24 * 8];
+    private final byte[][] lut = new byte[CELL_STATES_NUMBER][24 * 8];
     private final Neighborhood neighborhood;
 
     private MutableSpatialGrid buffer;

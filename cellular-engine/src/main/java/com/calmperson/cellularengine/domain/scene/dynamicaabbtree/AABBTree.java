@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
-public class StaticAABBTree implements Immutable {
+public class AABBTree implements Immutable {
 
     protected AABBTreeNode root;
 
@@ -41,8 +41,23 @@ public class StaticAABBTree implements Immutable {
         return result;
     }
 
-    public ObjectArrayList<Rectangle> get(int x, int y) {
-        return get(x, y, x, y);
+    public Rectangle get(int x, int y) {
+        result.clear();
+        if (root == null) return null;
+
+        stack.clear();
+        stack.enqueueFirst(root);
+        while (!stack.isEmpty()) {
+            AABBTreeNode node = stack.dequeue();
+            if (!node.box.contains(x, y)) continue;
+            if (node.isLeaf()) {
+                if (node.object.contains(x, y)) return node.object;
+            } else {
+                stack.enqueueFirst(node.left);
+                stack.enqueueFirst(node.right);
+            }
+        }
+        return null;
     }
 
     public <T extends Rectangle> boolean contains(int x, int y, Class<T> tClass) {
@@ -67,13 +82,32 @@ public class StaticAABBTree implements Immutable {
         printTree(root, 0);
     }
 
+    protected ObjectArrayList<Rectangle> get(Rectangle rectangle) {
+        result.clear();
+        if (root == null) return result;
+
+        stack.clear();
+        stack.enqueueFirst(root);
+        while (!stack.isEmpty()) {
+            AABBTreeNode node = stack.dequeue();
+            if (!rectangle.strictlyIntersects(node.box)) continue;
+            if (node.isLeaf()) {
+                result.add(node.object);
+            } else {
+                stack.enqueueFirst(node.left);
+                stack.enqueueFirst(node.right);
+            }
+        }
+        return result;
+    }
+
     protected boolean hasCollision(AABBTreeNode node, Rectangle rect) {
         if (node == null) return false;
 
-        if (!node.box.intersects(rect)) return false;
+        if (!node.box.strictlyIntersects(rect)) return false;
 
         if (node.isLeaf()) {
-            return node.object.intersects(rect);
+            return node.object.strictlyIntersects(rect);
         }
 
         return hasCollision(node.left, rect) || hasCollision(node.right, rect);

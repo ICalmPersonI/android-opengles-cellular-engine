@@ -19,8 +19,8 @@ public abstract class Rectangle {
 
     public val id: Int
 
-    protected var centerX: Int
-    protected var centerY: Int
+    public var centerX: Int
+    public var centerY: Int
 
     public var left: Int
     public var top: Int
@@ -144,6 +144,17 @@ public abstract class Rectangle {
 
     public fun intersects(rectLeft: Int, rectTop: Int, rectRight: Int, rectBottom: Int): Boolean {
         return left <= rectRight && right >= rectLeft && bottom <= rectTop && top >= rectBottom
+    }
+
+    public fun strictlyIntersects(rectangle: Rectangle): Boolean {
+        return strictlyIntersects(
+            rectangle.left, rectangle.top,
+            rectangle.right, rectangle.bottom
+        )
+    }
+
+    public fun strictlyIntersects(rectLeft: Int, rectTop: Int, rectRight: Int, rectBottom: Int): Boolean {
+        return left < rectRight && right > rectLeft && bottom < rectTop && top > rectBottom
     }
 
     public abstract fun copy(): Rectangle

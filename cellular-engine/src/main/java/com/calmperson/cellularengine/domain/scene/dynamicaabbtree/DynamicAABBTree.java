@@ -3,28 +3,25 @@ package com.calmperson.cellularengine.domain.scene.dynamicaabbtree;
 import com.calmperson.cellularengine.domain.shape.Rectangle;
 import com.calmperson.cellularengine.domain.triplebuffer.Mutable;
 
-import java.util.Arrays;
-import java.util.List;
-
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 
-public class DynamicAABBTree extends StaticAABBTree implements Mutable {
+public class DynamicAABBTree extends AABBTree implements Mutable {
 
     private static final int MARGIN = 2;
 
-    private final PlacementResolver placementResolver = new PlacementResolver();
+    private final SpaceAllocator spaceAllocator = new SpaceAllocator();
     private final Int2ObjectMap<AABBTreeNode> lookup = new Int2ObjectOpenHashMap<>();
     private int nextId = 0;
 
-    public Rectangle resolveCollision(Rectangle rectangle, int margin) {
-        return placementResolver.resolveCollision(rectangle, margin);
+    public void allocateSpace(Rectangle rectangle) {
+        spaceAllocator.allocate(rectangle);
     }
 
-    public boolean insert(Rectangle rectangle) {
+    public boolean insert(Rectangle rectangle, boolean shouldCheckCollision) {
         AABBTreeNode node = new AABBTreeNode();
         node.id = nextId++;
         node.box = new AABBBox(
@@ -36,7 +33,7 @@ public class DynamicAABBTree extends StaticAABBTree implements Mutable {
 
         lookup.put(rectangle.getId(), node);
 
-        return insertLeaf(node);
+        return insertLeaf(node, shouldCheckCollision);
     }
 
     public boolean remove(Rectangle rectangle) {
@@ -48,7 +45,7 @@ public class DynamicAABBTree extends StaticAABBTree implements Mutable {
         return true;
     }
 
-    public boolean move(Rectangle rectangle) {
+    public boolean move(Rectangle rectangle, boolean shouldCheckCollision) {
         AABBTreeNode node = lookup.get(rectangle.getId());
         if (node == null) return false;
 
@@ -58,11 +55,11 @@ public class DynamicAABBTree extends StaticAABBTree implements Mutable {
 
         remove(node);
 
-        boolean inserted = insert(rectangle);
+        boolean inserted = insert(rectangle, shouldCheckCollision);
         if (!inserted) {
             // rollback
             lookup.put(node.object.getId(), node);
-            insertLeaf(node);
+            insertLeaf(node, false);
             return false;
         }
 
@@ -94,13 +91,13 @@ public class DynamicAABBTree extends StaticAABBTree implements Mutable {
         }
     }
 
-    private boolean insertLeaf(AABBTreeNode node) {
+    private boolean insertLeaf(AABBTreeNode node, boolean shouldCheckCollision) {
         if (root == null) {
             root = node;
             return true;
         }
 
-        if (hasCollision(root, node.box)) {
+        if (shouldCheckCollision && hasCollision(root, node.box)) {
             return false;
         }
 
@@ -140,51 +137,58 @@ public class DynamicAABBTree extends StaticAABBTree implements Mutable {
         }
     }
 
-    private class PlacementResolver {
+    private class SpaceAllocator {
 
-        private final ObjectArrayFIFOQueue<int[]> deque = new ObjectArrayFIFOQueue<>();
-        private final LongOpenHashSet visited = new LongOpenHashSet();
+        private final ObjectArrayFIFOQueue<Rectangle> deque = new ObjectArrayFIFOQueue<>();
 
-        private Rectangle resolveCollision(Rectangle rectangle, int margin) {
-            int width = rectangle.getWidth();
-            int height = rectangle.getHeight();
-
-            visited.clear();
+        private void allocate(Rectangle start) {
             deque.clear();
-            deque.enqueue(new int[] { rectangle.getLeft(), rectangle.getTop(), rectangle.getRight(), rectangle.getBottom() });
 
+            deque.enqueue(start);
             while (!deque.isEmpty()) {
                 int size = deque.size();
-                for (int i = 0; i < size; i++) {
-                    int[] bounds = deque.dequeue();
-                    long hash = Arrays.hashCode(bounds);
-                    if (visited.contains(hash)) continue;
-                    visited.add(hash);
+                for (int s = 0; s < size; s++) {
+                    Rectangle current = deque.dequeue();
 
-                    int left = bounds[0]; int top = bounds[1]; int right = bounds[2]; int bottom = bounds[3];
+                    ObjectArrayList<Rectangle> overlaps = get(current);
+                    for (Rectangle other : overlaps) {
+                        if (current.getId() == other.getId()) continue;
 
-                    List<Rectangle> rectangles = get(
-                            left - margin, bottom - margin,
-                            right + margin, top + margin
-                    );
-                    if (rectangles.isEmpty()) {
-                        rectangle.update(bounds[0], bounds[1], bounds[2], bounds[3]);
-                        return rectangle;
-                    } else {
+                        int shiftLeft  = other.getLeft()   - current.getRight();
+                        int shiftRight = other.getRight()  - current.getLeft();
+                        int shiftDown  = other.getBottom() - current.getTop();
+                        int shiftUp    = other.getTop()    - current.getBottom();
 
-                        for (int j = 0; j < rectangles.size(); j++) {
-                            Rectangle first = rectangles.get(j);
-                            deque.enqueue(new int[] { first.getLeft() - width - margin - 1, top, first.getLeft() - margin - 1, bottom });
-                            deque.enqueue(new int[] { left, first.getTop() + height + margin + 1, right, first.getTop() + margin + 1 });
-                            deque.enqueue(new int[] { first.getRight() + margin + 1, top, first.getRight() + width + margin + 1, bottom });
-                            deque.enqueue(new int[] { left, first.getBottom() - margin - 1, right,first.getBottom() - height - margin - 1 });
+                        int shiftX = ((Math.abs(shiftLeft) < Math.abs(shiftRight)) ? shiftLeft : shiftRight);
+                        int shiftY = ((Math.abs(shiftDown) < Math.abs(shiftUp)) ? shiftDown : shiftUp);
+
+                        int centerDeltaX = current.getCenterX() - start.getCenterX();
+                        int centerDeltaY = current.getCenterY() - start.getCenterY();
+
+                        if (Math.abs(shiftX) < Math.abs(shiftY)) {
+                            shiftX = (centerDeltaX > 0) ? Math.abs(shiftX) : -Math.abs(shiftX);
+                            other.update(
+                                    other.getLeft() + shiftX, other.getTop(),
+                                    other.getRight() + shiftX, other.getBottom()
+                            );
+                        } else {
+                            shiftY = (centerDeltaY > 0) ? Math.abs(shiftY) : -Math.abs(shiftY);
+                            other.update(
+                                    other.getLeft(), other.getTop() + shiftY,
+                                    other.getRight(), other.getBottom() + shiftY
+                            );
                         }
 
+                        remove(other);
+                        insert(other, false);
+                        deque.enqueue(other);
+
                     }
+
                 }
             }
 
-            return null;
+
         }
 
     }

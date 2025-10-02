@@ -3,7 +3,7 @@ package com.calmperson.cellularengine.domain.simulation
 
 import com.badlogic.gdx.Gdx
 import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.StaticAABBTree
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.AABBTree
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBoundsManager
 import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionManager
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
@@ -15,7 +15,7 @@ public class SimulationManager(
     private val simulationRepository: SimulationRepository,
     private val simulationBoundsManager: SimulationBoundsManager,
     private val simulationConnectionManager: SimulationConnectionManager,
-    private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<StaticAABBTree, DynamicAABBTree>
+    private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree>
 ): SimulationDataProvider {
 
     private companion object {

@@ -6,7 +6,7 @@ import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Matrix4;
 import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree;
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.StaticAABBTree;
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.AABBTree;
 import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
 
@@ -16,7 +16,7 @@ public abstract class Renderer {
     protected final static String U_PROJ_TRANS = "u_projTrans";
     protected final Matrix4 cameraProjection = new Matrix4();
 
-    protected final ThreadSafeTripleBuffer<StaticAABBTree, DynamicAABBTree> aabbTreeTripleBuffer;
+    protected final ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> aabbTreeTripleBuffer;
     protected final SimulationDataProvider simulationDataProvider;
 
     protected int minChunkX;
@@ -25,7 +25,7 @@ public abstract class Renderer {
     protected int maxChunkX;
 
     protected Renderer(
-            ThreadSafeTripleBuffer<StaticAABBTree, DynamicAABBTree> aabbTreeTripleBuffer,
+            ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> aabbTreeTripleBuffer,
             SimulationDataProvider simulationDataProvider
     ) {
         this.aabbTreeTripleBuffer = aabbTreeTripleBuffer;

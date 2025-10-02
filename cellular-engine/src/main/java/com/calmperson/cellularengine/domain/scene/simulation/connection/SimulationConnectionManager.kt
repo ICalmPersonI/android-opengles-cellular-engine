@@ -4,7 +4,7 @@ import com.calmperson.cellularengine.adapter.CoordinateAdapter.getX
 import com.calmperson.cellularengine.adapter.CoordinateAdapter.getY
 import com.calmperson.cellularengine.adapter.CoordinateAdapter.pack
 import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.StaticAABBTree
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.AABBTree
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBounds
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionSegment.SegmentType
@@ -43,11 +43,11 @@ public class SimulationConnectionManager {
         UP, DOWN, LEFT, RIGHT
     }
 
-    private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<StaticAABBTree, DynamicAABBTree>
+    private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree>
     private val connections: Int2ObjectOpenHashMap<ObjectArrayList<SimulationConnectionSegment>>
     private val segmentTypeLookup: Array<Array<SegmentType?>>
 
-    public constructor(aabbTreeTripleBuffer: ThreadSafeTripleBuffer<StaticAABBTree, DynamicAABBTree>) {
+    public constructor(aabbTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree>) {
         this.aabbTreeTripleBuffer = aabbTreeTripleBuffer
         this.connections = Int2ObjectOpenHashMap()
         this.segmentTypeLookup = Array(4) { Array<SegmentType?>(4) { null } }
@@ -109,7 +109,7 @@ public class SimulationConnectionManager {
                 val segmentType = segmentTypeLookup[currentDirection.ordinal][newDirection.ordinal]!!
                 val segment = SimulationConnectionSegment(connectionKey, currX, currY, segmentType)
                 connections.get(connectionKey)!!.add(segment)
-                aabbTreeTripleBuffer.back.insert(segment)
+                aabbTreeTripleBuffer.back.insert(segment, true)
             } catch (e: NullPointerException) {
 
             }

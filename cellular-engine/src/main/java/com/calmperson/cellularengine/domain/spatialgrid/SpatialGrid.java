@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.domain.spatialgrid;
 
-import static com.calmperson.cellularengine.Constants.CELL_STATE_NUMBER;
+import static com.calmperson.cellularengine.Constants.CELL_STATES_NUMBER;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE_LOG_2;
 import static com.calmperson.cellularengine.Constants.DEAD_CELL;
@@ -43,11 +43,11 @@ public class SpatialGrid implements Immutable {
         this.isDirty = new boolean[width * height];
         this.isStable = new boolean[width * height];
 
-        this.statistic = new int[width * height][CELL_STATE_NUMBER];
+        this.statistic = new int[width * height][CELL_STATES_NUMBER];
 
         this.EMPTY_CHUNK_ARRAY = new byte[chunkSize * chunkSize];
         Arrays.fill(EMPTY_CHUNK_ARRAY, DEAD_CELL);
-        this.EMPTY_CHUNK_STAT_ARRAY = new int[CELL_STATE_NUMBER];
+        this.EMPTY_CHUNK_STAT_ARRAY = new int[CELL_STATES_NUMBER];
 
         clear();
     }
@@ -195,9 +195,9 @@ public class SpatialGrid implements Immutable {
     }
 
     public final int[] summaryStatistic() {
-        int[] res = new int[CELL_STATE_NUMBER];
+        int[] res = new int[CELL_STATES_NUMBER];
         for (int i = 0; i < this.width * this.height; i++) {
-            for (int j = 0; j < CELL_STATE_NUMBER; j++) {
+            for (int j = 0; j < CELL_STATES_NUMBER; j++) {
                 res[j] += statistic[i][j];
             }
         }

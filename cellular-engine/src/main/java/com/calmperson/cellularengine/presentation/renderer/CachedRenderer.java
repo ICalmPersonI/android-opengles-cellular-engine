@@ -10,7 +10,7 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
 import com.calmperson.cellularengine.domain.shape.Rectangle;
 import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree;
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.StaticAABBTree;
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.AABBTree;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
 import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider;
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBounds;
@@ -43,7 +43,7 @@ public class CachedRenderer extends Renderer {
 
     public CachedRenderer(
             ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers,
-            ThreadSafeTripleBuffer<StaticAABBTree, DynamicAABBTree> aabbTreeTripleBuffer,
+            ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> aabbTreeTripleBuffer,
             SimulationDataProvider simulationDataProvider
     ) {
         super(aabbTreeTripleBuffer, simulationDataProvider);
@@ -58,7 +58,7 @@ public class CachedRenderer extends Renderer {
 
     public void updateCache(ShaderProgram pointShaderProgram, Color backgroundColor) {
 
-        StaticAABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
+        AABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
         pointShaderProgram.bind();
@@ -93,7 +93,7 @@ public class CachedRenderer extends Renderer {
         metaChunkShaderProgram.bind();
         metaChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
-        StaticAABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
+        AABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
 
         for (int blockX = minChunkX; blockX <= maxChunkX; blockX += MetaChunk.WIDTH) {
             for (int blockY = minChunkY; blockY <= maxChunkY; blockY += MetaChunk.HEIGHT) {

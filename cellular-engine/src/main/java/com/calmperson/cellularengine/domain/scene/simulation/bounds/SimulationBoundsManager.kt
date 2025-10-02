@@ -2,12 +2,12 @@ package com.calmperson.cellularengine.domain.scene.simulation.bounds
 
 import com.calmperson.cellularengine.Constants
 import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.StaticAABBTree
+import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.AABBTree
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap
 
 public class SimulationBoundsManager(
-    private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<StaticAABBTree, DynamicAABBTree>
+    private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree>
 ) {
 
     private val boundaries = Short2ObjectOpenHashMap<MutableSimulationBounds>()
@@ -31,9 +31,16 @@ public class SimulationBoundsManager(
 
         val aabbTree = aabbTreeTripleBuffer.back
 
-        if (!aabbTree.insert(bounds)) {
+        if (!aabbTree.insert(bounds, true)) {
+            /*
             val resolved = aabbTree.resolveCollision(bounds, MARGIN)
-            if (!aabbTree.insert(resolved)) {
+            if (!aabbTree.insert(resolved, true)) {
+                throw IllegalStateException()
+            }
+
+             */
+            aabbTree.allocateSpace(bounds)
+            if (!aabbTree.insert(bounds, false)) {
                 throw IllegalStateException()
             }
         }
@@ -56,7 +63,7 @@ public class SimulationBoundsManager(
             val oldCenterChunkY = bounds.centerChunkY
 
             bounds.edit(worldX, worldY)
-            if (!aabbTree.move(bounds)) {
+            if (!aabbTree.move(bounds, true)) {
                 bounds.edit(oldCenterChunkX, oldCenterChunkY)
                 return false
             }
@@ -85,11 +92,8 @@ public class SimulationBoundsManager(
     public fun get(worldX: Int, worldY: Int): MutableSimulationBounds? {
         val chunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
         val chunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
-        val list = aabbTreeTripleBuffer.back.get(chunkX, chunkY)
-        for (rectangle in list) {
-            if (rectangle is MutableSimulationBounds) return rectangle
-        }
-        return null
+        val retrieved = aabbTreeTripleBuffer.back.get(chunkX, chunkY)
+        return retrieved as? MutableSimulationBounds
     }
 
 }
