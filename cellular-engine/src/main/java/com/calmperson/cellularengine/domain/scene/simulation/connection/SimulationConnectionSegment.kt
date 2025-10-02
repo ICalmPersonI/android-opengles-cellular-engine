@@ -6,7 +6,7 @@ public class SimulationConnectionSegment(
     id: Int,
     x: Int, y: Int,
     public val segmentType: SegmentType,
-) : Rectangle(id, x, y, x, y, x, y) {
+) : Rectangle(id, x, y, x, y) {
 
     public val x: Int
         get() = centerX

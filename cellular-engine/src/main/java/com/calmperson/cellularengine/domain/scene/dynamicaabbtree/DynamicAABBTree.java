@@ -11,7 +11,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 public class DynamicAABBTree extends AABBTree implements Mutable {
 
-    private static final int MARGIN = 2;
+    private static final int MARGIN = 1;
 
     private final SpaceAllocator spaceAllocator = new SpaceAllocator();
     private final Int2ObjectMap<AABBTreeNode> lookup = new Int2ObjectOpenHashMap<>();

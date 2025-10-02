@@ -8,9 +8,8 @@ public class MutableSimulationBounds : SimulationBounds {
 
     private constructor(
         id: Short,
-        centerX: Int, centerY: Int,
         left: Int, top: Int, right: Int, bottom: Int
-    ) : super(id, centerX, centerY, left, top, right, bottom)
+    ) : super(id,left, top, right, bottom)
 
     public companion object {
 
@@ -25,12 +24,11 @@ public class MutableSimulationBounds : SimulationBounds {
 
             val left = centerChunkX - (widthInChunks / 2)
             val bottom = centerChunkY - (heightInChunks / 2)
-            val top = bottom + heightInChunks
-            val right = left + widthInChunks
+            val top = bottom + heightInChunks - 1
+            val right = left + widthInChunks - 1
 
             return MutableSimulationBounds(
                 simulationId,
-                centerChunkX, centerChunkY,
                 left, top, right, bottom
             )
         }
@@ -42,11 +40,10 @@ public class MutableSimulationBounds : SimulationBounds {
 
         val left = centerChunkX - (width / 2)
         val bottom = centerChunkY - (height / 2)
-        val top = bottom + height
-        val right = left + width
+        val top = bottom + height - 1
+        val right = left + width - 1
 
-        this.centerX = centerChunkX
-        this.centerY = centerChunkY
+        update(left, top, right, bottom)
 
         this.left = left
         this.top = top

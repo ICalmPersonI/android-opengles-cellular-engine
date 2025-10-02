@@ -6,9 +6,8 @@ import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSi
 
 public abstract class SimulationBounds(
     id: Short,
-    centerX: Int, centerY: Int,
     left: Int, top: Int, right: Int, bottom: Int
-) : Rectangle(id.toInt(), centerX, centerY, left, top, right, bottom) {
+) : Rectangle(id.toInt(), left, top, right, bottom) {
 
     public val simulationId: Short
         get() = id.toShort()
@@ -37,7 +36,6 @@ public abstract class SimulationBounds(
     public override fun copy(): SimulationBounds {
         return object : SimulationBounds(
             simulationId,
-            centerChunkX, centerChunkY,
             leftChunk, topChunk, rightChunk, bottomChunk
         ) { }
     }

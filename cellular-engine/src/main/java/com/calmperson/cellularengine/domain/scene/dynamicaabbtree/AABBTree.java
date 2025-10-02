@@ -104,10 +104,10 @@ public class AABBTree implements Immutable {
     protected boolean hasCollision(AABBTreeNode node, Rectangle rect) {
         if (node == null) return false;
 
-        if (!node.box.strictlyIntersects(rect)) return false;
+        if (!node.box.intersects(rect)) return false;
 
         if (node.isLeaf()) {
-            return node.object.strictlyIntersects(rect);
+            return node.object.intersects(rect);
         }
 
         return hasCollision(node.left, rect) || hasCollision(node.right, rect);

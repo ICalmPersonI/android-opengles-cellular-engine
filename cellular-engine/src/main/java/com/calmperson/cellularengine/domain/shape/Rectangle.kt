@@ -32,21 +32,6 @@ public abstract class Rectangle {
     public var height: Int
         protected set
 
-    public constructor(selfId: Int, centerX: Int, centerY: Int, left: Int, top: Int, right: Int, bottom: Int) {
-        this.id = selfId
-
-        this.centerX = centerX
-        this.centerY = centerY
-
-        this.left = left
-        this.top = top
-        this.right = right
-        this.bottom = bottom
-
-        this.width = right - left
-        this.height = top - bottom
-    }
-
     public constructor(id: Int, left: Int, top: Int, right: Int, bottom: Int) {
         this.id = id
 
@@ -58,8 +43,8 @@ public abstract class Rectangle {
         this.right = right
         this.bottom = bottom
 
-        this.width = right - left
-        this.height = top - bottom
+        this.width = right - left + 1
+        this.height = top - bottom + 1
     }
 
     public constructor(left: Int, top: Int, right: Int, bottom: Int) {
@@ -73,8 +58,8 @@ public abstract class Rectangle {
         this.right = right
         this.bottom = bottom
 
-        this.width = right - left
-        this.height = top - bottom
+        this.width = right - left + 1
+        this.height = top - bottom + 1
     }
 
     public fun update(centerX: Int, centerY: Int, left: Int, top: Int, right: Int, bottom: Int) {
@@ -86,8 +71,8 @@ public abstract class Rectangle {
         this.right = right
         this.bottom = bottom
 
-        this.width = right - left
-        this.height = top - bottom
+        this.width = right - left + 1
+        this.height = top - bottom + 1
     }
 
     public fun update(left: Int, top: Int, right: Int, bottom: Int) {
@@ -99,8 +84,8 @@ public abstract class Rectangle {
         this.right = right
         this.bottom = bottom
 
-        this.width = right - left
-        this.height = top - bottom
+        this.width = right - left + 1
+        this.height = top - bottom + 1
     }
 
     public fun fitsInside(rectangle: Rectangle): Boolean {
