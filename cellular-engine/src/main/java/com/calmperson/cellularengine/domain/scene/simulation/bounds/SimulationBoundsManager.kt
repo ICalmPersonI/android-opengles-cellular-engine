@@ -14,7 +14,6 @@ public class SimulationBoundsManager(
 
     private companion object {
         private val TAG = SimulationBoundsManager::class.simpleName
-        private const val MARGIN = 1
     }
 
     public fun create(
@@ -31,19 +30,10 @@ public class SimulationBoundsManager(
 
         val aabbTree = aabbTreeTripleBuffer.back
 
-        if (!aabbTree.insert(bounds, true)) {
-            /*
-            val resolved = aabbTree.resolveCollision(bounds, MARGIN)
-            if (!aabbTree.insert(resolved, true)) {
-                throw IllegalStateException()
-            }
-
-             */
+        if (aabbTree.hasCollision(bounds)) {
             aabbTree.allocateSpace(bounds)
-            if (!aabbTree.insert(bounds, false)) {
-                throw IllegalStateException()
-            }
         }
+        aabbTree.insert(bounds)
     }
 
 

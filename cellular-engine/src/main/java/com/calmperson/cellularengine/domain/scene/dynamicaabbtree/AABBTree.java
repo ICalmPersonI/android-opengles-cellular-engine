@@ -78,6 +78,14 @@ public class AABBTree implements Immutable {
         return false;
     }
 
+    public boolean hasCollision(Rectangle rectangle) {
+        return hasCollision(root, rectangle.getLeft(), rectangle.getTop(), rectangle.getRight(), rectangle.getBottom());
+    }
+
+    public boolean hasCollision(int left, int top, int right, int bottom) {
+        return hasCollision(root, left, top, right, bottom);
+    }
+
     public void printTree() {
         printTree(root, 0);
     }
@@ -101,16 +109,16 @@ public class AABBTree implements Immutable {
         return result;
     }
 
-    protected boolean hasCollision(AABBTreeNode node, Rectangle rect) {
+    protected boolean hasCollision(AABBTreeNode node, int left, int top, int right, int bottom) {
         if (node == null) return false;
 
-        if (!node.box.intersects(rect)) return false;
+        if (!node.box.intersects(left, top, right, bottom)) return false;
 
         if (node.isLeaf()) {
-            return node.object.intersects(rect);
+            return node.object.intersects(left, top, right, bottom);
         }
 
-        return hasCollision(node.left, rect) || hasCollision(node.right, rect);
+        return hasCollision(node.left, left, top, right, bottom) || hasCollision(node.right, left, top, right, bottom);
     }
 
     private void printTree(AABBTreeNode node, int level) {

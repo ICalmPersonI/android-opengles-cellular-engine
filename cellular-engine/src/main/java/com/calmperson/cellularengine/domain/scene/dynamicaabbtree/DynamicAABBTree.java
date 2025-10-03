@@ -11,62 +11,102 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 public class DynamicAABBTree extends AABBTree implements Mutable {
 
-    private static final int MARGIN = 1;
-
     private final SpaceAllocator spaceAllocator = new SpaceAllocator();
     private final Int2ObjectMap<AABBTreeNode> lookup = new Int2ObjectOpenHashMap<>();
     private int nextId = 0;
 
-    public void allocateSpace(Rectangle rectangle) {
-        spaceAllocator.allocate(rectangle);
+    public void allocateSpace(Rectangle object) {
+        spaceAllocator.allocate(object);
     }
 
-    public boolean insert(Rectangle rectangle, boolean shouldCheckCollision) {
+    public void insert(Rectangle object) {
         AABBTreeNode node = new AABBTreeNode();
         node.id = nextId++;
         node.box = new AABBBox(
-                rectangle.getLeft(), rectangle.getTop(),
-                rectangle.getRight(), rectangle.getBottom(),
-                MARGIN
+                object.getLeft(), object.getTop(),
+                object.getRight(), object.getBottom()
         );
-        node.object = rectangle;
+        node.object = object;
 
-        lookup.put(rectangle.getId(), node);
+        lookup.put(object.getId(), node);
 
-        return insertLeaf(node, shouldCheckCollision);
+        insertLeaf(node);
     }
 
-    public boolean remove(Rectangle rectangle) {
-        AABBTreeNode node = lookup.get(rectangle.getId());
+    public boolean remove(Rectangle object) {
+        AABBTreeNode node = lookup.remove(object.getId());
         if (node == null) return false;
 
-        remove(node);
-        lookup.remove(rectangle.getId());
+        removeNode(node);
+        lookup.remove(object.getId());
         return true;
     }
 
-    public boolean move(Rectangle rectangle, boolean shouldCheckCollision) {
-        AABBTreeNode node = lookup.get(rectangle.getId());
+    /**
+     * Moves an object while optionally checking for collisions.
+     * <p>
+     * The function first removes the rectangle's current node from the tree to allow efficient collision checking.
+     * If collision checking is enabled and a collision is detected, the original node is restored (rollback).
+     * Otherwise, the rectangle is inserted into the tree at its new position.
+     *
+     * @param object The object to move.
+     * @param shouldCheckCollision If true, the function checks for collisions before finalizing the move.
+     * @return true if the rectangle was successfully moved without collisions (or collision checking is disabled), false otherwise.
+     */
+    public boolean move(Rectangle object, boolean shouldCheckCollision) {
+        AABBTreeNode node = lookup.remove(object.getId());
         if (node == null) return false;
 
-        if (node.box.enclosesWithMargin(rectangle)) {
-            return true;
-        }
-
-        remove(node);
-
-        boolean inserted = insert(rectangle, shouldCheckCollision);
-        if (!inserted) {
-            // rollback
+        removeNode(node);
+        // Check for collisions if required
+        if (shouldCheckCollision && hasCollision(object)) {
+            // Rollback: restore the node if a collision occurs
             lookup.put(node.object.getId(), node);
-            insertLeaf(node, false);
+            insertLeaf(node);
             return false;
         }
 
+        // Insert rectangle at the new position
+        insert(object);
+
         return true;
     }
 
-    private void remove(AABBTreeNode node) {
+    private void insertLeaf(AABBTreeNode node) {
+        if (root == null) {
+            root = node;
+            return;
+        }
+
+        // looking for the best place
+        AABBTreeNode best = root;
+        while (!best.isLeaf()) {
+            double costLeft = AABBBox.perimeterOf(best.left.box, node.box);
+            double costRight = AABBBox.perimeterOf(best.right.box, node.box);
+            best = (costLeft < costRight) ? best.left : best.right;
+        }
+
+        // create a new parent
+        AABBTreeNode oldParent = best.parent;
+        AABBTreeNode newParent = new AABBTreeNode();
+        newParent.parent = oldParent;
+        newParent.box = new AABBBox(best.box, node.box);
+        newParent.left = best;
+        newParent.right = node;
+        best.parent = newParent;
+        node.parent = newParent;
+
+        if (oldParent == null) {
+            root = newParent;
+        } else {
+            if (oldParent.left == best) oldParent.left = newParent;
+            else oldParent.right = newParent;
+            fixUpwards(oldParent);
+        }
+
+    }
+
+    private void removeNode(AABBTreeNode node) {
         if (node == root) {
             root = null;
             return;
@@ -91,48 +131,9 @@ public class DynamicAABBTree extends AABBTree implements Mutable {
         }
     }
 
-    private boolean insertLeaf(AABBTreeNode node, boolean shouldCheckCollision) {
-        if (root == null) {
-            root = node;
-            return true;
-        }
-
-        if (shouldCheckCollision && hasCollision(root, node.box)) {
-            return false;
-        }
-
-        // looking for best place
-        AABBTreeNode best = root;
-        while (!best.isLeaf()) {
-            double costLeft = AABBBox.merge(best.left.box, node.box).perimeter();
-            double costRight = AABBBox.merge(best.right.box, node.box).perimeter();
-            best = (costLeft < costRight) ? best.left : best.right;
-        }
-
-        // create new parent
-        AABBTreeNode oldParent = best.parent;
-        AABBTreeNode newParent = new AABBTreeNode();
-        newParent.parent = oldParent;
-        newParent.box = AABBBox.merge(best.box, node.box);
-        newParent.left = best;
-        newParent.right = node;
-        best.parent = newParent;
-        node.parent = newParent;
-
-        if (oldParent == null) {
-            root = newParent;
-        } else {
-            if (oldParent.left == best) oldParent.left = newParent;
-            else oldParent.right = newParent;
-            fixUpwards(oldParent);
-        }
-
-        return true;
-    }
-
     private void fixUpwards(AABBTreeNode node) {
         while (node != null) {
-            node.box = AABBBox.merge(node.left.box, node.right.box);
+            node.box.merge(node.left.box, node.right.box);
             node = node.parent;
         }
     }
@@ -180,7 +181,7 @@ public class DynamicAABBTree extends AABBTree implements Mutable {
                         }
 
                         remove(other);
-                        insert(other, false);
+                        insert(other);
                         deque.enqueue(other);
 
                     }

@@ -109,7 +109,7 @@ public class SimulationConnectionManager {
                 val segmentType = segmentTypeLookup[currentDirection.ordinal][newDirection.ordinal]!!
                 val segment = SimulationConnectionSegment(connectionKey, currX, currY, segmentType)
                 connections.get(connectionKey)!!.add(segment)
-                aabbTreeTripleBuffer.back.insert(segment, true)
+                aabbTreeTripleBuffer.back.insert(segment)
             } catch (e: NullPointerException) {
 
             }
