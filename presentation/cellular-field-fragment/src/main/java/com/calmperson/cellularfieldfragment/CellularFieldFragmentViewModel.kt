@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.calmperson.cellularengine.ErrorBroadcast
 import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.data.repository.SimulationRepositoryImpl
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.AABBTreeTripleBuffer
+import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTreeTripleBuffer
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBoundsManager
 import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionManager
 import com.calmperson.cellularengine.domain.simulation.SimulationManager

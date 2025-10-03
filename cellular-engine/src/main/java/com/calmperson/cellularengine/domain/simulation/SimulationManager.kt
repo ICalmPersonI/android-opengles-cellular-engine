@@ -2,8 +2,8 @@ package com.calmperson.cellularengine.domain.simulation
 
 
 import com.badlogic.gdx.Gdx
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.AABBTree
+import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree
+import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBoundsManager
 import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionManager
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide

@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.domain.scene.dynamicaabbtree
+package com.calmperson.cellularengine.domain.scene.aabbtree
 
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 

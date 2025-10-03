@@ -12,8 +12,8 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.AABBTree
+import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree
+import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree
 import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer

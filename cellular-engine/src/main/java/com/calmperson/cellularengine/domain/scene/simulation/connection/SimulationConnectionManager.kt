@@ -3,8 +3,8 @@ package com.calmperson.cellularengine.domain.scene.simulation.connection
 import com.calmperson.cellularengine.adapter.CoordinateAdapter.getX
 import com.calmperson.cellularengine.adapter.CoordinateAdapter.getY
 import com.calmperson.cellularengine.adapter.CoordinateAdapter.pack
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.AABBTree
+import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree
+import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBounds
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionSegment.SegmentType

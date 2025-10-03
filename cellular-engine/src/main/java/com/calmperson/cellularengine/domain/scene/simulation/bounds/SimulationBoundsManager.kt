@@ -1,8 +1,8 @@
 package com.calmperson.cellularengine.domain.scene.simulation.bounds
 
 import com.calmperson.cellularengine.Constants
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.AABBTree
+import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree
+import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap
 

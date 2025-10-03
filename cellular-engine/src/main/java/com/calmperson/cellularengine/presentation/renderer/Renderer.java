@@ -5,8 +5,8 @@ import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.DynamicAABBTree;
-import com.calmperson.cellularengine.domain.scene.dynamicaabbtree.AABBTree;
+import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree;
+import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree;
 import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
 
