@@ -5,7 +5,7 @@ import com.calmperson.cellularengine.domain.shape.Rectangle;
 public class AABBTreeNode {
 
     int id;
-    AABBBox box;
+    AABBTreeBox box;
     AABBTreeNode parent;
     AABBTreeNode left, right;
     Rectangle object;

@@ -4,13 +4,13 @@ import com.calmperson.cellularengine.domain.shape.Rectangle;
 
 import org.jetbrains.annotations.NotNull;
 
-public class AABBBox extends Rectangle {
+public class AABBTreeBox extends Rectangle {
 
-    AABBBox(int left, int top, int right, int bottom) {
+    AABBTreeBox(int left, int top, int right, int bottom) {
         super(left, top, right, bottom);
     }
 
-    AABBBox(AABBBox a, AABBBox b) {
+    AABBTreeBox(AABBTreeBox a, AABBTreeBox b) {
         super(
                 Math.min(a.getLeft(), b.getLeft()),
                 Math.max(a.getTop(), b.getTop()),
@@ -19,7 +19,7 @@ public class AABBBox extends Rectangle {
         );
     }
 
-    void merge(AABBBox a, AABBBox b) {
+    void merge(AABBTreeBox a, AABBTreeBox b) {
         int left = Math.min(a.getLeft(), b.getLeft());
         int top = Math.max(a.getTop(), b.getTop());
         int right = Math.max(a.getRight(), b.getRight());
@@ -27,7 +27,7 @@ public class AABBBox extends Rectangle {
         update(left, top, right, bottom);
     }
 
-    static double perimeterOf(AABBBox a, AABBBox b) {
+    static double perimeterOf(AABBTreeBox a, AABBTreeBox b) {
         int left = Math.min(a.getLeft(), b.getLeft());
         int top = Math.max(a.getTop(), b.getTop());
         int right = Math.max(a.getRight(), b.getRight());
@@ -39,7 +39,7 @@ public class AABBBox extends Rectangle {
     }
 
     @Override
-    public @NotNull AABBBox copy() {
-        return new AABBBox(getLeft(), getTop(), getRight(), getBottom());
+    public @NotNull AABBTreeBox copy() {
+        return new AABBTreeBox(getLeft(), getTop(), getRight(), getBottom());
     }
 }

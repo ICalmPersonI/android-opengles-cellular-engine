@@ -39,35 +39,23 @@ class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     init {
-        /*
+
         createWindow(0, 0, 128, 128)
         createWindow(200, 200, 128, 128)
         createWindow(-200, -200, 128, 128)
         createWindow(200, -200, 128 * 2, 128 * 2)
         createWindow(400, 400, 128, 128)
-        //createWindow(1, 0, 128, 128)
-        //createWindow(1500, 1500, 1000, 1000)
-        //createWindow(1500, 1500, 1000, 1000)
-        //createWindow(1500, 1500, 1000, 1000)
+        createWindow(1, 0, 128, 128)
+        createWindow(1500, 1500, 1000, 1000)
+        createWindow(1500, 1500, 1000, 1000)
         createWindow(1500, 1500, 1128, 1128)
         createWindow(1500, 1500, 128 * 2, 128 * 2)
         createWindow(-1500, 1500, 700, 700)
-        //createWindow(-4500, -4500, 7000, 7000)
-        //simulationTreeTripleBuffer.back.printTree()
-
-         */
-
-
-        //createWindow(0, 0, 128, 128)
-        //createWindow(1, 0, 128, 128)
-        //createWindow(0, 1, 128, 128)
-        createWindow(1, 1, 128 * 2, 128 * 2)
-        //createWindow(0, 0, 128, 128)
         createWindow(-1128, 1128, 1128, 1128)
         createWindow(5, 0, 1128, 1128)
         createWindow(-1128, 0, 1128, 1128)
         createWindow(1, 1, 128 * 2, 128 * 2)
-        //createWindow(0, 0, 128, 128)
+        createWindow(0, 0, 128, 128)
 
 
         aabbTreeTripleBuffer.back.printTree()

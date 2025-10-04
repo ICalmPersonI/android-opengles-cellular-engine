@@ -68,7 +68,7 @@ public class SimulationManager(
             return
         }
 
-        if (simulationBoundsManager.edit(id, worldX, worldY)) {
+        if (simulationBoundsManager.move(id, worldX, worldY)) {
             val boundsA = simulationBoundsManager.get(id)
             if (boundsA == null) return
 

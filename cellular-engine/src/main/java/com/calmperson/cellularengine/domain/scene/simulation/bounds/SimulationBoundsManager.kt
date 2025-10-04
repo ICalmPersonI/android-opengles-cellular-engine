@@ -30,16 +30,10 @@ public class SimulationBoundsManager(
 
         val aabbTree = aabbTreeTripleBuffer.back
 
-        if (aabbTree.hasCollision(bounds)) {
-            aabbTree.allocateSpace(bounds)
-        }
-        aabbTree.insert(bounds)
+        aabbTree.resolveCollisionAndInsert(bounds)
     }
 
-
-    private val tempBounds = MutableSimulationBounds.of(-1, 0, 0, 0, 0)
-
-    public fun edit(id: Short, worldX: Int, worldY: Int): Boolean {
+    public fun move(id: Short, worldX: Int, worldY: Int): Boolean {
         val bounds = boundaries.get(id)
         if (bounds == null) return false
 
@@ -49,16 +43,24 @@ public class SimulationBoundsManager(
         val aabbTree = aabbTreeTripleBuffer.back
 
         if ((centerChunkX != bounds.centerChunkX || centerChunkY != bounds.centerChunkY)) {
-            val oldCenterChunkX = bounds.centerChunkX
-            val oldCenterChunkY = bounds.centerChunkY
+            val oldLeft = bounds.left; val oldTop = bounds.top
+            val oldRight = bounds.right; val oldBottom = bounds.bottom
 
-            bounds.edit(worldX, worldY)
-            if (!aabbTree.move(bounds, true)) {
-                bounds.edit(oldCenterChunkX, oldCenterChunkY)
-                return false
+            // Remove the bounds from the tree to allow efficient collision checking.
+            aabbTree.remove(bounds)
+            bounds.moveTo(worldX, worldY)
+
+            if (!aabbTree.hasCollision(bounds)) {
+                // Insert bounds at the new position
+                aabbTree.insert(bounds)
+                return true
             }
-            return true
+
+            // Rollback: restore the bounds if a collision occurs
+            bounds.update(oldLeft, oldTop, oldRight, oldBottom)
+            aabbTree.insert(bounds)
         }
+
         return false
     }
 

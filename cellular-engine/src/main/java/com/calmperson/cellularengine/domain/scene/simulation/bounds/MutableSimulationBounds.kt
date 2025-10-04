@@ -34,7 +34,7 @@ public class MutableSimulationBounds : SimulationBounds {
         }
     }
 
-    public fun edit(worldX: Int, worldY: Int) {
+    public fun moveTo(worldX: Int, worldY: Int) {
         val centerChunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
         val centerChunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
 

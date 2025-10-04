@@ -79,46 +79,27 @@ public class AABBTree implements Immutable {
     }
 
     public boolean hasCollision(Rectangle rectangle) {
-        return hasCollision(root, rectangle.getLeft(), rectangle.getTop(), rectangle.getRight(), rectangle.getBottom());
+        return hasCollision(rectangle.getLeft(), rectangle.getTop(), rectangle.getRight(), rectangle.getBottom());
     }
 
-    public boolean hasCollision(int left, int top, int right, int bottom) {
-        return hasCollision(root, left, top, right, bottom);
-    }
-
-    public void printTree() {
-        printTree(root, 0);
-    }
-
-    protected ObjectArrayList<Rectangle> get(Rectangle rectangle) {
-        result.clear();
-        if (root == null) return result;
+    private boolean hasCollision(int left, int top, int right, int bottom) {
+        if (root == null) return false;
 
         stack.clear();
         stack.enqueueFirst(root);
         while (!stack.isEmpty()) {
             AABBTreeNode node = stack.dequeue();
-            if (!rectangle.strictlyIntersects(node.box)) continue;
-            if (node.isLeaf()) {
-                result.add(node.object);
-            } else {
-                stack.enqueueFirst(node.left);
-                stack.enqueueFirst(node.right);
-            }
+            if (!node.box.intersects(left, top, right, bottom)) continue;
+            if (node.isLeaf() && node.object.intersects(left, top, right, bottom)) return true;
+            stack.enqueueFirst(node.left);
+            stack.enqueueFirst(node.right);
         }
-        return result;
+
+        return false;
     }
 
-    protected boolean hasCollision(AABBTreeNode node, int left, int top, int right, int bottom) {
-        if (node == null) return false;
-
-        if (!node.box.intersects(left, top, right, bottom)) return false;
-
-        if (node.isLeaf()) {
-            return node.object.intersects(left, top, right, bottom);
-        }
-
-        return hasCollision(node.left, left, top, right, bottom) || hasCollision(node.right, left, top, right, bottom);
+    public void printTree() {
+        printTree(root, 0);
     }
 
     private void printTree(AABBTreeNode node, int level) {
