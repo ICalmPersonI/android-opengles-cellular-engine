@@ -107,7 +107,7 @@ public class SimulationConnectionManager {
 
             try {
                 val segmentType = segmentTypeLookup[currentDirection.ordinal][newDirection.ordinal]!!
-                val segment = SimulationConnectionSegment(connectionKey, currX, currY, segmentType)
+                val segment = SimulationConnectionSegment(connectionKey.toShort(), currX, currY, segmentType)
                 connections.get(connectionKey)!!.add(segment)
                 aabbTreeTripleBuffer.back.insert(segment)
             } catch (e: NullPointerException) {
@@ -163,19 +163,19 @@ public class SimulationConnectionManager {
                     return true
                 }
 
-                if ((!history.containsKey(left) && !aabbTree.contains(x - 1, y, SimulationBounds::class.java)) || left == end) {
+                if ((!history.containsKey(left)) || left == end) {
                     dequeue.enqueue(left)
                     history.put(left, first)
                 }
-                if ((!history.containsKey(top) && !aabbTree.contains(x, y + 1, SimulationBounds::class.java)) || top == end) {
+                if ((!history.containsKey(top)) || top == end) {
                     dequeue.enqueue(top)
                     history.put(top, first)
                 }
-                if ((!history.containsKey(right) && !aabbTree.contains(x + 1, y, SimulationBounds::class.java)) || right == end) {
+                if ((!history.containsKey(right)) || right == end) {
                     dequeue.enqueue(right)
                     history.put(right, first)
                 }
-                if ((!history.containsKey(bottom) && !aabbTree.contains(x, y - 1, SimulationBounds::class.java)) || bottom == end) {
+                if ((!history.containsKey(bottom)) || bottom == end) {
                     dequeue.enqueue(bottom)
                     history.put(bottom, first)
                 }

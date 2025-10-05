@@ -1,16 +1,14 @@
 package com.calmperson.cellularengine.domain.scene.simulation.bounds
 
 import com.calmperson.cellularengine.Constants
+import com.calmperson.cellularengine.Constants.CHUNK_SIZE
 import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree
 import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
-import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap
 
 public class SimulationBoundsManager(
     private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree>
 ) {
-
-    private val boundaries = Short2ObjectOpenHashMap<MutableSimulationBounds>()
 
     private companion object {
         private val TAG = SimulationBoundsManager::class.simpleName
@@ -26,66 +24,44 @@ public class SimulationBoundsManager(
             centerWorldX, centerWorldY,
             width, height
         )
-        boundaries.put(id, bounds)
 
         val aabbTree = aabbTreeTripleBuffer.back
-
         aabbTree.resolveCollisionAndInsert(bounds)
     }
 
-    public fun move(id: Short, worldX: Int, worldY: Int): Boolean {
-        val bounds = boundaries.get(id)
+    private val tempBounds = MutableSimulationBounds.of(-1, -1, -1, -1, -1)
+
+    public fun move(id: Short, worldX: Int, worldY: Int, width: Int = -1, height: Int = -1): Boolean {
+        val aabbTree = aabbTreeTripleBuffer.back
+        val bounds = aabbTree.get(id, MutableSimulationBounds::class.java)
         if (bounds == null) return false
 
-        val centerChunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
-        val centerChunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
+        tempBounds.moveTo(
+            worldX, worldY,
+            if (width <= 0) bounds.width * CHUNK_SIZE else width,
+            if (height <= 0) bounds.height * CHUNK_SIZE else height
+        )
 
-        val aabbTree = aabbTreeTripleBuffer.back
-
-        if ((centerChunkX != bounds.centerChunkX || centerChunkY != bounds.centerChunkY)) {
-            val oldLeft = bounds.left; val oldTop = bounds.top
-            val oldRight = bounds.right; val oldBottom = bounds.bottom
-
-            // Remove the bounds from the tree to allow efficient collision checking.
-            aabbTree.remove(bounds)
-            bounds.moveTo(worldX, worldY)
-
-            if (!aabbTree.hasCollision(bounds)) {
-                // Insert bounds at the new position
-                aabbTree.insert(bounds)
-                return true
-            }
-
-            // Rollback: restore the bounds if a collision occurs
-            bounds.update(oldLeft, oldTop, oldRight, oldBottom)
-            aabbTree.insert(bounds)
-        }
-
-        return false
+        return aabbTree.update(
+            id,
+            tempBounds.left, tempBounds.top,
+            tempBounds.right, tempBounds.bottom
+        )
     }
 
     public fun delete(id: Short): Boolean {
-        val bounds = boundaries.get(id)
-        if (bounds == null) return false
-
-        boundaries.remove(id)
-        if (!aabbTreeTripleBuffer.back.remove(bounds)) {
-            System.err.println("Quadtree couldn't find the bounds to remove.")
-            return false
-        }
-
-        return true
+        return aabbTreeTripleBuffer.back.remove(id)
     }
 
     public fun get(id: Short): MutableSimulationBounds? {
-        return boundaries.get(id)
+        return aabbTreeTripleBuffer.back.get(id, MutableSimulationBounds::class.java)
     }
 
     public fun get(worldX: Int, worldY: Int): MutableSimulationBounds? {
         val chunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
         val chunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
-        val retrieved = aabbTreeTripleBuffer.back.get(chunkX, chunkY)
-        return retrieved as? MutableSimulationBounds
+        val retrieved = aabbTreeTripleBuffer.back.get(chunkX, chunkY, MutableSimulationBounds::class.java)
+        return retrieved
     }
 
 }

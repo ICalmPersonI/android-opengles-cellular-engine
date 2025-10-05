@@ -7,10 +7,10 @@ import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSi
 public abstract class SimulationBounds(
     id: Short,
     left: Int, top: Int, right: Int, bottom: Int
-) : Rectangle(id.toInt(), left, top, right, bottom) {
+) : Rectangle(id, left, top, right, bottom) {
 
     public val simulationId: Short
-        get() = id.toShort()
+        get() = id
     public val centerChunkX: Int
         get() = centerX
     public val centerChunkY: Int

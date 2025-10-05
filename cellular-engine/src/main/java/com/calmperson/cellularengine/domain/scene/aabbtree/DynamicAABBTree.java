@@ -6,8 +6,6 @@ import com.calmperson.cellularengine.domain.triplebuffer.Mutable;
 import java.util.Arrays;
 import java.util.List;
 
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 
@@ -15,10 +13,14 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 public class DynamicAABBTree extends AABBTree implements Mutable {
 
     private final PlacementResolver placementResolver = new PlacementResolver();
-    private final Int2ObjectMap<AABBTreeNode> lookup = new Int2ObjectOpenHashMap<>();
     private int nextId = 0;
 
     public void insert(Rectangle object) {
+        short objId = object.getId();
+        if (lookup.containsKey(objId)) {
+            remove(objId);
+        }
+
         AABBTreeNode node = new AABBTreeNode();
         node.id = nextId++;
         node.box = new AABBTreeBox(
@@ -41,8 +43,26 @@ public class DynamicAABBTree extends AABBTree implements Mutable {
         insert(object);
     }
 
-    public boolean remove(Rectangle object) {
-        AABBTreeNode node = lookup.remove(object.getId());
+    public boolean update(short id, int left, int top, int right, int bottom) {
+        AABBTreeNode node = lookup.get(id);
+        if (node == null || node.object.compareBounds(left, top, right, bottom)) return false;
+
+        remove(id);
+
+        boolean hasCollision = hasCollision(left, top, right, bottom);
+        if (!hasCollision) {
+            node.box.update(left, top, right, bottom);
+            node.object.update(left, top, right, bottom);
+        }
+
+        lookup.put(id, node);
+        insertLeaf(node);
+
+        return !hasCollision;
+    }
+
+    public boolean remove(short id) {
+        AABBTreeNode node = lookup.remove(id);
         if (node == null) return false;
 
         removeNode(node);

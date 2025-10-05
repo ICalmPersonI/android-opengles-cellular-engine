@@ -17,7 +17,7 @@ public abstract class Rectangle {
         }
     }
 
-    public val id: Int
+    public val id: Short
 
     public var centerX: Int
     public var centerY: Int
@@ -32,7 +32,7 @@ public abstract class Rectangle {
     public var height: Int
         protected set
 
-    public constructor(id: Int, left: Int, top: Int, right: Int, bottom: Int) {
+    public constructor(id: Short, left: Int, top: Int, right: Int, bottom: Int) {
         this.id = id
 
         this.centerX = (left + right) / 2
@@ -88,58 +88,66 @@ public abstract class Rectangle {
         this.height = top - bottom + 1
     }
 
-    public fun fitsInside(rectangle: Rectangle): Boolean {
-        return fitsInside(rectangle.left, rectangle.top, rectangle.right, rectangle.bottom)
+    public fun fitsInside(other: Rectangle): Boolean {
+        return fitsInside(other.left, other.top, other.right, other.bottom)
     }
 
-    public fun fitsInside(rectLeft: Int, rectTop: Int, rectRight: Int, rectBottom: Int): Boolean {
-        return rectLeft <= left && rectRight >= right && rectTop >= top && rectBottom <= bottom
+    public fun fitsInside(otherLeft: Int, otherTop: Int, otherRight: Int, otherBottom: Int): Boolean {
+        return otherLeft <= left && otherRight >= right && otherTop >= top && otherBottom <= bottom
     }
 
     public fun contains(x: Int, y: Int): Boolean {
         return right >= x && left <= x && top >= y && bottom <= y
     }
 
-    public fun encloses(rectangle: Rectangle): Boolean {
-        return encloses(rectangle.left, rectangle.top, rectangle.right, rectangle.bottom)
+    public fun encloses(other: Rectangle): Boolean {
+        return encloses(other.left, other.top, other.right, other.bottom)
     }
 
-    public fun encloses(rectangle: Rectangle, margin: Int): Boolean {
-        return encloses(rectangle.left - margin, rectangle.top + margin, rectangle.right + margin, rectangle.bottom - margin)
+    public fun encloses(other: Rectangle, margin: Int): Boolean {
+        return encloses(other.left - margin, other.top + margin, other.right + margin, other.bottom - margin)
     }
 
-    public fun encloses(rectLeft: Int, rectTop: Int, rectRight: Int, rectBottom: Int): Boolean {
-        return left <= rectLeft && right >= rectRight && top >= rectTop && bottom <= rectBottom
+    public fun encloses(otherLeft: Int, otherTop: Int, otherRight: Int, otherBottom: Int): Boolean {
+        return left <= otherLeft && right >= otherRight && top >= otherTop && bottom <= otherBottom
     }
 
-    public fun strictlyEncloses(rectangle: Rectangle): Boolean {
-        return strictlyEncloses(rectangle.left, rectangle.top, rectangle.right, rectangle.bottom)
+    public fun strictlyEncloses(other: Rectangle): Boolean {
+        return strictlyEncloses(other.left, other.top, other.right, other.bottom)
     }
 
-    public fun strictlyEncloses(rectLeft: Int, rectTop: Int, rectRight: Int, rectBottom: Int): Boolean {
-        return left < rectLeft && right > rectRight && top > rectTop && bottom < rectBottom
+    public fun strictlyEncloses(otherLeft: Int, otherTop: Int, otherRight: Int, otherBottom: Int): Boolean {
+        return left < otherLeft && right > otherRight && top > otherTop && bottom < otherBottom
     }
 
-    public fun intersects(rectangle: Rectangle): Boolean {
+    public fun intersects(other: Rectangle): Boolean {
         return intersects(
-            rectangle.left, rectangle.top,
-            rectangle.right, rectangle.bottom
+            other.left, other.top,
+            other.right, other.bottom
         )
     }
 
-    public fun intersects(rectLeft: Int, rectTop: Int, rectRight: Int, rectBottom: Int): Boolean {
-        return left <= rectRight && right >= rectLeft && bottom <= rectTop && top >= rectBottom
+    public fun intersects(otherLeft: Int, otherTop: Int, otherRight: Int, otherBottom: Int): Boolean {
+        return left <= otherRight && right >= otherLeft && bottom <= otherTop && top >= otherBottom
     }
 
-    public fun strictlyIntersects(rectangle: Rectangle): Boolean {
+    public fun strictlyIntersects(other: Rectangle): Boolean {
         return strictlyIntersects(
-            rectangle.left, rectangle.top,
-            rectangle.right, rectangle.bottom
+            other.left, other.top,
+            other.right, other.bottom
         )
     }
 
-    public fun strictlyIntersects(rectLeft: Int, rectTop: Int, rectRight: Int, rectBottom: Int): Boolean {
-        return left < rectRight && right > rectLeft && bottom < rectTop && top > rectBottom
+    public fun strictlyIntersects(otherLeft: Int, otherTop: Int, otherRight: Int, otherBottom: Int): Boolean {
+        return left < otherRight && right > otherLeft && bottom < otherTop && top > otherBottom
+    }
+
+    public fun compareBounds(other: Rectangle): Boolean {
+        return compareBounds(other.left, other.top, other.right, other.bottom)
+    }
+
+    public fun compareBounds(otherLeft: Int, otherTop: Int, otherRight: Int, otherBottom: Int): Boolean {
+        return left == otherLeft && top == otherTop && right == otherRight && bottom == otherBottom
     }
 
     public abstract fun copy(): Rectangle
@@ -176,7 +184,7 @@ public abstract class Rectangle {
     }
 
     override fun hashCode(): Int {
-        var result = id
+        var result = id.toInt()
         result = 31 * result + left
         result = 31 * result + top
         result = 31 * result + right

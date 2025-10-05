@@ -8,8 +8,13 @@ import org.jetbrains.annotations.NotNull;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
+import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 
-public class AABBTree implements Immutable {
+public abstract class AABBTree implements Immutable {
+
+    // key: Rectangle's id    value: TreeNode
+    protected final Short2ObjectMap<AABBTreeNode> lookup = new Short2ObjectOpenHashMap<>();
 
     protected AABBTreeNode root;
 
@@ -21,6 +26,14 @@ public class AABBTree implements Immutable {
 
     private final ObjectArrayList<Rectangle> result = new ObjectArrayList<>();
     private final ObjectArrayFIFOQueue<AABBTreeNode> stack = new ObjectArrayFIFOQueue<>();
+
+    public <T extends Rectangle> T get(short id, Class<T> tClass) {
+        AABBTreeNode node = lookup.get(id);
+        if (node == null) return null;
+        Rectangle object = lookup.get(id).object;
+        if (!tClass.isInstance(object)) return null;
+        return tClass.cast(object);
+    }
 
     public ObjectArrayList<Rectangle> get(int minX, int minY, int maxX, int maxY) {
         result.clear();
@@ -41,7 +54,7 @@ public class AABBTree implements Immutable {
         return result;
     }
 
-    public Rectangle get(int x, int y) {
+    public <T extends Rectangle> T get(int x, int y, Class<T> tClass) {
         result.clear();
         if (root == null) return null;
 
@@ -50,39 +63,20 @@ public class AABBTree implements Immutable {
         while (!stack.isEmpty()) {
             AABBTreeNode node = stack.dequeue();
             if (!node.box.contains(x, y)) continue;
-            if (node.isLeaf()) {
-                if (node.object.contains(x, y)) return node.object;
-            } else {
-                stack.enqueueFirst(node.left);
-                stack.enqueueFirst(node.right);
+            if (node.isLeaf() && node.object.contains(x, y) && tClass.isInstance(node.object)) {
+                return tClass.cast(node.object);
             }
+            stack.enqueueFirst(node.left);
+            stack.enqueueFirst(node.right);
         }
         return null;
-    }
-
-    public <T extends Rectangle> boolean contains(int x, int y, Class<T> tClass) {
-        if (root == null) return false;
-
-        stack.clear();
-        stack.enqueueFirst(root);
-        while (!stack.isEmpty()) {
-            AABBTreeNode node = stack.dequeue();
-            if (!node.box.contains(x, y)) continue;
-            if (node.isLeaf()) {
-                if (node.object.contains(x, y) && tClass.isInstance(node.object)) return true;
-            } else {
-                stack.enqueueFirst(node.left);
-                stack.enqueueFirst(node.right);
-            }
-        }
-        return false;
     }
 
     public boolean hasCollision(Rectangle rectangle) {
         return hasCollision(rectangle.getLeft(), rectangle.getTop(), rectangle.getRight(), rectangle.getBottom());
     }
 
-    private boolean hasCollision(int left, int top, int right, int bottom) {
+    public boolean hasCollision(int left, int top, int right, int bottom) {
         if (root == null) return false;
 
         stack.clear();

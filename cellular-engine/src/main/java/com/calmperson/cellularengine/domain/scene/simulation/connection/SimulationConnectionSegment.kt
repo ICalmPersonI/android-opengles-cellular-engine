@@ -3,7 +3,7 @@ package com.calmperson.cellularengine.domain.scene.simulation.connection
 import com.calmperson.cellularengine.domain.shape.Rectangle
 
 public class SimulationConnectionSegment(
-    id: Int,
+    id: Short,
     x: Int, y: Int,
     public val segmentType: SegmentType,
 ) : Rectangle(id, x, y, x, y) {
