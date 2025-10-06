@@ -173,7 +173,7 @@ public class CellularField(
             cachedRenderer.updateCache(pointShaderProgram, config.backgroundColor)
             cachedRenderer.renderCache(metaChunkShaderProgram)
         } else {
-            directRenderer.renderSimulations(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+            directRenderer.renderSimulations(shapeShaderProgram)
         }
 
         directRenderer.renderSimulationFrames(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)

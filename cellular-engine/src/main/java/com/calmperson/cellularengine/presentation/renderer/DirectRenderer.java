@@ -44,7 +44,7 @@ public class DirectRenderer extends Renderer {
         this.currentSimulationBuffers = currentSimulationBuffers;
     }
 
-    public void renderSimulations(ShaderProgram shapeShaderProgram, Color frameColor, int frameThickness) {
+    public void renderSimulations(ShaderProgram shapeShaderProgram) {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
@@ -61,9 +61,8 @@ public class DirectRenderer extends Renderer {
 
                 currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
 
-                for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
-                    for (int chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
-                        if (!bounds.contains(chunkX, chunkY)) continue;
+                for (int chunkX = bounds.getLeftChunk(); chunkX <= bounds.getRightChunk(); chunkX++) {
+                    for (int chunkY = bounds.getBottomChunk(); chunkY <= bounds.getTopChunk(); chunkY++) {
                         int normX = chunkX - bounds.getLeftChunk();
                         int normY = chunkY - bounds.getBottomChunk();
                         byte[] chunk = simulation.getSpatialGridTripleBuffer().getActiveBuffer().getChunk(normX, normY);
