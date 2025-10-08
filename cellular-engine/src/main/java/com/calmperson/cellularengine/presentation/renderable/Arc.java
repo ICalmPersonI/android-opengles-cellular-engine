@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.presentation.renderables;
+package com.calmperson.cellularengine.presentation.renderable;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 
@@ -11,7 +11,10 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 
 
 public class Arc implements Renderable {
+
     private static final int N = 50;
+    private static final int MAX_VERTICES = (N - 1) * 16;
+    private static final int MAX_INDICES = (N - 1) * 6;
 
     public enum Center {
         TOP_LEFT(270, 360), TOP_RIGHT(180, 270),
@@ -24,12 +27,12 @@ public class Arc implements Renderable {
         }
     }
 
-    private final float[] vertices = new float[N * 2 * 4 * 7];
-    private final short[] indices = new short[N * 2 * 6];
+    private final float[] vertices = new float[MAX_VERTICES];
+    private final short[] indices = new short[MAX_INDICES];
     private final Mesh mesh = new Mesh(
             Mesh.VertexDataType.VertexBufferObjectSubData,
             false,
-            N * 2 * 4, N * 2 * 6,
+            MAX_VERTICES, MAX_INDICES,
             new VertexAttribute(VertexAttributes.Usage.Position, 3, "a_position"),
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
@@ -39,16 +42,19 @@ public class Arc implements Renderable {
     private final float[] outerX = new float[N];
     private final float[] outerY = new float[N];
 
-    public void update(int chunkX, int chunkY, int cellSize, Center center, float thickness, Color arcColor) {
+    public void update(
+            int chunkX, int chunkY, int cellSize,
+            Center center, float thickness, Color arcColor
+    ) {
         float color = arcColor.toFloatBits();
         float t = (thickness * cellSize) / 2;
         int cx, cy;
 
         switch (center) {
-            case TOP_LEFT: cx = (chunkX * CHUNK_SIZE) * cellSize; cy = (chunkY * CHUNK_SIZE + CHUNK_SIZE) * cellSize; break;
-            case TOP_RIGHT: cx = (chunkX * CHUNK_SIZE + CHUNK_SIZE) * cellSize; cy = (chunkY * CHUNK_SIZE + CHUNK_SIZE) * cellSize; break;
-            case BOTTOM_LEFT: cx = (chunkX * CHUNK_SIZE) * cellSize; cy = (chunkY * CHUNK_SIZE) * cellSize; break;
-            default: cx = (chunkX * CHUNK_SIZE + CHUNK_SIZE) * cellSize; cy = (chunkY * CHUNK_SIZE) * cellSize; break;
+            case TOP_LEFT:    cx = (chunkX * CHUNK_SIZE) * cellSize;              cy = (chunkY * CHUNK_SIZE + CHUNK_SIZE) * cellSize; break;
+            case TOP_RIGHT:   cx = (chunkX * CHUNK_SIZE + CHUNK_SIZE) * cellSize; cy = (chunkY * CHUNK_SIZE + CHUNK_SIZE) * cellSize; break;
+            case BOTTOM_LEFT: cx = (chunkX * CHUNK_SIZE) * cellSize;              cy = (chunkY * CHUNK_SIZE) * cellSize; break;
+            default:          cx = (chunkX * CHUNK_SIZE + CHUNK_SIZE) * cellSize; cy = (chunkY * CHUNK_SIZE) * cellSize; break;
         }
 
         int r = (CHUNK_SIZE * cellSize) / 2;
@@ -76,14 +82,14 @@ public class Arc implements Renderable {
 
             short base = (short) (index * 4);
             int iOffset = index * 6;
-            indices[iOffset] = base; indices[iOffset + 1] = (short) (base + 1); indices[iOffset + 2] = (short) (base + 2);
+            indices[iOffset] = base;     indices[iOffset + 1] = (short) (base + 1); indices[iOffset + 2] = (short) (base + 2);
             indices[iOffset + 3] = base; indices[iOffset + 4] = (short) (base + 2); indices[iOffset + 5] = (short) (base + 3);
 
             index++;
         }
 
-        mesh.setVertices(vertices, 0, index * 16);
-        mesh.setIndices(indices, 0, index * 6);
+        mesh.setVertices(vertices, 0, MAX_VERTICES);
+        mesh.setIndices(indices, 0, MAX_INDICES);
     }
 
     private float cos(int startAngle, int endAngle, float r, int index) {
@@ -105,4 +111,5 @@ public class Arc implements Renderable {
     public void dispose() {
         mesh.dispose();
     }
+
 }

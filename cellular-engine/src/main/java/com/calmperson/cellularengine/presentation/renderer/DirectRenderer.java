@@ -5,50 +5,54 @@ import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.calmperson.cellularengine.domain.shape.polyline.Polyline;
 import com.calmperson.cellularengine.domain.shape.Rectangle;
 import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree;
 import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree;
-import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionSegment;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
 import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider;
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBounds;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
-import com.calmperson.cellularengine.presentation.renderables.Arc;
-import com.calmperson.cellularengine.presentation.renderables.Grid;
-import com.calmperson.cellularengine.presentation.renderables.Line;
-import com.calmperson.cellularengine.presentation.renderables.SimulationChunk;
-import com.calmperson.cellularengine.presentation.renderables.SimulationFrame;
+import com.calmperson.cellularengine.presentation.renderable.Arc;
+import com.calmperson.cellularengine.presentation.renderable.Grid;
+import com.calmperson.cellularengine.presentation.renderable.Line;
+import com.calmperson.cellularengine.presentation.renderable.SimulationChunk;
+import com.calmperson.cellularengine.presentation.renderable.SimulationFrame;
 
 import java.util.List;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 public class DirectRenderer extends Renderer {
 
     private final SimulationChunk simulationChunk = new SimulationChunk();
-    private final Grid grid = new Grid();
+    private final SimulationFrame simulationFrame = new SimulationFrame();
 
-    protected final SimulationFrame simulationFrame = new SimulationFrame();
-    protected final Arc arc = new Arc();
-    protected final Line line = new Line();
+    private final Grid grid = new Grid();
+    private final Arc arc = new Arc();
+    private final Line line = new Line();
 
     private final ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers;
+    private final ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> simulationConnectionAABBTreeTripleBuffer;
 
     public DirectRenderer(
             ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers,
-            ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> aabbTreeTripleBuffer,
+            ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> simulationBoundsAABBTreeTripleBuffer,
+            ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> simulationConnectionAABBTreeTripleBuffer,
             SimulationDataProvider simulationDataProvider
     ) {
-        super(aabbTreeTripleBuffer, simulationDataProvider);
+        super(simulationBoundsAABBTreeTripleBuffer, simulationDataProvider);
         this.currentSimulationBuffers = currentSimulationBuffers;
+        this.simulationConnectionAABBTreeTripleBuffer = simulationConnectionAABBTreeTripleBuffer;
     }
 
     public void renderSimulations(ShaderProgram shapeShaderProgram) {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
-        AABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
+        AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
         for (int i = 0; i < area.size(); i++) {
@@ -82,7 +86,7 @@ public class DirectRenderer extends Renderer {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
-        AABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
+        AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
         for (int i = 0; i < area.size(); i++) {
@@ -106,25 +110,27 @@ public class DirectRenderer extends Renderer {
 
     }
 
-    public void renderSimulationConnectionSegments(
+    public void renderSimulationConnections(
             ShaderProgram shapeShaderProgram, Color color, int thickness
     ) {
         shapeShaderProgram.bind();
         shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
-        AABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
+        AABBTree aabbTree = simulationConnectionAABBTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
         for (int i = 0; i < area.size(); i++) {
-            Rectangle rectangle = area.get(i);
-            if (rectangle instanceof SimulationConnectionSegment) {
-                SimulationConnectionSegment segment = (SimulationConnectionSegment) rectangle;
+            Polyline connection = (Polyline) area.get(i);
 
-                SimulationConnectionSegment.SegmentType segmentType = segment.getSegmentType();
-                if (segmentType == SimulationConnectionSegment.SegmentType.LINE_HORIZONTAL || segmentType == SimulationConnectionSegment.SegmentType.LINE_VERTICAL) {
+            ObjectArrayList<Polyline.Segment> segments = connection.getSegments();
+            int size = segments.size();
+            for (int j = 0; j < size; j++) {
+                Polyline.Segment segment = segments.get(j);
+                Polyline.Segment.SegmentType segmentType = segment.getType();
+                if (segmentType == Polyline.Segment.SegmentType.LINE_HORIZONTAL || segmentType == Polyline.Segment.SegmentType.LINE_VERTICAL) {
                     line.update(
-                            segment.getX(), segment.getY(), CELL_SIZE,
-                            segmentType == SimulationConnectionSegment.SegmentType.LINE_HORIZONTAL,
+                            segment.getStartX(), segment.getStartY(), segment.getEndX(), segment.getEndY(),
+                            CELL_SIZE, segmentType == Polyline.Segment.SegmentType.LINE_HORIZONTAL,
                             thickness, color
                     );
                     line.render(shapeShaderProgram);
@@ -144,11 +150,13 @@ public class DirectRenderer extends Renderer {
                             center = Arc.Center.BOTTOM_RIGHT;
                             break;
                     }
-                    arc.update(segment.getX(), segment.getY(), CELL_SIZE, center, thickness, color);
+                    arc.update(
+                            segment.getStartX(), segment.getStartY(),
+                            CELL_SIZE, center, thickness, color
+                    );
                     arc.render(shapeShaderProgram);
                 }
             }
-
         }
 
     }
@@ -179,13 +187,11 @@ public class DirectRenderer extends Renderer {
 
     @Override
     public void dispose() {
+        simulationChunk.dispose();
         simulationFrame.dispose();
+        grid.dispose();
         arc.dispose();
         line.dispose();
-
-        simulationChunk.dispose();
-        grid.dispose();
-        simulationFrame.dispose();
     }
 
 }

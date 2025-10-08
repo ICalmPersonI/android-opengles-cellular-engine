@@ -6,15 +6,15 @@ import com.calmperson.cellularengine.domain.triplebuffer.Mutable;
 
 import org.jetbrains.annotations.NotNull;
 
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
-import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 
 public abstract class AABBTree implements Immutable {
 
     // key: Rectangle's id    value: TreeNode
-    protected final Short2ObjectMap<AABBTreeNode> lookup = new Short2ObjectOpenHashMap<>();
+    protected final Long2ObjectMap<AABBTreeNode> lookup = new Long2ObjectOpenHashMap<>();
 
     protected AABBTreeNode root;
 

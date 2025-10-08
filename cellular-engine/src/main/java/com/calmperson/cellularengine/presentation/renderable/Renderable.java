@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.presentation.renderables;
+package com.calmperson.cellularengine.presentation.renderable;
 
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 

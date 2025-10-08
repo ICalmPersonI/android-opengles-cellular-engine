@@ -16,7 +16,7 @@ public abstract class Renderer {
     protected final static String U_PROJ_TRANS = "u_projTrans";
     protected final Matrix4 cameraProjection = new Matrix4();
 
-    protected final ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> aabbTreeTripleBuffer;
+    protected final ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> simulationBoundsAABBTreeTripleBuffer;
     protected final SimulationDataProvider simulationDataProvider;
 
     protected int minChunkX;
@@ -25,10 +25,10 @@ public abstract class Renderer {
     protected int maxChunkX;
 
     protected Renderer(
-            ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> aabbTreeTripleBuffer,
+            ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> simulationBoundsAABBTreeTripleBuffer,
             SimulationDataProvider simulationDataProvider
     ) {
-        this.aabbTreeTripleBuffer = aabbTreeTripleBuffer;
+        this.simulationBoundsAABBTreeTripleBuffer = simulationBoundsAABBTreeTripleBuffer;
         this.simulationDataProvider = simulationDataProvider;
     }
 

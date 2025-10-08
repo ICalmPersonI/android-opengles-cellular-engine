@@ -18,9 +18,8 @@ import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
 import com.calmperson.cellularengine.presentation.cache.CachedObject;
 import com.calmperson.cellularengine.presentation.cache.ObjectCache;
-import com.calmperson.cellularengine.presentation.renderables.MetaChunk;
-import com.calmperson.cellularengine.presentation.renderables.PointChunk;
-import com.calmperson.cellularengine.presentation.renderables.SimulationFrame;
+import com.calmperson.cellularengine.presentation.renderable.MetaChunk;
+import com.calmperson.cellularengine.presentation.renderable.PointChunk;
 
 
 import java.util.List;
@@ -33,7 +32,6 @@ public class CachedRenderer extends Renderer {
 
     private final MetaChunk metaChunk = new MetaChunk();
     private final PointChunk pointChunk = new PointChunk();
-    private final SimulationFrame simulationFrame = new SimulationFrame();
 
     private final ObjectCache objectCache = new ObjectCache();
 
@@ -43,10 +41,10 @@ public class CachedRenderer extends Renderer {
 
     public CachedRenderer(
             ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers,
-            ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> aabbTreeTripleBuffer,
+            ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> simulationBoundsAABBTreeTripleBuffer,
             SimulationDataProvider simulationDataProvider
     ) {
-        super(aabbTreeTripleBuffer, simulationDataProvider);
+        super(simulationBoundsAABBTreeTripleBuffer, simulationDataProvider);
 
         this.currentSimulationBuffers = currentSimulationBuffers;
 
@@ -58,7 +56,7 @@ public class CachedRenderer extends Renderer {
 
     public void updateCache(ShaderProgram pointShaderProgram, Color backgroundColor) {
 
-        AABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
+        AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
         pointShaderProgram.bind();
@@ -93,7 +91,7 @@ public class CachedRenderer extends Renderer {
         metaChunkShaderProgram.bind();
         metaChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
 
-        AABBTree aabbTree = this.aabbTreeTripleBuffer.getActiveBuffer();
+        AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
 
         for (int blockX = minChunkX; blockX <= maxChunkX; blockX += MetaChunk.WIDTH) {
             for (int blockY = minChunkY; blockY <= maxChunkY; blockY += MetaChunk.HEIGHT) {
@@ -156,7 +154,6 @@ public class CachedRenderer extends Renderer {
         pointChunk.dispose();
         metaChunk.dispose();
         blankTexture.dispose();
-        simulationFrame.dispose();
     }
 
 }

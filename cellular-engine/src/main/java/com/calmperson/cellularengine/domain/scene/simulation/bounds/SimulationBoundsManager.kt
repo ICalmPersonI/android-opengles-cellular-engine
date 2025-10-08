@@ -43,14 +43,14 @@ public class SimulationBoundsManager(
         )
 
         return aabbTree.update(
-            id,
+            id.toLong(),
             tempBounds.left, tempBounds.top,
             tempBounds.right, tempBounds.bottom
         )
     }
 
     public fun delete(id: Short): Boolean {
-        return aabbTreeTripleBuffer.back.remove(id)
+        return aabbTreeTripleBuffer.back.remove(id.toLong())
     }
 
     public fun get(id: Short): MutableSimulationBounds? {

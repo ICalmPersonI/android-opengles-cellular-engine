@@ -26,7 +26,8 @@ import kotlin.math.max
 
 public class CellularField(
     private val config: Config,
-    private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree>,
+    private val simulationBoundsAABBTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree>,
+    private val simulationConnectionAABBTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree>,
     private val simulationDataProvider: SimulationDataProvider,
 ) : ApplicationAdapter() {
 
@@ -46,6 +47,8 @@ public class CellularField(
         public val DEFAULT_CHUNK_BORDER_COLOR: Color = Color(255f, 255f, 255f, 0.5f)
 
         private val DEFAULT_SIMULATION_FRAME_COLOR = Color(211f, 211f, 211f, 0.5f)
+
+        private val DEFAULT_SIMULATION_CONNECTION_LINE_COLOR = Color(200f, 200f, 200f, 0.5f)
 
 
         @JvmStatic
@@ -134,11 +137,13 @@ public class CellularField(
 
         directRenderer = DirectRenderer(
             currentSimulationBuffers,
-            aabbTreeTripleBuffer, simulationDataProvider
+            simulationBoundsAABBTreeTripleBuffer,
+            simulationConnectionAABBTreeTripleBuffer,
+            simulationDataProvider
         )
         cachedRenderer = CachedRenderer(
             currentSimulationBuffers,
-            aabbTreeTripleBuffer, simulationDataProvider
+            simulationBoundsAABBTreeTripleBuffer, simulationDataProvider
         )
 
         debugInformationBatch = SpriteBatch()
@@ -162,6 +167,7 @@ public class CellularField(
         val cameraY = worldCamera.position.y
         val cameraZoom = worldCamera.zoom
         val frameThickness: Int = if (doesCellEqualPixel()) (0.25 * cameraZoom).toInt() else 5
+        val connectionLineThickness: Int = if (doesCellEqualPixel()) (0.25 * cameraZoom).toInt() else 5
 
         cachedRenderer.calculateVisibleBounds(cameraX, cameraY, cameraZoom)
         cachedRenderer.setCameraProjection(worldCamera.combined)
@@ -177,7 +183,7 @@ public class CellularField(
         }
 
         directRenderer.renderSimulationFrames(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
-        directRenderer.renderSimulationConnectionSegments(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+        directRenderer.renderSimulationConnections(shapeShaderProgram, DEFAULT_SIMULATION_CONNECTION_LINE_COLOR, connectionLineThickness)
 
         if (cameraZoom < 3f) {
             directRenderer.renderGrid(gridShaderProgram)
@@ -193,7 +199,8 @@ public class CellularField(
         currentSimulationBuffers.forEach(Consumer(SpatialGridTripleBuffer::swap))
         currentSimulationBuffers.clear()
 
-        aabbTreeTripleBuffer.swap()
+        simulationBoundsAABBTreeTripleBuffer.swap()
+        simulationConnectionAABBTreeTripleBuffer.swap()
     }
 
     override fun resize(width: Int, height: Int) {

@@ -17,10 +17,10 @@ public abstract class Rectangle {
         }
     }
 
-    public val id: Short
+    public val id: Long
 
-    public var centerX: Int
-    public var centerY: Int
+    protected var centerX: Int
+    protected var centerY: Int
 
     public var left: Int
     public var top: Int
@@ -32,7 +32,7 @@ public abstract class Rectangle {
     public var height: Int
         protected set
 
-    public constructor(id: Short, left: Int, top: Int, right: Int, bottom: Int) {
+    public constructor(id: Long, left: Int, top: Int, right: Int, bottom: Int) {
         this.id = id
 
         this.centerX = (left + right) / 2

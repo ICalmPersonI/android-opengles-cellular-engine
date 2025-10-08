@@ -16,7 +16,7 @@ public class DynamicAABBTree extends AABBTree implements Mutable {
     private int nextId = 0;
 
     public void insert(Rectangle object) {
-        short objId = object.getId();
+        long objId = object.getId();
         if (lookup.containsKey(objId)) {
             remove(objId);
         }
@@ -43,7 +43,7 @@ public class DynamicAABBTree extends AABBTree implements Mutable {
         insert(object);
     }
 
-    public boolean update(short id, int left, int top, int right, int bottom) {
+    public boolean update(long id, int left, int top, int right, int bottom) {
         AABBTreeNode node = lookup.get(id);
         if (node == null || node.object.compareBounds(left, top, right, bottom)) return false;
 
@@ -61,7 +61,7 @@ public class DynamicAABBTree extends AABBTree implements Mutable {
         return !hasCollision;
     }
 
-    public boolean remove(short id) {
+    public boolean remove(long id) {
         AABBTreeNode node = lookup.remove(id);
         if (node == null) return false;
 

@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.presentation.renderables;
+package com.calmperson.cellularengine.presentation.renderable;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 
@@ -11,31 +11,37 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 
 public class Line implements Renderable {
 
-    private final float[] vertices = new float[4 * 4 * 7];
-    private final short[] indices = new short[4 * 6];
+    public static final int MAX_VERTICES = 16;
+    public static final int MAX_INDICES = 6;
+
+    private final float[] vertices = new float[MAX_VERTICES];
+    private final short[] indices = new short[MAX_INDICES];
     private final Mesh mesh = new Mesh(
             Mesh.VertexDataType.VertexBufferObjectSubData,
             false,
-            4 * 4, 4 * 6,
+            MAX_VERTICES, MAX_INDICES,
             new VertexAttribute(VertexAttributes.Usage.Position, 3, "a_position"),
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
 
-    public void update(int chunkX, int chunkY, int cellSize, boolean horizontal, float thickness, Color lineColor) {
+    public void update(
+            int startChunkX, int startChunkY, int endChunkX, int endChunkY, int cellSize,
+            boolean horizontal, float thickness, Color lineColor
+    ) {
         float color = lineColor.toFloatBits();
         float t = (thickness * cellSize) / 2;
-        float left, top, right, bottom;
 
+        float left, top, right, bottom;
         if (horizontal) {
-            left = (chunkX * CHUNK_SIZE) * cellSize;
-            top = (chunkY * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize + t;
-            right = (chunkX * CHUNK_SIZE + CHUNK_SIZE) * cellSize;
-            bottom = (chunkY * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize - t;
+            left =   (startChunkX * CHUNK_SIZE) * cellSize;
+            top =    (startChunkY * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize + t;
+            right =  (endChunkX * CHUNK_SIZE + CHUNK_SIZE) * cellSize;
+            bottom = (endChunkY * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize - t;
         } else {
-            left = (chunkX * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize - t;
-            top = (chunkY * CHUNK_SIZE + CHUNK_SIZE) * cellSize;
-            right = (chunkX * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize + t;
-            bottom = (chunkY * CHUNK_SIZE) * cellSize;
+            left =   (startChunkX * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize - t;
+            top =    (startChunkY * CHUNK_SIZE + CHUNK_SIZE) * cellSize;
+            right =  (endChunkX * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize + t;
+            bottom = (endChunkY * CHUNK_SIZE) * cellSize;
         }
 
         vertices[0]  = left;  vertices[1]  = top;    vertices[2]  = 0f; vertices[3]  = color; //top left
@@ -46,10 +52,9 @@ public class Line implements Renderable {
         indices[0] = 0; indices[1] = 1; indices[2] = 2;
         indices[3] = 0; indices[4] = 2; indices[5] = 3;
 
-        mesh.setVertices(vertices, 0, 16);
-        mesh.setIndices(indices, 0, 6);
+        mesh.setVertices(vertices, 0, MAX_VERTICES);
+        mesh.setIndices(indices, 0, MAX_INDICES);
     }
-
 
     @Override
     public void render(ShaderProgram sp) {
@@ -60,4 +65,5 @@ public class Line implements Renderable {
     public void dispose() {
         mesh.dispose();
     }
+
 }
