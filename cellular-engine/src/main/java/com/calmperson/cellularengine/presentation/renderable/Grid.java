@@ -14,22 +14,25 @@ import com.calmperson.cellularengine.presentation.CellularField;
 
 public class Grid implements Renderable {
 
+    private static final int GRID_MAX_VERTICES = CHUNK_SIZE * CHUNK_SIZE;
+    private static final int BORDERS_MAX_VERTICES = 32;
+
     public final static float DEFAULT_GRID_LINE_WIDTH = 0.5f;
     public final static float DEFAULT_CHUNK_BORDER_LINE_WIDTH = 1f;
-    
-    private final Mesh gridMesh = new Mesh(
-            false, CHUNK_SIZE * CHUNK_SIZE * 3, 0,
-            new VertexAttribute(VertexAttributes.Usage.Position, 3, "a_position"),
-            new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
-    );
-    private final float[] gridVertices = new float[CHUNK_SIZE * CHUNK_SIZE * 3];
 
-    private final Mesh borderMesh = new Mesh(
-            false, 32, 0,
+    private final float[] gridVertices = new float[GRID_MAX_VERTICES];
+    private final float[] bordersVertices = new float[BORDERS_MAX_VERTICES];
+
+    private final Mesh gridMesh = new Mesh(
+            true, GRID_MAX_VERTICES, 0,
             new VertexAttribute(VertexAttributes.Usage.Position, 3, "a_position"),
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
-    private final float[] borderVertices = new float[32];
+    private final Mesh bordersMesh = new Mesh(
+            true, BORDERS_MAX_VERTICES, 0,
+            new VertexAttribute(VertexAttributes.Usage.Position, 3, "a_position"),
+            new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
+    );
 
     private float gridColor = CellularField.Companion.getDEFAULT_GRID_COLOR().toFloatBits();
     private float borderColor = CellularField.Companion.getDEFAULT_CHUNK_BORDER_COLOR().toFloatBits();
@@ -89,50 +92,50 @@ public class Grid implements Renderable {
         float y1 = CHUNK_SIZE * CELL_SIZE;
 
         // Line from bottom-left to bottom-right
-        borderVertices[0] = x0;
-        borderVertices[1] = y0;
-        borderVertices[2] = 0f;
-        borderVertices[3] = borderColor;
+        bordersVertices[0] = x0;
+        bordersVertices[1] = y0;
+        bordersVertices[2] = 0f;
+        bordersVertices[3] = borderColor;
 
-        borderVertices[4] = x1;
-        borderVertices[5] = y0;
-        borderVertices[6] = 0f;
-        borderVertices[7] = borderColor;
+        bordersVertices[4] = x1;
+        bordersVertices[5] = y0;
+        bordersVertices[6] = 0f;
+        bordersVertices[7] = borderColor;
 
         // Line from bottom-right to top-right
-        borderVertices[8] = x1;
-        borderVertices[9] = y0;
-        borderVertices[10] = 0f;
-        borderVertices[11] = borderColor;
+        bordersVertices[8] = x1;
+        bordersVertices[9] = y0;
+        bordersVertices[10] = 0f;
+        bordersVertices[11] = borderColor;
 
-        borderVertices[12] = x1;
-        borderVertices[13] = y1;
-        borderVertices[14] = 0f;
-        borderVertices[15] = borderColor;
+        bordersVertices[12] = x1;
+        bordersVertices[13] = y1;
+        bordersVertices[14] = 0f;
+        bordersVertices[15] = borderColor;
 
         // Line from top-right to top-left
-        borderVertices[16] = x1;
-        borderVertices[17] = y1;
-        borderVertices[18] = 0f;
-        borderVertices[19] = borderColor;
+        bordersVertices[16] = x1;
+        bordersVertices[17] = y1;
+        bordersVertices[18] = 0f;
+        bordersVertices[19] = borderColor;
 
-        borderVertices[20] = x0;
-        borderVertices[21] = y1;
-        borderVertices[22] = 0f;
-        borderVertices[23] = borderColor;
+        bordersVertices[20] = x0;
+        bordersVertices[21] = y1;
+        bordersVertices[22] = 0f;
+        bordersVertices[23] = borderColor;
 
         // Line from top-left to bottom-left
-        borderVertices[24] = x0;
-        borderVertices[25] = y1;
-        borderVertices[26] = 0f;
-        borderVertices[27] = borderColor;
+        bordersVertices[24] = x0;
+        bordersVertices[25] = y1;
+        bordersVertices[26] = 0f;
+        bordersVertices[27] = borderColor;
 
-        borderVertices[28] = x0;
-        borderVertices[29] = y0;
-        borderVertices[30] = 0f;
-        borderVertices[31] = borderColor;
+        bordersVertices[28] = x0;
+        bordersVertices[29] = y0;
+        bordersVertices[30] = 0f;
+        bordersVertices[31] = borderColor;
 
-        borderMesh.setVertices(borderVertices);
+        bordersMesh.setVertices(bordersVertices);
     }
 
 
@@ -144,7 +147,7 @@ public class Grid implements Renderable {
 
     public void renderBorder(ShaderProgram sp) {
         Gdx.gl.glLineWidth(borderLineWidth);
-        borderMesh.render(sp, GL20.GL_LINES);
+        bordersMesh.render(sp, GL20.GL_LINES);
     }
 
     public void setBorderColor(Color borderColor) {
@@ -168,6 +171,6 @@ public class Grid implements Renderable {
     @Override
     public void dispose() {
         gridMesh.dispose();
-        borderMesh.dispose();
+        bordersMesh.dispose();
     }
 }

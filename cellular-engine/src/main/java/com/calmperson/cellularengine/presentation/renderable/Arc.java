@@ -13,8 +13,13 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 public class Arc implements Renderable {
 
     private static final int N = 50;
-    private static final int MAX_VERTICES = (N - 1) * 16;
-    private static final int MAX_INDICES = (N - 1) * 6;
+
+    private static final int FLOATS_PER_TILE = 16;
+    private static final int TILE_INDEX_COUNT = 6;
+    private static final int TILE_BASE_INDEX = 4;
+
+    private static final int MAX_VERTICES = (N - 1) * FLOATS_PER_TILE;
+    private static final int MAX_INDICES = (N - 1) * TILE_INDEX_COUNT;
 
     public enum Center {
         TOP_LEFT(270, 360), TOP_RIGHT(180, 270),
@@ -74,14 +79,14 @@ public class Arc implements Renderable {
         index = 0;
         while (index < N - 1) {
 
-            int vOffset = index * 16;
+            int vOffset = index * FLOATS_PER_TILE;
             vertices[vOffset]      = innerX[index];     vertices[vOffset + 1]  = innerY[index];     vertices[vOffset + 2]  = 0f; vertices[vOffset + 3]  = color; //top left
             vertices[vOffset + 4]  = innerX[index + 1]; vertices[vOffset + 5]  = innerY[index + 1]; vertices[vOffset + 6]  = 0f; vertices[vOffset + 7]  = color; //top right
             vertices[vOffset + 8]  = outerX[index + 1]; vertices[vOffset + 9]  = outerY[index + 1]; vertices[vOffset + 10] = 0f; vertices[vOffset + 11] = color; //bottom right
             vertices[vOffset + 12] = outerX[index];     vertices[vOffset + 13] = outerY[index];     vertices[vOffset + 14] = 0f; vertices[vOffset + 15] = color; //bottom left
 
-            short base = (short) (index * 4);
-            int iOffset = index * 6;
+            short base = (short) (index * TILE_BASE_INDEX);
+            int iOffset = index * TILE_INDEX_COUNT;
             indices[iOffset] = base;     indices[iOffset + 1] = (short) (base + 1); indices[iOffset + 2] = (short) (base + 2);
             indices[iOffset + 3] = base; indices[iOffset + 4] = (short) (base + 2); indices[iOffset + 5] = (short) (base + 3);
 

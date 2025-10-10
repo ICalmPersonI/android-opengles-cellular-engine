@@ -12,11 +12,15 @@ import com.calmperson.cellularengine.data.repository.CellStateRepository;
 
 public class PointChunk implements Renderable {
 
-    private final float[] vertices = new float[CHUNK_SIZE * CHUNK_SIZE * 4 * 2];
+    private static final int FLOATS_PER_POINT = 3;
+
+    private static final int MAX_VERTICES = CHUNK_SIZE * CHUNK_SIZE * FLOATS_PER_POINT;
+
+    private final float[] vertices = new float[MAX_VERTICES];
     private final Mesh mesh = new Mesh(
             Mesh.VertexDataType.VertexBufferObjectSubData,
             false,
-            CHUNK_SIZE * CHUNK_SIZE * 4, 0,
+            MAX_VERTICES, 0,
             new VertexAttribute(VertexAttributes.Usage.Position, 2, "a_position"),
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
@@ -30,15 +34,8 @@ public class PointChunk implements Renderable {
 
                 float color = CellStateRepository.STATES[state[i]].getColor().toFloatBits();
 
-                int vOffset = index * 3;
-                /*
-                    Offset vertex position by 0.5 to align drawing with pixel centers.
-                    This avoids artifacts like seams or blurry edges when rendering per-pixel meshes into a FrameBuffer.
-                    Without this, rasterization may sample between pixels due to float precision or interpolation.
-                 */
-                vertices[vOffset] = x + 0.5f;
-                vertices[vOffset + 1] = y + 0.5f;
-                vertices[vOffset + 2] = color;
+                int vOffset = index * FLOATS_PER_POINT;
+                vertices[vOffset] = x; vertices[vOffset + 1] = y; vertices[vOffset + 2] = color;
                 index++;
             }
         }

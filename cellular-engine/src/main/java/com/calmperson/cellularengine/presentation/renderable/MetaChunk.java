@@ -14,8 +14,14 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 
 public class MetaChunk implements Renderable {
 
+    private static final int FLOATS_PER_TILE = 20;
+    private static final int TILE_INDEX_COUNT = 6;
+    private static final int TILE_BASE_INDEX = 4;
+
     public static final int HEIGHT;
     public static final int WIDTH;
+    private static final int MAX_VERTICES;
+    private static final int MAX_INDICES;
 
     static {
         int units = getMaxTextureImageUnits();
@@ -35,25 +41,21 @@ public class MetaChunk implements Renderable {
             HEIGHT = 16;
             WIDTH = 8;
         } else {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Unsupported number of texture image units: " + units);
         }
+
+        MAX_VERTICES = HEIGHT * WIDTH * FLOATS_PER_TILE;
+        MAX_INDICES = HEIGHT * WIDTH * TILE_INDEX_COUNT;
     }
 
-    private final float[] vertices;
-    private final short[] indices;
-    private final Mesh mesh;
-
-    public MetaChunk() {
-        this.vertices = new float[HEIGHT * WIDTH * 4 * 5];
-        this.indices = new short[HEIGHT * WIDTH * 6];
-        this.mesh = new Mesh(
-                false,
-                HEIGHT * WIDTH * 4, HEIGHT * WIDTH * 6,
-                new VertexAttribute(VertexAttributes.Usage.Position, 2, "a_position"),
-                new VertexAttribute(VertexAttributes.Usage.TextureCoordinates, 2, "a_texCoord0"),
-                new VertexAttribute(VertexAttributes.Usage.Generic, 1, "a_texIndex")
-        );
-    }
+    private final float[] vertices = new float[MAX_VERTICES];
+    private final short[] indices = new short[MAX_INDICES];
+    private final Mesh mesh = new Mesh(
+            false, MAX_VERTICES, MAX_INDICES,
+            new VertexAttribute(VertexAttributes.Usage.Position, 2, "a_position"),
+            new VertexAttribute(VertexAttributes.Usage.TextureCoordinates, 2, "a_texCoord0"),
+            new VertexAttribute(VertexAttributes.Usage.Generic, 1, "a_texIndex")
+    );
 
     public void update(int dx, int dy) {
         int index = 0;
@@ -65,15 +67,15 @@ public class MetaChunk implements Renderable {
                 float endY = startY + CHUNK_SIZE * CELL_SIZE;
                 float texIndex = index;
 
-                int vOffset = index * 20;
-                vertices[vOffset]     = startX; vertices[vOffset + 1]  = startY; vertices[vOffset + 2]  = 0f; vertices[vOffset + 3]  = 0f; vertices[vOffset + 4]  = texIndex;
-                vertices[vOffset + 5] = endX;   vertices[vOffset + 6]  = startY; vertices[vOffset + 7]  = 1f; vertices[vOffset + 8]  = 0f; vertices[vOffset + 9]  = texIndex;
-                vertices[vOffset + 10]= endX;   vertices[vOffset + 11] = endY;   vertices[vOffset + 12] = 1f; vertices[vOffset + 13] = 1f; vertices[vOffset + 14] = texIndex;
-                vertices[vOffset + 15]= startX; vertices[vOffset + 16] = endY;   vertices[vOffset + 17] = 0f; vertices[vOffset + 18] = 1f; vertices[vOffset + 19] = texIndex;
+                int vOffset = index * FLOATS_PER_TILE;
+                vertices[vOffset]      = startX; vertices[vOffset + 1]  = startY; vertices[vOffset + 2]  = 0f; vertices[vOffset + 3]  = 0f; vertices[vOffset + 4]  = texIndex;
+                vertices[vOffset + 5]  = endX;   vertices[vOffset + 6]  = startY; vertices[vOffset + 7]  = 1f; vertices[vOffset + 8]  = 0f; vertices[vOffset + 9]  = texIndex;
+                vertices[vOffset + 10] = endX;   vertices[vOffset + 11] = endY;   vertices[vOffset + 12] = 1f; vertices[vOffset + 13] = 1f; vertices[vOffset + 14] = texIndex;
+                vertices[vOffset + 15] = startX; vertices[vOffset + 16] = endY;   vertices[vOffset + 17] = 0f; vertices[vOffset + 18] = 1f; vertices[vOffset + 19] = texIndex;
 
-                short base = (short) (index * 4);
-                int iOffset = index * 6;
-                indices[iOffset] = base; indices[iOffset + 1] = (short) (base + 1); indices[iOffset + 2] = (short) (base + 2);
+                short base = (short) (index * TILE_BASE_INDEX);
+                int iOffset = index * TILE_INDEX_COUNT;
+                indices[iOffset] = base;     indices[iOffset + 1] = (short) (base + 1); indices[iOffset + 2] = (short) (base + 2);
                 indices[iOffset + 3] = base; indices[iOffset + 4] = (short) (base + 2); indices[iOffset + 5] = (short) (base + 3);
 
                 index++;

@@ -164,10 +164,12 @@ public class DirectRenderer extends Renderer {
     public void renderGrid(ShaderProgram gridShaderProgram) {
         gridShaderProgram.bind();
         gridShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-        gridShaderProgram.setUniformf("u_offset", CHUNK_SIZE * CELL_SIZE);
+        int offset = CHUNK_SIZE * CELL_SIZE;
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
-                gridShaderProgram.setUniformf("u_worldPos", x, y);
+                int worldPosX = x * offset;
+                int worldPosY = y * offset;
+                gridShaderProgram.setUniformf("u_worldPos", worldPosX, worldPosY);
                 grid.render(gridShaderProgram);
             }
         }
@@ -176,10 +178,12 @@ public class DirectRenderer extends Renderer {
     public void renderChunkBorders(ShaderProgram gridShaderProgram) {
         gridShaderProgram.bind();
         gridShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-        gridShaderProgram.setUniformf("u_offset", CHUNK_SIZE * CELL_SIZE);
+        int offset = CHUNK_SIZE * CELL_SIZE;
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
-                gridShaderProgram.setUniformf("u_worldPos", x, y);
+                int worldPosX = x * offset;
+                int worldPosY = y * offset;
+                gridShaderProgram.setUniformf("u_worldPos", worldPosX, worldPosY);
                 grid.renderBorder(gridShaderProgram);
             }
         }

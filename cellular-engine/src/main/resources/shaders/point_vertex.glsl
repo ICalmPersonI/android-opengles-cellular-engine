@@ -10,5 +10,10 @@ varying vec4 v_color;
 
 void main() {
     v_color = a_color;
-    gl_Position = u_projTrans * vec4(a_position, 0.0, 1.0);
+    /*
+      Offset vertex position by 0.5 to align drawing with pixel centers.
+      This avoids artifacts like seams or blurry edges when rendering per-pixel meshes into a FrameBuffer.
+      Without this, rasterization may sample between pixels due to float precision or interpolation.
+    */
+    gl_Position = u_projTrans * vec4(a_position + vec2(0.5, 0.5), 0.0, 1.0);
 }

@@ -12,14 +12,22 @@ import com.calmperson.cellularengine.data.repository.CellStateRepository;
 
 
 public class SimulationChunk implements Renderable {
-    private final boolean[] EMPTY_VISITED_ARRAY = new boolean[CHUNK_SIZE * CHUNK_SIZE];
 
-    private final float[] vertices = new float[CHUNK_SIZE * CHUNK_SIZE * 4 * 7];
-    private final short[] indices = new short[CHUNK_SIZE * CHUNK_SIZE * 6];
+    private static final int FLOATS_PER_CELL = 16;
+    private static final int CELL_INDEX_COUNT = 6;
+    private static final int CELL_BASE_INDEX = 4;
+
+    private static final int MAX_VERTICES = CHUNK_SIZE * CHUNK_SIZE * FLOATS_PER_CELL;
+    private static final int MAX_INDICES = CHUNK_SIZE * CHUNK_SIZE * CELL_INDEX_COUNT;
+
+    private static final boolean[] EMPTY_VISITED_ARRAY = new boolean[CHUNK_SIZE * CHUNK_SIZE];
+
+    private final float[] vertices = new float[MAX_VERTICES];
+    private final short[] indices = new short[MAX_INDICES];
     private final Mesh mesh = new Mesh(
             Mesh.VertexDataType.VertexBufferObjectSubData,
             false,
-            CHUNK_SIZE * CHUNK_SIZE * 4, CHUNK_SIZE * CHUNK_SIZE * 6,
+            MAX_VERTICES, MAX_INDICES,
             new VertexAttribute(VertexAttributes.Usage.Position, 3, "a_position"),
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
@@ -71,16 +79,16 @@ public class SimulationChunk implements Renderable {
                 float color = CellStateRepository.STATES[cellState].getColor().toFloatBits();
 
 
-                int vOffset = index * 16;
-                vertices[vOffset]     = startX; vertices[vOffset + 1]  = startY; vertices[vOffset + 2]  = 0f; vertices[vOffset + 3]  = color;
-                vertices[vOffset + 4] = endX;   vertices[vOffset + 5]  = startY; vertices[vOffset + 6]  = 0f; vertices[vOffset + 7]  = color;
-                vertices[vOffset + 8] = endX;   vertices[vOffset + 9]  = endY;   vertices[vOffset + 10] = 0f; vertices[vOffset + 11] = color;
-                vertices[vOffset + 12]= startX; vertices[vOffset + 13] = endY;   vertices[vOffset + 14] = 0f; vertices[vOffset + 15] = color;
+                int vOffset = index * FLOATS_PER_CELL;
+                vertices[vOffset]      = startX; vertices[vOffset + 1]  = startY; vertices[vOffset + 2]  = 0f; vertices[vOffset + 3]  = color;
+                vertices[vOffset + 4]  = endX;   vertices[vOffset + 5]  = startY; vertices[vOffset + 6]  = 0f; vertices[vOffset + 7]  = color;
+                vertices[vOffset + 8]  = endX;   vertices[vOffset + 9]  = endY;   vertices[vOffset + 10] = 0f; vertices[vOffset + 11] = color;
+                vertices[vOffset + 12] = startX; vertices[vOffset + 13] = endY;   vertices[vOffset + 14] = 0f; vertices[vOffset + 15] = color;
 
 
-                short base = (short) (index * 4);
-                int iOffset = index * 6;
-                indices[iOffset] = base; indices[iOffset + 1] = (short) (base + 1); indices[iOffset + 2] = (short) (base + 2);
+                short base = (short) (index * CELL_BASE_INDEX);
+                int iOffset = index * CELL_INDEX_COUNT;
+                indices[iOffset] = base;     indices[iOffset + 1] = (short) (base + 1); indices[iOffset + 2] = (short) (base + 2);
                 indices[iOffset + 3] = base; indices[iOffset + 4] = (short) (base + 2); indices[iOffset + 5] = (short) (base + 3);
 
                 index++;
