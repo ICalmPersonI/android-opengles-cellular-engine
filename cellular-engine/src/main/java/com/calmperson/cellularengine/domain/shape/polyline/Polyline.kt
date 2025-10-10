@@ -5,6 +5,12 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList
 
 public class Polyline : Rectangle {
 
+    public companion object {
+        public fun of(id: Long, segments: ObjectArrayList<Segment>, minX: Int, minY: Int, maxX: Int, maxY: Int): Polyline {
+            return Polyline(id, minX, maxY, maxX, minY, segments)
+        }
+    }
+
     public class Segment(
         public val startX: Int,
         public val startY: Int,
@@ -25,14 +31,6 @@ public class Polyline : Rectangle {
 
         public fun copy(): Segment {
             return Segment(startX, startY, endX, endY, type)
-        }
-
-    }
-
-    public companion object {
-
-        public fun of(id: Long, segments: ObjectArrayList<Segment>, minX: Int, minY: Int, maxX: Int, maxY: Int): Polyline {
-            return Polyline(id, minX, maxY, maxX, minY, segments)
         }
 
     }

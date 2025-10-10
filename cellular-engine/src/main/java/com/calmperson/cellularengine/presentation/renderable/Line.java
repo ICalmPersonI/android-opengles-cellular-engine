@@ -2,6 +2,9 @@ package com.calmperson.cellularengine.presentation.renderable;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 
+import static java.lang.Math.max;
+import static java.lang.Math.min;
+
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Mesh;
@@ -31,17 +34,22 @@ public class Line implements Renderable {
         float color = lineColor.toFloatBits();
         float t = (thickness * cellSize) / 2;
 
+        int startX = min(startChunkX, endChunkX);
+        int startY = min(startChunkY, endChunkY);
+        int endX = max(startChunkX, endChunkX);
+        int endY = max(startChunkY, endChunkY);
+
         float left, top, right, bottom;
         if (horizontal) {
-            left =   (startChunkX * CHUNK_SIZE) * cellSize;
-            top =    (startChunkY * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize + t;
-            right =  (endChunkX * CHUNK_SIZE + CHUNK_SIZE) * cellSize;
-            bottom = (endChunkY * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize - t;
+            left =   (startX * CHUNK_SIZE) * cellSize;
+            top =    (startY * CHUNK_SIZE + (float) CHUNK_SIZE / 2) * cellSize + t;
+            right =  (endX * CHUNK_SIZE + CHUNK_SIZE) * cellSize;
+            bottom = (endY * CHUNK_SIZE + (float) CHUNK_SIZE / 2) * cellSize - t;
         } else {
-            left =   (startChunkX * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize - t;
-            top =    (startChunkY * CHUNK_SIZE + CHUNK_SIZE) * cellSize;
-            right =  (endChunkX * CHUNK_SIZE + CHUNK_SIZE / 2) * cellSize + t;
-            bottom = (endChunkY * CHUNK_SIZE) * cellSize;
+            left =   (startX * CHUNK_SIZE + (float) CHUNK_SIZE / 2) * cellSize - t;
+            top =    (startY * CHUNK_SIZE) * cellSize;
+            right =  (endX * CHUNK_SIZE + (float) CHUNK_SIZE / 2) * cellSize + t;
+            bottom = (endY * CHUNK_SIZE + CHUNK_SIZE) * cellSize;
         }
 
         vertices[0]  = left;  vertices[1]  = top;    vertices[2]  = 0f; vertices[3]  = color; //top left
