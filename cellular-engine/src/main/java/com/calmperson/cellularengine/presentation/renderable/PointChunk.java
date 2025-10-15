@@ -1,14 +1,13 @@
 package com.calmperson.cellularengine.presentation.renderable;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
-import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.cellularengine.data.repository.CellStateRepository;
+import com.calmperson.cellularengine.domain.cellstate.CellStateManager;
 
 public class PointChunk implements Renderable {
 
@@ -25,14 +24,14 @@ public class PointChunk implements Renderable {
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
 
-    public void update(byte[] state) {
+    public void update(byte[] state, byte deadCellState) {
         int index = 0;
         for (int y = 0; y < CHUNK_SIZE; y++) {
             for (int x = 0; x < CHUNK_SIZE; x++) {
                 int i = y * CHUNK_SIZE + x;
-                if (state[i] == DEAD_CELL) continue;
+                if (state[i] == deadCellState) continue;
 
-                float color = CellStateRepository.STATES[state[i]].getColor().toFloatBits();
+                float color = CellStateManager.getColor(state[i]).toFloatBits();
 
                 int vOffset = index * FLOATS_PER_POINT;
                 vertices[vOffset] = x; vertices[vOffset + 1] = y; vertices[vOffset + 2] = color;

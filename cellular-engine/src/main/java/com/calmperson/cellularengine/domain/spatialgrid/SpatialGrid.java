@@ -1,9 +1,8 @@
 package com.calmperson.cellularengine.domain.spatialgrid;
 
-import static com.calmperson.cellularengine.Constants.CELL_STATES_NUMBER;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE_LOG_2;
-import static com.calmperson.cellularengine.Constants.DEAD_CELL;
+import static com.calmperson.cellularengine.domain.cellstate.CellStateManager.CELL_STATES_NUMBER;
 
 import com.calmperson.cellularengine.domain.triplebuffer.Immutable;
 import com.calmperson.cellularengine.domain.triplebuffer.Mutable;
@@ -18,6 +17,7 @@ public class SpatialGrid implements Immutable {
     protected final byte[] EMPTY_CHUNK_ARRAY;
     protected final int[] EMPTY_CHUNK_STAT_ARRAY;
 
+    protected final byte deadCellState;
     protected final int width;
     protected final int height;
     protected final int totalWidth;
@@ -31,7 +31,8 @@ public class SpatialGrid implements Immutable {
 
     protected final int[][] statistic;
 
-    public SpatialGrid(int width, int height, int chunkSize) {
+    public SpatialGrid(byte deadCellState, int width, int height, int chunkSize) {
+        this.deadCellState = deadCellState;
         this.width = width;
         this.height = height;
         this.totalWidth = width * chunkSize;
@@ -46,41 +47,42 @@ public class SpatialGrid implements Immutable {
         this.statistic = new int[width * height][CELL_STATES_NUMBER];
 
         this.EMPTY_CHUNK_ARRAY = new byte[chunkSize * chunkSize];
-        Arrays.fill(EMPTY_CHUNK_ARRAY, DEAD_CELL);
+        Arrays.fill(EMPTY_CHUNK_ARRAY, deadCellState);
         this.EMPTY_CHUNK_STAT_ARRAY = new int[CELL_STATES_NUMBER];
 
         clear();
     }
 
-    public final long getCellState(int x, int y) {
+    public final void getNeighbors(byte[][] neighbors, int x, int y) {
         int mask  = chunkSize - 1;
         int chunkX = (x >> chunkSizeLog2);
         int chunkY = (y >> chunkSizeLog2);
         int cellX = x & mask;
         int cellY = y & mask;
 
-        if (chunkY < 0 || chunkY >= height || chunkX < 0 || chunkX >= width) return ((long) 0 << 16) | (0);
+        if (chunkY < 0 || chunkY >= height || chunkX < 0 || chunkX >= width) {
+            return;
+        }
 
         byte[] center = chunks[chunkY * width + chunkX];
 
-        byte state = center[cellY * chunkSize + cellX];
+        neighbors[1][1] = center[cellY * chunkSize + cellX];
 
-        int count = 0;
         if (cellX > 1 && cellX < CHUNK_SIZE - 2 && cellY > 1 && cellY < CHUNK_SIZE - 2) {
             int rowUp = (cellY - 1) * chunkSize;
             int rowDown = (cellY + 1) * chunkSize;
             int rowMid = cellY * chunkSize;
 
-            count += center[rowUp + (cellX - 1)] != DEAD_CELL ? 1 : 0;
-            count += center[rowUp + cellX] != DEAD_CELL ? 1 : 0;
-            count += center[rowUp + (cellX + 1)] != DEAD_CELL ? 1 : 0;
+            neighbors[0][0] = center[rowUp + (cellX - 1)];
+            neighbors[0][1] = center[rowUp + cellX];
+            neighbors[0][2] = center[rowUp + (cellX + 1)];
 
-            count += center[rowMid + (cellX - 1)] != DEAD_CELL ? 1 : 0;
-            count += center[rowMid + (cellX + 1)] != DEAD_CELL ? 1 : 0;
+            neighbors[1][0] = center[rowMid + (cellX - 1)];
+            neighbors[1][2] = center[rowMid + (cellX + 1)];
 
-            count += center[rowDown + (cellX - 1)] != DEAD_CELL ? 1 : 0;
-            count += center[rowDown + cellX] != DEAD_CELL ? 1 : 0;
-            count += center[rowDown + (cellX + 1)] != DEAD_CELL ? 1 : 0;
+            neighbors[2][0] = center[rowDown + (cellX - 1)];
+            neighbors[2][1] = center[rowDown + cellX];
+            neighbors[2][2] = center[rowDown + (cellX + 1)];
 
         } else {
             int globalXm1 = x - 1;
@@ -102,49 +104,47 @@ public class SpatialGrid implements Immutable {
 
 
             if (bottomChunk >= 0 && bottomChunk < height && leftChunk >= 0 && leftChunk < width) {
-                count += chunks[bottomChunk * width + leftChunk][by * chunkSize + lx] != DEAD_CELL ? 1 : 0;
+                neighbors[2][0] = chunks[bottomChunk * width + leftChunk][by * chunkSize + lx];
             }
             if (bottomChunk >= 0 && bottomChunk < height) {
-                count += chunks[bottomChunk * width + chunkX][by * chunkSize + cx] != DEAD_CELL ? 1 : 0;
+                neighbors[2][1] = chunks[bottomChunk * width + chunkX][by * chunkSize + cx];
             }
             if (bottomChunk >= 0 && bottomChunk < height && rightChunk >= 0 && rightChunk < width) {
-                count += chunks[bottomChunk * width + rightChunk][by * chunkSize + rx] != DEAD_CELL ? 1 : 0;
+                neighbors[2][2] = chunks[bottomChunk * width + rightChunk][by * chunkSize + rx];
             }
 
             if (leftChunk >= 0 && leftChunk < width) {
-                count += chunks[chunkY * width + leftChunk][cy * chunkSize + lx] != DEAD_CELL ? 1 : 0;
+                neighbors[1][0] = chunks[chunkY * width + leftChunk][cy * chunkSize + lx];
             }
             if (rightChunk >= 0 && rightChunk < width) {
-                count += chunks[chunkY * width + rightChunk][cy * chunkSize + rx] != DEAD_CELL ? 1 : 0;
+                neighbors[1][2] = chunks[chunkY * width + rightChunk][cy * chunkSize + rx];
             }
 
             if (topChunk >= 0 && topChunk < height && leftChunk >= 0 && leftChunk < width) {
-                count += chunks[topChunk * width + leftChunk][ty * chunkSize + lx] != DEAD_CELL ? 1 : 0;
+                neighbors[0][0] = chunks[topChunk * width + leftChunk][ty * chunkSize + lx];
             }
             if (topChunk >= 0 && topChunk < height) {
-                count += chunks[topChunk * width + chunkX][ty * chunkSize + cx] != DEAD_CELL ? 1 : 0;
+                neighbors[0][1] = chunks[topChunk * width + chunkX][ty * chunkSize + cx];
             }
             if (topChunk >= 0 && topChunk < height && rightChunk >= 0 && rightChunk < width) {
-                count += chunks[topChunk * width + rightChunk][ty * chunkSize + rx] != DEAD_CELL ? 1 : 0;
+                neighbors[0][2] = chunks[topChunk * width + rightChunk][ty * chunkSize + rx];
             }
         }
 
-        return ((long) count << 16) | (state & 0xFF);
     }
 
 
-    public final byte getValueOrDefault(int x, int y, byte def) {
+    public final byte getValueOrDefault(int x, int y) {
         int chunkX = (x >> chunkSizeLog2);
         int chunkY = (y >> chunkSizeLog2);
-        if (chunkX < 0 || chunkX >= width || chunkY < 0 || chunkY >= height) return def;
+        if (chunkX < 0 || chunkX >= width || chunkY < 0 || chunkY >= height) return deadCellState;
         int chunkIndex = chunkY * width + chunkX;
         byte[] chunk = chunks[chunkIndex];
 
         int cellX = (x & (chunkSize - 1));
         int cellY = (y & (chunkSize - 1));
-        byte value = chunk[cellY * chunkSize + cellX];
 
-        return value == DEAD_CELL ? def : value;
+        return chunk[cellY * chunkSize + cellX];
     }
 
     public byte[] getChunk(int chunkX, int chunkY) {
@@ -245,5 +245,9 @@ public class SpatialGrid implements Immutable {
     }
     public final boolean[] getIsDirtyArray() {
         return isDirty;
+    }
+
+    public byte getDeadCellState() {
+        return deadCellState;
     }
 }

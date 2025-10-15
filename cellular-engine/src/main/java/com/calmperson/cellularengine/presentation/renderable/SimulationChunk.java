@@ -1,14 +1,13 @@
 package com.calmperson.cellularengine.presentation.renderable;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
-import static com.calmperson.cellularengine.Constants.DEAD_CELL;
 
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.cellularengine.data.repository.CellStateRepository;
+import com.calmperson.cellularengine.domain.cellstate.CellStateManager;
 
 
 public class SimulationChunk implements Renderable {
@@ -34,20 +33,20 @@ public class SimulationChunk implements Renderable {
 
     private final boolean[] visited = new boolean[CHUNK_SIZE * CHUNK_SIZE];
 
-    public void update(int chunkX, int chunkY, float cellSize, byte[] state) {
+    public void update(int chunkX, int chunkY, float cellSize, byte[] state, byte deadCellState) {
         int index = 0;
         for (int y = 0; y < CHUNK_SIZE; y++) {
             for (int x = 0; x < CHUNK_SIZE; x++) {
                 int i = y * CHUNK_SIZE + x;
-                if (state[i] == DEAD_CELL || visited[i]) continue;
+                if (state[i] == deadCellState || visited[i]) continue;
 
-                int cellState = state[i];
+                byte currState = state[i];
                 int width = 1, height = 1;
 
 
                 while (x + width < CHUNK_SIZE &&
-                        state[y * CHUNK_SIZE + x + width] != DEAD_CELL &&
-                        cellState == state[y * CHUNK_SIZE + x + width] &&
+                        state[y * CHUNK_SIZE + x + width] != deadCellState &&
+                        currState == state[y * CHUNK_SIZE + x + width] &&
                         !visited[y * CHUNK_SIZE + x + width]) {
                     width++;
                 }
@@ -57,7 +56,7 @@ public class SimulationChunk implements Renderable {
                 while (y + height < CHUNK_SIZE && canExpand) {
                     for (int dx = 0; dx < width; dx++) {
                         int idx = (y + height) * CHUNK_SIZE + x + dx;
-                        if (state[idx] == DEAD_CELL || visited[idx] || state[idx] != cellState) {
+                        if (state[idx] == deadCellState || visited[idx] || state[idx] != currState) {
                             canExpand = false;
                             break;
                         }
@@ -76,7 +75,7 @@ public class SimulationChunk implements Renderable {
                 float startY = (chunkY * CHUNK_SIZE + y) * cellSize;
                 float endX = (chunkX * CHUNK_SIZE + x + width) * cellSize;
                 float endY = (chunkY * CHUNK_SIZE + y + height) * cellSize;
-                float color = CellStateRepository.STATES[cellState].getColor().toFloatBits();
+                float color = CellStateManager.getColor(currState).toFloatBits();
 
 
                 int vOffset = index * FLOATS_PER_CELL;
@@ -97,8 +96,8 @@ public class SimulationChunk implements Renderable {
 
         System.arraycopy(EMPTY_VISITED_ARRAY, 0, visited, 0, CHUNK_SIZE * CHUNK_SIZE);
 
-        mesh.setVertices(vertices, 0, index * 16);
-        mesh.setIndices(indices, 0, index * 6);
+        mesh.setVertices(vertices, 0, index * FLOATS_PER_CELL);
+        mesh.setIndices(indices, 0, index * CELL_INDEX_COUNT);
     }
 
     @Override

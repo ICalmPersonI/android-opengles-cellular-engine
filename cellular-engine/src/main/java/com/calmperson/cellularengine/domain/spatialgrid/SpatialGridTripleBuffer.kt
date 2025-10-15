@@ -4,12 +4,12 @@ import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 
 public class SpatialGridTripleBuffer(
     private val id: Short,
-    gridWidth: Int, gridHeight: Int, chunkSize: Int,
+    deadCellState: Byte, gridWidth: Int, gridHeight: Int, chunkSize: Int,
 ) : ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>() {
 
-    override var active: SpatialGrid = MutableSpatialGrid(gridWidth, gridHeight, chunkSize)
-    override var pending: SpatialGrid = MutableSpatialGrid(gridWidth, gridHeight, chunkSize)
-    override val back: MutableSpatialGrid = MutableSpatialGrid(gridWidth, gridHeight, chunkSize)
+    override var active: SpatialGrid = MutableSpatialGrid(deadCellState, gridWidth, gridHeight, chunkSize)
+    override var pending: SpatialGrid = MutableSpatialGrid(deadCellState, gridWidth, gridHeight, chunkSize)
+    override val back: MutableSpatialGrid = MutableSpatialGrid(deadCellState, gridWidth, gridHeight, chunkSize)
 
 
     override fun equals(other: Any?): Boolean {

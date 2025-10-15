@@ -82,19 +82,22 @@ class CellularFieldOnTouchListener(
 
                 val bounds = viewModel.simulationBoundsManager.get(x, y)
 
+                /*
                 if (bounds != null) {
                     viewModel.selectedSimulationId = bounds.simulationId
                 }
 
+                 */
 
-                /*
+
+
                 if (bounds != null) {
-                    openCreateNewSimulationDialog(x, y)
-                } else {
                     openSimulationControlDialog(x, y)
+                } else {
+                    openCreateNewSimulationDialog(x, y)
                 }
 
-                 */
+
 
 
             }

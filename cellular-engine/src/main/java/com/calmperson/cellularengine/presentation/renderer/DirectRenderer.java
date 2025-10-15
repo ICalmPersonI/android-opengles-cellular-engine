@@ -12,6 +12,7 @@ import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
 import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider;
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBounds;
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
 import com.calmperson.cellularengine.presentation.renderable.Arc;
@@ -64,14 +65,15 @@ public class DirectRenderer extends Renderer {
                 if (simulation == null) continue;
 
                 currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
+                SpatialGrid activeBuffer = simulation.getSpatialGridTripleBuffer().getActiveBuffer();
 
-                for (int chunkX = bounds.getLeftChunk(); chunkX <= bounds.getRightChunk(); chunkX++) {
-                    for (int chunkY = bounds.getBottomChunk(); chunkY <= bounds.getTopChunk(); chunkY++) {
+                for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+                    for (int chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
                         int normX = chunkX - bounds.getLeftChunk();
                         int normY = chunkY - bounds.getBottomChunk();
-                        byte[] chunk = simulation.getSpatialGridTripleBuffer().getActiveBuffer().getChunk(normX, normY);
+                        byte[] chunk = activeBuffer.getChunk(normX, normY);
                         if (chunk == null) continue;
-                        simulationChunk.update(chunkX, chunkY, CELL_SIZE, chunk);
+                        simulationChunk.update(chunkX, chunkY, CELL_SIZE, chunk, activeBuffer.getDeadCellState());
                         simulationChunk.render(shapeShaderProgram);
                     }
                 }

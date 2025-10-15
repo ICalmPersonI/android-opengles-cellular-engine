@@ -10,9 +10,4 @@ public class Constants {
     public final static int MIN_CHUNKS_Y = (int) Math.ceil(Integer.MIN_VALUE / (double) CHUNK_SIZE);
     public final static int MAX_CHUNKS_Y = (int) Math.ceil(Integer.MAX_VALUE / (double) CHUNK_SIZE);
 
-    public final static int CELL_STATES_NUMBER = Byte.MAX_VALUE * 2; //254
-
-    public final static byte DEAD_CELL = 0;
-    public final static byte DEFAULT_CELL_STATE = 1;
-
 }

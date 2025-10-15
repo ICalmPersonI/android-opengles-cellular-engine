@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.calmperson.cellularengine.domain.cellstate.CellStateManager;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.presentation.renderable.PointChunk;
 
@@ -24,7 +25,7 @@ public class CachedObject {
         this.chunks = new FrameBuffer[this.width][this.height];
         for (int x = 0; x < this.width; x++) {
             for (int y = 0; y < this.height; y++) {
-                FrameBuffer fb = new FrameBuffer(Pixmap.Format.RGBA8888, CHUNK_SIZE, CHUNK_SIZE, false);
+                FrameBuffer fb = new FrameBuffer(Pixmap.Format.RGBA8888, CHUNK_SIZE, CHUNK_SIZE, true);
                 fb.getColorBufferTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
                 chunks[x][y] = fb;
             }
@@ -38,9 +39,10 @@ public class CachedObject {
 
     public void update(
             SpatialGrid grid,
-            PointChunk pointChunk, ShaderProgram pointShaderProgram,
-            Color backgroundColor
+            PointChunk pointChunk, ShaderProgram pointShaderProgram
     ) {
+        byte deadCellState = grid.getDeadCellState();
+        Color backgroundColor = CellStateManager.getColor(deadCellState);
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 int index = y * width + x;
@@ -50,9 +52,9 @@ public class CachedObject {
                     FrameBuffer fb = chunks[x][y];
 
                     fb.begin();
-                    Gdx.gl.glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, 1f);
+                    //Gdx.gl.glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, 1f);
                     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-                    pointChunk.update(chunk);
+                    pointChunk.update(chunk, deadCellState);
                     pointChunk.render(pointShaderProgram);
                     fb.end();
 

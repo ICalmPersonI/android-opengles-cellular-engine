@@ -9,8 +9,8 @@ public class MutableSpatialGrid extends SpatialGrid implements Mutable {
 
     private final boolean[] hasChanged;
 
-    public MutableSpatialGrid(int width, int height, int chunkSize) {
-        super(width, height, chunkSize);
+    public MutableSpatialGrid(byte deadCellState, int width, int height, int chunkSize) {
+        super(deadCellState, width, height, chunkSize);
         this.hasChanged = new boolean[this.width * this.height];
         this.EMPTY_HAS_CHANGED_CHUNK_ARRAY = new boolean[this.width * this.height];
         clear(true);

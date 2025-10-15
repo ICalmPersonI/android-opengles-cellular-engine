@@ -156,8 +156,6 @@ public class CellularField(
 
     override fun render() {
         profiler.reset()
-
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT or GL20.GL_DEPTH_BUFFER_BIT)
         renderBackground()
 
         Gdx.gl.glEnable(GL20.GL_BLEND)
@@ -176,7 +174,7 @@ public class CellularField(
         directRenderer.setCameraProjection(worldCamera.combined)
 
         if (doesCellEqualPixel()) {
-            cachedRenderer.updateCache(pointShaderProgram, config.backgroundColor)
+            cachedRenderer.updateCache(pointShaderProgram)
             cachedRenderer.renderCache(metaChunkShaderProgram)
         } else {
             directRenderer.renderSimulations(shapeShaderProgram)
@@ -245,6 +243,11 @@ public class CellularField(
 
     private fun renderBackground() {
         val color = config.backgroundColor
+        Gdx.gl.glViewport(
+            0, 0,
+            worldCamera.viewportWidth.toInt(), worldCamera.viewportHeight.toInt()
+        )
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT or GL20.GL_DEPTH_BUFFER_BIT)
         Gdx.gl.glClearColor(color.r, color.g, color.b, 1f)
     }
 

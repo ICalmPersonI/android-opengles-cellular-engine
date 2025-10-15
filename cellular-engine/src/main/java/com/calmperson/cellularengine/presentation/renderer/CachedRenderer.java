@@ -2,7 +2,6 @@ package com.calmperson.cellularengine.presentation.renderer;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
@@ -54,7 +53,7 @@ public class CachedRenderer extends Renderer {
         blankTexture = new Texture(blankPixmap);
     }
 
-    public void updateCache(ShaderProgram pointShaderProgram, Color backgroundColor) {
+    public void updateCache(ShaderProgram pointShaderProgram) {
 
         AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
@@ -78,8 +77,7 @@ public class CachedRenderer extends Renderer {
                 CachedObject cachedObject = objectCache.getOrCreate(simId, width, height);
                 cachedObject.update(
                         simulation.getSpatialGridTripleBuffer().getActiveBuffer(),
-                        pointChunk, pointShaderProgram,
-                        backgroundColor
+                        pointChunk, pointShaderProgram
                 );
             }
 
