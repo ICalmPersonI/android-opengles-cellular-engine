@@ -7,7 +7,7 @@ import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.cellularengine.domain.cellstate.CellStateManager;
+import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry;
 
 public class PointChunk implements Renderable {
 
@@ -31,7 +31,7 @@ public class PointChunk implements Renderable {
                 int i = y * CHUNK_SIZE + x;
                 if (state[i] == deadCellState) continue;
 
-                float color = CellStateManager.getColor(state[i]).toFloatBits();
+                float color = CellStateRegistry.getColor(state[i]).toFloatBits();
 
                 int vOffset = index * FLOATS_PER_POINT;
                 vertices[vOffset] = x; vertices[vOffset + 1] = y; vertices[vOffset + 2] = color;

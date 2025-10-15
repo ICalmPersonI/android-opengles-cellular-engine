@@ -9,7 +9,7 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.cellularengine.domain.cellstate.CellStateManager;
+import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.presentation.renderable.PointChunk;
 
@@ -42,7 +42,7 @@ public class CachedObject {
             PointChunk pointChunk, ShaderProgram pointShaderProgram
     ) {
         byte deadCellState = grid.getDeadCellState();
-        Color backgroundColor = CellStateManager.getColor(deadCellState);
+        Color backgroundColor = CellStateRegistry.getColor(deadCellState);
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 int index = y * width + x;

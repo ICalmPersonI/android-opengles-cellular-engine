@@ -7,7 +7,7 @@ import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.cellularengine.domain.cellstate.CellStateManager;
+import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry;
 
 
 public class SimulationChunk implements Renderable {
@@ -75,7 +75,7 @@ public class SimulationChunk implements Renderable {
                 float startY = (chunkY * CHUNK_SIZE + y) * cellSize;
                 float endX = (chunkX * CHUNK_SIZE + x + width) * cellSize;
                 float endY = (chunkY * CHUNK_SIZE + y + height) * cellSize;
-                float color = CellStateManager.getColor(currState).toFloatBits();
+                float color = CellStateRegistry.getColor(currState).toFloatBits();
 
 
                 int vOffset = index * FLOATS_PER_CELL;

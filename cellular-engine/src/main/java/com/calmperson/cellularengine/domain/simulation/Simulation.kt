@@ -1,6 +1,7 @@
 package com.calmperson.cellularengine.domain.simulation
 
 import com.calmperson.cellularengine.Constants.CHUNK_SIZE
+import com.calmperson.cellularengine.domain.rule.RuleFunction
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocket
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
@@ -31,6 +32,7 @@ public class Simulation {
         id: Short,
         width: Int, height: Int,
         coroutineScope: CoroutineScope,
+        ruleFunction: RuleFunction
     ) {
         this.id = id
 
@@ -44,7 +46,8 @@ public class Simulation {
         this.rightSocket = SimulationSocket(id, SimulationSocketSide.RIGHT,spatialGridTripleBuffer.back.totalHeight)
         this.bottomSocket = SimulationSocket(id, SimulationSocketSide.BOTTOM,spatialGridTripleBuffer.back.totalWidth)
 
-        this.simulationController = SimulationController(coroutineScope, spatialGridTripleBuffer)
+        val nextGenerationProcessor = SimulationNextGenerationProcessor(spatialGridTripleBuffer, ruleFunction)
+        this.simulationController = SimulationController(coroutineScope, spatialGridTripleBuffer, nextGenerationProcessor)
 
 
 

@@ -16,14 +16,13 @@ import kotlin.system.measureTimeMillis
 public class SimulationController(
     private val coroutineScope: CoroutineScope,
     private val tripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>,
+    private val nextGenerationProcessor: SimulationNextGenerationProcessor
 ) {
 
     public companion object {
         private val TAG: String? = SimulationController::class.simpleName
         private const val BASE_DELAY_DURATION: Long = 10L
     }
-
-    private val nextGenerationProcessor = SimulationNextGenerationProcessor(tripleBuffer)
 
     private var job: Job? = null
     private var delayDuration: Long = BASE_DELAY_DURATION

@@ -2,7 +2,7 @@ package com.calmperson.cellularengine.domain.spatialgrid;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE_LOG_2;
-import static com.calmperson.cellularengine.domain.cellstate.CellStateManager.CELL_STATES_NUMBER;
+import static com.calmperson.cellularengine.domain.cellstate.CellStateRegistry.CELL_STATES_NUMBER;
 
 import com.calmperson.cellularengine.domain.triplebuffer.Immutable;
 import com.calmperson.cellularengine.domain.triplebuffer.Mutable;

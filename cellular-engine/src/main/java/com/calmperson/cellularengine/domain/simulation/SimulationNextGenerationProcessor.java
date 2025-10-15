@@ -5,12 +5,10 @@ import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getX;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getY;
 import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
 
-import com.calmperson.cellularengine.domain.cellstate.CellStateManager;
+import com.calmperson.cellularengine.domain.rule.RuleFunction;
 import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
-
-import java.util.BitSet;
 
 public class SimulationNextGenerationProcessor {
     private final static int CANDIDATES_BUFFER_SIZE = (CHUNK_SIZE + 4) * (CHUNK_SIZE + 4) * 6;
@@ -21,21 +19,21 @@ public class SimulationNextGenerationProcessor {
     private int candidatesBufferIndex = 0;
 
     private final ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid> tripleBuffer;
+    private final RuleFunction rule;
     private final byte deadCellState;
-    private final BitSet[] processed;
+    private final boolean[][] processed;
 
-    public SimulationNextGenerationProcessor(ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid> tripleBuffer) {
+    public SimulationNextGenerationProcessor(
+            ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid> tripleBuffer,
+            RuleFunction rule
+    ) {
         this.tripleBuffer = tripleBuffer;
+        this.rule = rule;
         this.deadCellState = tripleBuffer.getBack().getDeadCellState();
-        this.processed = new BitSet[tripleBuffer.getBack().getTotalWidth()];
-        for (int i = 0; i < processed.length; i++) {
-            processed[i] = new BitSet();
-        }
+        this.processed = new boolean[tripleBuffer.getBack().getTotalWidth()][tripleBuffer.getBack().getTotalHeight()];
     }
 
     public final void processNextGeneration() {
-        clearProcessedBitSet();
-
         SpatialGrid curr = tripleBuffer.getCurrentReadBuffer();
         MutableSpatialGrid next = tripleBuffer.getBack();
         int width = curr.getWidth();
@@ -66,44 +64,45 @@ public class SimulationNextGenerationProcessor {
                 int x = chunkX * CHUNK_SIZE + localX;
                 int y = chunkY * CHUNK_SIZE + localY;
 
-                if (x - 1 >= 0 && y - 1 >= 0 && !processed[x - 1].get(y - 1)) {
+                if (x - 1 >= 0 && y - 1 >= 0 && !processed[x - 1][y - 1]) {
                     candidatesBuffer[candidatesBufferIndex++] = pack(x - 1, y - 1);
-                    processed[x - 1].set(y - 1);
+                    processed[x - 1][y - 1] = true;
                 }
-                if ( y - 1 >= 0 && !processed[x].get(y - 1)) {
+                if (y - 1 >= 0 && !processed[x][y - 1]) {
                     candidatesBuffer[candidatesBufferIndex++] = pack(x, y - 1);
-                    processed[x].set(y - 1);
+                    processed[x][y - 1] = true;
                 }
-                if (x + 1 < gridWidth && y - 1 >= 0 && !processed[x + 1].get(y - 1)) {
+                if (x + 1 < gridWidth && y - 1 >= 0 && !processed[x + 1][y - 1]) {
                     candidatesBuffer[candidatesBufferIndex++] = pack(x + 1, y - 1);
-                    processed[x + 1].set(y - 1);
+                    processed[x + 1][y - 1] = true;
                 }
 
-                if (x - 1 >= 0 && !processed[x - 1].get(y)) {
+                if (x - 1 >= 0 && !processed[x - 1][y]) {
                     candidatesBuffer[candidatesBufferIndex++] = pack(x - 1, y);
-                    processed[x - 1].set(y);
+                    processed[x - 1][y] = true;
                 }
-                if (!processed[x].get(y)) {
+                if (!processed[x][y]) {
                     candidatesBuffer[candidatesBufferIndex++] = pack(x, y);
-                    processed[x].set(y);
+                    processed[x][y] = true;
                 }
-                if (x + 1 < gridWidth && !processed[x + 1].get(y)) {
+                if (x + 1 < gridWidth && !processed[x + 1][y]) {
                     candidatesBuffer[candidatesBufferIndex++] = pack(x + 1, y);
-                    processed[x + 1].set(y);
+                    processed[x + 1][y] = true;
                 }
 
-                if (x - 1 >= 0 && y + 1 < gridHeigh && !processed[x - 1].get(y + 1)) {
+                if (x - 1 >= 0 && y + 1 < gridHeigh && !processed[x - 1][y + 1]) {
                     candidatesBuffer[candidatesBufferIndex++] = pack(x - 1, y + 1);
-                    processed[x - 1].set(y + 1);
+                    processed[x - 1][y + 1] = true;
                 }
-                if (y + 1 < gridHeigh && !processed[x].get(y + 1)) {
+                if (y + 1 < gridHeigh && !processed[x][y + 1]) {
                     candidatesBuffer[candidatesBufferIndex++] = pack(x, y + 1);
-                    processed[x].set(y + 1);
+                    processed[x][y + 1] = true;
                 }
-                if (x + 1 < gridWidth && y + 1 < gridHeigh && !processed[x + 1].get(y + 1)) {
+                if (x + 1 < gridWidth && y + 1 < gridHeigh && !processed[x + 1][y + 1]) {
                     candidatesBuffer[candidatesBufferIndex++] = pack(x + 1, y + 1);
-                    processed[x + 1].set(y + 1);
+                    processed[x + 1][y + 1] = true;
                 }
+
 
             }
         }
@@ -118,15 +117,9 @@ public class SimulationNextGenerationProcessor {
             int x = getX(candidatesBuffer[i]);
             int y = getY(candidatesBuffer[i]);
             curr.getNeighbors(neighborsBuffer, x, y);
-            byte nextState = CellStateManager.nextState(neighborsBuffer);
+            byte nextState = rule.apply(neighborsBuffer);
             next.put(x, y, nextState);
-        }
-    }
-
-    private void clearProcessedBitSet() {
-        int m = processed.length;
-        for (int i = 0; i < m; i++) {
-            processed[i].clear();
+            processed[x][y] = false;
         }
     }
 
