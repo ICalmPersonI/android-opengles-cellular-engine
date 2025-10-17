@@ -12,18 +12,18 @@ public class RuleRegistry {
                 "gameOfLife",
                 (neighbors -> {
                     int count = 0;
-                    byte currState = neighbors[1][1];
+                    byte currState = neighbors[4];
 
-                    count += neighbors[0][0] == 1 ? 1 : 0;
-                    count += neighbors[0][1] == 1 ? 1 : 0;
-                    count += neighbors[0][2] == 1 ? 1 : 0;
+                    count += neighbors[0] == 1 ? 1 : 0;
+                    count += neighbors[1] == 1 ? 1 : 0;
+                    count += neighbors[2] == 1 ? 1 : 0;
 
-                    count += neighbors[1][0] == 1 ? 1 : 0;
-                    count += neighbors[1][2] == 1 ? 1 : 0;
+                    count += neighbors[3] == 1 ? 1 : 0;
+                    count += neighbors[5] == 1 ? 1 : 0;
 
-                    count += neighbors[2][0] == 1 ? 1 : 0;
-                    count += neighbors[2][1] == 1 ? 1 : 0;
-                    count += neighbors[2][2] == 1 ? 1 : 0;
+                    count += neighbors[6] == 1 ? 1 : 0;
+                    count += neighbors[7] == 1 ? 1 : 0;
+                    count += neighbors[8] == 1 ? 1 : 0;
 
                     if (currState == 0 && count == 3) return (byte) 1;
                     if (currState == 1 && (count < 2 || count > 3)) return (byte) 0;

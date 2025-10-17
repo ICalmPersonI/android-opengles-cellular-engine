@@ -52,7 +52,7 @@ public class Grid implements Renderable {
 
         float x1 = CHUNK_SIZE * CELL_SIZE;
         float y1 = CHUNK_SIZE * CELL_SIZE;
-        for (int row = 0; row <= CHUNK_SIZE; row++) {
+        for (int row = 0; row < CHUNK_SIZE; row++) {
             float y = row * CELL_SIZE;
             float x0 = 1f;
 
@@ -67,7 +67,7 @@ public class Grid implements Renderable {
             gridVertices[vIndex++] = gridColor;
         }
 
-        for (int col = 0; col <= CHUNK_SIZE; col++) {
+        for (int col = 0; col < CHUNK_SIZE; col++) {
             float x = col * CELL_SIZE;
             float y0 = 1f;
 

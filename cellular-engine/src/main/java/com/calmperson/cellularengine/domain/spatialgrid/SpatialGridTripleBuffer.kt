@@ -22,4 +22,8 @@ public class SpatialGridTripleBuffer(
         return id.toInt()
     }
 
+    public fun getCurrentReadBuffer(): SpatialGrid {
+        return if (hasChanged.get()) pending else active
+    }
+
 }

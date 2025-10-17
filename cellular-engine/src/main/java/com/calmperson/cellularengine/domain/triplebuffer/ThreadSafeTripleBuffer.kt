@@ -28,8 +28,4 @@ public abstract class ThreadSafeTripleBuffer<T : Immutable, E : Mutable> {
         return active
     }
 
-    public fun getCurrentReadBuffer(): T {
-        return if (hasChanged.get()) pending else active
-    }
-
 }

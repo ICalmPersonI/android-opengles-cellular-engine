@@ -16,7 +16,8 @@ import kotlin.system.measureTimeMillis
 public class SimulationController(
     private val coroutineScope: CoroutineScope,
     private val tripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>,
-    private val nextGenerationProcessor: SimulationNextGenerationProcessor
+    private val intraChunkProcessor: IntraChunkProcessor,
+    private val chunkBoundariesProcessor: ChunkBoundariesProcessor
 ) {
 
     public companion object {
@@ -37,10 +38,11 @@ public class SimulationController(
         job = coroutineScope.launch(Dispatchers.Default) {
 
             while (_isRunning.get()) {
-                tripleBuffer.back.clear(true)
+                tripleBuffer.back.clear()
 
                 val duration = measureTimeMillis {
-                    nextGenerationProcessor.processNextGeneration()
+                    intraChunkProcessor.process()
+                    chunkBoundariesProcessor.process()
                 }
                 Gdx.app.log(TAG, "Gen step took $duration ms.")
 

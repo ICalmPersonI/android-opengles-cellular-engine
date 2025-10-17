@@ -46,8 +46,9 @@ public class Simulation {
         this.rightSocket = SimulationSocket(id, SimulationSocketSide.RIGHT,spatialGridTripleBuffer.back.totalHeight)
         this.bottomSocket = SimulationSocket(id, SimulationSocketSide.BOTTOM,spatialGridTripleBuffer.back.totalWidth)
 
-        val nextGenerationProcessor = SimulationNextGenerationProcessor(spatialGridTripleBuffer, ruleFunction)
-        this.simulationController = SimulationController(coroutineScope, spatialGridTripleBuffer, nextGenerationProcessor)
+        val intraChunkProcessor = IntraChunkProcessor(spatialGridTripleBuffer, ruleFunction)
+        val chunkBoundariesProcessor = ChunkBoundariesProcessor(spatialGridTripleBuffer, ruleFunction)
+        this.simulationController = SimulationController(coroutineScope, spatialGridTripleBuffer, intraChunkProcessor, chunkBoundariesProcessor)
 
 
 

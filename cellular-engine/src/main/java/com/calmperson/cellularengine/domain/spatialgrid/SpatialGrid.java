@@ -15,7 +15,7 @@ import java.util.Arrays;
 public class SpatialGrid implements Immutable {
 
     protected final byte[] EMPTY_CHUNK_ARRAY;
-    protected final int[] EMPTY_CHUNK_STAT_ARRAY;
+    protected final boolean[] EMPTY_IS_DIRTY_ARRAY;
 
     protected final byte deadCellState;
     protected final int width;
@@ -24,9 +24,9 @@ public class SpatialGrid implements Immutable {
     protected final int totalHeight;
     protected final int chunkSize;
     protected final int chunkSizeLog2;
-    protected final byte[][] chunks;
 
-    private final boolean[] isDirty;
+    protected byte[][] chunks;
+    protected boolean[] isDirty;
     private final boolean[] isStable;
 
     protected final int[][] statistic;
@@ -48,12 +48,21 @@ public class SpatialGrid implements Immutable {
 
         this.EMPTY_CHUNK_ARRAY = new byte[chunkSize * chunkSize];
         Arrays.fill(EMPTY_CHUNK_ARRAY, deadCellState);
-        this.EMPTY_CHUNK_STAT_ARRAY = new int[CELL_STATES_NUMBER];
-
-        clear();
+        this.EMPTY_IS_DIRTY_ARRAY = new boolean[width * height];
+        for (int i = 0; i < width * height; i++) {
+            System.arraycopy(EMPTY_CHUNK_ARRAY, 0, chunks[i], 0, chunkSize * chunkSize);
+        }
     }
 
-    public final void getNeighbors(byte[][] neighbors, int x, int y) {
+    public final void getNeighborsIntraChunk(byte[] neighbors, int chunkX, int chunkY, int i) {
+        byte[] chunk = chunks[chunkY * width + chunkX];
+
+        neighbors[0] = chunk[i - CHUNK_SIZE - 1]; neighbors[1] = chunk[i - CHUNK_SIZE]; neighbors[2] = chunk[i - CHUNK_SIZE + 1];
+        neighbors[3] = chunk[i - 1];              neighbors[4] = chunk[i];              neighbors[5] = chunk[i + 1];
+        neighbors[6] = chunk[i + CHUNK_SIZE - 1]; neighbors[7] = chunk[i + CHUNK_SIZE]; neighbors[8] = chunk[i + CHUNK_SIZE + 1];
+    }
+
+    public final void getNeighbors(byte[] neighbors, int x, int y) {
         int mask  = chunkSize - 1;
         int chunkX = (x >> chunkSizeLog2);
         int chunkY = (y >> chunkSizeLog2);
@@ -66,23 +75,23 @@ public class SpatialGrid implements Immutable {
 
         byte[] center = chunks[chunkY * width + chunkX];
 
-        neighbors[1][1] = center[cellY * chunkSize + cellX];
+        neighbors[4] = center[cellY * chunkSize + cellX];
 
         if (cellX > 1 && cellX < CHUNK_SIZE - 2 && cellY > 1 && cellY < CHUNK_SIZE - 2) {
             int rowUp = (cellY - 1) * chunkSize;
             int rowDown = (cellY + 1) * chunkSize;
             int rowMid = cellY * chunkSize;
 
-            neighbors[0][0] = center[rowUp + (cellX - 1)];
-            neighbors[0][1] = center[rowUp + cellX];
-            neighbors[0][2] = center[rowUp + (cellX + 1)];
+            neighbors[0] = center[rowUp + (cellX - 1)];
+            neighbors[1] = center[rowUp + cellX];
+            neighbors[2] = center[rowUp + (cellX + 1)];
 
-            neighbors[1][0] = center[rowMid + (cellX - 1)];
-            neighbors[1][2] = center[rowMid + (cellX + 1)];
+            neighbors[3] = center[rowMid + (cellX - 1)];
+            neighbors[5] = center[rowMid + (cellX + 1)];
 
-            neighbors[2][0] = center[rowDown + (cellX - 1)];
-            neighbors[2][1] = center[rowDown + cellX];
-            neighbors[2][2] = center[rowDown + (cellX + 1)];
+            neighbors[6] = center[rowDown + (cellX - 1)];
+            neighbors[7] = center[rowDown + cellX];
+            neighbors[8] = center[rowDown + (cellX + 1)];
 
         } else {
             int globalXm1 = x - 1;
@@ -104,30 +113,30 @@ public class SpatialGrid implements Immutable {
 
 
             if (bottomChunk >= 0 && bottomChunk < height && leftChunk >= 0 && leftChunk < width) {
-                neighbors[2][0] = chunks[bottomChunk * width + leftChunk][by * chunkSize + lx];
+                neighbors[0] = chunks[bottomChunk * width + leftChunk][by * chunkSize + lx];
             }
             if (bottomChunk >= 0 && bottomChunk < height) {
-                neighbors[2][1] = chunks[bottomChunk * width + chunkX][by * chunkSize + cx];
+                neighbors[1] = chunks[bottomChunk * width + chunkX][by * chunkSize + cx];
             }
             if (bottomChunk >= 0 && bottomChunk < height && rightChunk >= 0 && rightChunk < width) {
-                neighbors[2][2] = chunks[bottomChunk * width + rightChunk][by * chunkSize + rx];
+                neighbors[2] = chunks[bottomChunk * width + rightChunk][by * chunkSize + rx];
             }
 
             if (leftChunk >= 0 && leftChunk < width) {
-                neighbors[1][0] = chunks[chunkY * width + leftChunk][cy * chunkSize + lx];
+                neighbors[3] = chunks[chunkY * width + leftChunk][cy * chunkSize + lx];
             }
             if (rightChunk >= 0 && rightChunk < width) {
-                neighbors[1][2] = chunks[chunkY * width + rightChunk][cy * chunkSize + rx];
+                neighbors[5] = chunks[chunkY * width + rightChunk][cy * chunkSize + rx];
             }
 
             if (topChunk >= 0 && topChunk < height && leftChunk >= 0 && leftChunk < width) {
-                neighbors[0][0] = chunks[topChunk * width + leftChunk][ty * chunkSize + lx];
+                neighbors[6] = chunks[topChunk * width + leftChunk][ty * chunkSize + lx];
             }
             if (topChunk >= 0 && topChunk < height) {
-                neighbors[0][1] = chunks[topChunk * width + chunkX][ty * chunkSize + cx];
+                neighbors[7] = chunks[topChunk * width + chunkX][ty * chunkSize + cx];
             }
             if (topChunk >= 0 && topChunk < height && rightChunk >= 0 && rightChunk < width) {
-                neighbors[0][2] = chunks[topChunk * width + rightChunk][ty * chunkSize + rx];
+                neighbors[8] = chunks[topChunk * width + rightChunk][ty * chunkSize + rx];
             }
         }
 
@@ -162,7 +171,6 @@ public class SpatialGrid implements Immutable {
     }
 
     public boolean isChunkDirty(int index) {
-        //if (index < 0 || index >= width * height) return false;
         return isDirty[index];
     }
 
@@ -194,48 +202,20 @@ public class SpatialGrid implements Immutable {
         return totalHeight;
     }
 
-    public final int[] summaryStatistic() {
-        int[] res = new int[CELL_STATES_NUMBER];
-        for (int i = 0; i < this.width * this.height; i++) {
-            for (int j = 0; j < CELL_STATES_NUMBER; j++) {
-                res[j] += statistic[i][j];
-            }
-        }
-        return res;
-    }
-
     @Override
     public void copyFrom(@NotNull Mutable mutable) {
         MutableSpatialGrid grid = (MutableSpatialGrid) mutable;
-        byte[][] fromGrid = grid.getChunks();
-        int[][] fromStatistic = grid.getStatistic();
-        for (int i = 0; i < this.width * this.height; i++) {
 
-            boolean isChunkDirty = grid.hasChanged(i);
-            isStable[i] = !isChunkDirty;
-            isDirty[i] = isChunkDirty;
+        boolean[] tempDirties = this.isDirty;
+        this.isDirty = grid.isDirty;
+        grid.isDirty = tempDirties;
 
-            if (isChunkDirty) {
-                int[] temp = this.statistic[i];
-                this.statistic[i] = fromStatistic[i];
-                fromStatistic[i] = temp;
-            }
+        byte[][] tempChunks = this.chunks;
+        this.chunks = grid.chunks;
+        grid.chunks = tempChunks;
 
-            byte[] temp = this.chunks[i];
-            this.chunks[i] = fromGrid[i];
-            fromGrid[i] = temp;
-
-        }
     }
 
-    private void clear() {
-        Arrays.fill(isStable, false);
-        Arrays.fill(isDirty, true);
-        for (int i = 0; i < this.width * this.height; i++) {
-            System.arraycopy(EMPTY_CHUNK_STAT_ARRAY, 0, statistic[i], 0, Byte.MAX_VALUE);
-            System.arraycopy(EMPTY_CHUNK_ARRAY, 0, chunks[i], 0, chunkSize * chunkSize);
-        }
-    }
 
     protected final byte[][] getChunks() {
         return chunks;
