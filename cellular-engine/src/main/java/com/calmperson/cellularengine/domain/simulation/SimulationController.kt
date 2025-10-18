@@ -17,7 +17,7 @@ public class SimulationController(
     private val coroutineScope: CoroutineScope,
     private val tripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>,
     private val intraChunkProcessor: IntraChunkProcessor,
-    private val chunkBoundariesProcessor: ChunkBoundariesProcessor
+    private val chunksBoundariesProcessor: ChunksBoundariesProcessor
 ) {
 
     public companion object {
@@ -42,7 +42,7 @@ public class SimulationController(
 
                 val duration = measureTimeMillis {
                     intraChunkProcessor.process()
-                    chunkBoundariesProcessor.process()
+                    chunksBoundariesProcessor.process()
                 }
                 Gdx.app.log(TAG, "Gen step took $duration ms.")
 

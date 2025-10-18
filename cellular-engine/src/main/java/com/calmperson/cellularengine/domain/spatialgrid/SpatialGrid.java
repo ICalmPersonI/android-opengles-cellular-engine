@@ -14,20 +14,29 @@ import java.util.Arrays;
 
 public class SpatialGrid implements Immutable {
 
-    protected final byte[] EMPTY_CHUNK_ARRAY;
-    protected final boolean[] EMPTY_IS_DIRTY_ARRAY;
+    private static final int NW = -CHUNK_SIZE - 1;
+    private static final int N  = -CHUNK_SIZE;
+    private static final int NE = -CHUNK_SIZE + 1;
+    private static final int W  = -1;
+    private static final int C  = 0;
+    private static final int E  = 1;
+    private static final int SW = CHUNK_SIZE - 1;
+    private static final int S  = CHUNK_SIZE;
+    private static final int SE = CHUNK_SIZE + 1;
 
     protected final byte deadCellState;
     protected final int width;
     protected final int height;
+    protected final int flatSize;
     protected final int totalWidth;
     protected final int totalHeight;
     protected final int chunkSize;
+    protected final int flatChunkSize;
     protected final int chunkSizeLog2;
 
     protected byte[][] chunks;
     protected boolean[] isDirty;
-    private final boolean[] isStable;
+    protected final boolean[] isStable;
 
     protected final int[][] statistic;
 
@@ -35,113 +44,84 @@ public class SpatialGrid implements Immutable {
         this.deadCellState = deadCellState;
         this.width = width;
         this.height = height;
+        this.flatSize = width * height;
         this.totalWidth = width * chunkSize;
         this.totalHeight = height * chunkSize;
         this.chunkSize = chunkSize;
+        this.flatChunkSize = chunkSize * chunkSize;
         this.chunkSizeLog2 = CHUNK_SIZE_LOG_2;
-        this.chunks = new byte[width * height][chunkSize * chunkSize];
+        this.chunks = new byte[flatSize][flatChunkSize];
 
-        this.isDirty = new boolean[width * height];
-        this.isStable = new boolean[width * height];
+        this.isDirty = new boolean[flatSize];
+        this.isStable = new boolean[flatSize];
 
-        this.statistic = new int[width * height][CELL_STATES_NUMBER];
+        this.statistic = new int[flatSize][CELL_STATES_NUMBER];
 
-        this.EMPTY_CHUNK_ARRAY = new byte[chunkSize * chunkSize];
-        Arrays.fill(EMPTY_CHUNK_ARRAY, deadCellState);
-        this.EMPTY_IS_DIRTY_ARRAY = new boolean[width * height];
-        for (int i = 0; i < width * height; i++) {
-            System.arraycopy(EMPTY_CHUNK_ARRAY, 0, chunks[i], 0, chunkSize * chunkSize);
+        Arrays.fill(isDirty, false);
+        for (int i = 0; i < flatSize; i++) {
+            Arrays.fill(chunks[i], deadCellState);
         }
     }
 
-    public final void getNeighborsIntraChunk(byte[] neighbors, int chunkX, int chunkY, int i) {
-        byte[] chunk = chunks[chunkY * width + chunkX];
+    public final void loadIntraChunkNeighborsForIndex(byte[] neighbors, int chunkIndex, int localIndex) {
+        byte[] chunk = chunks[chunkIndex];
 
-        neighbors[0] = chunk[i - CHUNK_SIZE - 1]; neighbors[1] = chunk[i - CHUNK_SIZE]; neighbors[2] = chunk[i - CHUNK_SIZE + 1];
-        neighbors[3] = chunk[i - 1];              neighbors[4] = chunk[i];              neighbors[5] = chunk[i + 1];
-        neighbors[6] = chunk[i + CHUNK_SIZE - 1]; neighbors[7] = chunk[i + CHUNK_SIZE]; neighbors[8] = chunk[i + CHUNK_SIZE + 1];
+        neighbors[0] = chunk[localIndex + NW];
+        neighbors[1] = chunk[localIndex + N];
+        neighbors[2] = chunk[localIndex + NE];
+        neighbors[3] = chunk[localIndex + W];
+        neighbors[4] = chunk[localIndex + C];
+        neighbors[5] = chunk[localIndex + E];
+        neighbors[6] = chunk[localIndex + SW];
+        neighbors[7] = chunk[localIndex + S];
+        neighbors[8] = chunk[localIndex + SE];
     }
 
-    public final void getNeighbors(byte[] neighbors, int x, int y) {
-        int mask  = chunkSize - 1;
-        int chunkX = (x >> chunkSizeLog2);
-        int chunkY = (y >> chunkSizeLog2);
-        int cellX = x & mask;
-        int cellY = y & mask;
+    public final void loadNeighbors(byte[] neighbors, int x, int y) {
+        int mask = chunkSize - 1;
 
-        if (chunkY < 0 || chunkY >= height || chunkX < 0 || chunkX >= width) {
-            return;
-        }
+        int xm1 = x - 1, xp1 = x + 1;
+        int ym1 = y - 1, yp1 = y + 1;
 
-        byte[] center = chunks[chunkY * width + chunkX];
+        int xM1Mask = xm1 & mask, xMask = x & mask, xP1Mask = xp1 & mask;
+        int yM1Mask = ym1 & mask, yMask = y & mask, yP1Mask = yp1 & mask;
 
-        neighbors[4] = center[cellY * chunkSize + cellX];
+        int topRow    = ym1 >> chunkSizeLog2;
+        int midRow    = y   >> chunkSizeLog2;
+        int bottomRow = yp1 >> chunkSizeLog2;
 
-        if (cellX > 1 && cellX < CHUNK_SIZE - 2 && cellY > 1 && cellY < CHUNK_SIZE - 2) {
-            int rowUp = (cellY - 1) * chunkSize;
-            int rowDown = (cellY + 1) * chunkSize;
-            int rowMid = cellY * chunkSize;
+        int leftCol   = xm1 >> chunkSizeLog2;
+        int midCol    = x   >> chunkSizeLog2;
+        int rightCol  = xp1 >> chunkSizeLog2;
 
-            neighbors[0] = center[rowUp + (cellX - 1)];
-            neighbors[1] = center[rowUp + cellX];
-            neighbors[2] = center[rowUp + (cellX + 1)];
+        int tlChunk = topRow * width + leftCol;
+        int tChunk  = topRow * width + midCol;
+        int trChunk = topRow * width + rightCol;
 
-            neighbors[3] = center[rowMid + (cellX - 1)];
-            neighbors[5] = center[rowMid + (cellX + 1)];
+        int lChunk  = midRow * width + leftCol;
+        int cChunk  = midRow * width + midCol;
+        int rChunk  = midRow * width + rightCol;
 
-            neighbors[6] = center[rowDown + (cellX - 1)];
-            neighbors[7] = center[rowDown + cellX];
-            neighbors[8] = center[rowDown + (cellX + 1)];
+        int blChunk = bottomRow * width + leftCol;
+        int bChunk  = bottomRow * width + midCol;
+        int brChunk = bottomRow * width + rightCol;
 
-        } else {
-            int globalXm1 = x - 1;
-            int globalXp1 = x + 1;
-            int globalYm1 = y - 1;
-            int globalYp1 = y + 1;
+        neighbors[0] = getCellSafe(tlChunk, yM1Mask, xM1Mask);
+        neighbors[1] = getCellSafe(tChunk,  yM1Mask, xMask);
+        neighbors[2] = getCellSafe(trChunk, yM1Mask, xP1Mask);
 
-            int leftChunk = (globalXm1 >> chunkSizeLog2);
-            int rightChunk = (globalXp1 >> chunkSizeLog2);
-            int topChunk = (globalYp1 >> chunkSizeLog2);
-            int bottomChunk = (globalYm1 >> chunkSizeLog2);
+        neighbors[3] = getCellSafe(lChunk,  yMask, xM1Mask);
+        neighbors[4] = getCellSafe(cChunk,  yMask, xMask);
+        neighbors[5] = getCellSafe(rChunk,  yMask, xP1Mask);
 
-            int lx = globalXm1 & mask;
-            int cx = x & mask;
-            int rx = globalXp1 & mask;
-            int ty = globalYp1 & mask;
-            int cy = y & mask;
-            int by = globalYm1 & mask;
-
-
-            if (bottomChunk >= 0 && bottomChunk < height && leftChunk >= 0 && leftChunk < width) {
-                neighbors[0] = chunks[bottomChunk * width + leftChunk][by * chunkSize + lx];
-            }
-            if (bottomChunk >= 0 && bottomChunk < height) {
-                neighbors[1] = chunks[bottomChunk * width + chunkX][by * chunkSize + cx];
-            }
-            if (bottomChunk >= 0 && bottomChunk < height && rightChunk >= 0 && rightChunk < width) {
-                neighbors[2] = chunks[bottomChunk * width + rightChunk][by * chunkSize + rx];
-            }
-
-            if (leftChunk >= 0 && leftChunk < width) {
-                neighbors[3] = chunks[chunkY * width + leftChunk][cy * chunkSize + lx];
-            }
-            if (rightChunk >= 0 && rightChunk < width) {
-                neighbors[5] = chunks[chunkY * width + rightChunk][cy * chunkSize + rx];
-            }
-
-            if (topChunk >= 0 && topChunk < height && leftChunk >= 0 && leftChunk < width) {
-                neighbors[6] = chunks[topChunk * width + leftChunk][ty * chunkSize + lx];
-            }
-            if (topChunk >= 0 && topChunk < height) {
-                neighbors[7] = chunks[topChunk * width + chunkX][ty * chunkSize + cx];
-            }
-            if (topChunk >= 0 && topChunk < height && rightChunk >= 0 && rightChunk < width) {
-                neighbors[8] = chunks[topChunk * width + rightChunk][ty * chunkSize + rx];
-            }
-        }
-
+        neighbors[6] = getCellSafe(blChunk, yP1Mask, xM1Mask);
+        neighbors[7] = getCellSafe(bChunk,  yP1Mask, xMask);
+        neighbors[8] = getCellSafe(brChunk, yP1Mask, xP1Mask);
     }
 
+    private byte getCellSafe(int chunkIndex, int yLocal, int xLocal) {
+        return (chunkIndex >= 0 && chunkIndex < flatSize) ? chunks[chunkIndex][yLocal * chunkSize + xLocal] : deadCellState;
+    }
 
     public final byte getValueOrDefault(int x, int y) {
         int chunkX = (x >> chunkSizeLog2);
@@ -182,6 +162,10 @@ public class SpatialGrid implements Immutable {
         isDirty[index] = false;
     }
 
+    public boolean isChunkStable(int chunkIndex) {
+        return isStable[chunkIndex];
+    }
+
     public boolean isChunkStable(int chunkX, int chunkY) {
         return isStable[chunkY * width + chunkX];
     }
@@ -202,29 +186,25 @@ public class SpatialGrid implements Immutable {
         return totalHeight;
     }
 
+    public int getFlatSize() {
+        return flatSize;
+    }
+
     @Override
     public void copyFrom(@NotNull Mutable mutable) {
         MutableSpatialGrid grid = (MutableSpatialGrid) mutable;
-
-        boolean[] tempDirties = this.isDirty;
-        this.isDirty = grid.isDirty;
-        grid.isDirty = tempDirties;
-
         byte[][] tempChunks = this.chunks;
         this.chunks = grid.chunks;
         grid.chunks = tempChunks;
 
-    }
+        for (int i = 0; i < flatSize; i++) {
+            this.isStable[i] = true;
+            if (grid.isDirty[i]) {
+                this.isStable[i] = false;
+                this.isDirty[i] = true;
+            }
+        }
 
-
-    protected final byte[][] getChunks() {
-        return chunks;
-    }
-    protected final int[][] getStatistic() {
-        return statistic;
-    }
-    public final boolean[] getIsDirtyArray() {
-        return isDirty;
     }
 
     public byte getDeadCellState() {

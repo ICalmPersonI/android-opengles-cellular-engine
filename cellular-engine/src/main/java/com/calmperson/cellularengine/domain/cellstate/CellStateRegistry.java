@@ -6,7 +6,7 @@ import com.badlogic.gdx.graphics.Color;
 
 public class CellStateRegistry {
 
-    public static final int CELL_STATES_NUMBER = Byte.MAX_VALUE;
+    public static final int CELL_STATES_NUMBER = Byte.MAX_VALUE - 1;
 
     private static volatile CellState[] states = new CellState[CELL_STATES_NUMBER];
 
