@@ -4,6 +4,8 @@ package com.calmperson.cellularengine.domain.simulation
 import com.badlogic.gdx.Gdx
 import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
+import com.calmperson.cellularengine.domain.spatialgrid.chunkprocessor.ChunkCoreProcessor
+import com.calmperson.cellularengine.domain.spatialgrid.chunkprocessor.ChunkEdgeProcessor
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,8 +18,8 @@ import kotlin.system.measureTimeMillis
 public class SimulationController(
     private val coroutineScope: CoroutineScope,
     private val tripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>,
-    private val intraChunkProcessor: IntraChunkProcessor,
-    private val chunksBoundariesProcessor: ChunksBoundariesProcessor
+    private val chunkCoreProcessor: ChunkCoreProcessor,
+    private val chunkEdgeProcessor: ChunkEdgeProcessor
 ) {
 
     public companion object {
@@ -41,8 +43,8 @@ public class SimulationController(
                 tripleBuffer.back.clear()
 
                 val duration = measureTimeMillis {
-                    intraChunkProcessor.process()
-                    chunksBoundariesProcessor.process()
+                    chunkCoreProcessor.process()
+                    chunkEdgeProcessor.process()
                 }
                 Gdx.app.log(TAG, "Gen step took $duration ms.")
 

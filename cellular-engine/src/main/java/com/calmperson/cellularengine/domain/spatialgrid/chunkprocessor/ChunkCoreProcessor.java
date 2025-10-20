@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.domain.simulation;
+package com.calmperson.cellularengine.domain.spatialgrid.chunkprocessor;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 
@@ -8,24 +8,17 @@ import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
 
 
-/*
- Cells should be processed locally in chunks, and the transition rules should then be applied to the selected cells.
- This approach leverages cache locality — by working with small, contiguous blocks of memory, data stays in the CPU cache longer, reducing memory access time.
- As a result, it provides a significant performance boost compared to a simple sequential pass through all cells.
- */
-public class IntraChunkProcessor {
+public class ChunkCoreProcessor {
 
     private final SpatialGridTripleBuffer tripleBuffer;
     private final RuleFunction rule;
-    private final byte deadCellState;
 
-    public IntraChunkProcessor(
+    public ChunkCoreProcessor(
             SpatialGridTripleBuffer tripleBuffer,
             RuleFunction rule
     ) {
         this.tripleBuffer = tripleBuffer;
         this.rule = rule;
-        this.deadCellState = tripleBuffer.getBack().getDeadCellState();
     }
 
     private static final int NW = -CHUNK_SIZE - 1;
@@ -47,28 +40,36 @@ public class IntraChunkProcessor {
     private int candidatesBufferIndex = 0;
 
     public final void process() {
-        SpatialGrid read = tripleBuffer.getCurrentReadBuffer();
-        MutableSpatialGrid back = tripleBuffer.getBack();
-        int width = read.getWidth();
-        int height = read.getHeight();
+        SpatialGrid readBuffer = tripleBuffer.getCurrentReadBuffer();
+        MutableSpatialGrid backBuffer = tripleBuffer.getBack();
+
+        byte deadCellState = tripleBuffer.getBack().getDeadCellState();
+
+        int width = readBuffer.getWidthInChunks();
+        int height = readBuffer.getHeightInChunks();
+
         for (int chunkY = 0; chunkY < height; chunkY++) {
             int row = chunkY * width;
             for (int chunkX = 0; chunkX < width; chunkX++) {
                 int chunkIndex = row + chunkX;
-                if (read.isChunkStable(chunkIndex)) continue;
+                if (readBuffer.isChunkStable(chunkIndex)) continue;
+
                 candidatesBufferIndex = 0;
-                collectCandidates(read.getChunk(chunkIndex));
-                processCandidates(read, back, chunkIndex);
+                byte[] readChunk = readBuffer.getChunk(chunkIndex);
+                collectCandidates(readChunk, deadCellState);
+                processCandidates(readChunk, backBuffer, chunkIndex);
             }
         }
     }
 
+    private static final int START_Y = 2; private static final int END_Y = CHUNK_SIZE - 2;
+    private static final int START_X = 2; private static final int END_X = CHUNK_SIZE - 2;
 
-    private void collectCandidates(byte[] chunk) {
-        for (int y = 2; y < CHUNK_SIZE - 2; y++) {
-            int start = y * CHUNK_SIZE + 2;
-            int end   = y * CHUNK_SIZE + (CHUNK_SIZE - 2);
-            for (int i = start; i < end; i++) {
+    private void collectCandidates(byte[] chunk, byte deadCellState) {
+        for (int y = START_Y; y < END_Y; y++) {
+            int row = y * CHUNK_SIZE;
+            for (int x = START_X; x < END_X; x++) {
+                int i = row + x;
                 if (chunk[i] == deadCellState) continue;
                 addCandidatesToBuffer(i);
             }
@@ -87,17 +88,31 @@ public class IntraChunkProcessor {
         if (!processed[i + SE]) { processed[i + SE] = true; candidatesBuffer[candidatesBufferIndex++] = i + SE; }
     }
 
-    private void processCandidates(SpatialGrid read, MutableSpatialGrid back, int chunkIndex) {
+
+    private void processCandidates(byte[] chunk, MutableSpatialGrid backBuffer, int chunkIndex) {
         int bufferSize = candidatesBufferIndex;
         for (int i = 0; i < bufferSize; i++) {
             int cellIndex = candidatesBuffer[i];
-            read.loadIntraChunkNeighborsForIndex(neighbors, chunkIndex, cellIndex);
+            loadIntraChunkNeighborsForIndex(chunk, cellIndex);
 
             byte nextState = rule.apply(neighbors);
-            back.putInChunk(chunkIndex, cellIndex, nextState);
+            backBuffer.putInChunk(chunkIndex, cellIndex, nextState);
 
             processed[cellIndex] = false;
         }
 
     }
+
+    private void loadIntraChunkNeighborsForIndex(byte[] chunk, int cellIndex) {
+        neighbors[0] = chunk[cellIndex + NW];
+        neighbors[1] = chunk[cellIndex + N];
+        neighbors[2] = chunk[cellIndex + NE];
+        neighbors[3] = chunk[cellIndex + W];
+        neighbors[4] = chunk[cellIndex + C];
+        neighbors[5] = chunk[cellIndex + E];
+        neighbors[6] = chunk[cellIndex + SW];
+        neighbors[7] = chunk[cellIndex + S];
+        neighbors[8] = chunk[cellIndex + SE];
+    }
+
 }

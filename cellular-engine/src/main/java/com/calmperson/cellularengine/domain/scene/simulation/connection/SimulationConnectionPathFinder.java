@@ -1,8 +1,8 @@
 package com.calmperson.cellularengine.domain.scene.simulation.connection;
 
-import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getX;
-import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getY;
-import static com.calmperson.cellularengine.adapter.CoordinateAdapter.pack;
+import static com.calmperson.cellularengine.utils.CoordinateAdapter.getX;
+import static com.calmperson.cellularengine.utils.CoordinateAdapter.getY;
+import static com.calmperson.cellularengine.utils.CoordinateAdapter.pack;
 
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBounds;
 

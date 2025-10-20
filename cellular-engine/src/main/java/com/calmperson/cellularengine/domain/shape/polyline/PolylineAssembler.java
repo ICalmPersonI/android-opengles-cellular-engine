@@ -1,7 +1,7 @@
 package com.calmperson.cellularengine.domain.shape.polyline;
 
-import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getX;
-import static com.calmperson.cellularengine.adapter.CoordinateAdapter.getY;
+import static com.calmperson.cellularengine.utils.CoordinateAdapter.getX;
+import static com.calmperson.cellularengine.utils.CoordinateAdapter.getY;
 
 import static java.lang.Math.max;
 import static java.lang.Math.min;

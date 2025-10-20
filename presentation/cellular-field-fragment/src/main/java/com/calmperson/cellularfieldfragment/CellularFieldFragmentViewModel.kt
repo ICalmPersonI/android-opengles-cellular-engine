@@ -40,7 +40,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     init {
-        createWindow(0, 0, 9000, 9000)
+        createWindow(0, 0, 7000, 7000)
         /*
         createWindow(0, 0, 128, 128)
         createWindow(200, 200, 128, 128)

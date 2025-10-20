@@ -1,4 +1,4 @@
-package com.calmperson.cellularengine.adapter;
+package com.calmperson.cellularengine.utils;
 
 public class CoordinateAdapter {
 

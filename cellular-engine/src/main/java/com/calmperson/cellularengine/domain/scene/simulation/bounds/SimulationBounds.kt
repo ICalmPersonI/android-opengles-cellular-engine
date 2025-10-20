@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.domain.scene.simulation.bounds
 
-import com.calmperson.cellularengine.adapter.CoordinateAdapter.pack
+import com.calmperson.cellularengine.utils.CoordinateAdapter.pack
 import com.calmperson.cellularengine.domain.shape.Rectangle
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 
