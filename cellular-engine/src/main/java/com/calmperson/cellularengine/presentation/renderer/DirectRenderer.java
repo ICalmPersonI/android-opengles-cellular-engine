@@ -73,7 +73,7 @@ public class DirectRenderer extends Renderer {
                         int normY = chunkY - bounds.getBottomChunk();
                         byte[] chunk = activeBuffer.getChunk(normX, normY);
                         if (chunk == null) continue;
-                        simulationChunk.update(chunkX, chunkY, CELL_SIZE, chunk, activeBuffer.getDeadCellState());
+                        simulationChunk.update(chunkX, chunkY, CELL_SIZE, chunk, activeBuffer.getDeadCellState(), simulation.getCellStateRegistry());
                         simulationChunk.render(shapeShaderProgram);
                     }
                 }

@@ -6,22 +6,17 @@ import static com.calmperson.cellularengine.utils.CoordinateAdapter.getX;
 import static com.calmperson.cellularengine.utils.CoordinateAdapter.getY;
 import static com.calmperson.cellularengine.utils.CoordinateAdapter.pack;
 
-import com.calmperson.cellularengine.domain.rule.RuleFunction;
+import com.calmperson.cellularengine.domain.rule.TransitionTable;
 import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
 
 public class ChunkEdgeProcessor {
 
-    private final SpatialGridTripleBuffer tripleBuffer;
-    private final RuleFunction rule;
+    private final TransitionTable transitionTable;
 
-    public ChunkEdgeProcessor(
-            SpatialGridTripleBuffer tripleBuffer,
-            RuleFunction rule
-    ) {
-        this.tripleBuffer = tripleBuffer;
-        this.rule = rule;
+    public ChunkEdgeProcessor(TransitionTable transitionTable) {
+        this.transitionTable = transitionTable;
     }
 
     private static final int[][] NEIGHBOR_OFFSETS = {
@@ -31,12 +26,12 @@ public class ChunkEdgeProcessor {
     };
     private static final byte PROCESSED_CELL = Byte.MAX_VALUE;
     private static final int CANDIDATES_BUFFER_SIZE = CHUNK_SIZE * 20;
-    private static final long[] candidatesBuffer = new long[CANDIDATES_BUFFER_SIZE];
-    private static final byte[] neighbors = new byte[9];
+
+    private final long[] candidatesBuffer = new long[CANDIDATES_BUFFER_SIZE];
 
     private int candidatesBufferIndex = 0;
 
-    public void process() {
+    public final void process(SpatialGridTripleBuffer tripleBuffer) {
         SpatialGrid readBuffer = tripleBuffer.getCurrentReadBuffer();
         MutableSpatialGrid backBuffer = tripleBuffer.getBack();
 
@@ -77,7 +72,7 @@ public class ChunkEdgeProcessor {
 
         for (int x = 0; x < CHUNK_SIZE; x++) {
             // Top row
-            int idxTop = topRow * CHUNK_SIZE + x;
+            int idxTop = x;
             if (chunk[idxTop] != deadCellState) addCandidatesToBuffer(backBuffer, chunkX, chunkY, x, topRow);
 
             int idxSecond = secondRow * CHUNK_SIZE + x;
@@ -133,17 +128,16 @@ public class ChunkEdgeProcessor {
             long packed = candidatesBuffer[i];
             int x = getX(packed);
             int y = getY(packed);
-            loadNeighbors(neighbors, readBuffer, widthInChunks, x, y);
-
-            byte nextState = rule.apply(neighbors);
+            byte nextState = nextState(readBuffer, widthInChunks, x, y);
             backBuffer.put(x, y, nextState);
         }
+
+
     }
 
     private static final int MASK = CHUNK_SIZE - 1;
 
-    public final void loadNeighbors(
-            byte[] neighbors,
+    private byte nextState(
             SpatialGrid readBuffer, int widthInChunks,
             int x, int y
     ) {
@@ -173,17 +167,19 @@ public class ChunkEdgeProcessor {
         int bChunk  = bottomRow * widthInChunks + midCol;
         int brChunk = bottomRow * widthInChunks + rightCol;
 
-        neighbors[0] = readBuffer.getValue(tlChunk, yM1Mask, xM1Mask);
-        neighbors[1] = readBuffer.getValue(tChunk,  yM1Mask, xMask);
-        neighbors[2] = readBuffer.getValue(trChunk, yM1Mask, xP1Mask);
+        return transitionTable.nextState(
+                readBuffer.getValue(tlChunk, yM1Mask, xM1Mask),
+                readBuffer.getValue(tChunk,  yM1Mask, xMask),
+                readBuffer.getValue(trChunk, yM1Mask, xP1Mask),
 
-        neighbors[3] = readBuffer.getValue(lChunk,  yMask, xM1Mask);
-        neighbors[4] = readBuffer.getValue(cChunk,  yMask, xMask);
-        neighbors[5] = readBuffer.getValue(rChunk,  yMask, xP1Mask);
+                readBuffer.getValue(lChunk,  yMask, xM1Mask),
+                readBuffer.getValue(cChunk,  yMask, xMask),
+                readBuffer.getValue(rChunk,  yMask, xP1Mask),
 
-        neighbors[6] = readBuffer.getValue(blChunk, yP1Mask, xM1Mask);
-        neighbors[7] = readBuffer.getValue(bChunk,  yP1Mask, xMask);
-        neighbors[8] = readBuffer.getValue(brChunk, yP1Mask, xP1Mask);
+                readBuffer.getValue(blChunk, yP1Mask, xM1Mask),
+                readBuffer.getValue(bChunk,  yP1Mask, xMask),
+                readBuffer.getValue(brChunk, yP1Mask, xP1Mask)
+        );
     }
 
 }

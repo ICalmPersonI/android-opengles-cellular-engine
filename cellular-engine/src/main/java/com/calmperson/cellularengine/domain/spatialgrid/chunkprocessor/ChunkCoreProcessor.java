@@ -2,7 +2,7 @@ package com.calmperson.cellularengine.domain.spatialgrid.chunkprocessor;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 
-import com.calmperson.cellularengine.domain.rule.RuleFunction;
+import com.calmperson.cellularengine.domain.rule.TransitionTable;
 import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
@@ -10,15 +10,10 @@ import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
 
 public class ChunkCoreProcessor {
 
-    private final SpatialGridTripleBuffer tripleBuffer;
-    private final RuleFunction rule;
+    private final TransitionTable transitionTable;
 
-    public ChunkCoreProcessor(
-            SpatialGridTripleBuffer tripleBuffer,
-            RuleFunction rule
-    ) {
-        this.tripleBuffer = tripleBuffer;
-        this.rule = rule;
+    public ChunkCoreProcessor(TransitionTable transitionTable) {
+        this.transitionTable = transitionTable;
     }
 
     private static final int NW = -CHUNK_SIZE - 1;
@@ -33,13 +28,12 @@ public class ChunkCoreProcessor {
 
     private static final int CANDIDATES_BUFFER_SIZE = CHUNK_SIZE * CHUNK_SIZE;
 
-    private static final int[] candidatesBuffer = new int[CANDIDATES_BUFFER_SIZE];
-    private static final boolean[] processed = new boolean[CANDIDATES_BUFFER_SIZE];
-    private static final byte[] neighbors = new byte[9];
+    private final int[] candidatesBuffer = new int[CANDIDATES_BUFFER_SIZE];
+    private final boolean[] processed = new boolean[CANDIDATES_BUFFER_SIZE];
 
     private int candidatesBufferIndex = 0;
 
-    public final void process() {
+    public final void process(SpatialGridTripleBuffer tripleBuffer) {
         SpatialGrid readBuffer = tripleBuffer.getCurrentReadBuffer();
         MutableSpatialGrid backBuffer = tripleBuffer.getBack();
 
@@ -93,26 +87,17 @@ public class ChunkCoreProcessor {
         int bufferSize = candidatesBufferIndex;
         for (int i = 0; i < bufferSize; i++) {
             int cellIndex = candidatesBuffer[i];
-            loadIntraChunkNeighborsForIndex(chunk, cellIndex);
 
-            byte nextState = rule.apply(neighbors);
+            byte nextState = transitionTable.nextState(
+                    chunk[cellIndex + NW], chunk[cellIndex + N], chunk[cellIndex + NE],
+                    chunk[cellIndex + W],  chunk[cellIndex + C], chunk[cellIndex + E],
+                    chunk[cellIndex + SW], chunk[cellIndex + S], chunk[cellIndex + SE]
+            );
             backBuffer.putInChunk(chunkIndex, cellIndex, nextState);
 
             processed[cellIndex] = false;
         }
 
-    }
-
-    private void loadIntraChunkNeighborsForIndex(byte[] chunk, int cellIndex) {
-        neighbors[0] = chunk[cellIndex + NW];
-        neighbors[1] = chunk[cellIndex + N];
-        neighbors[2] = chunk[cellIndex + NE];
-        neighbors[3] = chunk[cellIndex + W];
-        neighbors[4] = chunk[cellIndex + C];
-        neighbors[5] = chunk[cellIndex + E];
-        neighbors[6] = chunk[cellIndex + SW];
-        neighbors[7] = chunk[cellIndex + S];
-        neighbors[8] = chunk[cellIndex + SE];
     }
 
 }

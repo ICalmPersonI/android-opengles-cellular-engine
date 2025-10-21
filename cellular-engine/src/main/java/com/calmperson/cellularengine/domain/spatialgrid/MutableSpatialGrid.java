@@ -22,7 +22,9 @@ public class MutableSpatialGrid extends SpatialGrid implements Mutable {
         int chunkX = x >> chunkSizeLog2;
         int chunkY = y >> chunkSizeLog2;
         int chunkIndex = chunkY * widthInChunks + chunkX;
-        isDirty[chunkIndex] = true;
+        if (!isDirty[chunkIndex]) {
+            isDirty[chunkIndex] = true;
+        }
         byte[] chunk = chunks[chunkIndex];
 
         int cellX = (x & (chunkSize - 1));

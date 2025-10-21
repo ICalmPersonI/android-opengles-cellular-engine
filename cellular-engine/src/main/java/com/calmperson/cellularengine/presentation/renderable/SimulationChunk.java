@@ -33,7 +33,7 @@ public class SimulationChunk implements Renderable {
 
     private final boolean[] visited = new boolean[CHUNK_SIZE * CHUNK_SIZE];
 
-    public void update(int chunkX, int chunkY, float cellSize, byte[] state, byte deadCellState) {
+    public void update(int chunkX, int chunkY, float cellSize, byte[] state, byte deadCellState, CellStateRegistry cellStateRegistry) {
         int index = 0;
         for (int y = 0; y < CHUNK_SIZE; y++) {
             for (int x = 0; x < CHUNK_SIZE; x++) {
@@ -75,7 +75,7 @@ public class SimulationChunk implements Renderable {
                 float startY = (chunkY * CHUNK_SIZE + y) * cellSize;
                 float endX = (chunkX * CHUNK_SIZE + x + width) * cellSize;
                 float endY = (chunkY * CHUNK_SIZE + y + height) * cellSize;
-                float color = CellStateRegistry.getColor(currState).toFloatBits();
+                float color = cellStateRegistry.getColor(currState).toFloatBits();
 
 
                 int vOffset = index * FLOATS_PER_CELL;

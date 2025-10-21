@@ -39,10 +39,11 @@ public class CachedObject {
 
     public void update(
             SpatialGrid grid,
-            PointChunk pointChunk, ShaderProgram pointShaderProgram
+            PointChunk pointChunk, ShaderProgram pointShaderProgram,
+            CellStateRegistry cellStateRegistry
     ) {
         byte deadCellState = grid.getDeadCellState();
-        Color backgroundColor = CellStateRegistry.getColor(deadCellState);
+        Color backgroundColor = cellStateRegistry.getColor(deadCellState);
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 int index = y * width + x;
@@ -54,7 +55,7 @@ public class CachedObject {
                     fb.begin();
                     //Gdx.gl.glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, 1f);
                     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-                    pointChunk.update(chunk, deadCellState);
+                    pointChunk.update(chunk, deadCellState, cellStateRegistry);
                     pointChunk.render(pointShaderProgram);
                     fb.end();
 

@@ -1,7 +1,8 @@
 package com.calmperson.cellularengine.domain.simulation
 
 import com.calmperson.cellularengine.Constants.CHUNK_SIZE
-import com.calmperson.cellularengine.domain.rule.RuleFunction
+import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry
+import com.calmperson.cellularengine.domain.rule.TransitionTable
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocket
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
@@ -24,6 +25,8 @@ public class Simulation {
     public val spatialGridTripleBuffer: SpatialGridTripleBuffer
     private val simulationController: SimulationController
 
+    private val transitionTable: TransitionTable
+
     private val leftSocket: SimulationSocket
     private val topSocket: SimulationSocket
     private val rightSocket: SimulationSocket
@@ -32,8 +35,8 @@ public class Simulation {
     public constructor(
         id: Short,
         width: Int, height: Int,
+        transitionTable: TransitionTable,
         coroutineScope: CoroutineScope,
-        ruleFunction: RuleFunction,
     ) {
         this.id = id
 
@@ -42,14 +45,15 @@ public class Simulation {
 
         this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id, 0, widthInChunks, heightInChunks, CHUNK_SIZE)
 
+        this.transitionTable = transitionTable;
+
         this.leftSocket = SimulationSocket(id, SimulationSocketSide.LEFT, spatialGridTripleBuffer.back.totalHeight)
         this.topSocket = SimulationSocket(id, SimulationSocketSide.TOP,spatialGridTripleBuffer.back.totalWidth)
         this.rightSocket = SimulationSocket(id, SimulationSocketSide.RIGHT,spatialGridTripleBuffer.back.totalHeight)
         this.bottomSocket = SimulationSocket(id, SimulationSocketSide.BOTTOM,spatialGridTripleBuffer.back.totalWidth)
 
-        val chunkCoreProcessor = ChunkCoreProcessor(spatialGridTripleBuffer, ruleFunction)
-        val chunkEdgeProcessor =
-            ChunkEdgeProcessor(spatialGridTripleBuffer, ruleFunction)
+        val chunkCoreProcessor = ChunkCoreProcessor(transitionTable)
+        val chunkEdgeProcessor = ChunkEdgeProcessor(transitionTable)
         this.simulationController = SimulationController(coroutineScope, spatialGridTripleBuffer, chunkCoreProcessor, chunkEdgeProcessor)
 
 
@@ -115,6 +119,10 @@ public class Simulation {
 
     public fun clear() {
         simulationController.clear()
+    }
+
+    public fun getCellStateRegistry(): CellStateRegistry {
+        return transitionTable.cellStateRegistry
     }
 
 }

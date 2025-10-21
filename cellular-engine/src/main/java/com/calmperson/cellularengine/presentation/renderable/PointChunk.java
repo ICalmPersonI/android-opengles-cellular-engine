@@ -24,14 +24,14 @@ public class PointChunk implements Renderable {
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
 
-    public void update(byte[] state, byte deadCellState) {
+    public void update(byte[] state, byte deadCellState, CellStateRegistry cellStateRegistry) {
         int index = 0;
         for (int y = 0; y < CHUNK_SIZE; y++) {
             for (int x = 0; x < CHUNK_SIZE; x++) {
                 int i = y * CHUNK_SIZE + x;
                 if (state[i] == deadCellState) continue;
 
-                float color = CellStateRegistry.getColor(state[i]).toFloatBits();
+                float color = cellStateRegistry.getColor(state[i]).toFloatBits();
 
                 int vOffset = index * FLOATS_PER_POINT;
                 vertices[vOffset] = x; vertices[vOffset + 1] = y; vertices[vOffset + 2] = color;

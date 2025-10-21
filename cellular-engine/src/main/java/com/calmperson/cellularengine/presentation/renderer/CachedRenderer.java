@@ -77,7 +77,7 @@ public class CachedRenderer extends Renderer {
                 CachedObject cachedObject = objectCache.getOrCreate(simId, width, height);
                 cachedObject.update(
                         simulation.getSpatialGridTripleBuffer().getActiveBuffer(),
-                        pointChunk, pointShaderProgram
+                        pointChunk, pointShaderProgram, simulation.getCellStateRegistry()
                 );
             }
 
