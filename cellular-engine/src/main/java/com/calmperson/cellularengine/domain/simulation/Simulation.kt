@@ -2,18 +2,16 @@ package com.calmperson.cellularengine.domain.simulation
 
 import com.calmperson.cellularengine.Constants.CHUNK_SIZE
 import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry
-import com.calmperson.cellularengine.domain.rule.TransitionTable
+import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry.CELL_STATES_NUMBER
+import com.calmperson.cellularengine.domain.cellstate.CellStateTransitionTable
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocket
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.cellularengine.domain.spatialgrid.chunkprocessor.ChunkCoreProcessor
 import com.calmperson.cellularengine.domain.spatialgrid.chunkprocessor.ChunkEdgeProcessor
 import kotlinx.coroutines.CoroutineScope
-import kotlin.math.atan2
 import kotlin.math.ceil
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.random.Random
 
 public class Simulation {
 
@@ -25,7 +23,7 @@ public class Simulation {
     public val spatialGridTripleBuffer: SpatialGridTripleBuffer
     private val simulationController: SimulationController
 
-    private val transitionTable: TransitionTable
+    private val transitionTable: CellStateTransitionTable
 
     private val leftSocket: SimulationSocket
     private val topSocket: SimulationSocket
@@ -35,7 +33,7 @@ public class Simulation {
     public constructor(
         id: Short,
         width: Int, height: Int,
-        transitionTable: TransitionTable,
+        transitionTable: CellStateTransitionTable,
         coroutineScope: CoroutineScope,
     ) {
         this.id = id
@@ -64,6 +62,7 @@ public class Simulation {
         val centerX = totalWidth / 2.0
         val centerY = totalHeight / 2.0
 
+        /*
         for (x in 0 until totalWidth) {
             for (y in 0 until totalHeight) {
                 val shiftedX = x - centerX
@@ -79,14 +78,15 @@ public class Simulation {
             }
         }
 
-        /*
+         */
+
         for (x in 0..<totalWidth) {
             for (y in 0..<totalHeight) {
-                spatialGridTripleBuffer.back.put(x, y, if ((x + y) % 2 == 0) 0 else 1)
+                spatialGridTripleBuffer.back.put(x, y, Random.nextInt(0, CELL_STATES_NUMBER).toByte())
             }
         }
 
-         */
+
         spatialGridTripleBuffer.update()
     }
 

@@ -2,7 +2,7 @@ package com.calmperson.cellularengine.domain.spatialgrid.chunkprocessor;
 
 import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 
-import com.calmperson.cellularengine.domain.rule.TransitionTable;
+import com.calmperson.cellularengine.domain.cellstate.CellStateTransitionTable;
 import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
@@ -10,9 +10,9 @@ import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
 
 public class ChunkCoreProcessor {
 
-    private final TransitionTable transitionTable;
+    private final CellStateTransitionTable transitionTable;
 
-    public ChunkCoreProcessor(TransitionTable transitionTable) {
+    public ChunkCoreProcessor(CellStateTransitionTable transitionTable) {
         this.transitionTable = transitionTable;
     }
 
@@ -20,7 +20,7 @@ public class ChunkCoreProcessor {
     private static final int N  = -CHUNK_SIZE;
     private static final int NE = -CHUNK_SIZE + 1;
     private static final int W  = -1;
-    private static final int C  = 0;
+
     private static final int E  = 1;
     private static final int SW = CHUNK_SIZE - 1;
     private static final int S  = CHUNK_SIZE;
@@ -75,7 +75,7 @@ public class ChunkCoreProcessor {
         if (!processed[i + N ]) { processed[i + N ] = true; candidatesBuffer[candidatesBufferIndex++] = i + N ; }
         if (!processed[i + NE]) { processed[i + NE] = true; candidatesBuffer[candidatesBufferIndex++] = i + NE; }
         if (!processed[i + W ]) { processed[i + W ] = true; candidatesBuffer[candidatesBufferIndex++] = i + W ; }
-        if (!processed[i + C ]) { processed[i + C ] = true; candidatesBuffer[candidatesBufferIndex++] = i + C ; }
+        if (!processed[i     ]) { processed[i     ] = true; candidatesBuffer[candidatesBufferIndex++] = i     ; }
         if (!processed[i + E ]) { processed[i + E ] = true; candidatesBuffer[candidatesBufferIndex++] = i + E ; }
         if (!processed[i + SW]) { processed[i + SW] = true; candidatesBuffer[candidatesBufferIndex++] = i + SW; }
         if (!processed[i + S ]) { processed[i + S ] = true; candidatesBuffer[candidatesBufferIndex++] = i + S ; }
@@ -90,7 +90,7 @@ public class ChunkCoreProcessor {
 
             byte nextState = transitionTable.nextState(
                     chunk[cellIndex + NW], chunk[cellIndex + N], chunk[cellIndex + NE],
-                    chunk[cellIndex + W],  chunk[cellIndex + C], chunk[cellIndex + E],
+                    chunk[cellIndex + W ], chunk[cellIndex    ], chunk[cellIndex + E ],
                     chunk[cellIndex + SW], chunk[cellIndex + S], chunk[cellIndex + SE]
             );
             backBuffer.putInChunk(chunkIndex, cellIndex, nextState);

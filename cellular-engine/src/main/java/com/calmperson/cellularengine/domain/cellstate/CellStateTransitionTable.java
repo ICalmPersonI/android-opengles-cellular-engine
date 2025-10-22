@@ -1,27 +1,28 @@
-package com.calmperson.cellularengine.domain.rule;
+package com.calmperson.cellularengine.domain.cellstate;
 
 import static com.calmperson.cellularengine.domain.cellstate.CellStateRegistry.CELL_STATES_NUMBER;
 
-import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry;
+import com.calmperson.cellularengine.domain.rule.EightBitRuleFunction;
 
-public abstract class TransitionTable {
+public abstract class CellStateTransitionTable {
 
     protected final CellStateRegistry cellStateRegistry = new CellStateRegistry();
 
     private final byte[][] table = new byte[CELL_STATES_NUMBER][CELL_STATES_NUMBER];
 
-    protected void fillTable(FillTransitionTableFunction function) {
-        for (int self = 0; self < CELL_STATES_NUMBER; self++) {
+    protected void fillTable(EightBitRuleFunction function) {
+        for (int oldState = 0; oldState < CELL_STATES_NUMBER; oldState++) {
+            int self = oldState & 1;
             for (int neighbors = 0; neighbors < CELL_STATES_NUMBER; neighbors++) {
-                int nw = (neighbors) & 1;
-                int n  = (neighbors >> 1) & 1;
-                int ne = (neighbors >> 2) & 1;
-                int w  = (neighbors >> 3) & 1;
-                int e  = (neighbors >> 4) & 1;
-                int sw = (neighbors >> 5) & 1;
-                int s  = (neighbors >> 6) & 1;
-                int se = (neighbors >> 7) & 1;
-                table[self][neighbors] = (byte) function.fill(nw, n, ne, w, self, e, sw, s, se);
+                int nw =   (neighbors) & 1;
+                int n  =   (neighbors >> 1) & 1;
+                int ne =   (neighbors >> 2) & 1;
+                int w  =   (neighbors >> 3) & 1;
+                int e  =   (neighbors >> 4) & 1;
+                int sw =   (neighbors >> 5) & 1;
+                int s  =   (neighbors >> 6) & 1;
+                int se =   (neighbors >> 7) & 1;
+                table[oldState][neighbors] = function.nextState(oldState, nw, n, ne, w, self, e, sw, s, se);
             }
         }
     }

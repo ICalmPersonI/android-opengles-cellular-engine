@@ -6,16 +6,16 @@ import static com.calmperson.cellularengine.utils.CoordinateAdapter.getX;
 import static com.calmperson.cellularengine.utils.CoordinateAdapter.getY;
 import static com.calmperson.cellularengine.utils.CoordinateAdapter.pack;
 
-import com.calmperson.cellularengine.domain.rule.TransitionTable;
+import com.calmperson.cellularengine.domain.cellstate.CellStateTransitionTable;
 import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
 
 public class ChunkEdgeProcessor {
 
-    private final TransitionTable transitionTable;
+    private final CellStateTransitionTable transitionTable;
 
-    public ChunkEdgeProcessor(TransitionTable transitionTable) {
+    public ChunkEdgeProcessor(CellStateTransitionTable transitionTable) {
         this.transitionTable = transitionTable;
     }
 
@@ -167,18 +167,14 @@ public class ChunkEdgeProcessor {
         int bChunk  = bottomRow * widthInChunks + midCol;
         int brChunk = bottomRow * widthInChunks + rightCol;
 
+        byte nw = readBuffer.getValue(tlChunk, yM1Mask, xM1Mask), n    = readBuffer.getValue(tChunk,  yM1Mask, xMask), ne = readBuffer.getValue(trChunk, yM1Mask, xP1Mask);
+        byte w  = readBuffer.getValue(lChunk,  yMask, xM1Mask),   self = readBuffer.getValue(cChunk,  yMask, xMask),   e  = readBuffer.getValue(rChunk,  yMask, xP1Mask);
+        byte sw = readBuffer.getValue(blChunk, yP1Mask, xM1Mask), s    = readBuffer.getValue(bChunk,  yP1Mask, xMask), se = readBuffer.getValue(brChunk, yP1Mask, xP1Mask);
+
         return transitionTable.nextState(
-                readBuffer.getValue(tlChunk, yM1Mask, xM1Mask),
-                readBuffer.getValue(tChunk,  yM1Mask, xMask),
-                readBuffer.getValue(trChunk, yM1Mask, xP1Mask),
-
-                readBuffer.getValue(lChunk,  yMask, xM1Mask),
-                readBuffer.getValue(cChunk,  yMask, xMask),
-                readBuffer.getValue(rChunk,  yMask, xP1Mask),
-
-                readBuffer.getValue(blChunk, yP1Mask, xM1Mask),
-                readBuffer.getValue(bChunk,  yP1Mask, xMask),
-                readBuffer.getValue(brChunk, yP1Mask, xP1Mask)
+                nw, n, ne,
+                w, self, e,
+                sw, s, se
         );
     }
 

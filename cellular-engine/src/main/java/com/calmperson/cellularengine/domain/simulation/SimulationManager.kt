@@ -2,7 +2,7 @@ package com.calmperson.cellularengine.domain.simulation
 
 
 import com.badlogic.gdx.Gdx
-import com.calmperson.cellularengine.domain.rule.TransitionTable
+import com.calmperson.cellularengine.domain.cellstate.CellStateTransitionTable
 import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree
 import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBoundsManager
@@ -26,7 +26,7 @@ public class SimulationManager(
     public fun create(
         centerWorldX: Int, centerWorldY: Int,
         width: Int, height: Int,
-        transitionTable: TransitionTable,
+        transitionTable: CellStateTransitionTable,
         scope: CoroutineScope,
     ) {
         val id = simulationRepository.getNextId()
