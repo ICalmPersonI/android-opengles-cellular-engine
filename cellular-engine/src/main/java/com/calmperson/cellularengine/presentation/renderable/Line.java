@@ -14,10 +14,11 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 
 public class Line implements Renderable {
 
-    public static final int MAX_VERTICES = 16;
-    public static final int MAX_INDICES = 6;
+    private static final int MAX_VERTICES = 4;
+    private static final int FLOATS_PER_VERTEX = 4;
+    private static final int MAX_INDICES = 6;
 
-    private final float[] vertices = new float[MAX_VERTICES];
+    private final float[] vertices = new float[MAX_VERTICES * FLOATS_PER_VERTEX];
     private final short[] indices = new short[MAX_INDICES];
     private final Mesh mesh = new Mesh(
             Mesh.VertexDataType.VertexBufferObjectSubData,
@@ -60,7 +61,7 @@ public class Line implements Renderable {
         indices[0] = 0; indices[1] = 1; indices[2] = 2;
         indices[3] = 0; indices[4] = 2; indices[5] = 3;
 
-        mesh.setVertices(vertices, 0, MAX_VERTICES);
+        mesh.setVertices(vertices, 0, MAX_VERTICES * FLOATS_PER_VERTEX);
         mesh.setIndices(indices, 0, MAX_INDICES);
     }
 

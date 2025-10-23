@@ -14,23 +14,25 @@ import com.calmperson.cellularengine.presentation.CellularField;
 
 public class Grid implements Renderable {
 
-    private static final int GRID_MAX_VERTICES = CHUNK_SIZE * CHUNK_SIZE;
-    private static final int BORDERS_MAX_VERTICES = 32;
+    private static final int FLOATS_PER_LINE = 6;
+    private static final int GRID_MAX_VERTICES = CHUNK_SIZE * CHUNK_SIZE * FLOATS_PER_LINE;
+    private static final int BORDERS_MAX_VERTICES = 4 * FLOATS_PER_LINE;
 
-    public final static float DEFAULT_GRID_LINE_WIDTH = 0.5f;
-    public final static float DEFAULT_CHUNK_BORDER_LINE_WIDTH = 1f;
+
+    public final static float DEFAULT_GRID_LINE_WIDTH = 1f;
+    public final static float DEFAULT_CHUNK_BORDER_LINE_WIDTH = 2f;
 
     private final float[] gridVertices = new float[GRID_MAX_VERTICES];
     private final float[] bordersVertices = new float[BORDERS_MAX_VERTICES];
 
     private final Mesh gridMesh = new Mesh(
             true, GRID_MAX_VERTICES, 0,
-            new VertexAttribute(VertexAttributes.Usage.Position, 3, "a_position"),
+            new VertexAttribute(VertexAttributes.Usage.Position, 2, "a_position"),
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
     private final Mesh bordersMesh = new Mesh(
             true, BORDERS_MAX_VERTICES, 0,
-            new VertexAttribute(VertexAttributes.Usage.Position, 3, "a_position"),
+            new VertexAttribute(VertexAttributes.Usage.Position, 2, "a_position"),
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
 
@@ -58,12 +60,10 @@ public class Grid implements Renderable {
 
             gridVertices[vIndex++] = x0;
             gridVertices[vIndex++] = y;
-            gridVertices[vIndex++] = 0f;
             gridVertices[vIndex++] = gridColor;
 
             gridVertices[vIndex++] = x1;
             gridVertices[vIndex++] = y;
-            gridVertices[vIndex++] = 0f;
             gridVertices[vIndex++] = gridColor;
         }
 
@@ -73,12 +73,10 @@ public class Grid implements Renderable {
 
             gridVertices[vIndex++] = x;
             gridVertices[vIndex++] = y1;
-            gridVertices[vIndex++] = 0f;
             gridVertices[vIndex++] = gridColor;
 
             gridVertices[vIndex++] = x;
             gridVertices[vIndex++] = y0;
-            gridVertices[vIndex++] = 0f;
             gridVertices[vIndex++] = gridColor;
         }
 
@@ -94,46 +92,38 @@ public class Grid implements Renderable {
         // Line from bottom-left to bottom-right
         bordersVertices[0] = x0;
         bordersVertices[1] = y0;
-        bordersVertices[2] = 0f;
-        bordersVertices[3] = borderColor;
+        bordersVertices[2] = borderColor;
 
-        bordersVertices[4] = x1;
-        bordersVertices[5] = y0;
-        bordersVertices[6] = 0f;
-        bordersVertices[7] = borderColor;
+        bordersVertices[3] = x1;
+        bordersVertices[4] = y0;
+        bordersVertices[5] = borderColor;
 
         // Line from bottom-right to top-right
-        bordersVertices[8] = x1;
-        bordersVertices[9] = y0;
-        bordersVertices[10] = 0f;
+        bordersVertices[6] = x1;
+        bordersVertices[7] = y0;
+        bordersVertices[8] = borderColor;
+
+        bordersVertices[9] = x1;
+        bordersVertices[10] = y1;
         bordersVertices[11] = borderColor;
 
+        // Line from top-right to top-left
         bordersVertices[12] = x1;
         bordersVertices[13] = y1;
-        bordersVertices[14] = 0f;
-        bordersVertices[15] = borderColor;
+        bordersVertices[14] = borderColor;
 
-        // Line from top-right to top-left
-        bordersVertices[16] = x1;
-        bordersVertices[17] = y1;
-        bordersVertices[18] = 0f;
-        bordersVertices[19] = borderColor;
-
-        bordersVertices[20] = x0;
-        bordersVertices[21] = y1;
-        bordersVertices[22] = 0f;
-        bordersVertices[23] = borderColor;
+        bordersVertices[15] = x0;
+        bordersVertices[16] = y1;
+        bordersVertices[17] = borderColor;
 
         // Line from top-left to bottom-left
-        bordersVertices[24] = x0;
-        bordersVertices[25] = y1;
-        bordersVertices[26] = 0f;
-        bordersVertices[27] = borderColor;
+        bordersVertices[18] = x0;
+        bordersVertices[19] = y1;
+        bordersVertices[20] = borderColor;
 
-        bordersVertices[28] = x0;
-        bordersVertices[29] = y0;
-        bordersVertices[30] = 0f;
-        bordersVertices[31] = borderColor;
+        bordersVertices[21] = x0;
+        bordersVertices[22] = y0;
+        bordersVertices[23] = borderColor;
 
         bordersMesh.setVertices(bordersVertices);
     }

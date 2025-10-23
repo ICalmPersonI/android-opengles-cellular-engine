@@ -14,9 +14,11 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 
 public class MetaChunk implements Renderable {
 
-    private static final int FLOATS_PER_TILE = 20;
-    private static final int TILE_INDEX_COUNT = 6;
-    private static final int TILE_BASE_INDEX = 4;
+    private static final int VERTICES_PER_TILE = 4;
+    private static final int FLOATS_PER_VERTEX = 5;
+    private static final int INDICES_PER_TILE = 6;
+
+    private static final int FLOATS_PER_TILE = VERTICES_PER_TILE * FLOATS_PER_VERTEX;
 
     public static final int HEIGHT;
     public static final int WIDTH;
@@ -44,11 +46,11 @@ public class MetaChunk implements Renderable {
             throw new IllegalArgumentException("Unsupported number of texture image units: " + units);
         }
 
-        MAX_VERTICES = HEIGHT * WIDTH * FLOATS_PER_TILE;
-        MAX_INDICES = HEIGHT * WIDTH * TILE_INDEX_COUNT;
+        MAX_VERTICES = HEIGHT * WIDTH * VERTICES_PER_TILE;
+        MAX_INDICES = HEIGHT * WIDTH * INDICES_PER_TILE;
     }
 
-    private final float[] vertices = new float[MAX_VERTICES];
+    private final float[] vertices = new float[MAX_VERTICES * FLOATS_PER_VERTEX];
     private final short[] indices = new short[MAX_INDICES];
     private final Mesh mesh = new Mesh(
             false, MAX_VERTICES, MAX_INDICES,
@@ -73,16 +75,17 @@ public class MetaChunk implements Renderable {
                 vertices[vOffset + 10] = endX;   vertices[vOffset + 11] = endY;   vertices[vOffset + 12] = 1f; vertices[vOffset + 13] = 1f; vertices[vOffset + 14] = texIndex;
                 vertices[vOffset + 15] = startX; vertices[vOffset + 16] = endY;   vertices[vOffset + 17] = 0f; vertices[vOffset + 18] = 1f; vertices[vOffset + 19] = texIndex;
 
-                short base = (short) (index * TILE_BASE_INDEX);
-                int iOffset = index * TILE_INDEX_COUNT;
+                short base = (short) (index * VERTICES_PER_TILE);
+                int iOffset = index * INDICES_PER_TILE;
                 indices[iOffset] = base;     indices[iOffset + 1] = (short) (base + 1); indices[iOffset + 2] = (short) (base + 2);
                 indices[iOffset + 3] = base; indices[iOffset + 4] = (short) (base + 2); indices[iOffset + 5] = (short) (base + 3);
 
                 index++;
             }
         }
-        mesh.setVertices(vertices, 0, index * 20);
-        mesh.setIndices(indices, 0, index * 6);
+
+        mesh.setVertices(vertices, 0, index * FLOATS_PER_TILE);
+        mesh.setIndices(indices, 0, index * INDICES_PER_TILE);
     }
 
     public void bindTexture(

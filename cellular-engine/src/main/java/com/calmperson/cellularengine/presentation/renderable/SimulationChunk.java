@@ -1,7 +1,5 @@
 package com.calmperson.cellularengine.presentation.renderable;
 
-import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
-
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
@@ -12,17 +10,20 @@ import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry;
 
 public class SimulationChunk implements Renderable {
 
-    private static final int FLOATS_PER_CELL = 16;
-    private static final int CELL_INDEX_COUNT = 6;
-    private static final int CELL_BASE_INDEX = 4;
+    public static final int CHUNK_SIZE = 64;
 
-    private static final int MAX_VERTICES = CHUNK_SIZE * CHUNK_SIZE * FLOATS_PER_CELL;
-    private static final int MAX_INDICES = CHUNK_SIZE * CHUNK_SIZE * CELL_INDEX_COUNT;
+    private static final int VERTICES_PER_CELL = 4;
+    private static final int FLOATS_PER_VERTEX = 4;
+    private static final int INDICES_PER_CELL = 6;
 
-    private static final boolean[] EMPTY_VISITED_ARRAY = new boolean[CHUNK_SIZE * CHUNK_SIZE];
+    private static final int FLOATS_PER_CELL = VERTICES_PER_CELL * FLOATS_PER_VERTEX;
 
-    private final float[] vertices = new float[MAX_VERTICES];
+    private static final int MAX_VERTICES = CHUNK_SIZE * CHUNK_SIZE * VERTICES_PER_CELL;
+    private static final int MAX_INDICES = CHUNK_SIZE * CHUNK_SIZE * INDICES_PER_CELL;
+
+    private final float[] vertices = new float[MAX_VERTICES * FLOATS_PER_VERTEX];
     private final short[] indices = new short[MAX_INDICES];
+
     private final Mesh mesh = new Mesh(
             Mesh.VertexDataType.VertexBufferObjectSubData,
             false,
@@ -31,16 +32,18 @@ public class SimulationChunk implements Renderable {
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
 
-    private final boolean[] visited = new boolean[CHUNK_SIZE * CHUNK_SIZE];
+    private static final int VISITED_ARRAY_SIZE = CHUNK_SIZE * CHUNK_SIZE;
+    private static final boolean[] EMPTY_VISITED_ARRAY = new boolean[VISITED_ARRAY_SIZE];
+    private final boolean[] visited = new boolean[VISITED_ARRAY_SIZE];
 
     public void update(int chunkX, int chunkY, float cellSize, byte[] state, byte deadCellState, CellStateRegistry cellStateRegistry) {
         int index = 0;
         for (int y = 0; y < CHUNK_SIZE; y++) {
             for (int x = 0; x < CHUNK_SIZE; x++) {
                 int i = y * CHUNK_SIZE + x;
+                byte currState = state[i];
                 if (state[i] == deadCellState || visited[i]) continue;
 
-                byte currState = state[i];
                 int width = 1, height = 1;
 
 
@@ -85,19 +88,20 @@ public class SimulationChunk implements Renderable {
                 vertices[vOffset + 12] = startX; vertices[vOffset + 13] = endY;   vertices[vOffset + 14] = 0f; vertices[vOffset + 15] = color;
 
 
-                short base = (short) (index * CELL_BASE_INDEX);
-                int iOffset = index * CELL_INDEX_COUNT;
-                indices[iOffset] = base;     indices[iOffset + 1] = (short) (base + 1); indices[iOffset + 2] = (short) (base + 2);
-                indices[iOffset + 3] = base; indices[iOffset + 4] = (short) (base + 2); indices[iOffset + 5] = (short) (base + 3);
+                int base = index * VERTICES_PER_CELL;
+                if (base > Short.MAX_VALUE) throw new IllegalStateException();
+                int iOffset = index * INDICES_PER_CELL;
+                indices[iOffset] = (short) base;     indices[iOffset + 1] = (short) (base + 1); indices[iOffset + 2] = (short) (base + 2);
+                indices[iOffset + 3] = (short) base; indices[iOffset + 4] = (short) (base + 2); indices[iOffset + 5] = (short) (base + 3);
 
                 index++;
             }
         }
 
-        System.arraycopy(EMPTY_VISITED_ARRAY, 0, visited, 0, CHUNK_SIZE * CHUNK_SIZE);
+        System.arraycopy(EMPTY_VISITED_ARRAY, 0, visited, 0, VISITED_ARRAY_SIZE);
 
         mesh.setVertices(vertices, 0, index * FLOATS_PER_CELL);
-        mesh.setIndices(indices, 0, index * CELL_INDEX_COUNT);
+        mesh.setIndices(indices, 0, index * INDICES_PER_CELL);
     }
 
     @Override

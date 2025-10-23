@@ -11,15 +11,19 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 
 public class SimulationFrame implements Renderable {
 
-    private static final int FLOATS_PER_TILE = 16;
-    private static final int TILE_INDEX_COUNT = 6;
-    private static final int TILE_BASE_INDEX = 4;
 
-    private static final int MAX_VERTICES = 4 * FLOATS_PER_TILE;
-    private static final int MAX_INDICES = 4 * TILE_INDEX_COUNT;
+    private static final int VERTICES_PER_TILE = 4;
+    private static final int FLOATS_PER_VERTEX = 4;
+    private static final int INDICES_PER_TILE = 6;
 
-    private final float[] vertices = new float[MAX_VERTICES];
+    private static final int FLOATS_PER_TILE = VERTICES_PER_TILE * FLOATS_PER_VERTEX;
+
+    private static final int MAX_VERTICES = 4 * VERTICES_PER_TILE;
+    private static final int MAX_INDICES = 4 * INDICES_PER_TILE;
+
+    private final float[] vertices = new float[MAX_VERTICES * FLOATS_PER_VERTEX];
     private final short[] indices = new short[MAX_INDICES];
+
     private final Mesh mesh = new Mesh(
             false,
             MAX_VERTICES, MAX_INDICES,
@@ -60,14 +64,14 @@ public class SimulationFrame implements Renderable {
             vertices[vOffset + 12] = startX; vertices[vOffset + 13] = endY;   vertices[vOffset + 14] = 0f; vertices[vOffset + 15] = color;
 
 
-            short base = (short) (i * TILE_BASE_INDEX);
-            int iOffset = i * TILE_INDEX_COUNT;
+            short base = (short) (i * VERTICES_PER_TILE);
+            int iOffset = i * INDICES_PER_TILE;
             indices[iOffset] = base;     indices[iOffset + 1] = (short) (base + 1); indices[iOffset + 2] = (short) (base + 2);
             indices[iOffset + 3] = base; indices[iOffset + 4] = (short) (base + 2); indices[iOffset + 5] = (short) (base + 3);
         }
 
-        mesh.setVertices(vertices, 0, 4 * 16);
-        mesh.setIndices(indices, 0, 4 * 6);
+        mesh.setVertices(vertices, 0, 4 * FLOATS_PER_TILE);
+        mesh.setIndices(indices, 0, 4 * INDICES_PER_TILE);
     }
 
     @Override

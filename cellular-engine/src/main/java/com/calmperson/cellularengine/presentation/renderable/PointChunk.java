@@ -1,7 +1,5 @@
 package com.calmperson.cellularengine.presentation.renderable;
 
-import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
-
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
@@ -11,11 +9,13 @@ import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry;
 
 public class PointChunk implements Renderable {
 
+    public static final int CHUNK_SIZE = 64;
+
     private static final int FLOATS_PER_POINT = 3;
 
-    private static final int MAX_VERTICES = CHUNK_SIZE * CHUNK_SIZE * FLOATS_PER_POINT;
+    private static final int MAX_VERTICES = CHUNK_SIZE * CHUNK_SIZE;
 
-    private final float[] vertices = new float[MAX_VERTICES];
+    private final float[] vertices = new float[MAX_VERTICES * FLOATS_PER_POINT];
     private final Mesh mesh = new Mesh(
             Mesh.VertexDataType.VertexBufferObjectSubData,
             false,
@@ -38,7 +38,7 @@ public class PointChunk implements Renderable {
                 index++;
             }
         }
-        mesh.setVertices(vertices, 0, index * 3);
+        mesh.setVertices(vertices, 0, index * FLOATS_PER_POINT);
     }
 
     @Override
