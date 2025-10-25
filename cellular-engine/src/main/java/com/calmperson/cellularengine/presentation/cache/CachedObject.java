@@ -46,10 +46,9 @@ public class CachedObject {
         Color backgroundColor = cellStateRegistry.getColor(deadCellState);
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
-                int index = y * width + x;
-                byte[] chunk = grid.getChunk(index);
-                if (grid.isChunkDirty(index)) {
-                    grid.markChunkClean(index);
+                byte[] chunk = grid.getChunk(x, y);
+                if (grid.isChunkDirty(x, y)) {
+                    grid.markChunkClean(x, y);
                     FrameBuffer fb = chunks[x][y];
 
                     fb.begin();

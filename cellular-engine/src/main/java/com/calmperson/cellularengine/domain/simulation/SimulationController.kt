@@ -3,8 +3,8 @@ package com.calmperson.cellularengine.domain.simulation
 
 import com.badlogic.gdx.Gdx
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
-import com.calmperson.cellularengine.domain.spatialgrid.chunkprocessor.ChunkCoreProcessor
-import com.calmperson.cellularengine.domain.spatialgrid.chunkprocessor.ChunkEdgeProcessor
+import com.calmperson.cellularengine.domain.spatialgrid.processor.SpatialGridCoreProcessor
+import com.calmperson.cellularengine.domain.spatialgrid.processor.SpatialGridEdgeProcessor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -16,8 +16,8 @@ import kotlin.system.measureTimeMillis
 public class SimulationController(
     private val coroutineScope: CoroutineScope,
     private val tripleBuffer: SpatialGridTripleBuffer,
-    private val chunkCoreProcessor: ChunkCoreProcessor,
-    private val chunkEdgeProcessor: ChunkEdgeProcessor
+    private val chunkCoreProcessor: SpatialGridCoreProcessor,
+    private val chunkEdgeProcessor: SpatialGridEdgeProcessor
 ) {
 
     public companion object {

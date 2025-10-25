@@ -11,13 +11,6 @@ public class MutableSpatialGrid extends SpatialGrid implements Mutable {
         super(deadCellState, width, height, chunkSize);
     }
 
-    public final void putInChunk(int chunkIndex, int index, byte value) {
-        chunks[chunkIndex][index] = value;
-        if (!isDirty[chunkIndex]) {
-            isDirty[chunkIndex] = true;
-        }
-    }
-
     public final void put(int x, int y, byte value) {
         int chunkX = x >> chunkSizeLog2;
         int chunkY = y >> chunkSizeLog2;
@@ -25,19 +18,18 @@ public class MutableSpatialGrid extends SpatialGrid implements Mutable {
         if (!isDirty[chunkIndex]) {
             isDirty[chunkIndex] = true;
         }
-        byte[] chunk = chunks[chunkIndex];
 
         int cellX = (x & (chunkSize - 1));
         int cellY = (y & (chunkSize - 1));
-        int cellIndex = (cellY << chunkSizeLog2) + cellX;
-        chunk[cellIndex] = value;
+        int chunkOffset = chunkIndex << (chunkSizeLog2 * 2);
+        int cellOffset  = (cellY << chunkSizeLog2) + cellX;
+        int cellIndex   = chunkOffset + cellOffset;
+        chunks[cellIndex] = value;
     }
 
     public final void clear() {
         Arrays.fill(isDirty, false);
-        for (int i = 0; i < flatInChunksSize; i++) {
-            System.arraycopy(EMPTY_CHUNK_ARRAY, 0, chunks[i], 0, flatChunkSize);
-        }
+        Arrays.fill(chunks, deadCellState);
     }
 
 }

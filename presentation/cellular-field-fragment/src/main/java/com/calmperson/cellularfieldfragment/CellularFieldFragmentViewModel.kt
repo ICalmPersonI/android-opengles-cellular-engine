@@ -5,11 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.calmperson.cellularengine.ErrorBroadcast
 import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.data.repository.SimulationRepositoryImpl
+import com.calmperson.cellularengine.domain.rule.GameOfLife
 import com.calmperson.cellularengine.domain.rule.Vote
 import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTreeTripleBuffer
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBoundsManager
 import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionManager
 import com.calmperson.cellularengine.domain.simulation.SimulationManager
+import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -42,6 +44,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     init {
         createWindow(0, 0, 2000, 2000)
+
         /*
         createWindow(0, 0, 128, 128)
         createWindow(200, 200, 128, 128)
@@ -63,7 +66,6 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
         simulationManager.connect(0, SimulationSocketSide.BOTTOM, 9, SimulationSocketSide.RIGHT)
         simulationManager.connect(0, SimulationSocketSide.LEFT, 5, SimulationSocketSide.TOP)
-
          */
     }
 
