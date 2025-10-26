@@ -8,7 +8,7 @@ public abstract class CellStateTransitionTable {
 
     protected final CellStateRegistry cellStateRegistry = new CellStateRegistry();
 
-    private final byte[][] table = new byte[CELL_STATES_NUMBER][CELL_STATES_NUMBER];
+    private final byte[] table = new byte[CELL_STATES_NUMBER * CELL_STATES_NUMBER];
 
     protected void fillTable(EightBitRuleFunction function) {
         for (int oldState = 0; oldState < CELL_STATES_NUMBER; oldState++) {
@@ -22,28 +22,13 @@ public abstract class CellStateTransitionTable {
                 int sw =   (neighbors >> 5) & 1;
                 int s  =   (neighbors >> 6) & 1;
                 int se =   (neighbors >> 7) & 1;
-                table[oldState][neighbors] = function.nextState(oldState, nw, n, ne, w, self, e, sw, s, se);
+                table[(oldState << 8) | neighbors] = function.nextState(oldState, nw, n, ne, w, self, e, sw, s, se);
             }
         }
     }
 
-    public final byte nextState(
-            byte nw, byte n, byte ne,
-            byte w, byte self, byte e,
-            byte sw, byte s, byte se
-    ) {
-        int result =       (0) | (nw & 1);
-        result = (result << 1) | (n & 1);
-        result = (result << 1) | (ne & 1);
-
-        result = (result << 1) | (w & 1);
-        result = (result << 1) | (e & 1);
-
-        result = (result << 1) | (sw & 1);
-        result = (result << 1) | (s & 1);
-        result = (result << 1) | (se & 1);
-
-        return table[self & 0xFF][result & 0xFF];
+    public final byte[] getTable() {
+        return table;
     }
 
     public final CellStateRegistry getCellStateRegistry() {

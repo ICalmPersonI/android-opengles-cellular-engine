@@ -1,8 +1,11 @@
 package com.calmperson.cellularengine.domain.spatialgrid.processor;
 
-import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE;
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG_2;
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE_LOG_2;
 
 import com.calmperson.cellularengine.domain.cellstate.CellStateTransitionTable;
+
 
 public abstract class SpatialGridProcessor {
 
@@ -12,94 +15,110 @@ public abstract class SpatialGridProcessor {
         this.transitionTable = transitionTable;
     }
 
-    protected static final int[][] NEIGHBOR_OFFSETS = new int[3][3];
-    protected static final int HALO_CHUNK_SIZE = (CHUNK_SIZE + 4);
+    protected static final int EXTENDED_CHUNK_SIZE = (CHUNK_SIZE + 4);
 
-    private static final int FLAT_CHUNK_SIZE = CHUNK_SIZE * CHUNK_SIZE;
+    protected static final int[] EXTENDED_CHUNK_TOP_LEFT_REGION =  { CHUNK_SIZE - 2, CHUNK_SIZE, CHUNK_SIZE - 2, CHUNK_SIZE, 0, 0 };
+    protected static final int[] EXTENDED_CHUNK_TOP_REGION =       { CHUNK_SIZE - 2, CHUNK_SIZE, 0, CHUNK_SIZE, 0, 2              };
+    protected static final int[] EXTENDED_CHUNK_TOP_RIGHT_REGION = { CHUNK_SIZE - 2, CHUNK_SIZE, 0, 2, 0, EXTENDED_CHUNK_SIZE - 2 };
 
-    private static final int NW = -HALO_CHUNK_SIZE - 1;
-    private static final int N  = -HALO_CHUNK_SIZE;
-    private static final int NE = -HALO_CHUNK_SIZE + 1;
+    protected static final int[] EXTENDED_CHUNK_LEFT_REGION =   { 0, CHUNK_SIZE, CHUNK_SIZE - 2, CHUNK_SIZE, 2, 0 };
+    protected static final int[] EXTENDED_CHUNK_CENTER_REGION = { 0, CHUNK_SIZE, 0, CHUNK_SIZE, 2, 2              };
+    protected static final int[] EXTENDED_CHUNK_RIGHT_REGION =  { 0, CHUNK_SIZE, 0, 2, 2, EXTENDED_CHUNK_SIZE - 2 };
+
+    protected static final int[] EXTENDED_CHUNK_BOTTOM_LEFT_REGION =  { 0, 2, CHUNK_SIZE - 2, CHUNK_SIZE, EXTENDED_CHUNK_SIZE - 2, 0 };
+    protected static final int[] EXTENDED_CHUNK_BOTTOM_REGION =       { 0, 2, 0, CHUNK_SIZE, EXTENDED_CHUNK_SIZE - 2, 2              };
+    protected static final int[] EXTENDED_CHUNK_BOTTOM_RIGHT_REGION = { 0, 2, 0, 2, EXTENDED_CHUNK_SIZE - 2, EXTENDED_CHUNK_SIZE - 2 };
+
+    private static final int NW = -EXTENDED_CHUNK_SIZE - 1;
+    private static final int N  = -EXTENDED_CHUNK_SIZE;
+    private static final int NE = -EXTENDED_CHUNK_SIZE + 1;
     private static final int W  = -1;
 
     private static final int E  = 1;
-    private static final int SW = HALO_CHUNK_SIZE - 1;
-    private static final int S  = HALO_CHUNK_SIZE;
-    private static final int SE = HALO_CHUNK_SIZE + 1;
+    private static final int SW = EXTENDED_CHUNK_SIZE - 1;
+    private static final int S  = EXTENDED_CHUNK_SIZE;
+    private static final int SE = EXTENDED_CHUNK_SIZE + 1;
 
-    private final boolean[] processed = new boolean[HALO_CHUNK_SIZE * HALO_CHUNK_SIZE];
-    private final int[] haloChunk = new int[HALO_CHUNK_SIZE * HALO_CHUNK_SIZE];
-    private final int[] candidatesBuffer = new int[HALO_CHUNK_SIZE * HALO_CHUNK_SIZE];
+    protected final int[][] neighborOffsets = new int[3][3];
+
+    private final int[] extendedChunk = new int[EXTENDED_CHUNK_SIZE * EXTENDED_CHUNK_SIZE]; // chunk's copy with halo
+    private final int[] candidatesBuffer = new int[EXTENDED_CHUNK_SIZE * EXTENDED_CHUNK_SIZE];
+    private final byte[] lbs = new byte[EXTENDED_CHUNK_SIZE * EXTENDED_CHUNK_SIZE];
+    private final boolean[] processed = new boolean[EXTENDED_CHUNK_SIZE * EXTENDED_CHUNK_SIZE];
 
     protected int candidatesBufferIndex = 0;
 
-    protected final void fillOffsets(int chunkX, int chunkY, int width) {
-        for (int i = -1; i < 2; i++) {
-            int row = (chunkY + i) * width;
-            for (int j = -1; j < 2; j++) {
-                int chunkIndex = row + (chunkX + j);
-                NEIGHBOR_OFFSETS[i + 1][j + 1] = chunkIndex * FLAT_CHUNK_SIZE;
-            }
-        }
+    protected final void fillOffsets(int centerChunkIndex, int chunkX, int chunkY, int width) {
+        neighborOffsets[0][0] = ((chunkY - 1) * width + (chunkX - 1)) << FLAT_CHUNK_SIZE_LOG_2;
+        neighborOffsets[0][1] = ((chunkY - 1) * width + (chunkX)) << FLAT_CHUNK_SIZE_LOG_2;
+        neighborOffsets[0][2] = ((chunkY - 1) * width + (chunkX + 1)) << FLAT_CHUNK_SIZE_LOG_2;
+
+        neighborOffsets[1][0] = ((chunkY) * width + (chunkX - 1)) << FLAT_CHUNK_SIZE_LOG_2;
+        neighborOffsets[1][1] = centerChunkIndex << FLAT_CHUNK_SIZE_LOG_2;
+        neighborOffsets[1][2] = ((chunkY) * width + (chunkX + 1)) << FLAT_CHUNK_SIZE_LOG_2;
+
+        neighborOffsets[2][0] = ((chunkY + 1) * width + (chunkX - 1)) << FLAT_CHUNK_SIZE_LOG_2;
+        neighborOffsets[2][1] = ((chunkY + 1) * width + (chunkX)) << FLAT_CHUNK_SIZE_LOG_2;
+        neighborOffsets[2][2] = ((chunkY + 1) * width + (chunkX + 1)) << FLAT_CHUNK_SIZE_LOG_2;
     }
 
-    protected final void fillRegion(
-            int yStart, int yEnd, int xStart, int xEnd,
-            int dyStart, int dxStart, int offset
-    ) {
+    protected final void fillExtendedChunkRegion(byte[] read, int[] regionParams, int chunkOffset) {
+        int yStart = regionParams[0], yEnd = regionParams[1], xStart = regionParams[2], xEnd = regionParams[3];
+        int dyStart = regionParams[4], dxStart = regionParams[5];
         for (int y = yStart, dy = dyStart; y < yEnd; y++, dy++) {
+            int row = y << CHUNK_SIZE_LOG_2;
+            int drow = dy * EXTENDED_CHUNK_SIZE;
             for (int x = xStart, dx = dxStart; x < xEnd; x++, dx++) {
-                int i = y * CHUNK_SIZE + x + offset;
-                int di = dy * HALO_CHUNK_SIZE + dx;
-                haloChunk[di] = i;
+                int i = row + x + chunkOffset;
+                int di = drow + dx;
+                extendedChunk[di] = i;
+                lbs[di] = (byte) (read[i] & 1);
             }
         }
     }
 
-    protected final void collectCandidates(byte[] read) {
-        for (int y = 2; y < HALO_CHUNK_SIZE - 2; y++) {
-            int row = y * HALO_CHUNK_SIZE;
-            for (int x = 2; x < HALO_CHUNK_SIZE - 2; x++) {
+    private static final int START_Y = 2; private static final int END_Y = EXTENDED_CHUNK_SIZE - 2;
+    private static final int START_X = 2; private static final int END_X = EXTENDED_CHUNK_SIZE - 2;
+
+    protected final void collectCandidates() {
+        int cbi = candidatesBufferIndex;
+        for (int y = START_Y; y < END_Y; y++) {
+            int row = y * EXTENDED_CHUNK_SIZE;
+            for (int x = START_X; x < END_X; x++) {
                 int i = row + x;
-                int cellIndex = haloChunk[i];
-                if ((read[cellIndex] & 1) == 0) continue;
-                addCandidatesToBuffer(i);
+                if (lbs[i] == 0) continue;
+                if (!processed[i + NW]) { processed[i + NW] = true; candidatesBuffer[cbi++] = i + NW; }
+                if (!processed[i + N ]) { processed[i + N ] = true; candidatesBuffer[cbi++] = i + N ; }
+                if (!processed[i + NE]) { processed[i + NE] = true; candidatesBuffer[cbi++] = i + NE; }
+                if (!processed[i + W ]) { processed[i + W ] = true; candidatesBuffer[cbi++] = i + W ; }
+                if (!processed[i     ]) { processed[i     ] = true; candidatesBuffer[cbi++] = i     ; }
+                if (!processed[i + E ]) { processed[i + E ] = true; candidatesBuffer[cbi++] = i + E ; }
+                if (!processed[i + SW]) { processed[i + SW] = true; candidatesBuffer[cbi++] = i + SW; }
+                if (!processed[i + S ]) { processed[i + S ] = true; candidatesBuffer[cbi++] = i + S ; }
+                if (!processed[i + SE]) { processed[i + SE] = true; candidatesBuffer[cbi++] = i + SE; }
             }
         }
-
+        candidatesBufferIndex = cbi;
     }
 
-
-    protected final void addCandidatesToBuffer(int i) {
-        if (!processed[i + NW]) { processed[i + NW] = true; candidatesBuffer[candidatesBufferIndex++] = i + NW; }
-        if (!processed[i + N ]) { processed[i + N ] = true; candidatesBuffer[candidatesBufferIndex++] = i + N ; }
-        if (!processed[i + NE]) { processed[i + NE] = true; candidatesBuffer[candidatesBufferIndex++] = i + NE; }
-        if (!processed[i + W ]) { processed[i + W ] = true; candidatesBuffer[candidatesBufferIndex++] = i + W ; }
-        if (!processed[i     ]) { processed[i     ] = true; candidatesBuffer[candidatesBufferIndex++] = i ; }
-        if (!processed[i + E ]) { processed[i + E ] = true; candidatesBuffer[candidatesBufferIndex++] = i + E ; }
-        if (!processed[i + SW]) { processed[i + SW] = true; candidatesBuffer[candidatesBufferIndex++] = i + SW; }
-        if (!processed[i + S ]) { processed[i + S ] = true; candidatesBuffer[candidatesBufferIndex++] = i + S ; }
-        if (!processed[i + SE]) { processed[i + SE] = true; candidatesBuffer[candidatesBufferIndex++] = i + SE; }
-    }
-
-    protected final void processCandidates(byte[] read, byte[] back, boolean[] isDirty, int chunkIndex) {
+    protected final void processCandidates(byte[] read, byte[] back, boolean[] isDirty, byte[] table) {
         int bufferSize = candidatesBufferIndex;
         for (int i = 0; i < bufferSize; i++) {
-            int haloChunkCellIndex = candidatesBuffer[i];
+            int extChunkCellInx = candidatesBuffer[i];
 
-            byte nextState = transitionTable.nextState(
-                    read[haloChunk[haloChunkCellIndex + NW]], read[haloChunk[haloChunkCellIndex + N]], read[haloChunk[haloChunkCellIndex + NE]],
-                    read[haloChunk[haloChunkCellIndex + W ]], read[haloChunk[haloChunkCellIndex    ]], read[haloChunk[haloChunkCellIndex + E ]],
-                    read[haloChunk[haloChunkCellIndex + SW]], read[haloChunk[haloChunkCellIndex + S]], read[haloChunk[haloChunkCellIndex + SE]]
-            );
+            byte nw = lbs[extChunkCellInx + NW],  n = lbs[extChunkCellInx + N            ], ne = lbs[extChunkCellInx + NE];
+            byte w =  lbs[extChunkCellInx + W ],  c = read[extendedChunk[extChunkCellInx]], e = lbs[extChunkCellInx + E  ];
+            byte sw = lbs[extChunkCellInx + SW],  s = lbs[extChunkCellInx + S            ], se = lbs[extChunkCellInx + SE];
+            int index = ((c & 0xFF) << 8) | ((nw << 7) | (n << 6) | (ne << 5) | (w << 4) | (e << 3) | (sw << 2) | (s << 1) | se);
+            byte nextState = table[index];
 
-            int cellIndex = haloChunk[haloChunkCellIndex];
+            int chunkCellInx = extendedChunk[extChunkCellInx];
+            int chunkIndex = chunkCellInx >> FLAT_CHUNK_SIZE_LOG_2;
             isDirty[chunkIndex] = true;
-            back[cellIndex] = nextState;
+            back[chunkCellInx] = nextState;
 
-            processed[haloChunkCellIndex] = false;
+            processed[extChunkCellInx] = false;
         }
-
     }
 
 }

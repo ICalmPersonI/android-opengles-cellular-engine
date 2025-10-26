@@ -1,9 +1,8 @@
 package com.calmperson.cellularengine.domain.scene.simulation.bounds
 
-import com.calmperson.cellularengine.Constants
-import com.calmperson.cellularengine.Constants.CHUNK_SIZE
 import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree
 import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 
 public class SimulationBoundsManager(
@@ -38,8 +37,8 @@ public class SimulationBoundsManager(
 
         tempBounds.moveTo(
             worldX, worldY,
-            if (width <= 0) bounds.width * CHUNK_SIZE else width,
-            if (height <= 0) bounds.height * CHUNK_SIZE else height
+            if (width <= 0) bounds.width * SpatialGrid.CHUNK_SIZE else width,
+            if (height <= 0) bounds.height * SpatialGrid.CHUNK_SIZE else height
         )
 
         return aabbTree.update(
@@ -58,8 +57,8 @@ public class SimulationBoundsManager(
     }
 
     public fun get(worldX: Int, worldY: Int): MutableSimulationBounds? {
-        val chunkX: Int = worldX shr Constants.CHUNK_SIZE_LOG_2
-        val chunkY: Int = worldY shr Constants.CHUNK_SIZE_LOG_2
+        val chunkX: Int = worldX shr SpatialGrid.CHUNK_SIZE_LOG_2
+        val chunkY: Int = worldY shr SpatialGrid.CHUNK_SIZE_LOG_2
         val retrieved = aabbTreeTripleBuffer.back.get(chunkX, chunkY, MutableSimulationBounds::class.java)
         return retrieved
     }

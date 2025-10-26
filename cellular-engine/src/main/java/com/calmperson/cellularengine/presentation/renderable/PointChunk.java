@@ -1,5 +1,8 @@
 package com.calmperson.cellularengine.presentation.renderable;
 
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE;
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.DEFAULT_DEAD_CELL_STATE;
+
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
@@ -8,8 +11,6 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry;
 
 public class PointChunk implements Renderable {
-
-    public static final int CHUNK_SIZE = 64;
 
     private static final int FLOATS_PER_POINT = 3;
 
@@ -24,12 +25,12 @@ public class PointChunk implements Renderable {
             new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "a_color")
     );
 
-    public void update(byte[] state, byte deadCellState, CellStateRegistry cellStateRegistry) {
+    public void update(byte[] state, CellStateRegistry cellStateRegistry) {
         int index = 0;
         for (int y = 0; y < CHUNK_SIZE; y++) {
             for (int x = 0; x < CHUNK_SIZE; x++) {
                 int i = y * CHUNK_SIZE + x;
-                if (state[i] == deadCellState) continue;
+                if (state[i] == DEFAULT_DEAD_CELL_STATE) continue;
 
                 float color = cellStateRegistry.getColor(state[i]).toFloatBits();
 

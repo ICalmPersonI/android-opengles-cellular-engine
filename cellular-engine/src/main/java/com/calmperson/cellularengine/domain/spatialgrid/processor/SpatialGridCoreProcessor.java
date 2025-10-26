@@ -1,7 +1,6 @@
 package com.calmperson.cellularengine.domain.spatialgrid.processor;
 
 
-import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 
 import com.calmperson.cellularengine.domain.cellstate.CellStateTransitionTable;
 import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid;
@@ -25,35 +24,37 @@ public class SpatialGridCoreProcessor extends SpatialGridProcessor {
         byte[] back = backBuffer.getChunks();
         boolean[] isDirty = backBuffer.getIsDirty();
 
+        byte[] table = transitionTable.getTable();
+
         for (int chunkY = 1; chunkY < height - 1; chunkY++) {
             int row = chunkY * width;
             for (int chunkX = 1; chunkX < width - 1; chunkX++) {
                 int chunkIndex = row + chunkX;
-                //if (readBuffer.isChunkStable(chunkIndex)) continue;
+                if (readBuffer.isChunkStable(chunkIndex)) continue;
 
-                fillOffsets(chunkX, chunkY, width);
-                fillHaloChunk();
+                fillOffsets(chunkIndex, chunkX, chunkY, width);
+                fillExtendedChunk(read);
 
                 candidatesBufferIndex = 0;
-                collectCandidates(read);
-                processCandidates(read, back, isDirty, chunkIndex);
+                collectCandidates();
+                processCandidates(read, back, isDirty, table);
             }
         }
 
     }
 
-    private void fillHaloChunk() {
-        fillRegion(CHUNK_SIZE - 2, CHUNK_SIZE, CHUNK_SIZE - 2, CHUNK_SIZE, 0, 0, NEIGHBOR_OFFSETS[0][0]);  // topLeft
-        fillRegion(CHUNK_SIZE - 2, CHUNK_SIZE, 0, CHUNK_SIZE, 0, 2, NEIGHBOR_OFFSETS[0][1]);               // top
-        fillRegion(CHUNK_SIZE - 2, CHUNK_SIZE, 0, 2, 0, HALO_CHUNK_SIZE - 2, NEIGHBOR_OFFSETS[0][2]); // topRight
+    private void fillExtendedChunk(byte[] read) {
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_TOP_LEFT_REGION, neighborOffsets[0][0]);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_TOP_REGION, neighborOffsets[0][1]);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_TOP_RIGHT_REGION, neighborOffsets[0][2]);
 
-        fillRegion(0, CHUNK_SIZE, CHUNK_SIZE - 2, CHUNK_SIZE, 2, 0, NEIGHBOR_OFFSETS[1][0]);                // left
-        fillRegion(0, CHUNK_SIZE, 0, CHUNK_SIZE, 2, 2, NEIGHBOR_OFFSETS[1][1]);                             // center
-        fillRegion(0, CHUNK_SIZE, 0, 2, 2, HALO_CHUNK_SIZE - 2, NEIGHBOR_OFFSETS[1][2]);               // right
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_LEFT_REGION, neighborOffsets[1][0]);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_CENTER_REGION, neighborOffsets[1][1]);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_RIGHT_REGION, neighborOffsets[1][2]);
 
-        fillRegion(0, 2, CHUNK_SIZE - 2, CHUNK_SIZE, HALO_CHUNK_SIZE - 2, 0, NEIGHBOR_OFFSETS[2][0]);  // bottomLeft
-        fillRegion(0, 2, 0, CHUNK_SIZE, HALO_CHUNK_SIZE - 2, 2, NEIGHBOR_OFFSETS[2][1]);               // bottom
-        fillRegion(0, 2, 0, 2, HALO_CHUNK_SIZE - 2, HALO_CHUNK_SIZE - 2, NEIGHBOR_OFFSETS[2][2]); // bottomRight
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_BOTTOM_LEFT_REGION, neighborOffsets[2][0]);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_BOTTOM_REGION, neighborOffsets[2][1]);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_BOTTOM_RIGHT_REGION, neighborOffsets[2][2]);
     }
 
 }

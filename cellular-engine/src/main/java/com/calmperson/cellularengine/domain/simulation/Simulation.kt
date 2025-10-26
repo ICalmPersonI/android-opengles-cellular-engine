@@ -1,16 +1,20 @@
 package com.calmperson.cellularengine.domain.simulation
 
-import com.calmperson.cellularengine.Constants.CHUNK_SIZE
 import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry
 import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry.CELL_STATES_NUMBER
 import com.calmperson.cellularengine.domain.cellstate.CellStateTransitionTable
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocket
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.cellularengine.domain.spatialgrid.processor.SpatialGridCoreProcessor
 import com.calmperson.cellularengine.domain.spatialgrid.processor.SpatialGridEdgeProcessor
 import kotlinx.coroutines.CoroutineScope
+import kotlin.math.atan2
 import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 public class Simulation {
@@ -38,10 +42,10 @@ public class Simulation {
     ) {
         this.id = id
 
-        val widthInChunks = ceil(width / CHUNK_SIZE.toDouble()).toInt()
-        val heightInChunks = ceil(height / CHUNK_SIZE.toDouble()).toInt()
+        val widthInChunks = ceil(width / SpatialGrid.CHUNK_SIZE.toDouble()).toInt()
+        val heightInChunks = ceil(height / SpatialGrid.CHUNK_SIZE.toDouble()).toInt()
 
-        this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id, 0, widthInChunks, heightInChunks, CHUNK_SIZE)
+        this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id, widthInChunks, heightInChunks)
 
         this.transitionTable = transitionTable;
 
@@ -49,6 +53,7 @@ public class Simulation {
         this.topSocket = SimulationSocket(id, SimulationSocketSide.TOP,spatialGridTripleBuffer.back.width)
         this.rightSocket = SimulationSocket(id, SimulationSocketSide.RIGHT,spatialGridTripleBuffer.back.height)
         this.bottomSocket = SimulationSocket(id, SimulationSocketSide.BOTTOM,spatialGridTripleBuffer.back.width)
+
 
         val spatialGridCoreProcessor = SpatialGridCoreProcessor(transitionTable)
         val spatialGridEdgeProcessor = SpatialGridEdgeProcessor(transitionTable)
@@ -59,12 +64,11 @@ public class Simulation {
 
 
 
-        val totalWidth = widthInChunks * CHUNK_SIZE
-        val totalHeight = heightInChunks * CHUNK_SIZE
+        val totalWidth = widthInChunks * SpatialGrid.CHUNK_SIZE
+        val totalHeight = heightInChunks * SpatialGrid.CHUNK_SIZE
 
         val centerX = totalWidth / 2.0
         val centerY = totalHeight / 2.0
-
         /*
         for (x in 0 until totalWidth) {
             for (y in 0 until totalHeight) {
@@ -82,6 +86,7 @@ public class Simulation {
         }
 
          */
+
 
 
         for (x in 0..<totalWidth) {

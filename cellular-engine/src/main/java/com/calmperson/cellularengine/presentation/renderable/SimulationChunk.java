@@ -1,5 +1,8 @@
 package com.calmperson.cellularengine.presentation.renderable;
 
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE;
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.DEFAULT_DEAD_CELL_STATE;
+
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
@@ -9,8 +12,6 @@ import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry;
 
 
 public class SimulationChunk implements Renderable {
-
-    public static final int CHUNK_SIZE = 64;
 
     private static final int VERTICES_PER_CELL = 4;
     private static final int FLOATS_PER_VERTEX = 4;
@@ -36,19 +37,19 @@ public class SimulationChunk implements Renderable {
     private static final boolean[] EMPTY_VISITED_ARRAY = new boolean[VISITED_ARRAY_SIZE];
     private final boolean[] visited = new boolean[VISITED_ARRAY_SIZE];
 
-    public void update(int chunkX, int chunkY, float cellSize, byte[] state, byte deadCellState, CellStateRegistry cellStateRegistry) {
+    public void update(int chunkX, int chunkY, float cellSize, byte[] state, CellStateRegistry cellStateRegistry) {
         int index = 0;
         for (int y = 0; y < CHUNK_SIZE; y++) {
             for (int x = 0; x < CHUNK_SIZE; x++) {
                 int i = y * CHUNK_SIZE + x;
                 byte currState = state[i];
-                if (state[i] == deadCellState || visited[i]) continue;
+                if (state[i] == DEFAULT_DEAD_CELL_STATE || visited[i]) continue;
 
                 int width = 1, height = 1;
 
 
                 while (x + width < CHUNK_SIZE &&
-                        state[y * CHUNK_SIZE + x + width] != deadCellState &&
+                        state[y * CHUNK_SIZE + x + width] != DEFAULT_DEAD_CELL_STATE &&
                         currState == state[y * CHUNK_SIZE + x + width] &&
                         !visited[y * CHUNK_SIZE + x + width]) {
                     width++;
@@ -59,7 +60,7 @@ public class SimulationChunk implements Renderable {
                 while (y + height < CHUNK_SIZE && canExpand) {
                     for (int dx = 0; dx < width; dx++) {
                         int idx = (y + height) * CHUNK_SIZE + x + dx;
-                        if (state[idx] == deadCellState || visited[idx] || state[idx] != currState) {
+                        if (state[idx] == DEFAULT_DEAD_CELL_STATE || visited[idx] || state[idx] != currState) {
                             canExpand = false;
                             break;
                         }
@@ -89,7 +90,7 @@ public class SimulationChunk implements Renderable {
 
 
                 int base = index * VERTICES_PER_CELL;
-                if (base > Short.MAX_VALUE) throw new IllegalStateException();
+                //if (base > Short.MAX_VALUE) throw new IllegalStateException();
                 int iOffset = index * INDICES_PER_CELL;
                 indices[iOffset] = (short) base;     indices[iOffset + 1] = (short) (base + 1); indices[iOffset + 2] = (short) (base + 2);
                 indices[iOffset + 3] = (short) base; indices[iOffset + 4] = (short) (base + 2); indices[iOffset + 5] = (short) (base + 3);

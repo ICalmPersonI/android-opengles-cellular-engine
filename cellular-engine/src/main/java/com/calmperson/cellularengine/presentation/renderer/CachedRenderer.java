@@ -1,6 +1,5 @@
 package com.calmperson.cellularengine.presentation.renderer;
 
-import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -13,6 +12,7 @@ import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree;
 import com.calmperson.cellularengine.domain.simulation.Simulation;
 import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider;
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBounds;
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
 import com.calmperson.cellularengine.presentation.cache.CachedObject;
@@ -27,7 +27,7 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 public class CachedRenderer extends Renderer {
 
-    private final Matrix4 chunkFrameBufferProjection = new Matrix4().setToOrtho2D(0, 0, CHUNK_SIZE, CHUNK_SIZE);
+    private final Matrix4 chunkFrameBufferProjection = new Matrix4().setToOrtho2D(0, 0, SpatialGrid.CHUNK_SIZE, SpatialGrid.CHUNK_SIZE);
 
     private final MetaChunk metaChunk = new MetaChunk();
     private final PointChunk pointChunk = new PointChunk();

@@ -1,6 +1,5 @@
 package com.calmperson.cellularengine.presentation.renderer;
 
-import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE;
 
 import com.badlogic.gdx.Gdx;
@@ -8,6 +7,7 @@ import com.badlogic.gdx.math.Matrix4;
 import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree;
 import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree;
 import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider;
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
 
 
@@ -57,22 +57,22 @@ public abstract class Renderer {
 
     private int minChunkX(float cameraX, float halfWidth) {
         float camLeft = (cameraX - halfWidth) / CELL_SIZE;
-        return (int) Math.floor(camLeft / CHUNK_SIZE);
+        return (int) Math.floor(camLeft / SpatialGrid.CHUNK_SIZE);
     }
 
     private int maxChunkX(float cameraX, float halfWidth) {
         float camRight = (cameraX + halfWidth) / CELL_SIZE;
-        return (int) Math.floor(camRight / CHUNK_SIZE);
+        return (int) Math.floor(camRight / SpatialGrid.CHUNK_SIZE);
     }
 
     private int minChunkY(float cameraY, float halfHeight) {
         float camBottom = (cameraY - halfHeight) / CELL_SIZE;
-        return (int) Math.floor(camBottom / CHUNK_SIZE);
+        return (int) Math.floor(camBottom / SpatialGrid.CHUNK_SIZE);
     }
 
     private int maxChunkY(float cameraY, float halfHeight) {
         float camTop = (cameraY + halfHeight) / CELL_SIZE;
-        return (int) Math.floor(camTop / CHUNK_SIZE);
+        return (int) Math.floor(camTop / SpatialGrid.CHUNK_SIZE);
     }
 
     public abstract void dispose();

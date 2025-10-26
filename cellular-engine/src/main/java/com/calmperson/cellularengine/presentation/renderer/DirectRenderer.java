@@ -1,6 +1,5 @@
 package com.calmperson.cellularengine.presentation.renderer;
 
-import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
 import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE;
 
 import com.badlogic.gdx.graphics.Color;
@@ -73,7 +72,7 @@ public class DirectRenderer extends Renderer {
                         int normY = chunkY - bounds.getBottomChunk();
                         byte[] chunk = activeBuffer.getChunk(normX, normY);
                         if (chunk == null) continue;
-                        simulationChunk.update(chunkX, chunkY, CELL_SIZE, chunk, activeBuffer.getDeadCellState(), simulation.getCellStateRegistry());
+                        simulationChunk.update(chunkX, chunkY, CELL_SIZE, chunk, simulation.getCellStateRegistry());
                         simulationChunk.render(shapeShaderProgram);
                     }
                 }
@@ -99,8 +98,8 @@ public class DirectRenderer extends Renderer {
                 Simulation simulation = simulationDataProvider.get(simId);
                 if (simulation == null) continue;
 
-                int width = bounds.getWidth() * CHUNK_SIZE;
-                int height = bounds.getHeight() * CHUNK_SIZE;
+                int width = bounds.getWidth() * SpatialGrid.CHUNK_SIZE;
+                int height = bounds.getHeight() * SpatialGrid.CHUNK_SIZE;
                 simulationFrame.update(
                         bounds.getLeftChunk(), bounds.getBottomChunk(), width, height,
                         CELL_SIZE, thickness, color
@@ -166,7 +165,7 @@ public class DirectRenderer extends Renderer {
     public void renderGrid(ShaderProgram gridShaderProgram) {
         gridShaderProgram.bind();
         gridShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-        int offset = CHUNK_SIZE * CELL_SIZE;
+        int offset = SpatialGrid.CHUNK_SIZE * CELL_SIZE;
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
                 int worldPosX = x * offset;
@@ -180,7 +179,7 @@ public class DirectRenderer extends Renderer {
     public void renderChunkBorders(ShaderProgram gridShaderProgram) {
         gridShaderProgram.bind();
         gridShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-        int offset = CHUNK_SIZE * CELL_SIZE;
+        int offset = SpatialGrid.CHUNK_SIZE * CELL_SIZE;
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
                 int worldPosX = x * offset;

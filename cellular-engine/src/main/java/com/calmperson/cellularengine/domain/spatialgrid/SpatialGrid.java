@@ -10,16 +10,24 @@ import java.util.Arrays;
 
 public class SpatialGrid implements Immutable {
 
-    protected final byte deadCellState;
+    public final static int CHUNK_SIZE = 64;
+    public final static int CHUNK_SIZE_LOG_2 = (int) (Math.log(CHUNK_SIZE) / Math.log(2));
+    public final static int FLAT_CHUNK_SIZE = CHUNK_SIZE * CHUNK_SIZE;
+    public final static int FLAT_CHUNK_SIZE_LOG_2 = (int) (Math.log(FLAT_CHUNK_SIZE) / Math.log(2));
+
+    public final static int MIN_CHUNKS_X = (int) Math.ceil(Integer.MIN_VALUE / (double) CHUNK_SIZE);
+    public final static int MAX_CHUNKS_X = (int) Math.ceil(Integer.MAX_VALUE / (double) CHUNK_SIZE);
+    public final static int MIN_CHUNKS_Y = (int) Math.ceil(Integer.MIN_VALUE / (double) CHUNK_SIZE);
+    public final static int MAX_CHUNKS_Y = (int) Math.ceil(Integer.MAX_VALUE / (double) CHUNK_SIZE);
+
+    public static final byte DEFAULT_DEAD_CELL_STATE = 0;
+
     protected final int widthInChunks;
     protected final int heightInChunks;
     protected final int flatInChunksSize;
     protected final int width;
     protected final int height;
     protected final int flatSize;
-    protected final int chunkSize;
-    protected final int flatChunkSize;
-    protected final int chunkSizeLog2;
 
     protected byte[] chunks;
     protected boolean[] isDirty;
@@ -27,26 +35,22 @@ public class SpatialGrid implements Immutable {
 
     private final byte[] chunk;
 
-    public SpatialGrid(byte deadCellState, int widthInChunks, int heightInChunks, int chunkSize) {
-        this.deadCellState = deadCellState;
+    public SpatialGrid(int widthInChunks, int heightInChunks) {
         this.widthInChunks = widthInChunks;
         this.heightInChunks = heightInChunks;
         this.flatInChunksSize = widthInChunks * heightInChunks;
-        this.width = widthInChunks * chunkSize;
-        this.height = heightInChunks * chunkSize;
+        this.width = widthInChunks << CHUNK_SIZE_LOG_2;
+        this.height = heightInChunks << CHUNK_SIZE_LOG_2;
         this.flatSize = width * height;
-        this.chunkSize = chunkSize;
-        this.flatChunkSize = chunkSize * chunkSize;
-        this.chunkSizeLog2 = (int) (Math.log(chunkSize) / Math.log(2));
 
         this.chunks = new byte[flatSize];
         this.isDirty = new boolean[flatInChunksSize];
         this.isStable = new boolean[flatInChunksSize];
 
-        this.chunk = new byte[chunkSize * chunkSize];
+        this.chunk = new byte[FLAT_CHUNK_SIZE];
 
         Arrays.fill(isDirty, true);
-        Arrays.fill(chunks, deadCellState);
+        Arrays.fill(chunks, DEFAULT_DEAD_CELL_STATE);
     }
 
     public final byte get(int cellIndex) {
@@ -56,8 +60,8 @@ public class SpatialGrid implements Immutable {
     public final byte[] getChunk(int chunkX, int chunkY) {
         if (chunkX < 0 || chunkY < 0 || chunkX >= widthInChunks || chunkY >= heightInChunks) return null;
         int chunkIndex = chunkY * widthInChunks + chunkX;
-        int start = chunkIndex * flatChunkSize;
-        System.arraycopy(chunks, start, chunk, 0, flatChunkSize);
+        int start = chunkIndex << FLAT_CHUNK_SIZE_LOG_2;
+        System.arraycopy(chunks, start, chunk, 0, FLAT_CHUNK_SIZE);
         return chunk;
     }
 
@@ -65,7 +69,6 @@ public class SpatialGrid implements Immutable {
     public final boolean isChunkDirty(int chunkX, int chunkY) {
         return isDirty[chunkY * widthInChunks + chunkX];
     }
-
 
     public final void markChunkClean(int chunkX, int chunkY) {
         isDirty[chunkY * widthInChunks + chunkX] = false;
@@ -91,17 +94,16 @@ public class SpatialGrid implements Immutable {
         return height;
     }
 
-
-    public final byte getDeadCellState() {
-        return deadCellState;
-    }
-
     public final byte[] getChunks() {
         return chunks;
     }
 
     public final boolean[] getIsDirty() {
         return isDirty;
+    }
+
+    public final int getFlatSize() {
+        return flatSize;
     }
 
     @Override

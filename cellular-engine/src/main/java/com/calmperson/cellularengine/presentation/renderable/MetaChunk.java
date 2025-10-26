@@ -1,6 +1,6 @@
 package com.calmperson.cellularengine.presentation.renderable;
 
-import static com.calmperson.cellularengine.Constants.CHUNK_SIZE;
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE;
 import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE;
 import static com.calmperson.cellularengine.presentation.CellularField.getMaxTextureImageUnits;
 
