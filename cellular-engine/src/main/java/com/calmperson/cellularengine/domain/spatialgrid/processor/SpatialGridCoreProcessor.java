@@ -44,17 +44,17 @@ public class SpatialGridCoreProcessor extends SpatialGridProcessor {
     }
 
     private void fillExtendedChunk(byte[] read) {
-        fillExtendedChunkRegion(read, EXTENDED_CHUNK_TOP_LEFT_REGION, neighborOffsets[0][0]);
-        fillExtendedChunkRegion(read, EXTENDED_CHUNK_TOP_REGION, neighborOffsets[0][1]);
-        fillExtendedChunkRegion(read, EXTENDED_CHUNK_TOP_RIGHT_REGION, neighborOffsets[0][2]);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_TOP_LEFT_REGION, topLeftChunkOffset);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_TOP_REGION, topChunkOffset);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_TOP_RIGHT_REGION, topRightChunkOffset);
 
-        fillExtendedChunkRegion(read, EXTENDED_CHUNK_LEFT_REGION, neighborOffsets[1][0]);
-        fillExtendedChunkRegion(read, EXTENDED_CHUNK_CENTER_REGION, neighborOffsets[1][1]);
-        fillExtendedChunkRegion(read, EXTENDED_CHUNK_RIGHT_REGION, neighborOffsets[1][2]);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_LEFT_REGION, leftChunkOffset);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_CENTER_REGION, centerChunkOffset);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_RIGHT_REGION, rightChunkOffset);
 
-        fillExtendedChunkRegion(read, EXTENDED_CHUNK_BOTTOM_LEFT_REGION, neighborOffsets[2][0]);
-        fillExtendedChunkRegion(read, EXTENDED_CHUNK_BOTTOM_REGION, neighborOffsets[2][1]);
-        fillExtendedChunkRegion(read, EXTENDED_CHUNK_BOTTOM_RIGHT_REGION, neighborOffsets[2][2]);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_BOTTOM_LEFT_REGION, bottomLeftChunkOffset);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_BOTTOM_REGION, bottomChunkOffset);
+        fillExtendedChunkRegion(read, EXTENDED_CHUNK_BOTTOM_RIGHT_REGION, bottomRightChunkOffset);
     }
 
 }
