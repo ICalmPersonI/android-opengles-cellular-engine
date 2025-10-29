@@ -7,8 +7,7 @@ import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocket
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
-import com.calmperson.cellularengine.domain.spatialgrid.processor.SpatialGridCoreProcessor
-import com.calmperson.cellularengine.domain.spatialgrid.processor.SpatialGridEdgeProcessor
+import com.calmperson.cellularengine.domain.spatialgrid.processor.SpatialGridProcessor
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.atan2
 import kotlin.math.ceil
@@ -55,12 +54,8 @@ public class Simulation {
         this.bottomSocket = SimulationSocket(id, SimulationSocketSide.BOTTOM,spatialGridTripleBuffer.back.width)
 
 
-        val spatialGridCoreProcessor = SpatialGridCoreProcessor(transitionTable)
-        val spatialGridEdgeProcessor = SpatialGridEdgeProcessor(transitionTable)
-        this.simulationController = SimulationController(
-            coroutineScope, spatialGridTripleBuffer,
-            spatialGridCoreProcessor, spatialGridEdgeProcessor
-        )
+        val spatialGridProcessor = SpatialGridProcessor(transitionTable)
+        this.simulationController = SimulationController(coroutineScope, spatialGridTripleBuffer, spatialGridProcessor)
 
 
 
@@ -69,7 +64,8 @@ public class Simulation {
 
         val centerX = totalWidth / 2.0
         val centerY = totalHeight / 2.0
-        /*
+
+
         for (x in 0 until totalWidth) {
             for (y in 0 until totalHeight) {
                 val shiftedX = x - centerX
@@ -85,16 +81,14 @@ public class Simulation {
             }
         }
 
-         */
-
-
-
+        /*
         for (x in 0..<totalWidth) {
             for (y in 0..<totalHeight) {
                 spatialGridTripleBuffer.back.put(x, y, Random.nextInt(0, CELL_STATES_NUMBER).toByte())
             }
         }
 
+         */
 
 
 

@@ -1,130 +1,117 @@
 package com.calmperson.cellularengine.domain.spatialgrid.processor;
 
-import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE;
-import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG_2;
 import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE_LOG_2;
+import static com.calmperson.cellularengine.domain.spatialgrid.processor.ExtendedChunk.E;
+import static com.calmperson.cellularengine.domain.spatialgrid.processor.ExtendedChunk.FLAT_EXTENDED_CHUNK_SIZE;
+import static com.calmperson.cellularengine.domain.spatialgrid.processor.ExtendedChunk.N;
+import static com.calmperson.cellularengine.domain.spatialgrid.processor.ExtendedChunk.NE;
+import static com.calmperson.cellularengine.domain.spatialgrid.processor.ExtendedChunk.NW;
+import static com.calmperson.cellularengine.domain.spatialgrid.processor.ExtendedChunk.S;
+import static com.calmperson.cellularengine.domain.spatialgrid.processor.ExtendedChunk.SE;
+import static com.calmperson.cellularengine.domain.spatialgrid.processor.ExtendedChunk.SW;
+import static com.calmperson.cellularengine.domain.spatialgrid.processor.ExtendedChunk.W;
 
 import com.calmperson.cellularengine.domain.cellstate.CellStateTransitionTable;
+import com.calmperson.cellularengine.domain.spatialgrid.MutableSpatialGrid;
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid;
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer;
 
 
-public abstract class SpatialGridProcessor {
+public class SpatialGridProcessor {
 
-    protected final CellStateTransitionTable transitionTable;
+    private final CellStateTransitionTable transitionTable;
 
-    protected SpatialGridProcessor(CellStateTransitionTable transitionTable) {
+    public SpatialGridProcessor(CellStateTransitionTable transitionTable) {
         this.transitionTable = transitionTable;
     }
 
-    protected static class RegionParam {
-        int yStart, yEnd, xStart, xEnd;
-        int dyStart, dxStart;
+    private final ExtendedChunk extendedChunk = new ExtendedChunk();
 
-        private RegionParam(int yStart, int yEnd, int xStart, int xEnd, int dyStart, int dxStart) {
-            this.yStart = yStart;
-            this.yEnd = yEnd;
-            this.xStart = xStart;
-            this.xEnd = xEnd;
-            this.dyStart = dyStart;
-            this.dxStart = dxStart;
-        }
-    }
+    private int topLeftChunkOffset = 0;
+    private int topChunkOffset = 0;
+    private int topRightChunkOffset = 0;
 
-    protected static final int EXTENDED_CHUNK_SIZE = (CHUNK_SIZE + 4);
+    private int leftChunkOffset = 0;
+    private int centerChunkOffset = 0;
+    private int rightChunkOffset = 0;
 
-    protected static final RegionParam EXTENDED_CHUNK_TOP_LEFT_REGION =  new RegionParam(CHUNK_SIZE - 2, CHUNK_SIZE, CHUNK_SIZE - 2, CHUNK_SIZE, 0, 0     );
-    protected static final RegionParam EXTENDED_CHUNK_TOP_REGION =       new RegionParam(CHUNK_SIZE - 2, CHUNK_SIZE, 0, CHUNK_SIZE, 0, 2                  );
-    protected static final RegionParam EXTENDED_CHUNK_TOP_RIGHT_REGION = new RegionParam(CHUNK_SIZE - 2, CHUNK_SIZE, 0, 2, 0, EXTENDED_CHUNK_SIZE - 2);
+    private int bottomLeftChunkOffset = 0;
+    private int bottomChunkOffset = 0;
+    private int bottomRightChunkOffset = 0;
 
-    protected static final RegionParam EXTENDED_CHUNK_LEFT_REGION =   new RegionParam(0, CHUNK_SIZE, CHUNK_SIZE - 2, CHUNK_SIZE, 2, 0     );
-    protected static final RegionParam EXTENDED_CHUNK_CENTER_REGION = new RegionParam(0, CHUNK_SIZE, 0, CHUNK_SIZE, 2, 2                  );
-    protected static final RegionParam EXTENDED_CHUNK_RIGHT_REGION =  new RegionParam(0, CHUNK_SIZE, 0, 2, 2, EXTENDED_CHUNK_SIZE - 2);
+    public final void process(SpatialGridTripleBuffer tripleBuffer) {
+        SpatialGrid readBuffer = tripleBuffer.getCurrentReadBuffer();
+        MutableSpatialGrid backBuffer = tripleBuffer.getBack();
 
-    protected static final RegionParam EXTENDED_CHUNK_BOTTOM_LEFT_REGION =  new RegionParam(0, 2, CHUNK_SIZE - 2, CHUNK_SIZE, EXTENDED_CHUNK_SIZE - 2, 0     );
-    protected static final RegionParam EXTENDED_CHUNK_BOTTOM_REGION =       new RegionParam(0, 2, 0, CHUNK_SIZE, EXTENDED_CHUNK_SIZE - 2, 2                  );
-    protected static final RegionParam EXTENDED_CHUNK_BOTTOM_RIGHT_REGION = new RegionParam(0, 2, 0, 2, EXTENDED_CHUNK_SIZE - 2, EXTENDED_CHUNK_SIZE - 2);
+        int widthInChunks = readBuffer.getWidthInChunks();
+        int heightInChunks = readBuffer.getHeightInChunks();
 
-    private static final int NW = -EXTENDED_CHUNK_SIZE - 1;
-    private static final int N  = -EXTENDED_CHUNK_SIZE;
-    private static final int NE = -EXTENDED_CHUNK_SIZE + 1;
-    private static final int W  = -1;
+        byte[] read = readBuffer.getChunks();
+        byte[] back = backBuffer.getChunks();
+        boolean[] isDirty = backBuffer.getIsDirty();
 
-    private static final int E  = 1;
-    private static final int SW = EXTENDED_CHUNK_SIZE - 1;
-    private static final int S  = EXTENDED_CHUNK_SIZE;
-    private static final int SE = EXTENDED_CHUNK_SIZE + 1;
+        byte[] table = transitionTable.getTable();
 
-    private final int[] extendedChunk = new int[EXTENDED_CHUNK_SIZE * EXTENDED_CHUNK_SIZE]; // chunk's copy with halo
-    private final boolean[] candidates = new boolean[EXTENDED_CHUNK_SIZE * EXTENDED_CHUNK_SIZE];
-    private final byte[] lbs = new byte[EXTENDED_CHUNK_SIZE * EXTENDED_CHUNK_SIZE];
+        for (int chunkY = 0; chunkY < heightInChunks; chunkY++) {
+            int row = chunkY * widthInChunks;
+            for (int chunkX = 0; chunkX < widthInChunks; chunkX++) {
+                int chunkIndex = row + chunkX;
+                if (readBuffer.isChunkStable(chunkIndex)) continue;
 
-    protected int topLeftChunkOffset = 0;
-    protected int topChunkOffset = 0;
-    protected int topRightChunkOffset = 0;
+                determineOffsets(chunkIndex, chunkX, chunkY, widthInChunks, heightInChunks);
+                fillExtendedChunk(read);
 
-    protected int leftChunkOffset = 0;
-    protected int centerChunkOffset = 0;
-    protected int rightChunkOffset = 0;
-
-    protected int bottomLeftChunkOffset = 0;
-    protected int bottomChunkOffset = 0;
-    protected int bottomRightChunkOffset = 0;
-
-    protected int candidatesBufferIndex = 0;
-
-    protected final void fillOffsets(int centerChunkIndex, int chunkX, int chunkY, int width) {
-        topLeftChunkOffset = ((chunkY - 1) * width + (chunkX - 1)) << FLAT_CHUNK_SIZE_LOG_2;
-        topChunkOffset = ((chunkY - 1) * width + (chunkX)) << FLAT_CHUNK_SIZE_LOG_2;
-        topRightChunkOffset = ((chunkY - 1) * width + (chunkX + 1)) << FLAT_CHUNK_SIZE_LOG_2;
-
-        leftChunkOffset = ((chunkY) * width + (chunkX - 1)) << FLAT_CHUNK_SIZE_LOG_2;
-        centerChunkOffset = centerChunkIndex << FLAT_CHUNK_SIZE_LOG_2;
-        rightChunkOffset = ((chunkY) * width + (chunkX + 1)) << FLAT_CHUNK_SIZE_LOG_2;
-
-        bottomLeftChunkOffset = ((chunkY + 1) * width + (chunkX - 1)) << FLAT_CHUNK_SIZE_LOG_2;
-        bottomChunkOffset = ((chunkY + 1) * width + (chunkX)) << FLAT_CHUNK_SIZE_LOG_2;
-        bottomRightChunkOffset = ((chunkY + 1) * width + (chunkX + 1)) << FLAT_CHUNK_SIZE_LOG_2;
-    }
-
-    protected final void fillExtendedChunkRegion(byte[] read, RegionParam param, int chunkOffset) {
-        int yStart = param.yStart, yEnd = param.yEnd, xStart = param.xStart, xEnd = param.xEnd;
-        int dyStart = param.dyStart, dxStart = param.dxStart;
-        for (int y = yStart, dy = dyStart; y < yEnd; y++, dy++) {
-            int row = y << CHUNK_SIZE_LOG_2;
-            int drow = dy * EXTENDED_CHUNK_SIZE;
-            for (int x = xStart, dx = dxStart; x < xEnd; x++, dx++) {
-                int i = row + x + chunkOffset;
-                int di = drow + dx;
-                extendedChunk[di] = i;
-                lbs[di] = (byte) (read[i] & 1);
+                processExtendedChunk(read, back, isDirty, table);
             }
         }
+
     }
 
-    protected final void collectCandidates() {
-        for (int y = 2; y < EXTENDED_CHUNK_SIZE - 2; y++) {
-            int row = y * EXTENDED_CHUNK_SIZE;
-            for (int x = 2; x < EXTENDED_CHUNK_SIZE - 2; x++) {
-                int i = row + x;
-                if (lbs[i] == 0) continue;
-                candidates[i + NW] = true; candidates[i + N] = true; candidates[i + NE] = true;
-                candidates[i + W ] = true; candidates[i    ] = true; candidates[i + E ] = true;
-                candidates[i + SW] = true; candidates[i + S] = true; candidates[i + SE] = true;
-            }
-        }
+    private void fillExtendedChunk(byte[] read) {
+        extendedChunk.fillTopLeftRegion(read, topLeftChunkOffset);
+        extendedChunk.fillTopRegion(read, topChunkOffset);
+        extendedChunk.fillTopRightRegion(read, topRightChunkOffset);
+
+        extendedChunk.fillLeftRegion(read, leftChunkOffset);
+        extendedChunk.fillRightRegion(read, rightChunkOffset);
+
+        extendedChunk.fillBottomLeftRegion(read, bottomLeftChunkOffset);
+        extendedChunk.fillBottomRegion(read, bottomChunkOffset);
+        extendedChunk.fillBottomRightRegion(read, bottomRightChunkOffset);
+
+        extendedChunk.fillCenterRegion(read, centerChunkOffset);
     }
 
-    protected final void processCandidates(byte[] read, byte[] back, boolean[] isDirty, byte[] table) {
-        for (int y = 1; y < EXTENDED_CHUNK_SIZE - 1; y++) {
-            int row = y * EXTENDED_CHUNK_SIZE;
-            for (int x = 1; x < EXTENDED_CHUNK_SIZE - 1; x++) {
-                int i = row + x;
-                if (!candidates[i]) continue;
+    private void determineOffsets(int centerChunkIndex, int chunkX, int chunkY, int widthInChunks, int heightInChunks) {
+        int lx = (chunkX - 1 + widthInChunks) % widthInChunks, x = chunkX, rx = (chunkX + 1 + widthInChunks) % widthInChunks;
+        int ty = (chunkY - 1 + heightInChunks) % heightInChunks, y = chunkY, by = (chunkY + 1 + heightInChunks) % heightInChunks;
 
-                int cellIndex = extendedChunk[i];
+        topLeftChunkOffset     = (ty * widthInChunks + lx) << FLAT_CHUNK_SIZE_LOG_2;
+        topChunkOffset         = (ty * widthInChunks + x) << FLAT_CHUNK_SIZE_LOG_2;
+        topRightChunkOffset    = (ty * widthInChunks + rx) << FLAT_CHUNK_SIZE_LOG_2;
 
-                byte nw = lbs[i + NW], n = lbs[i + N     ], ne = lbs[i + NE];
-                byte w =  lbs[i + W ], c = read[cellIndex], e =  lbs[i + E ];
-                byte sw = lbs[i + SW], s = lbs[i + S     ], se = lbs[i + SE];
+        leftChunkOffset        = (y * widthInChunks + lx) << FLAT_CHUNK_SIZE_LOG_2;
+        centerChunkOffset      = centerChunkIndex << FLAT_CHUNK_SIZE_LOG_2;
+        rightChunkOffset       = (y * widthInChunks + rx) << FLAT_CHUNK_SIZE_LOG_2;
+
+        bottomLeftChunkOffset  = (by * widthInChunks + lx) << FLAT_CHUNK_SIZE_LOG_2;
+        bottomChunkOffset      = (by * widthInChunks + x) << FLAT_CHUNK_SIZE_LOG_2;
+        bottomRightChunkOffset = (by * widthInChunks + rx) << FLAT_CHUNK_SIZE_LOG_2;
+    }
+
+    private void processExtendedChunk(byte[] read, byte[] back, boolean[] isDirty, byte[] table) {
+        byte[] lsbs = extendedChunk.lsbs;
+        int[] indices = extendedChunk.indices;
+        boolean[] candidates = extendedChunk.candidates;
+
+        for (int i = 0; i < FLAT_EXTENDED_CHUNK_SIZE; i++) {
+            if (candidates[i]) {
+                int cellIndex = indices[i];
+
+                byte nw = lsbs[i + NW], n = lsbs[i + N], ne = lsbs[i + NE];
+                byte w = lsbs[i + W], c = read[cellIndex], e = lsbs[i + E];
+                byte sw = lsbs[i + SW], s = lsbs[i + S], se = lsbs[i + SE];
+
                 int index = ((c & 0xFF) << 8) | ((nw << 7) | (n << 6) | (ne << 5) | (w << 4) | (e << 3) | (sw << 2) | (s << 1) | se);
                 byte nextState = table[index];
 
@@ -136,7 +123,6 @@ public abstract class SpatialGridProcessor {
                 candidates[i] = false;
             }
         }
-
     }
 
 }

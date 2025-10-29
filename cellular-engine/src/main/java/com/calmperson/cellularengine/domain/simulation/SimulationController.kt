@@ -3,8 +3,7 @@ package com.calmperson.cellularengine.domain.simulation
 
 import com.badlogic.gdx.Gdx
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
-import com.calmperson.cellularengine.domain.spatialgrid.processor.SpatialGridCoreProcessor
-import com.calmperson.cellularengine.domain.spatialgrid.processor.SpatialGridEdgeProcessor
+import com.calmperson.cellularengine.domain.spatialgrid.processor.SpatialGridProcessor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -16,8 +15,7 @@ import kotlin.system.measureTimeMillis
 public class SimulationController(
     private val coroutineScope: CoroutineScope,
     private val tripleBuffer: SpatialGridTripleBuffer,
-    private val spatialGridCoreProcessor: SpatialGridCoreProcessor,
-    private val spatialGridEdgeProcessor: SpatialGridEdgeProcessor
+    private val spatialGridProcessor: SpatialGridProcessor
 ) {
 
     public companion object {
@@ -41,8 +39,7 @@ public class SimulationController(
                 tripleBuffer.back.clear()
 
                 val duration = measureTimeMillis {
-                    spatialGridCoreProcessor.process(tripleBuffer)
-                    spatialGridEdgeProcessor.process(tripleBuffer)
+                    spatialGridProcessor.process(tripleBuffer)
                 }
                 Gdx.app.log(TAG, "Gen step took $duration ms.")
 

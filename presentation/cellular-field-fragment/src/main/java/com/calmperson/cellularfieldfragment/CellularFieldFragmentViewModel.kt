@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.calmperson.cellularengine.ErrorBroadcast
 import com.calmperson.cellularengine.StatsTracker
 import com.calmperson.cellularengine.data.repository.SimulationRepositoryImpl
+import com.calmperson.cellularengine.domain.rule.Balloons
 import com.calmperson.cellularengine.domain.rule.GameOfLife
 import com.calmperson.cellularengine.domain.rule.Vote
+import com.calmperson.cellularengine.domain.rule.VoteDNA
 import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTreeTripleBuffer
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBoundsManager
 import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionManager
@@ -43,7 +45,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     init {
-        createWindow(0, 0, 2000, 2000)
+        createWindow(0, 0, 7000, 7000)
 
         /*
         createWindow(0, 0, 128, 128)
@@ -70,7 +72,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
     }
 
     fun createWindow(x: Int, y: Int, width: Int, height: Int) {
-        simulationManager.create(x, y, width, height, Vote(), viewModelScope)
+        simulationManager.create(x, y, width, height, GameOfLife(), viewModelScope)
     }
 
     override fun onCleared() {

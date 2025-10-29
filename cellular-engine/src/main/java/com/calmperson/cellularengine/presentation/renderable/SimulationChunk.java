@@ -90,7 +90,7 @@ public class SimulationChunk implements Renderable {
 
 
                 int base = index * VERTICES_PER_CELL;
-                //if (base > Short.MAX_VALUE) throw new IllegalStateException();
+                if ((base + 4) > Short.MAX_VALUE) throw new IllegalStateException();
                 int iOffset = index * INDICES_PER_CELL;
                 indices[iOffset] = (short) base;     indices[iOffset + 1] = (short) (base + 1); indices[iOffset + 2] = (short) (base + 2);
                 indices[iOffset + 3] = (short) base; indices[iOffset + 4] = (short) (base + 2); indices[iOffset + 5] = (short) (base + 3);
