@@ -73,13 +73,12 @@ public class SpatialGridProcessor {
         extendedChunk.fillTopRightRegion(read, topRightChunkOffset);
 
         extendedChunk.fillLeftRegion(read, leftChunkOffset);
+        extendedChunk.fillCenterRegion(read, centerChunkOffset);
         extendedChunk.fillRightRegion(read, rightChunkOffset);
 
         extendedChunk.fillBottomLeftRegion(read, bottomLeftChunkOffset);
         extendedChunk.fillBottomRegion(read, bottomChunkOffset);
         extendedChunk.fillBottomRightRegion(read, bottomRightChunkOffset);
-
-        extendedChunk.fillCenterRegion(read, centerChunkOffset);
     }
 
     private void determineOffsets(int centerChunkIndex, int chunkX, int chunkY, int widthInChunks, int heightInChunks) {
