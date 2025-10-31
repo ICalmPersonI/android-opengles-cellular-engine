@@ -49,9 +49,6 @@ public class DirectRenderer extends Renderer {
     }
 
     public void renderSimulations(ShaderProgram shapeShaderProgram) {
-        shapeShaderProgram.bind();
-        shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-
         AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
@@ -72,7 +69,7 @@ public class DirectRenderer extends Renderer {
                         int normY = chunkY - bounds.getBottomChunk();
                         byte[] chunk = activeBuffer.getChunk(normX, normY);
                         if (chunk == null) continue;
-                        simulationChunk.update(chunkX, chunkY, CELL_SIZE, chunk, simulation.getCellStateRegistry());
+                        simulationChunk.update(chunkX, chunkY, chunk, simulation.getCellStateRegistry());
                         simulationChunk.render(shapeShaderProgram);
                     }
                 }
@@ -84,9 +81,6 @@ public class DirectRenderer extends Renderer {
     }
 
     public void renderSimulationFrames(ShaderProgram shapeShaderProgram, Color color, int thickness) {
-        shapeShaderProgram.bind();
-        shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-
         AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
@@ -114,9 +108,6 @@ public class DirectRenderer extends Renderer {
     public void renderSimulationConnections(
             ShaderProgram shapeShaderProgram, Color color, int thickness
     ) {
-        shapeShaderProgram.bind();
-        shapeShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-
         AABBTree aabbTree = simulationConnectionAABBTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
@@ -163,8 +154,6 @@ public class DirectRenderer extends Renderer {
     }
 
     public void renderGrid(ShaderProgram gridShaderProgram) {
-        gridShaderProgram.bind();
-        gridShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         int offset = SpatialGrid.CHUNK_SIZE * CELL_SIZE;
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {
@@ -177,8 +166,6 @@ public class DirectRenderer extends Renderer {
     }
 
     public void renderChunkBorders(ShaderProgram gridShaderProgram) {
-        gridShaderProgram.bind();
-        gridShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
         int offset = SpatialGrid.CHUNK_SIZE * CELL_SIZE;
         for (int x = minChunkX; x <= maxChunkX; x++) {
             for (int y = minChunkY; y <= maxChunkY; y++) {

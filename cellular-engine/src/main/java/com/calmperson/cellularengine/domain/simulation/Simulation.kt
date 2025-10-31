@@ -65,7 +65,7 @@ public class Simulation {
         val centerX = totalWidth / 2.0
         val centerY = totalHeight / 2.0
 
-
+        /*
         for (x in 0 until totalWidth) {
             for (y in 0 until totalHeight) {
                 val shiftedX = x - centerX
@@ -81,14 +81,16 @@ public class Simulation {
             }
         }
 
-        /*
+         */
+
+
         for (x in 0..<totalWidth) {
             for (y in 0..<totalHeight) {
                 spatialGridTripleBuffer.back.put(x, y, Random.nextInt(0, CELL_STATES_NUMBER).toByte())
             }
         }
 
-         */
+
 
 
 

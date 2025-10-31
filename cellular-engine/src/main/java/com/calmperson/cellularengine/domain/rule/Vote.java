@@ -1,6 +1,7 @@
 package com.calmperson.cellularengine.domain.rule;
 
 
+import com.badlogic.gdx.graphics.Color;
 import com.calmperson.cellularengine.domain.cellstate.CellStateTransitionTable;
 
 public class Vote extends CellStateTransitionTable {
@@ -35,6 +36,7 @@ public class Vote extends CellStateTransitionTable {
         });
 
         super.cellStateRegistry.fillWithRandomColors();
+        super.cellStateRegistry.edit(0, Color.BLACK);
     }
 
 }

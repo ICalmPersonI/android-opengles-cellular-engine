@@ -45,7 +45,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     init {
-        createWindow(0, 0, 7000, 7000)
+        createWindow(0, 0, 2000, 2000)
 
         /*
         createWindow(0, 0, 128, 128)
@@ -72,7 +72,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
     }
 
     fun createWindow(x: Int, y: Int, width: Int, height: Int) {
-        simulationManager.create(x, y, width, height, GameOfLife(), viewModelScope)
+        simulationManager.create(x, y, width, height, Vote(), viewModelScope)
     }
 
     override fun onCleared() {

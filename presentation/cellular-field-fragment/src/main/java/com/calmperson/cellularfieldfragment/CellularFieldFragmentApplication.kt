@@ -5,9 +5,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
+import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
 import com.calmperson.cellularengine.presentation.CellularField
 import dagger.hilt.android.AndroidEntryPoint
+
 
 @AndroidEntryPoint
 class CellularFieldFragmentApplication : AndroidFragmentApplication() {
@@ -31,10 +33,12 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         createNewSimulationDialogFragment = CreateNewSimulationDialogFragment()
-        return initializeForView(field).apply {
+        val config = AndroidApplicationConfiguration()
+        config.useGL30 = true
+        return initializeForView(field, config).apply {
             setOnTouchListener(
                 CellularFieldOnTouchListener(
                     this@CellularFieldFragmentApplication,

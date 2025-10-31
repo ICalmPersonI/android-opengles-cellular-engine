@@ -54,12 +54,13 @@ public class CachedRenderer extends Renderer {
     }
 
     public void updateCache(ShaderProgram pointShaderProgram) {
-
         AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
+        /*
         pointShaderProgram.bind();
         pointShaderProgram.setUniformMatrix(U_PROJ_TRANS, chunkFrameBufferProjection);
+         */
         for (int i = 0; i < area.size(); i++) {
             Rectangle rectangle = area.get(i);
 
@@ -86,9 +87,6 @@ public class CachedRenderer extends Renderer {
     }
 
     public void renderCache(ShaderProgram metaChunkShaderProgram) {
-        metaChunkShaderProgram.bind();
-        metaChunkShaderProgram.setUniformMatrix(U_PROJ_TRANS, cameraProjection);
-
         AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
 
         for (int blockX = minChunkX; blockX <= maxChunkX; blockX += MetaChunk.WIDTH) {

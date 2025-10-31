@@ -107,9 +107,9 @@ public class SpatialGridProcessor {
             if (candidates[i]) {
                 int cellIndex = indices[i];
 
-                byte nw = lsbs[i + NW], n = lsbs[i + N], ne = lsbs[i + NE];
-                byte w = lsbs[i + W], c = read[cellIndex], e = lsbs[i + E];
-                byte sw = lsbs[i + SW], s = lsbs[i + S], se = lsbs[i + SE];
+                byte nw = lsbs[i + NW], n = lsbs[i + N    ], ne = lsbs[i + NE];
+                byte w =  lsbs[i + W ], c = read[cellIndex], e =  lsbs[i + E ];
+                byte sw = lsbs[i + SW], s = lsbs[i + S    ], se = lsbs[i + SE];
 
                 int index = ((c & 0xFF) << 8) | ((nw << 7) | (n << 6) | (ne << 5) | (w << 4) | (e << 3) | (sw << 2) | (s << 1) | se);
                 byte nextState = table[index];
@@ -122,6 +122,7 @@ public class SpatialGridProcessor {
                 candidates[i] = false;
             }
         }
+
     }
 
 }

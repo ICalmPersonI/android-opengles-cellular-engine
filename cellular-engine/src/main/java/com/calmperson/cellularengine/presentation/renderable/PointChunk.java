@@ -1,6 +1,7 @@
 package com.calmperson.cellularengine.presentation.renderable;
 
 import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE;
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG_2;
 import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.DEFAULT_DEAD_CELL_STATE;
 
 import com.badlogic.gdx.graphics.GL20;
@@ -29,7 +30,7 @@ public class PointChunk implements Renderable {
         int index = 0;
         for (int y = 0; y < CHUNK_SIZE; y++) {
             for (int x = 0; x < CHUNK_SIZE; x++) {
-                int i = y * CHUNK_SIZE + x;
+                int i = y << CHUNK_SIZE_LOG_2 + x;
                 if (state[i] == DEFAULT_DEAD_CELL_STATE) continue;
 
                 float color = cellStateRegistry.getColor(state[i]).toFloatBits();

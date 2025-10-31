@@ -10,7 +10,7 @@ import java.util.Arrays;
 
 public class SpatialGrid implements Immutable {
 
-    public final static int CHUNK_SIZE = 64;
+    public final static int CHUNK_SIZE = 128;
     public final static int CHUNK_SIZE_LOG_2 = (int) (Math.log(CHUNK_SIZE) / Math.log(2));
     public final static int FLAT_CHUNK_SIZE = CHUNK_SIZE * CHUNK_SIZE;
     public final static int FLAT_CHUNK_SIZE_LOG_2 = (int) (Math.log(FLAT_CHUNK_SIZE) / Math.log(2));

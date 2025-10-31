@@ -3,6 +3,7 @@ package com.calmperson.cellularengine.presentation.renderer;
 import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
 import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree;
 import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree;
@@ -13,8 +14,8 @@ import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
 
 public abstract class Renderer {
 
-    protected final static String U_PROJ_TRANS = "u_projTrans";
-    protected final Matrix4 cameraProjection = new Matrix4();
+    public final static String U_PROJ_TRANS = "u_projTrans";
+    public final Matrix4 cameraProjection = new Matrix4();
 
     protected final ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> simulationBoundsAABBTreeTripleBuffer;
     protected final SimulationDataProvider simulationDataProvider;
@@ -43,6 +44,11 @@ public abstract class Renderer {
 
     public void setCameraProjection(Matrix4 cameraProjection) {
         this.cameraProjection.set(cameraProjection);
+    }
+
+    public void bindShader(ShaderProgram shaderProgram) {
+        shaderProgram.bind();
+        shaderProgram.setUniformMatrix(Renderer.U_PROJ_TRANS, cameraProjection);
     }
 
     private float getHalfWidth(float zoom) {

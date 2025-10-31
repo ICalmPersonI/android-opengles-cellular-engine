@@ -78,6 +78,7 @@ public class CellularField(
     private lateinit var worldCamera: OrthographicCamera
     private lateinit var uiCamera: OrthographicCamera
 
+    private lateinit var instancedRenderingShaderProgram: ShaderProgram
     private lateinit var pointShaderProgram: ShaderProgram
     private lateinit var shapeShaderProgram: ShaderProgram
     private lateinit var gridShaderProgram: ShaderProgram
@@ -109,6 +110,10 @@ public class CellularField(
         uiCamera = OrthographicCamera()
         uiCamera.setToOrtho(false, height.toFloat(), width.toFloat())
 
+        instancedRenderingShaderProgram = loadShaderProgram(
+            vertexPath = "shaders/instanced_rendering_vertex.glsl",
+            fragmentPath = "shaders/instanced_rendering_fragment.glsl"
+        )
         pointShaderProgram = loadShaderProgram(
             vertexPath = "shaders/point_vertex.glsl",
             fragmentPath = "shaders/point_fragment.glsl"
@@ -167,25 +172,37 @@ public class CellularField(
         val frameThickness: Int = if (doesCellEqualPixel()) (0.25 * cameraZoom).toInt() else 5
         val connectionLineThickness: Int = if (doesCellEqualPixel()) (0.25 * cameraZoom).toInt() else 5
 
+        /*
         cachedRenderer.calculateVisibleBounds(cameraX, cameraY, cameraZoom)
         cachedRenderer.setCameraProjection(worldCamera.combined)
+
+         */
 
         directRenderer.calculateVisibleBounds(cameraX, cameraY, cameraZoom)
         directRenderer.setCameraProjection(worldCamera.combined)
 
         if (doesCellEqualPixel()) {
+            /*
+            cachedRenderer.bindShader(pointShaderProgram)
             cachedRenderer.updateCache(pointShaderProgram)
+            cachedRenderer.bindShader(metaChunkShaderProgram)
             cachedRenderer.renderCache(metaChunkShaderProgram)
+
+             */
         } else {
-            directRenderer.renderSimulations(shapeShaderProgram)
+            directRenderer.bindShader(instancedRenderingShaderProgram)
+            directRenderer.renderSimulations(instancedRenderingShaderProgram)
         }
 
+        directRenderer.bindShader(pointShaderProgram)
         directRenderer.renderSimulationFrames(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
         directRenderer.renderSimulationConnections(shapeShaderProgram, DEFAULT_SIMULATION_CONNECTION_LINE_COLOR, connectionLineThickness)
 
         if (cameraZoom < 3f) {
+            directRenderer.bindShader(gridShaderProgram)
             directRenderer.renderGrid(gridShaderProgram)
         } else if (cameraZoom < 15f) {
+            directRenderer.bindShader(gridShaderProgram)
             directRenderer.renderChunkBorders(gridShaderProgram)
         }
 
