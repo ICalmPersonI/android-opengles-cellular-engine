@@ -1,10 +1,12 @@
 package com.calmperson.cellularengine.presentation.renderer;
 
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE;
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG_2;
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE_LOG_2;
 import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.cellularengine.domain.shape.polyline.Polyline;
 import com.calmperson.cellularengine.domain.shape.Rectangle;
 import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree;
 import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree;
@@ -17,17 +19,19 @@ import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer;
 import com.calmperson.cellularengine.presentation.renderable.Arc;
 import com.calmperson.cellularengine.presentation.renderable.Grid;
 import com.calmperson.cellularengine.presentation.renderable.Line;
-import com.calmperson.cellularengine.presentation.renderable.SimulationChunk;
+import com.calmperson.cellularengine.presentation.renderable.Renderable;
+import com.calmperson.cellularengine.presentation.renderable.SimulationCache;
 import com.calmperson.cellularengine.presentation.renderable.SimulationFrame;
 
 import java.util.List;
 
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 
 public class DirectRenderer extends Renderer {
 
-    private final SimulationChunk simulationChunk = new SimulationChunk();
+    private final Short2ObjectOpenHashMap<SimulationCache> cache = new Short2ObjectOpenHashMap<>();
+
     private final SimulationFrame simulationFrame = new SimulationFrame();
 
     private final Grid grid = new Grid();
@@ -48,7 +52,9 @@ public class DirectRenderer extends Renderer {
         this.simulationConnectionAABBTreeTripleBuffer = simulationConnectionAABBTreeTripleBuffer;
     }
 
-    public void renderSimulations(ShaderProgram shapeShaderProgram) {
+    public void renderSimulationChunks(ShaderProgram shader, float cameraZoom) {
+        shader.setUniformi("u_texture", 0);
+
         AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
@@ -60,17 +66,35 @@ public class DirectRenderer extends Renderer {
                 Simulation simulation = simulationDataProvider.get(simId);
                 if (simulation == null) continue;
 
+                int widthInChunks = bounds.getWidth();
+                int heightInChunks = bounds.getHeight();
+
+                SimulationCache simCache = cache.computeIfAbsent(simId, (k) -> new SimulationCache());
+                simCache.prepareShader(shader, cameraZoom);
+
                 currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
                 SpatialGrid activeBuffer = simulation.getSpatialGridTripleBuffer().getActiveBuffer();
 
-                for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
-                    for (int chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
+                int[] colors = simulation.getCellStateRegistry().getColors();
+
+                byte[] chunks = activeBuffer.getChunks();
+
+                for (int chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
+                    int normY = chunkY - bounds.getBottomChunk();
+                    int normRow = normY * widthInChunks;
+                    for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
                         int normX = chunkX - bounds.getLeftChunk();
-                        int normY = chunkY - bounds.getBottomChunk();
-                        byte[] chunk = activeBuffer.getChunk(normX, normY);
-                        if (chunk == null) continue;
-                        simulationChunk.update(chunkX, chunkY, chunk, simulation.getCellStateRegistry());
-                        simulationChunk.render(shapeShaderProgram);
+                        if (normX < 0 || normY < 0 || normX >= widthInChunks || normY >= heightInChunks) continue;
+                        //if (!activeBuffer.isChunkDirty(normX, normY)) continue;
+
+                        int chunkOffset = normRow + normX << FLAT_CHUNK_SIZE_LOG_2;
+                        simCache.update(chunks, chunkOffset, colors);
+
+                        shader.setUniformf("u_xOffset", (float) (chunkX << CHUNK_SIZE_LOG_2));
+                        shader.setUniformf("u_yOffset", (float) (chunkY << CHUNK_SIZE_LOG_2));
+                        simCache.render(shader);
+
+                        //activeBuffer.markChunkClean(normX, normY);
                     }
                 }
 
@@ -80,7 +104,7 @@ public class DirectRenderer extends Renderer {
 
     }
 
-    public void renderSimulationFrames(ShaderProgram shapeShaderProgram, Color color, int thickness) {
+    public void renderSimulationFrames(ShaderProgram shapeShaderProgram, Color color, float thickness) {
         AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
@@ -89,11 +113,11 @@ public class DirectRenderer extends Renderer {
             if (rectangle instanceof SimulationBounds) {
                 SimulationBounds bounds = (SimulationBounds) rectangle;
                 short simId = bounds.getSimulationId();
-                Simulation simulation = simulationDataProvider.get(simId);
+                com.calmperson.cellularengine.domain.simulation.Simulation simulation = simulationDataProvider.get(simId);
                 if (simulation == null) continue;
 
-                int width = bounds.getWidth() * SpatialGrid.CHUNK_SIZE;
-                int height = bounds.getHeight() * SpatialGrid.CHUNK_SIZE;
+                int width = bounds.getWidth() * CHUNK_SIZE;
+                int height = bounds.getHeight() * CHUNK_SIZE;
                 simulationFrame.update(
                         bounds.getLeftChunk(), bounds.getBottomChunk(), width, height,
                         CELL_SIZE, thickness, color
@@ -105,81 +129,21 @@ public class DirectRenderer extends Renderer {
 
     }
 
-    public void renderSimulationConnections(
-            ShaderProgram shapeShaderProgram, Color color, int thickness
-    ) {
-        AABBTree aabbTree = simulationConnectionAABBTreeTripleBuffer.getActiveBuffer();
-        List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
+    public void renderGrid(ShaderProgram gridShaderProgram, float cameraX, float cameraY, float zoom) {
+        gridShaderProgram.setUniformf("cameraOffset", cameraX, cameraY);
+        gridShaderProgram.setUniformf("cameraScale", zoom);
 
-        for (int i = 0; i < area.size(); i++) {
-            Polyline connection = (Polyline) area.get(i);
+        gridShaderProgram.setUniformf("gridSizePx", 0.1f);
+        gridShaderProgram.setUniformf("lineWidthPx", 0.01f);
+        gridShaderProgram.setUniformf("lineColor", Color.WHITE.r, Color.WHITE.g, Color.WHITE.b);
+        gridShaderProgram.setUniformf("bgColor", Color.BLUE.r, Color.BLUE.g, Color.BLUE.b);
 
-            ObjectArrayList<Polyline.Segment> segments = connection.getSegments();
-            int size = segments.size();
-            for (int j = 0; j < size; j++) {
-                Polyline.Segment segment = segments.get(j);
-                Polyline.Segment.SegmentType segmentType = segment.getType();
-                if (segmentType == Polyline.Segment.SegmentType.LINE_HORIZONTAL || segmentType == Polyline.Segment.SegmentType.LINE_VERTICAL) {
-                    line.update(
-                            segment.getStartX(), segment.getStartY(), segment.getEndX(), segment.getEndY(),
-                            CELL_SIZE, segmentType == Polyline.Segment.SegmentType.LINE_HORIZONTAL,
-                            thickness, color
-                    );
-                    line.render(shapeShaderProgram);
-                } else {
-                    Arc.Center center;
-                    switch (segmentType) {
-                        case ARC_TOP_LEFT:
-                            center = Arc.Center.TOP_LEFT;
-                            break;
-                        case ARC_TOP_RIGHT:
-                            center = Arc.Center.TOP_RIGHT;
-                            break;
-                        case ARC_BOTTOM_LEFT:
-                            center = Arc.Center.BOTTOM_LEFT;
-                            break;
-                        default:
-                            center = Arc.Center.BOTTOM_RIGHT;
-                            break;
-                    }
-                    arc.update(
-                            segment.getStartX(), segment.getStartY(),
-                            CELL_SIZE, center, thickness, color
-                    );
-                    arc.render(shapeShaderProgram);
-                }
-            }
-        }
-
-    }
-
-    public void renderGrid(ShaderProgram gridShaderProgram) {
-        int offset = SpatialGrid.CHUNK_SIZE * CELL_SIZE;
-        for (int x = minChunkX; x <= maxChunkX; x++) {
-            for (int y = minChunkY; y <= maxChunkY; y++) {
-                int worldPosX = x * offset;
-                int worldPosY = y * offset;
-                gridShaderProgram.setUniformf("u_worldPos", worldPosX, worldPosY);
-                grid.render(gridShaderProgram);
-            }
-        }
-    }
-
-    public void renderChunkBorders(ShaderProgram gridShaderProgram) {
-        int offset = SpatialGrid.CHUNK_SIZE * CELL_SIZE;
-        for (int x = minChunkX; x <= maxChunkX; x++) {
-            for (int y = minChunkY; y <= maxChunkY; y++) {
-                int worldPosX = x * offset;
-                int worldPosY = y * offset;
-                gridShaderProgram.setUniformf("u_worldPos", worldPosX, worldPosY);
-                grid.renderBorder(gridShaderProgram);
-            }
-        }
+        grid.render(gridShaderProgram);
     }
 
     @Override
     public void dispose() {
-        simulationChunk.dispose();
+        cache.values().forEach(Renderable::dispose);
         simulationFrame.dispose();
         grid.dispose();
         arc.dispose();

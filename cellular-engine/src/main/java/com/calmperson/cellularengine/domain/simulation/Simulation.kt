@@ -1,7 +1,6 @@
 package com.calmperson.cellularengine.domain.simulation
 
 import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry
-import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry.CELL_STATES_NUMBER
 import com.calmperson.cellularengine.domain.cellstate.CellStateTransitionTable
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocket
 import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
@@ -46,7 +45,7 @@ public class Simulation {
 
         this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id, widthInChunks, heightInChunks)
 
-        this.transitionTable = transitionTable;
+        this.transitionTable = transitionTable
 
         this.leftSocket = SimulationSocket(id, SimulationSocketSide.LEFT, spatialGridTripleBuffer.back.height)
         this.topSocket = SimulationSocket(id, SimulationSocketSide.TOP,spatialGridTripleBuffer.back.width)
@@ -84,11 +83,16 @@ public class Simulation {
          */
 
 
-        for (x in 0..<totalWidth) {
-            for (y in 0..<totalHeight) {
-                spatialGridTripleBuffer.back.put(x, y, Random.nextInt(0, CELL_STATES_NUMBER).toByte())
+
+
+        for (x in 0 until totalWidth) {
+            for (y in 0 until totalHeight) {
+                val value: Byte = Random.nextInt(Byte.MIN_VALUE.toInt(), Byte.MAX_VALUE.toInt()).toByte()
+                spatialGridTripleBuffer.back.put(x, y, value)
             }
         }
+
+
 
 
 

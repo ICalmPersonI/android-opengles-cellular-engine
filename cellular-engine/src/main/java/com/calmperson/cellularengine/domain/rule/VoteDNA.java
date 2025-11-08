@@ -1,5 +1,6 @@
 package com.calmperson.cellularengine.domain.rule;
 
+import com.badlogic.gdx.graphics.Color;
 import com.calmperson.cellularengine.domain.cellstate.CellStateTransitionTable;
 
 public class VoteDNA extends CellStateTransitionTable {
@@ -34,6 +35,7 @@ public class VoteDNA extends CellStateTransitionTable {
         });
 
         super.cellStateRegistry.fillWithRandomColors();
+        super.cellStateRegistry.edit(0, Color.BLACK);
     }
 
 }

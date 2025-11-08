@@ -26,8 +26,8 @@ public class GameOfLife extends CellStateTransitionTable {
             return (byte) self;
         });
 
-        super.cellStateRegistry.edit(0, Color.DARK_GRAY);
-        super.cellStateRegistry.edit(1, Color.LIGHT_GRAY);
+        super.cellStateRegistry.edit(0, Color.BLACK);
+        super.cellStateRegistry.edit(1, Color.WHITE);
     }
 
 }

@@ -46,9 +46,11 @@ public abstract class Renderer {
         this.cameraProjection.set(cameraProjection);
     }
 
-    public void bindShader(ShaderProgram shaderProgram) {
+    public void bindShader(ShaderProgram shaderProgram, boolean bindProjection) {
         shaderProgram.bind();
-        shaderProgram.setUniformMatrix(Renderer.U_PROJ_TRANS, cameraProjection);
+        if (bindProjection) {
+            shaderProgram.setUniformMatrix(Renderer.U_PROJ_TRANS, cameraProjection);
+        }
     }
 
     private float getHalfWidth(float zoom) {

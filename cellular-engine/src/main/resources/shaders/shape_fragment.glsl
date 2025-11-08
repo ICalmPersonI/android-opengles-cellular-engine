@@ -1,9 +1,11 @@
-#ifdef GL_ES
-precision mediump float;
-#endif
+#version 310 es
 
-varying vec4 v_color;
+precision mediump float;
+
+in vec4 color;
+
+out vec4 fragColor;
 
 void main() {
-    gl_FragColor = vec4(v_color.rgb, v_color.a);
+    fragColor = color;
 }
