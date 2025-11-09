@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.BufferUtils
 import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree
 import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree
 import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider
+import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import com.calmperson.cellularengine.presentation.renderer.DirectRenderer
@@ -36,7 +37,7 @@ public class CellularField(
         public const val CELL_SIZE: Int = 1
         public const val CELL_SIZE_LOG_2: Int = 0
 
-        private const val MIN_ZOOM = 0.1f
+        private const val MIN_ZOOM = 0.01f
         private const val MAX_ZOOM = 50f
 
         private const val DEBUG_INFO_SCALE = 2f
@@ -165,15 +166,18 @@ public class CellularField(
         directRenderer.setCameraProjection(worldCamera.combined)
         directRenderer.calculateVisibleBounds(cameraX, cameraY, cameraZoom)
 
-        directRenderer.bindShader(textureShaderProgram, true)
+
+        directRenderer.bindShader(textureShaderProgram)
         directRenderer.renderSimulationChunks(textureShaderProgram, cameraZoom)
 
-        //directRenderer.bindShader(gridShaderProgram, false)
-        //directRenderer.renderGrid(gridShaderProgram, cameraX, cameraY, cameraZoom)
+        val cellSize = if (cameraZoom <= 0.2) 2 else if (cameraZoom > 0.2 && cameraZoom < 1) CHUNK_SIZE else 0
+        if (cellSize > 0) {
+            directRenderer.bindShader(gridShaderProgram)
+            directRenderer.renderGrid(gridShaderProgram, cellSize, cameraX, cameraY, cameraZoom)
+        }
 
         val frameThickness: Float = 5 * cameraZoom
-
-        directRenderer.bindShader(shapeShaderProgram, true)
+        directRenderer.bindShader(shapeShaderProgram)
         directRenderer.renderSimulationFrames(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
 
         Gdx.gl.glDisable(GL20.GL_BLEND)

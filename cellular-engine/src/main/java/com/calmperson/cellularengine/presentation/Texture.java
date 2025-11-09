@@ -7,13 +7,13 @@ import com.badlogic.gdx.utils.BufferUtils;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-public class SimulationChunkTexture {
+public class Texture {
 
     private final ByteBuffer buffer;
     private final int width, height;
     private int textureHandle;
 
-    public SimulationChunkTexture(int width, int height) {
+    public Texture(int width, int height) {
         this.width = width;
         this.height = height;
         this.buffer = BufferUtils.newByteBuffer(width * height * Integer.BYTES).order(ByteOrder.nativeOrder());

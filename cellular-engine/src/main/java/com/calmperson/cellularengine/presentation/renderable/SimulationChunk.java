@@ -10,12 +10,12 @@ import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.cellularengine.presentation.SimulationChunkTexture;
+import com.calmperson.cellularengine.presentation.Texture;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 
-public class SimulationCache implements Renderable {
+public class SimulationChunk implements Renderable {
     
     private static final float[] TEXTURE_VERTICES = {
             0, 0,                   // v0: BL
@@ -34,14 +34,14 @@ public class SimulationCache implements Renderable {
     );
 
 
-    private final Int2ObjectOpenHashMap<SimulationChunkTexture> textures = new Int2ObjectOpenHashMap<>();
+    private final Int2ObjectOpenHashMap<Texture> textures = new Int2ObjectOpenHashMap<>();
     private final int[] buffer = new int[FLAT_CHUNK_SIZE];
 
-    SimulationChunkTexture currentTexture;
+    Texture currentTexture;
     private int chunkSize = CHUNK_SIZE;
     private int lodStep = 1;
 
-    public SimulationCache() {
+    public SimulationChunk() {
         this.textureMesh.setVertices(TEXTURE_VERTICES);
         this.textureMesh.setIndices(TEXTURE_INDICES);
 
@@ -49,7 +49,7 @@ public class SimulationCache implements Renderable {
             int chunkLog = CHUNK_SIZE_LOG_2 - lod + 1;
             int chunkSize = 1 << chunkLog;
             int key = 1 << CHUNK_SIZE_LOG_2 - chunkLog;
-            this.textures.put(key, new SimulationChunkTexture(chunkSize, chunkSize));
+            this.textures.put(key, new Texture(chunkSize, chunkSize));
         }
 
         this.currentTexture = textures.get(lodStep);
@@ -100,7 +100,7 @@ public class SimulationCache implements Renderable {
 
     @Override
     public void dispose() {
-        textures.values().forEach(SimulationChunkTexture::dispose);
+        textures.values().forEach(Texture::dispose);
         textureMesh.dispose();
     }
 

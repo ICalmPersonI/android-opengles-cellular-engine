@@ -5,6 +5,7 @@ import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK
 import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE_LOG_2;
 import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.calmperson.cellularengine.domain.shape.Rectangle;
@@ -20,7 +21,7 @@ import com.calmperson.cellularengine.presentation.renderable.Arc;
 import com.calmperson.cellularengine.presentation.renderable.Grid;
 import com.calmperson.cellularengine.presentation.renderable.Line;
 import com.calmperson.cellularengine.presentation.renderable.Renderable;
-import com.calmperson.cellularengine.presentation.renderable.SimulationCache;
+import com.calmperson.cellularengine.presentation.renderable.SimulationChunk;
 import com.calmperson.cellularengine.presentation.renderable.SimulationFrame;
 
 import java.util.List;
@@ -30,7 +31,7 @@ import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 
 public class DirectRenderer extends Renderer {
 
-    private final Short2ObjectOpenHashMap<SimulationCache> cache = new Short2ObjectOpenHashMap<>();
+    private final Short2ObjectOpenHashMap<SimulationChunk> cache = new Short2ObjectOpenHashMap<>();
 
     private final SimulationFrame simulationFrame = new SimulationFrame();
 
@@ -69,7 +70,7 @@ public class DirectRenderer extends Renderer {
                 int widthInChunks = bounds.getWidth();
                 int heightInChunks = bounds.getHeight();
 
-                SimulationCache simCache = cache.computeIfAbsent(simId, (k) -> new SimulationCache());
+                SimulationChunk simCache = cache.computeIfAbsent(simId, (k) -> new SimulationChunk());
                 simCache.prepareShader(shader, cameraZoom);
 
                 currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
@@ -129,16 +130,16 @@ public class DirectRenderer extends Renderer {
 
     }
 
-    public void renderGrid(ShaderProgram gridShaderProgram, float cameraX, float cameraY, float zoom) {
-        gridShaderProgram.setUniformf("cameraOffset", cameraX, cameraY);
-        gridShaderProgram.setUniformf("cameraScale", zoom);
+    public void renderGrid(ShaderProgram shader, int cellSize, float cameraX, float cameraY, float cameraZoom) {
+        shader.setUniformf("u_viewport", (float) Gdx.graphics.getWidth(), (float) Gdx.graphics.getHeight());
+        shader.setUniformi("u_cellSize", cellSize);
+        //shader.setUniformf("u_lineWidth", 0.1f);
+        shader.setUniformf("u_cameraZoom", cameraZoom);
+        shader.setUniformf("u_cameraOffset", cameraX, cameraY);
 
-        gridShaderProgram.setUniformf("gridSizePx", 0.1f);
-        gridShaderProgram.setUniformf("lineWidthPx", 0.01f);
-        gridShaderProgram.setUniformf("lineColor", Color.WHITE.r, Color.WHITE.g, Color.WHITE.b);
-        gridShaderProgram.setUniformf("bgColor", Color.BLUE.r, Color.BLUE.g, Color.BLUE.b);
+        shader.setUniformf("u_lineColor", Color.WHITE.r, Color.WHITE.g, Color.WHITE.b);
 
-        grid.render(gridShaderProgram);
+        grid.render(shader);
     }
 
     @Override

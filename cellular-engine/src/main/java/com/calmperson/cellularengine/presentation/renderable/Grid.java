@@ -8,9 +8,8 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 
 public class Grid implements Renderable {
 
-    private static final float[] VERTICES = {
-            -1, -1, 1, -1, 1,  1, -1,  1,
-    };
+
+    private static final float[] VERTICES = { -1,-1, 1,-1, 1,1, -1,1 };
     private static final short[] INDICES = { 0, 1, 2, 2, 3, 0 };
 
     private final Mesh mesh = new Mesh(
@@ -26,7 +25,7 @@ public class Grid implements Renderable {
 
     @Override
     public void render(ShaderProgram sp) {
-        mesh.render(sp, GL20.GL_TRIANGLES);
+        mesh.render(sp, GL20.GL_TRIANGLES, 0, 6);
     }
 
     @Override
