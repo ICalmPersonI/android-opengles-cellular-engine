@@ -5,18 +5,17 @@ precision mediump float;
 out vec4 fragColor;
 in vec2 fragPosWorld;
 
-uniform int u_cellSize;
+uniform float u_cellSize;
+uniform float u_lineThickness;
 uniform vec3 u_lineColor;
 
 const vec4 transparentBg = vec4(0.0, 0.0, 0.0, 0.0);
 
 void main() {
-    uint worldX = uint(abs(fragPosWorld.x));
-    uint worldY = uint(abs(fragPosWorld.y));
+    float modX = mod(fragPosWorld.x, u_cellSize);
+    float modY = mod(fragPosWorld.y, u_cellSize);
 
-    uint cellSize = uint(u_cellSize);
-
-    if (worldX % cellSize == 0u || worldY % cellSize == 0u) {
+    if (modX < u_lineThickness || modY < u_lineThickness) {
         fragColor = vec4(u_lineColor, 1.0);
     } else {
         fragColor = transparentBg;

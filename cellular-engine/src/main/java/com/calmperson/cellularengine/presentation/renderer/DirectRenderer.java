@@ -130,10 +130,10 @@ public class DirectRenderer extends Renderer {
 
     }
 
-    public void renderGrid(ShaderProgram shader, int cellSize, float cameraX, float cameraY, float cameraZoom) {
+    public void renderGrid(ShaderProgram shader, int cellSize, float lineThickness, float cameraX, float cameraY, float cameraZoom) {
         shader.setUniformf("u_viewport", (float) Gdx.graphics.getWidth(), (float) Gdx.graphics.getHeight());
-        shader.setUniformi("u_cellSize", cellSize);
-        //shader.setUniformf("u_lineWidth", 0.1f);
+        shader.setUniformf("u_cellSize", (float) cellSize);
+        shader.setUniformf("u_lineThickness", lineThickness);
         shader.setUniformf("u_cameraZoom", cameraZoom);
         shader.setUniformf("u_cameraOffset", cameraX, cameraY);
 

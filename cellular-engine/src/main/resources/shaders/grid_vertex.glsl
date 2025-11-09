@@ -5,7 +5,6 @@ precision mediump float;
 in vec2 a_position;
 
 uniform float u_cameraZoom;
-//uniform float u_lineWidth;
 uniform vec2 u_cameraOffset;
 uniform vec2 u_viewport;
 uniform mat4 u_projTrans;

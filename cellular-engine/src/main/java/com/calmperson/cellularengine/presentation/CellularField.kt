@@ -170,10 +170,11 @@ public class CellularField(
         directRenderer.bindShader(textureShaderProgram)
         directRenderer.renderSimulationChunks(textureShaderProgram, cameraZoom)
 
-        val cellSize = if (cameraZoom <= 0.2) 2 else if (cameraZoom > 0.2 && cameraZoom < 1) CHUNK_SIZE else 0
+        val cellSize = if (cameraZoom <= 0.1) 1 else if (cameraZoom > 0.1 && cameraZoom < 0.8) CHUNK_SIZE else 0
+        val lineThickness = if (cameraZoom <= 0.1) 0.1f else if (cameraZoom > 0.1 && cameraZoom < 0.8) 1f else 0f
         if (cellSize > 0) {
             directRenderer.bindShader(gridShaderProgram)
-            directRenderer.renderGrid(gridShaderProgram, cellSize, cameraX, cameraY, cameraZoom)
+            directRenderer.renderGrid(gridShaderProgram, cellSize, lineThickness, cameraX, cameraY, cameraZoom)
         }
 
         val frameThickness: Float = 5 * cameraZoom
