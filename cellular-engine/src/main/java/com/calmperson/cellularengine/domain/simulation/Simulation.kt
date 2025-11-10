@@ -2,8 +2,6 @@ package com.calmperson.cellularengine.domain.simulation
 
 import com.calmperson.cellularengine.domain.cellstate.CellStateRegistry
 import com.calmperson.cellularengine.domain.cellstate.CellStateTransitionTable
-import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocket
-import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.cellularengine.domain.spatialgrid.processor.SpatialGridProcessor
@@ -27,11 +25,6 @@ public class Simulation {
 
     private val transitionTable: CellStateTransitionTable
 
-    private val leftSocket: SimulationSocket
-    private val topSocket: SimulationSocket
-    private val rightSocket: SimulationSocket
-    private val bottomSocket: SimulationSocket
-
     public constructor(
         id: Short,
         width: Int, height: Int,
@@ -46,11 +39,6 @@ public class Simulation {
         this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id, widthInChunks, heightInChunks)
 
         this.transitionTable = transitionTable
-
-        this.leftSocket = SimulationSocket(id, SimulationSocketSide.LEFT, spatialGridTripleBuffer.back.height)
-        this.topSocket = SimulationSocket(id, SimulationSocketSide.TOP,spatialGridTripleBuffer.back.width)
-        this.rightSocket = SimulationSocket(id, SimulationSocketSide.RIGHT,spatialGridTripleBuffer.back.height)
-        this.bottomSocket = SimulationSocket(id, SimulationSocketSide.BOTTOM,spatialGridTripleBuffer.back.width)
 
 
         val spatialGridProcessor = SpatialGridProcessor(transitionTable)
@@ -83,8 +71,6 @@ public class Simulation {
          */
 
 
-
-
         for (x in 0 until totalWidth) {
             for (y in 0 until totalHeight) {
                 val value: Byte = Random.nextInt(Byte.MIN_VALUE.toInt(), Byte.MAX_VALUE.toInt()).toByte()
@@ -92,25 +78,8 @@ public class Simulation {
             }
         }
 
-
-
-
-
-
-
         spatialGridTripleBuffer.update()
     }
-
-
-    public fun getSocket(side: SimulationSocketSide): SimulationSocket {
-        return when (side) {
-            SimulationSocketSide.LEFT -> leftSocket
-            SimulationSocketSide.TOP -> topSocket
-            SimulationSocketSide.RIGHT -> rightSocket
-            SimulationSocketSide.BOTTOM -> bottomSocket
-        }
-    }
-
 
     public fun start() {
         simulationController.start()

@@ -1,8 +1,6 @@
 package com.calmperson.cellularengine.domain.scene.simulation.bounds
 
-import com.calmperson.cellularengine.utils.CoordinateAdapter.pack
 import com.calmperson.cellularengine.domain.shape.Rectangle
-import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 
 public abstract class SimulationBounds(
     id: Short,
@@ -23,15 +21,6 @@ public abstract class SimulationBounds(
         get() = right
     public val bottomChunk: Int
         get() = bottom
-
-    public fun positionForSide(side: SimulationSocketSide): Long {
-        return when (side) {
-            SimulationSocketSide.LEFT -> pack(left - 1, (top + bottom) / 2)
-            SimulationSocketSide.TOP -> pack((left + right) / 2, top + 1)
-            SimulationSocketSide.RIGHT -> pack(right + 1, (top + bottom) / 2)
-            SimulationSocketSide.BOTTOM -> pack((left + right) / 2, bottom - 1)
-        }
-    }
 
     public override fun copy(): SimulationBounds {
         return object : SimulationBounds(

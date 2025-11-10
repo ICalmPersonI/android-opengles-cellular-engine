@@ -25,7 +25,6 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         CellularField(
             config,
             viewModel.simulationBoundsAABBTreeTripleBuffer,
-            viewModel.simulationConnectionAABBTreeTripleBuffer,
             viewModel.simulationManager
         )
     }

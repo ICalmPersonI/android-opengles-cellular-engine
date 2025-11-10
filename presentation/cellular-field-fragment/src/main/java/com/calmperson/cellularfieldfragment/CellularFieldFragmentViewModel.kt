@@ -11,9 +11,7 @@ import com.calmperson.cellularengine.domain.rule.Vote
 import com.calmperson.cellularengine.domain.rule.VoteDNA
 import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTreeTripleBuffer
 import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBoundsManager
-import com.calmperson.cellularengine.domain.scene.simulation.connection.SimulationConnectionManager
 import com.calmperson.cellularengine.domain.simulation.SimulationManager
-import com.calmperson.cellularengine.domain.simulation.socket.SimulationSocketSide
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,11 +27,9 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     val simulationRepository = SimulationRepositoryImpl()
     val simulationBoundsAABBTreeTripleBuffer = AABBTreeTripleBuffer()
-    val simulationConnectionAABBTreeTripleBuffer = AABBTreeTripleBuffer()
 
     val simulationBoundsManager = SimulationBoundsManager(simulationBoundsAABBTreeTripleBuffer)
-    val simulationConnectionManager = SimulationConnectionManager(simulationConnectionAABBTreeTripleBuffer)
-    val simulationManager = SimulationManager(simulationRepository, simulationBoundsManager, simulationConnectionManager, simulationBoundsAABBTreeTripleBuffer)
+    val simulationManager = SimulationManager(simulationRepository, simulationBoundsManager, simulationBoundsAABBTreeTripleBuffer)
 
     var fieldMode: FieldMode = FieldMode.MOVE
     var cellBrushSize: Int = 0

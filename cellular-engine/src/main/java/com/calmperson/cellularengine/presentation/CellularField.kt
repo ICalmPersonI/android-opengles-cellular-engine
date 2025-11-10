@@ -18,7 +18,7 @@ import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
-import com.calmperson.cellularengine.presentation.renderer.DirectRenderer
+import com.calmperson.cellularengine.presentation.renderer.Renderer
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.util.function.Consumer
 import kotlin.math.max
@@ -27,7 +27,6 @@ import kotlin.math.max
 public class CellularField(
     private val config: Config,
     private val simulationBoundsAABBTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree>,
-    private val simulationConnectionAABBTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree>,
     private val simulationDataProvider: SimulationDataProvider,
 ) : ApplicationAdapter() {
 
@@ -48,8 +47,6 @@ public class CellularField(
         public val DEFAULT_CHUNK_BORDER_COLOR: Color = Color(255f, 255f, 255f, 0.5f)
 
         private val DEFAULT_SIMULATION_FRAME_COLOR = Color(211f, 211f, 211f, 0.5f)
-
-        private val DEFAULT_SIMULATION_CONNECTION_LINE_COLOR = Color(200f, 200f, 200f, 0.5f)
 
 
         @JvmStatic
@@ -83,7 +80,7 @@ public class CellularField(
     private lateinit var shapeShaderProgram: ShaderProgram
     private lateinit var gridShaderProgram: ShaderProgram
 
-    private lateinit var directRenderer: DirectRenderer
+    private lateinit var renderer: Renderer
 
     private lateinit var profiler: GLProfiler
 
@@ -96,9 +93,8 @@ public class CellularField(
     private lateinit var currentSimulationBuffers: ObjectOpenHashSet<SpatialGridTripleBuffer>
 
     override fun create() {
-
         if (Gdx.graphics.glVersion.majorVersion < 3 || (Gdx.graphics.glVersion.majorVersion < 3 && Gdx.graphics.glVersion.minorVersion < 1)) {
-            throw IllegalStateException("The device doesn't support SSBO.")
+            throw IllegalStateException("The device doesn't support OpenGl ES 3.1")
         }
 
         Gdx.app.logLevel = Application.LOG_DEBUG
@@ -138,10 +134,9 @@ public class CellularField(
 
         currentSimulationBuffers = ObjectOpenHashSet<SpatialGridTripleBuffer>()
 
-        directRenderer = DirectRenderer(
+        renderer = Renderer(
             currentSimulationBuffers,
             simulationBoundsAABBTreeTripleBuffer,
-            simulationConnectionAABBTreeTripleBuffer,
             simulationDataProvider
         )
 
@@ -163,23 +158,22 @@ public class CellularField(
         val cameraX = worldCamera.position.x
         val cameraY = worldCamera.position.y
         val cameraZoom = worldCamera.zoom
-        directRenderer.setCameraProjection(worldCamera.combined)
-        directRenderer.calculateVisibleBounds(cameraX, cameraY, cameraZoom)
+        renderer.setCameraProjection(worldCamera.combined)
+        renderer.calculateVisibleBounds(cameraX, cameraY, cameraZoom)
 
-
-        directRenderer.bindShader(textureShaderProgram)
-        directRenderer.renderSimulationChunks(textureShaderProgram, cameraZoom)
+        renderer.bindShader(textureShaderProgram)
+        renderer.renderSimulationChunks(textureShaderProgram, cameraZoom)
 
         val cellSize = if (cameraZoom <= 0.1) 1 else if (cameraZoom > 0.1 && cameraZoom < 0.8) CHUNK_SIZE else 0
         val lineThickness = if (cameraZoom <= 0.1) 0.1f else if (cameraZoom > 0.1 && cameraZoom < 0.8) 1f else 0f
         if (cellSize > 0) {
-            directRenderer.bindShader(gridShaderProgram)
-            directRenderer.renderGrid(gridShaderProgram, cellSize, lineThickness, cameraX, cameraY, cameraZoom)
+            renderer.bindShader(gridShaderProgram)
+            renderer.renderGrid(gridShaderProgram, cellSize, lineThickness, cameraX, cameraY, cameraZoom)
         }
 
         val frameThickness: Float = 5 * cameraZoom
-        directRenderer.bindShader(shapeShaderProgram)
-        directRenderer.renderSimulationFrames(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
+        renderer.bindShader(shapeShaderProgram)
+        renderer.renderSimulationFrames(shapeShaderProgram, DEFAULT_SIMULATION_FRAME_COLOR, frameThickness)
 
         Gdx.gl.glDisable(GL20.GL_BLEND)
 
@@ -190,7 +184,6 @@ public class CellularField(
         currentSimulationBuffers.clear()
 
         simulationBoundsAABBTreeTripleBuffer.swap()
-        simulationConnectionAABBTreeTripleBuffer.swap()
     }
 
     override fun resize(width: Int, height: Int) {
@@ -207,7 +200,7 @@ public class CellularField(
 
     override fun dispose() {
         profiler.disable()
-        directRenderer.dispose()
+        renderer.dispose()
         debugInformationBatch.dispose()
         debugInfoFont.dispose()
         glInfoBuffer.clear()
