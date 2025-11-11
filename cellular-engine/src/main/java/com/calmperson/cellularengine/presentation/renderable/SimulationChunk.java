@@ -1,21 +1,31 @@
 package com.calmperson.cellularengine.presentation.renderable;
 
 import static com.badlogic.gdx.math.MathUtils.log2;
+import static com.calmperson.cellularengine.domain.cellstate.CellStateRegistry.CELL_STATES_NUMBER;
 import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE;
 import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG_2;
 import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.calmperson.cellularengine.presentation.Texture;
 
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 
 public class SimulationChunk implements Renderable {
+
+    public static final int COLOR_INDICES_TEXTURE_SLOT = 1;
+    public static final int COLOR_LUT_TEXTURE_SLOT = 2;
+
+    private static final int COLOR_INDICES_TEXTURE_BUFFER_SIZE = FLAT_CHUNK_SIZE;
+    private static final int COLOR_LUT_TEXTURE_BUFFER_SIZE = CELL_STATES_NUMBER * 4;
     
     private static final float[] TEXTURE_VERTICES = {
             0, 0,                   // v0: BL
@@ -33,11 +43,13 @@ public class SimulationChunk implements Renderable {
             new VertexAttribute(VertexAttributes.Usage.Position, 2, "a_position")
     );
 
+    private final Texture colorLutTexture = new Texture(CELL_STATES_NUMBER, 1, GL30.GL_RGBA8, GL30.GL_RGBA);
 
-    private final Int2ObjectOpenHashMap<Texture> textures = new Int2ObjectOpenHashMap<>();
-    private final int[] buffer = new int[FLAT_CHUNK_SIZE];
+    private final Int2ObjectOpenHashMap<Texture> colorIndicesTextures = new Int2ObjectOpenHashMap<>();
+    private final byte[] colorIndicesTextureBuffer = new byte[COLOR_INDICES_TEXTURE_BUFFER_SIZE];
+    private final byte[] colorLutTextureBuffer = new byte[COLOR_LUT_TEXTURE_BUFFER_SIZE];
 
-    Texture currentTexture;
+    Texture currentColorIndicesTexture;
     private int chunkSize = CHUNK_SIZE;
     private int lodStep = 1;
 
@@ -45,18 +57,29 @@ public class SimulationChunk implements Renderable {
         this.textureMesh.setVertices(TEXTURE_VERTICES);
         this.textureMesh.setIndices(TEXTURE_INDICES);
 
-        for (int lod = 1; lod < CHUNK_SIZE_LOG_2; lod++) {
+        for (int lod = 1; lod <= CHUNK_SIZE_LOG_2; lod++) {
             int chunkLog = CHUNK_SIZE_LOG_2 - lod + 1;
             int chunkSize = 1 << chunkLog;
             int key = 1 << CHUNK_SIZE_LOG_2 - chunkLog;
-            this.textures.put(key, new Texture(chunkSize, chunkSize));
+
+            this.colorIndicesTextures.put(key, new Texture(chunkSize, chunkSize, GL30.GL_R8, GL30.GL_RED));
         }
 
-        this.currentTexture = textures.get(lodStep);
+        this.currentColorIndicesTexture = colorIndicesTextures.get(lodStep);
     }
 
+    public void updateColors(Color[] colors) {
+        for (int i = 0; i < CELL_STATES_NUMBER; i++) {
+            Color color = colors[i];
+            colorLutTextureBuffer[i * 4 + 0] = (byte)(color.r * 255);
+            colorLutTextureBuffer[i * 4 + 1] = (byte)(color.g * 255);
+            colorLutTextureBuffer[i * 4 + 2] = (byte)(color.b * 255);
+            colorLutTextureBuffer[i * 4 + 3] = (byte)(color.a * 255);
+        }
+        colorLutTexture.update(colorLutTextureBuffer, COLOR_LUT_TEXTURE_BUFFER_SIZE);
+    }
 
-    public void prepareShader(ShaderProgram shader, float zoom) {
+    public void prepareChunk(ShaderProgram shader, float zoom) {
         textureMesh.bind(shader);
 
         this.chunkSize = CHUNK_SIZE;
@@ -66,7 +89,7 @@ public class SimulationChunk implements Renderable {
             calculateLOD(zoom);
         }
 
-        this.currentTexture = textures.get(lodStep);
+        this.currentColorIndicesTexture = colorIndicesTextures.get(lodStep);
     }
 
     private void calculateLOD(float zoom) {
@@ -79,28 +102,35 @@ public class SimulationChunk implements Renderable {
         this.lodStep = 1 << stepLog;
     }
 
-    public void update(byte[] chunks, int chunkOffset, int[] colors) {
+    public final void update(byte[] chunks, int chunkOffset) {
         int bufferIndex = 0;
-        for (int y = 0; y < CHUNK_SIZE; y += lodStep) {
-            int row = (y << CHUNK_SIZE_LOG_2) + chunkOffset;
-            for (int x = 0; x < CHUNK_SIZE; x += lodStep) {
-                int i = row + x;
-                int colorIndex = chunks[i] & 0xFF;
-                buffer[bufferIndex++] = colors[colorIndex];
+        if (lodStep == 1) {
+            currentColorIndicesTexture.update(chunks, chunkOffset, COLOR_INDICES_TEXTURE_BUFFER_SIZE);
+        } else {
+            for (int y = 0; y < CHUNK_SIZE; y += lodStep) {
+                int row = (y << CHUNK_SIZE_LOG_2) + chunkOffset;
+                for (int x = 0; x < CHUNK_SIZE; x += lodStep) {
+                    int i = row + x;
+                    colorIndicesTextureBuffer[bufferIndex++] = chunks[i];
+                }
             }
+
+            int bufferSize = chunkSize * chunkSize;
+            currentColorIndicesTexture.update(colorIndicesTextureBuffer, bufferSize);
         }
-        currentTexture.update(buffer, chunkSize * chunkSize);
     }
 
     @Override
     public void render(ShaderProgram shader) {
-        currentTexture.bind();
+        colorLutTexture.bind(COLOR_LUT_TEXTURE_SLOT);
+        currentColorIndicesTexture.bind(COLOR_INDICES_TEXTURE_SLOT);
+
         textureMesh.render(shader, GL20.GL_TRIANGLES, 0, 6, false);
     }
 
     @Override
     public void dispose() {
-        textures.values().forEach(Texture::dispose);
+        colorIndicesTextures.values().forEach(Texture::dispose);
         textureMesh.dispose();
     }
 

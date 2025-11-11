@@ -30,6 +30,16 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 public class Renderer {
 
     private final static String U_PROJ_TRANS = "u_projTrans";
+    private final static String U_COLOR_LUT_TEXTURE = "u_colorLutTexture";
+    private final static String U_COLOR_INDICES_TEXTURE = "u_colorIndicesTexture";
+    private final static String U_X_OFFSET = "u_xOffset";
+    private final static String U_Y_OFFSET = "u_yOffset";
+    private final static String U_VIEW_PORT = "u_viewport";
+    private final static String U_CELL_SIZE = "u_cellSize";
+    private final static String U_LINE_THICKNESS = "u_lineThickness";
+    private final static String U_CAMERA_ZOOM = "u_cameraZoom";
+    private final static String U_CAMERA_OFFSET = "u_cameraOffset";
+    private final static String U_LINE_COLOR = "u_lineColor";
 
     private final Matrix4 cameraProjection = new Matrix4();
     private final SimulationChunk simulationChunk = new SimulationChunk();
@@ -74,7 +84,8 @@ public class Renderer {
     }
 
     public void renderSimulationChunks(ShaderProgram shader, float cameraZoom) {
-        shader.setUniformi("u_texture", 0);
+        shader.setUniformi(U_COLOR_LUT_TEXTURE, SimulationChunk.COLOR_LUT_TEXTURE_SLOT);
+        shader.setUniformi(U_COLOR_INDICES_TEXTURE, SimulationChunk.COLOR_INDICES_TEXTURE_SLOT);
 
         AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
@@ -90,10 +101,11 @@ public class Renderer {
                 currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
                 SpatialGrid activeBuffer = simulation.getSpatialGridTripleBuffer().getActiveBuffer();
 
-                int[] colors = simulation.getCellStateRegistry().getColors();
+                Color[] colors = simulation.getCellStateRegistry().getColors();
                 byte[] chunks = activeBuffer.getChunks();
 
-                simulationChunk.prepareShader(shader, cameraZoom);
+                simulationChunk.updateColors(colors);
+                simulationChunk.prepareChunk(shader, cameraZoom);
 
                 int widthInChunks = bounds.getWidth();
                 int heightInChunks = bounds.getHeight();
@@ -105,10 +117,10 @@ public class Renderer {
                         if (normX < 0 || normY < 0 || normX >= widthInChunks || normY >= heightInChunks) continue;
 
                         int chunkOffset = normRow + normX << FLAT_CHUNK_SIZE_LOG_2;
-                        simulationChunk.update(chunks, chunkOffset, colors);
+                        simulationChunk.update(chunks, chunkOffset);
 
-                        shader.setUniformf("u_xOffset", (float) (chunkX << CHUNK_SIZE_LOG_2));
-                        shader.setUniformf("u_yOffset", (float) (chunkY << CHUNK_SIZE_LOG_2));
+                        shader.setUniformf(U_X_OFFSET, (float) (chunkX << CHUNK_SIZE_LOG_2));
+                        shader.setUniformf(U_Y_OFFSET, (float) (chunkY << CHUNK_SIZE_LOG_2));
                         simulationChunk.render(shader);
                     }
                 }
@@ -116,7 +128,6 @@ public class Renderer {
             }
 
         }
-
     }
 
     public void renderSimulationFrames(ShaderProgram shapeShaderProgram, Color color, float thickness) {
@@ -145,13 +156,12 @@ public class Renderer {
     }
 
     public void renderGrid(ShaderProgram shader, int cellSize, float lineThickness, float cameraX, float cameraY, float cameraZoom) {
-        shader.setUniformf("u_viewport", (float) Gdx.graphics.getWidth(), (float) Gdx.graphics.getHeight());
-        shader.setUniformf("u_cellSize", (float) cellSize);
-        shader.setUniformf("u_lineThickness", lineThickness);
-        shader.setUniformf("u_cameraZoom", cameraZoom);
-        shader.setUniformf("u_cameraOffset", cameraX, cameraY);
-        shader.setUniformf("u_lineColor", Color.WHITE.r, Color.WHITE.g, Color.WHITE.b);
-
+        shader.setUniformf(U_VIEW_PORT, (float) Gdx.graphics.getWidth(), (float) Gdx.graphics.getHeight());
+        shader.setUniformf(U_CELL_SIZE, (float) cellSize);
+        shader.setUniformf(U_LINE_THICKNESS, lineThickness);
+        shader.setUniformf(U_CAMERA_ZOOM, cameraZoom);
+        shader.setUniformf(U_CAMERA_OFFSET, cameraX, cameraY);
+        shader.setUniformf(U_LINE_COLOR, Color.WHITE.r, Color.WHITE.g, Color.WHITE.b);
         grid.render(shader);
     }
 

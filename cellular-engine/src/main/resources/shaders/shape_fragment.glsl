@@ -1,6 +1,6 @@
 #version 310 es
 
-precision mediump float;
+precision lowp float;
 
 in vec4 color;
 

@@ -10,16 +10,18 @@ public class CellStateRegistry {
 
     public static final int CELL_STATES_NUMBER = 256;
 
-    private volatile int[] colors = new int[CELL_STATES_NUMBER];
+    private volatile Color[] colors = new Color[CELL_STATES_NUMBER];
 
     public CellStateRegistry() {
-        Arrays.fill(colors, Color.BLACK.toIntBits());
+        Arrays.fill(colors, Color.BLACK);
     }
 
     public void edit(int stateId, Color color) {
-        int[] clone = new int[CELL_STATES_NUMBER];
-        System.arraycopy(colors, 0, clone, 0, CELL_STATES_NUMBER);
-        clone[stateId] = color.toIntBits();
+        Color[] clone = new Color[CELL_STATES_NUMBER];
+        for (int i = 0; i < CELL_STATES_NUMBER; i++) {
+            clone[i] = colors[i].cpy();
+        }
+        clone[stateId] = color;
         colors = clone;
     }
 
@@ -34,12 +36,13 @@ public class CellStateRegistry {
             r = r * (1 - desaturation) + 0.5f * desaturation;
             g = g * (1 - desaturation) + 0.5f * desaturation;
             b = b * (1 - desaturation) + 0.5f * desaturation;
+            float a = 1f;
 
-            colors[i] = new Color(r, g, b, 1f).toIntBits();
+            colors[i] = new Color(r, g, b, 1f);
         }
     }
 
-    public int[] getColors() {
+    public Color[] getColors() {
         return colors;
     }
 }

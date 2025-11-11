@@ -5,6 +5,7 @@ import com.badlogic.gdx.ApplicationAdapter
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.GL20
+import com.badlogic.gdx.graphics.GL30
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.g2d.BitmapFont
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
@@ -12,8 +13,8 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
-import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree
 import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTree
+import com.calmperson.cellularengine.domain.scene.aabbtree.DynamicAABBTree
 import com.calmperson.cellularengine.domain.simulation.SimulationDataProvider
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE
 import com.calmperson.cellularengine.domain.spatialgrid.SpatialGridTripleBuffer
@@ -21,7 +22,6 @@ import com.calmperson.cellularengine.domain.triplebuffer.ThreadSafeTripleBuffer
 import com.calmperson.cellularengine.presentation.renderer.Renderer
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.util.function.Consumer
-import kotlin.math.max
 
 
 public class CellularField(
@@ -76,9 +76,9 @@ public class CellularField(
     private lateinit var worldCamera: OrthographicCamera
     private lateinit var uiCamera: OrthographicCamera
 
-    private lateinit var textureShaderProgram: ShaderProgram
+    private lateinit var simulationChunkShaderProgram: ShaderProgram
     private lateinit var shapeShaderProgram: ShaderProgram
-    private lateinit var gridShaderProgram: ShaderProgram
+    private lateinit var proceduralGridShaderProgram: ShaderProgram
 
     private lateinit var renderer: Renderer
 
@@ -119,17 +119,17 @@ public class CellularField(
         uiCamera.setToOrtho(false, height.toFloat(), width.toFloat())
 
 
-        textureShaderProgram = loadShaderProgram(
-            vertexPath = "shaders/texture_vertex.glsl",
-            fragmentPath = "shaders/texture_fragment.glsl"
+        simulationChunkShaderProgram = loadShaderProgram(
+            vertexPath = "shaders/simulation_chunk_vertex.glsl",
+            fragmentPath = "shaders/simulation_chunk_fragment.glsl"
         )
         shapeShaderProgram = loadShaderProgram(
             vertexPath = "shaders/shape_vertex.glsl",
             fragmentPath = "shaders/shape_fragment.glsl"
         )
-        gridShaderProgram = loadShaderProgram(
-            vertexPath = "shaders/grid_vertex.glsl",
-            fragmentPath = "shaders/grid_fragment.glsl"
+        proceduralGridShaderProgram = loadShaderProgram(
+            vertexPath = "shaders/procedural_grid_vertex.glsl",
+            fragmentPath = "shaders/procedural_grid_fragment.glsl"
         )
 
         currentSimulationBuffers = ObjectOpenHashSet<SpatialGridTripleBuffer>()
@@ -161,14 +161,14 @@ public class CellularField(
         renderer.setCameraProjection(worldCamera.combined)
         renderer.calculateVisibleBounds(cameraX, cameraY, cameraZoom)
 
-        renderer.bindShader(textureShaderProgram)
-        renderer.renderSimulationChunks(textureShaderProgram, cameraZoom)
+        renderer.bindShader(simulationChunkShaderProgram)
+        renderer.renderSimulationChunks(simulationChunkShaderProgram, cameraZoom)
 
         val cellSize = if (cameraZoom <= 0.1) 1 else if (cameraZoom > 0.1 && cameraZoom < 0.8) CHUNK_SIZE else 0
         val lineThickness = if (cameraZoom <= 0.1) 0.1f else if (cameraZoom > 0.1 && cameraZoom < 0.8) 1f else 0f
         if (cellSize > 0) {
-            renderer.bindShader(gridShaderProgram)
-            renderer.renderGrid(gridShaderProgram, cellSize, lineThickness, cameraX, cameraY, cameraZoom)
+            renderer.bindShader(proceduralGridShaderProgram)
+            renderer.renderGrid(proceduralGridShaderProgram, cellSize, lineThickness, cameraX, cameraY, cameraZoom)
         }
 
         val frameThickness: Float = 5 * cameraZoom
@@ -232,6 +232,9 @@ public class CellularField(
     }
 
     private fun renderDebugInformation() {
+        Gdx.gl30.glActiveTexture(GL30.GL_TEXTURE0)
+        Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, 0)
+
         debugInfoFont.data.setScale(DEBUG_INFO_SCALE)
         val x = uiCamera.position.x - width * 0.5f + 25f
         val y = uiCamera.position.y + height * 0.5f - 25f
@@ -241,11 +244,9 @@ public class CellularField(
         with(debugInfoFont) {
             draw(debugInformationBatch, "FPS: " + Gdx.graphics.framesPerSecond, x, y)
             draw(debugInformationBatch, "Zoom: " + worldCamera.zoom, x, y - 30f)
-            draw(debugInformationBatch, "Point render type: " + doesCellEqualPixel(), x, y - 60f)
-            draw(debugInformationBatch, "x: " + worldCamera.position.x, x, y - 90f)
-            draw(debugInformationBatch, "y: " + worldCamera.position.y, x, y - 120f)
-            draw(debugInformationBatch, "Draw calls: " + profiler.drawCalls, x, y - 150f)
-            draw(debugInformationBatch, "Max texture image unit: " + getMaxTextureImageUnits(), x, y - 180f)
+            draw(debugInformationBatch, "x: " + worldCamera.position.x, x, y - 60f)
+            draw(debugInformationBatch, "y: " + worldCamera.position.y, x, y - 90f)
+            draw(debugInformationBatch, "Draw calls: " + profiler.drawCalls, x, y - 120f)
         }
         debugInformationBatch.end()
     }
@@ -257,12 +258,6 @@ public class CellularField(
         if (!it.isCompiled) {
             throw RuntimeException("Shader error: ${it.log}")
         }
-    }
-
-    private fun doesCellEqualPixel(): Boolean {
-        val zoomX = (CELL_SIZE * width) / worldCamera.viewportWidth
-        val zoomY = (CELL_SIZE * height) / worldCamera.viewportHeight
-        return worldCamera.zoom >= max(zoomY, zoomX)
     }
 
 }
