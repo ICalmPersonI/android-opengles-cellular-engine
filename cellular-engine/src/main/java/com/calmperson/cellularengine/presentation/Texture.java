@@ -1,5 +1,6 @@
 package com.calmperson.cellularengine.presentation;
 
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.utils.BufferUtils;
@@ -20,8 +21,8 @@ public class Texture {
         this.format = format;
         this.buffer = BufferUtils.newByteBuffer(width * height * Integer.BYTES).order(ByteOrder.nativeOrder());
 
-        textureHandle = Gdx.gl30.glGenTexture();
-        Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, textureHandle);
+        this.textureHandle = Gdx.gl30.glGenTexture();
+        Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, this.textureHandle);
         Gdx.gl30.glTexParameteri(GL30.GL_TEXTURE_2D, GL30.GL_TEXTURE_MIN_FILTER, GL30.GL_NEAREST);
         Gdx.gl30.glTexParameteri(GL30.GL_TEXTURE_2D, GL30.GL_TEXTURE_MAG_FILTER, GL30.GL_NEAREST);
 
@@ -30,29 +31,24 @@ public class Texture {
 
     public final void bind(int index) {
         Gdx.gl30.glActiveTexture(GL30.GL_TEXTURE0 + index);
-        Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, textureHandle);
+        Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, this.textureHandle);
     }
 
     public final void update(byte[] bytes, int offset, int size) {
         BufferUtils.copy(bytes, offset, this.buffer, size);
-        Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, textureHandle);
-        Gdx.gl30.glTexSubImage2D(GL30.GL_TEXTURE_2D, 0, 0, 0, width, height, format, GL30.GL_UNSIGNED_BYTE, buffer);
+        Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, this.textureHandle);
+        Gdx.gl30.glTexSubImage2D(GL30.GL_TEXTURE_2D, 0, 0, 0, this.width, this.height, this.format, GL30.GL_UNSIGNED_BYTE, this.buffer);
     }
 
     public final void update(byte[] bytes, int size) {
         BufferUtils.copy(bytes, 0, this.buffer, size);
-        Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, textureHandle);
-        Gdx.gl30.glTexSubImage2D(GL30.GL_TEXTURE_2D, 0, 0, 0, width, height, format, GL30.GL_UNSIGNED_BYTE, buffer);
+        Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, this.textureHandle);
+        Gdx.gl30.glTexSubImage2D(GL30.GL_TEXTURE_2D, 0, 0, 0, this.width, this.height, this.format, GL30.GL_UNSIGNED_BYTE, this.buffer);
     }
 
-    public final void update(int[] ints, int size) {
-        BufferUtils.copy(ints, 0, this.buffer, size);
-        Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, textureHandle);
-        Gdx.gl30.glTexSubImage2D(GL30.GL_TEXTURE_2D, 0, 0, 0, width, height, format, GL30.GL_UNSIGNED_BYTE, buffer);
-    }
 
     public void dispose() {
-        Gdx.gl30.glDeleteTexture(textureHandle);
-        textureHandle = 0;
+        Gdx.gl30.glDeleteTexture(this.textureHandle);
+        this.textureHandle = 0;
     }
 }

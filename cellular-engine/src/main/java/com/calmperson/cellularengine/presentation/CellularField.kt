@@ -66,6 +66,13 @@ public class CellularField(
             return glInfoBuffer.get()
         }
 
+        @JvmStatic
+        public fun getMaxTextureSize(): Int {
+            glInfoBuffer.clear()
+            Gdx.gl.glGetIntegerv(GL20.GL_MAX_TEXTURE_SIZE, glInfoBuffer)
+            return glInfoBuffer.get()
+        }
+
     }
 
     public class Config(
@@ -93,19 +100,10 @@ public class CellularField(
     private lateinit var currentSimulationBuffers: ObjectOpenHashSet<SpatialGridTripleBuffer>
 
     override fun create() {
-        if (Gdx.graphics.glVersion.majorVersion < 3 || (Gdx.graphics.glVersion.majorVersion < 3 && Gdx.graphics.glVersion.minorVersion < 1)) {
-            throw IllegalStateException("The device doesn't support OpenGl ES 3.1")
-        }
-
         Gdx.app.logLevel = Application.LOG_DEBUG
-        println("GL Version: " + Gdx.gl.glGetString(GL20.GL_VERSION))
 
-        val floatBuffer = BufferUtils.newFloatBuffer(2)
-        Gdx.gl.glGetFloatv(GL20.GL_ALIASED_POINT_SIZE_RANGE, floatBuffer)
-        floatBuffer.rewind()
-        val minSize = floatBuffer.get(0)
-        val maxSize = floatBuffer.get(1)
-        println("GL PointSizeRange: [$minSize, $maxSize]")
+        Gdx.app.log(TAG, "GL Version: " + Gdx.gl.glGetString(GL20.GL_VERSION))
+        Gdx.app.log(TAG, "Max texture size: " + getMaxTextureSize())
 
 
         height = Gdx.graphics.height

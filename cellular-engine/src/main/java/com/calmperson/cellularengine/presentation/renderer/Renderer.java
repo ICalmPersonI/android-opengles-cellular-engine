@@ -2,8 +2,10 @@ package com.calmperson.cellularengine.presentation.renderer;
 
 import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE;
 import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG_2;
-import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE_LOG_2;
 import static com.calmperson.cellularengine.presentation.CellularField.CELL_SIZE;
+import static com.calmperson.cellularengine.presentation.renderable.SimulationChunk.MAX_ATLAS_SIZE;
+import static com.calmperson.cellularengine.utils.CoordinateAdapter.pack;
+
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -24,14 +26,13 @@ import com.calmperson.cellularengine.presentation.renderable.SimulationFrame;
 
 import java.util.List;
 
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 
 public class Renderer {
 
     private final static String U_PROJ_TRANS = "u_projTrans";
-    private final static String U_COLOR_LUT_TEXTURE = "u_colorLutTexture";
-    private final static String U_COLOR_INDICES_TEXTURE = "u_colorIndicesTexture";
     private final static String U_X_OFFSET = "u_xOffset";
     private final static String U_Y_OFFSET = "u_yOffset";
     private final static String U_VIEW_PORT = "u_viewport";
@@ -84,8 +85,7 @@ public class Renderer {
     }
 
     public void renderSimulationChunks(ShaderProgram shader, float cameraZoom) {
-        shader.setUniformi(U_COLOR_LUT_TEXTURE, SimulationChunk.COLOR_LUT_TEXTURE_SLOT);
-        shader.setUniformi(U_COLOR_INDICES_TEXTURE, SimulationChunk.COLOR_INDICES_TEXTURE_SLOT);
+        simulationChunk.bindTextures(shader);
 
         AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
         List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
@@ -109,23 +109,60 @@ public class Renderer {
 
                 int widthInChunks = bounds.getWidth();
                 int heightInChunks = bounds.getHeight();
-                for (int chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
-                    int normY = chunkY - bounds.getBottomChunk();
-                    int normRow = normY * widthInChunks;
-                    for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
-                        int normX = chunkX - bounds.getLeftChunk();
-                        if (normX < 0 || normY < 0 || normX >= widthInChunks || normY >= heightInChunks) continue;
 
-                        int chunkOffset = normRow + normX << FLAT_CHUNK_SIZE_LOG_2;
-                        simulationChunk.update(chunks, chunkOffset);
-
-                        shader.setUniformf(U_X_OFFSET, (float) (chunkX << CHUNK_SIZE_LOG_2));
-                        shader.setUniformf(U_Y_OFFSET, (float) (chunkY << CHUNK_SIZE_LOG_2));
-                        simulationChunk.render(shader);
-                    }
-                }
+                int left   = Math.max(minChunkX - bounds.getLeftChunk(), 0);
+                int right  = Math.min(maxChunkX - bounds.getLeftChunk(), widthInChunks - 1);
+                int bottom = Math.max(minChunkY - bounds.getBottomChunk(), 0);
+                int top    = Math.min(maxChunkY - bounds.getBottomChunk(), heightInChunks - 1);
+                renderHelper(
+                        shader,
+                        bounds.getLeftChunk(), bounds.getBottomChunk(),
+                        bottom, top, left, right, widthInChunks,
+                        chunks
+                );
 
             }
+
+        }
+    }
+
+    private final LongOpenHashSet visited = new LongOpenHashSet();
+
+    public void renderHelper(
+            ShaderProgram shader,
+            int startX, int startY,
+            int minChunkY, int maxChunkY, int minChunkX, int maxChunkX,
+            int widthInChunks, byte[] chunks
+    ) {
+        visited.clear();
+
+        for (int chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
+           for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+               if (visited.contains(pack(chunkX, chunkY))) continue;
+
+               for (int pot = 0; ; pot++) {
+                   int nextAtlasSize = 1 << pot;
+                   int nextX = chunkX + nextAtlasSize - 1;
+                   int nextY = chunkY + nextAtlasSize - 1;
+                   int nextChunkSize = CHUNK_SIZE * nextAtlasSize;
+                   if (nextChunkSize > MAX_ATLAS_SIZE || nextX > maxChunkX || nextY > maxChunkY) {
+                       int atlasSize = 1 << pot - 1;
+                       int chunkSize = CHUNK_SIZE * atlasSize;
+                       simulationChunk.setCurrentColorIndicesTexture(chunkSize);
+
+                       simulationChunk.update(chunkY, chunkX, widthInChunks, chunks, atlasSize, visited);
+
+                       float xOffset = chunkX + startX << CHUNK_SIZE_LOG_2;
+                       float yOffset = chunkY + startY << CHUNK_SIZE_LOG_2;
+                       shader.setUniformf(U_X_OFFSET, xOffset);
+                       shader.setUniformf(U_Y_OFFSET, yOffset);
+                       shader.setUniformf("u_size", (float) chunkSize, (float) chunkSize);
+                       simulationChunk.render(shader);
+                       break;
+                   }
+
+               }
+           }
 
         }
     }
