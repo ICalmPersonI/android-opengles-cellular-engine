@@ -1,16 +1,13 @@
-package com.calmperson.cellularengine.presentation;
+package com.calmperson.cellularengine.presentation.graphics;
 
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL30;
-import com.badlogic.gdx.utils.BufferUtils;
 
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 
 public class Texture {
 
-    private final ByteBuffer buffer;
     private final int width, height;
     private final int format;
     private int textureHandle;
@@ -19,7 +16,6 @@ public class Texture {
         this.width = width;
         this.height = height;
         this.format = format;
-        this.buffer = BufferUtils.newByteBuffer(width * height * Integer.BYTES).order(ByteOrder.nativeOrder());
 
         this.textureHandle = Gdx.gl30.glGenTexture();
         Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, this.textureHandle);
@@ -34,16 +30,22 @@ public class Texture {
         Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, this.textureHandle);
     }
 
-    public final void update(byte[] bytes, int offset, int size) {
-        BufferUtils.copy(bytes, offset, this.buffer, size);
+    public final void update(ByteBuffer bytes) {
         Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, this.textureHandle);
-        Gdx.gl30.glTexSubImage2D(GL30.GL_TEXTURE_2D, 0, 0, 0, this.width, this.height, this.format, GL30.GL_UNSIGNED_BYTE, this.buffer);
+        Gdx.gl30.glTexSubImage2D(GL30.GL_TEXTURE_2D, 0, 0, 0, this.width, this.height, this.format, GL30.GL_UNSIGNED_BYTE, bytes);
     }
 
+    /*
     public final void update(byte[] bytes, int size) {
         BufferUtils.copy(bytes, 0, this.buffer, size);
         Gdx.gl30.glBindTexture(GL30.GL_TEXTURE_2D, this.textureHandle);
         Gdx.gl30.glTexSubImage2D(GL30.GL_TEXTURE_2D, 0, 0, 0, this.width, this.height, this.format, GL30.GL_UNSIGNED_BYTE, this.buffer);
+    }
+
+     */
+
+    public final int getTextureHandle() {
+        return textureHandle;
     }
 
 
