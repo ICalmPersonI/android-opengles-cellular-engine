@@ -107,20 +107,23 @@ public class SimulationRenderer {
             int chunkY, int chunkX, int atlasSize,
             int simulationWidthInChunks, byte[] chunks
     ) {
-        int scaledAtlasPixelSize = atlasSize * lodManager.getChunkSize();
+        int chunkSizeLog2 = lodManager.getChunkSizeLog2();
+        int scaledAtlasPixelSize = atlasSize << chunkSizeLog2;
+
         for (int offsetY = 0; offsetY < atlasSize; offsetY++) {
             for (int offsetX = 0; offsetX < atlasSize; offsetX++) {
                 int dChunkY = chunkY + offsetY;
                 int dChunkX = chunkX + offsetX;
                 visited.add(pack(dChunkX, dChunkY));
 
-                int chunkOffset = (dChunkY * simulationWidthInChunks + dChunkX) << FLAT_CHUNK_SIZE_LOG_2;
-                int pixelOffsetY = offsetY << lodManager.getChunkSizeLog2();
-                int pixelOffsetX = offsetX << lodManager.getChunkSizeLog2();
-                buffer.put(
-                        pixelOffsetY, pixelOffsetX, scaledAtlasPixelSize,
-                        chunkOffset, chunks, lodManager.getLodStep()
-                );
+                int chunkOffset  = (dChunkY * simulationWidthInChunks + dChunkX) << FLAT_CHUNK_SIZE_LOG_2;
+                int bufferOffset = (offsetY << chunkSizeLog2) * scaledAtlasPixelSize + (offsetX << chunkSizeLog2);
+
+                if (lodManager.getLodStep() == 1) {
+                    buffer.put(bufferOffset, scaledAtlasPixelSize, chunkOffset, chunks);
+                } else {
+                    buffer.put(bufferOffset, scaledAtlasPixelSize, chunkOffset, chunks, lodManager.getLodStep());
+                }
             }
         }
     }

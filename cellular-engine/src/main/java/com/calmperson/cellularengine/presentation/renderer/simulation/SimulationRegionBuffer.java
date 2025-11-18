@@ -3,7 +3,6 @@ package com.calmperson.cellularengine.presentation.renderer.simulation;
 import static com.calmperson.cellularengine.domain.cellstate.CellStateRegistry.CELL_STATES_NUMBER;
 import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE;
 import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG_2;
-import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE;
 import static com.calmperson.cellularengine.presentation.renderer.simulation.SimulationRegionLodManager.MAX_ATLAS_SIZE;
 
 import com.badlogic.gdx.graphics.Color;
@@ -34,19 +33,24 @@ public class SimulationRegionBuffer {
         }
     }
 
-    public final void put(int chunkOffset, byte[] chunks) {
-        System.arraycopy(chunks, chunkOffset, colorIndicesTextureBuffer, 0, FLAT_CHUNK_SIZE);
+    public final void put(int bufferOffset, int atlasPixelSize, int chunkOffset, byte[] chunks) {
+        int src = chunkOffset;
+        int dst = bufferOffset;
+
+        for (int y = 0; y < CHUNK_SIZE; y++) {
+            System.arraycopy(chunks, src, colorIndicesTextureBuffer, dst, CHUNK_SIZE);
+            src += CHUNK_SIZE;
+            dst += atlasPixelSize;
+        }
     }
 
-    public final void put(
-            int pixelOffsetY, int pixelOffsetX, int texturePixelSize,
-            int chunkOffset, byte[] chunks, int step
-    ) {
+    public final void put(int bufferOffset, int atlasPixelSize, int chunkOffset, byte[] chunks, int step) {
         for (int y = 0, dy = 0; y < CHUNK_SIZE; y += step, dy++) {
             int row = (y << CHUNK_SIZE_LOG_2) + chunkOffset;
+            int bufferRow = dy * atlasPixelSize + bufferOffset;
             for (int x = 0, dx = 0; x < CHUNK_SIZE; x += step, dx++) {
                 int i = row + x;
-                int bufferIndex = (pixelOffsetY + dy) * texturePixelSize + (pixelOffsetX + dx);
+                int bufferIndex = bufferRow + dx;
                 colorIndicesTextureBuffer[bufferIndex] = chunks[i];
             }
         }

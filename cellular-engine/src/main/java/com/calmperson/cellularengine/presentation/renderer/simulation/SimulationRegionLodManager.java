@@ -3,6 +3,8 @@ package com.calmperson.cellularengine.presentation.renderer.simulation;
 import static com.badlogic.gdx.math.MathUtils.log2;
 import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE;
 import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG_2;
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE;
+import static com.calmperson.cellularengine.domain.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE_LOG_2;
 
 import com.badlogic.gdx.graphics.GL30;
 import com.calmperson.cellularengine.presentation.graphics.Texture;
@@ -20,6 +22,8 @@ public class SimulationRegionLodManager {
 
     private int chunkSize = CHUNK_SIZE;
     private int chunkSizeLog2 = CHUNK_SIZE_LOG_2;
+    private int flatChunkSize = FLAT_CHUNK_SIZE;
+    private int flatChunkSizeLog2 = FLAT_CHUNK_SIZE_LOG_2;
     private int lodStep = 1;
 
     public SimulationRegionLodManager(TexturePool texturePool) {
@@ -47,6 +51,8 @@ public class SimulationRegionLodManager {
     public void determineLod(float zoom) {
         this.chunkSize = CHUNK_SIZE;
         this.chunkSizeLog2 = CHUNK_SIZE_LOG_2;
+        this.flatChunkSize = FLAT_CHUNK_SIZE;
+        this.flatChunkSizeLog2 = FLAT_CHUNK_SIZE_LOG_2;
         this.lodStep = 1;
 
         if (zoom >= 2) {
@@ -54,6 +60,9 @@ public class SimulationRegionLodManager {
 
             this.chunkSizeLog2 = Math.max(2, CHUNK_SIZE_LOG_2 - step);
             this.chunkSize = 1 << chunkSizeLog2;
+
+            this.flatChunkSize = chunkSize * chunkSize;
+            this.flatChunkSizeLog2 = (int) log2(flatChunkSize);
 
             this.lodStep = 1 << (CHUNK_SIZE_LOG_2 - chunkSizeLog2);
         }
@@ -70,6 +79,14 @@ public class SimulationRegionLodManager {
 
     public int getChunkSizeLog2() {
         return chunkSizeLog2;
+    }
+
+    public int getFlatChunkSize() {
+        return flatChunkSize;
+    }
+
+    public int getFlatChunkSizeLog2() {
+        return flatChunkSizeLog2;
     }
 
     public int getLodStep() {
