@@ -2,16 +2,11 @@ package com.calmperson.cellularfieldfragment
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmperson.cellularengine.ErrorBroadcast
-import com.calmperson.cellularengine.StatsTracker
-import com.calmperson.cellularengine.data.repository.SimulationRepositoryImpl
-import com.calmperson.cellularengine.domain.rule.Balloons
-import com.calmperson.cellularengine.domain.rule.GameOfLife
-import com.calmperson.cellularengine.domain.rule.Vote
-import com.calmperson.cellularengine.domain.rule.VoteDNA
-import com.calmperson.cellularengine.domain.scene.aabbtree.AABBTreeTripleBuffer
-import com.calmperson.cellularengine.domain.scene.simulation.bounds.SimulationBoundsManager
-import com.calmperson.cellularengine.domain.simulation.SimulationManager
+import com.calmperson.core.data.repository.SimulationRepositoryImpl
+import com.calmperson.core.rule.VoteDNA
+import com.calmperson.core.scene.aabbtree.AABBTreeTripleBuffer
+import com.calmperson.core.scene.simulation.bounds.SimulationBoundsManager
+import com.calmperson.core.simulation.SimulationManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,7 +24,11 @@ class CellularFieldFragmentViewModel @Inject constructor(
     val simulationBoundsAABBTreeTripleBuffer = AABBTreeTripleBuffer()
 
     val simulationBoundsManager = SimulationBoundsManager(simulationBoundsAABBTreeTripleBuffer)
-    val simulationManager = SimulationManager(simulationRepository, simulationBoundsManager, simulationBoundsAABBTreeTripleBuffer)
+    val simulationManager = SimulationManager(
+        simulationRepository,
+        simulationBoundsManager,
+        simulationBoundsAABBTreeTripleBuffer
+    )
 
     var fieldMode: FieldMode = FieldMode.MOVE
     var cellBrushSize: Int = 0
@@ -72,8 +71,6 @@ class CellularFieldFragmentViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        StatsTracker.clear()
-        ErrorBroadcast.clear()
         super.onCleared()
     }
 

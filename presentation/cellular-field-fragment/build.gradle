@@ -35,7 +35,11 @@ android {
 
 dependencies {
 
-    implementation project(':cellular-engine')
+    implementation project(':cellular-engine:render')
+    implementation project(':cellular-engine:core')
+    implementation project(':cellular-engine:android-native-bridge')
+    implementation project(':cellular-engine:android-native-ops')
+
     implementation project(':presentation:arc-fab-menu')
     implementation project(':presentation:reveal-layout')
     implementation project(':presentation:directional-slider')

@@ -1,0 +1,104 @@
+package com.calmperson.core.simulation
+
+import com.calmperson.core.cellstate.CellStateRegistry
+import com.calmperson.core.cellstate.CellStateTransitionTable
+import com.calmperson.core.spatialgrid.SpatialGrid
+import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
+import com.calmperson.core.spatialgrid.processor.SpatialGridProcessor
+import kotlinx.coroutines.CoroutineScope
+import kotlin.math.ceil
+import kotlin.random.Random
+
+public class Simulation {
+
+    public companion object {
+        private val TAG = Simulation::class.simpleName
+    }
+
+    public val id: Short
+    public val spatialGridTripleBuffer: SpatialGridTripleBuffer
+    private val simulationController: SimulationController
+
+    private val transitionTable: CellStateTransitionTable
+
+    public constructor(
+        id: Short,
+        width: Int, height: Int,
+        transitionTable: CellStateTransitionTable,
+        coroutineScope: CoroutineScope,
+    ) {
+        this.id = id
+
+        val widthInChunks = ceil(width / SpatialGrid.CHUNK_SIZE.toDouble()).toInt()
+        val heightInChunks = ceil(height / SpatialGrid.CHUNK_SIZE.toDouble()).toInt()
+
+        this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id, widthInChunks, heightInChunks)
+
+        this.transitionTable = transitionTable
+
+
+        val spatialGridProcessor = SpatialGridProcessor(transitionTable)
+        this.simulationController = SimulationController(coroutineScope, spatialGridTripleBuffer, spatialGridProcessor)
+
+
+
+        val totalWidth = widthInChunks * SpatialGrid.CHUNK_SIZE
+        val totalHeight = heightInChunks * SpatialGrid.CHUNK_SIZE
+
+        val centerX = totalWidth / 2.0
+        val centerY = totalHeight / 2.0
+
+        /*
+        for (x in 0 until totalWidth) {
+            for (y in 0 until totalHeight) {
+                val shiftedX = x - centerX
+                val shiftedY = y - centerY
+
+                val r = sqrt((shiftedX * shiftedX + shiftedY * shiftedY))
+                val angle = atan2(shiftedY, shiftedX)
+
+                val value = sin(r / 20 + cos(angle * 3))
+                if (value > 0.9) {
+                    spatialGridTripleBuffer.back.put(x, y, 1)
+                }
+            }
+        }
+
+         */
+
+
+        for (x in 0 until totalWidth) {
+            for (y in 0 until totalHeight) {
+                val value: Byte = Random.nextInt(Byte.MIN_VALUE.toInt(), Byte.MAX_VALUE.toInt()).toByte()
+                spatialGridTripleBuffer.back.put(x, y, value)
+            }
+        }
+
+        spatialGridTripleBuffer.update()
+    }
+
+    public fun start() {
+        simulationController.start()
+    }
+
+    public fun stop() {
+        simulationController.stop()
+    }
+
+    public fun scaleUpdateRate(scaleFactor: Int) {
+        simulationController.scaleDelay(scaleFactor)
+    }
+
+    public fun isRunning(): Boolean {
+        return simulationController.isRunning
+    }
+
+    public fun clear() {
+        simulationController.clear()
+    }
+
+    public fun getCellStateRegistry(): CellStateRegistry {
+        return transitionTable.cellStateRegistry
+    }
+
+}

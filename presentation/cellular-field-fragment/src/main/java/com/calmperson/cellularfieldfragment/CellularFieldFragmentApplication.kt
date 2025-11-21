@@ -7,7 +7,8 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
-import com.calmperson.cellularengine.presentation.CellularField
+import com.calmperson.android_native_ops.NativeLib
+import com.calmperson.render.CellularField
 import dagger.hilt.android.AndroidEntryPoint
 
 
@@ -25,7 +26,8 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         CellularField(
             config,
             viewModel.simulationBoundsAABBTreeTripleBuffer,
-            viewModel.simulationManager
+            viewModel.simulationManager,
+            NativeLib()
         )
     }
 

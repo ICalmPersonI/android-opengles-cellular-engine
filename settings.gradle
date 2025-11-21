@@ -24,6 +24,16 @@ rootProject.name = "CellularAutomaton"
 include ':app'
 include ':data'
 
+include ':cellular-engine:render'
+include ':cellular-engine:core'
+include ':cellular-engine:android-native-bridge'
+include ':cellular-engine:android-native-ops'
+
+project(':cellular-engine:render').projectDir = new File('cellular-engine/render')
+project(':cellular-engine:core').projectDir = new File('cellular-engine/core')
+project(':cellular-engine:android-native-bridge').projectDir = new File('cellular-engine/android-native-bridge')
+project(':cellular-engine:android-native-ops').projectDir = new File('cellular-engine/android-native-ops')
+
 include ':presentation:arc-fab-menu'
 include ':presentation:reveal-layout'
 include ':presentation:directional-slider'
@@ -33,5 +43,3 @@ project(':presentation:arc-fab-menu').projectDir = new File('presentation/arc-fa
 project(':presentation:reveal-layout').projectDir = new File('presentation/reveal-layout')
 project(':presentation:directional-slider').projectDir = new File('presentation/directional-slider')
 project(':presentation:cellular-field-fragment').projectDir = new File('presentation/cellular-field-fragment')
-
-include ':cellular-engine'

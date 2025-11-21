@@ -7,7 +7,7 @@ import android.view.ScaleGestureDetector
 import android.view.View
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
-import com.calmperson.cellularengine.presentation.CellularField
+import com.calmperson.render.CellularField
 
 class CellularFieldOnTouchListener(
     private val fragment: AndroidFragmentApplication,

@@ -5,7 +5,11 @@
       <module name="CellularAutomaton.app.arc-fab-menu" target="21" />
       <module name="CellularAutomaton.app.data" target="21" />
       <module name="CellularAutomaton.arc-fab-menu" target="21" />
+      <module name="CellularAutomaton.cellular-engine.native-ops.cpp" target="21" />
       <module name="CellularAutomaton.directional-slider" target="21" />
+      <module name="CellularAutomaton.native-ops.main" target="21" />
+      <module name="CellularAutomaton.native-ops.test" target="21" />
+      <module name="CellularAutomaton.nativelib" target="21" />
       <module name="CellularAutomaton.reveal-layout" target="21" />
     </bytecodeTargetLevel>
   </component>
