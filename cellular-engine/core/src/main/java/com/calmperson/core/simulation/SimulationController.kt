@@ -40,7 +40,7 @@ public class SimulationController(
                 val duration = measureTimeMillis {
                     spatialGridProcessor.process(tripleBuffer)
                 }
-                //Gdx.app.log(TAG, "Gen step took $duration ms.")
+                println("Gen step took $duration ms.")
 
                 tripleBuffer.update()
                 delay(delayDuration)

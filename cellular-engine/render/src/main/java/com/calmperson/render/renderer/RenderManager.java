@@ -8,7 +8,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.android_native_bridge.AndroidNativeBridge;
+import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater;
 import com.calmperson.core.scene.aabbtree.AABBTree;
 import com.calmperson.core.scene.aabbtree.DynamicAABBTree;
 import com.calmperson.core.scene.simulation.bounds.SimulationBounds;
@@ -60,7 +60,7 @@ public class RenderManager {
             ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers,
             ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> simulationBoundsAABBTreeTripleBuffer,
             SimulationDataProvider simulationDataProvider,
-            AndroidNativeBridge nativeBridge
+            ColorIndicesTextureBufferUpdater colorIndicesTextureBufferUpdater
     ) {
         this.simulationBoundsAABBTreeTripleBuffer = simulationBoundsAABBTreeTripleBuffer;
         this.simulationDataProvider = simulationDataProvider;
@@ -68,7 +68,7 @@ public class RenderManager {
 
         TexturePool texturePool = new TexturePool();
 
-        SimulationRegionBuffer simulationRegionBuffer = new SimulationRegionBuffer(nativeBridge);
+        SimulationRegionBuffer simulationRegionBuffer = new SimulationRegionBuffer(colorIndicesTextureBufferUpdater);
         SimulationRegionLodManager simulationRegionLodManager = new SimulationRegionLodManager(texturePool);
         this.simulationRenderer = new SimulationRenderer(
                 quadMesh, texturePool,

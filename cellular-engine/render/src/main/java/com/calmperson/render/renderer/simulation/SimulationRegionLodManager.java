@@ -56,7 +56,7 @@ public class SimulationRegionLodManager {
         this.lodStep = 1;
 
         if (zoom >= 2) {
-            int step = Math.round(log2(zoom));
+            int step = (int) Math.floor(log2(zoom));
 
             this.chunkSizeLog2 = Math.max(2, CHUNK_SIZE_LOG_2 - step);
             this.chunkSize = 1 << chunkSizeLog2;

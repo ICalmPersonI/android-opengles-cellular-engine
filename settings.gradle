@@ -26,12 +26,12 @@ include ':data'
 
 include ':cellular-engine:render'
 include ':cellular-engine:core'
-include ':cellular-engine:android-native-bridge'
+include ':cellular-engine:color-indices-texture-buffer-updater'
 include ':cellular-engine:android-native-ops'
 
 project(':cellular-engine:render').projectDir = new File('cellular-engine/render')
 project(':cellular-engine:core').projectDir = new File('cellular-engine/core')
-project(':cellular-engine:android-native-bridge').projectDir = new File('cellular-engine/android-native-bridge')
+project(':cellular-engine:color-indices-texture-buffer-updater').projectDir = new File('cellular-engine/color-indices-texture-buffer-updater')
 project(':cellular-engine:android-native-ops').projectDir = new File('cellular-engine/android-native-ops')
 
 include ':presentation:arc-fab-menu'

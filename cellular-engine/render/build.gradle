@@ -17,7 +17,7 @@ kotlin {
 
 dependencies {
     implementation project(':cellular-engine:core')
-    implementation project(':cellular-engine:android-native-bridge')
+    implementation project(':cellular-engine:color-indices-texture-buffer-updater')
 
     implementation libs.gdx
     implementation libs.fastutil

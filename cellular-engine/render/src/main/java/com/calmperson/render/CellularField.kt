@@ -13,7 +13,7 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
-import com.calmperson.android_native_bridge.AndroidNativeBridge
+import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater
 import com.calmperson.core.scene.aabbtree.AABBTree
 import com.calmperson.core.scene.aabbtree.DynamicAABBTree
 import com.calmperson.core.simulation.SimulationDataProvider
@@ -30,7 +30,7 @@ public class CellularField(
     private val config: Config,
     private val simulationBoundsAABBTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree>,
     private val simulationDataProvider: SimulationDataProvider,
-    private val androidNativeBridge: AndroidNativeBridge,
+    private val colorIndicesTextureBufferUpdater: ColorIndicesTextureBufferUpdater,
 ) : ApplicationAdapter() {
 
     public companion object {
@@ -105,7 +105,7 @@ public class CellularField(
             currentSimulationBuffers,
             simulationBoundsAABBTreeTripleBuffer,
             simulationDataProvider,
-            androidNativeBridge
+            colorIndicesTextureBufferUpdater
         )
     }
 

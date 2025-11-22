@@ -12,8 +12,8 @@
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/app" />
             <option value="$PROJECT_DIR$/cellular-engine" />
-            <option value="$PROJECT_DIR$/cellular-engine/android-native-bridge" />
             <option value="$PROJECT_DIR$/cellular-engine/android-native-ops" />
+            <option value="$PROJECT_DIR$/cellular-engine/color-indices-texture-buffer-updater" />
             <option value="$PROJECT_DIR$/cellular-engine/core" />
             <option value="$PROJECT_DIR$/cellular-engine/render" />
             <option value="$PROJECT_DIR$/data" />

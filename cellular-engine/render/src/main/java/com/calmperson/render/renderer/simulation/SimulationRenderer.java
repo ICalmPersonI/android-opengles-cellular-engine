@@ -1,10 +1,8 @@
 package com.calmperson.render.renderer.simulation;
 
-import static com.badlogic.gdx.math.MathUtils.log2;
 import static com.calmperson.core.cellstate.CellStateRegistry.CELL_STATES_NUMBER;
 import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE;
 import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG_2;
-import static com.calmperson.core.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE_LOG_2;
 import static com.calmperson.render.CoordinateAdapter.pack;
 import static com.calmperson.render.renderer.simulation.SimulationRegionLodManager.MAX_REGION_SIZE;
 
@@ -69,7 +67,7 @@ public class SimulationRenderer {
 
     public void render(
             ShaderProgram shader,
-            int startX, int startY,
+            int leftEdge, int bottomEdge,
             int minChunkY, int maxChunkY, int minChunkX, int maxChunkX,
             int simulationWidthInChunks, byte[] chunks
     ) {
@@ -79,59 +77,44 @@ public class SimulationRenderer {
             for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
                 if (visited.contains(pack(chunkX, chunkY))) continue;
 
-                int atlasSize = determineAtlasSize(chunkX, chunkY, maxChunkX, maxChunkY);
+                int regionSize = determineRegionSize(chunkY, chunkX, maxChunkY, maxChunkX);
+                markVisitedChunks(chunkY, chunkX, regionSize);
 
-                fillColorIndicesTextureBuffer(chunkY, chunkX, atlasSize, simulationWidthInChunks, chunks);
+                buffer.updateColorIndices(
+                        chunkY, chunkX, simulationWidthInChunks,
+                        regionSize, lodManager.getChunkSizeLog2(), chunks, lodManager.getLodStep()
+                );
 
-                int atlasPixelSize = atlasSize * CHUNK_SIZE;
-                applyColorIndicesTextureBuffer(atlasPixelSize);
-                renderColorIndicesTexture(shader, chunkY, chunkX, startY, startX, atlasPixelSize);
+                int regionPixelSize = regionSize * CHUNK_SIZE;
+                applyColorIndicesTextureBuffer(regionPixelSize);
+                renderColorIndicesTexture(shader, chunkY, chunkX, bottomEdge, leftEdge, regionPixelSize);
             }
 
         }
     }
 
-    private int determineAtlasSize(int chunkX, int chunkY, int maxChunkX, int maxChunkY) {
+    private int determineRegionSize(int startChunkY, int startChunkX, int maxChunkY, int maxChunkX) {
         for (int pot = 0; ; pot++) {
-            int nextAtlasSize = 1 << pot;
-            int nextX = chunkX + nextAtlasSize - 1;
-            int nextY = chunkY + nextAtlasSize - 1;
-            int nextAtlasPixelSize = nextAtlasSize * CHUNK_SIZE;
-
-            if (nextAtlasPixelSize > MAX_REGION_SIZE || nextX > maxChunkX || nextY > maxChunkY) {
+            int nextRegionSize = 1 << pot;
+            int nextX = startChunkX + nextRegionSize - 1;
+            int nextY = startChunkY + nextRegionSize - 1;
+            int nextRegionPixelSize = nextRegionSize * CHUNK_SIZE;
+            if (nextRegionPixelSize > MAX_REGION_SIZE || nextX > maxChunkX || nextY > maxChunkY) {
                 return 1 << pot - 1;
             }
         }
     }
 
-    private void fillColorIndicesTextureBuffer(
-            int chunkY, int chunkX, int atlasSize,
-            int simulationWidthInChunks, byte[] chunks
-    ) {
-        int chunkSizeLog2 = lodManager.getChunkSizeLog2();
-        int scaledAtlasPixelSize = atlasSize << chunkSizeLog2;
-        int scaledAtlasPixelSizeLog2 = (int) log2(scaledAtlasPixelSize);
-
-        for (int offsetY = 0; offsetY < atlasSize; offsetY++) {
-            for (int offsetX = 0; offsetX < atlasSize; offsetX++) {
-                int dChunkY = chunkY + offsetY;
-                int dChunkX = chunkX + offsetX;
-                visited.add(pack(dChunkX, dChunkY));
-
-                int chunkOffset  = (dChunkY * simulationWidthInChunks + dChunkX) << FLAT_CHUNK_SIZE_LOG_2;
-                int bufferOffset = ((offsetY << chunkSizeLog2) << scaledAtlasPixelSizeLog2) + (offsetX << chunkSizeLog2);
-
-                if (lodManager.getLodStep() == 1) {
-                    buffer.put(bufferOffset, scaledAtlasPixelSize, chunkOffset, chunks);
-                } else {
-                    buffer.put(bufferOffset, scaledAtlasPixelSize, chunkOffset, chunks, lodManager.getLodStep());
-                }
+    private void markVisitedChunks(int startChunkY, int startChunkX, int regionSize) {
+        for (int x = 0; x < regionSize; x++) {
+            for (int y = 0; y < regionSize; y++) {
+                visited.add(pack(startChunkX + x, startChunkY + y));
             }
         }
     }
 
-    private void applyColorIndicesTextureBuffer(int atlasPixelSize) {
-        int colorIndicesTextureHandle = lodManager.getIndicesTextureHandle(atlasPixelSize);
+    private void applyColorIndicesTextureBuffer(int regionPixelSize) {
+        int colorIndicesTextureHandle = lodManager.getIndicesTextureHandle(regionPixelSize);
         Texture colorIndicesTexture = texturePool.get(colorIndicesTextureHandle);
         colorIndicesTexture.bind(COLOR_INDICES_TEXTURE_BIND_INDEX);
 
@@ -141,13 +124,13 @@ public class SimulationRenderer {
     private void renderColorIndicesTexture(
             ShaderProgram shader,
             int chunkY, int chunkX,
-            int startY, int startX,
-            int atlasPixelSize
+            int bottomEdge, int leftEdge,
+            int regionPixelSize
     ) {
-        float xOffset = chunkX + startX << CHUNK_SIZE_LOG_2;
-        float yOffset = chunkY + startY << CHUNK_SIZE_LOG_2;
+        float xOffset = chunkX + leftEdge << CHUNK_SIZE_LOG_2;
+        float yOffset = chunkY + bottomEdge << CHUNK_SIZE_LOG_2;
         shader.setUniformf(U_OFFSET, xOffset, yOffset);
-        shader.setUniformf(U_SIZE, atlasPixelSize, atlasPixelSize);
+        shader.setUniformf(U_SIZE, regionPixelSize, regionPixelSize);
         quadMesh.render(shader);
     }
 

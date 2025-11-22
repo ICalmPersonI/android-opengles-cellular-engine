@@ -26,7 +26,7 @@ project("android_native_ops")
 # used in the AndroidManifest.xml file.
 add_library(${CMAKE_PROJECT_NAME} SHARED
         # List C/C++ source files with relative paths to this CMakeLists.txt.
-        android_native_ops.cpp)
+        color_indices_texture_buffer_updater.cpp)
 
 # Specifies libraries CMake should link to your target library. You
 # can link libraries from various origins, such as libraries defined in this
@@ -35,3 +35,6 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
         # List libraries link to the target library
         android
         log)
+
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -Rpass=loop-vectorize -Rpass-missed=loop-vectorize")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -Rpass=loop-vectorize -Rpass-missed=loop-vectorize")
