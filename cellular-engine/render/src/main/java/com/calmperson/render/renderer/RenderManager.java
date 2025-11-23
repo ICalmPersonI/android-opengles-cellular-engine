@@ -26,6 +26,7 @@ import com.calmperson.render.renderer.simulation.SimulationRegionBuffer;
 import com.calmperson.render.renderer.simulation.SimulationRegionLodManager;
 import com.calmperson.render.renderer.simulation.SimulationRenderer;
 
+import java.nio.ByteBuffer;
 import java.util.List;
 
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
@@ -113,7 +114,7 @@ public class RenderManager {
                 SpatialGrid activeBuffer = simulation.getSpatialGridTripleBuffer().getActiveBuffer();
 
                 com.calmperson.core.cellstate.Color[] colors = simulation.getCellStateRegistry().getColors();
-                byte[] chunks = activeBuffer.getChunks();
+                ByteBuffer chunks = activeBuffer.getChunksArr();
 
                 simulationRenderer.updateColors(colors);
                 simulationRenderer.determineLod(cameraZoom);

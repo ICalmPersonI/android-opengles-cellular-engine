@@ -6,11 +6,15 @@ import com.calmperson.core.scene.aabbtree.DynamicAABBTree
 import com.calmperson.core.scene.aabbtree.AABBTree
 import com.calmperson.core.scene.simulation.bounds.SimulationBoundsManager
 import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
+import com.calmperson.spatial_grid_processor.SpatialGridProcessorFactory
+import com.calmperson.spatial_grid_processor.SpatialGridUtils
 import kotlinx.coroutines.CoroutineScope
 
 
 public class SimulationManager(
     private val simulationRepository: SimulationRepository,
+    private val spatialGridProcessorFactory: SpatialGridProcessorFactory,
+    private val spatialGridUtils: SpatialGridUtils,
     private val simulationBoundsManager: SimulationBoundsManager,
     private val simulationBoundsAABBTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree>
 ): SimulationDataProvider {
@@ -26,7 +30,13 @@ public class SimulationManager(
         scope: CoroutineScope,
     ) {
         val id = simulationRepository.getNextId()
-        val simulation = Simulation(id, width, height, transitionTable, scope)
+        val spatialGridProcessor = spatialGridProcessorFactory.create()
+        val simulation = Simulation(
+            id, width, height,
+            transitionTable,
+            spatialGridProcessor, spatialGridUtils,
+            scope
+        )
         simulationRepository.put(simulation)
         simulationBoundsManager.create(id, centerWorldX, centerWorldY, width, height)
         simulationBoundsAABBTreeTripleBuffer.update()

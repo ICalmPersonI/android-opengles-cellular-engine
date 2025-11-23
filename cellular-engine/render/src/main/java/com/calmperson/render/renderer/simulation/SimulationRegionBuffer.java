@@ -42,13 +42,13 @@ public class SimulationRegionBuffer {
 
     public void updateColorIndices(
             int startChunkY, int startChunkX, int simulationWidthInChunks, int regionSize,
-            int scaledChunkSizeLog2, byte[] source, int stride
+            int scaledChunkSizeLog2, ByteBuffer source, int stride
     )  {
         colorIndicesTextureBuffer.clear();
         colorIndicesTextureBufferUpdater.update(
-                colorIndicesTextureBuffer,
+                colorIndicesTextureBuffer, source,
                 startChunkY, startChunkX, simulationWidthInChunks, regionSize,
-                scaledChunkSizeLog2, source, stride
+                scaledChunkSizeLog2, stride
         );
     }
 

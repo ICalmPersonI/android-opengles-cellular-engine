@@ -16,6 +16,7 @@
             <option value="$PROJECT_DIR$/cellular-engine/color-indices-texture-buffer-updater" />
             <option value="$PROJECT_DIR$/cellular-engine/core" />
             <option value="$PROJECT_DIR$/cellular-engine/render" />
+            <option value="$PROJECT_DIR$/cellular-engine/spatial-grid-processor" />
             <option value="$PROJECT_DIR$/data" />
             <option value="$PROJECT_DIR$/presentation" />
             <option value="$PROJECT_DIR$/presentation/arc-fab-menu" />

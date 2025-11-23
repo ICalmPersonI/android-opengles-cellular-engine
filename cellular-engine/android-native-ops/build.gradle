@@ -37,7 +37,9 @@ android {
 }
 
 dependencies {
+    implementation project(':cellular-engine:spatial-grid-processor')
     implementation project(':cellular-engine:color-indices-texture-buffer-updater')
+
     implementation libs.androidx.appcompat
     implementation libs.material
     testImplementation libs.junit

@@ -13,6 +13,8 @@ import com.calmperson.render.graphics.Texture;
 import com.calmperson.render.graphics.TexturePool;
 import com.calmperson.render.renderable.Renderable;
 
+import java.nio.ByteBuffer;
+
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 
 public class SimulationRenderer {
@@ -69,7 +71,7 @@ public class SimulationRenderer {
             ShaderProgram shader,
             int leftEdge, int bottomEdge,
             int minChunkY, int maxChunkY, int minChunkX, int maxChunkX,
-            int simulationWidthInChunks, byte[] chunks
+            int simulationWidthInChunks, ByteBuffer chunks
     ) {
         visited.clear();
 

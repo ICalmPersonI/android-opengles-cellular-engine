@@ -4,9 +4,14 @@ import com.calmperson.core.cellstate.CellStateRegistry
 import com.calmperson.core.cellstate.CellStateTransitionTable
 import com.calmperson.core.spatialgrid.SpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
-import com.calmperson.core.spatialgrid.processor.SpatialGridProcessor
+import com.calmperson.spatial_grid_processor.SpatialGridProcessor
+import com.calmperson.spatial_grid_processor.SpatialGridUtils
 import kotlinx.coroutines.CoroutineScope
+import kotlin.math.atan2
 import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 public class Simulation {
@@ -25,6 +30,8 @@ public class Simulation {
         id: Short,
         width: Int, height: Int,
         transitionTable: CellStateTransitionTable,
+        spatialGridProcessor: SpatialGridProcessor,
+        spatialGridUtils: SpatialGridUtils,
         coroutineScope: CoroutineScope,
     ) {
         this.id = id
@@ -32,13 +39,11 @@ public class Simulation {
         val widthInChunks = ceil(width / SpatialGrid.CHUNK_SIZE.toDouble()).toInt()
         val heightInChunks = ceil(height / SpatialGrid.CHUNK_SIZE.toDouble()).toInt()
 
-        this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id, widthInChunks, heightInChunks)
+        this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id, widthInChunks, heightInChunks, spatialGridUtils)
 
         this.transitionTable = transitionTable
 
-
-        val spatialGridProcessor = SpatialGridProcessor(transitionTable)
-        this.simulationController = SimulationController(coroutineScope, spatialGridTripleBuffer, spatialGridProcessor)
+        this.simulationController = SimulationController(coroutineScope, spatialGridTripleBuffer, spatialGridProcessor, transitionTable)
 
 
 
@@ -49,6 +54,7 @@ public class Simulation {
         val centerY = totalHeight / 2.0
 
         /*
+
         for (x in 0 until totalWidth) {
             for (y in 0 until totalHeight) {
                 val shiftedX = x - centerX

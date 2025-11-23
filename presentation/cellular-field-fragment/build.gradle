@@ -37,8 +37,9 @@ dependencies {
 
     implementation project(':cellular-engine:render')
     implementation project(':cellular-engine:core')
-    implementation project(':cellular-engine:color-indices-texture-buffer-updater')
     implementation project(':cellular-engine:android-native-ops')
+    implementation project(':cellular-engine:spatial-grid-processor')
+    implementation project(':cellular-engine:color-indices-texture-buffer-updater')
 
     implementation project(':presentation:arc-fab-menu')
     implementation project(':presentation:reveal-layout')

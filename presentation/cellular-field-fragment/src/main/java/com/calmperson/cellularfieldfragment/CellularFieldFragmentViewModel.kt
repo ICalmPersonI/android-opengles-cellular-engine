@@ -2,7 +2,10 @@ package com.calmperson.cellularfieldfragment
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.calmperson.android_native_ops.SpatialGridProcessorJNI
+import com.calmperson.android_native_ops.SpatialGridUtilsJNI
 import com.calmperson.core.data.repository.SimulationRepositoryImpl
+import com.calmperson.core.rule.GameOfLife
 import com.calmperson.core.rule.VoteDNA
 import com.calmperson.core.scene.aabbtree.AABBTreeTripleBuffer
 import com.calmperson.core.scene.simulation.bounds.SimulationBoundsManager
@@ -25,9 +28,11 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     val simulationBoundsManager = SimulationBoundsManager(simulationBoundsAABBTreeTripleBuffer)
     val simulationManager = SimulationManager(
-        simulationRepository,
-        simulationBoundsManager,
-        simulationBoundsAABBTreeTripleBuffer
+        simulationRepository = simulationRepository,
+        spatialGridProcessorFactory = { SpatialGridProcessorJNI() },
+        spatialGridUtils = SpatialGridUtilsJNI(),
+        simulationBoundsManager = simulationBoundsManager,
+        simulationBoundsAABBTreeTripleBuffer = simulationBoundsAABBTreeTripleBuffer
     )
 
     var fieldMode: FieldMode = FieldMode.MOVE
@@ -40,7 +45,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     init {
-        createWindow(0, 0, 10000, 10000)
+        createWindow(0, 0, 2000, 2000)
 
         /*
         createWindow(0, 0, 128, 128)

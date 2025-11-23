@@ -1,13 +1,12 @@
 package com.calmperson.core.spatialgrid;
 
-
-
 import com.calmperson.core.triplebuffer.Immutable;
 import com.calmperson.core.triplebuffer.Mutable;
+import com.calmperson.spatial_grid_processor.SpatialGridUtils;
 
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Arrays;
+import java.nio.ByteBuffer;
 
 
 public class SpatialGrid implements Immutable {
@@ -23,6 +22,8 @@ public class SpatialGrid implements Immutable {
     public final static int MAX_CHUNKS_Y = (int) Math.ceil(Integer.MAX_VALUE / (double) CHUNK_SIZE);
 
     public static final byte DEFAULT_DEAD_CELL_STATE = 0;
+    public static final byte CLEAN_CHUNK_FLAG = 0;
+    public static final byte DIRTY_CHUNK_FLAG = 1;
 
     protected final int widthInChunks;
     protected final int heightInChunks;
@@ -31,13 +32,13 @@ public class SpatialGrid implements Immutable {
     protected final int height;
     protected final int flatSize;
 
-    protected byte[] chunks;
-    protected boolean[] isDirty;
-    protected final boolean[] isStable;
+    protected ByteBuffer chunks;
+    protected ByteBuffer isDirty;
+    protected final ByteBuffer isStable;
 
-    private final byte[] chunk;
+    protected SpatialGridUtils utils;
 
-    public SpatialGrid(int widthInChunks, int heightInChunks) {
+    public SpatialGrid(int widthInChunks, int heightInChunks, SpatialGridUtils utils) {
         this.widthInChunks = widthInChunks;
         this.heightInChunks = heightInChunks;
         this.flatInChunksSize = widthInChunks * heightInChunks;
@@ -45,39 +46,26 @@ public class SpatialGrid implements Immutable {
         this.height = heightInChunks << CHUNK_SIZE_LOG_2;
         this.flatSize = width * height;
 
-        this.chunks = new byte[flatSize];
-        this.isDirty = new boolean[flatInChunksSize];
-        this.isStable = new boolean[flatInChunksSize];
+        this.chunks = ByteBuffer.allocateDirect(flatSize);
+        this.isDirty = ByteBuffer.allocateDirect(flatInChunksSize);
+        this.isStable = ByteBuffer.allocateDirect(flatInChunksSize);
 
-        this.chunk = new byte[FLAT_CHUNK_SIZE];
+        this.utils = utils;
 
-        Arrays.fill(isDirty, true);
-        Arrays.fill(chunks, DEFAULT_DEAD_CELL_STATE);
+        for (int i = 0; i < flatInChunksSize; i++) {
+            isDirty.put(i, DIRTY_CHUNK_FLAG);
+        }
+        for (int i = 0; i < flatSize; i++) {
+            chunks.put(i, DEFAULT_DEAD_CELL_STATE);
+        }
     }
-
-    public final byte get(int cellIndex) {
-        return chunks[cellIndex];
-    }
-
-    public final byte[] getChunk(int chunkX, int chunkY) {
-        if (chunkX < 0 || chunkY < 0 || chunkX >= widthInChunks || chunkY >= heightInChunks) return null;
-        int chunkIndex = chunkY * widthInChunks + chunkX;
-        int start = chunkIndex << FLAT_CHUNK_SIZE_LOG_2;
-        System.arraycopy(chunks, start, chunk, 0, FLAT_CHUNK_SIZE);
-        return chunk;
-    }
-
 
     public final boolean isChunkDirty(int chunkX, int chunkY) {
-        return isDirty[chunkY * widthInChunks + chunkX];
+        return isDirty.get(chunkY * widthInChunks + chunkX) == DIRTY_CHUNK_FLAG;
     }
 
     public final void markChunkClean(int chunkX, int chunkY) {
-        isDirty[chunkY * widthInChunks + chunkX] = false;
-    }
-
-    public final boolean isChunkStable(int chunkIndex) {
-        return isStable[chunkIndex];
+        isDirty.put(chunkY * widthInChunks + chunkX, CLEAN_CHUNK_FLAG);
     }
 
     public final int getWidthInChunks() {
@@ -96,32 +84,32 @@ public class SpatialGrid implements Immutable {
         return height;
     }
 
-    public final byte[] getChunks() {
+    public final ByteBuffer getChunksArr() {
         return chunks;
     }
 
-    public final boolean[] getIsDirty() {
+    public final ByteBuffer getIsDirtyArr() {
         return isDirty;
     }
 
-    public final int getFlatSize() {
-        return flatSize;
+    public ByteBuffer getIsStableArr() {
+        return isStable;
     }
 
     @Override
     public void copyFrom(@NotNull Mutable mutable) {
         MutableSpatialGrid grid = (MutableSpatialGrid) mutable;
-        byte[] tempChunks = this.chunks;
-        this.chunks = grid.chunks;
-        grid.chunks = tempChunks;
 
-        for (int i = 0; i < flatInChunksSize; i++) {
-            this.isStable[i] = true;
-            if (grid.isDirty[i]) {
-                this.isStable[i] = false;
-                this.isDirty[i] = true;
-            }
-        }
+
+        ByteBuffer temp = this.chunks;
+        this.chunks = grid.chunks;
+        grid.chunks = temp;
+
+        utils.mergeBufferState(
+                this.isDirty, this.isStable,
+                grid.isDirty, grid.isStable,
+                flatInChunksSize
+        );
 
     }
 

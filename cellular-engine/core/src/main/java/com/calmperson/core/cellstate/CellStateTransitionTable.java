@@ -4,11 +4,13 @@ import static com.calmperson.core.cellstate.CellStateRegistry.CELL_STATES_NUMBER
 
 import com.calmperson.core.rule.EightBitRuleFunction;
 
+import java.nio.ByteBuffer;
+
 public abstract class CellStateTransitionTable {
 
     protected final CellStateRegistry cellStateRegistry = new CellStateRegistry();
 
-    private final byte[] table = new byte[CELL_STATES_NUMBER * CELL_STATES_NUMBER];
+    private final ByteBuffer table = ByteBuffer.allocateDirect(CELL_STATES_NUMBER * CELL_STATES_NUMBER);
 
     protected void fillTable(EightBitRuleFunction function) {
         for (int oldState = 0; oldState < CELL_STATES_NUMBER; oldState++) {
@@ -22,12 +24,12 @@ public abstract class CellStateTransitionTable {
                 int sw =   (neighbors >> 5) & 1;
                 int s  =   (neighbors >> 6) & 1;
                 int se =   (neighbors >> 7) & 1;
-                table[(oldState << 8) | neighbors] = function.nextState(oldState, nw, n, ne, w, self, e, sw, s, se);
+                table.put((oldState << 8) | neighbors, function.nextState(oldState, nw, n, ne, w, self, e, sw, s, se));
             }
         }
     }
 
-    public final byte[] getTable() {
+    public final ByteBuffer getTable() {
         return table;
     }
 

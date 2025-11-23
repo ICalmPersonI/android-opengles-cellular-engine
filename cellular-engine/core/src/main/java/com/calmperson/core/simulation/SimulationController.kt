@@ -1,8 +1,11 @@
 package com.calmperson.core.simulation
 
 
+import com.calmperson.core.cellstate.CellStateTransitionTable
+import com.calmperson.core.spatialgrid.MutableSpatialGrid
+import com.calmperson.core.spatialgrid.SpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
-import com.calmperson.core.spatialgrid.processor.SpatialGridProcessor
+import com.calmperson.spatial_grid_processor.SpatialGridProcessor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -14,7 +17,8 @@ import kotlin.system.measureTimeMillis
 public class SimulationController(
     private val coroutineScope: CoroutineScope,
     private val tripleBuffer: SpatialGridTripleBuffer,
-    private val spatialGridProcessor: SpatialGridProcessor
+    private val spatialGridProcessor: SpatialGridProcessor,
+    private val transitionTable: CellStateTransitionTable,
 ) {
 
     public companion object {
@@ -38,7 +42,7 @@ public class SimulationController(
                 tripleBuffer.back.clear()
 
                 val duration = measureTimeMillis {
-                    spatialGridProcessor.process(tripleBuffer)
+                    gen()
                 }
                 println("Gen step took $duration ms.")
 
@@ -60,6 +64,26 @@ public class SimulationController(
     public fun clear() {
         _isRunning.set(false)
         job?.cancel()
+    }
+
+    private fun gen() {
+        val readBuffer: SpatialGrid = tripleBuffer.getCurrentReadBuffer()
+        val backBuffer: MutableSpatialGrid = tripleBuffer.back
+
+        val widthInChunks = readBuffer.getWidthInChunks()
+        val heightInChunks = readBuffer.getHeightInChunks()
+
+        val read = readBuffer.chunksArr
+        val readIsStable = readBuffer.isStableArr
+
+        val back = backBuffer.chunksArr
+        val backIsDirty = backBuffer.isDirtyArr
+
+        spatialGridProcessor.process(
+            read, readIsStable, back, backIsDirty,
+            transitionTable.table,
+            widthInChunks, heightInChunks
+        )
     }
 
 }
