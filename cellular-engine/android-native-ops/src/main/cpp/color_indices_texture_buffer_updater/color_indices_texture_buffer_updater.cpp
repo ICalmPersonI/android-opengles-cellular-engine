@@ -16,18 +16,18 @@ void cpy(uint8_t* src_buffer, uint32_t src_offset, uint8_t* dst_buffer, uint32_t
 }
 
 void stride_cpy(uint8_t* src_buffer, uint32_t src_offset, uint8_t* dst_buffer, uint32_t dst_offset, uint16_t stride, uint32_t scaled_region_pixel_size_log2) {
+    uint8_t* dst = dst_buffer + dst_offset;
+    uint8_t* src = src_buffer + src_offset;
+
     for (uint16_t y = 0, dy = 0; y < CHUNK_SIZE; y += stride, dy++) {
-        uint32_t row = (y << CHUNK_SIZE_LOG2) + src_offset;
-        uint8_t* dstPtr = dst_buffer + (dy << scaled_region_pixel_size_log2) + dst_offset;
-        uint8_t* srcPtr = src_buffer + row;
+        uint8_t* dstPtr = dst + (dy << scaled_region_pixel_size_log2);
+        uint8_t* srcPtr = src + (y << CHUNK_SIZE_LOG2);
 
         for (uint16_t x = 0; x < CHUNK_SIZE; x += stride) {
-            *dstPtr++ = *srcPtr;
-            srcPtr += stride;
+            *dstPtr++ = *(srcPtr + x);
         }
     }
 }
-
 
 extern "C"
 JNIEXPORT void JNICALL
@@ -37,7 +37,7 @@ Java_com_calmperson_android_1native_1ops_ColorIndicesTextureBufferUpdaterJNI_upd
         jint scaled_chunk_size_log2, jint stride
 ) {
     uint8_t* dst_buffer = (uint8_t*) env->GetDirectBufferAddress(destination);
-    uint8_t* src_arr = (uint8_t*) env->GetDirectBufferAddress(source);
+    uint8_t* src_buffer = (uint8_t*) env->GetDirectBufferAddress(source);
 
     uint32_t scaled_region_pixel_size = region_size << scaled_chunk_size_log2;
     uint32_t scaled_region_pixel_size_log2 = (uint32_t) log2(scaled_region_pixel_size);
@@ -51,9 +51,9 @@ Java_com_calmperson_android_1native_1ops_ColorIndicesTextureBufferUpdaterJNI_upd
             uint32_t dst_offset = ((offset_y << scaled_chunk_size_log2) << scaled_region_pixel_size_log2) + (offset_x << scaled_chunk_size_log2);
 
             if (stride == 1) {
-                cpy(src_arr, src_offset, dst_buffer, dst_offset, scaled_region_pixel_size);
+                cpy(src_buffer, src_offset, dst_buffer, dst_offset, scaled_region_pixel_size);
             } else {
-                stride_cpy(src_arr, src_offset, dst_buffer, dst_offset, stride, scaled_region_pixel_size_log2);
+                stride_cpy(src_buffer, src_offset, dst_buffer, dst_offset, stride, scaled_region_pixel_size_log2);
             }
         }
     }
