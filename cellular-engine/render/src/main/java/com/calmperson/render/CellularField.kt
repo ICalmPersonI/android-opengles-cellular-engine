@@ -21,6 +21,8 @@ import com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE
 import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
 import com.calmperson.render.renderer.RenderManager
+import com.calmperson.render.renderer.simulation.SimulationRegionLodManager.LOD_THRESHOLD_MAX_VALUE
+import com.calmperson.render.renderer.simulation.SimulationRegionLodManager.LOD_THRESHOLD_MIN_VALUE
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.util.function.Consumer
 import kotlin.math.min
@@ -44,12 +46,15 @@ public class CellularField(
 
         private const val DEBUG_INFO_SCALE = 2f
 
+        private const val DEFAULT_LOD_THRESHOLD_VALUE = 0.5f
+
         private val DEFAULT_BACKGROUND_COLOR = Color.BLACK
 
         public val DEFAULT_GRID_COLOR: Color = Color(255f, 255f, 255f, 0.3f)
         public val DEFAULT_CHUNK_BORDER_COLOR: Color = Color(255f, 255f, 255f, 0.5f)
 
         private val DEFAULT_SIMULATION_FRAME_COLOR = Color(211f, 211f, 211f, 0.5f)
+
 
 
         @JvmStatic
@@ -121,6 +126,8 @@ public class CellularField(
 
     private val currentSimulationBuffers: ObjectOpenHashSet<SpatialGridTripleBuffer> = ObjectOpenHashSet<SpatialGridTripleBuffer>()
 
+    private var lodThreshold = DEFAULT_LOD_THRESHOLD_VALUE
+
     override fun create() {
         Gdx.app.logLevel = Application.LOG_DEBUG
 
@@ -147,7 +154,7 @@ public class CellularField(
         renderManager.calculateVisibleBounds(cameraX, cameraY, cameraZoom)
 
         renderManager.bindShader(simulationRegionShaderProgram)
-        renderManager.renderSimulations(simulationRegionShaderProgram, cameraZoom)
+        renderManager.renderSimulations(simulationRegionShaderProgram, cameraZoom, lodThreshold)
 
         val cellSize = if (cameraZoom <= 0.1) 1 else if (cameraZoom > 0.1 && cameraZoom < 0.8) CHUNK_SIZE else 0
         val lineThickness = if (cameraZoom <= 0.1) 0.1f else if (cameraZoom > 0.1 && cameraZoom < 0.8) 1f else 0f
@@ -191,15 +198,23 @@ public class CellularField(
         glInfoBuffer.clear()
     }
 
-    public fun moveCamera(deltaX: Float, deltaY: Float) {
-        worldCamera.position.x += deltaX * worldCamera.zoom
-        worldCamera.position.y -= deltaY * worldCamera.zoom
-        worldCamera.update()
+    public fun setLodThreshold(value: Float) {
+        if (value < LOD_THRESHOLD_MIN_VALUE || value > LOD_THRESHOLD_MAX_VALUE) {
+            Gdx.app.log(TAG, "Cannot set the lod threshold. The value is out of bounds ($LOD_THRESHOLD_MIN_VALUE..$LOD_THRESHOLD_MAX_VALUE).")
+            return
+        }
+        this.lodThreshold = value
     }
 
     public fun setZoom(scaleFactor: Float) {
         val zoom = (worldCamera.zoom * scaleFactor).coerceIn(MIN_ZOOM, MAX_ZOOM)
         worldCamera.zoom = zoom
+        worldCamera.update()
+    }
+
+    public fun moveCamera(deltaX: Float, deltaY: Float) {
+        worldCamera.position.x += deltaX * worldCamera.zoom
+        worldCamera.position.y -= deltaY * worldCamera.zoom
         worldCamera.update()
     }
 

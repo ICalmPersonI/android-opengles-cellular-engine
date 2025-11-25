@@ -63,8 +63,8 @@ public class SimulationRenderer {
         buffer.applyColorLutBuffer(colorLutTexture);
     }
 
-    public void determineLod(float zoom) {
-       lodManager.determineLod(zoom);
+    public void determineLod(float zoom, float lodThreshold) {
+       lodManager.determineLod(zoom, lodThreshold);
     }
 
     public void render(
@@ -84,7 +84,7 @@ public class SimulationRenderer {
 
                 buffer.updateColorIndices(
                         chunkY, chunkX, simulationWidthInChunks,
-                        regionSize, lodManager.getChunkSizeLog2(), chunks, lodManager.getLodStep()
+                        regionSize, lodManager.getChunkSizeLog2(), chunks, lodManager.getStride()
                 );
 
                 int regionPixelSize = regionSize * CHUNK_SIZE;

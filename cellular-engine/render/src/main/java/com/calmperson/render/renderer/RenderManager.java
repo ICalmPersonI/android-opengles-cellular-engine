@@ -96,7 +96,7 @@ public class RenderManager {
         shaderProgram.setUniformMatrix(RenderManager.U_PROJ_TRANS, cameraProjection);
     }
 
-    public void renderSimulations(ShaderProgram shader, float cameraZoom) {
+    public void renderSimulations(ShaderProgram shader, float cameraZoom, float lodStrictness) {
         simulationRenderer.bind(shader);
 
         AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
@@ -117,7 +117,7 @@ public class RenderManager {
                 ByteBuffer chunks = activeBuffer.getChunksArr();
 
                 simulationRenderer.updateColors(colors);
-                simulationRenderer.determineLod(cameraZoom);
+                simulationRenderer.determineLod(cameraZoom, lodStrictness);
 
                 int widthInChunks = bounds.getWidth();
                 int heightInChunks = bounds.getHeight();

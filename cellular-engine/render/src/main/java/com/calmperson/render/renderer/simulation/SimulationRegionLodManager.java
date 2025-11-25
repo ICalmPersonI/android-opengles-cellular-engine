@@ -15,6 +15,9 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 public class SimulationRegionLodManager {
 
+    public final static float LOD_THRESHOLD_MIN_VALUE = 0f;
+    public final static float LOD_THRESHOLD_MAX_VALUE = 1f;
+
     public final static int MAX_REGION_SIZE = 4096;
     private static final int MAX_REGION_SIZE_LOG_2 = (int) log2(MAX_REGION_SIZE);
 
@@ -24,7 +27,7 @@ public class SimulationRegionLodManager {
     private int chunkSizeLog2 = CHUNK_SIZE_LOG_2;
     private int flatChunkSize = FLAT_CHUNK_SIZE;
     private int flatChunkSizeLog2 = FLAT_CHUNK_SIZE_LOG_2;
-    private int lodStep = 1;
+    private int stride = 1;
 
     public SimulationRegionLodManager(TexturePool texturePool) {
         int[] textureHandles = new int[MAX_REGION_SIZE_LOG_2 + 1];
@@ -48,15 +51,15 @@ public class SimulationRegionLodManager {
         }
     }
 
-    public void determineLod(float zoom) {
+    public void determineLod(float zoom, float threshold) {
         this.chunkSize = CHUNK_SIZE;
         this.chunkSizeLog2 = CHUNK_SIZE_LOG_2;
         this.flatChunkSize = FLAT_CHUNK_SIZE;
         this.flatChunkSizeLog2 = FLAT_CHUNK_SIZE_LOG_2;
-        this.lodStep = 1;
+        this.stride = 1;
 
         if (zoom >= 2) {
-            int step = Math.round(log2(zoom));
+            int step = round(log2(zoom), threshold);
 
             this.chunkSizeLog2 = Math.max(2, CHUNK_SIZE_LOG_2 - step);
             this.chunkSize = 1 << chunkSizeLog2;
@@ -64,13 +67,21 @@ public class SimulationRegionLodManager {
             this.flatChunkSize = chunkSize * chunkSize;
             this.flatChunkSizeLog2 = (int) log2(flatChunkSize);
 
-            this.lodStep = 1 << (CHUNK_SIZE_LOG_2 - chunkSizeLog2);
+            this.stride = 1 << (CHUNK_SIZE_LOG_2 - chunkSizeLog2);
         }
 
     }
 
+    private int round(float x, float threshold) {
+        if (threshold < LOD_THRESHOLD_MIN_VALUE || threshold > LOD_THRESHOLD_MAX_VALUE) {
+            throw new IllegalArgumentException("The threshold is out of bounds (" + LOD_THRESHOLD_MIN_VALUE + ".." + LOD_THRESHOLD_MAX_VALUE + ").");
+        }
+        float frac = x - (float) Math.floor(x);
+        return (int) (frac >= threshold ? Math.ceil(x) : Math.floor(x));
+    }
+
     public int getIndicesTextureHandle(int textureSize) {
-        return lods.get(lodStep).get(textureSize);
+        return lods.get(stride).get(textureSize);
     }
 
     public int getChunkSize() {
@@ -81,15 +92,16 @@ public class SimulationRegionLodManager {
         return chunkSizeLog2;
     }
 
+
+    public int getStride() {
+        return stride;
+    }
+
     public int getFlatChunkSize() {
         return flatChunkSize;
     }
 
     public int getFlatChunkSizeLog2() {
         return flatChunkSizeLog2;
-    }
-
-    public int getLodStep() {
-        return lodStep;
     }
 }
