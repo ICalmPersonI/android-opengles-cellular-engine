@@ -1,5 +1,6 @@
 package com.calmperson.cellularfieldfragment
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.android_native_ops.SpatialGridProcessorJNI
@@ -25,7 +26,6 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     val simulationRepository = SimulationRepositoryImpl()
     val simulationBoundsAABBTreeTripleBuffer = AABBTreeTripleBuffer()
-
     val simulationBoundsManager = SimulationBoundsManager(simulationBoundsAABBTreeTripleBuffer)
     val simulationManager = SimulationManager(
         simulationRepository = simulationRepository,
@@ -73,6 +73,20 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     fun createWindow(x: Int, y: Int, width: Int, height: Int) {
         simulationManager.create(x, y, width, height, VoteDNA(), viewModelScope)
+    }
+
+    fun putCells(centerX: Int, centerY: Int, cellState: Byte) {
+        val simulationBounds = simulationBoundsManager.get(centerX, centerY)
+        if (simulationBounds == null) {
+            Log.e(TAG, "No simulation found at x=$centerX, y=$centerY.")
+            return
+        }
+
+        val simulationId = simulationBounds.id.toShort()
+        val result = simulationManager.putCells(simulationId, centerX, centerY, cellState, cellBrushSize)
+        if (!result) {
+            Log.e(TAG, "A simulation with id=${simulationBounds.id} is currently running; stop it before adding cells.")
+        }
     }
 
     override fun onCleared() {

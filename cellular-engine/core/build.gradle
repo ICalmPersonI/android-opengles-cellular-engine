@@ -18,6 +18,8 @@ kotlin {
 dependencies {
     implementation project(':cellular-engine:spatial-grid-processor')
 
+    implementation 'org.tinylog:tinylog-api:2.7.0'
+    implementation 'org.tinylog:tinylog-impl:2.7.0'
     implementation libs.kotlinx.coroutines.core
     implementation libs.fastutil
 

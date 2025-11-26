@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 import java.nio.ByteBuffer;
 
 
-public class SpatialGrid implements Immutable {
+public abstract class SpatialGrid implements Immutable {
 
     public final static int CHUNK_SIZE = 256;
     public final static int CHUNK_SIZE_LOG_2 = (int) (Math.log(CHUNK_SIZE) / Math.log(2));
@@ -33,10 +33,10 @@ public class SpatialGrid implements Immutable {
     protected final int flatSize;
 
     protected ByteBuffer chunks;
-    protected ByteBuffer isDirty;
+    protected final ByteBuffer isDirty;
     protected final ByteBuffer isStable;
 
-    protected SpatialGridUtils utils;
+    protected final SpatialGridUtils utils;
 
     public SpatialGrid(int widthInChunks, int heightInChunks, SpatialGridUtils utils) {
         this.widthInChunks = widthInChunks;
@@ -60,46 +60,40 @@ public class SpatialGrid implements Immutable {
         }
     }
 
-    public final boolean isChunkDirty(int chunkX, int chunkY) {
-        return isDirty.get(chunkY * widthInChunks + chunkX) == DIRTY_CHUNK_FLAG;
-    }
+    public abstract void put(int x, int y, byte value);
+    public abstract void clear();
 
-    public final void markChunkClean(int chunkX, int chunkY) {
-        isDirty.put(chunkY * widthInChunks + chunkX, CLEAN_CHUNK_FLAG);
-    }
-
-    public final int getWidthInChunks() {
+    public int getWidthInChunks() {
         return widthInChunks;
     }
 
-    public final int getHeightInChunks() {
+    public int getHeightInChunks() {
         return heightInChunks;
     }
 
-    public final int getWidth() {
+    public int getWidth() {
         return width;
     }
 
-    public final int getHeight() {
+    public int getHeight() {
         return height;
     }
 
-    public final ByteBuffer getChunksArr() {
+    public ByteBuffer getChunksBuffer() {
         return chunks;
     }
 
-    public final ByteBuffer getIsDirtyArr() {
+    public ByteBuffer getIsDirtyBuffer() {
         return isDirty;
     }
 
-    public ByteBuffer getIsStableArr() {
+    public ByteBuffer getIsStableBuffer() {
         return isStable;
     }
 
     @Override
     public void copyFrom(@NotNull Mutable mutable) {
         MutableSpatialGrid grid = (MutableSpatialGrid) mutable;
-
 
         ByteBuffer temp = this.chunks;
         this.chunks = grid.chunks;

@@ -7,11 +7,7 @@ import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.spatial_grid_processor.SpatialGridProcessor
 import com.calmperson.spatial_grid_processor.SpatialGridUtils
 import kotlinx.coroutines.CoroutineScope
-import kotlin.math.atan2
 import kotlin.math.ceil
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
 import kotlin.random.Random
 
 public class Simulation {
@@ -44,7 +40,6 @@ public class Simulation {
         this.transitionTable = transitionTable
 
         this.simulationController = SimulationController(coroutineScope, spatialGridTripleBuffer, spatialGridProcessor, transitionTable)
-
 
 
         val totalWidth = widthInChunks * SpatialGrid.CHUNK_SIZE
@@ -105,6 +100,33 @@ public class Simulation {
 
     public fun getCellStateRegistry(): CellStateRegistry {
         return transitionTable.cellStateRegistry
+    }
+
+    public fun putCells(centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
+        return false
+        /*
+        if (isRunning()) return false
+        val back = spatialGridTripleBuffer.back
+
+        val startY = centerY - radius
+        val startX = centerX - radius
+        val endY = centerY + radius
+        val endX = centerX + radius
+
+        var y = startY
+        while (y <= endY) {
+            var x = startX
+            while (x <= endX) {
+                back.put(x, y, cellState)
+                x++
+            }
+            y++
+        }
+
+        spatialGridTripleBuffer.update()
+        return true
+
+         */
     }
 
 }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.tinylog.Logger
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureTimeMillis
 
@@ -44,7 +45,7 @@ public class SimulationController(
                 val duration = measureTimeMillis {
                     gen()
                 }
-                println("Gen step took $duration ms.")
+                Logger.debug { "Gen step took $duration ms." }
 
                 tripleBuffer.update()
                 delay(delayDuration)
@@ -73,11 +74,11 @@ public class SimulationController(
         val widthInChunks = readBuffer.getWidthInChunks()
         val heightInChunks = readBuffer.getHeightInChunks()
 
-        val read = readBuffer.chunksArr
-        val readIsStable = readBuffer.isStableArr
+        val read = readBuffer.chunksBuffer
+        val readIsStable = readBuffer.isStableBuffer
 
-        val back = backBuffer.chunksArr
-        val backIsDirty = backBuffer.isDirtyArr
+        val back = backBuffer.chunksBuffer
+        val backIsDirty = backBuffer.isDirtyBuffer
 
         spatialGridProcessor.process(
             read, readIsStable, back, backIsDirty,

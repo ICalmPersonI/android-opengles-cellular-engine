@@ -55,11 +55,10 @@ class CellularFieldOnTouchListener(
             }
 
             FieldMode.DRAW -> {
-                addCells(screenX, screenY, viewModel.cellBrushSize)
+                putCells(screenX, screenY)
             }
 
             else -> {
-                removeCells(screenX, screenY, viewModel.cellBrushSize)
             }
         }
 
@@ -124,33 +123,10 @@ class CellularFieldOnTouchListener(
         ).show(fragment.parentFragmentManager, CreateNewSimulationDialogFragment.TAG)
     }
 
-    fun addCells(screenX: Float, screenY: Float, size: Int) = Gdx.app.postRunnable {
+    private fun putCells(screenX: Float, screenY: Float) = Gdx.app.postRunnable {
+        val (worldX, worldY) = field.screenToWorld(screenX, screenY)
         fragment.runOnUiThread {
-            val (worldX, worldY) = field.screenToWorld(screenX, screenY)
-            /*
-            viewModel.addCells(
-                start = x.toInt() + -size,
-                top = y.toInt() + -size,
-                end = x.toInt() + size,
-                bottom = y.toInt() + size
-            )
-
-             */
-        }
-    }
-
-    fun removeCells(screenX: Float, screenY: Float, size: Int) = Gdx.app.postRunnable  {
-        fragment.runOnUiThread {
-            val (worldX, worldY) = field.screenToWorld(screenX, screenY)
-            /*
-            viewModel.removeCells(
-                start = x.toInt() + -size,
-                top = y.toInt() + -size,
-                end = x.toInt() + size,
-                bottom = y.toInt() + size
-            )
-
-             */
+            viewModel.putCells(worldX, worldY, 1)
         }
     }
 

@@ -114,7 +114,7 @@ public class RenderManager {
                 SpatialGrid activeBuffer = simulation.getSpatialGridTripleBuffer().getActiveBuffer();
 
                 com.calmperson.core.cellstate.Color[] colors = simulation.getCellStateRegistry().getColors();
-                ByteBuffer chunks = activeBuffer.getChunksArr();
+                ByteBuffer chunks = activeBuffer.getChunksBuffer();
 
                 simulationRenderer.updateColors(colors);
                 simulationRenderer.determineLod(cameraZoom, lodStrictness);

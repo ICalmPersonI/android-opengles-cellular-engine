@@ -10,9 +10,12 @@ public class MutableSpatialGrid extends SpatialGrid implements Mutable {
         super(widthInChunks, heightInChunks, utils);
     }
 
-    public final void put(int x, int y, byte value) {
+    @Override
+    public void put(int x, int y, byte value) {
         int chunkX = x >> CHUNK_SIZE_LOG_2;
         int chunkY = y >> CHUNK_SIZE_LOG_2;
+        if (chunkX < 0 || chunkX >= widthInChunks || chunkY < 0 || chunkY >= heightInChunks) return;
+
         int chunkIndex = chunkY * widthInChunks + chunkX;
         isDirty.put(chunkIndex, DIRTY_CHUNK_FLAG);
 
@@ -26,7 +29,8 @@ public class MutableSpatialGrid extends SpatialGrid implements Mutable {
         chunks.put(cellIndex, value);
     }
 
-    public final void clear() {
+    @Override
+    public void clear() {
         utils.clear(chunks, flatSize, isDirty, flatInChunksSize, DEFAULT_DEAD_CELL_STATE);
     }
 

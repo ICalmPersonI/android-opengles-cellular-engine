@@ -9,6 +9,7 @@ import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
 import com.calmperson.spatial_grid_processor.SpatialGridProcessorFactory
 import com.calmperson.spatial_grid_processor.SpatialGridUtils
 import kotlinx.coroutines.CoroutineScope
+import org.tinylog.Logger
 
 
 public class SimulationManager(
@@ -45,7 +46,7 @@ public class SimulationManager(
     public fun move(id: Short, worldX: Int, worldY: Int) {
         val simulation = simulationRepository.get(id)
         if (simulation == null) {
-            //Gdx.app.error(TAG, "Unable to move: simulation with id $id was not found.")
+            Logger.error { "Unable to move: simulation with id $id was not found." }
             return
         }
 
@@ -53,6 +54,16 @@ public class SimulationManager(
             simulationBoundsAABBTreeTripleBuffer.update()
         }
 
+    }
+
+    public fun putCells(id: Short, centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
+        val simulation = simulationRepository.get(id)
+        if (simulation == null) {
+            Logger.error { "Unable to put cells: simulation with id $id was not found." }
+            return false
+        }
+
+        return simulation.putCells(centerX, centerY, cellState, radius)
     }
 
     public override fun get(id: Short): Simulation? {
