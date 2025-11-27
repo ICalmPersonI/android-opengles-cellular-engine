@@ -1,6 +1,5 @@
+# IDE
 *.iml
-.gradle
-/local.properties
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
@@ -8,9 +7,38 @@
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
 /.idea/deploymentTargetSelector.xml
+
+# MacOS
 .DS_Store
+
+# Gradle
+/.gradle
 /build
+/local.properties
 /captures
 .externalNativeBuild
+
+# NDK/C++
 .cxx
-local.properties
+obj/
+*.so
+
+# APK/Bundle
+*.apk
+*.ap_
+*.aab
+
+# Proguard
+*.mapping
+*.pro
+
+# Logs
+*.log
+
+# Java/Kotlin gen files
+*.class
+*.jar
+*.war
+*.ear
+gen/
+out/
