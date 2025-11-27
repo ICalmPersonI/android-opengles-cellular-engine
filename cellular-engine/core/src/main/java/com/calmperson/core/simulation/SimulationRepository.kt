@@ -7,4 +7,5 @@ public interface SimulationRepository {
     public fun remove(id: Short): Simulation?
     public fun contains(id: Short): Boolean
     public fun getNextId(): Short
+    public fun getAll(): Sequence<Map.Entry<Short, Simulation>>
 }

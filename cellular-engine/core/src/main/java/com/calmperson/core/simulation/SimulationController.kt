@@ -1,6 +1,7 @@
 package com.calmperson.core.simulation
 
 
+import com.calmperson.core.cellstate.CellStateRegistry.CELL_STATES_NUMBER
 import com.calmperson.core.cellstate.CellStateTransitionTable
 import com.calmperson.core.spatialgrid.MutableSpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGrid
@@ -11,7 +12,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.tinylog.Logger
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureTimeMillis
 
@@ -20,12 +22,15 @@ public class SimulationController(
     private val tripleBuffer: SpatialGridTripleBuffer,
     private val spatialGridProcessor: SpatialGridProcessor,
     private val transitionTable: CellStateTransitionTable,
+    private val statisticsBroadcast: SimulationStatisticsBroadcast
 ) {
 
     public companion object {
         private val TAG: String? = SimulationController::class.simpleName
         private const val BASE_DELAY_DURATION: Long = 10L
     }
+
+    private val stateCountBuffer = ByteBuffer.allocateDirect(CELL_STATES_NUMBER * Int.SIZE_BYTES).order(ByteOrder.nativeOrder())
 
     private var job: Job? = null
     private var delayDuration: Long = BASE_DELAY_DURATION
@@ -45,7 +50,7 @@ public class SimulationController(
                 val duration = measureTimeMillis {
                     gen()
                 }
-                Logger.debug { "Gen step took $duration ms." }
+                statisticsBroadcast.update(duration.toInt(), stateCountBuffer)
 
                 tripleBuffer.update()
                 delay(delayDuration)
@@ -62,7 +67,7 @@ public class SimulationController(
         delayDuration = BASE_DELAY_DURATION * factor
     }
 
-    public fun clear() {
+    public fun dispose() {
         _isRunning.set(false)
         job?.cancel()
     }
@@ -81,7 +86,7 @@ public class SimulationController(
         val backIsDirty = backBuffer.isDirtyBuffer
 
         spatialGridProcessor.process(
-            read, readIsStable, back, backIsDirty,
+            read, readIsStable, back, backIsDirty, stateCountBuffer,
             transitionTable.table,
             widthInChunks, heightInChunks
         )

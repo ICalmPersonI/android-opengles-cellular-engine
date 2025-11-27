@@ -1,18 +1,15 @@
 package com.calmperson.core.spatialgrid
 
 import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
-import com.calmperson.spatial_grid_processor.SpatialGridUtils
 
 public class SpatialGridTripleBuffer(
     private val id: Short,
-    gridWidthInChunks: Int, gridHeightInChunks: Int,
-    spatialGridUtils: SpatialGridUtils
+    factory: () -> MutableSpatialGrid,
 ) : ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>() {
 
-    override var active: SpatialGrid = MutableSpatialGrid(gridWidthInChunks, gridHeightInChunks, spatialGridUtils)
-    override var pending: SpatialGrid = MutableSpatialGrid(gridWidthInChunks, gridHeightInChunks, spatialGridUtils)
-    override val back: MutableSpatialGrid = MutableSpatialGrid(gridWidthInChunks, gridHeightInChunks, spatialGridUtils)
-
+    override var active: SpatialGrid = factory.invoke()
+    override var pending: SpatialGrid = factory.invoke()
+    override val back: MutableSpatialGrid = factory.invoke()
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

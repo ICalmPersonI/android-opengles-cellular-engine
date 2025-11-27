@@ -2,11 +2,13 @@ package com.calmperson.core.simulation
 
 import com.calmperson.core.cellstate.CellStateRegistry
 import com.calmperson.core.cellstate.CellStateTransitionTable
+import com.calmperson.core.spatialgrid.MutableSpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.spatial_grid_processor.SpatialGridProcessor
 import com.calmperson.spatial_grid_processor.SpatialGridUtils
 import kotlinx.coroutines.CoroutineScope
+import java.util.UUID
 import kotlin.math.ceil
 import kotlin.random.Random
 
@@ -21,6 +23,7 @@ public class Simulation {
     private val simulationController: SimulationController
 
     private val transitionTable: CellStateTransitionTable
+    private val statisticsBroadcast: SimulationStatisticsBroadcast
 
     public constructor(
         id: Short,
@@ -35,11 +38,17 @@ public class Simulation {
         val widthInChunks = ceil(width / SpatialGrid.CHUNK_SIZE.toDouble()).toInt()
         val heightInChunks = ceil(height / SpatialGrid.CHUNK_SIZE.toDouble()).toInt()
 
-        this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id, widthInChunks, heightInChunks, spatialGridUtils)
+        this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id) {
+            MutableSpatialGrid(widthInChunks, heightInChunks, spatialGridUtils)
+        }
 
         this.transitionTable = transitionTable
+        this.statisticsBroadcast = SimulationStatisticsBroadcast()
 
-        this.simulationController = SimulationController(coroutineScope, spatialGridTripleBuffer, spatialGridProcessor, transitionTable)
+        this.simulationController = SimulationController(
+            coroutineScope, spatialGridTripleBuffer,
+            spatialGridProcessor, transitionTable, statisticsBroadcast
+        )
 
 
         val totalWidth = widthInChunks * SpatialGrid.CHUNK_SIZE
@@ -90,12 +99,16 @@ public class Simulation {
         simulationController.scaleDelay(scaleFactor)
     }
 
+    public fun collectStatistics(update: (Int, Int, Float, IntArray) -> Unit): UUID {
+        return statisticsBroadcast.subscribe(update)
+    }
+
     public fun isRunning(): Boolean {
         return simulationController.isRunning
     }
 
-    public fun clear() {
-        simulationController.clear()
+    public fun dispose() {
+        simulationController.dispose()
     }
 
     public fun getCellStateRegistry(): CellStateRegistry {

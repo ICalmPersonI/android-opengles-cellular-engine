@@ -104,7 +104,6 @@ public abstract class SpatialGrid implements Immutable {
                 grid.isDirty, grid.isStable,
                 flatInChunksSize
         );
-
     }
 
 }

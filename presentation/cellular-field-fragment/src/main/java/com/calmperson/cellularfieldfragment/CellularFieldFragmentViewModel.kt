@@ -46,6 +46,15 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     init {
         createWindow(0, 0, 2000, 2000)
+        simulationRepository.get(0)!!.collectStatistics { genNumber, currGenDur, avgGenDur, stateCount ->
+            Log.i(
+                TAG,
+                "Gen number: ${genNumber}, " +
+                        "Curr gen duration: $currGenDur ms, " +
+                        "Avg gen duration: $avgGenDur ms, " +
+                        "Dead cells: ${stateCount.count { (it and 1) == 0 }}"
+            )
+        }
 
         /*
         createWindow(0, 0, 128, 128)
@@ -83,9 +92,13 @@ class CellularFieldFragmentViewModel @Inject constructor(
         }
 
         val simulationId = simulationBounds.id.toShort()
-        val result = simulationManager.putCells(simulationId, centerX, centerY, cellState, cellBrushSize)
+        val result =
+            simulationManager.putCells(simulationId, centerX, centerY, cellState, cellBrushSize)
         if (!result) {
-            Log.e(TAG, "A simulation with id=${simulationBounds.id} is currently running; stop it before adding cells.")
+            Log.e(
+                TAG,
+                "A simulation with id=${simulationBounds.id} is currently running; stop it before adding cells."
+            )
         }
     }
 

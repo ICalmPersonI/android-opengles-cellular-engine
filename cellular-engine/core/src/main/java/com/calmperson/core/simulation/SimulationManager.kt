@@ -70,4 +70,8 @@ public class SimulationManager(
         return simulationRepository.get(id)
     }
 
+    public fun dispose() {
+        simulationRepository.getAll().forEach { it.value.dispose() }
+    }
+
 }

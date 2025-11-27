@@ -26,15 +26,15 @@ include ':data'
 
 include ':cellular-engine:render'
 include ':cellular-engine:core'
-include ':cellular-engine:android-native-ops'
-include ':cellular-engine:spatial-grid-processor'
-include ':cellular-engine:color-indices-texture-buffer-updater'
+include ':cellular-engine:native-ops:android-native-ops'
+include ':cellular-engine:native-ops:spatial-grid-processor'
+include ':cellular-engine:native-ops:color-indices-texture-buffer-updater'
 
 project(':cellular-engine:render').projectDir = new File('cellular-engine/render')
 project(':cellular-engine:core').projectDir = new File('cellular-engine/core')
-project(':cellular-engine:android-native-ops').projectDir = new File('cellular-engine/android-native-ops')
-project(':cellular-engine:spatial-grid-processor').projectDir = new File('cellular-engine/spatial-grid-processor')
-project(':cellular-engine:color-indices-texture-buffer-updater').projectDir = new File('cellular-engine/color-indices-texture-buffer-updater')
+project(':cellular-engine:native-ops:android-native-ops').projectDir = new File('cellular-engine/native-ops/android-native-ops')
+project(':cellular-engine:native-ops:spatial-grid-processor').projectDir = new File('cellular-engine/native-ops/spatial-grid-processor')
+project(':cellular-engine:native-ops:color-indices-texture-buffer-updater').projectDir = new File('cellular-engine/native-ops/color-indices-texture-buffer-updater')
 
 include ':presentation:arc-fab-menu'
 include ':presentation:reveal-layout'

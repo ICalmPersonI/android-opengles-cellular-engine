@@ -28,4 +28,8 @@ public class SimulationRepositoryImpl : SimulationRepository {
     override fun getNextId(): Short {
         return id
     }
+
+    override fun getAll(): Sequence<Map.Entry<Short, Simulation>> {
+        return map.asSequence()
+    }
 }

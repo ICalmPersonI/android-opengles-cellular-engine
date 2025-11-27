@@ -24,7 +24,8 @@ public abstract class CellStateTransitionTable {
                 int sw =   (neighbors >> 5) & 1;
                 int s  =   (neighbors >> 6) & 1;
                 int se =   (neighbors >> 7) & 1;
-                table.put((oldState << 8) | neighbors, function.nextState(oldState, nw, n, ne, w, self, e, sw, s, se));
+                int index = (oldState << 8) | neighbors;
+                table.put(index, function.nextState(oldState, nw, n, ne, w, self, e, sw, s, se));
             }
         }
     }

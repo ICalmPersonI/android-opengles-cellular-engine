@@ -1,6 +1,7 @@
 #include <jni.h>
 #include <cstring>
 #include <utility>
+#include "../shared_constants.h"
 
 extern "C"
 JNIEXPORT void JNICALL

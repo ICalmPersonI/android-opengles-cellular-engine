@@ -1,5 +1,6 @@
 #include <jni.h>
 #include <cstdint>
+#include <cstring>
 #include "extended_chunk.h"
 
 uint32_t top_left_chunk_offset = 0;
@@ -15,7 +16,7 @@ uint32_t bottom_chunk_offset = 0;
 uint32_t bottom_right_chunk_offset = 0;
 
 
-void fillExtendedChunk(uint8_t *read_buffer) {
+void fillExtendedChunk(uint8_t* read_buffer) {
     fillTopLeftRegion(read_buffer, top_left_chunk_offset);
     fillTopRegion(read_buffer, top_chunk_offset);
     fillTopRightRegion(read_buffer, top_right_chunk_offset);
@@ -46,7 +47,7 @@ void determineOffsets(uint32_t centerChunkIndex, uint32_t chunkX, uint32_t chunk
     bottom_right_chunk_offset = (by * widthInChunks + rx) << FLAT_CHUNK_SIZE_LOG2;
 }
 
-void processExtendedChunk(const uint8_t *read_buffer, uint8_t *back_buffer, uint8_t *back_is_dirty,const uint8_t *table) {
+void processExtendedChunk(const uint8_t* read_buffer, uint8_t* back_buffer, uint8_t* back_is_dirty, uint32_t* cell_state_count_buffer, const uint8_t* table) {
     for (uint32_t i = 0; i < FLAT_EXTENDED_CHUNK_SIZE; i++) {
         if (!candidates[i]) continue;
 
@@ -64,6 +65,8 @@ void processExtendedChunk(const uint8_t *read_buffer, uint8_t *back_buffer, uint
 
         back_buffer[cell_index] = next_state;
 
+        cell_state_count_buffer[next_state]++;
+
         candidates[i] = false;
     }
 
@@ -73,18 +76,22 @@ extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_android_1native_1ops_SpatialGridProcessorJNI_process(
         JNIEnv *env, jobject thiz,
-        jobject read, jobject read_is_stable, jobject back, jobject back_is_dirty,
+        jobject read, jobject read_is_stable, jobject back, jobject back_is_dirty, jobject cell_state_count,
         jobject transition_table,
         jint width_in_chunks, jint height_in_chunks
 ) {
 
-    uint8_t *read_buffer = (uint8_t *) env->GetDirectBufferAddress(read);
-    uint8_t *read_is_stable_buffer = (uint8_t *) env->GetDirectBufferAddress(read_is_stable);
+    uint8_t* read_buffer = (uint8_t *) env->GetDirectBufferAddress(read);
+    uint8_t* read_is_stable_buffer = (uint8_t *) env->GetDirectBufferAddress(read_is_stable);
 
-    uint8_t *back_buffer = (uint8_t *) env->GetDirectBufferAddress(back);
-    uint8_t *back_is_dirty_buffer = (uint8_t *) env->GetDirectBufferAddress(back_is_dirty);
+    uint8_t* back_buffer = (uint8_t *) env->GetDirectBufferAddress(back);
+    uint8_t* back_is_dirty_buffer = (uint8_t *) env->GetDirectBufferAddress(back_is_dirty);
+
+    uint32_t* cell_state_count_buffer = (uint32_t *) env->GetDirectBufferAddress(cell_state_count);
 
     uint8_t *table = (uint8_t *) env->GetDirectBufferAddress(transition_table);
+
+    memset(cell_state_count_buffer, 0, CELL_STATES_NUMBER);
 
     for (uint32_t chunk_y = 0; chunk_y < height_in_chunks; chunk_y++) {
         uint32_t row = chunk_y * width_in_chunks;
@@ -95,7 +102,7 @@ Java_com_calmperson_android_1native_1ops_SpatialGridProcessorJNI_process(
             determineOffsets(chunk_index, chunk_x, chunk_y, width_in_chunks, height_in_chunks);
             fillExtendedChunk(read_buffer);
 
-            processExtendedChunk(read_buffer, back_buffer, back_is_dirty_buffer, table);
+            processExtendedChunk(read_buffer, back_buffer, back_is_dirty_buffer, cell_state_count_buffer, table);
         }
     }
 
