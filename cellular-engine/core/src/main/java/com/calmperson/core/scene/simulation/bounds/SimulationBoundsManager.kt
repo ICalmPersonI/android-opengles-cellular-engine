@@ -57,8 +57,8 @@ public class SimulationBoundsManager(
     }
 
     public fun get(worldX: Int, worldY: Int): MutableSimulationBounds? {
-        val chunkX: Int = worldX shr SpatialGrid.CHUNK_SIZE_LOG_2
-        val chunkY: Int = worldY shr SpatialGrid.CHUNK_SIZE_LOG_2
+        val chunkX: Int = worldX shr SpatialGrid.CHUNK_SIZE_LOG2
+        val chunkY: Int = worldY shr SpatialGrid.CHUNK_SIZE_LOG2
         val retrieved = aabbTreeTripleBuffer.back.get(chunkX, chunkY, MutableSimulationBounds::class.java)
         return retrieved
     }

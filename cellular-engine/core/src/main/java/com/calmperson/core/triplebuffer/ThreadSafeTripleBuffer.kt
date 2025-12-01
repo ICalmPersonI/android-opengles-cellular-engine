@@ -2,10 +2,10 @@ package com.calmperson.core.triplebuffer
 
 import java.util.concurrent.atomic.AtomicBoolean
 
-public abstract class ThreadSafeTripleBuffer<T : Immutable, E : Mutable> {
+public abstract class ThreadSafeTripleBuffer<T, E : T> {
 
-    protected abstract var active: T
-    protected abstract var pending: T
+    protected abstract var active: E
+    protected abstract var pending: E
     public abstract val back: E
 
     protected val hasChanged: AtomicBoolean = AtomicBoolean(false)
@@ -19,10 +19,7 @@ public abstract class ThreadSafeTripleBuffer<T : Immutable, E : Mutable> {
         hasChanged.set(false)
     }
 
-    public fun update() {
-        pending.copyFrom(back)
-        hasChanged.set(true)
-    }
+    public abstract fun update()
 
     public fun getActiveBuffer(): T {
         return active

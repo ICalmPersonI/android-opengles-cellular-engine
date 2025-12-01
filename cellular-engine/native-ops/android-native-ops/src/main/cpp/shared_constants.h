@@ -10,4 +10,6 @@ constexpr uint8_t FLAT_CHUNK_SIZE_LOG2 = 16;
 
 constexpr uint16_t CELL_STATES_NUMBER = 256;
 
+constexpr uint8_t EMPTY_CELL_VALUE = 255;
+
 #endif //CELLULARAUTOMATON_CONSTANTS_H

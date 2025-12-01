@@ -15,8 +15,8 @@ public class MutableSimulationBounds : SimulationBounds {
         public fun of(
             simulationId: Short, worldX: Int, worldY: Int, width: Int, height: Int
         ): MutableSimulationBounds {
-            val centerChunkX: Int = worldX shr SpatialGrid.CHUNK_SIZE_LOG_2
-            val centerChunkY: Int = worldY shr SpatialGrid.CHUNK_SIZE_LOG_2
+            val centerChunkX: Int = worldX shr SpatialGrid.CHUNK_SIZE_LOG2
+            val centerChunkY: Int = worldY shr SpatialGrid.CHUNK_SIZE_LOG2
 
             val widthInChunks = ceil(width / SpatialGrid.CHUNK_SIZE.toDouble()).toInt()
             val heightInChunks = ceil(height / SpatialGrid.CHUNK_SIZE.toDouble()).toInt()
@@ -34,8 +34,8 @@ public class MutableSimulationBounds : SimulationBounds {
     }
 
     public fun moveTo(worldX: Int, worldY: Int, width: Int, height: Int) {
-        val centerChunkX: Int = worldX shr SpatialGrid.CHUNK_SIZE_LOG_2
-        val centerChunkY: Int = worldY shr SpatialGrid.CHUNK_SIZE_LOG_2
+        val centerChunkX: Int = worldX shr SpatialGrid.CHUNK_SIZE_LOG2
+        val centerChunkY: Int = worldY shr SpatialGrid.CHUNK_SIZE_LOG2
 
         val widthInChunks = ceil(width / SpatialGrid.CHUNK_SIZE.toDouble()).toInt()
         val heightInChunks = ceil(height / SpatialGrid.CHUNK_SIZE.toDouble()).toInt()

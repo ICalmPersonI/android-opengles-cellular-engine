@@ -1,6 +1,7 @@
 package com.calmperson.cellularfieldfragment
 
 import android.content.Context
+import android.util.Log
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
@@ -42,6 +43,7 @@ class CellularFieldOnTouchListener(
         if (event == null) return false
         if (event.action == MotionEvent.ACTION_UP) {
             viewModel.selectedSimulationId = -1
+            viewModel.releaseInputBuffers()
         }
         val screenX = event.x
         val screenY = event.y
@@ -85,19 +87,13 @@ class CellularFieldOnTouchListener(
                 if (bounds != null) {
                     viewModel.selectedSimulationId = bounds.simulationId
                 }
-
                  */
-
-
 
                 if (bounds != null) {
                     openSimulationControlDialog(x, y)
                 } else {
                     openCreateNewSimulationDialog(x, y)
                 }
-
-
-
 
             }
         }
@@ -124,9 +120,19 @@ class CellularFieldOnTouchListener(
     }
 
     private fun putCells(screenX: Float, screenY: Float) = Gdx.app.postRunnable {
+        if (field.getZoom() > 1f) {
+            fragment.runOnUiThread {
+                Log.i(
+                    CellularFieldOnTouchListener::class.simpleName,
+                    "Drawing is not possible at a scale larger than 1:1.",
+                )
+            }
+            return@postRunnable
+        }
+
         val (worldX, worldY) = field.screenToWorld(screenX, screenY)
         fragment.runOnUiThread {
-            viewModel.putCells(worldX, worldY, 1)
+            viewModel.putCells(worldX, worldY)
         }
     }
 

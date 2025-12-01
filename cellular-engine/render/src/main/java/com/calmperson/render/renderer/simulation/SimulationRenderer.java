@@ -2,13 +2,14 @@ package com.calmperson.render.renderer.simulation;
 
 import static com.calmperson.core.cellstate.CellStateRegistry.CELL_STATES_NUMBER;
 import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE;
-import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG_2;
-import static com.calmperson.render.CoordinateAdapter.pack;
+import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG2;
+import static com.calmperson.core.utils.CoordinatePacker.pack;
 import static com.calmperson.render.renderer.simulation.SimulationRegionLodManager.MAX_REGION_SIZE;
 
 import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.calmperson.core.cellstate.Color;
+import com.calmperson.core.simulation.inputbuffer.SimulationInputBuffer;
 import com.calmperson.render.graphics.Texture;
 import com.calmperson.render.graphics.TexturePool;
 import com.calmperson.render.renderable.Renderable;
@@ -67,6 +68,33 @@ public class SimulationRenderer {
        lodManager.determineLod(zoom, lodThreshold);
     }
 
+    public void renderInputBuffer(
+            ShaderProgram shaderProgram,
+            SimulationInputBuffer inputBuffer,
+            int leftEdge, int bottomEdge,
+            int minChunkY, int maxChunkY, int minChunkX, int maxChunkX
+    ) {
+        if (inputBuffer.isEmpty()) return;
+
+        for (int chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
+            for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+                ByteBuffer chunk = inputBuffer.getChunk(chunkX, chunkY);
+                if (chunk == null) continue;
+
+                Texture texture = bindColorIndicesTexture(CHUNK_SIZE);
+
+                chunk.rewind();
+                texture.update(chunk);
+
+                renderColorIndicesTexture(
+                        shaderProgram,
+                        chunkY, chunkX,
+                        bottomEdge, leftEdge, CHUNK_SIZE
+                );
+            }
+        }
+    }
+
     public void render(
             ShaderProgram shader,
             int leftEdge, int bottomEdge,
@@ -88,7 +116,8 @@ public class SimulationRenderer {
                 );
 
                 int regionPixelSize = regionSize * CHUNK_SIZE;
-                applyColorIndicesTextureBuffer(regionPixelSize);
+                Texture colorIndicesTexture = bindColorIndicesTexture(regionPixelSize);
+                buffer.applyColorIndicesBuffer(colorIndicesTexture);
                 renderColorIndicesTexture(shader, chunkY, chunkX, bottomEdge, leftEdge, regionPixelSize);
             }
 
@@ -115,24 +144,23 @@ public class SimulationRenderer {
         }
     }
 
-    private void applyColorIndicesTextureBuffer(int regionPixelSize) {
+    private Texture bindColorIndicesTexture(int regionPixelSize) {
         int colorIndicesTextureHandle = lodManager.getIndicesTextureHandle(regionPixelSize);
         Texture colorIndicesTexture = texturePool.get(colorIndicesTextureHandle);
         colorIndicesTexture.bind(COLOR_INDICES_TEXTURE_BIND_INDEX);
-
-        buffer.applyColorIndicesBuffer(colorIndicesTexture);
+        return colorIndicesTexture;
     }
 
     private void renderColorIndicesTexture(
             ShaderProgram shader,
             int chunkY, int chunkX,
             int bottomEdge, int leftEdge,
-            int regionPixelSize
+            int size
     ) {
-        float xOffset = chunkX + leftEdge << CHUNK_SIZE_LOG_2;
-        float yOffset = chunkY + bottomEdge << CHUNK_SIZE_LOG_2;
+        float xOffset = chunkX + leftEdge << CHUNK_SIZE_LOG2;
+        float yOffset = chunkY + bottomEdge << CHUNK_SIZE_LOG2;
         shader.setUniformf(U_OFFSET, xOffset, yOffset);
-        shader.setUniformf(U_SIZE, regionPixelSize, regionPixelSize);
+        shader.setUniformf(U_SIZE, size, size);
         quadMesh.render(shader);
     }
 

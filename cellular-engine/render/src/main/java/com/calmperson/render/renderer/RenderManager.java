@@ -1,6 +1,6 @@
 package com.calmperson.render.renderer;
 
-import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG_2;
+import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG2;
 import static com.calmperson.render.CellularField.CELL_SIZE;
 
 
@@ -15,8 +15,8 @@ import com.calmperson.core.scene.simulation.bounds.SimulationBounds;
 import com.calmperson.core.shape.Rectangle;
 import com.calmperson.core.simulation.Simulation;
 import com.calmperson.core.simulation.SimulationDataProvider;
+import com.calmperson.core.simulation.inputbuffer.SimulationInputBuffer;
 import com.calmperson.core.spatialgrid.SpatialGrid;
-import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer;
 import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer;
 import com.calmperson.render.graphics.TexturePool;
 import com.calmperson.render.renderable.NDCMesh;
@@ -47,7 +47,7 @@ public class RenderManager {
     private final NDCMesh ndcMesh = new NDCMesh();
     private final SimulationFrame simulationFrame = new SimulationFrame();
 
-    private final ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers;
+    private final ObjectOpenHashSet<Simulation> renderedSimulations;
     private final ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> simulationBoundsAABBTreeTripleBuffer;
     private final SimulationDataProvider simulationDataProvider;
     private final SimulationRenderer simulationRenderer;
@@ -58,14 +58,14 @@ public class RenderManager {
     private int maxChunkX;
 
     public RenderManager(
-            ObjectOpenHashSet<SpatialGridTripleBuffer> currentSimulationBuffers,
+            ObjectOpenHashSet<Simulation> renderedSimulations,
             ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree> simulationBoundsAABBTreeTripleBuffer,
             SimulationDataProvider simulationDataProvider,
             ColorIndicesTextureBufferUpdater colorIndicesTextureBufferUpdater
     ) {
         this.simulationBoundsAABBTreeTripleBuffer = simulationBoundsAABBTreeTripleBuffer;
         this.simulationDataProvider = simulationDataProvider;
-        this.currentSimulationBuffers = currentSimulationBuffers;
+        this.renderedSimulations = renderedSimulations;
 
         TexturePool texturePool = new TexturePool();
 
@@ -110,7 +110,7 @@ public class RenderManager {
                 Simulation simulation = simulationDataProvider.get(simId);
                 if (simulation == null) continue;
 
-                currentSimulationBuffers.add(simulation.getSpatialGridTripleBuffer());
+                renderedSimulations.add(simulation);
                 SpatialGrid activeBuffer = simulation.getSpatialGridTripleBuffer().getActiveBuffer();
 
                 com.calmperson.core.cellstate.Color[] colors = simulation.getCellStateRegistry().getColors();
@@ -131,6 +131,16 @@ public class RenderManager {
                         bounds.getLeftChunk(), bounds.getBottomChunk(),
                         bottom, top, left, right, widthInChunks,
                         chunks
+                );
+
+                if (cameraZoom > 1f) continue;
+
+                SimulationInputBuffer activeInputBuffer = simulation.getInputTripleBuffer().getActiveBuffer();
+                simulationRenderer.renderInputBuffer(
+                        shader,
+                        activeInputBuffer,
+                        bounds.getLeftChunk(), bounds.getBottomChunk(),
+                        bottom, top, left, right
                 );
 
             }
@@ -154,10 +164,10 @@ public class RenderManager {
                 Simulation simulation = simulationDataProvider.get(simId);
                 if (simulation == null) continue;
 
-                int offsetX = bounds.getLeftChunk() << CHUNK_SIZE_LOG_2;
-                int offsetY = bounds.getBottomChunk() << CHUNK_SIZE_LOG_2;
-                int width = bounds.getWidth() << CHUNK_SIZE_LOG_2;
-                int height = bounds.getHeight() << CHUNK_SIZE_LOG_2;
+                int offsetX = bounds.getLeftChunk() << CHUNK_SIZE_LOG2;
+                int offsetY = bounds.getBottomChunk() << CHUNK_SIZE_LOG2;
+                int width = bounds.getWidth() << CHUNK_SIZE_LOG2;
+                int height = bounds.getHeight() << CHUNK_SIZE_LOG2;
                 shader.setUniformf("u_offset", offsetX, offsetY);
                 shader.setUniformf("u_size", width, height);
                 simulationFrame.render(shader);

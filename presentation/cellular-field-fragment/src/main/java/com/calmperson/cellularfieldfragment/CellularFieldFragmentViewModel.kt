@@ -37,6 +37,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     var fieldMode: FieldMode = FieldMode.MOVE
     var cellBrushSize: Int = 0
+    var cellBrushState: Byte = 1
     var selectedSimulationId: Short = -1
 
     private val _isRunning: MutableStateFlow<Boolean> = MutableStateFlow(false)
@@ -84,22 +85,15 @@ class CellularFieldFragmentViewModel @Inject constructor(
         simulationManager.create(x, y, width, height, VoteDNA(), viewModelScope)
     }
 
-    fun putCells(centerX: Int, centerY: Int, cellState: Byte) {
-        val simulationBounds = simulationBoundsManager.get(centerX, centerY)
-        if (simulationBounds == null) {
-            Log.e(TAG, "No simulation found at x=$centerX, y=$centerY.")
-            return
-        }
-
-        val simulationId = simulationBounds.id.toShort()
-        val result =
-            simulationManager.putCells(simulationId, centerX, centerY, cellState, cellBrushSize)
+    fun putCells(centerX: Int, centerY: Int) {
+        val result = simulationManager.putCells(centerX, centerY, cellBrushState, cellBrushSize)
         if (!result) {
-            Log.e(
-                TAG,
-                "A simulation with id=${simulationBounds.id} is currently running; stop it before adding cells."
-            )
+            Log.e(TAG, "Unable to put cells at x=$centerX, y=$centerY.")
         }
+    }
+
+    fun releaseInputBuffers() {
+        simulationManager.releaseInputBuffers()
     }
 
     override fun onCleared() {

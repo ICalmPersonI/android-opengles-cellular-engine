@@ -5,15 +5,23 @@ import java.util.Arrays;
 
 public class CellStateRegistry {
 
+    private static final int EMPTY_CELL_STATE_ID = 255;
+
     public static final int CELL_STATES_NUMBER = 256;
+
+    public static final byte DEFAULT_DEAD_CELL_STATE = 0;
+    public static final byte EMPTY_CELL_STATE = (byte) EMPTY_CELL_STATE_ID;
 
     private volatile Color[] colors = new Color[CELL_STATES_NUMBER];
 
     public CellStateRegistry() {
         Arrays.fill(colors, Color.BLACK);
+        colors[EMPTY_CELL_STATE_ID] = Color.TRANSPARENT;
     }
 
     public void edit(int stateId, Color color) {
+        if (stateId == EMPTY_CELL_STATE_ID) return;
+
         Color[] clone = new Color[CELL_STATES_NUMBER];
         for (int i = 0; i < CELL_STATES_NUMBER; i++) {
             clone[i] = colors[i].cpy();
@@ -23,7 +31,7 @@ public class CellStateRegistry {
     }
 
     public void fillWithRandomColors() {
-        for (int i = 0; i < CELL_STATES_NUMBER; i++) {
+        for (int i = 0; i < CELL_STATES_NUMBER - 1; i++) {
             float t = (float) i / (CELL_STATES_NUMBER - 1);
             float r = 0f;
             float g = 0.4f + t * 0.6f;
@@ -35,7 +43,7 @@ public class CellStateRegistry {
             b = b * (1 - desaturation) + 0.5f * desaturation;
             float a = 1f;
 
-            colors[i] = new Color(r, g, b, 1f);
+            colors[i] = new Color(r, g, b, a);
         }
     }
 

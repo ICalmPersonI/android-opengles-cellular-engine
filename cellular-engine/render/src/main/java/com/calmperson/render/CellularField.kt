@@ -16,15 +16,14 @@ import com.badlogic.gdx.utils.BufferUtils
 import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater
 import com.calmperson.core.scene.aabbtree.AABBTree
 import com.calmperson.core.scene.aabbtree.DynamicAABBTree
+import com.calmperson.core.simulation.Simulation
 import com.calmperson.core.simulation.SimulationDataProvider
 import com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE
-import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
 import com.calmperson.render.renderer.RenderManager
 import com.calmperson.render.renderer.simulation.SimulationRegionLodManager.LOD_THRESHOLD_MAX_VALUE
 import com.calmperson.render.renderer.simulation.SimulationRegionLodManager.LOD_THRESHOLD_MIN_VALUE
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
-import java.util.function.Consumer
 import kotlin.math.min
 
 
@@ -107,7 +106,7 @@ public class CellularField(
 
     private val renderManager: RenderManager by lazy {
         RenderManager(
-            currentSimulationBuffers,
+            renderedSimulationsBuffer,
             simulationBoundsAABBTreeTripleBuffer,
             simulationDataProvider,
             colorIndicesTextureBufferUpdater
@@ -124,7 +123,7 @@ public class CellularField(
     private val debugInformationBatch: SpriteBatch by lazy { SpriteBatch() }
     private val debugInfoFont: BitmapFont by lazy { BitmapFont() }
 
-    private val currentSimulationBuffers: ObjectOpenHashSet<SpatialGridTripleBuffer> = ObjectOpenHashSet<SpatialGridTripleBuffer>()
+    private val renderedSimulationsBuffer: ObjectOpenHashSet<Simulation> = ObjectOpenHashSet()
 
     private var lodThreshold = DEFAULT_LOD_THRESHOLD_VALUE
 
@@ -145,7 +144,7 @@ public class CellularField(
         renderBackground()
 
         Gdx.gl.glEnable(GL20.GL_BLEND)
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE)
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
 
         val cameraX = worldCamera.position.x
         val cameraY = worldCamera.position.y
@@ -172,8 +171,11 @@ public class CellularField(
         uiCamera.update()
         renderDebugInformation()
 
-        currentSimulationBuffers.forEach(Consumer(SpatialGridTripleBuffer::swap))
-        currentSimulationBuffers.clear()
+        renderedSimulationsBuffer.forEach { simulation ->
+            simulation.spatialGridTripleBuffer.swap()
+            simulation.inputTripleBuffer.swap()
+        }
+        renderedSimulationsBuffer.clear()
 
         simulationBoundsAABBTreeTripleBuffer.swap()
     }
@@ -210,6 +212,10 @@ public class CellularField(
         val zoom = (worldCamera.zoom * scaleFactor).coerceIn(MIN_ZOOM, MAX_ZOOM)
         worldCamera.zoom = zoom
         worldCamera.update()
+    }
+
+    public fun getZoom(): Float {
+        return worldCamera.zoom
     }
 
     public fun moveCamera(deltaX: Float, deltaY: Float) {

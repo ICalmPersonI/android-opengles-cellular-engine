@@ -2,6 +2,8 @@ package com.calmperson.core.simulation
 
 import com.calmperson.core.cellstate.CellStateRegistry
 import com.calmperson.core.cellstate.CellStateTransitionTable
+import com.calmperson.core.simulation.inputbuffer.MutableSimulationInputBuffer
+import com.calmperson.core.simulation.inputbuffer.SimulationInputTripleBuffer
 import com.calmperson.core.spatialgrid.MutableSpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
@@ -20,6 +22,7 @@ public class Simulation {
 
     public val id: Short
     public val spatialGridTripleBuffer: SpatialGridTripleBuffer
+    public val inputTripleBuffer: SimulationInputTripleBuffer
     private val simulationController: SimulationController
 
     private val transitionTable: CellStateTransitionTable
@@ -40,6 +43,9 @@ public class Simulation {
 
         this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id) {
             MutableSpatialGrid(widthInChunks, heightInChunks, spatialGridUtils)
+        }
+        this.inputTripleBuffer = SimulationInputTripleBuffer(id) {
+            MutableSimulationInputBuffer(widthInChunks, heightInChunks)
         }
 
         this.transitionTable = transitionTable
@@ -116,10 +122,9 @@ public class Simulation {
     }
 
     public fun putCells(centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
-        return false
-        /*
         if (isRunning()) return false
-        val back = spatialGridTripleBuffer.back
+
+        val back = inputTripleBuffer.back
 
         val startY = centerY - radius
         val startX = centerX - radius
@@ -130,16 +135,25 @@ public class Simulation {
         while (y <= endY) {
             var x = startX
             while (x <= endX) {
-                back.put(x, y, cellState)
+                back.put(x, y,cellState)
                 x++
             }
             y++
         }
 
-        spatialGridTripleBuffer.update()
+        inputTripleBuffer.update()
         return true
+    }
 
-         */
+    public fun releaseInputBuffer() {
+        if (inputTripleBuffer.back.isEmpty) return
+
+        spatialGridTripleBuffer.back.replaceWith(spatialGridTripleBuffer.getActiveBuffer())
+
+        inputTripleBuffer.getActiveBuffer().release(spatialGridTripleBuffer.back)
+        spatialGridTripleBuffer.update()
+
+        inputTripleBuffer.clear()
     }
 
 }

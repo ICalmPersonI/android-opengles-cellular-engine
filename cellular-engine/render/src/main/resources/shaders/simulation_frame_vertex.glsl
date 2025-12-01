@@ -15,7 +15,8 @@ void main() {
     vec2 worldPos = a_position * u_size + u_offset;
     float innerScale = 1.0 - u_thickness;
     if (a_edgeFlag > 0.5) {
-        worldPos *= innerScale;
+        vec2 center = u_offset + u_size * 0.5;
+        worldPos = center + (worldPos - center) * innerScale;
     }
     gl_Position = u_projTrans * vec4(worldPos, 0.0, 1.0);
 }

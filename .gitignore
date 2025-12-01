@@ -2,6 +2,7 @@
 *.iml
 /.idea/caches
 /.idea/libraries
+/.idea/misc.xml
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
@@ -42,3 +43,4 @@ obj/
 *.ear
 gen/
 out/
+/t --all)

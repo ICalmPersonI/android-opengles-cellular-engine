@@ -20,11 +20,11 @@ void stride_cpy(uint8_t* src_buffer, uint32_t src_offset, uint8_t* dst_buffer, u
     uint8_t* src = src_buffer + src_offset;
 
     for (uint16_t y = 0, dy = 0; y < CHUNK_SIZE; y += stride, dy++) {
-        uint8_t* dstPtr = dst + (dy << scaled_region_pixel_size_log2);
-        uint8_t* srcPtr = src + (y << CHUNK_SIZE_LOG2);
+        uint8_t* dst_ptr = dst + (dy << scaled_region_pixel_size_log2);
+        uint8_t* src_ptr = src + (y << CHUNK_SIZE_LOG2);
 
         for (uint16_t x = 0; x < CHUNK_SIZE; x += stride) {
-            *dstPtr++ = *(srcPtr + x);
+            *dst_ptr++ = *(src_ptr + x);
         }
     }
 }

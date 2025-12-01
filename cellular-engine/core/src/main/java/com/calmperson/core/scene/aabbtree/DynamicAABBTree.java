@@ -1,7 +1,6 @@
 package com.calmperson.core.scene.aabbtree;
 
 import com.calmperson.core.shape.Rectangle;
-import com.calmperson.core.triplebuffer.Mutable;
 
 import java.util.Arrays;
 import java.util.List;
@@ -10,10 +9,14 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 
 
-public class DynamicAABBTree extends AABBTree implements Mutable {
+public class DynamicAABBTree extends AABBTree {
 
     private final PlacementResolver placementResolver = new PlacementResolver();
     private int nextId = 0;
+
+    public void merge(DynamicAABBTree src) {
+        root = src.root.copy(null);
+    }
 
     public void insert(Rectangle object) {
         long objId = object.getId();

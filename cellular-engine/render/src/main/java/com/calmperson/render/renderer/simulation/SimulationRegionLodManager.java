@@ -2,9 +2,9 @@ package com.calmperson.render.renderer.simulation;
 
 import static com.badlogic.gdx.math.MathUtils.log2;
 import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE;
-import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG_2;
+import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG2;
 import static com.calmperson.core.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE;
-import static com.calmperson.core.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE_LOG_2;
+import static com.calmperson.core.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE_LOG2;
 
 import com.badlogic.gdx.graphics.GL30;
 import com.calmperson.render.graphics.Texture;
@@ -24,9 +24,9 @@ public class SimulationRegionLodManager {
     private final Int2ObjectOpenHashMap<Int2IntOpenHashMap> lods = new Int2ObjectOpenHashMap<>();
 
     private int chunkSize = CHUNK_SIZE;
-    private int chunkSizeLog2 = CHUNK_SIZE_LOG_2;
+    private int chunkSizeLog2 = CHUNK_SIZE_LOG2;
     private int flatChunkSize = FLAT_CHUNK_SIZE;
-    private int flatChunkSizeLog2 = FLAT_CHUNK_SIZE_LOG_2;
+    private int flatChunkSizeLog2 = FLAT_CHUNK_SIZE_LOG2;
     private int stride = 1;
 
     public SimulationRegionLodManager(TexturePool texturePool) {
@@ -36,13 +36,13 @@ public class SimulationRegionLodManager {
             textureHandles[chunkLog] = texturePool.createTexture(() -> new Texture(chunkSize, chunkSize, GL30.GL_R8, GL30.GL_RED));
         }
 
-        for (int lod = 1; lod <= CHUNK_SIZE_LOG_2; lod++) {
-            int chunkLog = CHUNK_SIZE_LOG_2 - lod + 1;
-            int key = 1 << CHUNK_SIZE_LOG_2 - chunkLog;
+        for (int lod = 1; lod <= CHUNK_SIZE_LOG2; lod++) {
+            int chunkLog = CHUNK_SIZE_LOG2 - lod + 1;
+            int key = 1 << CHUNK_SIZE_LOG2 - chunkLog;
 
 
             Int2IntOpenHashMap handles = new Int2IntOpenHashMap();
-            for (int i = chunkLog, j = CHUNK_SIZE_LOG_2; i <= MAX_REGION_SIZE_LOG_2 - lod + 1; i++, j++) {
+            for (int i = chunkLog, j = CHUNK_SIZE_LOG2; i <= MAX_REGION_SIZE_LOG_2 - lod + 1; i++, j++) {
                 int chunkSize = 1 << j;
                 handles.put(chunkSize, textureHandles[i]);
             }
@@ -53,21 +53,21 @@ public class SimulationRegionLodManager {
 
     public void determineLod(float zoom, float threshold) {
         this.chunkSize = CHUNK_SIZE;
-        this.chunkSizeLog2 = CHUNK_SIZE_LOG_2;
+        this.chunkSizeLog2 = CHUNK_SIZE_LOG2;
         this.flatChunkSize = FLAT_CHUNK_SIZE;
-        this.flatChunkSizeLog2 = FLAT_CHUNK_SIZE_LOG_2;
+        this.flatChunkSizeLog2 = FLAT_CHUNK_SIZE_LOG2;
         this.stride = 1;
 
         if (zoom >= 2) {
             int step = round(log2(zoom), threshold);
 
-            this.chunkSizeLog2 = Math.max(2, CHUNK_SIZE_LOG_2 - step);
+            this.chunkSizeLog2 = Math.max(2, CHUNK_SIZE_LOG2 - step);
             this.chunkSize = 1 << chunkSizeLog2;
 
             this.flatChunkSize = chunkSize * chunkSize;
             this.flatChunkSizeLog2 = (int) log2(flatChunkSize);
 
-            this.stride = 1 << (CHUNK_SIZE_LOG_2 - chunkSizeLog2);
+            this.stride = 1 << (CHUNK_SIZE_LOG2 - chunkSizeLog2);
         }
 
     }

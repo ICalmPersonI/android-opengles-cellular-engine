@@ -1,28 +1,18 @@
 package com.calmperson.core.scene.aabbtree;
 
 import com.calmperson.core.shape.Rectangle;
-import com.calmperson.core.triplebuffer.Immutable;
-import com.calmperson.core.triplebuffer.Mutable;
-
-import org.jetbrains.annotations.NotNull;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
-public abstract class AABBTree implements Immutable {
+public abstract class AABBTree {
 
     // key: Rectangle's id    value: TreeNode
     protected final Long2ObjectMap<AABBTreeNode> lookup = new Long2ObjectOpenHashMap<>();
 
     protected AABBTreeNode root;
-
-    @Override
-    public void copyFrom(@NotNull Mutable mutable) {
-        DynamicAABBTree from = (DynamicAABBTree) mutable;
-        root = from.root.copy(null);
-    }
 
     private final ObjectArrayList<Rectangle> result = new ObjectArrayList<>();
     private final ObjectArrayFIFOQueue<AABBTreeNode> stack = new ObjectArrayFIFOQueue<>();

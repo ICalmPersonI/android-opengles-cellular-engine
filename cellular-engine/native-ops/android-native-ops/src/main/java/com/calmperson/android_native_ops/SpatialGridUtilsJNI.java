@@ -11,12 +11,27 @@ public class SpatialGridUtilsJNI implements SpatialGridUtils {
     }
 
     @Override
-    public native void clear(ByteBuffer chunks, int chunksSize, ByteBuffer isDirty, int isDirtySize, byte defaultDeadCellSate);
+    public native void clear(
+            ByteBuffer chunks, int chunksSize,
+            ByteBuffer isDirty, int isDirtySize,
+            byte defaultDeadCellSate
+    );
 
     @Override
     public native void mergeBufferState(
-            ByteBuffer isDirtyA, ByteBuffer isStableA,
-            ByteBuffer isDirtyB, ByteBuffer isStableB,
+            ByteBuffer isDirtySrc, ByteBuffer isStableSrc,
+            ByteBuffer isDirtyDst, ByteBuffer isStableDst,
+            int flatInChunksSize
+    );
+
+    @Override
+    public native void put(int dstOffset, ByteBuffer src, ByteBuffer dst);
+
+    @Override
+    public native void copy(
+            ByteBuffer chunksSrc, ByteBuffer chunksDst, int size,
+            ByteBuffer isDirtySrc, ByteBuffer isDirtyDst,
+            ByteBuffer isStableSrc, ByteBuffer isStableDst,
             int flatInChunksSize
     );
 }

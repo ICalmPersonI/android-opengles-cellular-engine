@@ -1,6 +1,6 @@
-package com.calmperson.render;
+package com.calmperson.core.utils;
 
-public class CoordinateAdapter {
+public class CoordinatePacker {
 
     private static final int SHIFT = 1 << 31;
 
@@ -17,4 +17,5 @@ public class CoordinateAdapter {
     public static int getY(long value) {
         return (int) ((value & 0xFFFFFFFFL) - SHIFT);
     }
+
 }
