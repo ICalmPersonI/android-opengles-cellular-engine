@@ -16,7 +16,8 @@ kotlin {
 }
 
 dependencies {
-    implementation project(':cellular-engine:core')
+    implementation project(':cellular-engine:core:api')
+    implementation project(':cellular-engine:core:utils')
     implementation project(':cellular-engine:native-ops:color-indices-texture-buffer-updater')
 
     implementation libs.gdx

@@ -13,6 +13,12 @@
             <option value="$PROJECT_DIR$/app" />
             <option value="$PROJECT_DIR$/cellular-engine" />
             <option value="$PROJECT_DIR$/cellular-engine/core" />
+            <option value="$PROJECT_DIR$/cellular-engine/core/api" />
+            <option value="$PROJECT_DIR$/cellular-engine/core/impl" />
+            <option value="$PROJECT_DIR$/cellular-engine/core/utils" />
+            <option value="$PROJECT_DIR$/cellular-engine/local-storage" />
+            <option value="$PROJECT_DIR$/cellular-engine/local-storage/api" />
+            <option value="$PROJECT_DIR$/cellular-engine/local-storage/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/native-ops" />
             <option value="$PROJECT_DIR$/cellular-engine/native-ops/android-native-ops" />
             <option value="$PROJECT_DIR$/cellular-engine/native-ops/color-indices-texture-buffer-updater" />

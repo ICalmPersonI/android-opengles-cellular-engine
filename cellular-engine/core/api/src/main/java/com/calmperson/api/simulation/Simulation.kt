@@ -1,0 +1,21 @@
+package com.calmperson.api.simulation
+
+import com.calmperson.api.CellStateRegistry
+import com.calmperson.api.SpatialGrid
+import com.calmperson.api.TripleBuffer
+import java.util.UUID
+
+public interface Simulation {
+    public val spatialGridTripleBuffer: TripleBuffer<SpatialGrid>
+    public val inputBufferTripleBuffer: TripleBuffer<SimulationInputBuffer>
+
+    public fun start()
+    public fun stop()
+    public fun scaleUpdateRate(scaleFactor: Int)
+    public fun collectStatistics(update: (Int, Int, Float, IntArray) -> Unit): UUID
+    public fun isRunning(): Boolean
+    public fun getCellStateRegistry(): CellStateRegistry
+    public fun putCells(centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean
+    public fun releaseInputBuffer()
+    public fun dispose()
+}

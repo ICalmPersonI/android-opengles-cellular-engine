@@ -5,12 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.android_native_ops.SpatialGridProcessorJNI
 import com.calmperson.android_native_ops.SpatialGridUtilsJNI
-import com.calmperson.core.data.repository.SimulationRepositoryImpl
-import com.calmperson.core.rule.GameOfLife
 import com.calmperson.core.rule.VoteDNA
 import com.calmperson.core.scene.aabbtree.AABBTreeTripleBuffer
 import com.calmperson.core.scene.simulation.bounds.SimulationBoundsManager
-import com.calmperson.core.simulation.SimulationManager
+import com.calmperson.core.simulation.SimulationManagerImpl
+import com.calmperson.impl.SimulationRepositoryImpl
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,7 +26,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
     val simulationRepository = SimulationRepositoryImpl()
     val simulationBoundsAABBTreeTripleBuffer = AABBTreeTripleBuffer()
     val simulationBoundsManager = SimulationBoundsManager(simulationBoundsAABBTreeTripleBuffer)
-    val simulationManager = SimulationManager(
+    val simulationManager = SimulationManagerImpl(
         simulationRepository = simulationRepository,
         spatialGridProcessorFactory = { SpatialGridProcessorJNI() },
         spatialGridUtils = SpatialGridUtilsJNI(),
@@ -56,7 +55,6 @@ class CellularFieldFragmentViewModel @Inject constructor(
                         "Dead cells: ${stateCount.count { (it and 1) == 0 }}"
             )
         }
-
         /*
         createWindow(0, 0, 128, 128)
         createWindow(200, 200, 128, 128)

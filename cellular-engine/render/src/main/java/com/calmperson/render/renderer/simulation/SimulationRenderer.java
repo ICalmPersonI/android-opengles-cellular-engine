@@ -1,15 +1,15 @@
 package com.calmperson.render.renderer.simulation;
 
-import static com.calmperson.core.cellstate.CellStateRegistry.CELL_STATES_NUMBER;
-import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE;
-import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG2;
-import static com.calmperson.core.utils.CoordinatePacker.pack;
+import static com.calmperson.api.Constants.CELL_STATES_NUMBER;
+import static com.calmperson.api.Constants.CHUNK_SIZE;
+import static com.calmperson.api.Constants.CHUNK_SIZE_LOG2;
 import static com.calmperson.render.renderer.simulation.SimulationRegionLodManager.MAX_REGION_SIZE;
+import static com.calmperson.utils.CoordinatePacker.pack;
 
 import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.core.cellstate.Color;
-import com.calmperson.core.simulation.inputbuffer.SimulationInputBuffer;
+import com.calmperson.api.Color;
+import com.calmperson.api.simulation.SimulationInputBuffer;
 import com.calmperson.render.graphics.Texture;
 import com.calmperson.render.graphics.TexturePool;
 import com.calmperson.render.renderable.Renderable;

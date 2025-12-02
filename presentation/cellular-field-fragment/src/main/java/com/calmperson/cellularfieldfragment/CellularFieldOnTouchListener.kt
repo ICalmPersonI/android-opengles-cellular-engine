@@ -87,6 +87,7 @@ class CellularFieldOnTouchListener(
                 if (bounds != null) {
                     viewModel.selectedSimulationId = bounds.simulationId
                 }
+
                  */
 
                 if (bounds != null) {

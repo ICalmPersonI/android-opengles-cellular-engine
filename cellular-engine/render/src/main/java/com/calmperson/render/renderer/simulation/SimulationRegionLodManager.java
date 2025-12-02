@@ -1,10 +1,10 @@
 package com.calmperson.render.renderer.simulation;
 
 import static com.badlogic.gdx.math.MathUtils.log2;
-import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE;
-import static com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE_LOG2;
-import static com.calmperson.core.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE;
-import static com.calmperson.core.spatialgrid.SpatialGrid.FLAT_CHUNK_SIZE_LOG2;
+import static com.calmperson.api.Constants.CHUNK_SIZE;
+import static com.calmperson.api.Constants.CHUNK_SIZE_LOG2;
+import static com.calmperson.api.Constants.FLAT_CHUNK_SIZE;
+import static com.calmperson.api.Constants.FLAT_CHUNK_SIZE_LOG2;
 
 import com.badlogic.gdx.graphics.GL30;
 import com.calmperson.render.graphics.Texture;

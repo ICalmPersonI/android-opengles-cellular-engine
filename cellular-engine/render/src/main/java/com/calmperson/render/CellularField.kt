@@ -14,12 +14,11 @@ import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
 import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater
-import com.calmperson.core.scene.aabbtree.AABBTree
-import com.calmperson.core.scene.aabbtree.DynamicAABBTree
-import com.calmperson.core.simulation.Simulation
-import com.calmperson.core.simulation.SimulationDataProvider
-import com.calmperson.core.spatialgrid.SpatialGrid.CHUNK_SIZE
-import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
+import com.calmperson.api.Constants.CHUNK_SIZE
+import com.calmperson.api.simulation.Simulation
+import com.calmperson.api.simulation.SimulationProvider
+import com.calmperson.api.TripleBuffer
+import com.calmperson.api.AABBTree
 import com.calmperson.render.renderer.RenderManager
 import com.calmperson.render.renderer.simulation.SimulationRegionLodManager.LOD_THRESHOLD_MAX_VALUE
 import com.calmperson.render.renderer.simulation.SimulationRegionLodManager.LOD_THRESHOLD_MIN_VALUE
@@ -29,8 +28,8 @@ import kotlin.math.min
 
 public class CellularField(
     private val config: Config,
-    private val simulationBoundsAABBTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree, DynamicAABBTree>,
-    private val simulationDataProvider: SimulationDataProvider,
+    private val simulationBoundsAABBTreeTripleBuffer: TripleBuffer<AABBTree>,
+    private val simulationDataProvider: SimulationProvider,
     private val colorIndicesTextureBufferUpdater: ColorIndicesTextureBufferUpdater,
 ) : ApplicationAdapter() {
 
@@ -173,7 +172,7 @@ public class CellularField(
 
         renderedSimulationsBuffer.forEach { simulation ->
             simulation.spatialGridTripleBuffer.swap()
-            simulation.inputTripleBuffer.swap()
+            simulation.inputBufferTripleBuffer.swap()
         }
         renderedSimulationsBuffer.clear()
 

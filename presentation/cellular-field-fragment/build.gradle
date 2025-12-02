@@ -36,7 +36,10 @@ android {
 dependencies {
 
     implementation project(':cellular-engine:render')
-    implementation project(':cellular-engine:core')
+    implementation project(':cellular-engine:core:api')
+    implementation project(':cellular-engine:core:impl')
+    implementation project(':cellular-engine:local-storage:api')
+    implementation project(':cellular-engine:local-storage:impl')
     implementation project(':cellular-engine:native-ops:android-native-ops')
     implementation project(':cellular-engine:native-ops:spatial-grid-processor')
     implementation project(':cellular-engine:native-ops:color-indices-texture-buffer-updater')

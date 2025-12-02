@@ -1,11 +1,11 @@
 package com.calmperson.render.renderer.simulation;
 
-import static com.calmperson.core.cellstate.CellStateRegistry.CELL_STATES_NUMBER;
+import static com.calmperson.api.Constants.CELL_STATES_NUMBER;
 import static com.calmperson.render.renderer.simulation.SimulationRegionLodManager.MAX_REGION_SIZE;
 
 import com.badlogic.gdx.utils.BufferUtils;
 import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater;
-import com.calmperson.core.cellstate.Color;
+import com.calmperson.api.Color;
 import com.calmperson.render.graphics.Texture;
 
 import java.nio.ByteBuffer;
@@ -32,10 +32,10 @@ public class SimulationRegionBuffer {
 
         for (int i = 0; i < CELL_STATES_NUMBER; i++) {
             Color color = colors[i];
-            colorLutTextureTempBuffer[0] = (byte)(color.r * 255);
-            colorLutTextureTempBuffer[1] = (byte)(color.g * 255);
-            colorLutTextureTempBuffer[2] = (byte)(color.b * 255);
-            colorLutTextureTempBuffer[3] = (byte)(color.a * 255);
+            colorLutTextureTempBuffer[0] = (byte)(color.getR() * 255);
+            colorLutTextureTempBuffer[1] = (byte)(color.getG() * 255);
+            colorLutTextureTempBuffer[2] = (byte)(color.getB() * 255);
+            colorLutTextureTempBuffer[3] = (byte)(color.getA() * 255);
             colorLutTextureBuffer.put(colorLutTextureTempBuffer);
         }
     }
