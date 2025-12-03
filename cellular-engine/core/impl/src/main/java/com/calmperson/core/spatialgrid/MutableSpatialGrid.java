@@ -13,7 +13,7 @@ import org.tinylog.Logger;
 import java.nio.ByteBuffer;
 
 
-public class MutableSpatialGrid extends SpatialGridImpl {
+public class MutableSpatialGrid extends SpatialGrid {
 
     public MutableSpatialGrid(int widthInChunks, int heightInChunks, SpatialGridUtils utils) {
         super(widthInChunks, heightInChunks, utils);
@@ -59,7 +59,7 @@ public class MutableSpatialGrid extends SpatialGridImpl {
         utils.put(chunkOffset, buffer, chunks);
     }
 
-    public void replaceWith(SpatialGridImpl src) {
+    public void replaceWith(SpatialGrid src) {
         utils.copy(
                 src.chunks, this.chunks, flatSize,
                 src.isDirty, this.isDirty,

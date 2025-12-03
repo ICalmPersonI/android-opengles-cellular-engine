@@ -1,11 +1,12 @@
 package com.calmperson.core.scene.aabbtree
 
+import com.calmperson.core.scene.simulation.bounds.MutableSimulationBounds
 import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
 
-public class AABBTreeTripleBuffer : ThreadSafeTripleBuffer<AABBTreeImpl, DynamicAABBTree>() {
-    override var active: DynamicAABBTree = DynamicAABBTree()
-    override var pending: DynamicAABBTree = DynamicAABBTree()
-    override val back: DynamicAABBTree = DynamicAABBTree()
+public class AABBTreeTripleBuffer : ThreadSafeTripleBuffer<AABBTree<MutableSimulationBounds>, DynamicAABBTree<MutableSimulationBounds>>() {
+    override var active: DynamicAABBTree<MutableSimulationBounds> = DynamicAABBTree()
+    override var pending: DynamicAABBTree<MutableSimulationBounds> = DynamicAABBTree()
+    override val back: DynamicAABBTree<MutableSimulationBounds> = DynamicAABBTree()
 
     override fun update() {
         pending.merge(back)

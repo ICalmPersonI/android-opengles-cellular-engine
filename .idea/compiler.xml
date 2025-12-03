@@ -7,6 +7,7 @@
       <module name="CellularAutomaton.arc-fab-menu" target="21" />
       <module name="CellularAutomaton.cellular-engine.android-native-ops" target="21" />
       <module name="CellularAutomaton.cellular-engine.native-ops.cpp" target="21" />
+      <module name="CellularAutomaton.di-core" target="21" />
       <module name="CellularAutomaton.directional-slider" target="21" />
       <module name="CellularAutomaton.native-ops.main" target="21" />
       <module name="CellularAutomaton.native-ops.test" target="21" />

@@ -5,7 +5,7 @@ import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
 public class SimulationInputTripleBuffer(
     private val id: Short,
     factory: () -> MutableSimulationInputBuffer
-) : ThreadSafeTripleBuffer<SimulationInputBufferImpl, MutableSimulationInputBuffer>() {
+) : ThreadSafeTripleBuffer<SimulationInputBuffer, MutableSimulationInputBuffer>() {
 
     override var active: MutableSimulationInputBuffer = factory()
     override var pending: MutableSimulationInputBuffer = factory()

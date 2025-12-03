@@ -17,8 +17,7 @@ import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater
 import com.calmperson.api.Constants.CHUNK_SIZE
 import com.calmperson.api.simulation.Simulation
 import com.calmperson.api.simulation.SimulationProvider
-import com.calmperson.api.TripleBuffer
-import com.calmperson.api.AABBTree
+import com.calmperson.api.simulation.SimulationBoundsProvider
 import com.calmperson.render.renderer.RenderManager
 import com.calmperson.render.renderer.simulation.SimulationRegionLodManager.LOD_THRESHOLD_MAX_VALUE
 import com.calmperson.render.renderer.simulation.SimulationRegionLodManager.LOD_THRESHOLD_MIN_VALUE
@@ -28,8 +27,8 @@ import kotlin.math.min
 
 public class CellularField(
     private val config: Config,
-    private val simulationBoundsAABBTreeTripleBuffer: TripleBuffer<AABBTree>,
-    private val simulationDataProvider: SimulationProvider,
+    private val simulationProvider: SimulationProvider,
+    private val simulationBoundsProvider: SimulationBoundsProvider,
     private val colorIndicesTextureBufferUpdater: ColorIndicesTextureBufferUpdater,
 ) : ApplicationAdapter() {
 
@@ -106,8 +105,8 @@ public class CellularField(
     private val renderManager: RenderManager by lazy {
         RenderManager(
             renderedSimulationsBuffer,
-            simulationBoundsAABBTreeTripleBuffer,
-            simulationDataProvider,
+            simulationBoundsProvider,
+            simulationProvider,
             colorIndicesTextureBufferUpdater
         )
     }
@@ -176,7 +175,7 @@ public class CellularField(
         }
         renderedSimulationsBuffer.clear()
 
-        simulationBoundsAABBTreeTripleBuffer.swap()
+        simulationBoundsProvider.swapTripleBuffer()
     }
 
     override fun resize(width: Int, height: Int) {

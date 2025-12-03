@@ -8,14 +8,15 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import com.calmperson.cellularfieldfragment.databinding.CreateNewWindowDialogFragmentBinding
 
-class CreateNewSimulationDialogFragment : DialogFragment() {
+public class CreateNewSimulationDialogFragment : DialogFragment() {
 
-    companion object {
-        val TAG = CreateNewSimulationDialogFragment::class.simpleName
+    public companion object {
+        private val TAG = CreateNewSimulationDialogFragment::class.simpleName
 
         private const val TOUCH_X = "touch_x"
         private const val TOUCH_Y = "touch_y"
-        fun newInstance(x: Int, y: Int): CreateNewSimulationDialogFragment {
+
+        public fun newInstance(x: Int, y: Int): CreateNewSimulationDialogFragment {
             val fragment = CreateNewSimulationDialogFragment()
             val args = Bundle()
             args.putInt(TOUCH_X, x)

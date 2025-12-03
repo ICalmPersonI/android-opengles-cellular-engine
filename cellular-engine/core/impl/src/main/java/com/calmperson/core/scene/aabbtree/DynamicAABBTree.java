@@ -1,6 +1,5 @@
 package com.calmperson.core.scene.aabbtree;
 
-import com.calmperson.api.Rectangle;
 import com.calmperson.core.shape.Box;
 
 import java.util.Arrays;
@@ -10,22 +9,22 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 
 
-public class DynamicAABBTree extends AABBTreeImpl {
+public class DynamicAABBTree<T extends Box<T>> extends AABBTree<T> {
 
     private final PlacementResolver placementResolver = new PlacementResolver();
     private int nextId = 0;
 
-    public void merge(DynamicAABBTree src) {
-        root = src.root.copy(null);
+    public void merge(DynamicAABBTree<T> src) {
+        this.root = src.root.copy(null);
     }
 
-    public void insert(Box object) {
+    public void insert(T object) {
         long objId = object.getId();
         if (lookup.containsKey(objId)) {
             remove(objId);
         }
 
-        AABBTreeNode node = new AABBTreeNode();
+        AABBTreeNode<T> node = new AABBTreeNode<>();
         node.id = nextId++;
         node.box = new AABBTreeBox(
                 object.getLeft(), object.getTop(),
@@ -38,9 +37,9 @@ public class DynamicAABBTree extends AABBTreeImpl {
         insertLeaf(node);
     }
 
-    public void resolveCollisionAndInsert(Box object) {
+    public void resolveCollisionAndInsert(T object) {
         if (hasCollision(object)) {
-            Box resolved = placementResolver.resolve(object);
+            T resolved = placementResolver.resolve(object);
             insert(resolved);
             return;
         }
@@ -48,7 +47,7 @@ public class DynamicAABBTree extends AABBTreeImpl {
     }
 
     public boolean update(long id, int left, int top, int right, int bottom) {
-        AABBTreeNode node = lookup.get(id);
+        AABBTreeNode<T> node = lookup.get(id);
         if (node == null || node.object.compareBounds(left, top, right, bottom)) return false;
 
         remove(id);
@@ -66,21 +65,21 @@ public class DynamicAABBTree extends AABBTreeImpl {
     }
 
     public boolean remove(long id) {
-        AABBTreeNode node = lookup.remove(id);
+        AABBTreeNode<T> node = lookup.remove(id);
         if (node == null) return false;
 
         removeNode(node);
         return true;
     }
 
-    private void insertLeaf(AABBTreeNode node) {
+    private void insertLeaf(AABBTreeNode<T> node) {
         if (root == null) {
             root = node;
             return;
         }
 
         // looking for the best place
-        AABBTreeNode best = root;
+        AABBTreeNode<T> best = root;
         while (!best.isLeaf()) {
             double costLeft = AABBTreeBox.perimeterOf(best.left.box, node.box);
             double costRight = AABBTreeBox.perimeterOf(best.right.box, node.box);
@@ -88,8 +87,8 @@ public class DynamicAABBTree extends AABBTreeImpl {
         }
 
         // create a new parent
-        AABBTreeNode oldParent = best.parent;
-        AABBTreeNode newParent = new AABBTreeNode();
+        AABBTreeNode<T> oldParent = best.parent;
+        AABBTreeNode<T> newParent = new AABBTreeNode<>();
         newParent.parent = oldParent;
         newParent.box = new AABBTreeBox(best.box, node.box);
         newParent.left = best;
@@ -107,7 +106,7 @@ public class DynamicAABBTree extends AABBTreeImpl {
 
     }
 
-    private void removeNode(AABBTreeNode node) {
+    private void removeNode(AABBTreeNode<T> node) {
         if (node == root) {
             root = null;
             return;
@@ -117,9 +116,9 @@ public class DynamicAABBTree extends AABBTreeImpl {
             throw new IllegalStateException("Cannot remove a node with no parent");
         }
 
-        AABBTreeNode parent = node.parent;
-        AABBTreeNode grandParent = parent.parent;
-        AABBTreeNode sibling = (parent.left == node) ? parent.right : parent.left;
+        AABBTreeNode<T> parent = node.parent;
+        AABBTreeNode<T> grandParent = parent.parent;
+        AABBTreeNode<T> sibling = (parent.left == node) ? parent.right : parent.left;
 
         if (grandParent != null) {
             if (grandParent.left == parent) grandParent.left = sibling;
@@ -132,7 +131,7 @@ public class DynamicAABBTree extends AABBTreeImpl {
         }
     }
 
-    private void fixUpwards(AABBTreeNode node) {
+    private void fixUpwards(AABBTreeNode<T> node) {
         while (node != null) {
             node.box.merge(node.left.box, node.right.box);
             node = node.parent;
@@ -144,7 +143,7 @@ public class DynamicAABBTree extends AABBTreeImpl {
         private final ObjectArrayFIFOQueue<int[]> deque = new ObjectArrayFIFOQueue<>();
         private final LongOpenHashSet visited = new LongOpenHashSet();
 
-        private Box resolve(Rectangle rectangle) {
+        private T resolve(T rectangle) {
             int width = rectangle.getWidth() - 1;
             int height = rectangle.getHeight() - 1;
 
@@ -162,14 +161,14 @@ public class DynamicAABBTree extends AABBTreeImpl {
 
                     int left = bounds[0]; int top = bounds[1]; int right = bounds[2]; int bottom = bounds[3];
 
-                    List<Rectangle> area = get(left, bottom, right, top);
+                    List<T> area = get(left, bottom, right, top);
                     if (area.isEmpty()) {
-                        ((Box) rectangle).update(bounds[0], bounds[1], bounds[2], bounds[3]);
-                        return (Box) rectangle;
+                        rectangle.update(bounds[0], bounds[1], bounds[2], bounds[3]);
+                        return rectangle;
                     } else {
 
                         for (int j = 0; j < area.size(); j++) {
-                            Rectangle first = area.get(j);
+                            T first = area.get(j);
                             deque.enqueue(new int[] { first.getLeft() - width - 1, top, first.getLeft() - 1, bottom });
                             deque.enqueue(new int[] { left, first.getTop() + height + 1, right, first.getTop() + 1 });
                             deque.enqueue(new int[] { first.getRight() + 1, top, first.getRight() + width + 1, bottom });
@@ -180,7 +179,7 @@ public class DynamicAABBTree extends AABBTreeImpl {
                 }
             }
 
-            return (Box) rectangle;
+            return rectangle;
         }
 
     }

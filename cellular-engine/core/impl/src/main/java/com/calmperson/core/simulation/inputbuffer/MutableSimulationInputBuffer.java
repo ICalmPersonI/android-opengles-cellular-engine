@@ -10,7 +10,7 @@ import java.nio.ByteBuffer;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 
-public class MutableSimulationInputBuffer extends SimulationInputBufferImpl {
+public class MutableSimulationInputBuffer extends SimulationInputBuffer {
 
     public MutableSimulationInputBuffer(int widthInChunks, int heightInChunks) {
         super(widthInChunks, heightInChunks);

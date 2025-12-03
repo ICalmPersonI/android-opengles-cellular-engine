@@ -15,10 +15,10 @@ import java.util.UUID
 import kotlin.math.ceil
 import kotlin.random.Random
 
-public class SimulationImpl : Simulation {
+public class SimulationInstance : Simulation {
 
     public companion object {
-        private val TAG = SimulationImpl::class.simpleName
+        private val TAG = SimulationInstance::class.simpleName
     }
 
     public val id: Short

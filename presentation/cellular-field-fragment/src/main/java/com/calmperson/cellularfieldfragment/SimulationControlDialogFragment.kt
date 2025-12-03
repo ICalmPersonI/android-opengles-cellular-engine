@@ -7,17 +7,19 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
+import com.calmperson.api.simulation.Simulation
 import com.calmperson.cellularfieldfragment.databinding.SimulationControlDialogFragmentBinding
 
 
-class SimulationControlDialogFragment : DialogFragment() {
+public class SimulationControlDialogFragment : DialogFragment() {
 
-    companion object {
-        val TAG = SimulationControlDialogFragment::class.simpleName
+    public companion object {
+        private val TAG = SimulationControlDialogFragment::class.simpleName
 
         private const val TOUCH_X = "touch_x"
         private const val TOUCH_Y = "touch_y"
-        fun newInstance(x: Int, y: Int): SimulationControlDialogFragment {
+
+        public fun newInstance(x: Int, y: Int): SimulationControlDialogFragment {
             val fragment = SimulationControlDialogFragment()
             val args = Bundle()
             args.putInt(TOUCH_X, x)
@@ -44,7 +46,7 @@ class SimulationControlDialogFragment : DialogFragment() {
         val bounds = viewModel.simulationBoundsManager.get(x, y)
         if (bounds == null) return binding.root
 
-        val simulation = viewModel.simulationRepository.get(bounds.simulationId)
+        val simulation: Simulation? = viewModel.simulationManager.get(bounds.simulationId)
         if (simulation == null) {
             dismiss()
             return binding.root

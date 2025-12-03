@@ -2,20 +2,20 @@ package com.calmperson.core.scene.aabbtree;
 
 import com.calmperson.core.shape.Box;
 
-public class AABBTreeNode {
+public class AABBTreeNode<T extends Box<T>> {
 
     int id;
     AABBTreeBox box;
-    AABBTreeNode parent;
-    AABBTreeNode left, right;
-    Box object;
+    AABBTreeNode<T> parent;
+    AABBTreeNode<T> left, right;
+    T object;
 
     boolean isLeaf() {
         return left == null && right == null;
     }
 
-    public AABBTreeNode copy(AABBTreeNode parent) {
-        AABBTreeNode node = new AABBTreeNode();
+    public AABBTreeNode<T> copy(AABBTreeNode<T> parent) {
+        AABBTreeNode<T> node = new AABBTreeNode<>();
         node.id = this.id;
         node.box = this.box.copy();
         node.parent = parent;

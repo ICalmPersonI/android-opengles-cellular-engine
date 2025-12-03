@@ -7,7 +7,7 @@ import static com.calmperson.utils.CoordinatePacker.getX;
 import static com.calmperson.utils.CoordinatePacker.getY;
 import static com.calmperson.utils.CoordinatePacker.pack;
 
-import com.calmperson.api.simulation.SimulationInputBuffer;
+import com.calmperson.api.simulation.SimulationInputBufferChunksProvider;
 import com.calmperson.core.spatialgrid.MutableSpatialGrid;
 
 import java.nio.ByteBuffer;
@@ -18,7 +18,7 @@ import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
-public abstract class SimulationInputBufferImpl implements SimulationInputBuffer {
+public abstract class SimulationInputBuffer implements SimulationInputBufferChunksProvider {
 
     protected static final byte[] EMPTY_CHUNK = new byte[FLAT_CHUNK_SIZE];
 
@@ -34,7 +34,7 @@ public abstract class SimulationInputBufferImpl implements SimulationInputBuffer
 
     protected boolean isEmpty = true;
 
-    public SimulationInputBufferImpl(int widthInChunks, int heightInChunks) {
+    public SimulationInputBuffer(int widthInChunks, int heightInChunks) {
         this.widthInChunks = widthInChunks;
         this.heightInChunks = heightInChunks;
     }

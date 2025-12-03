@@ -4,7 +4,7 @@ package com.calmperson.core.simulation
 import com.calmperson.api.CellStateTransitionTable
 import com.calmperson.api.Constants.CELL_STATES_NUMBER
 import com.calmperson.core.spatialgrid.MutableSpatialGrid
-import com.calmperson.core.spatialgrid.SpatialGridImpl
+import com.calmperson.core.spatialgrid.SpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.spatial_grid_processor.SpatialGridProcessor
 import kotlinx.coroutines.CoroutineScope
@@ -73,7 +73,7 @@ public class SimulationController(
     }
 
     private fun gen() {
-        val readBuffer: SpatialGridImpl = tripleBuffer.getCurrentReadBuffer()
+        val readBuffer: SpatialGrid = tripleBuffer.getCurrentReadBuffer()
         val backBuffer: MutableSpatialGrid = tripleBuffer.back
 
         val widthInChunks = readBuffer.getWidthInChunks()

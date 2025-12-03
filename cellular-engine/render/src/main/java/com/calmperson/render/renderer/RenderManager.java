@@ -10,14 +10,11 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
 import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater;
-import com.calmperson.api.AABBTree;
-import com.calmperson.api.Rectangle;
 import com.calmperson.api.simulation.Simulation;
 import com.calmperson.api.simulation.SimulationBounds;
-import com.calmperson.api.simulation.SimulationInputBuffer;
+import com.calmperson.api.simulation.SimulationBoundsProvider;
+import com.calmperson.api.simulation.SimulationInputBufferChunksProvider;
 import com.calmperson.api.simulation.SimulationProvider;
-import com.calmperson.api.SpatialGrid;
-import com.calmperson.api.TripleBuffer;
 import com.calmperson.render.graphics.TexturePool;
 import com.calmperson.render.renderable.NDCMesh;
 import com.calmperson.render.renderable.QuadMesh;
@@ -48,7 +45,7 @@ public class RenderManager {
     private final SimulationFrame simulationFrame = new SimulationFrame();
 
     private final ObjectOpenHashSet<Simulation> renderedSimulations;
-    private final TripleBuffer<AABBTree> simulationBoundsAABBTreeTripleBuffer;
+    private final SimulationBoundsProvider simulationBoundsProvider;
     private final SimulationProvider simulationProvider;
     private final SimulationRenderer simulationRenderer;
 
@@ -59,11 +56,11 @@ public class RenderManager {
 
     public RenderManager(
             ObjectOpenHashSet<Simulation> renderedSimulations,
-            TripleBuffer<AABBTree> simulationBoundsAABBTreeTripleBuffer,
+            SimulationBoundsProvider simulationBoundsProvider,
             SimulationProvider simulationProvider,
             ColorIndicesTextureBufferUpdater colorIndicesTextureBufferUpdater
     ) {
-        this.simulationBoundsAABBTreeTripleBuffer = simulationBoundsAABBTreeTripleBuffer;
+        this.simulationBoundsProvider = simulationBoundsProvider;
         this.simulationProvider = simulationProvider;
         this.renderedSimulations = renderedSimulations;
 
@@ -99,51 +96,44 @@ public class RenderManager {
     public void renderSimulations(ShaderProgram shader, float cameraZoom, float lodStrictness) {
         simulationRenderer.bind(shader);
 
-        AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
-        List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
-
+        List<SimulationBounds> area = simulationBoundsProvider.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
         for (int i = 0; i < area.size(); i++) {
-            Rectangle rectangle = area.get(i);
-            if (rectangle instanceof SimulationBounds) {
-                SimulationBounds bounds = (SimulationBounds) rectangle;
-                short simId = bounds.getSimulationId();
-                Simulation simulation = simulationProvider.get(simId);
-                if (simulation == null) continue;
+            SimulationBounds bounds = area.get(i);
+            short simId = bounds.getSimulationId();
+            Simulation simulation = simulationProvider.get(simId);
+            if (simulation == null) continue;
 
-                renderedSimulations.add(simulation);
-                SpatialGrid activeBuffer = simulation.getSpatialGridTripleBuffer().getActiveBuffer();
+            renderedSimulations.add(simulation);
 
-                com.calmperson.api.Color[] colors = simulation.getCellStateRegistry().getColors();
-                ByteBuffer chunks = activeBuffer.getChunksBuffer();
+            com.calmperson.api.Color[] colors = simulation.getCellStateRegistry().getColors();
+            ByteBuffer chunks = simulation.getSpatialGridTripleBuffer().getActiveBuffer().getChunksBuffer();
 
-                simulationRenderer.updateColors(colors);
-                simulationRenderer.determineLod(cameraZoom, lodStrictness);
+            simulationRenderer.updateColors(colors);
+            simulationRenderer.determineLod(cameraZoom, lodStrictness);
 
-                int widthInChunks = bounds.getWidth();
-                int heightInChunks = bounds.getHeight();
+            int widthInChunks = bounds.getWidth();
+            int heightInChunks = bounds.getHeight();
 
-                int left   = Math.max(minChunkX - bounds.getLeft(), 0);
-                int right  = Math.min(maxChunkX - bounds.getLeft(), widthInChunks - 1);
-                int bottom = Math.max(minChunkY - bounds.getBottom(), 0);
-                int top    = Math.min(maxChunkY - bounds.getBottom(), heightInChunks - 1);
-                simulationRenderer.render(
-                        shader,
-                        bounds.getLeft(), bounds.getBottom(),
-                        bottom, top, left, right, widthInChunks,
-                        chunks
-                );
+            int left   = Math.max(minChunkX - bounds.getLeft(), 0);
+            int right  = Math.min(maxChunkX - bounds.getLeft(), widthInChunks - 1);
+            int bottom = Math.max(minChunkY - bounds.getBottom(), 0);
+            int top    = Math.min(maxChunkY - bounds.getBottom(), heightInChunks - 1);
+            simulationRenderer.render(
+                    shader,
+                    bounds.getLeft(), bounds.getBottom(),
+                    bottom, top, left, right, widthInChunks,
+                    chunks
+            );
 
-                if (cameraZoom > 1f) continue;
+            if (cameraZoom > 1f) continue;
 
-                SimulationInputBuffer activeInputBuffer = simulation.getInputBufferTripleBuffer().getActiveBuffer();
-                simulationRenderer.renderInputBuffer(
-                        shader,
-                        activeInputBuffer,
-                        bounds.getLeft(), bounds.getBottom(),
-                        bottom, top, left, right
-                );
-
-            }
+            SimulationInputBufferChunksProvider activeInputBuffer = simulation.getInputBufferTripleBuffer().getActiveBuffer();
+            simulationRenderer.renderInputBuffer(
+                    shader,
+                    activeInputBuffer,
+                    bounds.getLeft(), bounds.getBottom(),
+                    bottom, top, left, right
+            );
 
         }
     }
@@ -153,25 +143,21 @@ public class RenderManager {
         shader.setUniformf("u_thickness", thickness);
         shader.setUniformf("u_color", color.r, color.g, color.b, color.a);
 
-        AABBTree aabbTree = this.simulationBoundsAABBTreeTripleBuffer.getActiveBuffer();
-        List<Rectangle> area = aabbTree.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
+        List<SimulationBounds> area = simulationBoundsProvider.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
 
         for (int i = 0; i < area.size(); i++) {
-            Rectangle rectangle = area.get(i);
-            if (rectangle instanceof SimulationBounds) {
-                SimulationBounds bounds = (SimulationBounds) rectangle;
-                short simId = bounds.getSimulationId();
-                Simulation simulation = simulationProvider.get(simId);
-                if (simulation == null) continue;
+            SimulationBounds bounds = area.get(i);
+            short simId = bounds.getSimulationId();
+            Simulation simulation = simulationProvider.get(simId);
+            if (simulation == null) continue;
 
-                int offsetX = bounds.getLeft() << CHUNK_SIZE_LOG2;
-                int offsetY = bounds.getBottom() << CHUNK_SIZE_LOG2;
-                int width = bounds.getWidth() << CHUNK_SIZE_LOG2;
-                int height = bounds.getHeight() << CHUNK_SIZE_LOG2;
-                shader.setUniformf("u_offset", offsetX, offsetY);
-                shader.setUniformf("u_size", width, height);
-                simulationFrame.render(shader);
-            }
+            int offsetX = bounds.getLeft() << CHUNK_SIZE_LOG2;
+            int offsetY = bounds.getBottom() << CHUNK_SIZE_LOG2;
+            int width = bounds.getWidth() << CHUNK_SIZE_LOG2;
+            int height = bounds.getHeight() << CHUNK_SIZE_LOG2;
+            shader.setUniformf("u_offset", offsetX, offsetY);
+            shader.setUniformf("u_size", width, height);
+            simulationFrame.render(shader);
 
         }
 

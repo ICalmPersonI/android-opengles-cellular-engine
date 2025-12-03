@@ -8,13 +8,13 @@ import com.calmperson.cellularfieldfragment.FieldMode
 import com.calmperson.cellularfieldfragment.R
 
 
-class FieldInteractionArcFabMenu(
+public class FieldInteractionArcFabMenu(
     fragment: CellularFieldFragment,
     arcFabMenu: ArcFabMenu,
     viewModel: CellularFieldFragmentViewModel
 ) {
 
-    val moveModeButton = ButtonConfig(
+    public val moveModeButton: ButtonConfig = ButtonConfig(
         iconId = R.drawable.move,
         onClick = {
             viewModel.fieldMode = FieldMode.MOVE
@@ -23,7 +23,7 @@ class FieldInteractionArcFabMenu(
         }
     )
 
-    val drawModeButton = ButtonConfig(
+    public val drawModeButton: ButtonConfig = ButtonConfig(
         iconId = R.drawable.pencil,
         onClick = {
             viewModel.fieldMode = FieldMode.DRAW
@@ -32,7 +32,7 @@ class FieldInteractionArcFabMenu(
         }
     )
 
-    val clearModeButton = ButtonConfig(
+    public val clearModeButton: ButtonConfig = ButtonConfig(
         iconId = R.drawable.eraser,
         onClick = {
             viewModel.fieldMode = FieldMode.CLEAR

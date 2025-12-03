@@ -10,14 +10,18 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
 import com.calmperson.render.CellularField
 
-class CellularFieldOnTouchListener(
+public class CellularFieldOnTouchListener(
     private val fragment: AndroidFragmentApplication,
     private val viewModel: CellularFieldFragmentViewModel,
     private val field: CellularField,
     context: Context
 ) : View.OnTouchListener {
 
-    val scaleGestureDetector = ScaleGestureDetector(
+    public companion object {
+        private val TAG = CellularFieldOnTouchListener::class.simpleName
+    }
+
+    public val scaleGestureDetector: ScaleGestureDetector = ScaleGestureDetector(
         context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScale(detector: ScaleGestureDetector): Boolean {
                 setZoom(detector.scaleFactor)
@@ -26,7 +30,7 @@ class CellularFieldOnTouchListener(
         }
     )
 
-    val gestureDetector = GestureDetector(
+    public val gestureDetector: GestureDetector = GestureDetector(
         context, object : GestureDetector.SimpleOnGestureListener() {
             override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dX: Float, dY: Float): Boolean {
                 moveCamera(dX, dY)
@@ -67,16 +71,16 @@ class CellularFieldOnTouchListener(
         return true
     }
 
-    fun move(id: Short, screenX: Float, screenY: Float) {
+    public fun move(id: Short, screenX: Float, screenY: Float) {
         Gdx.app.postRunnable {
             val (x, y) = field.screenToWorld(screenX, screenY)
             fragment.runOnUiThread {
-                viewModel.simulationManager.move(id, x, y)
+                viewModel.simulationBoundsManager.move(id, x, y)
             }
         }
     }
 
-    fun openSimulationControlOrCreateSimulationDialog(screenX: Float, screenY: Float) {
+    public fun openSimulationControlOrCreateSimulationDialog(screenX: Float, screenY: Float) {
         Gdx.app.postRunnable {
             val (x, y) = field.screenToWorld(screenX, screenY)
             fragment.runOnUiThread {
@@ -87,7 +91,6 @@ class CellularFieldOnTouchListener(
                 if (bounds != null) {
                     viewModel.selectedSimulationId = bounds.simulationId
                 }
-
                  */
 
                 if (bounds != null) {
@@ -111,13 +114,13 @@ class CellularFieldOnTouchListener(
     private fun openSimulationControlDialog(worldX: Int, worldY: Int) {
         SimulationControlDialogFragment.newInstance(
             worldX, worldY
-        ).show(fragment.parentFragmentManager, CreateNewSimulationDialogFragment.TAG)
+        ).show(fragment.parentFragmentManager, TAG)
     }
 
     private fun openCreateNewSimulationDialog(worldX: Int, worldY: Int) {
         CreateNewSimulationDialogFragment.newInstance(
             worldX, worldY
-        ).show(fragment.parentFragmentManager, CreateNewSimulationDialogFragment.TAG)
+        ).show(fragment.parentFragmentManager, TAG)
     }
 
     private fun putCells(screenX: Float, screenY: Float) = Gdx.app.postRunnable {

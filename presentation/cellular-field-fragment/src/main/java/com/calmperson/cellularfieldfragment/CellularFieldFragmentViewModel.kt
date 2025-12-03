@@ -3,50 +3,37 @@ package com.calmperson.cellularfieldfragment
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmperson.android_native_ops.SpatialGridProcessorJNI
-import com.calmperson.android_native_ops.SpatialGridUtilsJNI
+import com.calmperson.api.simulation.SimulationBoundsManager
+import com.calmperson.api.simulation.SimulationManager
 import com.calmperson.core.rule.VoteDNA
-import com.calmperson.core.scene.aabbtree.AABBTreeTripleBuffer
-import com.calmperson.core.scene.simulation.bounds.SimulationBoundsManager
-import com.calmperson.core.simulation.SimulationManagerImpl
-import com.calmperson.impl.SimulationRepositoryImpl
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 
 @HiltViewModel
-class CellularFieldFragmentViewModel @Inject constructor(
+public class CellularFieldFragmentViewModel @Inject constructor(
+    public val simulationBoundsManager: SimulationBoundsManager,
+    public val simulationManager: SimulationManager,
 ) : ViewModel() {
 
-    companion object {
+    public companion object {
         private val TAG = CellularFieldFragmentViewModel::class.simpleName
     }
 
-    val simulationRepository = SimulationRepositoryImpl()
-    val simulationBoundsAABBTreeTripleBuffer = AABBTreeTripleBuffer()
-    val simulationBoundsManager = SimulationBoundsManager(simulationBoundsAABBTreeTripleBuffer)
-    val simulationManager = SimulationManagerImpl(
-        simulationRepository = simulationRepository,
-        spatialGridProcessorFactory = { SpatialGridProcessorJNI() },
-        spatialGridUtils = SpatialGridUtilsJNI(),
-        simulationBoundsManager = simulationBoundsManager,
-        simulationBoundsAABBTreeTripleBuffer = simulationBoundsAABBTreeTripleBuffer
-    )
-
-    var fieldMode: FieldMode = FieldMode.MOVE
-    var cellBrushSize: Int = 0
-    var cellBrushState: Byte = 1
-    var selectedSimulationId: Short = -1
+    public var fieldMode: FieldMode = FieldMode.MOVE
+    public var cellBrushSize: Int = 0
+    public var cellBrushState: Byte = 1
+    public var selectedSimulationId: Short = -1
 
     private val _isRunning: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
-    val isRunning: StateFlow<Boolean>
+    public val isRunning: StateFlow<Boolean>
         get() = _isRunning
 
     init {
         createWindow(0, 0, 2000, 2000)
-        simulationRepository.get(0)!!.collectStatistics { genNumber, currGenDur, avgGenDur, stateCount ->
+        simulationManager.get(0)!!.collectStatistics { genNumber, currGenDur, avgGenDur, stateCount ->
             Log.i(
                 TAG,
                 "Gen number: ${genNumber}, " +
@@ -79,18 +66,25 @@ class CellularFieldFragmentViewModel @Inject constructor(
          */
     }
 
-    fun createWindow(x: Int, y: Int, width: Int, height: Int) {
-        simulationManager.create(x, y, width, height, VoteDNA(), viewModelScope)
+    public fun createWindow(x: Int, y: Int, width: Int, height: Int) {
+        val id = simulationManager.create(width, height, VoteDNA(), viewModelScope)
+        simulationBoundsManager.create(id, x, y, width, height)
     }
 
-    fun putCells(centerX: Int, centerY: Int) {
-        val result = simulationManager.putCells(centerX, centerY, cellBrushState, cellBrushSize)
+    public fun putCells(centerX: Int, centerY: Int) {
+        val bounds = simulationBoundsManager.get(centerX, centerY)
+        if (bounds == null) {
+            Log.e(TAG, "No simulation found at x=$centerX, y=$centerY.")
+            return
+        }
+
+        val result = simulationManager.putCells(bounds, centerX, centerY, cellBrushState, cellBrushSize)
         if (!result) {
             Log.e(TAG, "Unable to put cells at x=$centerX, y=$centerY.")
         }
     }
 
-    fun releaseInputBuffers() {
+    public  fun releaseInputBuffers() {
         simulationManager.releaseInputBuffers()
     }
 

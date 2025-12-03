@@ -3,14 +3,14 @@ package com.calmperson.core.spatialgrid;
 import static com.calmperson.api.Constants.CHUNK_SIZE_LOG2;
 import static com.calmperson.core.cellstate.CellStateRegistryImpl.DEFAULT_DEAD_CELL_STATE;
 
-import com.calmperson.api.SpatialGrid;
+import com.calmperson.api.SpatialGridChunksProvider;
 import com.calmperson.spatial_grid_processor.SpatialGridUtils;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 
-public abstract class SpatialGridImpl implements SpatialGrid {
+public abstract class SpatialGrid implements SpatialGridChunksProvider {
 
     public static final byte UNSTABLE_CHUNK_FLAG = 0;
     public static final byte DIRTY_CHUNK_FLAG = 1;
@@ -28,7 +28,7 @@ public abstract class SpatialGridImpl implements SpatialGrid {
 
     protected final SpatialGridUtils utils;
 
-    public SpatialGridImpl(int widthInChunks, int heightInChunks, SpatialGridUtils utils) {
+    public SpatialGrid(int widthInChunks, int heightInChunks, SpatialGridUtils utils) {
         this.widthInChunks = widthInChunks;
         this.heightInChunks = heightInChunks;
         this.flatInChunksSize = widthInChunks * heightInChunks;

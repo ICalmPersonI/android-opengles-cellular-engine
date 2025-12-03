@@ -46,6 +46,7 @@ configurations { natives }
 dependencies {
 
     implementation project(':presentation:cellular-field-fragment')
+
     implementation libs.androidx.core.ktx
     implementation libs.androidx.appcompat
     implementation libs.material
@@ -55,7 +56,6 @@ dependencies {
     implementation "androidx.navigation:navigation-ui-ktx:2.9.0"
 
     implementation libs.hilt.android
-
     kapt libs.hilt.compiler
 
     testImplementation libs.junit

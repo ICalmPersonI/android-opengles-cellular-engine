@@ -14,10 +14,10 @@ import dagger.hilt.android.AndroidEntryPoint
 
 
 @AndroidEntryPoint
-class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
+public class CellularFieldFragment : Fragment(), AndroidFragmentApplication.Callbacks {
 
-    companion object {
-        val TAG = CellularFieldFragment::class.simpleName
+    public companion object {
+        private val TAG = CellularFieldFragment::class.simpleName
     }
 
     private lateinit var binding: CellularFieldFragmentBinding

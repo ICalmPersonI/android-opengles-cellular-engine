@@ -2,23 +2,8 @@ package com.calmperson.core.shape
 
 import com.calmperson.api.Rectangle
 
-public abstract class Box : Rectangle {
 
-    public companion object {
-
-        private class BoxImpl(
-            left: Int, top: Int, right: Int, bottom: Int
-        ) : Box(left, top, right, bottom) {
-            override fun copy(): Box {
-                return BoxImpl(getLeft(), getTop(), getRight(), getBottom())
-            }
-        }
-
-        public fun of(left: Int, top: Int, right: Int, bottom: Int): Box {
-            return BoxImpl(left, top, right, bottom)
-        }
-
-    }
+public abstract class Box<T> : Rectangle {
 
     public val id: Long
 
@@ -63,16 +48,16 @@ public abstract class Box : Rectangle {
         this.height = top - bottom + 1
     }
 
-    override fun getCenterX(): Int = centerX
-    override fun getCenterY(): Int = centerY
+    public override fun getCenterX(): Int = centerX
+    public override fun getCenterY(): Int = centerY
 
-    override fun getLeft(): Int = left
-    override fun getTop(): Int = top
-    override fun getRight(): Int = right
-    override fun getBottom(): Int = bottom
+    public override fun getLeft(): Int = left
+    public override fun getTop(): Int = top
+    public override fun getRight(): Int = right
+    public override fun getBottom(): Int = bottom
 
-    override fun getHeight(): Int = height
-    override fun getWidth(): Int = width
+    public override fun getHeight(): Int = height
+    public override fun getWidth(): Int = width
 
     public fun update(centerX: Int, centerY: Int, left: Int, top: Int, right: Int, bottom: Int) {
         this.centerX = centerX
@@ -100,7 +85,7 @@ public abstract class Box : Rectangle {
         this.height = top - bottom + 1
     }
 
-    public fun fitsInside(other: Box): Boolean {
+    public fun fitsInside(other: Box<*>): Boolean {
         return fitsInside(other.left, other.top, other.right, other.bottom)
     }
 
@@ -112,11 +97,11 @@ public abstract class Box : Rectangle {
         return right >= x && left <= x && top >= y && bottom <= y
     }
 
-    public fun encloses(other: Box): Boolean {
+    public fun encloses(other: Box<*>): Boolean {
         return encloses(other.left, other.top, other.right, other.bottom)
     }
 
-    public fun encloses(other: Box, margin: Int): Boolean {
+    public fun encloses(other: Box<*>, margin: Int): Boolean {
         return encloses(other.left - margin, other.top + margin, other.right + margin, other.bottom - margin)
     }
 
@@ -124,7 +109,7 @@ public abstract class Box : Rectangle {
         return left <= otherLeft && right >= otherRight && top >= otherTop && bottom <= otherBottom
     }
 
-    public fun strictlyEncloses(other: Box): Boolean {
+    public fun strictlyEncloses(other: Box<*>): Boolean {
         return strictlyEncloses(other.left, other.top, other.right, other.bottom)
     }
 
@@ -132,7 +117,7 @@ public abstract class Box : Rectangle {
         return left < otherLeft && right > otherRight && top > otherTop && bottom < otherBottom
     }
 
-    public fun intersects(other: Box): Boolean {
+    public fun intersects(other: Box<*>): Boolean {
         return intersects(
             other.left, other.top,
             other.right, other.bottom
@@ -143,7 +128,7 @@ public abstract class Box : Rectangle {
         return left <= otherRight && right >= otherLeft && bottom <= otherTop && top >= otherBottom
     }
 
-    public fun strictlyIntersects(other: Box): Boolean {
+    public fun strictlyIntersects(other: Box<*>): Boolean {
         return strictlyIntersects(
             other.left, other.top,
             other.right, other.bottom
@@ -154,7 +139,7 @@ public abstract class Box : Rectangle {
         return left < otherRight && right > otherLeft && bottom < otherTop && top > otherBottom
     }
 
-    public fun compareBounds(other: Box): Boolean {
+    public fun compareBounds(other: Box<*>): Boolean {
         return compareBounds(other.left, other.top, other.right, other.bottom)
     }
 
@@ -162,7 +147,7 @@ public abstract class Box : Rectangle {
         return left == otherLeft && top == otherTop && right == otherRight && bottom == otherBottom
     }
 
-    public abstract fun copy(): Box
+    public abstract fun copy(): T
 
     override fun toString(): String {
         return "Rectangle(" +
@@ -180,7 +165,7 @@ public abstract class Box : Rectangle {
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (other !is Box) return false
+        if (other !is Box<*>) return false
 
         if (id != other.id) return false
         if (left != other.left) return false

@@ -6,10 +6,7 @@ import com.calmperson.api.Constants.CHUNK_SIZE_LOG2
 import com.calmperson.api.simulation.Simulation
 import com.calmperson.api.simulation.SimulationManager
 import com.calmperson.api.SimulationRepository
-import com.calmperson.core.scene.aabbtree.DynamicAABBTree
-import com.calmperson.core.scene.aabbtree.AABBTreeImpl
-import com.calmperson.core.scene.simulation.bounds.SimulationBoundsManager
-import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
+import com.calmperson.api.simulation.SimulationBounds
 import com.calmperson.spatial_grid_processor.SpatialGridProcessorFactory
 import com.calmperson.spatial_grid_processor.SpatialGridUtils
 import kotlinx.coroutines.CoroutineScope
@@ -19,9 +16,7 @@ import org.tinylog.Logger
 public class SimulationManagerImpl(
     private val simulationRepository: SimulationRepository,
     private val spatialGridProcessorFactory: SpatialGridProcessorFactory,
-    private val spatialGridUtils: SpatialGridUtils,
-    private val simulationBoundsManager: SimulationBoundsManager,
-    private val simulationBoundsAABBTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTreeImpl, DynamicAABBTree>
+    private val spatialGridUtils: SpatialGridUtils
 ): SimulationManager {
 
     private companion object {
@@ -29,53 +24,33 @@ public class SimulationManagerImpl(
     }
 
     public override fun create(
-        centerWorldX: Int, centerWorldY: Int,
         width: Int, height: Int,
         transitionTable: CellStateTransitionTable,
         scope: CoroutineScope,
-    ) {
+    ): Short {
         val id = simulationRepository.getNextId()
         val spatialGridProcessor = spatialGridProcessorFactory.create()
-        val simulation = SimulationImpl(
+        val simulation = SimulationInstance(
             id, width, height,
             transitionTable,
             spatialGridProcessor, spatialGridUtils,
             scope
         )
         simulationRepository.put(simulation)
-        simulationBoundsManager.create(id, centerWorldX, centerWorldY, width, height)
-        simulationBoundsAABBTreeTripleBuffer.update()
+
+        return id
     }
 
-    public override fun move(id: Short, worldX: Int, worldY: Int) {
-        val simulation = simulationRepository.get(id)
-        if (simulation == null) {
-            Logger.error { "Unable to move: simulation with id $id was not found." }
-            return
-        }
-
-        if (simulationBoundsManager.move(id, worldX, worldY)) {
-            simulationBoundsAABBTreeTripleBuffer.update()
-        }
-
-    }
-
-    public override fun putCells(centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
-        val simulationBounds = simulationBoundsManager.get(centerX, centerY)
-        if (simulationBounds == null) {
-            Logger.error { "No simulation found at x=$centerX, y=$centerY." }
-            return false
-        }
-
-        val simulationId = simulationBounds.simulationId
+    public override fun putCells(bounds: SimulationBounds, centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
+        val simulationId = bounds.simulationId
         val simulation = simulationRepository.get(simulationId)
         if (simulation == null) {
             Logger.error { "Unable to put cells: simulation with id $simulationId was not found." }
             return false
         }
 
-        val normX = centerX - (simulationBounds.getLeft() shl CHUNK_SIZE_LOG2)
-        val normY = centerY - (simulationBounds.getBottom() shl CHUNK_SIZE_LOG2)
+        val normX = centerX - (bounds.getLeft() shl CHUNK_SIZE_LOG2)
+        val normY = centerY - (bounds.getBottom() shl CHUNK_SIZE_LOG2)
 
         return simulation.putCells(normX, normY, cellState, radius)
     }

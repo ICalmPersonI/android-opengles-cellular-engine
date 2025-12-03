@@ -2,14 +2,19 @@ package com.calmperson.core.scene.simulation.bounds
 
 import com.calmperson.api.Constants.CHUNK_SIZE
 import com.calmperson.api.Constants.CHUNK_SIZE_LOG2
+import com.calmperson.api.simulation.SimulationBounds
+import com.calmperson.core.shape.Box
 import kotlin.math.ceil
 
-public class MutableSimulationBounds : SimulationBoundsImpl {
+public class MutableSimulationBounds : Box<MutableSimulationBounds>, SimulationBounds {
+
+    override val simulationId: Short
+        get() = id.toShort()
 
     private constructor(
         id: Short,
         left: Int, top: Int, right: Int, bottom: Int
-    ) : super(id,left, top, right, bottom)
+    ) : super(id.toLong(), left, top, right, bottom)
 
     public companion object {
 
@@ -47,6 +52,22 @@ public class MutableSimulationBounds : SimulationBoundsImpl {
         val right = left + widthInChunks - 1
 
         update(left, top, right, bottom)
+    }
+
+    public override fun copy(): MutableSimulationBounds {
+        return MutableSimulationBounds(
+            simulationId,
+            getLeft(), getTop(), getRight(), getBottom()
+        )
+    }
+
+    override fun toString(): String {
+        return "SimulationBounds(" +
+                "simulationId=$simulationId," +
+                " centerChunkX=${getCenterX()}, centerChunkY=${getCenterY()}," +
+                " leftChunk=${getLeft()}, topChunk=${getTop()}, rightChunk=${getRight()}, bottomChunk=${getBottom()}," +
+                " width=${getWidth()}, height=${getHeight()}" +
+                ")"
     }
 
 }

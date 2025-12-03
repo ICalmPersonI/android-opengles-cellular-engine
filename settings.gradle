@@ -28,6 +28,7 @@ include ':cellular-engine:render'
 include ':cellular-engine:core:api'
 include ':cellular-engine:core:impl'
 include ':cellular-engine:core:utils'
+include ':cellular-engine:di'
 include ':cellular-engine:native-ops:android-native-ops'
 include ':cellular-engine:native-ops:spatial-grid-processor'
 include ':cellular-engine:native-ops:color-indices-texture-buffer-updater'
@@ -38,6 +39,7 @@ project(':cellular-engine:render').projectDir = new File('cellular-engine/render
 project(':cellular-engine:core:api').projectDir = new File('cellular-engine/core/api')
 project(':cellular-engine:core:impl').projectDir = new File('cellular-engine/core/impl')
 project(':cellular-engine:core:utils').projectDir = new File('cellular-engine/core/utils')
+project(':cellular-engine:di').projectDir = new File('cellular-engine/di')
 project(':cellular-engine:native-ops:android-native-ops').projectDir = new File('cellular-engine/native-ops/android-native-ops')
 project(':cellular-engine:native-ops:spatial-grid-processor').projectDir = new File('cellular-engine/native-ops/spatial-grid-processor')
 project(':cellular-engine:native-ops:color-indices-texture-buffer-updater').projectDir = new File('cellular-engine/native-ops/color-indices-texture-buffer-updater')
@@ -53,3 +55,4 @@ project(':presentation:arc-fab-menu').projectDir = new File('presentation/arc-fa
 project(':presentation:reveal-layout').projectDir = new File('presentation/reveal-layout')
 project(':presentation:directional-slider').projectDir = new File('presentation/directional-slider')
 project(':presentation:cellular-field-fragment').projectDir = new File('presentation/cellular-field-fragment')
+include ':cellular-engine:di'

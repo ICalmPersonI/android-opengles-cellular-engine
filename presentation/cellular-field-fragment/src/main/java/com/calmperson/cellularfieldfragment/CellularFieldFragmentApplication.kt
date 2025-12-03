@@ -7,17 +7,21 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
-import com.calmperson.android_native_ops.ColorIndicesTextureBufferUpdaterJNI
+import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater
 import com.calmperson.render.CellularField
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 
 @AndroidEntryPoint
-class CellularFieldFragmentApplication : AndroidFragmentApplication() {
+public class CellularFieldFragmentApplication : AndroidFragmentApplication() {
 
-    companion object {
+    public companion object {
         private val TAG = this::class.simpleName
     }
+
+    @Inject
+    public lateinit var colorIndicesTextureBufferUpdater: ColorIndicesTextureBufferUpdater
 
     private lateinit var createNewSimulationDialogFragment: CreateNewSimulationDialogFragment
     private val viewModel: CellularFieldFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
@@ -25,9 +29,9 @@ class CellularFieldFragmentApplication : AndroidFragmentApplication() {
         val config = CellularField.Config()
         CellularField(
             config,
-            viewModel.simulationBoundsAABBTreeTripleBuffer,
             viewModel.simulationManager,
-            ColorIndicesTextureBufferUpdaterJNI()
+            viewModel.simulationBoundsManager,
+            colorIndicesTextureBufferUpdater
         )
     }
 

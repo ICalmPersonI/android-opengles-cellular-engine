@@ -5,7 +5,7 @@ import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
 public class SpatialGridTripleBuffer(
     private val id: Short,
     factory: () -> MutableSpatialGrid,
-) : ThreadSafeTripleBuffer<SpatialGridImpl, MutableSpatialGrid>() {
+) : ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>() {
 
     override var active: MutableSpatialGrid = factory.invoke()
     override var pending: MutableSpatialGrid = factory.invoke()
@@ -26,7 +26,7 @@ public class SpatialGridTripleBuffer(
         return id.toInt()
     }
 
-    public fun getCurrentReadBuffer(): SpatialGridImpl {
+    public fun getCurrentReadBuffer(): SpatialGrid {
         return if (hasChanged.get()) pending else active
     }
 

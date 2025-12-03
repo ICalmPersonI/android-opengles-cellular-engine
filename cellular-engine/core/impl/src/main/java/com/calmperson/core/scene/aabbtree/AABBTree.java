@@ -1,46 +1,40 @@
 package com.calmperson.core.scene.aabbtree;
 
-import com.calmperson.api.AABBTree;
-import com.calmperson.api.Rectangle;
+import com.calmperson.core.shape.Box;
 
-import org.jetbrains.annotations.NotNull;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
-public abstract class AABBTreeImpl implements AABBTree {
+public abstract class AABBTree<T extends Box<T>> {
 
     // key: Rectangle's id    value: TreeNode
-    protected final Long2ObjectMap<AABBTreeNode> lookup = new Long2ObjectOpenHashMap<>();
+    protected final Long2ObjectMap<AABBTreeNode<T>> lookup = new Long2ObjectOpenHashMap<>();
 
-    protected AABBTreeNode root;
+    protected AABBTreeNode<T> root;
 
-    private final ObjectArrayList<Rectangle> result = new ObjectArrayList<>();
-    private final ObjectArrayFIFOQueue<AABBTreeNode> stack = new ObjectArrayFIFOQueue<>();
+    private final ObjectArrayList<T> result = new ObjectArrayList<>();
+    private final ObjectArrayFIFOQueue<AABBTreeNode<T>> stack = new ObjectArrayFIFOQueue<>();
 
-    @Override
-    public <T extends Rectangle> T get(short id, @NotNull Class<T> tClass) {
-        AABBTreeNode node = lookup.get(id);
+    public T get(short id) {
+        AABBTreeNode<T> node = lookup.get(id);
         if (node == null) return null;
-        Rectangle object = lookup.get(id).object;
-        if (!tClass.isInstance(object)) return null;
-        return tClass.cast(object);
+        return lookup.get(id).object;
     }
 
-    @Override
-    public <T extends Rectangle> T get(int x, int y, @NotNull Class<T> tClass) {
+    public T get(int x, int y) {
         result.clear();
         if (root == null) return null;
 
         stack.clear();
         stack.enqueueFirst(root);
         while (!stack.isEmpty()) {
-            AABBTreeNode node = stack.dequeue();
+            AABBTreeNode<T> node = stack.dequeue();
             if (!node.box.contains(x, y)) continue;
-            if (node.isLeaf() && node.object.contains(x, y) && tClass.isInstance(node.object)) {
-                return tClass.cast(node.object);
+            if (node.isLeaf() && node.object.contains(x, y)) {
+                return node.object;
             }
             stack.enqueueFirst(node.left);
             stack.enqueueFirst(node.right);
@@ -48,15 +42,14 @@ public abstract class AABBTreeImpl implements AABBTree {
         return null;
     }
 
-    @Override
-    public ObjectArrayList<Rectangle> get(int minX, int minY, int maxX, int maxY) {
+    public ObjectArrayList<T> get(int minX, int minY, int maxX, int maxY) {
         result.clear();
         if (root == null) return result;
 
         stack.clear();
         stack.enqueueFirst(root);
         while (!stack.isEmpty()) {
-            AABBTreeNode node = stack.dequeue();
+            AABBTreeNode<T> node = stack.dequeue();
             if (!node.box.intersects(minX, maxY, maxX, minY)) continue;
             if (node.isLeaf()) {
                 result.add(node.object);
@@ -68,7 +61,7 @@ public abstract class AABBTreeImpl implements AABBTree {
         return result;
     }
 
-    public boolean hasCollision(Rectangle rectangle) {
+    public boolean hasCollision(Box<T> rectangle) {
         return hasCollision(rectangle.getLeft(), rectangle.getTop(), rectangle.getRight(), rectangle.getBottom());
     }
 
@@ -78,7 +71,7 @@ public abstract class AABBTreeImpl implements AABBTree {
         stack.clear();
         stack.enqueueFirst(root);
         while (!stack.isEmpty()) {
-            AABBTreeNode node = stack.dequeue();
+            AABBTreeNode<T> node = stack.dequeue();
             if (!node.box.intersects(left, top, right, bottom)) continue;
             if (node.isLeaf() && node.object.intersects(left, top, right, bottom)) return true;
             stack.enqueueFirst(node.left);
@@ -92,7 +85,7 @@ public abstract class AABBTreeImpl implements AABBTree {
         printTree(root, 0);
     }
 
-    private void printTree(AABBTreeNode node, int level) {
+    private void printTree(AABBTreeNode<T> node, int level) {
         if (node == null) return;
 
         String indent = new String(new char[level]).replace("\0", "  ");

@@ -1,7 +1,10 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.kapt)
+    alias(libs.plugins.dagger.hilt)
 }
 
 android {
@@ -33,14 +36,20 @@ android {
     }
 }
 
-dependencies {
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_11
+        explicitApi()
+    }
+}
 
+
+dependencies {
+    implementation project(":cellular-engine:di")
     implementation project(':cellular-engine:render')
     implementation project(':cellular-engine:core:api')
     implementation project(':cellular-engine:core:impl')
     implementation project(':cellular-engine:local-storage:api')
-    implementation project(':cellular-engine:local-storage:impl')
-    implementation project(':cellular-engine:native-ops:android-native-ops')
     implementation project(':cellular-engine:native-ops:spatial-grid-processor')
     implementation project(':cellular-engine:native-ops:color-indices-texture-buffer-updater')
 
@@ -57,7 +66,7 @@ dependencies {
     implementation libs.gdx.backend.android
 
     implementation libs.hilt.android
-    annotationProcessor libs.hilt.compiler
+    kapt libs.hilt.compiler
 
     testImplementation libs.junit
 
