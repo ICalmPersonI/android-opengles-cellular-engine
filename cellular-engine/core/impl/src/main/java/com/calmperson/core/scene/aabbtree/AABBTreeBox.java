@@ -1,6 +1,6 @@
 package com.calmperson.core.scene.aabbtree;
 
-import com.calmperson.core.shape.Box;
+import com.calmperson.core.scene.Box;
 
 import org.jetbrains.annotations.NotNull;
 

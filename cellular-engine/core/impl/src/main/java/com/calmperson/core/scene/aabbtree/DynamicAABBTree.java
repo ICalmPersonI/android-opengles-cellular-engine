@@ -1,31 +1,31 @@
 package com.calmperson.core.scene.aabbtree;
 
-import com.calmperson.core.shape.Box;
+import com.calmperson.api.scene.Rectangle;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 
 
-public class DynamicAABBTree<T extends Box<T>> extends AABBTree<T> {
+public class DynamicAABBTree<T extends Rectangle> extends AABBTree<T> {
 
     private final PlacementResolver placementResolver = new PlacementResolver();
-    private int nextId = 0;
 
     public void merge(DynamicAABBTree<T> src) {
         this.root = src.root.copy(null);
     }
 
     public void insert(T object) {
-        long objId = object.getId();
+        UUID objId = object.getId();
         if (lookup.containsKey(objId)) {
             remove(objId);
         }
 
         AABBTreeNode<T> node = new AABBTreeNode<>();
-        node.id = nextId++;
+        node.id = UUID.randomUUID();
         node.box = new AABBTreeBox(
                 object.getLeft(), object.getTop(),
                 object.getRight(), object.getBottom()
@@ -46,7 +46,7 @@ public class DynamicAABBTree<T extends Box<T>> extends AABBTree<T> {
         insert(object);
     }
 
-    public boolean update(long id, int left, int top, int right, int bottom) {
+    public boolean update(UUID id, int left, int top, int right, int bottom) {
         AABBTreeNode<T> node = lookup.get(id);
         if (node == null || node.object.compareBounds(left, top, right, bottom)) return false;
 
@@ -64,7 +64,7 @@ public class DynamicAABBTree<T extends Box<T>> extends AABBTree<T> {
         return !hasCollision;
     }
 
-    public boolean remove(long id) {
+    public boolean remove(UUID id) {
         AABBTreeNode<T> node = lookup.remove(id);
         if (node == null) return false;
 

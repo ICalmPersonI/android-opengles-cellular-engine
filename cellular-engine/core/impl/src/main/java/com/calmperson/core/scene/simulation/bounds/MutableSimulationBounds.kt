@@ -2,24 +2,25 @@ package com.calmperson.core.scene.simulation.bounds
 
 import com.calmperson.api.Constants.CHUNK_SIZE
 import com.calmperson.api.Constants.CHUNK_SIZE_LOG2
-import com.calmperson.api.simulation.SimulationBounds
-import com.calmperson.core.shape.Box
+import com.calmperson.api.scene.SimulationBounds
+import com.calmperson.core.scene.Box
+import java.util.UUID
 import kotlin.math.ceil
 
-public class MutableSimulationBounds : Box<MutableSimulationBounds>, SimulationBounds {
+public class MutableSimulationBounds : Box, SimulationBounds {
 
-    override val simulationId: Short
-        get() = id.toShort()
+    override val simulationId: UUID
+        get() = id
 
     private constructor(
-        id: Short,
+        id: UUID,
         left: Int, top: Int, right: Int, bottom: Int
-    ) : super(id.toLong(), left, top, right, bottom)
+    ) : super(id, left, top, right, bottom)
 
     public companion object {
 
         public fun of(
-            simulationId: Short, worldX: Int, worldY: Int, width: Int, height: Int
+            simulationId: UUID, worldX: Int, worldY: Int, width: Int, height: Int
         ): MutableSimulationBounds {
             val centerChunkX: Int = worldX shr CHUNK_SIZE_LOG2
             val centerChunkY: Int = worldY shr CHUNK_SIZE_LOG2
@@ -36,6 +37,10 @@ public class MutableSimulationBounds : Box<MutableSimulationBounds>, SimulationB
                 simulationId,
                 left, top, right, bottom
             )
+        }
+
+        public fun of(bounds: SimulationBounds): MutableSimulationBounds {
+            return bounds as MutableSimulationBounds
         }
     }
 
@@ -57,16 +62,16 @@ public class MutableSimulationBounds : Box<MutableSimulationBounds>, SimulationB
     public override fun copy(): MutableSimulationBounds {
         return MutableSimulationBounds(
             simulationId,
-            getLeft(), getTop(), getRight(), getBottom()
+            left, top, right, bottom
         )
     }
 
     override fun toString(): String {
         return "SimulationBounds(" +
                 "simulationId=$simulationId," +
-                " centerChunkX=${getCenterX()}, centerChunkY=${getCenterY()}," +
-                " leftChunk=${getLeft()}, topChunk=${getTop()}, rightChunk=${getRight()}, bottomChunk=${getBottom()}," +
-                " width=${getWidth()}, height=${getHeight()}" +
+                " centerChunkX=${centerX}, centerChunkY=${centerY}," +
+                " leftChunk=${left}, topChunk=${top}, rightChunk=${right}, bottomChunk=${bottom}," +
+                " width=${width}, height=${height}" +
                 ")"
     }
 

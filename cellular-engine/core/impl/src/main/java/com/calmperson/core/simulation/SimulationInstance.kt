@@ -1,7 +1,7 @@
 package com.calmperson.core.simulation
 
-import com.calmperson.api.CellStateRegistry
-import com.calmperson.api.CellStateTransitionTable
+import com.calmperson.api.cellstate.CellStateRegistry
+import com.calmperson.api.cellstate.CellStateTransitionTable
 import com.calmperson.api.Constants.CHUNK_SIZE
 import com.calmperson.api.simulation.Simulation
 import com.calmperson.core.simulation.inputbuffer.MutableSimulationInputBuffer
@@ -21,7 +21,7 @@ public class SimulationInstance : Simulation {
         private val TAG = SimulationInstance::class.simpleName
     }
 
-    public val id: Short
+    public override val id: UUID
     public override val spatialGridTripleBuffer: SpatialGridTripleBuffer
     public override val inputBufferTripleBuffer: SimulationInputTripleBuffer
     private val simulationController: SimulationController
@@ -30,7 +30,7 @@ public class SimulationInstance : Simulation {
     private val statisticsBroadcast: SimulationStatisticsBroadcast
 
     public constructor(
-        id: Short,
+        id: UUID,
         width: Int, height: Int,
         transitionTable: CellStateTransitionTable,
         spatialGridProcessor: SpatialGridProcessor,

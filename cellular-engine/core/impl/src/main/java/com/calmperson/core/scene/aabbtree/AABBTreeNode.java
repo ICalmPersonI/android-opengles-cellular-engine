@@ -1,10 +1,12 @@
 package com.calmperson.core.scene.aabbtree;
 
-import com.calmperson.core.shape.Box;
+import com.calmperson.api.scene.Rectangle;
 
-public class AABBTreeNode<T extends Box<T>> {
+import java.util.UUID;
 
-    int id;
+public class AABBTreeNode<T extends Rectangle> {
+
+    UUID id;
     AABBTreeBox box;
     AABBTreeNode<T> parent;
     AABBTreeNode<T> left, right;
@@ -26,7 +28,7 @@ public class AABBTreeNode<T extends Box<T>> {
             node.right = this.right.copy(parent);
         }
         if (this.object != null) {
-            node.object = this.object.copy();
+            node.object = (T) this.object.copy();
         }
         return node;
     }

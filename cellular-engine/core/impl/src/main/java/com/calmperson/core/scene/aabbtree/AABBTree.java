@@ -1,24 +1,26 @@
 package com.calmperson.core.scene.aabbtree;
 
-import com.calmperson.core.shape.Box;
+import com.calmperson.api.scene.Rectangle;
 
 
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.UUID;
+
+import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
-public abstract class AABBTree<T extends Box<T>> {
+public abstract class AABBTree<T extends Rectangle> {
 
     // key: Rectangle's id    value: TreeNode
-    protected final Long2ObjectMap<AABBTreeNode<T>> lookup = new Long2ObjectOpenHashMap<>();
+    protected final Object2ObjectMap<UUID, AABBTreeNode<T>> lookup = new Object2ObjectOpenHashMap<>();
 
     protected AABBTreeNode<T> root;
 
     private final ObjectArrayList<T> result = new ObjectArrayList<>();
     private final ObjectArrayFIFOQueue<AABBTreeNode<T>> stack = new ObjectArrayFIFOQueue<>();
 
-    public T get(short id) {
+    public T get(UUID id) {
         AABBTreeNode<T> node = lookup.get(id);
         if (node == null) return null;
         return lookup.get(id).object;
@@ -61,7 +63,7 @@ public abstract class AABBTree<T extends Box<T>> {
         return result;
     }
 
-    public boolean hasCollision(Box<T> rectangle) {
+    public boolean hasCollision(Rectangle rectangle) {
         return hasCollision(rectangle.getLeft(), rectangle.getTop(), rectangle.getRight(), rectangle.getBottom());
     }
 

@@ -8,7 +8,7 @@ import static com.calmperson.utils.CoordinatePacker.pack;
 
 import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.calmperson.api.Color;
+import com.calmperson.api.cellstate.Color;
 import com.calmperson.api.simulation.SimulationInputBufferChunksProvider;
 import com.calmperson.render.graphics.Texture;
 import com.calmperson.render.graphics.TexturePool;

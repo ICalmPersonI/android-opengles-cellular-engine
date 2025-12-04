@@ -17,7 +17,7 @@ import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater
 import com.calmperson.api.Constants.CHUNK_SIZE
 import com.calmperson.api.simulation.Simulation
 import com.calmperson.api.simulation.SimulationProvider
-import com.calmperson.api.simulation.SimulationBoundsProvider
+import com.calmperson.api.scene.SimulationBoundsProvider
 import com.calmperson.render.renderer.RenderManager
 import com.calmperson.render.renderer.simulation.SimulationRegionLodManager.LOD_THRESHOLD_MAX_VALUE
 import com.calmperson.render.renderer.simulation.SimulationRegionLodManager.LOD_THRESHOLD_MIN_VALUE

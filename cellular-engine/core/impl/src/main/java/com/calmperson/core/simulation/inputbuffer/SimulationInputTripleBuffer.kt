@@ -1,9 +1,10 @@
 package com.calmperson.core.simulation.inputbuffer
 
 import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
+import java.util.UUID
 
 public class SimulationInputTripleBuffer(
-    private val id: Short,
+    private val id: UUID,
     factory: () -> MutableSimulationInputBuffer
 ) : ThreadSafeTripleBuffer<SimulationInputBuffer, MutableSimulationInputBuffer>() {
 
@@ -29,7 +30,7 @@ public class SimulationInputTripleBuffer(
     }
 
     override fun hashCode(): Int {
-        return id.toInt()
+        return id.hashCode()
     }
 
 }

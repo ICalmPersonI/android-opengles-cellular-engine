@@ -1,9 +1,10 @@
 package com.calmperson.core.spatialgrid
 
 import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
+import java.util.UUID
 
 public class SpatialGridTripleBuffer(
-    private val id: Short,
+    private val id: UUID,
     factory: () -> MutableSpatialGrid,
 ) : ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>() {
 
@@ -23,7 +24,7 @@ public class SpatialGridTripleBuffer(
     }
 
     override fun hashCode(): Int {
-        return id.toInt()
+        return id.hashCode()
     }
 
     public fun getCurrentReadBuffer(): SpatialGrid {

@@ -11,8 +11,8 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
 import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater;
 import com.calmperson.api.simulation.Simulation;
-import com.calmperson.api.simulation.SimulationBounds;
-import com.calmperson.api.simulation.SimulationBoundsProvider;
+import com.calmperson.api.scene.SimulationBounds;
+import com.calmperson.api.scene.SimulationBoundsProvider;
 import com.calmperson.api.simulation.SimulationInputBufferChunksProvider;
 import com.calmperson.api.simulation.SimulationProvider;
 import com.calmperson.render.graphics.TexturePool;
@@ -25,6 +25,7 @@ import com.calmperson.render.renderer.simulation.SimulationRenderer;
 
 import java.nio.ByteBuffer;
 import java.util.List;
+import java.util.UUID;
 
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
@@ -99,13 +100,13 @@ public class RenderManager {
         List<SimulationBounds> area = simulationBoundsProvider.get(minChunkX, minChunkY, maxChunkX, maxChunkY);
         for (int i = 0; i < area.size(); i++) {
             SimulationBounds bounds = area.get(i);
-            short simId = bounds.getSimulationId();
+            UUID simId = bounds.getSimulationId();
             Simulation simulation = simulationProvider.get(simId);
             if (simulation == null) continue;
 
             renderedSimulations.add(simulation);
 
-            com.calmperson.api.Color[] colors = simulation.getCellStateRegistry().getColors();
+            com.calmperson.api.cellstate.Color[] colors = simulation.getCellStateRegistry().getColors();
             ByteBuffer chunks = simulation.getSpatialGridTripleBuffer().getActiveBuffer().getChunksBuffer();
 
             simulationRenderer.updateColors(colors);
@@ -147,7 +148,7 @@ public class RenderManager {
 
         for (int i = 0; i < area.size(); i++) {
             SimulationBounds bounds = area.get(i);
-            short simId = bounds.getSimulationId();
+            UUID simId = bounds.getSimulationId();
             Simulation simulation = simulationProvider.get(simId);
             if (simulation == null) continue;
 

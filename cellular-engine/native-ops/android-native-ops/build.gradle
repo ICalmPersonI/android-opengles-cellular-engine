@@ -37,8 +37,12 @@ android {
 }
 
 dependencies {
+    implementation project(':cellular-engine:core:api')
     implementation project(':cellular-engine:native-ops:spatial-grid-processor')
     implementation project(':cellular-engine:native-ops:color-indices-texture-buffer-updater')
+    implementation project(':cellular-engine:native-ops:data-persister')
+    implementation project(':cellular-engine:native-ops:deserializer')
+    implementation project(':cellular-engine:native-ops:serializer')
 
     implementation libs.androidx.appcompat
     implementation libs.material

@@ -1,11 +1,13 @@
 package com.calmperson.api.simulation
 
-import com.calmperson.api.CellStateRegistry
+import com.calmperson.api.cellstate.CellStateRegistry
 import com.calmperson.api.SpatialGridChunksProvider
 import com.calmperson.api.TripleBuffer
 import java.util.UUID
 
 public interface Simulation {
+    public val id: UUID
+
     public val spatialGridTripleBuffer: TripleBuffer<SpatialGridChunksProvider>
     public val inputBufferTripleBuffer: TripleBuffer<SimulationInputBufferChunksProvider>
 

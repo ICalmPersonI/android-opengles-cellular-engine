@@ -2,8 +2,8 @@ package com.calmperson.core.cellstate;
 
 import static com.calmperson.api.Constants.CELL_STATES_NUMBER;
 
-import com.calmperson.api.CellStateRegistry;
-import com.calmperson.api.Color;
+import com.calmperson.api.cellstate.CellStateRegistry;
+import com.calmperson.api.cellstate.Color;
 
 import java.util.Arrays;
 

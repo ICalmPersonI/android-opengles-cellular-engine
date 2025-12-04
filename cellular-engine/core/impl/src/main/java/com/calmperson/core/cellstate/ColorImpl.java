@@ -1,6 +1,6 @@
 package com.calmperson.core.cellstate;
 
-import com.calmperson.api.Color;
+import com.calmperson.api.cellstate.Color;
 
 public class ColorImpl implements Color {
 

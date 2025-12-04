@@ -5,7 +5,7 @@ import static com.calmperson.render.renderer.simulation.SimulationRegionLodManag
 
 import com.badlogic.gdx.utils.BufferUtils;
 import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater;
-import com.calmperson.api.Color;
+import com.calmperson.api.cellstate.Color;
 import com.calmperson.render.graphics.Texture;
 
 import java.nio.ByteBuffer;

@@ -3,12 +3,13 @@ package com.calmperson.cellularfieldfragment
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmperson.api.simulation.SimulationBoundsManager
+import com.calmperson.api.scene.SimulationBoundsManager
 import com.calmperson.api.simulation.SimulationManager
 import com.calmperson.core.rule.VoteDNA
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -24,7 +25,7 @@ public class CellularFieldFragmentViewModel @Inject constructor(
     public var fieldMode: FieldMode = FieldMode.MOVE
     public var cellBrushSize: Int = 0
     public var cellBrushState: Byte = 1
-    public var selectedSimulationId: Short = -1
+    public var selectedSimulationId: UUID? = null
 
     private val _isRunning: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
@@ -32,8 +33,8 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     init {
-        createWindow(0, 0, 2000, 2000)
-        simulationManager.get(0)!!.collectStatistics { genNumber, currGenDur, avgGenDur, stateCount ->
+        val id = createWindow(0, 0, 2000, 2000)
+        simulationManager.get(id)!!.collectStatistics { genNumber, currGenDur, avgGenDur, stateCount ->
             Log.i(
                 TAG,
                 "Gen number: ${genNumber}, " +
@@ -66,9 +67,10 @@ public class CellularFieldFragmentViewModel @Inject constructor(
          */
     }
 
-    public fun createWindow(x: Int, y: Int, width: Int, height: Int) {
+    public fun createWindow(x: Int, y: Int, width: Int, height: Int): UUID {
         val id = simulationManager.create(width, height, VoteDNA(), viewModelScope)
         simulationBoundsManager.create(id, x, y, width, height)
+        return id
     }
 
     public fun putCells(centerX: Int, centerY: Int) {

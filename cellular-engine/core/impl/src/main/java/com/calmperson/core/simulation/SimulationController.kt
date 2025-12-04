@@ -1,7 +1,7 @@
 package com.calmperson.core.simulation
 
 
-import com.calmperson.api.CellStateTransitionTable
+import com.calmperson.api.cellstate.CellStateTransitionTable
 import com.calmperson.api.Constants.CELL_STATES_NUMBER
 import com.calmperson.core.spatialgrid.MutableSpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGrid

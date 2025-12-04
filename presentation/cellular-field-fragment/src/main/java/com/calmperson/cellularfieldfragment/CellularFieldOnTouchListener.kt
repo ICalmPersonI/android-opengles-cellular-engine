@@ -9,6 +9,7 @@ import android.view.View
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
 import com.calmperson.render.CellularField
+import java.util.UUID
 
 public class CellularFieldOnTouchListener(
     private val fragment: AndroidFragmentApplication,
@@ -46,14 +47,14 @@ public class CellularFieldOnTouchListener(
     override fun onTouch(view: View?, event: MotionEvent?): Boolean {
         if (event == null) return false
         if (event.action == MotionEvent.ACTION_UP) {
-            viewModel.selectedSimulationId = -1
+            viewModel.selectedSimulationId = null
             viewModel.releaseInputBuffers()
         }
         val screenX = event.x
         val screenY = event.y
         when (viewModel.fieldMode) {
             FieldMode.MOVE -> {
-                viewModel.selectedSimulationId.takeIf { it.toInt() != -1 }?.let {
+                viewModel.selectedSimulationId?.let {
                     move(it, screenX, screenY)
                 }
                 scaleGestureDetector.onTouchEvent(event)
@@ -71,7 +72,7 @@ public class CellularFieldOnTouchListener(
         return true
     }
 
-    public fun move(id: Short, screenX: Float, screenY: Float) {
+    public fun move(id: UUID, screenX: Float, screenY: Float) {
         Gdx.app.postRunnable {
             val (x, y) = field.screenToWorld(screenX, screenY)
             fragment.runOnUiThread {
