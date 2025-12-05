@@ -10,7 +10,10 @@ import com.calmperson.api.scene.SimulationBounds
 import com.calmperson.spatial_grid_processor.SpatialGridProcessorFactory
 import com.calmperson.spatial_grid_processor.SpatialGridUtils
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.tinylog.Logger
+import java.io.File
 import java.util.UUID
 
 
@@ -42,6 +45,10 @@ public class SimulationManagerImpl(
         return id
     }
 
+    override fun remove(id: UUID) {
+        repository.remove(id)?.dispose()
+    }
+
     public override fun putCells(bounds: SimulationBounds, centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
         val simulationId = bounds.simulationId
         val simulation = repository.get(simulationId)
@@ -64,12 +71,12 @@ public class SimulationManagerImpl(
         return repository.get(id)
     }
 
-    public override suspend fun load() {
-        repository.load()
+    public override suspend fun save(dir: File): Unit = withContext(Dispatchers.IO) {
+        repository.save(dir)
     }
 
-    public override suspend fun save() {
-        repository.save()
+    public override suspend fun load(dir: Array<File>): Unit = withContext(Dispatchers.IO) {
+        repository.load(dir)
     }
 
     public override fun dispose() {

@@ -2,16 +2,16 @@ package com.calmperson.impl.repository
 
 import com.calmperson.api.Repository
 import com.calmperson.api.simulation.Simulation
-import com.calmperson.data_pesiter.DataPersister
-import com.calmperson.deserializer.Deserializer
+import com.calmperson.impl.datapersister.DataPersister
+import com.calmperson.serializer.Deserializer
 import com.calmperson.serializer.Serializer
+import java.io.File
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 public class SimulationRepositoryImpl(
     private val serializer: Serializer<Simulation>,
     private val deserializer: Deserializer<Simulation>,
-    private val dataPersister: DataPersister
 ) : Repository<Simulation> {
 
     private val map = ConcurrentHashMap<UUID, Simulation>()
@@ -36,11 +36,19 @@ public class SimulationRepositoryImpl(
         return map.values.toList()
     }
 
-    override suspend fun save() {
-        TODO("Not yet implemented")
+    override fun save(dir: File) {
+        for (bounds in map.values) {
+            val buffer = serializer.serialize(bounds)
+            DataPersister.persist(dir, bounds.hashCode().toString(), buffer)
+        }
     }
 
-    override suspend fun load() {
-        TODO("Not yet implemented")
+    override fun load(dir: Array<File>) {
+        for (file in dir) {
+            val buffer = DataPersister.retrieve(file)
+            if (buffer.remaining() == 0) continue
+            val simulation = deserializer.deserialize(buffer)
+            map.put(simulation.id, simulation)
+        }
     }
 }

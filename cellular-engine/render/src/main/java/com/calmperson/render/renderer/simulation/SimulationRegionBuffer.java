@@ -4,7 +4,7 @@ import static com.calmperson.api.Constants.CELL_STATES_NUMBER;
 import static com.calmperson.render.renderer.simulation.SimulationRegionLodManager.MAX_REGION_SIZE;
 
 import com.badlogic.gdx.utils.BufferUtils;
-import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater;
+import com.calmperson.color_indices_texture_buffer_updater.ColorIndicesTextureBufferUpdater;
 import com.calmperson.api.cellstate.Color;
 import com.calmperson.render.graphics.Texture;
 

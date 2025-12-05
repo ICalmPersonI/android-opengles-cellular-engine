@@ -9,7 +9,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater;
+import com.calmperson.color_indices_texture_buffer_updater.ColorIndicesTextureBufferUpdater;
 import com.calmperson.api.simulation.Simulation;
 import com.calmperson.api.scene.SimulationBounds;
 import com.calmperson.api.scene.SimulationBoundsProvider;

@@ -12,7 +12,7 @@ public class MutableSimulationBounds : Box, SimulationBounds {
     override val simulationId: UUID
         get() = id
 
-    private constructor(
+    public constructor(
         id: UUID,
         left: Int, top: Int, right: Int, bottom: Int
     ) : super(id, left, top, right, bottom)
@@ -40,7 +40,7 @@ public class MutableSimulationBounds : Box, SimulationBounds {
         }
 
         public fun of(bounds: SimulationBounds): MutableSimulationBounds {
-            return bounds as MutableSimulationBounds
+            return MutableSimulationBounds(bounds.simulationId, bounds.left, bounds.top, bounds.right, bounds.bottom)
         }
     }
 

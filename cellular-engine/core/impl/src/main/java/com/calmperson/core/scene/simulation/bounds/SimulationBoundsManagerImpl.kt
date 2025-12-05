@@ -8,6 +8,9 @@ import com.calmperson.api.scene.SimulationBoundsProvider
 import com.calmperson.core.scene.aabbtree.AABBTree
 import com.calmperson.core.scene.aabbtree.DynamicAABBTree
 import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.UUID
 
 public class SimulationBoundsManagerImpl(
@@ -81,17 +84,17 @@ public class SimulationBoundsManagerImpl(
         return aabbTreeTripleBuffer.getActiveBuffer().get(minX, minY, maxX, maxY)
     }
 
-    public override suspend fun load() {
-        repository.load()
+    public override suspend fun save(dir: File): Unit = withContext(Dispatchers.IO) {
+        repository.save(dir)
+    }
+
+    public override suspend fun load(dir: Array<File>): Unit = withContext(Dispatchers.IO) {
+        repository.load(dir)
         val back = aabbTreeTripleBuffer.back
         for (bounds in repository.getAll()) {
             back.insert(MutableSimulationBounds.of(bounds))
         }
         aabbTreeTripleBuffer.update()
-    }
-
-    public override suspend fun save() {
-        repository.save()
     }
 
     public override fun swapTripleBuffer() {

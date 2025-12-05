@@ -1,5 +1,6 @@
 package com.calmperson.api
 
+import java.io.File
 import java.util.UUID
 
 public interface Repository<T> {
@@ -8,6 +9,6 @@ public interface Repository<T> {
     public fun remove(id: UUID): T?
     public fun contains(id: UUID): Boolean
     public fun getAll(): List<T>
-    public suspend fun save()
-    public suspend fun load()
+    public fun save(dir: File)
+    public fun load(dir: Array<File>)
 }

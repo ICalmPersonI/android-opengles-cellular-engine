@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration
 import com.badlogic.gdx.backends.android.AndroidFragmentApplication
-import com.calmperson.android_native_bridge.ColorIndicesTextureBufferUpdater
+import com.calmperson.color_indices_texture_buffer_updater.ColorIndicesTextureBufferUpdater
 import com.calmperson.render.CellularField
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject

@@ -45,7 +45,7 @@ kotlin {
 
 
 dependencies {
-    implementation project(":cellular-engine:di")
+    implementation project(":cellular-engine:android:di")
     implementation project(':cellular-engine:render')
     implementation project(':cellular-engine:core:api')
     implementation project(':cellular-engine:core:impl')

@@ -31,4 +31,10 @@ public class SpatialGridTripleBuffer(
         return if (hasChanged.get()) pending else active
     }
 
+    public fun dispose() {
+        this.active.dispose()
+        this.pending.dispose()
+        this.back.dispose()
+    }
+
 }

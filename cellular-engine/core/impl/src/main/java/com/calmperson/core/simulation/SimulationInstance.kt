@@ -1,8 +1,8 @@
 package com.calmperson.core.simulation
 
+import com.calmperson.api.Constants.CHUNK_SIZE
 import com.calmperson.api.cellstate.CellStateRegistry
 import com.calmperson.api.cellstate.CellStateTransitionTable
-import com.calmperson.api.Constants.CHUNK_SIZE
 import com.calmperson.api.simulation.Simulation
 import com.calmperson.core.simulation.inputbuffer.MutableSimulationInputBuffer
 import com.calmperson.core.simulation.inputbuffer.SimulationInputTripleBuffer
@@ -155,6 +155,9 @@ public class SimulationInstance : Simulation {
 
     public override fun dispose() {
         simulationController.dispose()
+        inputBufferTripleBuffer.dispose()
+        spatialGridTripleBuffer.dispose()
+        System.gc()
     }
 
 }

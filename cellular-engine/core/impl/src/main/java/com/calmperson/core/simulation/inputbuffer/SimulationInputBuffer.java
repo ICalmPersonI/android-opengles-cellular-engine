@@ -66,4 +66,8 @@ public abstract class SimulationInputBuffer implements SimulationInputBufferChun
     public boolean isEmpty() {
         return isEmpty;
     }
+
+    public void dispose() {
+        chunks.clear();
+    }
 }

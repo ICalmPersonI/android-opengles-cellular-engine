@@ -23,8 +23,8 @@ public abstract class SpatialGrid implements SpatialGridChunksProvider {
     protected final int flatSize;
 
     protected ByteBuffer chunks;
-    protected final ByteBuffer isDirty;
-    protected final ByteBuffer isStable;
+    protected ByteBuffer isDirty;
+    protected ByteBuffer isStable;
 
     protected final SpatialGridUtils utils;
 
@@ -79,6 +79,12 @@ public abstract class SpatialGrid implements SpatialGridChunksProvider {
 
     public ByteBuffer getIsStableBuffer() {
         return isStable.asReadOnlyBuffer();
+    }
+
+    public void dispose() {
+        this.chunks = null;
+        this.isDirty = null;
+        this.isStable = null;
     }
 
 }

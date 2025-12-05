@@ -33,4 +33,10 @@ public class SimulationInputTripleBuffer(
         return id.hashCode()
     }
 
+    public fun dispose() {
+        this.active.dispose()
+        this.pending.dispose()
+        this.back.dispose()
+    }
+
 }
