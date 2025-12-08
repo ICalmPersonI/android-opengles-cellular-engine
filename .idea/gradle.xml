@@ -26,6 +26,7 @@
             <option value="$PROJECT_DIR$/cellular-engine/native-ops/color-indices-texture-buffer-updater" />
             <option value="$PROJECT_DIR$/cellular-engine/native-ops/spatial-grid-processor" />
             <option value="$PROJECT_DIR$/cellular-engine/render" />
+            <option value="$PROJECT_DIR$/cellular-engine/rule" />
             <option value="$PROJECT_DIR$/cellular-engine/serializer" />
             <option value="$PROJECT_DIR$/cellular-engine/serializer/api" />
             <option value="$PROJECT_DIR$/cellular-engine/serializer/impl" />

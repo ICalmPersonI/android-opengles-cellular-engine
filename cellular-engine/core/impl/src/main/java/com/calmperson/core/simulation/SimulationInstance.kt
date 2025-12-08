@@ -1,9 +1,9 @@
 package com.calmperson.core.simulation
 
 import com.calmperson.api.Constants.CHUNK_SIZE
-import com.calmperson.api.cellstate.CellStateRegistry
-import com.calmperson.api.cellstate.CellStateTransitionTable
 import com.calmperson.api.simulation.Simulation
+import com.calmperson.core.cellstate.CellStateRegistryImpl
+import com.calmperson.core.cellstate.CellStateTransitionTableImpl
 import com.calmperson.core.simulation.inputbuffer.MutableSimulationInputBuffer
 import com.calmperson.core.simulation.inputbuffer.SimulationInputTripleBuffer
 import com.calmperson.core.spatialgrid.MutableSpatialGrid
@@ -24,15 +24,16 @@ public class SimulationInstance : Simulation {
     public override val id: UUID
     public override val spatialGridTripleBuffer: SpatialGridTripleBuffer
     public override val inputBufferTripleBuffer: SimulationInputTripleBuffer
+    public override val cellStateRegistry: CellStateRegistryImpl
+    public override val cellStateTransitionTable: CellStateTransitionTableImpl
+
     private val simulationController: SimulationController
 
-    private val transitionTable: CellStateTransitionTable
     private val statisticsBroadcast: SimulationStatisticsBroadcast
 
     public constructor(
         id: UUID,
         width: Int, height: Int,
-        transitionTable: CellStateTransitionTable,
         spatialGridProcessor: SpatialGridProcessor,
         spatialGridUtils: SpatialGridUtils,
         coroutineScope: CoroutineScope,
@@ -48,13 +49,14 @@ public class SimulationInstance : Simulation {
         this.inputBufferTripleBuffer = SimulationInputTripleBuffer(id) {
             MutableSimulationInputBuffer(widthInChunks, heightInChunks)
         }
+        this.cellStateRegistry = CellStateRegistryImpl()
 
-        this.transitionTable = transitionTable
+        this.cellStateTransitionTable = CellStateTransitionTableImpl()
         this.statisticsBroadcast = SimulationStatisticsBroadcast()
 
         this.simulationController = SimulationController(
             coroutineScope, spatialGridTripleBuffer,
-            spatialGridProcessor, transitionTable, statisticsBroadcast
+            spatialGridProcessor, cellStateTransitionTable, statisticsBroadcast
         )
 
 
@@ -112,10 +114,6 @@ public class SimulationInstance : Simulation {
 
     public override fun isRunning(): Boolean {
         return simulationController.isRunning
-    }
-
-    public override fun getCellStateRegistry(): CellStateRegistry {
-        return transitionTable.getCellStateRegistry()
     }
 
     public override fun putCells(centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {

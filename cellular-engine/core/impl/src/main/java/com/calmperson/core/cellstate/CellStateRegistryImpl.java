@@ -15,18 +15,18 @@ public class CellStateRegistryImpl implements CellStateRegistry {
     public static final byte DEFAULT_DEAD_CELL_STATE = 0;
     public static final byte EMPTY_CELL_STATE = (byte) EMPTY_CELL_STATE_ID;
 
-    private volatile Color[] colors = new ColorImpl[CELL_STATES_NUMBER];
+    private volatile Color[] colors = new Color[CELL_STATES_NUMBER];
 
     public CellStateRegistryImpl() {
-        Arrays.fill(colors, ColorImpl.BLACK);
-        colors[EMPTY_CELL_STATE_ID] = ColorImpl.TRANSPARENT;
+        Arrays.fill(colors, Color.BLACK);
+        colors[EMPTY_CELL_STATE_ID] = Color.TRANSPARENT;
     }
 
     @Override
     public void edit(int stateId, Color color) {
         if (stateId == EMPTY_CELL_STATE_ID) return;
 
-        Color[] clone = new ColorImpl[CELL_STATES_NUMBER];
+        Color[] clone = new Color[CELL_STATES_NUMBER];
         for (int i = 0; i < CELL_STATES_NUMBER; i++) {
             clone[i] = colors[i].cpy();
         }
@@ -48,7 +48,7 @@ public class CellStateRegistryImpl implements CellStateRegistry {
             b = b * (1 - desaturation) + 0.5f * desaturation;
             float a = 1f;
 
-            colors[i] = new ColorImpl(r, g, b, a);
+            colors[i] = new Color(r, g, b, a);
         }
     }
 

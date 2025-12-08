@@ -3,9 +3,10 @@ package com.calmperson.cellularfieldfragment
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.calmperson.api.cellstate.Color
 import com.calmperson.api.scene.SimulationBoundsManager
 import com.calmperson.api.simulation.SimulationManager
-import com.calmperson.core.rule.VoteDNA
+import com.calmperson.rule.template.Vote
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +35,11 @@ public class CellularFieldFragmentViewModel @Inject constructor(
 
     init {
         val id = createWindow(0, 0, 2000, 2000)
-        simulationManager.get(id)!!.collectStatistics { genNumber, currGenDur, avgGenDur, stateCount ->
+        val simulation = simulationManager.get(id)!!
+        simulation.cellStateRegistry.fillWithRandomColors()
+        simulation.cellStateRegistry.edit(0, Color.BLACK)
+        simulation.cellStateTransitionTable.fill(Vote.rule)
+        simulation.collectStatistics { genNumber, currGenDur, avgGenDur, stateCount ->
             Log.i(
                 TAG,
                 "Gen number: ${genNumber}, " +
@@ -68,7 +73,7 @@ public class CellularFieldFragmentViewModel @Inject constructor(
     }
 
     public fun createWindow(x: Int, y: Int, width: Int, height: Int): UUID {
-        val id = simulationManager.create(width, height, VoteDNA(), viewModelScope)
+        val id = simulationManager.create(width, height, viewModelScope)
         simulationBoundsManager.create(id, x, y, width, height)
         return id
     }

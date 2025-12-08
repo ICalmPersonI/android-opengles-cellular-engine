@@ -1,7 +1,6 @@
 package com.calmperson.core.simulation
 
 
-import com.calmperson.api.cellstate.CellStateTransitionTable
 import com.calmperson.api.Constants.CHUNK_SIZE_LOG2
 import com.calmperson.api.Repository
 import com.calmperson.api.simulation.Simulation
@@ -29,14 +28,12 @@ public class SimulationManagerImpl(
 
     public override fun create(
         width: Int, height: Int,
-        transitionTable: CellStateTransitionTable,
         scope: CoroutineScope,
     ): UUID {
         val id = UUID.randomUUID()
         val spatialGridProcessor = spatialGridProcessorFactory.create()
         val simulation = SimulationInstance(
             id, width, height,
-            transitionTable,
             spatialGridProcessor, spatialGridUtils,
             scope
         )

@@ -30,6 +30,8 @@ include ':cellular-engine:core:api'
 include ':cellular-engine:core:impl'
 include ':cellular-engine:core:utils'
 
+include ':cellular-engine:rule'
+
 include ':cellular-engine:local-storage:api'
 include ':cellular-engine:local-storage:impl'
 
@@ -47,6 +49,8 @@ project(':cellular-engine:render').projectDir = new File('cellular-engine/render
 project(':cellular-engine:core:api').projectDir = new File('cellular-engine/core/api')
 project(':cellular-engine:core:impl').projectDir = new File('cellular-engine/core/impl')
 project(':cellular-engine:core:utils').projectDir = new File('cellular-engine/core/utils')
+
+project(':cellular-engine:rule').projectDir = new File('cellular-engine/rule')
 
 project(':cellular-engine:local-storage:api').projectDir = new File('cellular-engine/local-storage/api')
 project(':cellular-engine:local-storage:impl').projectDir = new File('cellular-engine/local-storage/impl')
