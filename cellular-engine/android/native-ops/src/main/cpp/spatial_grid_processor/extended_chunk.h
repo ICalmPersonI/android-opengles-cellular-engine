@@ -19,7 +19,7 @@ constexpr uint32_t S  = EXTENDED_CHUNK_SIZE;
 constexpr uint32_t SE = EXTENDED_CHUNK_SIZE + 1;
 
 extern uint32_t indices[FLAT_EXTENDED_CHUNK_SIZE];
-extern uint8_t lsbs[FLAT_EXTENDED_CHUNK_SIZE];
+extern uint8_t values[FLAT_EXTENDED_CHUNK_SIZE];
 extern bool candidates[FLAT_EXTENDED_CHUNK_SIZE];
 
 void fillTopLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset);

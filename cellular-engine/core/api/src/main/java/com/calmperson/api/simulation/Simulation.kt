@@ -3,7 +3,6 @@ package com.calmperson.api.simulation
 import com.calmperson.api.cellstate.CellStateRegistry
 import com.calmperson.api.SpatialGridChunksProvider
 import com.calmperson.api.TripleBuffer
-import com.calmperson.api.cellstate.CellStateTransitionTable
 import java.util.UUID
 
 public interface Simulation {
@@ -12,7 +11,7 @@ public interface Simulation {
     public val spatialGridTripleBuffer: TripleBuffer<SpatialGridChunksProvider>
     public val inputBufferTripleBuffer: TripleBuffer<SimulationInputBufferChunksProvider>
     public val cellStateRegistry: CellStateRegistry
-    public val cellStateTransitionTable: CellStateTransitionTable
+    public val ruleHandle: Long
 
     public fun start()
     public fun stop()

@@ -12,7 +12,7 @@ cmake_minimum_required(VERSION 3.22.1)
 project("android_native_ops")
 
 # Creates and names a library, sets it as either STATIC
-# or SHARED, and provides the relative paths to its source code.
+# or SHARED, and provides the relative paths to its source nodes.
 # You can define multiple libraries, and CMake builds them for you.
 # Gradle automatically packages shared libraries with your APK.
 #
@@ -32,6 +32,8 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         spatial_grid_processor/extended_chunk.cpp
         spatial_grid_processor/spatial_grid_processor.cpp
         spatial_grid_processor/spatial_grid_utils.cpp
+        rule/rule.h
+        rule/rule.cpp
 )
 
 # Specifies libraries CMake should link to your target library. You
@@ -44,3 +46,7 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math -Rpass=loop-vectorize -Rpass-missed=loop-vectorize")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -ffast-math -Rpass=loop-vectorize -Rpass-missed=loop-vectorize")
+
+set(CMAKE_BUILD_TYPE Debug)
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")

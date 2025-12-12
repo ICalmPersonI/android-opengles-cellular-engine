@@ -37,7 +37,7 @@ android {
 }
 
 dependencies {
-
+    implementation project(':cellular-engine:rule')
     implementation project(':cellular-engine:core:api')
     implementation project(':cellular-engine:native-ops:spatial-grid-processor')
     implementation project(':cellular-engine:native-ops:color-indices-texture-buffer-updater')

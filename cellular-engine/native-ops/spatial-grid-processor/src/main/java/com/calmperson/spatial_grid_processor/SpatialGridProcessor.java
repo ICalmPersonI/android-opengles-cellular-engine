@@ -5,7 +5,7 @@ import java.nio.ByteBuffer;
 public interface SpatialGridProcessor {
     void process(
             ByteBuffer read, ByteBuffer readIsStable, ByteBuffer back, ByteBuffer backIsDirty, ByteBuffer cellStateCount,
-            ByteBuffer transitionTable,
+            long ruleHandle,
             int widthInChunk, int heightInChunks
     );
 }

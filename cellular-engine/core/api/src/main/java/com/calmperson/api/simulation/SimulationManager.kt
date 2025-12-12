@@ -8,6 +8,7 @@ import java.util.UUID
 public interface SimulationManager : SimulationProvider {
     public fun create(
         width: Int, height: Int,
+        ruleHandle: Long,
         scope: CoroutineScope,
     ): UUID
     public fun remove(id: UUID)

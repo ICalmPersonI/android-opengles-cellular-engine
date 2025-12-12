@@ -28,6 +28,7 @@ public class SimulationManagerImpl(
 
     public override fun create(
         width: Int, height: Int,
+        ruleHandle: Long,
         scope: CoroutineScope,
     ): UUID {
         val id = UUID.randomUUID()
@@ -35,6 +36,7 @@ public class SimulationManagerImpl(
         val simulation = SimulationInstance(
             id, width, height,
             spatialGridProcessor, spatialGridUtils,
+            ruleHandle,
             scope
         )
         repository.put(simulation)

@@ -3,7 +3,6 @@ package com.calmperson.core.simulation
 import com.calmperson.api.Constants.CHUNK_SIZE
 import com.calmperson.api.simulation.Simulation
 import com.calmperson.core.cellstate.CellStateRegistryImpl
-import com.calmperson.core.cellstate.CellStateTransitionTableImpl
 import com.calmperson.core.simulation.inputbuffer.MutableSimulationInputBuffer
 import com.calmperson.core.simulation.inputbuffer.SimulationInputTripleBuffer
 import com.calmperson.core.spatialgrid.MutableSpatialGrid
@@ -25,7 +24,7 @@ public class SimulationInstance : Simulation {
     public override val spatialGridTripleBuffer: SpatialGridTripleBuffer
     public override val inputBufferTripleBuffer: SimulationInputTripleBuffer
     public override val cellStateRegistry: CellStateRegistryImpl
-    public override val cellStateTransitionTable: CellStateTransitionTableImpl
+    public override val ruleHandle: Long
 
     private val simulationController: SimulationController
 
@@ -36,6 +35,7 @@ public class SimulationInstance : Simulation {
         width: Int, height: Int,
         spatialGridProcessor: SpatialGridProcessor,
         spatialGridUtils: SpatialGridUtils,
+        ruleHandle: Long,
         coroutineScope: CoroutineScope,
     ) {
         this.id = id
@@ -51,12 +51,12 @@ public class SimulationInstance : Simulation {
         }
         this.cellStateRegistry = CellStateRegistryImpl()
 
-        this.cellStateTransitionTable = CellStateTransitionTableImpl()
+        this.ruleHandle = ruleHandle
         this.statisticsBroadcast = SimulationStatisticsBroadcast()
 
         this.simulationController = SimulationController(
             coroutineScope, spatialGridTripleBuffer,
-            spatialGridProcessor, cellStateTransitionTable, statisticsBroadcast
+            spatialGridProcessor, ruleHandle, statisticsBroadcast
         )
 
 

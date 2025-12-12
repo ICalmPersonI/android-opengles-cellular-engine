@@ -58,7 +58,7 @@ constexpr uint32_t EXT_COL_RIGHT_M2 = EXTENDED_CHUNK_SIZE - 2;
 constexpr uint32_t EXT_COL_RIGHT_M1 = EXTENDED_CHUNK_SIZE - 1;
 
 uint32_t indices[FLAT_EXTENDED_CHUNK_SIZE];
-uint8_t lsbs[FLAT_EXTENDED_CHUNK_SIZE];
+uint8_t values[FLAT_EXTENDED_CHUNK_SIZE];
 bool candidates[FLAT_EXTENDED_CHUNK_SIZE];
 
 void fillTopLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
@@ -72,10 +72,10 @@ void fillTopLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     indices[TL_10] = idx3;
     indices[TL_11] = idx4;
 
-    lsbs[TL_00] = read_buffer[idx1] & 1;
-    lsbs[TL_01] = read_buffer[idx2] & 1;
-    lsbs[TL_10] = read_buffer[idx3] & 1;
-    lsbs[TL_11] = read_buffer[idx4] & 1;
+    values[TL_00] = read_buffer[idx1];
+    values[TL_01] = read_buffer[idx2];
+    values[TL_10] = read_buffer[idx3];
+    values[TL_11] = read_buffer[idx4];
 }
 
 void fillTopRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
@@ -89,10 +89,10 @@ void fillTopRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     indices[TR_10] = idx3;
     indices[TR_11] = idx4;
 
-    lsbs[TR_00] = read_buffer[idx1] & 1;
-    lsbs[TR_01] = read_buffer[idx2] & 1;
-    lsbs[TR_10] = read_buffer[idx3] & 1;
-    lsbs[TR_11] = read_buffer[idx4] & 1;
+    values[TR_00] = read_buffer[idx1];
+    values[TR_01] = read_buffer[idx2];
+    values[TR_10] = read_buffer[idx3];
+    values[TR_11] = read_buffer[idx4];
 }
 
 void fillBottomLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
@@ -106,10 +106,10 @@ void fillBottomLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     indices[BL_10] = idx3;
     indices[BL_11] = idx4;
 
-    lsbs[BL_00] = read_buffer[idx1] & 1;
-    lsbs[BL_01] = read_buffer[idx2] & 1;
-    lsbs[BL_10] = read_buffer[idx3] & 1;
-    lsbs[BL_11] = read_buffer[idx4] & 1;
+    values[BL_00] = read_buffer[idx1];
+    values[BL_01] = read_buffer[idx2];
+    values[BL_10] = read_buffer[idx3];
+    values[BL_11] = read_buffer[idx4];
 }
 
 void fillBottomRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
@@ -123,10 +123,10 @@ void fillBottomRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     indices[BR_10] = idx3;
     indices[BR_11] = idx4;
 
-    lsbs[BR_00] = read_buffer[idx1] & 1;
-    lsbs[BR_01] = read_buffer[idx2] & 1;
-    lsbs[BR_10] = read_buffer[idx3] & 1;
-    lsbs[BR_11] = read_buffer[idx4] & 1;
+    values[BR_00] = read_buffer[idx1];
+    values[BR_01] = read_buffer[idx2];
+    values[BR_10] = read_buffer[idx3];
+    values[BR_11] = read_buffer[idx4];
 }
 
 void fillLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
@@ -137,12 +137,12 @@ void fillLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
         uint32_t i = row + EXT_COL_LEFT_M2 + chunk_offset;
         uint32_t di = drow;
         indices[di] = i;
-        lsbs[di] = read_buffer[i] & 1;
+        values[di] = read_buffer[i];
 
         uint32_t j = row + EXT_COL_LEFT_M1 + chunk_offset;
         uint32_t dj = drow + 1;
         indices[dj] = j;
-        lsbs[dj] = read_buffer[j] & 1;
+        values[dj] = read_buffer[j];
 
         drow += EXTENDED_CHUNK_SIZE;
     }
@@ -155,12 +155,12 @@ void fillTopRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
         uint32_t i = TOP_ROW_M2 + x + chunk_offset;
         uint32_t di = EXT_ROW_TOP_0 + dx;
         indices[di] = i;
-        lsbs[di] = read_buffer[i] & 1;
+        values[di] = read_buffer[i];
 
         uint32_t j = TOP_ROW_M1 + x + chunk_offset;
         uint32_t dj = EXT_ROW_TOP_1 + dx;
         indices[dj] = j;
-        lsbs[dj] = read_buffer[j] & 1;
+        values[dj] = read_buffer[j];
 
     }
 }
@@ -173,13 +173,13 @@ void fillRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
         uint32_t i = row + chunk_offset;
         uint32_t di = drow + EXT_COL_RIGHT_M2;
         indices[di] = i;
-        lsbs[di] = read_buffer[i] & 1;
+        values[di] = read_buffer[i];
 
 
         uint32_t j = row + 1 + chunk_offset;
         uint32_t dj = drow + EXT_COL_RIGHT_M1;
         indices[dj] = j;
-        lsbs[dj] = read_buffer[j] & 1;
+        values[dj] = read_buffer[j];
 
 
         drow += EXTENDED_CHUNK_SIZE;
@@ -193,13 +193,13 @@ void fillBottomRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
         uint32_t i = BOTTOM_ROW_0 + x + chunk_offset;
         uint32_t di = EXT_ROW_BOTTOM_M2 + dx;
         indices[di] = i;
-        lsbs[di] = read_buffer[i] & 1;
+        values[di] = read_buffer[i];
 
 
         uint32_t j = BOTTOM_ROW_1 + x + chunk_offset;
         uint32_t dj = EXT_ROW_BOTTOM_M1 + dx;
         indices[dj] = j;
-        lsbs[dj] = read_buffer[j] & 1;
+        values[dj] = read_buffer[j];
 
     }
 }
@@ -217,10 +217,10 @@ void fillCenterRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
 
 
             indices[di] = i;
-            uint8_t lsb = read_buffer[i] & 1;
-            lsbs[di] = lsb;
+            uint8_t value = read_buffer[i];
+            values[di] = value;
 
-            if (lsb) {
+            if (value != 0) {
                 candidates[di + NW] = true; candidates[di + N] = true; candidates[di + NE] = true;
                 candidates[di + W ] = true; candidates[di    ] = true; candidates[di + E ] = true;
                 candidates[di + SW] = true; candidates[di + S] = true; candidates[di + SE] = true;

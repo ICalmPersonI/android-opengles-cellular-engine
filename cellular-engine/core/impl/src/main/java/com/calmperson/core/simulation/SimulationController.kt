@@ -1,7 +1,6 @@
 package com.calmperson.core.simulation
 
 
-import com.calmperson.api.cellstate.CellStateTransitionTable
 import com.calmperson.api.Constants.CELL_STATES_NUMBER
 import com.calmperson.core.spatialgrid.MutableSpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGrid
@@ -21,7 +20,7 @@ public class SimulationController(
     private val coroutineScope: CoroutineScope,
     private val tripleBuffer: SpatialGridTripleBuffer,
     private val spatialGridProcessor: SpatialGridProcessor,
-    private val transitionTable: CellStateTransitionTable,
+    private val ruleHandle: Long,
     private val statisticsBroadcast: SimulationStatisticsBroadcast
 ) {
 
@@ -87,7 +86,7 @@ public class SimulationController(
 
         spatialGridProcessor.process(
             read, readIsStable, back, backIsDirty, stateCountBuffer,
-            transitionTable.getTable(),
+            ruleHandle,
             widthInChunks, heightInChunks
         )
     }
