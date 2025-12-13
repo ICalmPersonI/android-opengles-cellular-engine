@@ -49,7 +49,7 @@ void SpatialGridProcessor::processExtendedChunk(uint8_t* back_buffer, uint8_t* b
         uint8_t w  = values[i + W],  self = values[i],     e  = values[i + E];
         uint8_t sw = values[i + SW], s    = values[i + S], se = values[i + SE];
 
-        uint8_t next_state = rule->eval(
+        uint8_t next_state = rule->nextState(
                 nw, n, ne,
                 w, self, e,
                 sw, s, se

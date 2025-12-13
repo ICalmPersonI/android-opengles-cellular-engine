@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <utility>
 #include <vector>
+#include "../shared_constants.h"
+#include <ankerl/unordered_dense.h>
 
 enum class OpCode {
     WithSelf,
@@ -33,7 +35,7 @@ static constexpr OpCode OP_CODE_VALUES[] = {
 
 struct Instruction {
     OpCode op;
-    uint8_t arg;
+    uint8_t arg = -1;
     std::vector<uint8_t> vec;
     uint8_t jumpTarget = -1;
 
@@ -51,9 +53,16 @@ struct Instruction {
 
 class Rule {
     const std::vector<Instruction> code;
+    ankerl::unordered_dense::map<uint64_t, uint8_t> cache[CELL_STATES_NUMBER];
+
+    uint8_t eval(
+            uint8_t nw, uint8_t n,    uint8_t ne,
+            uint8_t w,  uint8_t self, uint8_t e,
+            uint8_t sw, uint8_t s,    uint8_t se
+    );
 
 public:
-    uint8_t eval(
+    uint8_t nextState(
             uint8_t nw, uint8_t n,    uint8_t ne,
             uint8_t w,  uint8_t self, uint8_t e,
             uint8_t sw, uint8_t s,    uint8_t se
