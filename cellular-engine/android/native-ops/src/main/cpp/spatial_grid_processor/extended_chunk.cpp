@@ -57,11 +57,7 @@ constexpr uint32_t EXT_COL_LEFT_M1 = CHUNK_SIZE - 1;
 constexpr uint32_t EXT_COL_RIGHT_M2 = EXTENDED_CHUNK_SIZE - 2;
 constexpr uint32_t EXT_COL_RIGHT_M1 = EXTENDED_CHUNK_SIZE - 1;
 
-uint32_t indices[FLAT_EXTENDED_CHUNK_SIZE];
-uint8_t values[FLAT_EXTENDED_CHUNK_SIZE];
-bool candidates[FLAT_EXTENDED_CHUNK_SIZE];
-
-void fillTopLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
+void ExtendedChunk::fillTopLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     uint32_t  idx1 = TL_VAL_00 + chunk_offset;
     uint32_t  idx2 = TL_VAL_01 + chunk_offset;
     uint32_t  idx3 = TL_VAL_10 + chunk_offset;
@@ -78,7 +74,7 @@ void fillTopLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     values[TL_11] = read_buffer[idx4];
 }
 
-void fillTopRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
+void ExtendedChunk::fillTopRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     uint32_t idx1 = TR_VAL_00 + chunk_offset;
     uint32_t idx2 = TR_VAL_01 + chunk_offset;
     uint32_t idx3 = TR_VAL_10 + chunk_offset;
@@ -95,7 +91,7 @@ void fillTopRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     values[TR_11] = read_buffer[idx4];
 }
 
-void fillBottomLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
+void ExtendedChunk::fillBottomLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     uint32_t idx1 = BL_VAL_00 + chunk_offset;
     uint32_t idx2 = BL_VAL_01 + chunk_offset;
     uint32_t idx3 = BL_VAL_10 + chunk_offset;
@@ -112,7 +108,7 @@ void fillBottomLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     values[BL_11] = read_buffer[idx4];
 }
 
-void fillBottomRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
+void ExtendedChunk::fillBottomRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     uint32_t idx1 = BR_VAL_00 + chunk_offset;
     uint32_t idx2 = BR_VAL_01 + chunk_offset;
     uint32_t idx3 = BR_VAL_10 + chunk_offset;
@@ -129,7 +125,7 @@ void fillBottomRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     values[BR_11] = read_buffer[idx4];
 }
 
-void fillLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
+void ExtendedChunk::fillLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     uint32_t drow = EXTENDED_CHUNK_SIZE + EXTENDED_CHUNK_SIZE;
     for (uint16_t y = 0; y < CHUNK_SIZE; y++) {
         uint32_t row = y << CHUNK_SIZE_LOG2;
@@ -148,7 +144,7 @@ void fillLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     }
 }
 
-void fillTopRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
+void ExtendedChunk::fillTopRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     for (uint16_t x = 0; x < CHUNK_SIZE; x++) {
         uint32_t dx = (x + 2);
 
@@ -165,7 +161,7 @@ void fillTopRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     }
 }
 
-void fillRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
+void ExtendedChunk::fillRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     uint32_t drow = EXTENDED_CHUNK_SIZE + EXTENDED_CHUNK_SIZE;
     for (uint16_t y = 0; y < CHUNK_SIZE; y++) {
         uint32_t row = y << CHUNK_SIZE_LOG2;
@@ -186,7 +182,7 @@ void fillRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     }
 }
 
-void fillBottomRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
+void ExtendedChunk::fillBottomRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     for (uint16_t x = 0; x < CHUNK_SIZE; x++) {
         uint32_t dx = (x + 2);
 
@@ -204,7 +200,7 @@ void fillBottomRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     }
 }
 
-void fillCenterRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
+void ExtendedChunk::fillCenterRegion(const uint8_t* read_buffer, uint32_t chunk_offset) {
     for (uint16_t y = 0; y < CHUNK_SIZE; y++) {
         uint32_t row = (y << CHUNK_SIZE_LOG2) + chunk_offset;
         uint32_t drow = (y + 2) * EXTENDED_CHUNK_SIZE;

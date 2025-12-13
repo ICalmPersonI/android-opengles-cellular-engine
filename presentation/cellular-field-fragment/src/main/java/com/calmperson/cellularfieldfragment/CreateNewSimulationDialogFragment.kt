@@ -45,7 +45,7 @@ public class CreateNewSimulationDialogFragment : DialogFragment() {
         binding.confirmButton.setOnClickListener {
             val width = binding.widthValue.text.toString().toInt()
             val height = binding.heightValue.text.toString().toInt()
-            viewmodel.createSimulation(x, y, width, height, -1)
+            //viewmodel.createSimulation(x, y, width, height)
             dismiss()
         }
         return binding.root

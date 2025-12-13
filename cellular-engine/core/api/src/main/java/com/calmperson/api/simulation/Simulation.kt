@@ -11,7 +11,6 @@ public interface Simulation {
     public val spatialGridTripleBuffer: TripleBuffer<SpatialGridChunksProvider>
     public val inputBufferTripleBuffer: TripleBuffer<SimulationInputBufferChunksProvider>
     public val cellStateRegistry: CellStateRegistry
-    public val ruleHandle: Long
 
     public fun start()
     public fun stop()

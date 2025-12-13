@@ -6,6 +6,7 @@ import com.calmperson.api.Repository
 import com.calmperson.api.simulation.Simulation
 import com.calmperson.api.simulation.SimulationManager
 import com.calmperson.api.scene.SimulationBounds
+import com.calmperson.rule.api.Rule
 import com.calmperson.spatial_grid_processor.SpatialGridProcessorFactory
 import com.calmperson.spatial_grid_processor.SpatialGridUtils
 import kotlinx.coroutines.CoroutineScope
@@ -28,7 +29,7 @@ public class SimulationManagerImpl(
 
     public override fun create(
         width: Int, height: Int,
-        ruleHandle: Long,
+        rule: Rule,
         scope: CoroutineScope,
     ): UUID {
         val id = UUID.randomUUID()
@@ -36,7 +37,7 @@ public class SimulationManagerImpl(
         val simulation = SimulationInstance(
             id, width, height,
             spatialGridProcessor, spatialGridUtils,
-            ruleHandle,
+            rule,
             scope
         )
         repository.put(simulation)

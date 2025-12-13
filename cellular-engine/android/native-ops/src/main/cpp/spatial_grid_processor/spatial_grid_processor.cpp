@@ -1,37 +1,25 @@
 #include <jni.h>
 #include <cstdint>
 #include <cstring>
+#include "spatial_grid_processor.h"
 #include "extended_chunk.h"
 #include "../rule/rule.h"
 
-uint32_t top_left_chunk_offset = 0;
-uint32_t top_chunk_offset = 0;
-uint32_t top_right_chunk_offset = 0;
+void SpatialGridProcessor::fillExtendedChunk(const uint8_t* read_buffer) {
+    extendedChunk.fillTopLeftRegion(read_buffer, top_left_chunk_offset);
+    extendedChunk.fillTopRegion(read_buffer, top_chunk_offset);
+    extendedChunk.fillTopRightRegion(read_buffer, top_right_chunk_offset);
 
-uint32_t left_chunk_offset = 0;
-uint32_t center_chunk_offset = 0;
-uint32_t right_chunk_offset = 0;
+    extendedChunk.fillLeftRegion(read_buffer, left_chunk_offset);
+    extendedChunk.fillCenterRegion(read_buffer, center_chunk_offset);
+    extendedChunk.fillRightRegion(read_buffer, right_chunk_offset);
 
-uint32_t bottom_left_chunk_offset = 0;
-uint32_t bottom_chunk_offset = 0;
-uint32_t bottom_right_chunk_offset = 0;
-
-
-void fillExtendedChunk(uint8_t* read_buffer) {
-    fillTopLeftRegion(read_buffer, top_left_chunk_offset);
-    fillTopRegion(read_buffer, top_chunk_offset);
-    fillTopRightRegion(read_buffer, top_right_chunk_offset);
-
-    fillLeftRegion(read_buffer, left_chunk_offset);
-    fillCenterRegion(read_buffer, center_chunk_offset);
-    fillRightRegion(read_buffer, right_chunk_offset);
-
-    fillBottomLeftRegion(read_buffer, bottom_left_chunk_offset);
-    fillBottomRegion(read_buffer, bottom_chunk_offset);
-    fillBottomRightRegion(read_buffer, bottom_right_chunk_offset);
+    extendedChunk.fillBottomLeftRegion(read_buffer, bottom_left_chunk_offset);
+    extendedChunk.fillBottomRegion(read_buffer, bottom_chunk_offset);
+    extendedChunk.fillBottomRightRegion(read_buffer, bottom_right_chunk_offset);
 }
 
-void determineOffsets(uint32_t centerChunkIndex, uint32_t chunkX, uint32_t chunkY,uint32_t widthInChunks, uint32_t heightInChunks) {
+void SpatialGridProcessor::determineOffsets(uint32_t centerChunkIndex, uint32_t chunkX, uint32_t chunkY,uint32_t widthInChunks, uint32_t heightInChunks) {
     uint32_t lx = (chunkX - 1 + widthInChunks) % widthInChunks,   x = chunkX, rx = (chunkX + 1 + widthInChunks) % widthInChunks;
     uint32_t ty = (chunkY - 1 + heightInChunks) % heightInChunks, y = chunkY, by = (chunkY + 1 + heightInChunks) % heightInChunks;
 
@@ -48,7 +36,10 @@ void determineOffsets(uint32_t centerChunkIndex, uint32_t chunkX, uint32_t chunk
     bottom_right_chunk_offset = (by * widthInChunks + rx) << FLAT_CHUNK_SIZE_LOG2;
 }
 
-void processExtendedChunk(uint8_t* back_buffer, uint8_t* back_is_dirty, uint32_t* cell_state_count_buffer, Rule* rule) {
+void SpatialGridProcessor::processExtendedChunk(uint8_t* back_buffer, uint8_t* back_is_dirty, uint32_t* cell_state_count_buffer, Rule* rule) {
+    bool* candidates = extendedChunk.candidates;
+    const uint8_t* values = extendedChunk.values;
+    const uint32_t* indices = extendedChunk.indices;
     for (uint32_t i = 0; i < FLAT_EXTENDED_CHUNK_SIZE; i++) {
         if (!candidates[i]) continue;
 
@@ -76,27 +67,12 @@ void processExtendedChunk(uint8_t* back_buffer, uint8_t* back_is_dirty, uint32_t
 
 }
 
-extern "C"
-JNIEXPORT void JNICALL
-Java_com_calmperson_native_1ops_SpatialGridProcessorJNI_process(
-        JNIEnv *env, jobject thiz,
-        jobject read, jobject read_is_stable, jobject back, jobject back_is_dirty, jobject cell_state_count,
-        jlong rule_handle,
-        jint width_in_chunks, jint height_in_chunks
+void SpatialGridProcessor::process(
+        const uint8_t* read_buffer, const uint8_t* read_is_stable_buffer,
+        uint8_t* back_buffer, uint8_t* back_is_dirty_buffer,
+        uint32_t height_in_chunks, uint32_t width_in_chunks,
+        uint32_t* cell_state_count_buffer, Rule* rule
 ) {
-
-    uint8_t* read_buffer = (uint8_t *) env->GetDirectBufferAddress(read);
-    uint8_t* read_is_stable_buffer = (uint8_t *) env->GetDirectBufferAddress(read_is_stable);
-
-    uint8_t* back_buffer = (uint8_t *) env->GetDirectBufferAddress(back);
-    uint8_t* back_is_dirty_buffer = (uint8_t *) env->GetDirectBufferAddress(back_is_dirty);
-
-    uint32_t* cell_state_count_buffer = (uint32_t *) env->GetDirectBufferAddress(cell_state_count);
-
-    Rule* rule = reinterpret_cast<Rule*>(rule_handle);
-
-    memset(cell_state_count_buffer, 0, CELL_STATES_NUMBER);
-
     for (uint32_t chunk_y = 0; chunk_y < height_in_chunks; chunk_y++) {
         uint32_t row = chunk_y * width_in_chunks;
         for (uint32_t chunk_x = 0; chunk_x < width_in_chunks; chunk_x++) {
@@ -109,5 +85,50 @@ Java_com_calmperson_native_1ops_SpatialGridProcessorJNI_process(
             processExtendedChunk(back_buffer, back_is_dirty_buffer, cell_state_count_buffer, rule);
         }
     }
+}
 
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_native_1ops_SpatialGridProcessorInstance_process(
+        JNIEnv *env, jobject thiz,
+        jlong spatial_grid_processor_handle,
+        jobject read, jobject read_is_stable, jobject back, jobject back_is_dirty, jobject cell_state_count,
+        jint width_in_chunks, jint height_in_chunks,
+        jlong rule_handle
+) {
+
+    auto* read_buffer = (uint8_t *) env->GetDirectBufferAddress(read);
+    auto* read_is_stable_buffer = (uint8_t *) env->GetDirectBufferAddress(read_is_stable);
+
+    auto* back_buffer = (uint8_t *) env->GetDirectBufferAddress(back);
+    auto* back_is_dirty_buffer = (uint8_t *) env->GetDirectBufferAddress(back_is_dirty);
+
+    auto* cell_state_count_buffer = (uint32_t *) env->GetDirectBufferAddress(cell_state_count);
+
+    auto* rule = reinterpret_cast<Rule*>(rule_handle);
+    auto* processor = reinterpret_cast<SpatialGridProcessor*>(spatial_grid_processor_handle);
+
+    memset(cell_state_count_buffer, 0, CELL_STATES_NUMBER);
+
+    processor->process(
+            read_buffer, read_is_stable_buffer,
+            back_buffer, back_is_dirty_buffer,
+            height_in_chunks, width_in_chunks,
+            cell_state_count_buffer, rule
+    );
+}
+
+extern "C"
+JNIEXPORT jlong JNICALL
+Java_com_calmperson_native_1ops_SpatialGridProcessorInstance_create(
+        JNIEnv *env, jobject thiz
+) {
+    return reinterpret_cast<jlong>(new SpatialGridProcessor());
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_native_1ops_SpatialGridProcessorInstance_destroy(JNIEnv *env, jobject thiz, jlong handle) {
+    auto * obj = reinterpret_cast<SpatialGridProcessor*>(handle);
+    delete obj;
 }

@@ -7,6 +7,7 @@ import com.calmperson.core.simulation.inputbuffer.MutableSimulationInputBuffer
 import com.calmperson.core.simulation.inputbuffer.SimulationInputTripleBuffer
 import com.calmperson.core.spatialgrid.MutableSpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
+import com.calmperson.rule.api.Rule
 import com.calmperson.spatial_grid_processor.SpatialGridProcessor
 import com.calmperson.spatial_grid_processor.SpatialGridUtils
 import kotlinx.coroutines.CoroutineScope
@@ -24,8 +25,9 @@ public class SimulationInstance : Simulation {
     public override val spatialGridTripleBuffer: SpatialGridTripleBuffer
     public override val inputBufferTripleBuffer: SimulationInputTripleBuffer
     public override val cellStateRegistry: CellStateRegistryImpl
-    public override val ruleHandle: Long
 
+    private var rule: Rule
+    private val spatialGridProcessor: SpatialGridProcessor
     private val simulationController: SimulationController
 
     private val statisticsBroadcast: SimulationStatisticsBroadcast
@@ -35,7 +37,7 @@ public class SimulationInstance : Simulation {
         width: Int, height: Int,
         spatialGridProcessor: SpatialGridProcessor,
         spatialGridUtils: SpatialGridUtils,
-        ruleHandle: Long,
+        rule: Rule,
         coroutineScope: CoroutineScope,
     ) {
         this.id = id
@@ -51,12 +53,14 @@ public class SimulationInstance : Simulation {
         }
         this.cellStateRegistry = CellStateRegistryImpl()
 
-        this.ruleHandle = ruleHandle
+        this.rule = rule
         this.statisticsBroadcast = SimulationStatisticsBroadcast()
 
+        this.spatialGridProcessor = spatialGridProcessor
         this.simulationController = SimulationController(
             coroutineScope, spatialGridTripleBuffer,
-            spatialGridProcessor, ruleHandle, statisticsBroadcast
+            spatialGridProcessor, statisticsBroadcast,
+            rule
         )
 
 
@@ -155,6 +159,8 @@ public class SimulationInstance : Simulation {
         simulationController.dispose()
         inputBufferTripleBuffer.dispose()
         spatialGridTripleBuffer.dispose()
+        spatialGridProcessor.destroy()
+        rule.destroy()
         System.gc()
     }
 

@@ -36,11 +36,11 @@ Java_com_calmperson_native_1ops_ColorIndicesTextureBufferUpdaterJNI_update(
         jint start_chunk_y, jint start_chunk_x, jint simulation_width_in_chunks, jint region_size,
         jint scaled_chunk_size_log2, jint stride
 ) {
-    uint8_t* dst_buffer = (uint8_t*) env->GetDirectBufferAddress(destination);
-    uint8_t* src_buffer = (uint8_t*) env->GetDirectBufferAddress(source);
+    auto* dst_buffer = (uint8_t*) env->GetDirectBufferAddress(destination);
+    auto* src_buffer = (uint8_t*) env->GetDirectBufferAddress(source);
 
     uint32_t scaled_region_pixel_size = region_size << scaled_chunk_size_log2;
-    uint32_t scaled_region_pixel_size_log2 = (uint32_t) log2(scaled_region_pixel_size);
+    auto scaled_region_pixel_size_log2 = (uint32_t) log2(scaled_region_pixel_size);
 
     for (uint32_t offset_y = 0; offset_y < region_size; offset_y++) {
         for (uint32_t offset_x = 0; offset_x < region_size; offset_x++) {

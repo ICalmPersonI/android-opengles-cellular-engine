@@ -14,7 +14,7 @@ import com.calmperson.impl.SimulationSerializer
 import com.calmperson.impl.repository.SimulationBoundsRepositoryImpl
 import com.calmperson.impl.repository.SimulationRepositoryImpl
 import com.calmperson.native_ops.ColorIndicesTextureBufferUpdaterJNI
-import com.calmperson.native_ops.SpatialGridProcessorJNI
+import com.calmperson.native_ops.SpatialGridProcessorInstance
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -33,7 +33,7 @@ public class CellularEngineModule {
                 serializer = SimulationSerializer(),
                 deserializer = SimulationDeserializer(),
             ),
-            spatialGridProcessorFactory = { SpatialGridProcessorJNI() },
+            spatialGridProcessorFactory = { SpatialGridProcessorInstance() },
             spatialGridUtils = SpatialGridUtilsJNI()
         )
     }

@@ -30,6 +30,7 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         color_indices_texture_buffer_updater/color_indices_texture_buffer_updater.cpp
         spatial_grid_processor/extended_chunk.h
         spatial_grid_processor/extended_chunk.cpp
+        spatial_grid_processor/spatial_grid_processor.h
         spatial_grid_processor/spatial_grid_processor.cpp
         spatial_grid_processor/spatial_grid_utils.cpp
         rule/rule.h

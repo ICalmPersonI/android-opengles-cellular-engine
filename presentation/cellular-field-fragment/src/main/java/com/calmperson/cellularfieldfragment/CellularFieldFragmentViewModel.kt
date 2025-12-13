@@ -38,7 +38,6 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     init {
-        //val rule: Rule = returns(1).build()
         val rule: Rule = RuleInstance(
             countNeighbors().plusSelf().isIn(
                 array = byteArrayOf(0, 1, 2, 3, 5),
@@ -51,7 +50,7 @@ public class CellularFieldFragmentViewModel @Inject constructor(
             ).build()
         )
 
-        val id = createSimulation(0, 0, 2000, 2000, rule.handle)
+        val id = createSimulation(0, 0, 2000, 2000, rule)
         val simulation = simulationManager.get(id)!!
         simulation.cellStateRegistry.fillWithRandomColors()
         simulation.cellStateRegistry.edit(0, Color.BLACK)
@@ -88,8 +87,8 @@ public class CellularFieldFragmentViewModel @Inject constructor(
          */
     }
 
-    public fun createSimulation(x: Int, y: Int, width: Int, height: Int, ruleHandle: Long): UUID {
-        val id = simulationManager.create(width, height, ruleHandle, viewModelScope)
+    public fun createSimulation(x: Int, y: Int, width: Int, height: Int, rule: Rule): UUID {
+        val id = simulationManager.create(width, height, rule, viewModelScope)
         simulationBoundsManager.create(id, x, y, width, height)
         return id
     }

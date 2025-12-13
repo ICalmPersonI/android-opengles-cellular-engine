@@ -5,6 +5,7 @@ import com.calmperson.api.Constants.CELL_STATES_NUMBER
 import com.calmperson.core.spatialgrid.MutableSpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
+import com.calmperson.rule.api.Rule
 import com.calmperson.spatial_grid_processor.SpatialGridProcessor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,8 +21,8 @@ public class SimulationController(
     private val coroutineScope: CoroutineScope,
     private val tripleBuffer: SpatialGridTripleBuffer,
     private val spatialGridProcessor: SpatialGridProcessor,
-    private val ruleHandle: Long,
-    private val statisticsBroadcast: SimulationStatisticsBroadcast
+    private val statisticsBroadcast: SimulationStatisticsBroadcast,
+    private var rule: Rule
 ) {
 
     public companion object {
@@ -86,8 +87,8 @@ public class SimulationController(
 
         spatialGridProcessor.process(
             read, readIsStable, back, backIsDirty, stateCountBuffer,
-            ruleHandle,
-            widthInChunks, heightInChunks
+            widthInChunks, heightInChunks,
+            rule,
         )
     }
 

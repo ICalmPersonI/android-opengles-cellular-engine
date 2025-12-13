@@ -18,18 +18,20 @@ constexpr uint32_t SW = EXTENDED_CHUNK_SIZE - 1;
 constexpr uint32_t S  = EXTENDED_CHUNK_SIZE;
 constexpr uint32_t SE = EXTENDED_CHUNK_SIZE + 1;
 
-extern uint32_t indices[FLAT_EXTENDED_CHUNK_SIZE];
-extern uint8_t values[FLAT_EXTENDED_CHUNK_SIZE];
-extern bool candidates[FLAT_EXTENDED_CHUNK_SIZE];
+struct ExtendedChunk {
+    uint32_t indices[FLAT_EXTENDED_CHUNK_SIZE];
+    uint8_t values[FLAT_EXTENDED_CHUNK_SIZE];
+    bool candidates[FLAT_EXTENDED_CHUNK_SIZE];
 
-void fillTopLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
-void fillTopRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
-void fillBottomLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
-void fillBottomRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
-void fillLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
-void fillTopRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
-void fillRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
-void fillBottomRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
-void fillCenterRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
+    void fillTopLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
+    void fillTopRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
+    void fillBottomLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
+    void fillBottomRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
+    void fillLeftRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
+    void fillTopRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
+    void fillRightRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
+    void fillBottomRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
+    void fillCenterRegion(const uint8_t* read_buffer, uint32_t chunk_offset);
+};
 
 #endif //CELLULARAUTOMATON_EXTENDED_CHUNK_H
