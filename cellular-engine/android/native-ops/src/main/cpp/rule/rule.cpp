@@ -3,29 +3,6 @@
 #include <jni.h>
 #include "rule.h"
 
-uint8_t Rule::nextState(
-        uint8_t nw, uint8_t n,    uint8_t ne,
-        uint8_t w,  uint8_t self, uint8_t e,
-        uint8_t sw, uint8_t s,    uint8_t se
-) {
-    const uint64_t key = ((uint64_t) nw << 56) |
-                   ((uint64_t) n  << 48) |
-                   ((uint64_t) ne << 40) |
-                   ((uint64_t) w  << 32) |
-                   ((uint64_t) e  << 24) |
-                   ((uint64_t) sw << 16) |
-                   ((uint64_t) s  << 8)  |
-                   (uint64_t) se;
-
-    auto& m = cache[self];
-    auto it = m.find(key);
-    if (it == m.end()) {
-        it = m.try_emplace(key, eval(nw, n, ne, w, self, e, sw, s, se)).first;
-    }
-
-    return it->second;
-}
-
 uint8_t Rule::eval(
         uint8_t nw, uint8_t n,    uint8_t ne,
         uint8_t w,  uint8_t self, uint8_t e,

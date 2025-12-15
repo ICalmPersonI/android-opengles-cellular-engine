@@ -5,7 +5,7 @@
 #include <utility>
 #include <vector>
 #include "../shared_constants.h"
-#include <ankerl/unordered_dense.h>
+#include "flat_hash_map.h"
 
 enum class OpCode {
     WithSelf,
@@ -52,8 +52,11 @@ struct Instruction {
 };
 
 class Rule {
+    static const uint32_t CACHE_SIZE = 256;
+
     const std::vector<Instruction> code;
-    ankerl::unordered_dense::map<uint64_t, uint8_t> cache[CELL_STATES_NUMBER];
+
+    ska::flat_hash_map<uint64_t, uint8_t> cache[CACHE_SIZE];
 
     uint8_t eval(
             uint8_t nw, uint8_t n,    uint8_t ne,
@@ -61,12 +64,35 @@ class Rule {
             uint8_t sw, uint8_t s,    uint8_t se
     );
 
+    static inline uint64_t makeKey(
+            uint8_t nw, uint8_t n, uint8_t ne,
+            uint8_t w,              uint8_t e,
+            uint8_t sw, uint8_t s, uint8_t se
+    ) {
+        return (uint64_t(nw) << 56) |
+                (uint64_t(n) << 48) |
+                (uint64_t(ne)<< 40) |
+                (uint64_t(w) << 32) |
+                (uint64_t(e) << 24) |
+                (uint64_t(sw) << 16) |
+                (uint64_t(s) << 8) |
+                uint64_t(se);
+    }
+
 public:
-    uint8_t nextState(
+    inline uint8_t nextState(
             uint8_t nw, uint8_t n,    uint8_t ne,
             uint8_t w,  uint8_t self, uint8_t e,
             uint8_t sw, uint8_t s,    uint8_t se
-    );
+    ) {
+        uint64_t key = makeKey(nw, n, ne, w, e, sw, s, se);
+        auto& m = cache[self];
+        auto it = m.find(key);
+        if (it == m.end()) {
+            it = m.emplace(key, eval(nw, n, ne, w, self, e, sw, s, se)).first;
+        }
+        return it->second;
+    }
 
     explicit Rule(std::vector<Instruction> code) : code(std::move(code)) { }
 };

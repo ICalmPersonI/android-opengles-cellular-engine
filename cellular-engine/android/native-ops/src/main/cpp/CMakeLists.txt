@@ -15,15 +15,6 @@ set(FETCHCONTENT_BASE_DIR
         ${CMAKE_SOURCE_DIR}/.deps
 )
 
-include(FetchContent)
-
-FetchContent_Declare(
-        unordered_dense
-        GIT_REPOSITORY https://github.com/martinus/unordered_dense.git
-        GIT_TAG v4.8.1
-)
-FetchContent_MakeAvailable(unordered_dense)
-
 # Creates and names a library, sets it as either STATIC
 # or SHARED, and provides the relative paths to its source nodes.
 # You can define multiple libraries, and CMake builds them for you.
@@ -48,6 +39,7 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         spatial_grid_processor/spatial_grid_utils.cpp
         rule/rule.h
         rule/rule.cpp
+        rule/flat_hash_map.h
 )
 
 # Specifies libraries CMake should link to your target library. You
@@ -57,7 +49,6 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
         # List libraries link to the target library
         android
         log
-        unordered_dense
 )
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math -Rpass=loop-vectorize -Rpass-missed=loop-vectorize")
