@@ -10,6 +10,5 @@ public interface SpatialGridProcessor {
             int widthInChunk, int heightInChunks,
             Rule rule
     );
-
     void destroy();
 }

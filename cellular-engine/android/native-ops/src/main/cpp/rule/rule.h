@@ -4,22 +4,24 @@
 #include <cstdint>
 #include <utility>
 #include <vector>
+#include <android/log.h>
 #include "../shared_constants.h"
-#include "flat_hash_map.h"
+#include "../.deps/flat_hash_map.h"
+#include "../.deps/dynamic_fph_table.h"
 
-enum class OpCode {
-    WithSelf,
-    CountNeighbors,
+enum class OpCode : uint8_t {
+    WithSelf = 0,
+    CountNeighbors = 1,
 
-    Shl,
-    Or,
+    Shl = 2,
+    Or = 3,
 
-    PlusSelf,
-    Returns,
+    PlusSelf = 4,
+    Returns = 5,
 
-    IsIn,
+    IsIn = 6,
 
-    End
+    End = 7
 };
 
 static constexpr OpCode OP_CODE_VALUES[] = {
@@ -33,68 +35,104 @@ static constexpr OpCode OP_CODE_VALUES[] = {
         OpCode::End
 };
 
-struct Instruction {
-    OpCode op;
-    uint8_t arg = -1;
-    std::vector<uint8_t> vec;
-    uint8_t jumpTarget = -1;
+struct InstructionHot {
+    const OpCode op;
+    const uint8_t arg = -1;
 
-    explicit Instruction(OpCode op) : op(op) { }
+    explicit InstructionHot(OpCode op) : op(op) { }
+    explicit InstructionHot(OpCode op, uint8_t arg) : op(op), arg(arg) { }
+};
 
-    explicit Instruction(
-            OpCode op, uint8_t arg, uint8_t jumpTarget
-    ) : op(op), arg(arg), jumpTarget(jumpTarget) { }
+struct InstructionCold {
+    uint8_t is_in[UINT8_MAX] { };
+    const uint8_t jumpTarget = -1;
 
-    explicit Instruction(
-            OpCode op, uint8_t arg,
-            std::vector<uint8_t> vec, uint8_t jumpTarget
-            ) : op(op), arg(arg), vec(std::move(vec)), jumpTarget(jumpTarget) { }
+    explicit InstructionCold(const std::vector<uint8_t>& vec, uint8_t jumpTarget) : jumpTarget(jumpTarget)  {
+        for (unsigned char i : vec) {
+            is_in[i] = true;
+        }
+    }
 };
 
 class Rule {
-    static const uint32_t CACHE_SIZE = 256;
-
-    const std::vector<Instruction> code;
-
-    ska::flat_hash_map<uint64_t, uint8_t> cache[CACHE_SIZE];
-
-    uint8_t eval(
-            uint8_t nw, uint8_t n,    uint8_t ne,
-            uint8_t w,  uint8_t self, uint8_t e,
-            uint8_t sw, uint8_t s,    uint8_t se
-    );
-
-    static inline uint64_t makeKey(
-            uint8_t nw, uint8_t n, uint8_t ne,
-            uint8_t w,              uint8_t e,
-            uint8_t sw, uint8_t s, uint8_t se
-    ) {
-        return (uint64_t(nw) << 56) |
-                (uint64_t(n) << 48) |
-                (uint64_t(ne)<< 40) |
-                (uint64_t(w) << 32) |
-                (uint64_t(e) << 24) |
-                (uint64_t(sw) << 16) |
-                (uint64_t(s) << 8) |
-                uint64_t(se);
-    }
-
+    const std::vector<InstructionHot> code_hot;
+    const std::vector<InstructionCold> code_cold;
+    const std::vector<uint8_t> cold_index;
 public:
-    inline uint8_t nextState(
+
+    explicit Rule(
+            const std::vector<InstructionHot>& code_hot,
+            const std::vector<InstructionCold>& code_cold,
+            const std::vector<uint8_t>& cold_index
+    ) : code_hot(code_hot), code_cold(code_cold), cold_index(cold_index) { }
+
+
+    inline uint8_t eval(
             uint8_t nw, uint8_t n,    uint8_t ne,
             uint8_t w,  uint8_t self, uint8_t e,
             uint8_t sw, uint8_t s,    uint8_t se
     ) {
-        uint64_t key = makeKey(nw, n, ne, w, e, sw, s, se);
-        auto& m = cache[self];
-        auto it = m.find(key);
-        if (it == m.end()) {
-            it = m.emplace(key, eval(nw, n, ne, w, self, e, sw, s, se)).first;
+        const static void* dispatch_table[] = {
+                &&op_withself,        // 0
+                &&op_countneighbors,  // 1
+                &&op_shl,             // 2
+                &&op_or,              // 3
+                &&op_plusself,        // 4
+                &&op_returns,         // 5
+                &&op_isin,            // 6
+                &&op_end              // 7
+        };
+
+        const uint8_t dnw = nw & 1, dn = n & 1, dne = ne & 1;
+        const uint8_t dw = w & 1,  dself = self & 1, de = e & 1;
+        const uint8_t dsw = sw & 1, ds = s & 1,    dse = se & 1;
+
+        uint8_t curr = 0;
+        uint32_t pc = 0;
+
+        goto *dispatch_table[static_cast<uint8_t>(code_hot[pc].op)];
+
+        op_end: return curr;
+        op_returns: return code_hot[pc].arg;
+
+        op_withself: {
+            curr = self;
+            pc++;
+            goto *dispatch_table[static_cast<uint8_t>(code_hot[pc].op)];
         }
-        return it->second;
+
+        op_countneighbors: {
+            curr = dnw + dn + dne + dw + de + dsw + ds + dse;
+            pc++;
+            goto *dispatch_table[static_cast<uint8_t>(code_hot[pc].op)];
+        }
+
+        op_plusself: {
+            curr += dself;
+            pc++;
+            goto *dispatch_table[static_cast<uint8_t>(code_hot[pc].op)];
+        }
+
+        op_shl: {
+            curr <<= code_hot[pc].arg;
+            pc++;
+            goto *dispatch_table[static_cast<uint8_t>(code_hot[pc].op)];
+        }
+
+        op_or: {
+            curr |= code_hot[pc].arg;
+            pc++;
+            goto *dispatch_table[static_cast<uint8_t>(code_hot[pc].op)];
+        }
+
+        op_isin: {
+            pc = code_cold[cold_index[pc]].is_in[curr] ? pc + 1 : code_cold[cold_index[pc]].jumpTarget;
+            goto *dispatch_table[static_cast<uint8_t>(code_hot[pc].op)];
+        }
+
+        return curr;
     }
 
-    explicit Rule(std::vector<Instruction> code) : code(std::move(code)) { }
 };
 
 

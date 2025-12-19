@@ -5,21 +5,21 @@
 #include "extended_chunk.h"
 #include "../rule/rule.h"
 
-void SpatialGridProcessor::fillExtendedChunk(const uint8_t* read_buffer) {
-    extendedChunk.fillTopLeftRegion(read_buffer, top_left_chunk_offset);
-    extendedChunk.fillTopRegion(read_buffer, top_chunk_offset);
-    extendedChunk.fillTopRightRegion(read_buffer, top_right_chunk_offset);
+void SpatialGridProcessor::fill_extended_chunk(const uint8_t* read_buffer, uint8_t* back_is_dirty) {
+    extended_chunk.fillTopLeftRegion(read_buffer, top_left_chunk_offset);
+    extended_chunk.fillTopRegion(read_buffer, top_chunk_offset);
+    extended_chunk.fillTopRightRegion(read_buffer, top_right_chunk_offset);
 
-    extendedChunk.fillLeftRegion(read_buffer, left_chunk_offset);
-    extendedChunk.fillCenterRegion(read_buffer, center_chunk_offset);
-    extendedChunk.fillRightRegion(read_buffer, right_chunk_offset);
+    extended_chunk.fillLeftRegion(read_buffer, left_chunk_offset);
+    extended_chunk.fillCenterRegion(read_buffer, center_chunk_offset, back_is_dirty);
+    extended_chunk.fillRightRegion(read_buffer, right_chunk_offset);
 
-    extendedChunk.fillBottomLeftRegion(read_buffer, bottom_left_chunk_offset);
-    extendedChunk.fillBottomRegion(read_buffer, bottom_chunk_offset);
-    extendedChunk.fillBottomRightRegion(read_buffer, bottom_right_chunk_offset);
+    extended_chunk.fillBottomLeftRegion(read_buffer, bottom_left_chunk_offset);
+    extended_chunk.fillBottomRegion(read_buffer, bottom_chunk_offset);
+    extended_chunk.fillBottomRightRegion(read_buffer, bottom_right_chunk_offset);
 }
 
-void SpatialGridProcessor::determineOffsets(uint32_t centerChunkIndex, uint32_t chunkX, uint32_t chunkY,uint32_t widthInChunks, uint32_t heightInChunks) {
+void SpatialGridProcessor::determine_offsets(uint32_t centerChunkIndex, uint32_t chunkX, uint32_t chunkY, uint32_t widthInChunks, uint32_t heightInChunks) {
     uint32_t lx = (chunkX - 1 + widthInChunks) % widthInChunks,   x = chunkX, rx = (chunkX + 1 + widthInChunks) % widthInChunks;
     uint32_t ty = (chunkY - 1 + heightInChunks) % heightInChunks, y = chunkY, by = (chunkY + 1 + heightInChunks) % heightInChunks;
 
@@ -36,10 +36,13 @@ void SpatialGridProcessor::determineOffsets(uint32_t centerChunkIndex, uint32_t 
     bottom_right_chunk_offset = (by * widthInChunks + rx) << FLAT_CHUNK_SIZE_LOG2;
 }
 
-void SpatialGridProcessor::processExtendedChunk(uint8_t* back_buffer, uint8_t* back_is_dirty, uint32_t* cell_state_count_buffer, Rule* rule) {
-    bool* candidates = extendedChunk.candidates;
-    const uint8_t* values = extendedChunk.values;
-    const uint32_t* indices = extendedChunk.indices;
+void SpatialGridProcessor::process_extended_chunk(uint8_t* back_buffer, uint32_t* cell_state_count_buffer) {
+    uint8_t* values = extended_chunk.values;
+    values_texture.fill(values);
+    ndc.compute();
+    fbo.read(back_buffer + center_chunk_offset);
+
+    /*
     for (uint32_t i = 0; i < FLAT_EXTENDED_CHUNK_SIZE; i++) {
         if (!candidates[i]) continue;
 
@@ -49,7 +52,7 @@ void SpatialGridProcessor::processExtendedChunk(uint8_t* back_buffer, uint8_t* b
         uint8_t w  = values[i + W],  self = values[i],     e  = values[i + E];
         uint8_t sw = values[i + SW], s    = values[i + S], se = values[i + SE];
 
-        uint8_t next_state = rule->nextState(
+        uint8_t next_state = rule->eval(
                 nw, n, ne,
                 w, self, e,
                 sw, s, se
@@ -64,6 +67,7 @@ void SpatialGridProcessor::processExtendedChunk(uint8_t* back_buffer, uint8_t* b
 
         candidates[i] = false;
     }
+     */
 
 }
 
@@ -77,12 +81,12 @@ void SpatialGridProcessor::process(
         uint32_t row = chunk_y * width_in_chunks;
         for (uint32_t chunk_x = 0; chunk_x < width_in_chunks; chunk_x++) {
             uint32_t chunk_index = row + chunk_x;
-            if (read_is_stable_buffer[chunk_index]) continue;
+            //if (read_is_stable_buffer[chunk_index]) continue;
 
-            determineOffsets(chunk_index, chunk_x, chunk_y, width_in_chunks, height_in_chunks);
-            fillExtendedChunk(read_buffer);
+            determine_offsets(chunk_index, chunk_x, chunk_y, width_in_chunks, height_in_chunks);
+            fill_extended_chunk(read_buffer, back_is_dirty_buffer);
 
-            processExtendedChunk(back_buffer, back_is_dirty_buffer, cell_state_count_buffer, rule);
+            process_extended_chunk(back_buffer, cell_state_count_buffer);
         }
     }
 }

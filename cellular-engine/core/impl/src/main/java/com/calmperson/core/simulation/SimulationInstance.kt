@@ -8,9 +8,12 @@ import com.calmperson.core.simulation.inputbuffer.SimulationInputTripleBuffer
 import com.calmperson.core.spatialgrid.MutableSpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.rule.api.Rule
-import com.calmperson.spatial_grid_processor.SpatialGridProcessor
+import com.calmperson.spatial_grid_processor.SpatialGridProcessorFactory
 import com.calmperson.spatial_grid_processor.SpatialGridUtils
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.newSingleThreadContext
 import java.util.UUID
 import kotlin.math.ceil
 import kotlin.random.Random
@@ -27,18 +30,18 @@ public class SimulationInstance : Simulation {
     public override val cellStateRegistry: CellStateRegistryImpl
 
     private var rule: Rule
-    private val spatialGridProcessor: SpatialGridProcessor
     private val simulationController: SimulationController
 
     private val statisticsBroadcast: SimulationStatisticsBroadcast
 
+    @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
     public constructor(
         id: UUID,
         width: Int, height: Int,
-        spatialGridProcessor: SpatialGridProcessor,
+        spatialGridProcessorFactory: SpatialGridProcessorFactory,
         spatialGridUtils: SpatialGridUtils,
         rule: Rule,
-        coroutineScope: CoroutineScope,
+        coroutineScope: CoroutineScope
     ) {
         this.id = id
 
@@ -56,10 +59,10 @@ public class SimulationInstance : Simulation {
         this.rule = rule
         this.statisticsBroadcast = SimulationStatisticsBroadcast()
 
-        this.spatialGridProcessor = spatialGridProcessor
         this.simulationController = SimulationController(
+            newSingleThreadContext("Simulation №$id Thread."),
             coroutineScope, spatialGridTripleBuffer,
-            spatialGridProcessor, statisticsBroadcast,
+            spatialGridProcessorFactory, statisticsBroadcast,
             rule
         )
 
@@ -159,7 +162,6 @@ public class SimulationInstance : Simulation {
         simulationController.dispose()
         inputBufferTripleBuffer.dispose()
         spatialGridTripleBuffer.dispose()
-        spatialGridProcessor.destroy()
         rule.destroy()
         System.gc()
     }

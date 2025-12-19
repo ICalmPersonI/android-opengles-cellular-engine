@@ -14,7 +14,6 @@ project("android_native_ops")
 set(FETCHCONTENT_BASE_DIR
         ${CMAKE_SOURCE_DIR}/.deps
 )
-
 # Creates and names a library, sets it as either STATIC
 # or SHARED, and provides the relative paths to its source nodes.
 # You can define multiple libraries, and CMake builds them for you.
@@ -28,25 +27,30 @@ set(FETCHCONTENT_BASE_DIR
 # System.loadLibrary() and pass the name of the library defined here;
 # for GameActivity/NativeActivity derived applications, the same library name must be
 # used in the AndroidManifest.xml file.
+
 add_library(${CMAKE_PROJECT_NAME} SHARED
         # List C/C++ source files with relative paths to this CMakeLists.txt.
         shared_constants.h
         color_indices_texture_buffer_updater/color_indices_texture_buffer_updater.cpp
         spatial_grid_processor/extended_chunk.h
         spatial_grid_processor/extended_chunk.cpp
-        spatial_grid_processor/spatial_grid_processor.h
         spatial_grid_processor/spatial_grid_processor.cpp
         spatial_grid_processor/spatial_grid_utils.cpp
         rule/rule.h
         rule/rule.cpp
-        rule/flat_hash_map.h
+        open_gl/open_gl_utils.h
+        .deps/
 )
+
+find_library(EGL_LIB EGL)
+find_library(GLESv3_LIB GLESv3)
 
 # Specifies libraries CMake should link to your target library. You
 # can link libraries from various origins, such as libraries defined in this
 # build script, prebuilt third-party libraries, or Android system libraries.
 target_link_libraries(${CMAKE_PROJECT_NAME}
-        # List libraries link to the target library
+        ${EGL_LIB}
+        ${GLESv3_LIB}
         android
         log
 )
@@ -58,7 +62,3 @@ set(CMAKE_BUILD_TYPE Release)
 # set(CMAKE_BUILD_TYPE Debug)
 # set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g")
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
-
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)

@@ -12,8 +12,10 @@ import com.calmperson.rule.RuleBuilderImpl.Companion.withSelf
 import com.calmperson.rule.RuleBuilderImpl.Companion.returns
 import com.calmperson.rule.api.Rule
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 
@@ -39,6 +41,10 @@ public class CellularFieldFragmentViewModel @Inject constructor(
 
     init {
         val rule: Rule = RuleInstance(
+            countNeighbors().plusSelf().shl(0).shl(0).shl(0).shl(0).shl(0).shl(0).build()
+        )
+        /*
+        val rule: Rule = RuleInstance(
             countNeighbors().plusSelf().isIn(
                 array = byteArrayOf(0, 1, 2, 3, 5),
                 thenBranch = withSelf().shl(1).or(0),
@@ -49,6 +55,8 @@ public class CellularFieldFragmentViewModel @Inject constructor(
                 )
             ).build()
         )
+
+         */
 
         val id = createSimulation(0, 0, 2000, 2000, rule)
         val simulation = simulationManager.get(id)!!
@@ -112,6 +120,7 @@ public class CellularFieldFragmentViewModel @Inject constructor(
     }
 
     override fun onCleared() {
+        simulationManager.dispose()
         super.onCleared()
     }
 

@@ -2,57 +2,7 @@
 #include <vector>
 #include <jni.h>
 #include "rule.h"
-
-uint8_t Rule::eval(
-        uint8_t nw, uint8_t n,    uint8_t ne,
-        uint8_t w,  uint8_t self, uint8_t e,
-        uint8_t sw, uint8_t s,    uint8_t se
-) {
-    uint8_t curr = 0;
-    uint32_t pc = 0;
-    uint32_t size = code.size();
-    while (pc < size) {
-        const auto& ins = code[pc];
-        switch (ins.op) {
-            case OpCode::End:
-                return curr;
-
-            case OpCode::WithSelf:
-                curr = (self & 1);
-                pc++;
-                break;
-
-            case OpCode::CountNeighbors:
-                curr = (nw & 1) + (n & 1) + (ne & 1) + (w & 1) + (e & 1) + (sw & 1) + (s & 1) + (se & 1);
-                pc++;
-                break;
-
-            case OpCode::Returns:
-                return ins.arg;
-
-            case OpCode::PlusSelf:
-                curr += (self & 1);
-                pc++;
-                break;
-
-            case OpCode::Shl:
-                curr <<= ins.arg;
-                pc++;
-                break;
-
-            case OpCode::Or:
-                curr |= ins.arg;
-                pc++;
-                break;
-
-            case OpCode::IsIn:
-                pc = std::find(ins.vec.begin(), ins.vec.end(), curr) != ins.vec.end() ? pc + 1 : ins.jumpTarget;
-                break;
-        }
-    }
-
-    return curr;
-}
+#include <android/log.h>
 
 extern "C"
 JNIEXPORT jlong JNICALL
@@ -62,7 +12,9 @@ Java_com_calmperson_native_1ops_RuleInstance_create(
 ) {
     auto instr_array = static_cast<jobjectArray>(java_instruction_array);
 
-    std::vector<Instruction> code;
+    std::vector<InstructionHot> code_hot;
+    std::vector<InstructionCold> code_cold;
+    std::vector<uint8_t> cold_index;
     for (jsize i = 0; i < env->GetArrayLength(instr_array); i++) {
         jobject instructionObj = env->GetObjectArrayElement(instr_array, i);
         jclass instructionClass = env->GetObjectClass(instructionObj);
@@ -79,16 +31,22 @@ Java_com_calmperson_native_1ops_RuleInstance_create(
         jmethodID getJumpTargetId = env->GetMethodID(instructionClass, "getJumpTarget", "()I");
         uint8_t jumpTarget = env->CallIntMethod(instructionObj, getJumpTargetId);
 
-        jsize length = env->GetArrayLength(arr);
-        std::vector<uint8_t> vec(length);
-        env->GetByteArrayRegion(arr, 0, length, reinterpret_cast<jbyte*>(vec.data()));
+        code_hot.emplace_back(OP_CODE_VALUES[opValue], arg);
 
-        code.emplace_back(OP_CODE_VALUES[opValue], arg, vec, jumpTarget);
+        jsize length = env->GetArrayLength(arr);
+        if (length > 0) {
+            std::vector<uint8_t> vec(length);
+            env->GetByteArrayRegion(arr, 0, length, reinterpret_cast<jbyte*>(vec.data()));
+            code_cold.emplace_back(vec, jumpTarget);
+            cold_index.push_back(code_cold.size() - 1);
+        } else {
+            cold_index.push_back(0);
+        }
 
         env->DeleteLocalRef(instructionObj);
     }
 
-    return reinterpret_cast<jlong>(new Rule(code));
+    return reinterpret_cast<jlong>(new Rule(code_hot, code_cold, cold_index));
 }
 
 extern "C"

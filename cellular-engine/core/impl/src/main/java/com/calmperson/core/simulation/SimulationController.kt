@@ -7,8 +7,9 @@ import com.calmperson.core.spatialgrid.SpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.rule.api.Rule
 import com.calmperson.spatial_grid_processor.SpatialGridProcessor
+import com.calmperson.spatial_grid_processor.SpatialGridProcessorFactory
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExecutorCoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -18,9 +19,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureTimeMillis
 
 public class SimulationController(
+    private val dispatcher: ExecutorCoroutineDispatcher,
     private val coroutineScope: CoroutineScope,
     private val tripleBuffer: SpatialGridTripleBuffer,
-    private val spatialGridProcessor: SpatialGridProcessor,
+    private val spatialGridProcessorFactory: SpatialGridProcessorFactory,
     private val statisticsBroadcast: SimulationStatisticsBroadcast,
     private var rule: Rule
 ) {
@@ -32,6 +34,7 @@ public class SimulationController(
 
     private val stateCountBuffer = ByteBuffer.allocateDirect(CELL_STATES_NUMBER * Int.SIZE_BYTES).order(ByteOrder.nativeOrder())
 
+    private var spatialGridProcessor: SpatialGridProcessor? = null
     private var job: Job? = null
     private var delayDuration: Long = BASE_DELAY_DURATION
 
@@ -42,7 +45,11 @@ public class SimulationController(
     public fun start() {
         if (_isRunning.get()) return
         _isRunning.set(true)
-        job = coroutineScope.launch(Dispatchers.Default) {
+        job = coroutineScope.launch(dispatcher) {
+
+            if (spatialGridProcessor == null) {
+                spatialGridProcessor = spatialGridProcessorFactory.create()
+            }
 
             while (_isRunning.get()) {
                 tripleBuffer.back.clear()
@@ -70,6 +77,7 @@ public class SimulationController(
     public fun dispose() {
         _isRunning.set(false)
         job?.cancel()
+        spatialGridProcessor?.destroy()
     }
 
     private fun gen() {
@@ -85,7 +93,7 @@ public class SimulationController(
         val back = backBuffer.chunksBuffer
         val backIsDirty = backBuffer.isDirtyBuffer
 
-        spatialGridProcessor.process(
+        spatialGridProcessor?.process(
             read, readIsStable, back, backIsDirty, stateCountBuffer,
             widthInChunks, heightInChunks,
             rule,
