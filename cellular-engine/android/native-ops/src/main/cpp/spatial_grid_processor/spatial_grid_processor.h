@@ -108,7 +108,7 @@ namespace spatial_grid_processor {
                                           shader(open_gl::ShaderProgram(VERTEX_SHADER, FRAGMENT_SHADER))
         {
             values_texture_handle = texture_pool.create([](){
-                return new open_gl::Texture(INPUT_TEXTURE_SIZE, GL_R8UI,GL_RED_INTEGER);
+                return new open_gl::Texture(INPUT_TEXTURE_SIZE, INPUT_TEXTURE_SIZE, GL_R8UI,GL_RED_INTEGER);
             });
             fbo.bind();
             quad.bind();

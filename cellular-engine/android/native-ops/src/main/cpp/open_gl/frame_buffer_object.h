@@ -14,7 +14,7 @@ namespace open_gl {
         open_gl::Texture texture;
 
     public:
-        explicit FrameBufferObject(GLsizei size, GLint internal_format, GLenum format) : texture(Texture(size, internal_format, format)) {
+        explicit FrameBufferObject(GLsizei size, GLint internal_format, GLenum format) : texture(Texture(size, size, internal_format, format)) {
             glGenFramebuffers(1, &handle);
             glBindFramebuffer(GL_FRAMEBUFFER, handle);
             glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
@@ -26,8 +26,9 @@ namespace open_gl {
         }
 
         void read(uint8_t* dst) const {
-            GLsizei size = texture.get_size();
-            glReadPixels(0, 0, size, size, GL_RED_INTEGER, GL_UNSIGNED_BYTE, dst);
+            GLsizei width = texture.get_width();
+            GLsizei height = texture.get_height();
+            glReadPixels(0, 0, width, height, GL_RED_INTEGER, GL_UNSIGNED_BYTE, dst);
         }
 
         void bind() const {
