@@ -3,7 +3,12 @@
 
 #include "extended_chunk.h"
 #include "../rule/rule.h"
-#include "../open_gl/open_gl_utils.h"
+#include "../open_gl/open_gl_context.h"
+#include "../open_gl/frame_buffer_object.h"
+#include "../open_gl/shader_program.h"
+#include "../open_gl/quad.h"
+#include "../open_gl/texture_pool.h"
+#include "../open_gl/texture.h"
 
 constexpr const static char* VERTEX_SHADER = R"(#version 300 es
 layout(location = 0) in vec2 aPos;
@@ -65,54 +70,61 @@ void main() {
 }
 )";
 
-constexpr const static uint16_t INPUT_TEXTURE_SIZE = EXTENDED_CHUNK_SIZE;
-constexpr const static uint16_t OUTPUT_TEXTURE_SIZE = CHUNK_SIZE;
+namespace spatial_grid_processor {
 
-class SpatialGridProcessor {
-    uint32_t top_left_chunk_offset;
-    uint32_t top_chunk_offset;
-    uint32_t top_right_chunk_offset;
+    constexpr const static uint16_t INPUT_TEXTURE_SIZE = EXTENDED_CHUNK_SIZE;
+    constexpr const static uint16_t OUTPUT_TEXTURE_SIZE = CHUNK_SIZE;
 
-    uint32_t left_chunk_offset;
-    uint32_t center_chunk_offset;
-    uint32_t right_chunk_offset;
+    class SpatialGridProcessor {
+        uint32_t top_left_chunk_offset;
+        uint32_t top_chunk_offset;
+        uint32_t top_right_chunk_offset;
 
-    uint32_t bottom_left_chunk_offset;
-    uint32_t bottom_chunk_offset;
-    uint32_t bottom_right_chunk_offset;
+        uint32_t left_chunk_offset;
+        uint32_t center_chunk_offset;
+        uint32_t right_chunk_offset;
 
-    ExtendedChunk extended_chunk;
+        uint32_t bottom_left_chunk_offset;
+        uint32_t bottom_chunk_offset;
+        uint32_t bottom_right_chunk_offset;
 
-    OpenGlContext gl_context;
-    FrameBufferObject fbo;
-    Texture values_texture;
-    ShaderProgram shader;
-    NDC ndc;
+        ExtendedChunk extended_chunk;
 
-    void fill_extended_chunk(const uint8_t* read_buffer, uint8_t* back_is_dirty);
-    void determine_offsets(uint32_t centerChunkIndex, uint32_t chunkX, uint32_t chunkY, uint32_t widthInChunks, uint32_t heightInChunks);
-    void process_extended_chunk(uint8_t* back_buffer, uint32_t* cell_state_count_buffer);
+        open_gl::OpenGlContext gl_context;
+        open_gl::FrameBufferObject fbo;
+        open_gl::TexturePool texture_pool;
+        open_gl::ShaderProgram shader;
+        open_gl::Quad quad;
 
-public:
-    explicit SpatialGridProcessor() : fbo(FrameBufferObject(OUTPUT_TEXTURE_SIZE, GL_R8UI, GL_RED_INTEGER)),
-                                      values_texture(INPUT_TEXTURE_SIZE, GL_R8UI, GL_RED_INTEGER),
-                                      shader(ShaderProgram(VERTEX_SHADER, FRAGMENT_SHADER))
-    {
-        fbo.bind();
-        values_texture.bind();
-        ndc.bind();
-        shader.bind();
-        glViewport(0, 0, INPUT_TEXTURE_SIZE, INPUT_TEXTURE_SIZE);
-        shader.set_uniform_i("u_values", 0);
-    }
+        GLint values_texture_handle;
 
-    void process(
-            const uint8_t* read_buffer, const uint8_t* read_is_stable_buffer,
-            uint8_t* back_buffer, uint8_t* back_is_dirty_buffer,
-            uint32_t height_in_chunks, uint32_t width_in_chunks,
-            uint32_t* cell_state_count_buffer, Rule* rule
-    );
+        void fill_extended_chunk(const uint8_t *read_buffer, uint8_t *back_is_dirty);
+        void determine_offsets(uint32_t centerChunkIndex, uint32_t chunkX, uint32_t chunkY, uint32_t widthInChunks, uint32_t heightInChunks);
+        void process_extended_chunk(uint8_t *back_buffer, uint32_t *cell_state_count_buffer);
 
-};
+    public:
+        explicit SpatialGridProcessor() : fbo(open_gl::FrameBufferObject(OUTPUT_TEXTURE_SIZE, GL_R8UI, GL_RED_INTEGER)),
+                                          texture_pool(),
+                                          shader(open_gl::ShaderProgram(VERTEX_SHADER, FRAGMENT_SHADER))
+        {
+            values_texture_handle = texture_pool.create([](){
+                return new open_gl::Texture(INPUT_TEXTURE_SIZE, GL_R8UI,GL_RED_INTEGER);
+            });
+            fbo.bind();
+            quad.bind();
+            shader.bind();
+            glViewport(0, 0, INPUT_TEXTURE_SIZE, INPUT_TEXTURE_SIZE);
+            shader.set_uniform_i("u_values", 0);
+        }
+
+        void process(
+                const uint8_t *read_buffer, const uint8_t *read_is_stable_buffer,
+                uint8_t *back_buffer, uint8_t *back_is_dirty_buffer,
+                uint32_t height_in_chunks, uint32_t width_in_chunks,
+                uint32_t *cell_state_count_buffer, Rule *rule
+        );
+
+    };
+}
 
 #endif //CELLULARAUTOMATON_SPATIAL_GRID_PROCESSOR_H

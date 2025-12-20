@@ -32,14 +32,19 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         # List C/C++ source files with relative paths to this CMakeLists.txt.
         shared_constants.h
         color_indices_texture_buffer_updater/color_indices_texture_buffer_updater.cpp
-        spatial_grid_processor/extended_chunk.h
-        spatial_grid_processor/extended_chunk.cpp
         spatial_grid_processor/spatial_grid_processor.cpp
+        spatial_grid_processor/spatial_grid_processor.h
+        spatial_grid_processor/extended_chunk.cpp
+        spatial_grid_processor/extended_chunk.h
         spatial_grid_processor/spatial_grid_utils.cpp
-        rule/rule.h
         rule/rule.cpp
-        open_gl/open_gl_utils.h
-        .deps/
+        rule/rule.h
+        open_gl/frame_buffer_object.h
+        open_gl/open_gl_context.h
+        open_gl/quad.h
+        open_gl/shader_program.h
+        open_gl/texture.h
+        open_gl/texture_pool.h
 )
 
 find_library(EGL_LIB EGL)
