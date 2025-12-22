@@ -35,7 +35,7 @@ namespace open_gl {
             glBindVertexArray(vao);
         }
 
-        static void compute() {
+        void compute() const {
             glDrawElements(GL_TRIANGLE_STRIP, 4, GL_UNSIGNED_SHORT, nullptr);
         }
 

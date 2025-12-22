@@ -45,6 +45,7 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         open_gl/shader_program.h
         open_gl/texture.h
         open_gl/texture_pool.h
+        open_gl/greedy_region_iterator.h
 )
 
 find_library(EGL_LIB EGL)

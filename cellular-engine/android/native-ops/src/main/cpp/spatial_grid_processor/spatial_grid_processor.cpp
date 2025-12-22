@@ -1,9 +1,14 @@
 #include <jni.h>
 #include <cstdint>
 #include <cstring>
+#include <vector>
 #include "spatial_grid_processor.h"
 #include "extended_chunk.h"
+#include "../open_gl/texture.h"
 #include "../rule/rule.h"
+#include <functional>
+#include <cmath>
+#include "../open_gl/greedy_region_iterator.h"
 
 namespace spatial_grid_processor {
 
@@ -39,13 +44,6 @@ namespace spatial_grid_processor {
     }
 
     void SpatialGridProcessor::process_extended_chunk(uint8_t* back_buffer, uint32_t* cell_state_count_buffer) {
-        uint8_t* values = extended_chunk.values;
-        auto values_texture = texture_pool.get(values_texture_handle);
-        values_texture->bind();
-        values_texture->fill(values);
-        quad.compute();
-        fbo.read(back_buffer + center_chunk_offset);
-
         /*
         for (uint32_t i = 0; i < FLAT_EXTENDED_CHUNK_SIZE; i++) {
             if (!candidates[i]) continue;
@@ -75,24 +73,79 @@ namespace spatial_grid_processor {
 
     }
 
+    void SpatialGridProcessor::process_region(
+            const uint8_t* read_buffer, uint8_t* back_buffer,
+            uint32_t height_in_chunks, uint32_t width_in_chunks
+    ) {
+
+        /*
+        uint32_t max_texture_size = gl_context.get_max_texture_size();
+
+        region_iterator.begin(
+                0, 0, width_in_chunks, height_in_chunks,
+                max_texture_size, max_texture_size
+        );
+
+        while (true) {
+            open_gl::GreedyRegionIterator::Region region = region_iterator.next();
+            if (region.isEnd) return;
+
+            const uint32_t start_x = region.start_x, start_y = region.start_y;
+            const uint32_t width = region.width, height = region.height;
+            const uint32_t width_in_pixels = width << CHUNK_SIZE_LOG2, height_in_pixels = height << CHUNK_SIZE_LOG2;
+
+
+            open_gl::Texture* in_texture = texture_pool.computeIfAbsent(
+                    width_in_pixels, height_in_pixels, std::vector<GLuint>(), [width_in_pixels, height_in_pixels](){
+                        return new open_gl::Texture(width_in_pixels, height_in_pixels, GL_R8UI, GL_RED_INTEGER);
+                    }
+            );
+            open_gl::Texture* out_texture = texture_pool.computeIfAbsent(
+                    width_in_pixels, height_in_pixels, std::vector<GLuint>(), [width_in_pixels, height_in_pixels](){
+                        return new open_gl::Texture(width_in_pixels, height_in_pixels, GL_R8UI, GL_RED_INTEGER);
+                    }
+            );
+
+
+            auto* in_buffer = in_texture->get_buffer();
+            in_texture->write(read_buffer);
+
+            cpy(
+                    read_buffer, start_y, start_x, width_in_chunks,
+                    in_buffer, 0, 0, width,
+                    width, height
+            );
+
+
+            in_texture->write();
+            open_gl::Quad::compute();
+
+            fbo.read();
+            auto* out_buffer = fbo.get_attached_texture_buffer();
+            fbo.read(back_buffer);
+
+            cpy(
+                    out_buffer, 0, 0, width_in_chunks,
+                    back_buffer, start_y, start_x, width,
+                    width, height
+            );
+
+        }
+        */
+    }
+
     void SpatialGridProcessor::process(
             const uint8_t* read_buffer, const uint8_t* read_is_stable_buffer,
             uint8_t* back_buffer, uint8_t* back_is_dirty_buffer,
             uint32_t height_in_chunks, uint32_t width_in_chunks,
             uint32_t* cell_state_count_buffer, Rule* rule
     ) {
-        for (uint32_t chunk_y = 0; chunk_y < height_in_chunks; chunk_y++) {
-            uint32_t row = chunk_y * width_in_chunks;
-            for (uint32_t chunk_x = 0; chunk_x < width_in_chunks; chunk_x++) {
-                uint32_t chunk_index = row + chunk_x;
-                //if (read_is_stable_buffer[chunk_index]) continue;
+        in_texture->bind();
+        in_texture->write(read_buffer);
 
-                determine_offsets(chunk_index, chunk_x, chunk_y, width_in_chunks, height_in_chunks);
-                fill_extended_chunk(read_buffer, back_is_dirty_buffer);
+        quad.compute();
 
-                process_extended_chunk(back_buffer, cell_state_count_buffer);
-            }
-        }
+        fbo.read(back_buffer);
     }
 }
 

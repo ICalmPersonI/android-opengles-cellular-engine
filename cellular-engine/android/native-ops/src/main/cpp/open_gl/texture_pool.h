@@ -4,6 +4,7 @@
 #include <GLES3/gl3.h>
 #include <unordered_map>
 #include <functional>
+#include <vector>
 #include "texture.h"
 
 namespace open_gl {
@@ -28,14 +29,17 @@ namespace open_gl {
         };
 
         std::unordered_map<GLuint, Texture*> by_handle;
-        std::unordered_map<Size, Texture*, SizeHash> by_size;
+        std::unordered_map<Size, std::vector<Texture*>, SizeHash> by_size;
 
     public:
-        GLuint create(std::function<open_gl::Texture*()> creator) {
+        GLuint create(const std::function<open_gl::Texture*()>& creator) {
             auto texture = creator();
             auto handle = texture->get_handle();
-            by_handle.emplace(handle, texture);
-            by_size.emplace(Size(*texture), texture);
+            auto result = by_handle.emplace(handle, texture);
+            if (result.second) {
+                Size key = Size(texture->get_width(), texture->get_height());
+                by_size[key].push_back(texture);
+            }
             return handle;
         }
 
@@ -47,23 +51,29 @@ namespace open_gl {
             return nullptr;
         }
 
-        Texture* computeIfAbsent(GLuint handle, std::function<open_gl::Texture*()> creator) {
+        Texture* computeIfAbsent(GLuint handle, const std::function<open_gl::Texture*()>& creator) {
             auto res = get(handle);
             if (res != nullptr) return res;
             return by_handle[create(creator)];
         }
 
-        Texture* get(uint32_t width, uint32_t height) {
+        Texture* get(uint32_t width, uint32_t height, const std::vector<GLuint>& except) {
             Size key = Size(width, height);
-            auto it = by_size.find(key);
-            if (it != by_size.end()) {
-                return it->second;
+            auto map_it = by_size.find(key);
+            if (map_it != by_size.end()) {
+                auto vec_it = std::find_if(
+                        map_it->second.begin(), map_it->second.end(),
+                        [except](Texture* txt) {
+                            return std::find(except.begin(), except.end(), txt->get_handle()) == except.end();
+                        }
+                );
+                return vec_it != map_it->second.end() ? *vec_it : nullptr;
             }
             return nullptr;
         }
 
-        Texture* computeIfAbsent(uint32_t width, uint32_t height, std::function<open_gl::Texture*()> creator) {
-            auto res = get(width, height);
+        Texture* computeIfAbsent(uint32_t width, uint32_t height, const std::vector<GLuint>& except, const std::function<open_gl::Texture*()>& creator) {
+            auto res = get(width, height, except);
             if (res != nullptr) return res;
             return by_handle[create(creator)];
         }
@@ -81,7 +91,11 @@ namespace open_gl {
         }
 
         ~TexturePool() {
-            by_size.clear();
+            for (auto it = by_size.begin(); it != by_size.end();) {
+                it->second.clear();
+                it = by_size.erase(it);
+            }
+
             for (auto it = by_handle.begin(); it != by_handle.end();) {
                 delete it->second;
                 it = by_handle.erase(it);

@@ -129,7 +129,7 @@ public class CellularField(
         Gdx.app.logLevel = Application.LOG_DEBUG
 
         Gdx.app.log(TAG, "GL Version: " + Gdx.gl.glGetString(GL20.GL_VERSION))
-        Gdx.app.log(TAG, "Max texture size: " + getMaxTextureSize())
+        Gdx.app.log(TAG, "Max attached_texture size: " + getMaxTextureSize())
 
 
         height = Gdx.graphics.height

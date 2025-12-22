@@ -9,6 +9,7 @@
 #include "../open_gl/quad.h"
 #include "../open_gl/texture_pool.h"
 #include "../open_gl/texture.h"
+#include "../open_gl/greedy_region_iterator.h"
 
 constexpr const static char* VERTEX_SHADER = R"(#version 300 es
 layout(location = 0) in vec2 aPos;
@@ -21,7 +22,7 @@ void main() {
 )";
 
 constexpr const static char* FRAGMENT_SHADER = R"(#version 300 es
-precision highp float;
+precision mediump float;
 
 in vec2 vUV;
 out uvec4 fragColor;
@@ -30,7 +31,8 @@ uniform lowp usampler2D u_values;
 
 void main() {
     ivec2 size = textureSize(u_values, 0);
-    ivec2 coord = ivec2(vUV * vec2(size)) + ivec2(2, 2);
+    //ivec2 coord = ivec2(vUV * vec2(size)) + ivec2(2, 2);
+    ivec2 coord = ivec2(vUV * vec2(size));
 
     uint self = texelFetch(u_values, ivec2(coord + ivec2(0, 0)), 0).r;
 
@@ -95,25 +97,30 @@ namespace spatial_grid_processor {
         open_gl::TexturePool texture_pool;
         open_gl::ShaderProgram shader;
         open_gl::Quad quad;
+        open_gl::GreedyRegionIterator region_iterator;
 
-        GLint values_texture_handle;
+        open_gl::Texture* in_texture;
+        open_gl::Texture* out_texture;
 
         void fill_extended_chunk(const uint8_t *read_buffer, uint8_t *back_is_dirty);
         void determine_offsets(uint32_t centerChunkIndex, uint32_t chunkX, uint32_t chunkY, uint32_t widthInChunks, uint32_t heightInChunks);
         void process_extended_chunk(uint8_t *back_buffer, uint32_t *cell_state_count_buffer);
+        void process_region(const uint8_t* read_buffer,uint8_t* back_buffer,uint32_t height_in_chunks, uint32_t width_in_chunks);
 
     public:
-        explicit SpatialGridProcessor() : fbo(open_gl::FrameBufferObject(OUTPUT_TEXTURE_SIZE, GL_R8UI, GL_RED_INTEGER)),
+        explicit SpatialGridProcessor() : fbo(),
                                           texture_pool(),
-                                          shader(open_gl::ShaderProgram(VERTEX_SHADER, FRAGMENT_SHADER))
+                                          shader(open_gl::ShaderProgram(VERTEX_SHADER, FRAGMENT_SHADER)),
+                                          region_iterator()
         {
-            values_texture_handle = texture_pool.create([](){
-                return new open_gl::Texture(INPUT_TEXTURE_SIZE, INPUT_TEXTURE_SIZE, GL_R8UI,GL_RED_INTEGER);
-            });
+            in_texture = new open_gl::Texture(2048, 2048, GL_R8UI, GL_RED_INTEGER);
+            out_texture = new open_gl::Texture(2048, 2048, GL_R8UI, GL_RED_INTEGER);
             fbo.bind();
+            fbo.attachTexture(out_texture);
             quad.bind();
             shader.bind();
-            glViewport(0, 0, INPUT_TEXTURE_SIZE, INPUT_TEXTURE_SIZE);
+            glViewport(0, 0, 2048, 2048);
+            in_texture->bind();
             shader.set_uniform_i("u_values", 0);
         }
 

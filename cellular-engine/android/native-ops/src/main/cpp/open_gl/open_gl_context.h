@@ -89,6 +89,10 @@ namespace open_gl {
             glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_texture_size);
         }
 
+        [[nodiscard]] uint32_t get_max_texture_size() const {
+            return max_texture_size;
+        }
+
         ~OpenGlContext() {
             eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
             eglDestroySurface(display, p_buffer);
