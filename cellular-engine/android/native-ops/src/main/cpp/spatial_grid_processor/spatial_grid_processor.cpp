@@ -140,12 +140,56 @@ namespace spatial_grid_processor {
             uint32_t height_in_chunks, uint32_t width_in_chunks,
             uint32_t* cell_state_count_buffer, Rule* rule
     ) {
-        in_texture->bind();
-        in_texture->write(read_buffer);
+        uint32_t max_texture_size = 1024;
 
-        quad.compute();
+        region_iterator.begin(
+                0, 0, width_in_chunks, height_in_chunks,
+                max_texture_size, max_texture_size
+        );
+        while (true) {
+            open_gl::GreedyRegionIterator::Region region = region_iterator.next();
+            if (region.isEnd) return;
 
-        fbo.read(back_buffer);
+            const uint32_t start_x = region.start_x, start_y = region.start_y;
+            const uint32_t region_width_in_chunks = region.width;
+            const uint32_t region_height_in_chunks = region.height;
+            const uint32_t region_width_in_pixels = region_width_in_chunks << CHUNK_SIZE_LOG2;
+            const uint32_t region_height_in_pixels = region_height_in_chunks << CHUNK_SIZE_LOG2;
+
+
+            open_gl::Texture *in_texture = texture_pool.computeIfAbsent(
+                    region_width_in_pixels, region_height_in_pixels, std::vector<GLuint>(),
+                    [region_width_in_pixels, region_height_in_pixels]() {
+                        return new open_gl::Texture(
+                                region_width_in_pixels, region_height_in_pixels,
+                                GL_R8UI,GL_RED_INTEGER
+                        );
+                    }
+            );
+            open_gl::Texture *out_texture = texture_pool.computeIfAbsent(
+                    region_width_in_pixels, region_height_in_pixels, std::vector<GLuint> { in_texture->get_handle() },
+                    [region_width_in_pixels, region_height_in_pixels]() {
+                        return new open_gl::Texture(
+                                region_width_in_pixels, region_height_in_pixels,
+                                GL_R8UI,GL_RED_INTEGER
+                        );
+                    }
+            );
+            in_texture->bind();
+            in_texture->write(
+                    read_buffer, start_x, start_y, width_in_chunks,
+                    region_width_in_chunks, region_height_in_chunks
+            );
+
+            fbo.attachTexture(out_texture);
+
+            quad.compute();
+
+            fbo.read(
+                    back_buffer, start_x, start_y, width_in_chunks,
+                    region_width_in_chunks, region_height_in_chunks
+            );
+        }
     }
 }
 

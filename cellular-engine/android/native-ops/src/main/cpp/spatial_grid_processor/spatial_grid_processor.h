@@ -99,9 +99,6 @@ namespace spatial_grid_processor {
         open_gl::Quad quad;
         open_gl::GreedyRegionIterator region_iterator;
 
-        open_gl::Texture* in_texture;
-        open_gl::Texture* out_texture;
-
         void fill_extended_chunk(const uint8_t *read_buffer, uint8_t *back_is_dirty);
         void determine_offsets(uint32_t centerChunkIndex, uint32_t chunkX, uint32_t chunkY, uint32_t widthInChunks, uint32_t heightInChunks);
         void process_extended_chunk(uint8_t *back_buffer, uint32_t *cell_state_count_buffer);
@@ -113,14 +110,10 @@ namespace spatial_grid_processor {
                                           shader(open_gl::ShaderProgram(VERTEX_SHADER, FRAGMENT_SHADER)),
                                           region_iterator()
         {
-            in_texture = new open_gl::Texture(2048, 2048, GL_R8UI, GL_RED_INTEGER);
-            out_texture = new open_gl::Texture(2048, 2048, GL_R8UI, GL_RED_INTEGER);
             fbo.bind();
-            fbo.attachTexture(out_texture);
             quad.bind();
             shader.bind();
             glViewport(0, 0, 2048, 2048);
-            in_texture->bind();
             shader.set_uniform_i("u_values", 0);
         }
 

@@ -13,8 +13,7 @@ namespace open_gl {
         GLuint handle;
         Texture* attached_texture;
 
-        /*
-        static void cpy_back(const uint8_t* src_buffer, uint32_t src_offset, uint8_t* dst_buffer, uint32_t dst_offset, uint32_t width) {
+        static void cpy(const uint8_t* src_buffer, uint32_t src_offset, uint8_t* dst_buffer, uint32_t dst_offset, uint32_t width) {
             uint32_t src = src_offset;
             uint32_t dst = dst_offset;
 
@@ -24,7 +23,6 @@ namespace open_gl {
                 dst += CHUNK_SIZE;
             }
         }
-         */
 
     public:
         explicit FrameBufferObject() {
@@ -44,24 +42,28 @@ namespace open_gl {
             }
         }
 
-        void read(uint8_t* dst) const {
+        void read(
+                uint8_t* dst, uint32_t dst_start_chunk_x, uint32_t dst_start_chunk_y, uint32_t dst_width_in_chunks,
+                uint32_t width_in_chunks, uint32_t height_in_chunks
+        ) const {
             GLsizei width = attached_texture->get_width();
             GLsizei height = attached_texture->get_height();
-            glReadPixels(0, 0, width, height, GL_RED_INTEGER, GL_UNSIGNED_BYTE, dst);
-
-            /*
             auto* attached_texture_buffer = attached_texture->get_buffer();
-            uint32_t width_in_chunks = width / CHUNK_SIZE;
-            for (uint32_t chunk_y = 0; chunk_y < width_in_chunks; chunk_y++) {
+            glReadPixels(0, 0, width, height, GL_RED_INTEGER, GL_UNSIGNED_BYTE, attached_texture_buffer);
+
+            for (uint32_t chunk_y = 0; chunk_y < height_in_chunks; chunk_y++) {
                 for (uint32_t chunk_x = 0; chunk_x < width_in_chunks; chunk_x++) {
 
-                    uint32_t src_offset = (chunk_y * CHUNK_SIZE) * width + (chunk_x * CHUNK_SIZE);
-                    uint32_t dst_offset = (chunk_y * width_in_chunks + chunk_x) << FLAT_CHUNK_SIZE_LOG2;
+                    uint32_t dst_chunk_x = dst_start_chunk_x + chunk_x;
+                    uint32_t dst_chunk_y = dst_start_chunk_y + chunk_y;
 
-                    cpy_back(attached_texture_buffer, src_offset, dst, dst_offset, width);
+                    uint32_t src_offset = (chunk_y * CHUNK_SIZE) * width + (chunk_x * CHUNK_SIZE);
+                    uint32_t dst_offset = (dst_chunk_y * dst_width_in_chunks + dst_chunk_x) << FLAT_CHUNK_SIZE_LOG2;
+
+                    cpy(attached_texture_buffer, src_offset, dst, dst_offset, width);
                 }
             }
-             */
+
         }
 
         ~FrameBufferObject() {

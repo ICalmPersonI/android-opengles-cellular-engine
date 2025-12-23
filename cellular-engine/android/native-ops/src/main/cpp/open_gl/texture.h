@@ -14,7 +14,8 @@ namespace open_gl {
         GLsizei width;
         GLsizei height;
 
-        /*
+        uint8_t* buffer;
+
         static void cpy(const uint8_t* src_buffer, uint32_t src_offset, uint8_t* dst_buffer, uint32_t dst_offset, uint32_t width) {
             uint32_t src = src_offset;
             uint32_t dst = dst_offset;
@@ -25,11 +26,12 @@ namespace open_gl {
                 dst += width;
             }
         }
-         */
 
     public:
 
         explicit Texture(uint32_t width, uint32_t height, GLint internal_format, GLenum format) : width(GLsizei(width)), height(GLsizei(height)), format(format) {
+            buffer = new uint8_t[width * height];
+
             glGenTextures(1, &handle);
             glBindTexture(GL_TEXTURE_2D, handle);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -42,8 +44,11 @@ namespace open_gl {
             glBindTexture(GL_TEXTURE_2D, handle);
         }
 
-        void write(const uint8_t* src) const {
-            /*
+        void write(
+                const uint8_t* src, uint32_t src_start_chunk_x, uint32_t src_start_chunk_y, uint32_t src_width_in_chunks,
+                uint32_t width_in_chunks, uint32_t height_in_chunks
+        ) const {
+
             for (uint32_t src_chunk_y = src_start_chunk_x; src_chunk_y < height_in_chunks; src_chunk_y++) {
                 for (uint32_t src_chunk_x = src_start_chunk_x; src_chunk_x < width_in_chunks; src_chunk_x++) {
                     uint32_t src_offset = (src_chunk_y * src_width_in_chunks + src_chunk_x) << FLAT_CHUNK_SIZE_LOG2;
@@ -55,8 +60,8 @@ namespace open_gl {
                     cpy(src, src_offset, buffer, dst_offset, width);
                 }
             }
-             */
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, format, GL_UNSIGNED_BYTE, src);
+
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, format, GL_UNSIGNED_BYTE, buffer);
         }
 
         [[nodiscard]] GLuint get_handle() const {
@@ -71,8 +76,13 @@ namespace open_gl {
             return height;
         }
 
+        [[nodiscard]] uint8_t* get_buffer() const {
+            return buffer;
+        }
+
         ~Texture() {
             glDeleteTextures(1, &handle);
+            delete buffer;
         }
     };
 
