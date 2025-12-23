@@ -49,7 +49,7 @@ namespace open_gl {
                 uint32_t width_in_chunks, uint32_t height_in_chunks
         ) const {
 
-            for (uint32_t src_chunk_y = src_start_chunk_x; src_chunk_y < height_in_chunks; src_chunk_y++) {
+            for (uint32_t src_chunk_y = src_start_chunk_y; src_chunk_y < height_in_chunks; src_chunk_y++) {
                 for (uint32_t src_chunk_x = src_start_chunk_x; src_chunk_x < width_in_chunks; src_chunk_x++) {
                     uint32_t src_offset = (src_chunk_y * src_width_in_chunks + src_chunk_x) << FLAT_CHUNK_SIZE_LOG2;
 

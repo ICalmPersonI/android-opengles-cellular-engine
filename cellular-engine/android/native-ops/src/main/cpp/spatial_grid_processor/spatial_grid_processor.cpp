@@ -6,9 +6,11 @@
 #include "extended_chunk.h"
 #include "../open_gl/texture.h"
 #include "../rule/rule.h"
+#include "../open_gl/greedy_region_iterator.h"
 #include <functional>
 #include <cmath>
-#include "../open_gl/greedy_region_iterator.h"
+#include <android/log.h>
+#include <optional>
 
 namespace spatial_grid_processor {
 
@@ -91,8 +93,8 @@ namespace spatial_grid_processor {
             if (region.isEnd) return;
 
             const uint32_t start_x = region.start_x, start_y = region.start_y;
-            const uint32_t width = region.width, height = region.height;
-            const uint32_t width_in_pixels = width << CHUNK_SIZE_LOG2, height_in_pixels = height << CHUNK_SIZE_LOG2;
+            const uint32_t total_width = region.total_width, total_height = region.total_height;
+            const uint32_t width_in_pixels = total_width << CHUNK_SIZE_LOG2, height_in_pixels = total_height << CHUNK_SIZE_LOG2;
 
 
             open_gl::Texture* in_texture = texture_pool.computeIfAbsent(
@@ -112,8 +114,8 @@ namespace spatial_grid_processor {
 
             cpy(
                     read_buffer, start_y, start_x, width_in_chunks,
-                    in_buffer, 0, 0, width,
-                    width, height
+                    in_buffer, 0, 0, total_width,
+                    total_width, total_height
             );
 
 
@@ -126,8 +128,8 @@ namespace spatial_grid_processor {
 
             cpy(
                     out_buffer, 0, 0, width_in_chunks,
-                    back_buffer, start_y, start_x, width,
-                    width, height
+                    back_buffer, start_y, start_x, total_width,
+                    total_width, total_height
             );
 
         }
@@ -140,15 +142,20 @@ namespace spatial_grid_processor {
             uint32_t height_in_chunks, uint32_t width_in_chunks,
             uint32_t* cell_state_count_buffer, Rule* rule
     ) {
-        uint32_t max_texture_size = 1024;
+        uint32_t max_region_width = 4;
+        uint32_t max_region_height = 2;
 
         region_iterator.begin(
-                0, 0, width_in_chunks, height_in_chunks,
-                max_texture_size, max_texture_size
+                0, 0, width_in_chunks - 1, height_in_chunks - 1,
+                max_region_width, max_region_height
         );
         while (true) {
-            open_gl::GreedyRegionIterator::Region region = region_iterator.next();
-            if (region.isEnd) return;
+            std::optional<open_gl::GreedyRegionIterator::Region> opt_region = region_iterator.next();
+            if (!opt_region.has_value()) return;
+
+            open_gl::GreedyRegionIterator::Region region = opt_region.value();
+            //__android_log_print(ANDROID_LOG_INFO, "Test", "%s", region.to_string().c_str());
+
 
             const uint32_t start_x = region.start_x, start_y = region.start_y;
             const uint32_t region_width_in_chunks = region.width;
@@ -175,6 +182,7 @@ namespace spatial_grid_processor {
                         );
                     }
             );
+
             in_texture->bind();
             in_texture->write(
                     read_buffer, start_x, start_y, width_in_chunks,
@@ -183,6 +191,7 @@ namespace spatial_grid_processor {
 
             fbo.attachTexture(out_texture);
 
+            gl_context.setViewport(0, 0, region_width_in_pixels, region_height_in_pixels);
             quad.compute();
 
             fbo.read(

@@ -42,6 +42,10 @@ namespace open_gl {
             glUniform1i(glGetUniformLocation(program, key), value);
         }
 
+        void set_uniform_2i(const char* key, int v0, int v1) {
+            glUniform2i(glGetUniformLocation(program, key), v0, v1);
+        }
+
         ~ShaderProgram() {
             glDeleteProgram(program);
         }

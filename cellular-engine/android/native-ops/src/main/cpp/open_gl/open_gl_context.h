@@ -89,6 +89,10 @@ namespace open_gl {
             glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_texture_size);
         }
 
+        void setViewport(GLint x, GLint y, GLsizei width, GLsizei height) {
+            glViewport(x, y, width, height);
+        }
+
         [[nodiscard]] uint32_t get_max_texture_size() const {
             return max_texture_size;
         }

@@ -113,7 +113,6 @@ namespace spatial_grid_processor {
             fbo.bind();
             quad.bind();
             shader.bind();
-            glViewport(0, 0, 2048, 2048);
             shader.set_uniform_i("u_values", 0);
         }
 

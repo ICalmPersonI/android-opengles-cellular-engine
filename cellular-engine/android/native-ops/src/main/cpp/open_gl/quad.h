@@ -8,8 +8,8 @@ namespace open_gl {
     class Quad {
         constexpr static float VERTICES[] = {
                 -1, -1, // v0: BL
-                1, -1, // v1: BR
-                1,  1, // v2: TR
+                 1, -1, // v1: BR
+                 1,  1, // v2: TR
                 -1,  1  // v3: TL
         };
         constexpr static short INDICES[] = { 0,1,3,2 };
