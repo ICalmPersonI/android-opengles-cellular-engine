@@ -10,22 +10,11 @@ namespace open_gl {
     class FrameBufferObject {
         constexpr static const char TAG = *"FrameBufferObject";
 
-        GLuint handle;
-        Texture* attached_texture;
-
-        static void cpy(const uint8_t* src_buffer, uint32_t src_offset, uint8_t* dst_buffer, uint32_t dst_offset, uint32_t width) {
-            uint32_t src = src_offset;
-            uint32_t dst = dst_offset;
-
-            for (uint16_t y = 0; y < CHUNK_SIZE; y++) {
-                memcpy(dst_buffer + dst, src_buffer + src, CHUNK_SIZE);
-                src += width;
-                dst += CHUNK_SIZE;
-            }
-        }
+        GLuint handle = 0;
+        Texture* attached_texture = nullptr;
 
     public:
-        explicit FrameBufferObject() {
+        FrameBufferObject() {
             glGenFramebuffers(1, &handle);
             bind();
         }
@@ -48,8 +37,8 @@ namespace open_gl {
         ) const {
             GLsizei width = attached_texture->get_width();
             GLsizei height = attached_texture->get_height();
-            auto* attached_texture_buffer = attached_texture->get_buffer();
-            glReadPixels(0, 0, width, height, GL_RED_INTEGER, GL_UNSIGNED_BYTE, attached_texture_buffer);
+            auto* src = attached_texture->get_buffer();
+            glReadPixels(0, 0, width, height, GL_RED_INTEGER, GL_UNSIGNED_BYTE, src);
 
             for (uint32_t chunk_y = 0; chunk_y < height_in_chunks; chunk_y++) {
                 for (uint32_t chunk_x = 0; chunk_x < width_in_chunks; chunk_x++) {
@@ -57,10 +46,14 @@ namespace open_gl {
                     uint32_t dst_chunk_x = dst_start_chunk_x + chunk_x;
                     uint32_t dst_chunk_y = dst_start_chunk_y + chunk_y;
 
-                    uint32_t src_offset = (chunk_y * CHUNK_SIZE) * width + (chunk_x * CHUNK_SIZE);
+                    uint32_t src_offset = (chunk_y << CHUNK_SIZE_LOG2) * width + (chunk_x << CHUNK_SIZE_LOG2);
                     uint32_t dst_offset = (dst_chunk_y * dst_width_in_chunks + dst_chunk_x) << FLAT_CHUNK_SIZE_LOG2;
 
-                    cpy(attached_texture_buffer, src_offset, dst, dst_offset, width);
+                    for (uint16_t y = 0; y < CHUNK_SIZE; y++) {
+                        memcpy(dst + dst_offset, src + src_offset, CHUNK_SIZE);
+                        src_offset += width;
+                        dst_offset += CHUNK_SIZE;
+                    }
                 }
             }
 

@@ -2,19 +2,21 @@
 #define CELLULARAUTOMATON_TEXTURE_H
 
 #include <GLES3/gl3.h>
+#include "glm/ext/matrix_clip_space.hpp"
+#include "glm/ext/matrix_float4x4.hpp"
 
 namespace open_gl {
 
     class Texture {
         constexpr static const char TAG = *"Texture";
 
-        GLuint handle;
-        GLenum format;
+        GLuint handle = 0;
+        const GLenum format;
 
-        GLsizei width;
-        GLsizei height;
+        const GLsizei width;
+        const GLsizei height;
 
-        uint8_t* buffer;
+        uint8_t* buffer = nullptr;
 
         static void cpy(const uint8_t* src_buffer, uint32_t src_offset, uint8_t* dst_buffer, uint32_t dst_offset, uint32_t width) {
             uint32_t src = src_offset;
@@ -29,14 +31,14 @@ namespace open_gl {
 
     public:
 
-        explicit Texture(uint32_t width, uint32_t height, GLint internal_format, GLenum format) : width(GLsizei(width)), height(GLsizei(height)), format(format) {
-            buffer = new uint8_t[width * height];
+        Texture(uint32_t width, uint32_t height, GLint internal_format, GLenum format) : width(GLsizei(width)), height(GLsizei(height)), format(format) {
+            this->buffer = new uint8_t[width * height];
 
             glGenTextures(1, &handle);
             glBindTexture(GL_TEXTURE_2D, handle);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            //glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
             glTexImage2D(GL_TEXTURE_2D, 0, internal_format, this->width, this->height, 0, format, GL_UNSIGNED_BYTE, nullptr);
         }
 
@@ -44,20 +46,23 @@ namespace open_gl {
             glBindTexture(GL_TEXTURE_2D, handle);
         }
 
+        void write(const uint8_t* src) const {
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, format, GL_UNSIGNED_BYTE, src);
+        }
+
         void write(
                 const uint8_t* src, uint32_t src_start_chunk_x, uint32_t src_start_chunk_y, uint32_t src_width_in_chunks,
                 uint32_t width_in_chunks, uint32_t height_in_chunks
         ) const {
 
-            for (uint32_t src_chunk_y = src_start_chunk_y; src_chunk_y < height_in_chunks; src_chunk_y++) {
-                for (uint32_t src_chunk_x = src_start_chunk_x; src_chunk_x < width_in_chunks; src_chunk_x++) {
+            for (uint32_t chunk_y = 0; chunk_y < height_in_chunks; chunk_y++) {
+                for (uint32_t chunk_x = 0; chunk_x < width_in_chunks; chunk_x++) {
+                    uint32_t src_chunk_y = chunk_y + src_start_chunk_y;
+                    uint32_t src_chunk_x = chunk_x + src_start_chunk_x;
                     uint32_t src_offset = (src_chunk_y * src_width_in_chunks + src_chunk_x) << FLAT_CHUNK_SIZE_LOG2;
 
-                    uint32_t dst_chunk_x = src_chunk_x - src_start_chunk_x;
-                    uint32_t dst_chunk_y = src_chunk_y - src_start_chunk_y;
-
-                    uint32_t dst_offset = (dst_chunk_y * CHUNK_SIZE) * width + (dst_chunk_x * CHUNK_SIZE);
-                    cpy(src, src_offset, buffer, dst_offset, width);
+                    uint32_t dst_offset = (chunk_y * CHUNK_SIZE) * width + (chunk_x * CHUNK_SIZE);
+                    cpy(src, src_offset, buffer, dst_offset, width_in_chunks);
                 }
             }
 

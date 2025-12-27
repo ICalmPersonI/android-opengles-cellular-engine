@@ -3,7 +3,7 @@
 #include <cstring>
 #include <vector>
 #include "spatial_grid_processor.h"
-#include "extended_chunk.h"
+#include "extended_texture_buffer_chunk.h"
 #include "../open_gl/texture.h"
 #include "../rule/rule.h"
 #include "../open_gl/greedy_region_iterator.h"
@@ -14,126 +14,31 @@
 
 namespace spatial_grid_processor {
 
-    void SpatialGridProcessor::fill_extended_chunk(const uint8_t* read_buffer, uint8_t* back_is_dirty) {
-        extended_chunk.fillTopLeftRegion(read_buffer, top_left_chunk_offset);
-        extended_chunk.fillTopRegion(read_buffer, top_chunk_offset);
-        extended_chunk.fillTopRightRegion(read_buffer, top_right_chunk_offset);
-
-        extended_chunk.fillLeftRegion(read_buffer, left_chunk_offset);
-        extended_chunk.fillCenterRegion(read_buffer, center_chunk_offset, back_is_dirty);
-        extended_chunk.fillRightRegion(read_buffer, right_chunk_offset);
-
-        extended_chunk.fillBottomLeftRegion(read_buffer, bottom_left_chunk_offset);
-        extended_chunk.fillBottomRegion(read_buffer, bottom_chunk_offset);
-        extended_chunk.fillBottomRightRegion(read_buffer, bottom_right_chunk_offset);
-    }
-
-    void SpatialGridProcessor::determine_offsets(uint32_t centerChunkIndex, uint32_t chunkX, uint32_t chunkY, uint32_t widthInChunks, uint32_t heightInChunks) {
-        uint32_t lx = (chunkX - 1 + widthInChunks) % widthInChunks,   x = chunkX, rx = (chunkX + 1 + widthInChunks) % widthInChunks;
-        uint32_t ty = (chunkY - 1 + heightInChunks) % heightInChunks, y = chunkY, by = (chunkY + 1 + heightInChunks) % heightInChunks;
-
-        top_left_chunk_offset = (ty * widthInChunks + lx) << FLAT_CHUNK_SIZE_LOG2;
-        top_chunk_offset = (ty * widthInChunks + x) << FLAT_CHUNK_SIZE_LOG2;
-        top_right_chunk_offset = (ty * widthInChunks + rx) << FLAT_CHUNK_SIZE_LOG2;
-
-        left_chunk_offset = (y * widthInChunks + lx) << FLAT_CHUNK_SIZE_LOG2;
-        center_chunk_offset = centerChunkIndex << FLAT_CHUNK_SIZE_LOG2;
-        right_chunk_offset = (y * widthInChunks + rx) << FLAT_CHUNK_SIZE_LOG2;
-
-        bottom_left_chunk_offset = (by * widthInChunks + lx) << FLAT_CHUNK_SIZE_LOG2;
-        bottom_chunk_offset = (by * widthInChunks + x) << FLAT_CHUNK_SIZE_LOG2;
-        bottom_right_chunk_offset = (by * widthInChunks + rx) << FLAT_CHUNK_SIZE_LOG2;
-    }
-
-    void SpatialGridProcessor::process_extended_chunk(uint8_t* back_buffer, uint32_t* cell_state_count_buffer) {
-        /*
-        for (uint32_t i = 0; i < FLAT_EXTENDED_CHUNK_SIZE; i++) {
-            if (!candidates[i]) continue;
-
-            uint32_t cell_index = indices[i];
-
-            uint8_t nw = values[i + NW], n    = values[i + N], ne = values[i + NE];
-            uint8_t w  = values[i + W],  self = values[i],     e  = values[i + E];
-            uint8_t sw = values[i + SW], s    = values[i + S], se = values[i + SE];
-
-            uint8_t next_state = rule->eval(
-                    nw, n, ne,
-                    w, self, e,
-                    sw, s, se
-            );
-
-            uint32_t chunk_index = cell_index >> FLAT_CHUNK_SIZE_LOG2;
-            back_is_dirty[chunk_index] = true;
-
-            back_buffer[cell_index] = next_state;
-
-            cell_state_count_buffer[next_state]++;
-
-            candidates[i] = false;
-        }
-         */
-
-    }
-
-    void SpatialGridProcessor::process_region(
-            const uint8_t* read_buffer, uint8_t* back_buffer,
-            uint32_t height_in_chunks, uint32_t width_in_chunks
+    void SpatialGridProcessor::fill_extended_texture_buffer(
+            ExtendedTextureBuffer* buffer,
+            const uint8_t* src, uint32_t src_start_chunk_x, uint32_t src_start_chunk_y, uint32_t src_width_in_chunks, uint32_t src_height_in_chunks,
+            uint32_t region_width_in_chunks, uint32_t region_height_in_chunks
     ) {
-
-        /*
-        uint32_t max_texture_size = gl_context.get_max_texture_size();
-
-        region_iterator.begin(
-                0, 0, width_in_chunks, height_in_chunks,
-                max_texture_size, max_texture_size
+        buffer->begin(
+               src,
+               src_start_chunk_x, src_start_chunk_y, src_width_in_chunks, src_height_in_chunks,
+               region_width_in_chunks, region_height_in_chunks
         );
+        buffer->clear();
+        buffer->fill_center_region();
 
-        while (true) {
-            open_gl::GreedyRegionIterator::Region region = region_iterator.next();
-            if (region.isEnd) return;
+        buffer->fill_top_region();
+        buffer->fill_left_region();
+        buffer->fill_right_region();
+        buffer->fill_bottom_region();
 
-            const uint32_t start_x = region.start_x, start_y = region.start_y;
-            const uint32_t total_width = region.total_width, total_height = region.total_height;
-            const uint32_t width_in_pixels = total_width << CHUNK_SIZE_LOG2, height_in_pixels = total_height << CHUNK_SIZE_LOG2;
-
-
-            open_gl::Texture* in_texture = texture_pool.computeIfAbsent(
-                    width_in_pixels, height_in_pixels, std::vector<GLuint>(), [width_in_pixels, height_in_pixels](){
-                        return new open_gl::Texture(width_in_pixels, height_in_pixels, GL_R8UI, GL_RED_INTEGER);
-                    }
-            );
-            open_gl::Texture* out_texture = texture_pool.computeIfAbsent(
-                    width_in_pixels, height_in_pixels, std::vector<GLuint>(), [width_in_pixels, height_in_pixels](){
-                        return new open_gl::Texture(width_in_pixels, height_in_pixels, GL_R8UI, GL_RED_INTEGER);
-                    }
-            );
+        buffer->fill_top_left_region();
+        buffer->fill_top_right_region();
+        buffer->fill_bottom_left_region();
+        buffer->fill_bottom_right_region();
 
 
-            auto* in_buffer = in_texture->get_buffer();
-            in_texture->write(read_buffer);
-
-            cpy(
-                    read_buffer, start_y, start_x, width_in_chunks,
-                    in_buffer, 0, 0, total_width,
-                    total_width, total_height
-            );
-
-
-            in_texture->write();
-            open_gl::Quad::compute();
-
-            fbo.read();
-            auto* out_buffer = fbo.get_attached_texture_buffer();
-            fbo.read(back_buffer);
-
-            cpy(
-                    out_buffer, 0, 0, width_in_chunks,
-                    back_buffer, start_y, start_x, total_width,
-                    total_width, total_height
-            );
-
-        }
-        */
+        //buffer->to_string();
     }
 
     void SpatialGridProcessor::process(
@@ -142,12 +47,12 @@ namespace spatial_grid_processor {
             uint32_t height_in_chunks, uint32_t width_in_chunks,
             uint32_t* cell_state_count_buffer, Rule* rule
     ) {
-        uint32_t max_region_width = 4;
-        uint32_t max_region_height = 2;
+        uint32_t max_region_width_in_chunks = 8;
+        uint32_t max_region_height_in_chunks = 8;
 
         region_iterator.begin(
                 0, 0, width_in_chunks - 1, height_in_chunks - 1,
-                max_region_width, max_region_height
+                max_region_width_in_chunks, max_region_height_in_chunks
         );
         while (true) {
             std::optional<open_gl::GreedyRegionIterator::Region> opt_region = region_iterator.next();
@@ -164,30 +69,32 @@ namespace spatial_grid_processor {
             const uint32_t region_height_in_pixels = region_height_in_chunks << CHUNK_SIZE_LOG2;
 
 
-            open_gl::Texture *in_texture = texture_pool.computeIfAbsent(
-                    region_width_in_pixels, region_height_in_pixels, std::vector<GLuint>(),
-                    [region_width_in_pixels, region_height_in_pixels]() {
-                        return new open_gl::Texture(
-                                region_width_in_pixels, region_height_in_pixels,
-                                GL_R8UI,GL_RED_INTEGER
-                        );
+            ExtendedTextureBuffer* extended_buffer = extended_texture_buffer_allocator.acquire(
+                    region_width_in_pixels, region_height_in_pixels
+            );
+
+            open_gl::Texture* in_texture = texture_allocator.acquire(
+                    extended_buffer->get_width(), extended_buffer->get_height(),
+                    [](uint32_t w, uint32_t h) {
+                        return std::make_unique<open_gl::Texture>(w, h,GL_R8UI,GL_RED_INTEGER);
                     }
             );
-            open_gl::Texture *out_texture = texture_pool.computeIfAbsent(
-                    region_width_in_pixels, region_height_in_pixels, std::vector<GLuint> { in_texture->get_handle() },
-                    [region_width_in_pixels, region_height_in_pixels]() {
-                        return new open_gl::Texture(
-                                region_width_in_pixels, region_height_in_pixels,
-                                GL_R8UI,GL_RED_INTEGER
-                        );
+            open_gl::Texture* out_texture = texture_allocator.acquire(
+                    region_width_in_pixels, region_height_in_pixels,
+                    [](uint32_t w, uint32_t h) {
+                        return std::make_unique<open_gl::Texture>(w, h,GL_R8UI,GL_RED_INTEGER);
                     }
             );
 
-            in_texture->bind();
-            in_texture->write(
-                    read_buffer, start_x, start_y, width_in_chunks,
+            fill_extended_texture_buffer(
+                    extended_buffer,
+                    read_buffer, start_x, start_y,
+                    width_in_chunks, height_in_chunks,
                     region_width_in_chunks, region_height_in_chunks
             );
+
+            in_texture->bind();
+            in_texture->write(extended_buffer->get_values());
 
             fbo.attachTexture(out_texture);
 
@@ -198,6 +105,10 @@ namespace spatial_grid_processor {
                     back_buffer, start_x, start_y, width_in_chunks,
                     region_width_in_chunks, region_height_in_chunks
             );
+
+            extended_texture_buffer_allocator.release(extended_buffer);
+            texture_allocator.release(in_texture);
+            texture_allocator.release(out_texture);
         }
     }
 }

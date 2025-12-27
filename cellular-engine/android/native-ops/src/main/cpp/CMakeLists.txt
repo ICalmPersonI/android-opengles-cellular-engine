@@ -14,6 +14,16 @@ project("android_native_ops")
 set(FETCHCONTENT_BASE_DIR
         ${CMAKE_SOURCE_DIR}/.deps
 )
+
+include(FetchContent)
+
+FetchContent_Declare(
+        glm
+        GIT_REPOSITORY	https://github.com/g-truc/glm.git
+        GIT_TAG 	0af55ccecd98d4e5a8d1fad7de25ba429d60e863 #refs/tags/1.0.1
+)
+
+FetchContent_MakeAvailable(glm)
 # Creates and names a library, sets it as either STATIC
 # or SHARED, and provides the relative paths to its source nodes.
 # You can define multiple libraries, and CMake builds them for you.
@@ -34,8 +44,8 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         color_indices_texture_buffer_updater/color_indices_texture_buffer_updater.cpp
         spatial_grid_processor/spatial_grid_processor.cpp
         spatial_grid_processor/spatial_grid_processor.h
-        spatial_grid_processor/extended_chunk.cpp
-        spatial_grid_processor/extended_chunk.h
+        spatial_grid_processor/extended_texture_buffer_chunk.cpp
+        spatial_grid_processor/extended_texture_buffer_chunk.h
         spatial_grid_processor/spatial_grid_utils.cpp
         rule/rule.cpp
         rule/rule.h
@@ -44,7 +54,7 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         open_gl/quad.h
         open_gl/shader_program.h
         open_gl/texture.h
-        open_gl/texture_pool.h
+        open_gl/texture_allocator.h
         open_gl/greedy_region_iterator.h
 )
 
@@ -59,6 +69,7 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
         ${GLESv3_LIB}
         android
         log
+        glm::glm
 )
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math -Rpass=loop-vectorize -Rpass-missed=loop-vectorize")
