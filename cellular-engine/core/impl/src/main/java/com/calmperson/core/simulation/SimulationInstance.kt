@@ -78,7 +78,7 @@ public class SimulationInstance : Simulation {
         val centerY = totalHeight / 2.0
 
 
-
+        /*
         for (x in 0 until totalWidth) {
             for (y in 0 until totalHeight) {
                 val shiftedX = x - centerX
@@ -94,9 +94,11 @@ public class SimulationInstance : Simulation {
             }
         }
 
+         */
 
 
-        /*
+
+
         for (x in 0 until totalWidth) {
             for (y in 0 until totalHeight) {
                 val value: Byte = Random.nextInt(Byte.MIN_VALUE.toInt(), Byte.MAX_VALUE.toInt()).toByte()
@@ -104,7 +106,7 @@ public class SimulationInstance : Simulation {
             }
         }
 
-         */
+
 
 
         spatialGridTripleBuffer.update()
@@ -169,7 +171,6 @@ public class SimulationInstance : Simulation {
         simulationController.dispose()
         inputBufferTripleBuffer.dispose()
         spatialGridTripleBuffer.dispose()
-        rule.destroy()
         System.gc()
     }
 

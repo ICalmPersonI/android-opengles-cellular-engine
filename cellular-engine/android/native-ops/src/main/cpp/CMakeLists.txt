@@ -47,15 +47,14 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         spatial_grid_processor/extended_texture_buffer_chunk.cpp
         spatial_grid_processor/extended_texture_buffer_chunk.h
         spatial_grid_processor/spatial_grid_utils.cpp
-        rule/rule.cpp
-        rule/rule.h
+        spatial_grid_processor/texture_buffer.h
         open_gl/frame_buffer_object.h
         open_gl/open_gl_context.h
         open_gl/quad.h
         open_gl/shader_program.h
         open_gl/texture.h
-        open_gl/texture_allocator.h
         open_gl/greedy_region_iterator.h
+        utils/spatial_object_allocator.h
 )
 
 find_library(EGL_LIB EGL)

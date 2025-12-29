@@ -9,10 +9,6 @@ namespace spatial_grid_processor {
         return ((a % n) + n) % n;
     }
 
-    void ExtendedTextureBuffer::clear() {
-        memset(values, 0, height * width);
-    }
-
     void ExtendedTextureBuffer::fill_top_left_region() {
         uint32_t src_offset = (safe_mod(src_start_chunk_y - 1, src_height_in_chunks) * src_width_in_chunks + safe_mod(src_start_chunk_x - 1, src_width_in_chunks)) << FLAT_CHUNK_SIZE_LOG2;
         uint32_t dst_index = 1 * width + 1;

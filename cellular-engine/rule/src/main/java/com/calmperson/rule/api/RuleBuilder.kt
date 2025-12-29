@@ -1,7 +1,5 @@
 package com.calmperson.rule.api
 
-import com.calmperson.rule.Instruction
-
 public interface RuleBuilder<T> {
     public fun plusSelf(): T
     public fun isIn(
@@ -12,5 +10,5 @@ public interface RuleBuilder<T> {
     public fun shl(value: Byte): T
     public fun or(value: Byte): T
 
-    public fun build(): List<Instruction>
+    public fun build(): Rule
 }

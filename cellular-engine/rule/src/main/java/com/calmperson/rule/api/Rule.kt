@@ -1,6 +1,5 @@
-package com.calmperson.rule.api;
+package com.calmperson.rule.api
 
 public interface Rule {
-    long getHandle();
-    void destroy();
+    public val fragmentShader: String
 }

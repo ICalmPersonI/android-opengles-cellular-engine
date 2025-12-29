@@ -31,36 +31,17 @@ namespace open_gl {
             }
         }
 
-        void read(
-                uint8_t* dst, uint32_t dst_start_chunk_x, uint32_t dst_start_chunk_y, uint32_t dst_width_in_chunks,
-                uint32_t width_in_chunks, uint32_t height_in_chunks
-        ) const {
+        void read(uint8_t* src) const {
             GLsizei width = attached_texture->get_width();
             GLsizei height = attached_texture->get_height();
-            auto* src = attached_texture->get_buffer();
             glReadPixels(0, 0, width, height, GL_RED_INTEGER, GL_UNSIGNED_BYTE, src);
-
-            for (uint32_t chunk_y = 0; chunk_y < height_in_chunks; chunk_y++) {
-                for (uint32_t chunk_x = 0; chunk_x < width_in_chunks; chunk_x++) {
-
-                    uint32_t dst_chunk_x = dst_start_chunk_x + chunk_x;
-                    uint32_t dst_chunk_y = dst_start_chunk_y + chunk_y;
-
-                    uint32_t src_offset = (chunk_y << CHUNK_SIZE_LOG2) * width + (chunk_x << CHUNK_SIZE_LOG2);
-                    uint32_t dst_offset = (dst_chunk_y * dst_width_in_chunks + dst_chunk_x) << FLAT_CHUNK_SIZE_LOG2;
-
-                    for (uint16_t y = 0; y < CHUNK_SIZE; y++) {
-                        memcpy(dst + dst_offset, src + src_offset, CHUNK_SIZE);
-                        src_offset += width;
-                        dst_offset += CHUNK_SIZE;
-                    }
-                }
-            }
-
         }
 
         ~FrameBufferObject() {
             glDeleteFramebuffers(1, &handle);
+            if (attached_texture != nullptr) {
+                delete attached_texture;
+            }
         }
     };
 

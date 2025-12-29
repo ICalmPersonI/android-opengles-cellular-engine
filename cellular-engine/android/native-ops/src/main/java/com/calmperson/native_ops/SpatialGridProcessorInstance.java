@@ -29,7 +29,7 @@ public class SpatialGridProcessorInstance implements SpatialGridProcessor {
                 back, backIsDirty,
                 cellStateCount,
                 widthInChunk, heightInChunks,
-                rule.getHandle()
+                rule.getFragmentShader()
         );
     }
 
@@ -42,7 +42,7 @@ public class SpatialGridProcessorInstance implements SpatialGridProcessor {
             long handle,
             ByteBuffer read, ByteBuffer readIsStable, ByteBuffer back, ByteBuffer backIsDirty, ByteBuffer cellStateCount,
             int widthInChunk, int heightInChunks,
-            long ruleHandle
+            String fragmentShader
     );
     private native long create();
     private native void destroy(long handle);

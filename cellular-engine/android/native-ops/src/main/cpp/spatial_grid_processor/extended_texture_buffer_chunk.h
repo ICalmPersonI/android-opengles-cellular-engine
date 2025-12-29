@@ -1,7 +1,3 @@
-#include <cstdint>
-#include <cmath>
-#include <sstream>
-#include <android/log.h>
 #include "../shared_constants.h"
 
 #ifndef CELLULARAUTOMATON_EXTENDED_TEXTURE_BUFFER_H
@@ -48,7 +44,6 @@ namespace spatial_grid_processor {
             this->region_height_in_chunks = region_height_in_chunks;
         }
 
-        void clear();
         void fill_top_left_region();
         void fill_top_right_region();
         void fill_bottom_left_region();
@@ -63,10 +58,6 @@ namespace spatial_grid_processor {
             return id;
         }
 
-        [[nodiscard]] uint8_t* get_values() const {
-            return values;
-        }
-
         [[nodiscard]] uint32_t get_width() const {
             return width;
         }
@@ -75,16 +66,8 @@ namespace spatial_grid_processor {
             return height;
         }
 
-        void to_string() const {
-            __android_log_print(ANDROID_LOG_INFO, "Test", "------------");
-            for (int i = 0; i < height; i++) {
-                std::ostringstream ss;
-                for (int j = 0; j < width; j++) {
-                    ss << static_cast<int>(values[i * width + j]) << ' ';
-                }
-                __android_log_print(ANDROID_LOG_INFO, "Test", "%s", ss.str().c_str());
-            }
-            __android_log_print(ANDROID_LOG_INFO, "Test", "------------");
+        [[nodiscard]] uint8_t* get_values() const {
+            return values;
         }
 
         ~ExtendedTextureBuffer() {

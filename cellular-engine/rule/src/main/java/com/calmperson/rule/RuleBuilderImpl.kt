@@ -1,84 +1,103 @@
 package com.calmperson.rule
 
+import com.calmperson.rule.api.Rule
 import com.calmperson.rule.api.RuleBuilder
 
-public enum class OpCode {
-    WithSelf,
-    CountNeighbors,
+private const val FRAGMENT_SHADER_BODY = """#version 300 es
+precision highp float;
 
-    Shl,
-    Or,
+out uvec4 fragColor;
 
-    PlusSelf,
-    Returns,
+uniform highp usampler2D u_values;
 
-    IsIn,
+void main() {
+    ivec2 coord = ivec2(gl_FragCoord.xy) + ivec2(2, 2);
 
-    End;
+    uint self = texelFetch(u_values, ivec2(coord + ivec2(0, 0)), 0).r;
+
+    uint nw = texelFetch(u_values, ivec2(coord + ivec2(-1, -1)), 0).r;
+    uint n = texelFetch(u_values, ivec2(coord + ivec2(0, -1)), 0).r;
+    uint ne = texelFetch(u_values, ivec2(coord + ivec2(1, -1)), 0).r;
+
+    uint  w = texelFetch(u_values, ivec2(coord + ivec2(-1, 0)), 0).r;
+    uint  e = texelFetch(u_values, ivec2(coord + ivec2(1, 0)), 0).r;
+
+    uint sw = texelFetch(u_values, ivec2(coord + ivec2(-1, 1)), 0).r;
+    uint  s = texelFetch(u_values, ivec2(coord + ivec2(0, 1)), 0).r;
+    uint se = texelFetch(u_values, ivec2(coord + ivec2(1, 1)), 0).r;
+    
+    uint result = 0u;
+    
+    %s
+    
+    fragColor = uvec4(result & 0xFFu, 0u, 0u, 0u);
 }
+"""
 
 
-public sealed class Node(
-    public val instruction: Instruction
+private sealed class Node(
+    val template: String,
+    var next: Node? = null
 )
-internal class End : Node(Instruction(op = OpCode.End))
-internal open class ConditionNode(
-    instruction: Instruction,
+private open class ConditionNode(
+    condition: String,
     val thenBranch: RuleBuilderImpl,
     val elseBranch: RuleBuilderImpl
-) : Node(instruction)
+) : Node("if ($condition) { %s } else { %s }")
 
-internal class Returns(arg: Byte) : Node(Instruction(op = OpCode.Returns, arg = arg))
-internal class WithSelf() : Node(Instruction(op = OpCode.WithSelf))
-internal class CountNeighbors() : Node(Instruction(op = OpCode.CountNeighbors))
+private class Returns(arg: Byte) : Node("result = ${arg}u;")
+private class WithSelf() : Node("result = self;")
+private class CountNeighbors() : Node("result = (nw & 1u) + (n & 1u) + (ne & 1u) + (w & 1u) + (e & 1u) + (sw & 1u) + (s & 1u) + (se & 1u);")
+private class SumNeighbors() : Node("result = nw + n + ne + w + e + sw + s + se;")
 
-internal class IsIn(
+private class IsIn(
     arr: ByteArray,
     thenBranch: RuleBuilderImpl,
     elseBranch: RuleBuilderImpl
-) : ConditionNode(Instruction(op = OpCode.IsIn, arr = arr), thenBranch, elseBranch)
-
-internal class PlusSelf() : Node(Instruction(op = OpCode.PlusSelf))
-internal class Shl(arg: Byte) : Node(Instruction(op = OpCode.Shl, arg = arg))
-internal class Or(arg: Byte) : Node(Instruction(op = OpCode.Or, arg = arg))
-
-
-public data class Instruction(
-    private val op: OpCode,
-    private val arg: Byte? = null,
-    private val arr: ByteArray? = null,
-    private val jumpTarget: Int? = null
-) {
-    public fun getOpId(): Int = op.ordinal
-    public fun getArg(): Int = arg?.toInt() ?: -1
-    public fun getArr(): ByteArray = arr ?: byteArrayOf()
-    public fun getJumpTarget(): Int = jumpTarget ?: -1
+) : ConditionNode(buildCondition(arr), thenBranch, elseBranch) {
+    companion object {
+        private fun buildCondition(arr: ByteArray): String {
+            val sb = StringBuilder()
+            for (b in arr) {
+                sb.append("result == ${b}u").append("||")
+            }
+            sb.setLength(sb.length - 2)
+            return sb.toString()
+        }
+    }
 }
+
+private class PlusSelf() : Node("result += self & 1u;")
+private class Shl(arg: Byte) : Node("result <<= ${arg}u;")
+private class Shr(arg: Byte) : Node("result >>= ${arg}u;")
+private class Or(arg: Byte) : Node("result |= ${arg}u;")
+private class And(arg: Byte): Node("result &= ${arg}u;")
 
 public class RuleBuilderImpl : RuleBuilder<RuleBuilderImpl> {
 
-    private val nodes: MutableList<Node>
-    private var isTerminal = true
+    private val root: Node
+    private var curr: Node
 
-    private constructor(nodes: MutableList<Node>) {
-        this.nodes = nodes
+    private constructor(root: Node) {
+        this.root = root
+        this.curr = root
     }
 
     public companion object {
         public fun withSelf(): RuleBuilderImpl {
-            return RuleBuilderImpl(mutableListOf(WithSelf()))
+            return RuleBuilderImpl(WithSelf())
         }
         public fun countNeighbors(): RuleBuilderImpl {
-            return RuleBuilderImpl(mutableListOf(CountNeighbors()))
+            return RuleBuilderImpl(CountNeighbors())
         }
         public fun returns(value: Byte): RuleBuilderImpl {
-            return RuleBuilderImpl(mutableListOf(Returns(value)))
+            return RuleBuilderImpl(Returns(value))
         }
     }
 
     override fun plusSelf(): RuleBuilderImpl {
-        val node = PlusSelf()
-        nodes.add(node)
+        curr.next = PlusSelf()
+        curr = curr.next!!
         return this
     }
 
@@ -87,50 +106,43 @@ public class RuleBuilderImpl : RuleBuilder<RuleBuilderImpl> {
         thenBranch: RuleBuilderImpl,
         elseBranch: RuleBuilderImpl,
     ): RuleBuilderImpl {
-        val node = IsIn(
+        curr.next = IsIn(
             arr = array,
             thenBranch = thenBranch,
             elseBranch = elseBranch
         )
-        nodes.add(node)
-        isTerminal = false
+        curr = curr.next!!
         return this
     }
 
     override fun shl(value: Byte): RuleBuilderImpl {
-        val node = Shl(value)
-        nodes.add(node)
+        curr.next = Shl(value)
+        curr = curr.next!!
         return this
     }
 
     override fun or(value: Byte): RuleBuilderImpl {
-        val node = Or(value)
-        nodes.add(node)
+        curr.next = Or(value)
+        curr = curr.next!!
         return this
     }
 
-    override fun build(): List<Instruction> {
-        return buildBranch(0)
+    override fun build(): Rule {
+        val shader = String.format(FRAGMENT_SHADER_BODY, composeNodes(root))
+        return object : Rule {
+            override val fragmentShader: String = shader
+        }
     }
 
 
-    private fun buildBranch(depth: Int): List<Instruction> {
-        val result = mutableListOf<Instruction>()
-        for (node in nodes) {
-            if (node is ConditionNode) {
-                val thenBranch = node.thenBranch.buildBranch(depth + result.size + 1)
-                result.add(node.instruction.copy(jumpTarget = depth + result.size + thenBranch.size + 1))
-                result += thenBranch
-                val elseBranch = node.elseBranch.buildBranch(depth + result.size)
-                result += elseBranch
-            } else {
-                result.add(node.instruction)
-            }
+    private fun composeNodes(node: Node?): String {
+        if (node == null) return ""
+        if (node is ConditionNode) {
+            val thenBranch: String = composeNodes(node.thenBranch.root)
+            val elseBranch: String = composeNodes(node.elseBranch.root)
+            return String.format(node.template, thenBranch, elseBranch)
         }
-        if (isTerminal) {
-            result.add(End().instruction)
-        }
-        return result
+        return node.template + composeNodes(node.next)
     }
 
 }

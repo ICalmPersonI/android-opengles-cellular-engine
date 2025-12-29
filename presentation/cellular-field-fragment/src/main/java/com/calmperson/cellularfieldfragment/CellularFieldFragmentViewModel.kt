@@ -6,16 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.calmperson.api.cellstate.Color
 import com.calmperson.api.scene.SimulationBoundsManager
 import com.calmperson.api.simulation.SimulationManager
-import com.calmperson.native_ops.RuleInstance
 import com.calmperson.rule.RuleBuilderImpl.Companion.countNeighbors
 import com.calmperson.rule.RuleBuilderImpl.Companion.withSelf
 import com.calmperson.rule.RuleBuilderImpl.Companion.returns
 import com.calmperson.rule.api.Rule
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 
@@ -40,25 +37,17 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     init {
-        val rule: Rule = RuleInstance(
-            countNeighbors().plusSelf().shl(0).shl(0).shl(0).shl(0).shl(0).shl(0).build()
-        )
-        /*
-        val rule: Rule = RuleInstance(
-            countNeighbors().plusSelf().isIn(
-                array = byteArrayOf(0, 1, 2, 3, 5),
-                thenBranch = withSelf().shl(1).or(0),
-                elseBranch = countNeighbors().plusSelf().isIn(
-                    array = byteArrayOf(4, 6, 7, 8, 9),
-                    thenBranch = withSelf().shl(1).or(1),
-                    elseBranch = returns(0)
-                )
-            ).build()
-        )
+        val rule = countNeighbors().plusSelf().isIn(
+            array = byteArrayOf(0, 1, 2, 3, 5),
+            thenBranch = withSelf().shl(1).or(0),
+            elseBranch = countNeighbors().plusSelf().isIn(
+                array = byteArrayOf(4, 6, 7, 8, 9),
+                thenBranch = withSelf().shl(1).or(1),
+                elseBranch = returns(1)
+            )
+        ).build()
 
-         */
-
-        val id = createSimulation(0, 0, 2000, 2000, rule)
+        val id = createSimulation(0, 0, 4000, 4000, rule)
         val simulation = simulationManager.get(id)!!
         simulation.cellStateRegistry.fillWithRandomColors()
         simulation.cellStateRegistry.edit(0, Color.BLACK)
