@@ -37,6 +37,10 @@ namespace open_gl {
             glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, format, GL_UNSIGNED_BYTE, src);
         }
 
+        void read(uint8_t* src) const {
+            glReadPixels(0, 0, width, height, format, GL_UNSIGNED_BYTE, src);
+        }
+
         [[nodiscard]] uint64_t get_id() const {
             return id;
         }

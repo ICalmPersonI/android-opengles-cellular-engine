@@ -31,17 +31,9 @@ namespace open_gl {
             }
         }
 
-        void read(uint8_t* src) const {
-            GLsizei width = attached_texture->get_width();
-            GLsizei height = attached_texture->get_height();
-            glReadPixels(0, 0, width, height, GL_RED_INTEGER, GL_UNSIGNED_BYTE, src);
-        }
-
         ~FrameBufferObject() {
             glDeleteFramebuffers(1, &handle);
-            if (attached_texture != nullptr) {
-                delete attached_texture;
-            }
+            delete attached_texture;
         }
     };
 

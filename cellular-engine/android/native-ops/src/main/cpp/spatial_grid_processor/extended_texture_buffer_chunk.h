@@ -11,6 +11,9 @@ namespace spatial_grid_processor {
 
         const uint64_t id;
 
+        const uint32_t initial_width;
+        const uint32_t initial_height;
+
         const uint32_t width;
         const uint32_t height;
 
@@ -25,7 +28,8 @@ namespace spatial_grid_processor {
 
         ExtendedTextureBuffer(
                 uint64_t id, uint32_t width, uint32_t height
-        ) : id(id), width(width + 2 * HALO_SIZE), height(height + 2 * HALO_SIZE) {
+        ) : id(id), initial_width(width), initial_height(height),
+            width(width + 2 * HALO_SIZE), height(height + 2 * HALO_SIZE) {
             this->values = new uint8_t[this->width * this->height];
         }
 
@@ -56,6 +60,14 @@ namespace spatial_grid_processor {
 
         [[nodiscard]] uint64_t get_id() const {
             return id;
+        }
+
+        [[nodiscard]] uint32_t get_initial_width() const {
+            return initial_width;
+        }
+
+        [[nodiscard]] uint32_t get_initial_height() const {
+            return initial_height;
         }
 
         [[nodiscard]] uint32_t get_width() const {

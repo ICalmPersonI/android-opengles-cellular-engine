@@ -13,6 +13,89 @@
 
 namespace spatial_grid_processor {
 
+    const static auto CREATE_INPUT_TEXTURE_BUFFER_FUNC = [](uint64_t id, uint32_t w, uint32_t h) {
+        return std::make_unique<ExtendedTextureBuffer>(id, w, h);
+    };
+
+    const static auto CREATE_OUTPUT_TEXTURE_BUFFER_FUNC = [](uint64_t id, uint32_t w, uint32_t h) {
+        return std::make_unique<TextureBuffer>(id, w, h);
+    };
+
+    const static auto CREATE_TEXTURE_FUNC = [](uint64_t id, uint32_t w, uint32_t h) {
+        return std::make_unique<open_gl::Texture>(id, w, h,GL_R8UI, GL_RED_INTEGER);
+    };
+
+    struct InputResources {
+        utils::SpatialObjectAllocator<ExtendedTextureBuffer> buffer_allocator;
+        utils::SpatialObjectAllocator<open_gl::Texture> texture_allocator;
+
+        ExtendedTextureBuffer* buffer = nullptr;
+        open_gl::Texture* texture = nullptr;
+
+        inline void write() const {
+            texture->write(buffer->get_values());
+        }
+
+        inline void acquire(uint32_t width_in_pixels, uint32_t height_in_pixels)  {
+            buffer = buffer_allocator.acquire(
+                    width_in_pixels, height_in_pixels, CREATE_INPUT_TEXTURE_BUFFER_FUNC
+            );
+            texture = texture_allocator.acquire(
+                    buffer->get_width(), buffer->get_height(), CREATE_TEXTURE_FUNC
+            );
+        }
+
+        inline void release() {
+            if (texture != nullptr && !texture_allocator.release(texture)) {
+                throw std::runtime_error("Unable to release input_texture with id=" + std::to_string(texture->get_id()));
+            }
+
+            if (buffer != nullptr && !buffer_allocator.release(buffer)) {
+                throw std::runtime_error("Unable to release input_texture_buffer with id=" + std::to_string(buffer->get_id()));
+            }
+        }
+
+        [[nodiscard]] inline bool equals(uint32_t width_in_pixels, uint32_t height_in_pixels) const {
+            if (texture == nullptr || buffer == nullptr) return false;
+            return buffer->get_initial_width() == width_in_pixels && buffer->get_initial_height() == height_in_pixels;
+        }
+    };
+
+    struct OutputResources {
+        utils::SpatialObjectAllocator<TextureBuffer> buffer_allocator;
+        utils::SpatialObjectAllocator<open_gl::Texture> texture_allocator;
+
+        TextureBuffer* buffer = nullptr;
+        open_gl::Texture* texture = nullptr;
+
+        inline void read() const {
+            texture->read(buffer->get_values());
+        }
+
+        inline void acquire(uint32_t width_in_pixels, uint32_t height_in_pixels) {
+            buffer = buffer_allocator.acquire(
+                    width_in_pixels, height_in_pixels, CREATE_OUTPUT_TEXTURE_BUFFER_FUNC
+            );
+            texture = texture_allocator.acquire(
+                    buffer->get_width(), buffer->get_height(), CREATE_TEXTURE_FUNC
+            );
+        }
+
+        inline void release() {
+            if (texture != nullptr && !texture_allocator.release(texture)) {
+                throw std::runtime_error("Unable to release output_texture with id=" + std::to_string(texture->get_id()));
+            }
+            if (buffer != nullptr && !buffer_allocator.release(buffer)) {
+                throw std::runtime_error("Unable to release output_texture_buffer with id=" + std::to_string(buffer->get_id()));
+            }
+        }
+
+        [[nodiscard]] inline bool equals(uint32_t width_in_pixels, uint32_t height_in_pixels) const {
+            if (texture == nullptr || buffer == nullptr) return false;
+            return buffer->get_width() == width_in_pixels && buffer->get_height() == height_in_pixels;
+        }
+    };
+
     void read_output_texture_buffer(
             const TextureBuffer* textureBuffer,
             uint8_t* dst, uint32_t dst_start_chunk_x, uint32_t dst_start_chunk_y, uint32_t dst_width_in_chunks,
@@ -70,29 +153,17 @@ namespace spatial_grid_processor {
         buffer->fill_bottom_right_region();
     }
 
-    constexpr static auto create_input_texture_buffer = [](uint64_t id, uint32_t w, uint32_t h) {
-        return std::make_unique<ExtendedTextureBuffer>(id, w, h);
-    };
-
-    constexpr static auto create_output_texture_buffer = [](uint64_t id, uint32_t w, uint32_t h) {
-        return std::make_unique<TextureBuffer>(id, w, h);
-    };
-
-    constexpr static auto create_texture = [](uint64_t id, uint32_t w, uint32_t h) {
-        return std::make_unique<open_gl::Texture>(id, w, h,GL_R8UI, GL_RED_INTEGER);
-    };
+    InputResources inputResources;
+    OutputResources outputResources;
 
     void SpatialGridProcessor::process(
             const uint8_t* read_buffer, uint8_t* back_buffer,
             uint32_t buffer_height_in_chunks, uint32_t buffer_width_in_chunks,
             uint32_t* cell_state_count_buffer
     ) {
-        uint32_t max_region_width_in_chunks = 8;
-        uint32_t max_region_height_in_chunks = 8;
-
         region_iterator.begin(
                 0, 0, buffer_width_in_chunks - 1, buffer_height_in_chunks - 1,
-                max_region_width_in_chunks, max_region_height_in_chunks
+                MAX_REGION_WIDTH_IN_CHUNKS, MAX_REGION_HEIGHT_IN_CHUNKS
         );
 
         while (true) {
@@ -107,55 +178,40 @@ namespace spatial_grid_processor {
             const uint32_t region_width_in_pixels = region_width_in_chunks << CHUNK_SIZE_LOG2;
             const uint32_t region_height_in_pixels = region_height_in_chunks << CHUNK_SIZE_LOG2;
 
-            auto input_texture_buffer = input_texture_buffer_allocator.acquire(
-                    region_width_in_pixels, region_height_in_pixels,create_input_texture_buffer
-            );
-            auto input_texture = texture_allocator.acquire(
-                    input_texture_buffer->get_width(), input_texture_buffer->get_height(), create_texture
-            );
-            auto output_texture_buffer = output_texture_buffer_allocator.acquire(
-                    region_width_in_pixels, region_height_in_pixels, create_output_texture_buffer
-            );
-            auto output_texture = texture_allocator.acquire(
-                    output_texture_buffer->get_width(), output_texture_buffer->get_height(), create_texture
-            );
+            if (!outputResources.equals(region_width_in_pixels, region_height_in_pixels)) {
+                outputResources.release();
+                outputResources.acquire(region_width_in_pixels, region_height_in_pixels);
 
+                outputResources.texture->bind();
+                fbo.attachTexture(outputResources.texture);
+
+                gl_context.setViewport(0, 0, region_width_in_pixels, region_height_in_pixels);
+            }
+
+            if (!inputResources.equals(region_width_in_pixels, region_height_in_pixels)) {
+                inputResources.release();
+                inputResources.acquire(region_width_in_pixels, region_height_in_pixels);
+
+                inputResources.texture->bind();
+            }
             write_input_texture_buffer(
-                    input_texture_buffer,
+                    inputResources.buffer,
                     read_buffer, start_x, start_y,
                     buffer_width_in_chunks, buffer_height_in_chunks,
                     region_width_in_chunks, region_height_in_chunks
             );
+            inputResources.write();
 
-            input_texture->bind();
-            input_texture->write(input_texture_buffer->get_values());
-
-            fbo.attachTexture(output_texture);
-
-            gl_context.setViewport(0, 0, region_width_in_pixels, region_height_in_pixels);
             quad.compute();
 
-            fbo.read(output_texture_buffer->get_values());
+            outputResources.read();
             read_output_texture_buffer(
-                output_texture_buffer,
+                outputResources.buffer,
                 back_buffer, start_x, start_y,buffer_width_in_chunks,
                 region_width_in_chunks, region_height_in_chunks
             );
 
-            collect_statistics(output_texture_buffer, cell_state_count_buffer);
-
-            if (!texture_allocator.release(input_texture)) {
-                throw std::runtime_error("Unable to release input_texture with id=" + std::to_string(input_texture->get_id()));
-            }
-            if (!texture_allocator.release(output_texture)) {
-                throw std::runtime_error("Unable to release output_texture with id=" + std::to_string(output_texture->get_id()));
-            }
-            if (!input_texture_buffer_allocator.release(input_texture_buffer)) {
-                throw std::runtime_error("Unable to release input_texture_buffer with id=" + std::to_string(input_texture_buffer->get_id()));
-            }
-            if (!output_texture_buffer_allocator.release(output_texture_buffer)) {
-                throw std::runtime_error("Unable to release output_texture_buffer with id=" + std::to_string(output_texture_buffer->get_id()));
-            }
+            collect_statistics(outputResources.buffer, cell_state_count_buffer);
         }
     }
 }

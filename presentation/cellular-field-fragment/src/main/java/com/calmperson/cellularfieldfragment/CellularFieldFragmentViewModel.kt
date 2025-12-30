@@ -47,7 +47,7 @@ public class CellularFieldFragmentViewModel @Inject constructor(
             )
         ).build()
 
-        val id = createSimulation(0, 0, 4000, 4000, rule)
+        val id = createSimulation(0, 0, 2000, 2000, rule)
         val simulation = simulationManager.get(id)!!
         simulation.cellStateRegistry.fillWithRandomColors()
         simulation.cellStateRegistry.edit(0, Color.BLACK)

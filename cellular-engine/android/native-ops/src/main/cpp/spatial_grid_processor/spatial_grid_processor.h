@@ -14,7 +14,7 @@
 
 namespace spatial_grid_processor {
 
-    constexpr const static char* VERTEX_SHADER = R"(#version 300 es
+    const static char* VERTEX_SHADER = R"(#version 300 es
         layout(location = 0) in vec2 aPos;
         out vec2 vUV;
 
@@ -23,11 +23,12 @@ namespace spatial_grid_processor {
         }
     )";
 
-    class SpatialGridProcessor {
+    const static uint32_t MAX_REGION_WIDTH_IN_PIXELS = 2048;
+    const static uint32_t MAX_REGION_HEIGHT_IN_PIXELS = 2048;
+    const static uint32_t MAX_REGION_WIDTH_IN_CHUNKS = MAX_REGION_WIDTH_IN_PIXELS / CHUNK_SIZE;
+    const static uint32_t MAX_REGION_HEIGHT_IN_CHUNKS = MAX_REGION_HEIGHT_IN_PIXELS / CHUNK_SIZE;
 
-        utils::SpatialObjectAllocator<ExtendedTextureBuffer> input_texture_buffer_allocator;
-        utils::SpatialObjectAllocator<TextureBuffer> output_texture_buffer_allocator;
-        utils::SpatialObjectAllocator<open_gl::Texture> texture_allocator;
+    class SpatialGridProcessor {
 
         open_gl::OpenGlContext gl_context;
         open_gl::FrameBufferObject fbo;

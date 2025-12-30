@@ -10,13 +10,13 @@ namespace open_gl {
 
     class GreedyRegionIterator {
 
-        constexpr static uint64_t pack(uint32_t x, uint32_t y) {
+        inline static uint64_t pack(uint32_t x, uint32_t y) {
             return (uint64_t(x) << 32) | y;
         }
 
         std::unordered_set<uint64_t> visited;
 
-        void mark_visited(uint32_t start_x, uint32_t start_y, uint32_t end_x, uint32_t end_y) {
+        inline void mark_visited(uint32_t start_x, uint32_t start_y, uint32_t end_x, uint32_t end_y) {
             for (uint32_t dy = start_y; dy <= end_y; dy++) {
                 for (uint32_t dx = start_x; dx <= end_x; dx++) {
                     uint64_t key = pack(dx, dy);
@@ -32,7 +32,7 @@ namespace open_gl {
 
         struct Region {
             const uint32_t start_x, start_y, width, height;
-            explicit Region(uint32_t start_x, uint32_t start_y, uint32_t width, uint32_t height) : start_x(start_x), start_y(start_y), width(width), height(height) { }
+            Region(uint32_t start_x, uint32_t start_y, uint32_t width, uint32_t height) : start_x(start_x), start_y(start_y), width(width), height(height) { }
 
             std::string to_string() const {
                 std::ostringstream ss;
