@@ -4,7 +4,8 @@ import static com.calmperson.api.Constants.CELL_STATES_NUMBER;
 import static com.calmperson.render.renderer.simulation.SimulationRegionLodManager.MAX_REGION_SIZE;
 
 import com.badlogic.gdx.utils.BufferUtils;
-import com.calmperson.color_indices_texture_buffer_updater.ColorIndicesTextureBufferUpdater;
+import com.calmperson.api.ColorIndicesTextureBufferUpdater;
+import com.calmperson.api.SpatialGrid;
 import com.calmperson.api.cellstate.Color;
 import com.calmperson.render.graphics.Texture;
 
@@ -42,11 +43,11 @@ public class SimulationRegionBuffer {
 
     public void updateColorIndices(
             int startChunkY, int startChunkX, int simulationWidthInChunks, int regionSize,
-            int scaledChunkSizeLog2, ByteBuffer source, int stride
+            int scaledChunkSizeLog2, SpatialGrid srcSpatialGrid, int stride
     )  {
         colorIndicesTextureBuffer.clear();
         colorIndicesTextureBufferUpdater.update(
-                colorIndicesTextureBuffer, source,
+                colorIndicesTextureBuffer, srcSpatialGrid.getHandle(),
                 startChunkY, startChunkX, simulationWidthInChunks, regionSize,
                 scaledChunkSizeLog2, stride
         );

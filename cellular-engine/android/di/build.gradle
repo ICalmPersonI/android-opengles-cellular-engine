@@ -48,9 +48,8 @@ dependencies {
     implementation project(':cellular-engine:local-storage:impl')
     implementation project(':cellular-engine:serializer:api')
     implementation project(':cellular-engine:serializer:impl')
-    implementation project(':cellular-engine:android:native-ops')
-    implementation project(':cellular-engine:native-ops:spatial-grid-processor')
-    implementation project(':cellular-engine:native-ops:color-indices-texture-buffer-updater')
+    implementation project(':cellular-engine:native:api')
+    implementation project(':cellular-engine:native:impl')
 
     implementation libs.androidx.core.ktx
     implementation libs.androidx.appcompat

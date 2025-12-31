@@ -1,25 +1,20 @@
 package com.calmperson.core.simulation
 
 import com.calmperson.api.Constants.CHUNK_SIZE
+import com.calmperson.api.MutableSpatialGridFactory
+import com.calmperson.api.SpatialGridProcessorFactory
 import com.calmperson.api.simulation.Simulation
 import com.calmperson.core.cellstate.CellStateRegistryImpl
 import com.calmperson.core.simulation.inputbuffer.MutableSimulationInputBuffer
 import com.calmperson.core.simulation.inputbuffer.SimulationInputTripleBuffer
-import com.calmperson.core.spatialgrid.MutableSpatialGrid
 import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.rule.api.Rule
-import com.calmperson.spatial_grid_processor.SpatialGridProcessorFactory
-import com.calmperson.spatial_grid_processor.SpatialGridUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.newSingleThreadContext
 import java.util.UUID
-import kotlin.math.atan2
 import kotlin.math.ceil
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
 import kotlin.random.Random
 
 public class SimulationInstance : Simulation {
@@ -42,9 +37,9 @@ public class SimulationInstance : Simulation {
     public constructor(
         id: UUID,
         width: Int, height: Int,
-        spatialGridProcessorFactory: SpatialGridProcessorFactory,
-        spatialGridUtils: SpatialGridUtils,
         rule: Rule,
+        spatialGridFactory: MutableSpatialGridFactory,
+        spatialGridProcessorFactory: SpatialGridProcessorFactory,
         coroutineScope: CoroutineScope
     ) {
         this.id = id
@@ -53,7 +48,7 @@ public class SimulationInstance : Simulation {
         val heightInChunks = ceil(height / CHUNK_SIZE.toDouble()).toInt()
 
         this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id) {
-            MutableSpatialGrid(widthInChunks, heightInChunks, spatialGridUtils)
+            spatialGridFactory.create(widthInChunks, heightInChunks)
         }
         this.inputBufferTripleBuffer = SimulationInputTripleBuffer(id) {
             MutableSimulationInputBuffer(widthInChunks, heightInChunks)

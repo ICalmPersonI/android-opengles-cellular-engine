@@ -7,8 +7,8 @@ import static com.calmperson.utils.CoordinatePacker.getX;
 import static com.calmperson.utils.CoordinatePacker.getY;
 import static com.calmperson.utils.CoordinatePacker.pack;
 
+import com.calmperson.api.MutableSpatialGrid;
 import com.calmperson.api.simulation.SimulationInputBufferChunksProvider;
-import com.calmperson.core.spatialgrid.MutableSpatialGrid;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;

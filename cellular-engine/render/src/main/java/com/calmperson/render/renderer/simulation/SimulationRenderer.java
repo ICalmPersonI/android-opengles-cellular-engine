@@ -8,6 +8,7 @@ import static com.calmperson.utils.CoordinatePacker.pack;
 
 import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.calmperson.api.SpatialGrid;
 import com.calmperson.api.cellstate.Color;
 import com.calmperson.api.simulation.SimulationInputBufferChunksProvider;
 import com.calmperson.render.graphics.Texture;
@@ -99,7 +100,7 @@ public class SimulationRenderer {
             ShaderProgram shader,
             int leftEdge, int bottomEdge,
             int minChunkY, int maxChunkY, int minChunkX, int maxChunkX,
-            int simulationWidthInChunks, ByteBuffer chunks
+            int simulationWidthInChunks, SpatialGrid spatialGrid
     ) {
         visited.clear();
 
@@ -112,7 +113,7 @@ public class SimulationRenderer {
 
                 buffer.updateColorIndices(
                         chunkY, chunkX, simulationWidthInChunks,
-                        regionSize, lodManager.getChunkSizeLog2(), chunks, lodManager.getStride()
+                        regionSize, lodManager.getChunkSizeLog2(), spatialGrid, lodManager.getStride()
                 );
 
                 int regionPixelSize = regionSize * CHUNK_SIZE;

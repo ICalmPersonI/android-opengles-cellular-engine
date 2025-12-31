@@ -1,6 +1,8 @@
 package com.calmperson.core.spatialgrid
 
 import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
+import com.calmperson.api.SpatialGrid
+import com.calmperson.api.MutableSpatialGrid
 import java.util.UUID
 
 public class SpatialGridTripleBuffer(
@@ -32,9 +34,9 @@ public class SpatialGridTripleBuffer(
     }
 
     public fun dispose() {
-        this.active.dispose()
-        this.pending.dispose()
-        this.back.dispose()
+        this.active.destroy()
+        this.pending.destroy()
+        this.back.destroy()
     }
 
 }

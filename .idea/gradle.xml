@@ -14,7 +14,6 @@
             <option value="$PROJECT_DIR$/cellular-engine" />
             <option value="$PROJECT_DIR$/cellular-engine/android" />
             <option value="$PROJECT_DIR$/cellular-engine/android/di" />
-            <option value="$PROJECT_DIR$/cellular-engine/android/native-ops" />
             <option value="$PROJECT_DIR$/cellular-engine/core" />
             <option value="$PROJECT_DIR$/cellular-engine/core/api" />
             <option value="$PROJECT_DIR$/cellular-engine/core/impl" />
@@ -22,9 +21,9 @@
             <option value="$PROJECT_DIR$/cellular-engine/local-storage" />
             <option value="$PROJECT_DIR$/cellular-engine/local-storage/api" />
             <option value="$PROJECT_DIR$/cellular-engine/local-storage/impl" />
-            <option value="$PROJECT_DIR$/cellular-engine/native-ops" />
-            <option value="$PROJECT_DIR$/cellular-engine/native-ops/color-indices-texture-buffer-updater" />
-            <option value="$PROJECT_DIR$/cellular-engine/native-ops/spatial-grid-processor" />
+            <option value="$PROJECT_DIR$/cellular-engine/native" />
+            <option value="$PROJECT_DIR$/cellular-engine/native/api" />
+            <option value="$PROJECT_DIR$/cellular-engine/native/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/render" />
             <option value="$PROJECT_DIR$/cellular-engine/rule" />
             <option value="$PROJECT_DIR$/cellular-engine/serializer" />

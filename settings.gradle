@@ -39,10 +39,9 @@ include ':cellular-engine:serializer:api'
 include ':cellular-engine:serializer:impl'
 
 include ':cellular-engine:android:di'
-include ':cellular-engine:android:native-ops'
 
-include ':cellular-engine:native-ops:spatial-grid-processor'
-include ':cellular-engine:native-ops:color-indices-texture-buffer-updater'
+include ':cellular-engine:native:api'
+include ':cellular-engine:native:impl'
 
 project(':cellular-engine:render').projectDir = new File('cellular-engine/render')
 
@@ -59,10 +58,9 @@ project(':cellular-engine:serializer:api').projectDir = new File('cellular-engin
 project(':cellular-engine:serializer:impl').projectDir = new File('cellular-engine/serializer/impl')
 
 project(':cellular-engine:android:di').projectDir = new File('cellular-engine/android/di')
-project(':cellular-engine:android:native-ops').projectDir = new File('cellular-engine/android/native-ops')
 
-project(':cellular-engine:native-ops:spatial-grid-processor').projectDir = new File('cellular-engine/native-ops/spatial-grid-processor')
-project(':cellular-engine:native-ops:color-indices-texture-buffer-updater').projectDir = new File('cellular-engine/native-ops/color-indices-texture-buffer-updater')
+project(':cellular-engine:native:api').projectDir = new File('cellular-engine/native/api')
+project(':cellular-engine:native:impl').projectDir = new File('cellular-engine/native/impl')
 
 include ':presentation:arc-fab-menu'
 include ':presentation:reveal-layout'

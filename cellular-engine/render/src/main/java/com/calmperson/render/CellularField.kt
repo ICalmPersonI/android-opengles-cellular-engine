@@ -13,7 +13,7 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.BufferUtils
-import com.calmperson.color_indices_texture_buffer_updater.ColorIndicesTextureBufferUpdater
+import com.calmperson.api.ColorIndicesTextureBufferUpdater
 import com.calmperson.api.Constants.CHUNK_SIZE
 import com.calmperson.api.simulation.Simulation
 import com.calmperson.api.simulation.SimulationProvider

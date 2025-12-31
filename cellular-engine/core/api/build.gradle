@@ -17,6 +17,7 @@ kotlin {
 }
 
 dependencies {
+    implementation project(":cellular-engine:native:api")
     implementation project(":cellular-engine:rule")
     implementation libs.kotlinx.coroutines.core
     implementation libs.fastutil

@@ -9,7 +9,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
-import com.calmperson.color_indices_texture_buffer_updater.ColorIndicesTextureBufferUpdater;
+import com.calmperson.api.ColorIndicesTextureBufferUpdater;
 import com.calmperson.api.simulation.Simulation;
 import com.calmperson.api.scene.SimulationBounds;
 import com.calmperson.api.scene.SimulationBoundsProvider;
@@ -23,7 +23,6 @@ import com.calmperson.render.renderer.simulation.SimulationRegionBuffer;
 import com.calmperson.render.renderer.simulation.SimulationRegionLodManager;
 import com.calmperson.render.renderer.simulation.SimulationRenderer;
 
-import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.UUID;
 
@@ -107,7 +106,6 @@ public class RenderManager {
             renderedSimulations.add(simulation);
 
             com.calmperson.api.cellstate.Color[] colors = simulation.getCellStateRegistry().getColors();
-            ByteBuffer chunks = simulation.getSpatialGridTripleBuffer().getActiveBuffer().getChunksBuffer();
 
             simulationRenderer.updateColors(colors);
             simulationRenderer.determineLod(cameraZoom, lodStrictness);
@@ -123,7 +121,7 @@ public class RenderManager {
                     shader,
                     bounds.getLeft(), bounds.getBottom(),
                     bottom, top, left, right, widthInChunks,
-                    chunks
+                    simulation.getSpatialGridTripleBuffer().getActiveBuffer()
             );
 
             if (cameraZoom > 1f) continue;

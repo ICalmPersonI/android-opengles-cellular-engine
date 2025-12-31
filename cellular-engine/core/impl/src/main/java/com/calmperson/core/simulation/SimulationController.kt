@@ -2,12 +2,12 @@ package com.calmperson.core.simulation
 
 
 import com.calmperson.api.Constants.CELL_STATES_NUMBER
-import com.calmperson.core.spatialgrid.MutableSpatialGrid
-import com.calmperson.core.spatialgrid.SpatialGrid
+import com.calmperson.api.MutableSpatialGrid
+import com.calmperson.api.SpatialGrid
+import com.calmperson.api.spatialgrid.SpatialGridProcessor
+import com.calmperson.api.SpatialGridProcessorFactory
 import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
 import com.calmperson.rule.api.Rule
-import com.calmperson.spatial_grid_processor.SpatialGridProcessor
-import com.calmperson.spatial_grid_processor.SpatialGridProcessorFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExecutorCoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -81,21 +81,12 @@ public class SimulationController(
     }
 
     private fun gen() {
-        val readBuffer: SpatialGrid = tripleBuffer.getCurrentReadBuffer()
-        val backBuffer: MutableSpatialGrid = tripleBuffer.back
-
-        val widthInChunks = readBuffer.getWidthInChunks()
-        val heightInChunks = readBuffer.getHeightInChunks()
-
-        val read = readBuffer.chunksBuffer
-        val readIsStable = readBuffer.isStableBuffer
-
-        val back = backBuffer.chunksBuffer
-        val backIsDirty = backBuffer.isDirtyBuffer
+        val read: SpatialGrid = tripleBuffer.getCurrentReadBuffer()
+        val back: MutableSpatialGrid = tripleBuffer.back
 
         spatialGridProcessor?.process(
-            read, readIsStable, back, backIsDirty, stateCountBuffer,
-            widthInChunks, heightInChunks,
+            read.handle, back.handle,
+            stateCountBuffer,
             rule,
         )
     }
