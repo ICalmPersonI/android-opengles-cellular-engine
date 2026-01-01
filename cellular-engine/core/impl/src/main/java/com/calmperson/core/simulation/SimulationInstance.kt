@@ -14,7 +14,11 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.newSingleThreadContext
 import java.util.UUID
+import kotlin.math.atan2
 import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 public class SimulationInstance : Simulation {
@@ -73,7 +77,7 @@ public class SimulationInstance : Simulation {
         val centerY = totalHeight / 2.0
 
 
-        /*
+
         for (x in 0 until totalWidth) {
             for (y in 0 until totalHeight) {
                 val shiftedX = x - centerX
@@ -89,17 +93,16 @@ public class SimulationInstance : Simulation {
             }
         }
 
-         */
 
-
-
-
+        /*
         for (x in 0 until totalWidth) {
             for (y in 0 until totalHeight) {
                 val value: Byte = Random.nextInt(Byte.MIN_VALUE.toInt(), Byte.MAX_VALUE.toInt()).toByte()
                 spatialGridTripleBuffer.back.put(x, y, value)
             }
         }
+         */
+
 
 
 

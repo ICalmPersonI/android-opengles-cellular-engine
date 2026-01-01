@@ -43,7 +43,7 @@ public class CellularField(
 
         private const val DEBUG_INFO_SCALE = 2f
 
-        private const val DEFAULT_LOD_THRESHOLD_VALUE = 0.5f
+        private const val DEFAULT_LOD_THRESHOLD_VALUE = 1f
 
         private val DEFAULT_BACKGROUND_COLOR = Color.BLACK
 

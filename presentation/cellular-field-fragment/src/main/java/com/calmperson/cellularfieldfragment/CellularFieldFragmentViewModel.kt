@@ -37,6 +37,24 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     init {
+        val rule = withSelf().and(1).isEquals(
+            arg = 1,
+            thenBranch = countNeighbors().isIn(
+                array = byteArrayOf(2, 3),
+                thenBranch = returns(1),
+                elseBranch = returns(0)
+            ),
+            elseBranch = withSelf().and(1).isEquals(
+                arg = 0,
+                thenBranch = countNeighbors().isEquals(
+                    arg = 3,
+                    thenBranch = returns(1),
+                    elseBranch = returns(0)
+                ),
+                elseBranch = returns(0)
+            )
+        ).build() // Game of Life
+        /*
         val rule = countNeighbors().plusSelf().isIn(
             array = byteArrayOf(0, 1, 2, 3, 5),
             thenBranch = withSelf().shl(1).or(0),
@@ -45,7 +63,8 @@ public class CellularFieldFragmentViewModel @Inject constructor(
                 thenBranch = withSelf().shl(1).or(1),
                 elseBranch = returns(1)
             )
-        ).build()
+        ).build() // Vote
+         */
 
         val id = createSimulation(0, 0, 2000, 2000, rule)
         val simulation = simulationManager.get(id)!!

@@ -8,7 +8,7 @@ namespace spatial_grid {
     void SpatialGrid::put(uint32_t x, uint32_t y, uint8_t value) {
         uint32_t chunk_x = x >> CHUNK_SIZE_LOG2;
         uint32_t chunk_y = y >> CHUNK_SIZE_LOG2;
-        if (chunk_x > width_in_chunks || chunk_y > width_in_chunks) {
+        if (chunk_x >= width_in_chunks || chunk_y >= width_in_chunks) {
             std::string msg("Coordinates (x=" + std::to_string(x) + ", y=" + std::to_string(y) + " are out of bounds.");
             __android_log_print(ANDROID_LOG_ERROR, &TAG, "%s", msg.c_str());
             return;
@@ -17,12 +17,7 @@ namespace spatial_grid {
         uint32_t chunks_index = chunk_y * width_in_chunks + chunk_x;
         is_dirty[chunks_index] = true;
 
-        uint32_t cell_x = (x & (CHUNK_SIZE - 1));
-        uint32_t cell_y = (y & (CHUNK_SIZE - 1));
-
-        uint32_t chunk_offset = chunks_index << FLAT_CHUNK_SIZE_LOG2;
-        uint32_t cell_offset = (cell_y << CHUNK_SIZE_LOG2) + cell_x;
-        uint32_t cell_index = chunk_offset + cell_offset;
+        uint32_t cell_index = y * width + x;
 
         chunks[cell_index] = value;
     }

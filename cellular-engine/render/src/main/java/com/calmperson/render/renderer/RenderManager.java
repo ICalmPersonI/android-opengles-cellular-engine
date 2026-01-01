@@ -120,7 +120,7 @@ public class RenderManager {
             simulationRenderer.render(
                     shader,
                     bounds.getLeft(), bounds.getBottom(),
-                    bottom, top, left, right, widthInChunks,
+                    bottom, top, left, right,
                     simulation.getSpatialGridTripleBuffer().getActiveBuffer()
             );
 

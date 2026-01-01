@@ -12,13 +12,8 @@ class ColorIndicesTextureBufferUpdaterJNI : ColorIndicesTextureBufferUpdater {
     }
 
     external override fun update(
-        dst: ByteBuffer,
-        srcHandle: Long,
-        startChunkY: Int,
-        startChunkX: Int,
-        simulationWidthInChunks: Int,
-        regionSize: Int,
-        scaledChunkSizeLog2: Int,
-        stride: Int,
-    );
+        dst: ByteBuffer, srcHandle: Long,
+        srcStartChunkY: Int, srcStartChunkX: Int,
+        regionSize: Int, regionChunkSize: Int, stride: Int,
+    )
 }

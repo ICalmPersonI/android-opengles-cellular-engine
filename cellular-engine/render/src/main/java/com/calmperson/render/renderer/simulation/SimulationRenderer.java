@@ -100,7 +100,7 @@ public class SimulationRenderer {
             ShaderProgram shader,
             int leftEdge, int bottomEdge,
             int minChunkY, int maxChunkY, int minChunkX, int maxChunkX,
-            int simulationWidthInChunks, SpatialGrid spatialGrid
+            SpatialGrid spatialGrid
     ) {
         visited.clear();
 
@@ -111,9 +111,12 @@ public class SimulationRenderer {
                 int regionSize = determineRegionSize(chunkY, chunkX, maxChunkY, maxChunkX);
                 markVisitedChunks(chunkY, chunkX, regionSize);
 
+                int regionChunkSize = lodManager.getChunkSize();
+                int stride = lodManager.getStride();
                 buffer.updateColorIndices(
-                        chunkY, chunkX, simulationWidthInChunks,
-                        regionSize, lodManager.getChunkSizeLog2(), spatialGrid, lodManager.getStride()
+                        spatialGrid,
+                        chunkY, chunkX,
+                        regionSize, regionChunkSize, stride
                 );
 
                 int regionPixelSize = regionSize * CHUNK_SIZE;

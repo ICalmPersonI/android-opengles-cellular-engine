@@ -5,10 +5,16 @@ public interface RuleBuilder<T> {
     public fun isIn(
         array: ByteArray,
         thenBranch: T,
-        elseBranch: T
+        elseBranch: T? = null
     ): T
-    public fun shl(value: Byte): T
-    public fun or(value: Byte): T
+    public fun isEquals(
+        arg: Byte,
+        thenBranch: T,
+        elseBranch: T? = null
+    ): T
+    public fun shl(arg: Byte): T
+    public fun or(arg: Byte): T
+    public fun and(arg: Byte): T
 
     public fun build(): Rule
 }

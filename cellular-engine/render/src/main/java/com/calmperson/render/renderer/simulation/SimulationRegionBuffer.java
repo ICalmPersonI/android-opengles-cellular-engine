@@ -42,14 +42,15 @@ public class SimulationRegionBuffer {
     }
 
     public void updateColorIndices(
-            int startChunkY, int startChunkX, int simulationWidthInChunks, int regionSize,
-            int scaledChunkSizeLog2, SpatialGrid srcSpatialGrid, int stride
+            SpatialGrid srcSpatialGrid,
+            int startChunkY, int startChunkX,
+            int regionSize, int regionChunkSize, int stride
     )  {
         colorIndicesTextureBuffer.clear();
         colorIndicesTextureBufferUpdater.update(
                 colorIndicesTextureBuffer, srcSpatialGrid.getHandle(),
-                startChunkY, startChunkX, simulationWidthInChunks, regionSize,
-                scaledChunkSizeLog2, stride
+                startChunkY, startChunkX,
+                regionSize, regionChunkSize, stride
         );
     }
 

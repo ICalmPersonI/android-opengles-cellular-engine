@@ -4,56 +4,39 @@
 #include <cstring>
 #include <cmath>
 
-void cpy(uint8_t* src_buffer, uint32_t src_offset, uint8_t* dst_buffer, uint32_t dst_offset, uint32_t scaled_region_pixel_size) {
-    uint32_t src = src_offset;
-    uint32_t dst = dst_offset;
-
-    for (uint16_t y = 0; y < CHUNK_SIZE; y++) {
-        memcpy(dst_buffer + dst, src_buffer + src, CHUNK_SIZE);
-        src += CHUNK_SIZE;
-        dst += scaled_region_pixel_size;
-    }
-}
-
-void stride_cpy(uint8_t* src_buffer, uint32_t src_offset, uint8_t* dst_buffer, uint32_t dst_offset, uint16_t stride, uint32_t scaled_region_pixel_size_log2) {
-    uint8_t* dst = dst_buffer + dst_offset;
-    uint8_t* src = src_buffer + src_offset;
-
-    for (uint16_t y = 0, dy = 0; y < CHUNK_SIZE; y += stride, dy++) {
-        uint8_t* dst_ptr = dst + (dy << scaled_region_pixel_size_log2);
-        uint8_t* src_ptr = src + (y << CHUNK_SIZE_LOG2);
-
-        for (uint16_t x = 0; x < CHUNK_SIZE; x += stride) {
-            *dst_ptr++ = *(src_ptr + x);
-        }
-    }
-}
-
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_ColorIndicesTextureBufferUpdaterJNI_update(
-        JNIEnv *env, jobject thiz, jobject dst, jlong src_handle,
-        jint start_chunk_y, jint start_chunk_x, jint simulation_width_in_chunks, jint region_size,
-        jint scaled_chunk_size_log2, jint stride
+        JNIEnv *env, jobject thiz,
+        jobject dst, jlong src_handle,
+        jint src_start_chunk_y, jint src_start_chunk_x,
+        jint region_size, jint region_chunk_size, jint stride
 ) {
     auto* dst_buffer = (uint8_t*) env->GetDirectBufferAddress(dst);
-    auto* src_buffer = reinterpret_cast<spatial_grid::SpatialGrid*>(src_handle)->get_chunks();
+    auto* src = reinterpret_cast<spatial_grid::SpatialGrid*>(src_handle);
+    auto* src_buffer = src->get_chunks();
 
-    uint32_t scaled_region_pixel_size = region_size << scaled_chunk_size_log2;
-    auto scaled_region_pixel_size_log2 = (uint32_t) log2(scaled_region_pixel_size);
+    uint32_t src_width = src->get_width();
 
-    for (uint32_t offset_y = 0; offset_y < region_size; offset_y++) {
-        for (uint32_t offset_x = 0; offset_x < region_size; offset_x++) {
-            uint32_t chunk_y = start_chunk_y + offset_y;
-            uint32_t chunk_x = start_chunk_x + offset_x;
+    uint32_t start_x = src_start_chunk_x * CHUNK_SIZE;
+    uint32_t start_y = src_start_chunk_y * CHUNK_SIZE;
+    uint32_t src_start_offset = start_y * src_width + start_x;
 
-            uint32_t src_offset = (chunk_y * simulation_width_in_chunks + chunk_x) << FLAT_CHUNK_SIZE_LOG2;
-            uint32_t dst_offset = ((offset_y << scaled_chunk_size_log2) << scaled_region_pixel_size_log2) + (offset_x << scaled_chunk_size_log2);
+    uint32_t dst_width = region_size * region_chunk_size;
+    uint32_t dst_height = region_size * region_chunk_size;
 
-            if (stride == 1) {
-                cpy(src_buffer, src_offset, dst_buffer, dst_offset, scaled_region_pixel_size);
-            } else {
-                stride_cpy(src_buffer, src_offset, dst_buffer, dst_offset, stride, scaled_region_pixel_size_log2);
+    if (stride == 1) {
+        for (uint32_t y = 0; y < dst_height; y++) {
+            uint32_t src_offset = y * src_width + src_start_offset;
+            uint32_t dst_offset = y * dst_width;
+            memcpy(dst_buffer + dst_offset, src_buffer + src_offset, dst_width);
+        }
+    } else {
+        for (uint32_t y = 0, dy = 0; dy < dst_height; y += stride, dy++) {
+            uint32_t src_offset = y * src_width + src_start_offset;
+            uint32_t dst_offset = dy * dst_width;
+            for (uint32_t x = 0, dx = 0; dx < dst_width; x += stride, dx++) {
+                dst_buffer[dst_offset + dx] = src_buffer[src_offset + x];
             }
         }
     }

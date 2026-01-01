@@ -42,8 +42,8 @@ private sealed class Node(
 private open class ConditionNode(
     condition: String,
     val thenBranch: RuleBuilderImpl,
-    val elseBranch: RuleBuilderImpl
-) : Node("if ($condition) { %s } else { %s }")
+    val elseBranch: RuleBuilderImpl? = null
+) : Node("if ($condition) { %s }" + (elseBranch?.let { " else { %s }" } ?: ""))
 
 private class Returns(arg: Byte) : Node("result = ${arg}u;")
 private class WithSelf() : Node("result = self;")
@@ -53,7 +53,7 @@ private class SumNeighbors() : Node("result = nw + n + ne + w + e + sw + s + se;
 private class IsIn(
     arr: ByteArray,
     thenBranch: RuleBuilderImpl,
-    elseBranch: RuleBuilderImpl
+    elseBranch: RuleBuilderImpl? = null
 ) : ConditionNode(buildCondition(arr), thenBranch, elseBranch) {
     companion object {
         private fun buildCondition(arr: ByteArray): String {
@@ -66,6 +66,12 @@ private class IsIn(
         }
     }
 }
+
+private class IsEquals(
+    arg: Byte,
+    thenBranch: RuleBuilderImpl,
+    elseBranch: RuleBuilderImpl? = null
+) : ConditionNode("result == ${arg}u", thenBranch, elseBranch)
 
 private class PlusSelf() : Node("result += self & 1u;")
 private class Shl(arg: Byte) : Node("result <<= ${arg}u;")
@@ -90,6 +96,9 @@ public class RuleBuilderImpl : RuleBuilder<RuleBuilderImpl> {
         public fun countNeighbors(): RuleBuilderImpl {
             return RuleBuilderImpl(CountNeighbors())
         }
+        public fun sumNeighbors(): RuleBuilderImpl {
+            return RuleBuilderImpl(SumNeighbors())
+        }
         public fun returns(value: Byte): RuleBuilderImpl {
             return RuleBuilderImpl(Returns(value))
         }
@@ -104,7 +113,7 @@ public class RuleBuilderImpl : RuleBuilder<RuleBuilderImpl> {
     override fun isIn(
         array: ByteArray,
         thenBranch: RuleBuilderImpl,
-        elseBranch: RuleBuilderImpl,
+        elseBranch: RuleBuilderImpl?,
     ): RuleBuilderImpl {
         curr.next = IsIn(
             arr = array,
@@ -115,14 +124,34 @@ public class RuleBuilderImpl : RuleBuilder<RuleBuilderImpl> {
         return this
     }
 
-    override fun shl(value: Byte): RuleBuilderImpl {
-        curr.next = Shl(value)
+    override fun isEquals(
+        arg: Byte,
+        thenBranch: RuleBuilderImpl,
+        elseBranch: RuleBuilderImpl?
+    ): RuleBuilderImpl {
+        curr.next = IsEquals(
+            arg = arg,
+            thenBranch = thenBranch,
+            elseBranch = elseBranch
+        )
         curr = curr.next!!
         return this
     }
 
-    override fun or(value: Byte): RuleBuilderImpl {
-        curr.next = Or(value)
+    override fun shl(arg: Byte): RuleBuilderImpl {
+        curr.next = Shl(arg)
+        curr = curr.next!!
+        return this
+    }
+
+    override fun or(arg: Byte): RuleBuilderImpl {
+        curr.next = Or(arg)
+        curr = curr.next!!
+        return this
+    }
+
+    override fun and(arg: Byte): RuleBuilderImpl {
+        curr.next = And(arg)
         curr = curr.next!!
         return this
     }
@@ -139,7 +168,7 @@ public class RuleBuilderImpl : RuleBuilder<RuleBuilderImpl> {
         if (node == null) return ""
         if (node is ConditionNode) {
             val thenBranch: String = composeNodes(node.thenBranch.root)
-            val elseBranch: String = composeNodes(node.elseBranch.root)
+            val elseBranch: String = composeNodes(node.elseBranch?.root)
             return String.format(node.template, thenBranch, elseBranch)
         }
         return node.template + composeNodes(node.next)

@@ -5,7 +5,7 @@ import java.nio.ByteBuffer
 interface ColorIndicesTextureBufferUpdater {
     fun update(
         dst: ByteBuffer, srcHandle: Long,
-        startChunkY: Int, startChunkX: Int, simulationWidthInChunks: Int, regionSize: Int,
-        scaledChunkSizeLog2: Int, stride: Int,
+        srcStartChunkY: Int, srcStartChunkX: Int,
+        regionSize: Int, regionChunkSize: Int, stride: Int,
     )
 }

@@ -70,8 +70,18 @@ namespace spatial_grid_processor {
         TextureBuffer* buffer = nullptr;
         open_gl::Texture* texture = nullptr;
 
-        inline void read() const {
-            texture->read(buffer->get_values());
+        inline void read(uint8_t* dst, uint32_t dst_width) const {
+            auto src = buffer->get_values();
+            texture->read(src);
+
+            uint32_t src_height = buffer->get_height();
+            uint32_t src_width = buffer->get_width();
+
+            for (uint32_t y = 0; y < src_height; y++) {
+                uint32_t dst_offset = y * dst_width;
+                uint32_t src_offset = y * src_width;
+                memcpy(dst + dst_offset, src + src_offset, src_width);
+            }
         }
 
         inline void acquire(uint32_t width_in_pixels, uint32_t height_in_pixels) {
@@ -97,32 +107,6 @@ namespace spatial_grid_processor {
             return buffer->get_width() == width_in_pixels && buffer->get_height() == height_in_pixels;
         }
     };
-
-    void read_output_texture_buffer(
-            const TextureBuffer* textureBuffer,
-            uint8_t* dst, uint32_t dst_start_chunk_x, uint32_t dst_start_chunk_y, uint32_t dst_width_in_chunks,
-            uint32_t width_in_chunks, uint32_t height_in_chunks
-    ) {
-        auto src = textureBuffer->get_values();
-        uint32_t src_width = textureBuffer->get_width();
-        for (uint32_t chunk_y = 0; chunk_y < height_in_chunks; chunk_y++) {
-            for (uint32_t chunk_x = 0; chunk_x < width_in_chunks; chunk_x++) {
-
-                uint32_t dst_chunk_x = dst_start_chunk_x + chunk_x;
-                uint32_t dst_chunk_y = dst_start_chunk_y + chunk_y;
-
-                uint32_t src_offset = (chunk_y << CHUNK_SIZE_LOG2) * src_width + (chunk_x << CHUNK_SIZE_LOG2);
-                uint32_t dst_offset = (dst_chunk_y * dst_width_in_chunks + dst_chunk_x) << FLAT_CHUNK_SIZE_LOG2;
-
-                for (uint16_t y = 0; y < CHUNK_SIZE; y++) {
-                    memcpy(dst + dst_offset, src + src_offset, CHUNK_SIZE);
-                    src_offset += src_width;
-                    dst_offset += CHUNK_SIZE;
-                }
-            }
-        }
-
-    }
 
     void collect_statistics(const TextureBuffer* textureBuffer, uint32_t* cell_state_count_buffer) {
         uint32_t size = textureBuffer->get_width() * textureBuffer->get_height();
@@ -153,6 +137,7 @@ namespace spatial_grid_processor {
         buffer->fill_top_right_region();
         buffer->fill_bottom_left_region();
         buffer->fill_bottom_right_region();
+
     }
 
     InputResources inputResources;
@@ -162,8 +147,10 @@ namespace spatial_grid_processor {
             const spatial_grid::SpatialGrid* read_buffer, spatial_grid::SpatialGrid* write_buffer,
             uint32_t *cell_state_count_buffer
     ) {
+        uint32_t buffer_width = read_buffer->get_width();
         uint32_t buffer_width_in_chunks = read_buffer->get_width_in_chunks();
         uint32_t buffer_height_in_chunks = read_buffer->get_height_in_chunks();
+
         region_iterator.begin(
                 0, 0, buffer_width_in_chunks - 1, buffer_height_in_chunks - 1,
                 MAX_REGION_WIDTH_IN_CHUNKS, MAX_REGION_HEIGHT_IN_CHUNKS
@@ -175,7 +162,7 @@ namespace spatial_grid_processor {
 
             open_gl::GreedyRegionIterator::Region region = opt_region.value();
 
-            const uint32_t start_x = region.start_x, start_y = region.start_y;
+            const uint32_t region_start_x = region.start_x, region_start_y = region.start_y;
             const uint32_t region_width_in_chunks = region.width;
             const uint32_t region_height_in_chunks = region.height;
             const uint32_t region_width_in_pixels = region_width_in_chunks << CHUNK_SIZE_LOG2;
@@ -197,9 +184,10 @@ namespace spatial_grid_processor {
 
                 inputResources.texture->bind();
             }
+
             write_input_texture_buffer(
                     inputResources.buffer,
-                    read_buffer->get_chunks(), start_x, start_y,
+                    read_buffer->get_chunks(), region_start_x, region_start_y,
                     buffer_width_in_chunks, buffer_height_in_chunks,
                     region_width_in_chunks, region_height_in_chunks
             );
@@ -207,14 +195,16 @@ namespace spatial_grid_processor {
 
             quad.compute();
 
-            outputResources.read();
-            read_output_texture_buffer(
-                outputResources.buffer,
-                write_buffer->get_chunks(), start_x, start_y,buffer_width_in_chunks,
-                region_width_in_chunks, region_height_in_chunks
-            );
+            auto dst = write_buffer->get_chunks();
+            uint32_t dst_width = buffer_width;
 
-            collect_statistics(outputResources.buffer, cell_state_count_buffer);
+            uint32_t start_x = region_start_x * CHUNK_SIZE;
+            uint32_t start_y = region_start_y * CHUNK_SIZE;
+            uint32_t dst_start_offset = start_y * dst_width + start_x;
+
+            outputResources.read(dst + dst_start_offset, dst_width);
+
+            //collect_statistics(outputResources.buffer, cell_state_count_buffer);
         }
     }
 }
