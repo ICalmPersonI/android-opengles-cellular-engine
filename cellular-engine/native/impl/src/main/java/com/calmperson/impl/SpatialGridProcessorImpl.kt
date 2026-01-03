@@ -4,7 +4,7 @@ import com.calmperson.api.spatialgrid.SpatialGridProcessor
 import com.calmperson.rule.api.Rule
 import java.nio.ByteBuffer
 
-class SpatialGridProcessorInstance : SpatialGridProcessor {
+class SpatialGridProcessorImpl : SpatialGridProcessor {
 
     companion object {
         init {

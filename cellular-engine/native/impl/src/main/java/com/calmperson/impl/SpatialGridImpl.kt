@@ -4,7 +4,7 @@ import com.calmperson.api.MutableSpatialGrid
 import com.calmperson.api.SpatialGrid
 import java.nio.ByteBuffer
 
-class SpatialGridInstance : MutableSpatialGrid {
+class SpatialGridImpl : MutableSpatialGrid {
 
     companion object {
         init {

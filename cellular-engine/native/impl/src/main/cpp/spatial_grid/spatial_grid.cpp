@@ -69,7 +69,7 @@ namespace spatial_grid {
 extern "C" {
 
 JNIEXPORT jlong JNICALL
-Java_com_calmperson_impl_SpatialGridInstance_create(
+Java_com_calmperson_impl_SpatialGridImpl_create(
         JNIEnv *env, jobject thiz,
         jint width_in_chunks, jint height_in_chunks
 ) {
@@ -77,14 +77,14 @@ Java_com_calmperson_impl_SpatialGridInstance_create(
 }
 
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridInstance_put(
+Java_com_calmperson_impl_SpatialGridImpl_put(
         JNIEnv *env, jobject thiz, jlong handle, jint x, jint y, jbyte value
 ) {
     reinterpret_cast<spatial_grid::SpatialGrid*>(handle)->put(x, y, value);
 }
 
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridInstance_putChunk(
+Java_com_calmperson_impl_SpatialGridImpl_putChunk(
         JNIEnv *env, jobject thiz, jlong handle, jint chunk_x, jint chunk_y, jobject chunk_buffer
 ) {
     auto* chunk = (uint8_t*) env->GetDirectBufferAddress(chunk_buffer);
@@ -92,7 +92,7 @@ Java_com_calmperson_impl_SpatialGridInstance_putChunk(
 }
 
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridInstance_replaceWith(
+Java_com_calmperson_impl_SpatialGridImpl_replaceWith(
         JNIEnv *env, jobject thiz, jlong dst_handle, jlong src_handle
 ) {
     auto dst = reinterpret_cast<spatial_grid::SpatialGrid*>(dst_handle);
@@ -101,7 +101,7 @@ Java_com_calmperson_impl_SpatialGridInstance_replaceWith(
 }
 
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridInstance_merge(
+Java_com_calmperson_impl_SpatialGridImpl_merge(
         JNIEnv *env, jobject thiz, jlong dst_handle, jlong src_handle
 ) {
     auto dst = reinterpret_cast<spatial_grid::SpatialGrid*>(dst_handle);
@@ -110,14 +110,14 @@ Java_com_calmperson_impl_SpatialGridInstance_merge(
 }
 
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridInstance_clear(
+Java_com_calmperson_impl_SpatialGridImpl_clear(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     reinterpret_cast<spatial_grid::SpatialGrid*>(handle)->clear();
 }
 
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridInstance_destroy(
+Java_com_calmperson_impl_SpatialGridImpl_destroy(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     auto *obj = reinterpret_cast<spatial_grid::SpatialGrid*>(handle);

@@ -33,7 +33,7 @@ public class SimulationManagerImpl(
         scope: CoroutineScope,
     ): UUID {
         val id = UUID.randomUUID()
-        val simulation = SimulationInstance(
+        val simulation = SimulationImpl(
             id, width, height,
             rule,
             spatialGridFactory,

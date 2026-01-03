@@ -19,12 +19,11 @@ import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
-import kotlin.random.Random
 
-public class SimulationInstance : Simulation {
+public class SimulationImpl : Simulation {
 
     public companion object {
-        private val TAG = SimulationInstance::class.simpleName
+        private val TAG = SimulationImpl::class.simpleName
     }
 
     public override val id: UUID

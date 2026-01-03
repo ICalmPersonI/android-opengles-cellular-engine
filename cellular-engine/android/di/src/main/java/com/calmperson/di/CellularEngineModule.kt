@@ -17,8 +17,8 @@ import com.calmperson.impl.SimulationDeserializer
 import com.calmperson.impl.SimulationSerializer
 import com.calmperson.impl.repository.SimulationBoundsRepositoryImpl
 import com.calmperson.impl.repository.SimulationRepositoryImpl
-import com.calmperson.impl.SpatialGridInstance
-import com.calmperson.impl.SpatialGridProcessorInstance
+import com.calmperson.impl.SpatialGridImpl
+import com.calmperson.impl.SpatialGridProcessorImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -39,12 +39,12 @@ public class CellularEngineModule {
             ),
             spatialGridFactory = object : MutableSpatialGridFactory {
                 override fun create(widthInChunks: Int, heightInChunks: Int): MutableSpatialGrid {
-                    return SpatialGridInstance(widthInChunks, heightInChunks)
+                    return SpatialGridImpl(widthInChunks, heightInChunks)
                 }
             },
             spatialGridProcessorFactory = object : SpatialGridProcessorFactory {
                 override fun create(): SpatialGridProcessor {
-                    return SpatialGridProcessorInstance()
+                    return SpatialGridProcessorImpl()
                 }
             }
         )

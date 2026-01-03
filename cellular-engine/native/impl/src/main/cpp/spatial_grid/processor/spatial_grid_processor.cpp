@@ -242,7 +242,7 @@ namespace spatial_grid_processor {
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridProcessorInstance_process(
+Java_com_calmperson_impl_SpatialGridProcessorImpl_process(
         JNIEnv *env, jobject thiz,
         jlong handle, jlong read_buffer_handle, jlong write_buffer_handle, jobject cell_state_count, jstring fragment_shader
 ) {
@@ -272,7 +272,7 @@ Java_com_calmperson_impl_SpatialGridProcessorInstance_process(
 
 extern "C"
 JNIEXPORT jlong JNICALL
-Java_com_calmperson_impl_SpatialGridProcessorInstance_create(
+Java_com_calmperson_impl_SpatialGridProcessorImpl_create(
         JNIEnv *env, jobject thiz
 ) {
     return reinterpret_cast<jlong>(new spatial_grid_processor::SpatialGridProcessor());
@@ -280,7 +280,7 @@ Java_com_calmperson_impl_SpatialGridProcessorInstance_create(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridProcessorInstance_destroy(JNIEnv *env, jobject thiz, jlong handle) {
+Java_com_calmperson_impl_SpatialGridProcessorImpl_destroy(JNIEnv *env, jobject thiz, jlong handle) {
     auto * obj = reinterpret_cast<spatial_grid_processor::SpatialGridProcessor*>(handle);
     delete obj;
 }
