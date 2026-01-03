@@ -1,14 +1,14 @@
 #ifndef CELLULARAUTOMATON_OPEN_GL_CONTEXT_H
 #define CELLULARAUTOMATON_OPEN_GL_CONTEXT_H
 
-#include <stdexcept>
-#include <GLES3/gl3.h>
 #include <EGL/egl.h>
+#include <GLES3/gl3.h>
+#include <stdexcept>
 #include <android/log.h>
 
 namespace open_gl {
     class OpenGlContext {
-        constexpr static char TAG = *"OpenGlContext";
+        inline static constexpr std::string_view TAG = "OpenGlContext";
         constexpr static EGLint CONFIG_ATTRS[] = {
                 EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
                 EGL_SURFACE_TYPE, EGL_PBUFFER_BIT | EGL_WINDOW_BIT,
@@ -32,20 +32,32 @@ namespace open_gl {
         GLint max_texture_size;
 
     public:
+        static char* glErrorToString(GLenum err) {
+            switch (err) {
+                case GL_NO_ERROR: return "GL_NO_ERROR";
+                case GL_INVALID_ENUM: return "GL_INVALID_ENUM";
+                case GL_INVALID_VALUE: return "GL_INVALID_VALUE";
+                case GL_INVALID_OPERATION: return "GL_INVALID_OPERATION";
+                case GL_INVALID_FRAMEBUFFER_OPERATION: return "GL_INVALID_FRAMEBUFFER_OPERATION";
+                case GL_OUT_OF_MEMORY: return "GL_OUT_OF_MEMORY";
+                default: return "UNKNOWN_ERROR";
+            }
+        }
+
         explicit OpenGlContext() {
 
             display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
             if (display == EGL_NO_DISPLAY) {
                 throw std::runtime_error("eglGetDisplay failed");
             } else {
-                __android_log_print(ANDROID_LOG_INFO, &TAG, "EGLDisplay acquired");
+                __android_log_print(ANDROID_LOG_INFO, TAG.data(), "EGLDisplay acquired");
             }
 
             EGLint major, minor;
             if (!eglInitialize(display, &major, &minor)) {
                 throw std::runtime_error("eglInitialize failed");
             } else {
-                __android_log_print(ANDROID_LOG_INFO, &TAG, "EGL initialized %d.%d", major, minor);
+                __android_log_print(ANDROID_LOG_INFO, TAG.data(), "EGL initialized %d.%d", major, minor);
             }
 
             EGLint num_configs;
@@ -53,21 +65,21 @@ namespace open_gl {
             if (!eglChooseConfig(display, CONFIG_ATTRS, &config, 1, &num_configs) || num_configs == 0) {
                 throw std::runtime_error("eglChooseConfig failed");
             } else {
-                __android_log_print(ANDROID_LOG_INFO, &TAG, "EGLConfig chosen");
+                __android_log_print(ANDROID_LOG_INFO, TAG.data(), "EGLConfig chosen");
             }
 
             context = eglCreateContext(display, config, EGL_NO_CONTEXT, CONTEXT_ATTRS);
             if (context == EGL_NO_CONTEXT) {
                 throw std::runtime_error("eglCreateContext failed");
             } else {
-                __android_log_print(ANDROID_LOG_INFO, &TAG, "EGLContext created");
+                __android_log_print(ANDROID_LOG_INFO, TAG.data(), "EGLContext created");
             }
 
             p_buffer = eglCreatePbufferSurface(display, config, P_BUFFER_ATTRS);
             if (p_buffer == EGL_NO_SURFACE) {
                 throw std::runtime_error("eglCreatePbufferSurface failed");
             } else {
-                __android_log_print(ANDROID_LOG_INFO, &TAG, "PBuffer surface created");
+                __android_log_print(ANDROID_LOG_INFO, TAG.data(), "PBuffer surface created");
             }
 
             if (!eglMakeCurrent(display, p_buffer, p_buffer, context)) {
@@ -77,7 +89,7 @@ namespace open_gl {
                 if (current != context) {
                     throw std::runtime_error("Context is NOT current");
                 } else {
-                    __android_log_print(ANDROID_LOG_INFO, &TAG,"Context is current for this thread");
+                    __android_log_print(ANDROID_LOG_INFO, TAG.data(), "Context is current for this thread");
                 }
             }
 
@@ -85,6 +97,8 @@ namespace open_gl {
             if (err != EGL_SUCCESS) {
                 throw std::runtime_error("EGL error after init: 0x%x");
             }
+
+            __android_log_print(ANDROID_LOG_INFO, TAG.data(),"%s", glGetString(GL_VERSION));
 
             glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_texture_size);
         }

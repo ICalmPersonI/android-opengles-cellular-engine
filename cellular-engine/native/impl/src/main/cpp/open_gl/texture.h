@@ -2,8 +2,6 @@
 #define CELLULARAUTOMATON_TEXTURE_H
 
 #include <GLES3/gl3.h>
-#include "glm/ext/matrix_clip_space.hpp"
-#include "glm/ext/matrix_float4x4.hpp"
 
 namespace open_gl {
 
@@ -20,7 +18,9 @@ namespace open_gl {
 
     public:
 
-        Texture(uint64_t id, uint32_t width, uint32_t height, GLint internal_format, GLenum format) : id(id), width(GLsizei(width)), height(GLsizei(height)), format(format) {
+        Texture(
+                uint64_t id, GLsizei width, GLsizei height, GLint internal_format, GLenum format
+        ) : id(id), width(GLsizei(width)), height(GLsizei(height)), format(format) {
             glGenTextures(1, &handle);
             glBindTexture(GL_TEXTURE_2D, handle);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -37,10 +37,6 @@ namespace open_gl {
             glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, format, GL_UNSIGNED_BYTE, src);
         }
 
-        void read(uint8_t* dst) const {
-            glReadPixels(0, 0, width, height, format, GL_UNSIGNED_BYTE, dst);
-        }
-
         [[nodiscard]] uint64_t get_id() const {
             return id;
         }
@@ -55,6 +51,10 @@ namespace open_gl {
 
         [[nodiscard]] GLsizei get_height() const {
             return height;
+        }
+
+        [[nodiscard]] GLenum get_format() const {
+            return format;
         }
 
         ~Texture() {

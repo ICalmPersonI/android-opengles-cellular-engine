@@ -1,6 +1,7 @@
 #ifndef CELLULARAUTOMATON_SPATIAL_GRID_PROCESSOR_H
 #define CELLULARAUTOMATON_SPATIAL_GRID_PROCESSOR_H
 
+#include <string>
 #include "extended_texture_buffer_chunk.h"
 #include "../../open_gl/open_gl_context.h"
 #include "../../open_gl/frame_buffer_object.h"
@@ -8,9 +9,7 @@
 #include "../../open_gl/quad.h"
 #include "../../open_gl/texture.h"
 #include "../../open_gl/greedy_region_iterator.h"
-#include <string>
 #include "../../utils/spatial_object_allocator.h"
-#include "texture_buffer.h"
 #include "../spatial_grid.h"
 
 
@@ -39,6 +38,12 @@ namespace spatial_grid_processor {
 
         open_gl::ShaderProgram* shader = nullptr;
 
+        void set_up_shader_program(const std::string& fragment_shader) {
+            this->shader = new open_gl::ShaderProgram(VERTEX_SHADER, fragment_shader);
+            this->shader->bind();
+            this->shader->set_uniform_i("u_values", 0);
+        }
+
     public:
         SpatialGridProcessor() {
             fbo.bind();
@@ -52,25 +57,19 @@ namespace spatial_grid_processor {
 
         void set_fragment_shader(const std::string& fragment_shader) {
             if (this->shader == nullptr) {
-                this->shader = new open_gl::ShaderProgram(VERTEX_SHADER, fragment_shader);
-                this->shader->bind();
-                this->shader->set_uniform_i("u_values", 0);
+                set_up_shader_program(fragment_shader);
                 return;
             }
-
             if (this->shader->get_fragment_shader() == fragment_shader) return;
 
             delete this->shader;
 
-            this->shader = new open_gl::ShaderProgram(VERTEX_SHADER, fragment_shader);
-            this->shader->bind();
-            this->shader->set_uniform_i("u_values", 0);
+            set_up_shader_program(fragment_shader);
         }
 
     };
 }
 
 #endif //CELLULARAUTOMATON_SPATIAL_GRID_PROCESSOR_H
-
 
 

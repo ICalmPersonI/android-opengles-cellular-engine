@@ -20,7 +20,6 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         spatial_grid/processor/spatial_grid_processor.h
         spatial_grid/processor/extended_texture_buffer_chunk.cpp
         spatial_grid/processor/extended_texture_buffer_chunk.h
-        spatial_grid/processor/texture_buffer.h
         spatial_grid/spatial_grid.cpp
         spatial_grid/spatial_grid.h
         open_gl/frame_buffer_object.h

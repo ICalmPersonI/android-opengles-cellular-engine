@@ -4,6 +4,7 @@
 #include <memory>
 #include <cstdint>
 #include <unordered_map>
+#include <android/log.h>
 
 namespace utils {
 

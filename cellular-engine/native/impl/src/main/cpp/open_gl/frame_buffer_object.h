@@ -1,8 +1,8 @@
 #ifndef CELLULARAUTOMATON_FRAME_BUFFER_OBJECT_H
 #define CELLULARAUTOMATON_FRAME_BUFFER_OBJECT_H
 
-#include <stdexcept>
 #include <GLES3/gl3.h>
+#include <stdexcept>
 #include "texture.h"
 
 namespace open_gl {
@@ -33,7 +33,7 @@ namespace open_gl {
 
         ~FrameBufferObject() {
             glDeleteFramebuffers(1, &handle);
-            delete attached_texture;
+            this->attached_texture = nullptr;
         }
     };
 

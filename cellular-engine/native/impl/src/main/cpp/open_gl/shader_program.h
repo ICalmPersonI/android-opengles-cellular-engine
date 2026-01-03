@@ -90,7 +90,7 @@ namespace open_gl {
             glUniformMatrix4fv(loc, 1, GL_FALSE, &(*proj)[0][0]);
         }
 
-        [[nodiscard]] std::string get_fragment_shader() {
+        [[nodiscard]] const std::string& get_fragment_shader() const {
             return fragment_shader;
         }
 
