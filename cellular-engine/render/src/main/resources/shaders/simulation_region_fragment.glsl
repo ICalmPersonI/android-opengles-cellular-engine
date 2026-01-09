@@ -1,5 +1,5 @@
 #version 310 es
-precision lowp float;
+precision highp float;
 
 uniform sampler2D u_colorLutTexture;
 uniform sampler2D u_colorIndicesTexture;

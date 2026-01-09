@@ -14,6 +14,13 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
+        <SurfaceView
+            android:id="@+id/surface_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clickable="true"
+            android:focusable="true"/>
+        <!--
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/cellular_field_fragment_application"
             android:name="com.calmperson.cellularfieldfragment.CellularFieldFragmentApplication"
@@ -21,6 +28,7 @@
             android:layout_height="match_parent"
             android:clickable="true"
             android:focusable="true" />
+            -->
 
     </FrameLayout>
 

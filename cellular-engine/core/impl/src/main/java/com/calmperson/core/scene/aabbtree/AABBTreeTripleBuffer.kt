@@ -1,7 +1,7 @@
 package com.calmperson.core.scene.aabbtree
 
 import com.calmperson.core.scene.simulation.bounds.MutableSimulationBounds
-import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
+import com.calmperson.core.triple_buffer.ThreadSafeTripleBuffer
 
 public class AABBTreeTripleBuffer : ThreadSafeTripleBuffer<AABBTree<MutableSimulationBounds>, DynamicAABBTree<MutableSimulationBounds>>() {
     override var active: DynamicAABBTree<MutableSimulationBounds> = DynamicAABBTree()

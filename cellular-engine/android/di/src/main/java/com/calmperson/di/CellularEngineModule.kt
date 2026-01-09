@@ -1,28 +1,30 @@
 package com.calmperson.di
 
-import com.calmperson.api.ColorIndicesTextureBufferUpdater
-import com.calmperson.api.MutableSpatialGrid
-import com.calmperson.api.MutableSpatialGridFactory
-import com.calmperson.api.spatialgrid.SpatialGridProcessor
+import com.calmperson.api.spatial_grid.MutableSpatialGrid
+import com.calmperson.api.spatial_grid.MutableSpatialGridFactory
+import com.calmperson.api.spatial_grid.SpatialGridProcessor
 import com.calmperson.api.SpatialGridProcessorFactory
 import com.calmperson.api.scene.SimulationBoundsManager
 import com.calmperson.api.simulation.SimulationManager
 import com.calmperson.core.scene.aabbtree.AABBTreeTripleBuffer
 import com.calmperson.core.scene.simulation.bounds.SimulationBoundsManagerImpl
 import com.calmperson.core.simulation.SimulationManagerImpl
-import com.calmperson.impl.ColorIndicesTextureBufferUpdaterJNI
 import com.calmperson.impl.SimulationBoundsDeserializer
 import com.calmperson.impl.SimulationBoundsSerializer
 import com.calmperson.impl.SimulationDeserializer
 import com.calmperson.impl.SimulationSerializer
 import com.calmperson.impl.repository.SimulationBoundsRepositoryImpl
 import com.calmperson.impl.repository.SimulationRepositoryImpl
-import com.calmperson.impl.SpatialGridImpl
-import com.calmperson.impl.SpatialGridProcessorImpl
+import com.calmperson.impl.spatial_grid.SpatialGridImpl
+import com.calmperson.impl.spatial_grid.SpatialGridProcessorImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import java.util.concurrent.ExecutorService
 import javax.inject.Singleton
 
 @Module
@@ -43,8 +45,13 @@ public class CellularEngineModule {
                 }
             },
             spatialGridProcessorFactory = object : SpatialGridProcessorFactory {
-                override fun create(): SpatialGridProcessor {
-                    return SpatialGridProcessorImpl()
+                override fun create(
+                    scope: CoroutineScope,
+                    dispatcher: CoroutineDispatcher,
+                    executor: ExecutorService,
+                    job: Job
+                ): SpatialGridProcessor {
+                    return SpatialGridProcessorImpl(scope, dispatcher, executor, job)
                 }
             }
         )
@@ -60,12 +67,6 @@ public class CellularEngineModule {
             ),
             aabbTreeTripleBuffer = AABBTreeTripleBuffer()
         )
-    }
-
-    @Singleton
-    @Provides
-    public fun provideColorIndicesTextureBufferUpdater(): ColorIndicesTextureBufferUpdater {
-        return ColorIndicesTextureBufferUpdaterJNI()
     }
 
 }

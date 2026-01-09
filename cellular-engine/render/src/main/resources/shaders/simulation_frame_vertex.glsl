@@ -9,11 +9,11 @@ uniform mat4 u_projTrans;
 
 uniform vec2 u_offset;
 uniform vec2 u_size;
-uniform float u_thickness;
+uniform float u_lineThickness;
 
 void main() {
     vec2 worldPos = a_position * u_size + u_offset;
-    float innerScale = 1.0 - u_thickness;
+    float innerScale = 1.0 - u_lineThickness;
     if (a_edgeFlag > 0.5) {
         vec2 center = u_offset + u_size * 0.5;
         worldPos = center + (worldPos - center) * innerScale;

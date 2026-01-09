@@ -1,7 +1,7 @@
 package com.calmperson.api.simulation
 
-import com.calmperson.api.SpatialGrid
-import com.calmperson.api.cellstate.CellStateRegistry
+import com.calmperson.api.spatial_grid.SpatialGrid
+import com.calmperson.api.cell_state.CellStateRegistry
 import com.calmperson.api.TripleBuffer
 import java.util.UUID
 

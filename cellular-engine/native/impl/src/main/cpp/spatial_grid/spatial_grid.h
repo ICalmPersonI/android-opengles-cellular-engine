@@ -1,16 +1,18 @@
 #ifndef CELLULARAUTOMATON_SPATIAL_GRID_H
 #define CELLULARAUTOMATON_SPATIAL_GRID_H
 
-constexpr uint16_t CHUNK_SIZE = 256;
-constexpr uint32_t FLAT_CHUNK_SIZE = CHUNK_SIZE * CHUNK_SIZE;
-constexpr uint8_t CHUNK_SIZE_LOG2 = 8;
-constexpr uint8_t FLAT_CHUNK_SIZE_LOG2 = 16;
-
-constexpr uint8_t DEFAULT_DEAD_CELL_STATE = 0;
-constexpr uint8_t EMPTY_CELL_VALUE = 255;
-constexpr uint16_t CELL_STATES_NUMBER = 256;
+#include <cstdint>
 
 namespace spatial_grid {
+
+    constexpr static uint16_t CHUNK_SIZE = 256;
+    constexpr static uint32_t FLAT_CHUNK_SIZE = CHUNK_SIZE * CHUNK_SIZE;
+    constexpr static uint8_t CHUNK_SIZE_LOG2 = 8;
+    constexpr static uint8_t FLAT_CHUNK_SIZE_LOG2 = 16;
+
+    constexpr static uint8_t DEFAULT_DEAD_CELL_STATE = 0;
+    constexpr static uint8_t EMPTY_CELL_VALUE = 255;
+    constexpr static uint16_t CELL_STATES_NUMBER = 256;
 
     class SpatialGrid {
 
@@ -34,10 +36,11 @@ namespace spatial_grid {
         {
             this->chunks = new uint8_t[width * height];
             this->is_dirty = new bool[width_in_chunks * height_in_chunks];
+            clear();
         }
 
         void put(uint32_t x, uint32_t y, uint8_t value);
-        void put(uint32_t chunk_x, uint32_t chunk_y, uint8_t *chunk);
+        void put(uint32_t chunk_x, uint32_t chunk_y, const uint8_t *chunk);
         void replace_with(SpatialGrid *src);
         void merge(SpatialGrid *src);
         void clear();

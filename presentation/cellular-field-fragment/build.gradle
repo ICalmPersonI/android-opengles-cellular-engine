@@ -51,6 +51,7 @@ dependencies {
     implementation project(':cellular-engine:rule')
     implementation project(':cellular-engine:local-storage:api')
     implementation project(':cellular-engine:native:api')
+    implementation project(':cellular-engine:native:impl')
 
     implementation project(':presentation:arc-fab-menu')
     implementation project(':presentation:reveal-layout')
@@ -60,9 +61,6 @@ dependencies {
     implementation libs.androidx.fragment.ktx
     implementation libs.androidx.appcompat
     implementation libs.material
-
-    implementation libs.gdx
-    implementation libs.gdx.backend.android
 
     implementation libs.hilt.android
     kapt libs.hilt.compiler

@@ -22,7 +22,7 @@ namespace spatial_grid {
         chunks[cell_index] = value;
     }
 
-    void SpatialGrid::put(uint32_t chunk_x, uint32_t chunk_y, uint8_t* chunk) {
+    void SpatialGrid::put(uint32_t chunk_x, uint32_t chunk_y, const uint8_t* chunk) {
         if (chunk_x > width_in_chunks || chunk_y > width_in_chunks) {
             std::string msg("Coordinates (chunk_x=" + std::to_string(chunk_x) + ", chunk_y=" + std::to_string(chunk_y) + " are out of bounds.");
             __android_log_print(ANDROID_LOG_ERROR, &TAG, "%s", msg.c_str());
@@ -69,7 +69,7 @@ namespace spatial_grid {
 extern "C" {
 
 JNIEXPORT jlong JNICALL
-Java_com_calmperson_impl_SpatialGridImpl_create(
+Java_com_calmperson_impl_spatial_1grid_SpatialGridImpl_create(
         JNIEnv *env, jobject thiz,
         jint width_in_chunks, jint height_in_chunks
 ) {
@@ -77,14 +77,14 @@ Java_com_calmperson_impl_SpatialGridImpl_create(
 }
 
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridImpl_put(
+Java_com_calmperson_impl_spatial_1grid_SpatialGridImpl_put(
         JNIEnv *env, jobject thiz, jlong handle, jint x, jint y, jbyte value
 ) {
-    reinterpret_cast<spatial_grid::SpatialGrid*>(handle)->put(x, y, value);
+    reinterpret_cast<spatial_grid::SpatialGrid*>(handle)->put(x, y, static_cast<uint8_t>(value));
 }
 
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridImpl_putChunk(
+Java_com_calmperson_impl_spatial_1grid_SpatialGridImpl_putChunk(
         JNIEnv *env, jobject thiz, jlong handle, jint chunk_x, jint chunk_y, jobject chunk_buffer
 ) {
     auto* chunk = (uint8_t*) env->GetDirectBufferAddress(chunk_buffer);
@@ -92,7 +92,7 @@ Java_com_calmperson_impl_SpatialGridImpl_putChunk(
 }
 
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridImpl_replaceWith(
+Java_com_calmperson_impl_spatial_1grid_SpatialGridImpl_replaceWith(
         JNIEnv *env, jobject thiz, jlong dst_handle, jlong src_handle
 ) {
     auto dst = reinterpret_cast<spatial_grid::SpatialGrid*>(dst_handle);
@@ -101,7 +101,7 @@ Java_com_calmperson_impl_SpatialGridImpl_replaceWith(
 }
 
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridImpl_merge(
+Java_com_calmperson_impl_spatial_1grid_SpatialGridImpl_merge(
         JNIEnv *env, jobject thiz, jlong dst_handle, jlong src_handle
 ) {
     auto dst = reinterpret_cast<spatial_grid::SpatialGrid*>(dst_handle);
@@ -110,14 +110,14 @@ Java_com_calmperson_impl_SpatialGridImpl_merge(
 }
 
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridImpl_clear(
+Java_com_calmperson_impl_spatial_1grid_SpatialGridImpl_clear(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     reinterpret_cast<spatial_grid::SpatialGrid*>(handle)->clear();
 }
 
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_SpatialGridImpl_destroy(
+Java_com_calmperson_impl_spatial_1grid_SpatialGridImpl_destroy(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     auto *obj = reinterpret_cast<spatial_grid::SpatialGrid*>(handle);

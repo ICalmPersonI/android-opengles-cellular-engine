@@ -6,15 +6,18 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
-import com.badlogic.gdx.Gdx
-import com.badlogic.gdx.backends.android.AndroidFragmentApplication
-import com.calmperson.render.CellularField
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.coroutineScope
+import com.calmperson.render.RenderThread
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 public class CellularFieldOnTouchListener(
-    private val fragment: AndroidFragmentApplication,
+    private val fragment: Fragment,
+    private val renderThread: RenderThread,
     private val viewModel: CellularFieldFragmentViewModel,
-    private val field: CellularField,
     context: Context
 ) : View.OnTouchListener {
 
@@ -25,7 +28,10 @@ public class CellularFieldOnTouchListener(
     public val scaleGestureDetector: ScaleGestureDetector = ScaleGestureDetector(
         context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScale(detector: ScaleGestureDetector): Boolean {
-                setZoom(detector.scaleFactor)
+                val scale = detector.scaleFactor
+                fragment.lifecycle.coroutineScope.launch(renderThread.dispatcher) {
+                    renderThread.zoom(scale)
+                }
                 return true
             }
         }
@@ -34,7 +40,9 @@ public class CellularFieldOnTouchListener(
     public val gestureDetector: GestureDetector = GestureDetector(
         context, object : GestureDetector.SimpleOnGestureListener() {
             override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dX: Float, dY: Float): Boolean {
-                moveCamera(dX, dY)
+                fragment.lifecycle.coroutineScope.launch(renderThread.dispatcher) {
+                    renderThread.move(dX, dY)
+                }
                 return true
             }
 
@@ -73,43 +81,40 @@ public class CellularFieldOnTouchListener(
     }
 
     public fun move(id: UUID, screenX: Float, screenY: Float) {
-        Gdx.app.postRunnable {
-            val (x, y) = field.screenToWorld(screenX, screenY)
-            fragment.runOnUiThread {
-                viewModel.simulationBoundsManager.move(id, x, y)
+        fragment.lifecycle.coroutineScope.launch(renderThread.dispatcher) {
+            val (x, y) = renderThread.screenToWorld(screenX, screenY)
+            withContext(Dispatchers.Main) {
+                viewModel.simulationBoundsManager.move(id, x.toInt(), y.toInt())
             }
         }
     }
 
     public fun openSimulationControlOrCreateSimulationDialog(screenX: Float, screenY: Float) {
-        Gdx.app.postRunnable {
-            val (x, y) = field.screenToWorld(screenX, screenY)
-            fragment.runOnUiThread {
+        fragment.lifecycle.coroutineScope.launch(renderThread.dispatcher) {
+            val (x, y) = renderThread.screenToWorld(screenX, screenY)
+            withContext(Dispatchers.Main) {
 
-                val bounds = viewModel.simulationBoundsManager.get(x, y)
+                val bounds = viewModel.simulationBoundsManager.get(x.toInt(), y.toInt())
+
+
+                if (bounds != null) {
+                    //viewModel.selectedSimulationId = bounds.simulationId
+                    val simulation = viewModel.simulationManager.get(bounds.simulationId)
+                    simulation?.let {
+                        if (it.isRunning()) it.stop() else it.start()
+                    }
+                }
 
                 /*
-                if (bounds != null) {
-                    viewModel.selectedSimulationId = bounds.simulationId
-                }
-                 */
-
                 if (bounds != null) {
                     openSimulationControlDialog(x, y)
                 } else {
                     openCreateNewSimulationDialog(x, y)
                 }
+                 */
 
             }
         }
-    }
-
-    private fun moveCamera(deltaX: Float, deltaY: Float) = Gdx.app.postRunnable {
-        field.moveCamera(deltaX, deltaY)
-    }
-
-    private fun setZoom(scaleFactor: Float) = Gdx.app.postRunnable {
-        field.setZoom(scaleFactor)
     }
 
     private fun openSimulationControlDialog(worldX: Int, worldY: Int) {
@@ -124,20 +129,23 @@ public class CellularFieldOnTouchListener(
         ).show(fragment.parentFragmentManager, TAG)
     }
 
-    private fun putCells(screenX: Float, screenY: Float) = Gdx.app.postRunnable {
-        if (field.getZoom() > 1f) {
-            fragment.runOnUiThread {
-                Log.i(
-                    CellularFieldOnTouchListener::class.simpleName,
-                    "Drawing is not possible at a scale larger than 1:1.",
-                )
+    private fun putCells(screenX: Float, screenY: Float) {
+        fragment.lifecycle.coroutineScope.launch(renderThread.dispatcher) {
+            if (renderThread.getZoom() > 1f) {
+                withContext(Dispatchers.Main) {
+                    Log.i(
+                        CellularFieldOnTouchListener::class.simpleName,
+                        "Drawing is not possible at a scale larger than 1:1.",
+                    )
+                }
+                return@launch
             }
-            return@postRunnable
-        }
 
-        val (worldX, worldY) = field.screenToWorld(screenX, screenY)
-        fragment.runOnUiThread {
-            viewModel.putCells(worldX, worldY)
+            val (worldX, worldY) = renderThread.screenToWorld(screenX, screenY)
+            withContext(Dispatchers.Main) {
+                viewModel.putCells(worldX.toInt(), worldY.toInt())
+            }
+
         }
     }
 

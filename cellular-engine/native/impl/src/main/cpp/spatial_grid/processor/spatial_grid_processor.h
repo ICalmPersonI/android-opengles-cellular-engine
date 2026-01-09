@@ -2,15 +2,16 @@
 #define CELLULARAUTOMATON_SPATIAL_GRID_PROCESSOR_H
 
 #include <string>
-#include "extended_texture_buffer_chunk.h"
-#include "../../open_gl/open_gl_context.h"
-#include "../../open_gl/frame_buffer_object.h"
-#include "../../open_gl/shader_program.h"
-#include "../../open_gl/quad.h"
-#include "../../open_gl/texture.h"
-#include "../../open_gl/greedy_region_iterator.h"
-#include "../../utils/spatial_object_allocator.h"
+#include "extended_texture_buffer.h"
+#include "../../open_gl/open_gl_context/open_gl_context.h"
+#include "../../open_gl/frame_buffer/frame_buffer_object.h"
+#include "../../open_gl/shader_program/shader_program.h"
+#include "../../open_gl/geometry/fullscreen_quad/fullscreen_quad.h"
+#include "../../open_gl/texture/texture.h"
+#include "../../utils/greedy_region_iterator/greedy_region_iterator.h"
+#include "../../utils/spatial_object_allocator/spatial_object_allocator.h"
 #include "../spatial_grid.h"
+#include <android/log.h>
 
 
 namespace spatial_grid_processor {
@@ -24,19 +25,14 @@ namespace spatial_grid_processor {
         }
     )";
 
-    const static uint32_t MAX_REGION_WIDTH_IN_PIXELS = 2048;
-    const static uint32_t MAX_REGION_HEIGHT_IN_PIXELS = 2048;
-    const static uint32_t MAX_REGION_WIDTH_IN_CHUNKS = MAX_REGION_WIDTH_IN_PIXELS / CHUNK_SIZE;
-    const static uint32_t MAX_REGION_HEIGHT_IN_CHUNKS = MAX_REGION_HEIGHT_IN_PIXELS / CHUNK_SIZE;
-
     class SpatialGridProcessor {
 
-        open_gl::OpenGlContext gl_context;
-        open_gl::FrameBufferObject fbo;
-        open_gl::Quad quad;
-        open_gl::GreedyRegionIterator region_iterator;
-
+        open_gl::OpenGlContext* gl_context = nullptr;
+        open_gl::FrameBufferObject* fbo = nullptr;
+        open_gl::FullScreenQuad* full_screen_quad = nullptr;
         open_gl::ShaderProgram* shader = nullptr;
+
+        utils::GreedyRegionIterator region_iterator;
 
         void set_up_shader_program(const std::string& fragment_shader) {
             this->shader = new open_gl::ShaderProgram(VERTEX_SHADER, fragment_shader);
@@ -46,8 +42,14 @@ namespace spatial_grid_processor {
 
     public:
         SpatialGridProcessor() {
-            fbo.bind();
-            quad.bind();
+            this->gl_context = new open_gl::OpenGlContext();
+            this->gl_context->initialize();
+            this->gl_context->set_pixel_buffer_surface();
+
+            this->fbo = new open_gl::FrameBufferObject();
+            this->full_screen_quad = new open_gl::FullScreenQuad();
+            this->fbo->bind();
+            this->full_screen_quad->bind();
         }
 
         void process(
@@ -65,6 +67,13 @@ namespace spatial_grid_processor {
             delete this->shader;
 
             set_up_shader_program(fragment_shader);
+        }
+
+        ~SpatialGridProcessor() {
+            delete fbo;
+            delete full_screen_quad;
+            delete shader;
+            delete gl_context;
         }
 
     };

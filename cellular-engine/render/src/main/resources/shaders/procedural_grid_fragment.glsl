@@ -7,7 +7,7 @@ in vec2 fragPosWorld;
 
 uniform float u_cellSize;
 uniform float u_lineThickness;
-uniform vec3 u_lineColor;
+uniform vec4 u_lineColor;
 
 const vec4 transparentBg = vec4(0.0, 0.0, 0.0, 0.0);
 
@@ -16,7 +16,7 @@ void main() {
     float modY = mod(fragPosWorld.y, u_cellSize);
 
     if (modX < u_lineThickness || modY < u_lineThickness) {
-        fragColor = vec4(u_lineColor, 1.0);
+        fragColor = u_lineColor;
     } else {
         fragColor = transparentBg;
     }

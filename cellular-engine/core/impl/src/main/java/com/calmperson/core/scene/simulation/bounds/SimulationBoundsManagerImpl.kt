@@ -7,11 +7,15 @@ import com.calmperson.api.scene.SimulationBoundsManager
 import com.calmperson.api.scene.SimulationBoundsProvider
 import com.calmperson.core.scene.aabbtree.AABBTree
 import com.calmperson.core.scene.aabbtree.DynamicAABBTree
-import com.calmperson.core.triplebuffer.ThreadSafeTripleBuffer
+import com.calmperson.core.triple_buffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
+import kotlin.collections.component1
+import kotlin.collections.component2
+import kotlin.collections.component3
+import kotlin.collections.component4
 
 public class SimulationBoundsManagerImpl(
     private val repository: Repository<SimulationBounds>,
@@ -81,6 +85,11 @@ public class SimulationBoundsManagerImpl(
     }
 
     public override fun get(minX: Int, minY: Int, maxX: Int, maxY: Int): List<SimulationBounds> {
+        return aabbTreeTripleBuffer.getActiveBuffer().get(minX, minY, maxX, maxY)
+    }
+
+    public override fun get(bounds: IntArray): List<SimulationBounds> {
+        val (minX, maxX, minY, maxY) = bounds
         return aabbTreeTripleBuffer.getActiveBuffer().get(minX, minY, maxX, maxY)
     }
 

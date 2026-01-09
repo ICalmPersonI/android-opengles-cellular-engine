@@ -2,8 +2,7 @@ package com.calmperson.cellularfieldfragment
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import com.calmperson.api.cellstate.Color
+import com.calmperson.api.render.Color
 import com.calmperson.api.scene.SimulationBoundsManager
 import com.calmperson.api.simulation.SimulationManager
 import com.calmperson.rule.RuleBuilderImpl.Companion.countNeighbors
@@ -66,10 +65,17 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         ).build() // Vote
          */
 
-        val id = createSimulation(0, 0, 2000, 2000, rule)
-        val simulation = simulationManager.get(id)!!
-        simulation.cellStateRegistry.fillWithRandomColors()
-        simulation.cellStateRegistry.edit(0, Color.BLACK)
+        val simulationFactory: (Int, Int, Int, Int, Rule) -> (UUID) = { x, y, w, h, rule ->
+            val id = createSimulation(x, y, w, h, rule)
+            val simulation = simulationManager.get(id)!!
+            //simulation.cellStateRegistry.fillWithRandomColors()
+            simulation.cellStateRegistry.edit(0, Color.BLACK)
+            simulation.cellStateRegistry.edit(1, Color.WHITE)
+            id
+        }
+
+        val id1 = simulationFactory(0, 0, 2000, 2000, rule)
+        val simulation = simulationManager.get(id1)!!
         simulation.collectStatistics { genNumber, currGenDur, avgGenDur, stateCount ->
             Log.i(
                 TAG,
@@ -79,32 +85,28 @@ public class CellularFieldFragmentViewModel @Inject constructor(
                         "Dead cells: ${stateCount.count { (it and 1) == 0 }}"
             )
         }
-        /*
-        createWindow(0, 0, 128, 128)
-        createWindow(200, 200, 128, 128)
-        createWindow(-200, -200, 128, 128)
-        createWindow(200, -200, 128 * 2, 128 * 2)
-        createWindow(400, 400, 128, 128)
-        createWindow(1, 0, 128, 128)
-        createWindow(1500, 1500, 1000, 1000)
-        createWindow(1500, 1500, 1000, 1000)
-        createWindow(1500, 1500, 1128, 1128)
-        createWindow(1500, 1500, 128 * 2, 128 * 2)
-        createWindow(-1500, 1500, 700, 700)
-        createWindow(-1128, 1128, 1128, 1128)
-        createWindow(5, 0, 1128, 1128)
-        createWindow(-1128, 0, 1128, 1128)
-        createWindow(1, 1, 128 * 2, 128 * 2)
-        createWindow(0, 0, 128, 128)
 
+        val id2 = simulationFactory(0, 0, 128, 128, rule)
+        val id3 = simulationFactory(200, 200, 128, 128, rule)
+        val id4 = simulationFactory(-200, -200, 128, 128, rule)
+        val id5 = simulationFactory(200, -200, 128 * 2, 128 * 2, rule)
+        val id6 = simulationFactory(400, 400, 128, 128, rule)
+        val id7 = simulationFactory(1, 0, 128, 128, rule)
+        val id8 = simulationFactory(1500, 1500, 1000, 1000, rule)
+        val id9 = simulationFactory(1500, 1500, 1000, 1000, rule)
+        val id10 = simulationFactory(1500, 1500, 1128, 1128, rule)
+        val id11 = simulationFactory(1500, 1500, 128 * 2, 128 * 2, rule)
+        val id12 = simulationFactory(-1500, 1500, 700, 700, rule)
+        val id13 = simulationFactory(-1128, 1128, 1128, 1128, rule)
+        val id14 = simulationFactory(5, 0, 1128, 1128, rule)
+        val id15 = simulationFactory(-1128, 0, 1128, 1128, rule)
+        val id16 = simulationFactory(1, 1, 128 * 2, 128 * 2, rule)
+        val id17 = simulationFactory(0, 0, 128, 128, rule)
 
-        simulationManager.connect(0, SimulationSocketSide.BOTTOM, 9, SimulationSocketSide.RIGHT)
-        simulationManager.connect(0, SimulationSocketSide.LEFT, 5, SimulationSocketSide.TOP)
-         */
     }
 
     public fun createSimulation(x: Int, y: Int, width: Int, height: Int, rule: Rule): UUID {
-        val id = simulationManager.create(width, height, rule, viewModelScope)
+        val id = simulationManager.create(width, height, rule)
         simulationBoundsManager.create(id, x, y, width, height)
         return id
     }

@@ -1,18 +1,16 @@
 package com.calmperson.core.simulation
 
 import com.calmperson.api.Constants.CHUNK_SIZE
-import com.calmperson.api.MutableSpatialGridFactory
+import com.calmperson.api.spatial_grid.MutableSpatialGridFactory
 import com.calmperson.api.SpatialGridProcessorFactory
 import com.calmperson.api.simulation.Simulation
-import com.calmperson.core.cellstate.CellStateRegistryImpl
-import com.calmperson.core.simulation.inputbuffer.MutableSimulationInputBuffer
-import com.calmperson.core.simulation.inputbuffer.SimulationInputTripleBuffer
-import com.calmperson.core.spatialgrid.SpatialGridTripleBuffer
+import com.calmperson.core.cell_state.CellStateRegistryImpl
+import com.calmperson.core.simulation.input_buffer.MutableSimulationInputBuffer
+import com.calmperson.core.simulation.input_buffer.SimulationInputTripleBuffer
+import com.calmperson.core.spatial_grid.SpatialGridTripleBuffer
 import com.calmperson.rule.api.Rule
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.newSingleThreadContext
 import java.util.UUID
 import kotlin.math.atan2
 import kotlin.math.ceil
@@ -42,8 +40,7 @@ public class SimulationImpl : Simulation {
         width: Int, height: Int,
         rule: Rule,
         spatialGridFactory: MutableSpatialGridFactory,
-        spatialGridProcessorFactory: SpatialGridProcessorFactory,
-        coroutineScope: CoroutineScope
+        spatialGridProcessorFactory: SpatialGridProcessorFactory
     ) {
         this.id = id
 
@@ -62,8 +59,8 @@ public class SimulationImpl : Simulation {
         this.statisticsBroadcast = SimulationStatisticsBroadcast()
 
         this.simulationController = SimulationController(
-            newSingleThreadContext("Simulation №$id Thread."),
-            coroutineScope, spatialGridTripleBuffer,
+            id,
+            spatialGridTripleBuffer,
             spatialGridProcessorFactory, statisticsBroadcast,
             rule
         )
@@ -74,8 +71,6 @@ public class SimulationImpl : Simulation {
 
         val centerX = totalWidth / 2.0
         val centerY = totalHeight / 2.0
-
-
 
         for (x in 0 until totalWidth) {
             for (y in 0 until totalHeight) {
@@ -91,7 +86,6 @@ public class SimulationImpl : Simulation {
                 }
             }
         }
-
 
         /*
         for (x in 0 until totalWidth) {
