@@ -87,6 +87,8 @@ public class RenderThread(
         loopJob = threadContext.scope.launch {
 
             while (isRunning.get()) {
+                Gl3.checkCurrentContext()
+
                 val millis = measureTimeMillis {
                     Gl3.glClear()
 

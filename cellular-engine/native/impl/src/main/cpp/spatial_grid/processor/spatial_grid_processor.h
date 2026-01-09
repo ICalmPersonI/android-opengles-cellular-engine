@@ -25,6 +25,8 @@ namespace spatial_grid_processor {
         }
     )";
 
+    const static std::string U_VALUES = std::string("u_values");
+
     class SpatialGridProcessor {
 
         open_gl::OpenGlContext* gl_context = nullptr;
@@ -37,14 +39,13 @@ namespace spatial_grid_processor {
         void set_up_shader_program(const std::string& fragment_shader) {
             this->shader = new open_gl::ShaderProgram(VERTEX_SHADER, fragment_shader);
             this->shader->bind();
-            this->shader->set_uniform_i("u_values", 0);
+            this->shader->set_uniform_i(U_VALUES, 0);
         }
 
     public:
         SpatialGridProcessor() {
             this->gl_context = new open_gl::OpenGlContext();
-            this->gl_context->initialize();
-            this->gl_context->set_pixel_buffer_surface();
+            this->gl_context->initialize_as_off_render();
 
             this->fbo = new open_gl::FrameBufferObject();
             this->full_screen_quad = new open_gl::FullScreenQuad();

@@ -6,6 +6,7 @@ import com.calmperson.api.spatial_grid.MutableSpatialGrid
 import com.calmperson.api.spatial_grid.SpatialGrid
 import com.calmperson.api.spatial_grid.SpatialGridProcessor
 import com.calmperson.api.SpatialGridProcessorFactory
+import com.calmperson.api.render.open_gl.Gl3
 import com.calmperson.core.spatial_grid.SpatialGridTripleBuffer
 import com.calmperson.rule.api.Rule
 import kotlinx.coroutines.CoroutineScope
@@ -67,6 +68,8 @@ public class SimulationController(
         job = spatialGridProcessor.scope.launch {
 
             while (_isRunning.get()) {
+                Gl3.checkCurrentContext()
+
                 tripleBuffer.back.clear()
 
                 val duration = measureTimeMillis {
@@ -77,6 +80,7 @@ public class SimulationController(
                 tripleBuffer.update()
                 delay(delayDuration)
             }
+
         }
     }
 
@@ -92,14 +96,14 @@ public class SimulationController(
     public fun dispose() {
         _isRunning.set(false)
         job?.cancel()
-        spatialGridProcessor?.destroy()
+        spatialGridProcessor.destroy()
     }
 
     private fun gen() {
         val read: SpatialGrid = tripleBuffer.getCurrentReadBuffer()
         val back: MutableSpatialGrid = tripleBuffer.back
 
-        spatialGridProcessor?.process(
+        spatialGridProcessor.process(
             read.handle, back.handle,
             stateCountBuffer,
             rule,

@@ -4,9 +4,12 @@
 #include <EGL/egl.h>
 #include <GLES3/gl3.h>
 #include <stdexcept>
+#include <string>
 #include <android/log.h>
 #include <string_view>
 #include <android/native_window_jni.h>
+#include <sys/syscall.h>
+#include <unistd.h>
 
 namespace open_gl {
 
@@ -32,6 +35,35 @@ namespace open_gl {
         EGLSurface surface;
 
         ANativeWindow* window = nullptr;
+
+        const static std::string get_current_thread_name() {
+            char threadName[16] { };
+            pthread_getname_np(pthread_self(), threadName, sizeof(threadName));
+            return std::string(threadName);
+        }
+
+        void make_current(EGLDisplay dpy, EGLSurface draw, EGLSurface read, EGLContext ctx) {
+            if (!eglMakeCurrent(dpy, draw, read, ctx)) {
+                throw std::runtime_error("eglMakeCurrent failed");
+            } else {
+                EGLContext current = eglGetCurrentContext();
+                if (current != context) {
+                    throw std::runtime_error(std::string("Context is NOT current for thread: %s" + get_current_thread_name()));
+                } else {
+                    __android_log_print(
+                            ANDROID_LOG_INFO, TAG.data(),
+                            "EGLContext(%s) is current for thread: %s, Tid=%ld display=%p context=%p surface=%p ",
+                            current,
+                            get_current_thread_name().c_str(),
+                            syscall(SYS_gettid),
+                            eglGetCurrentDisplay(),
+                            eglGetCurrentContext(),
+                            eglGetCurrentSurface(EGL_DRAW)
+                    );
+                }
+            }
+        }
+
 
     public:
 
@@ -83,7 +115,9 @@ namespace open_gl {
 
         }
 
-        void set_pixel_buffer_surface() {
+        void initialize_as_off_render() {
+            initialize();
+
             EGLint attrs[] = { EGL_WIDTH, 1, EGL_HEIGHT, 1, EGL_NONE };
             surface = eglCreatePbufferSurface(display, config, attrs);
             if (surface == EGL_NO_SURFACE) {
@@ -92,17 +126,7 @@ namespace open_gl {
                 __android_log_print(ANDROID_LOG_INFO, TAG.data(), "PixelBuffer surface created");
             }
 
-            if (!eglMakeCurrent(display, surface, surface, context)) {
-                throw std::runtime_error("eglMakeCurrent failed");
-            } else {
-                EGLContext current = eglGetCurrentContext();
-                if (current != context) {
-                    throw std::runtime_error("Context is NOT current");
-                } else {
-                    __android_log_print(ANDROID_LOG_INFO, TAG.data(), "Context is current for this thread");
-                }
-            }
-
+            make_current(display, surface, surface, context);
             __android_log_print(ANDROID_LOG_INFO, TAG.data(),"%s", glGetString(GL_VERSION));
         }
 
@@ -115,17 +139,7 @@ namespace open_gl {
                 __android_log_print(ANDROID_LOG_INFO, TAG.data(), "PBuffer surface created");
             }
 
-            if (!eglMakeCurrent(display, surface, surface, context)) {
-                throw std::runtime_error("eglMakeCurrent failed");
-            } else {
-                EGLContext current = eglGetCurrentContext();
-                if (current != context) {
-                    throw std::runtime_error("Context is NOT current");
-                } else {
-                    __android_log_print(ANDROID_LOG_INFO, TAG.data(), "Context is current for this thread");
-                }
-            }
-
+            make_current(display, surface, surface, context);
             __android_log_print(ANDROID_LOG_INFO, TAG.data(),"%s", glGetString(GL_VERSION));
         }
 

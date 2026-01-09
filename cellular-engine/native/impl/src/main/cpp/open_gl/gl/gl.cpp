@@ -1,5 +1,9 @@
 #include <jni.h>
 #include <GLES3/gl3.h>
+#include <EGL/egl.h>
+#include <android/log.h>
+#include <sys/syscall.h>
+#include <unistd.h>
 
 extern "C"
 JNIEXPORT void JNICALL
@@ -20,4 +24,11 @@ Java_com_calmperson_api_render_open_1gl_Gl3_glClear(
 
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+}
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_api_render_open_1gl_Gl3_checkCurrentContext(JNIEnv *env, jclass clazz) {
+    if (eglGetCurrentContext() == EGL_NO_CONTEXT) {
+        __android_log_print(ANDROID_LOG_ERROR, "EGL", "CONTEXT LOST tid=%ld", syscall(SYS_gettid));
+    }
 }
