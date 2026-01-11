@@ -1,6 +1,5 @@
-package com.calmperson.api
+package com.calmperson.api.spatial_grid
 
-import com.calmperson.api.spatial_grid.SpatialGridProcessor
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

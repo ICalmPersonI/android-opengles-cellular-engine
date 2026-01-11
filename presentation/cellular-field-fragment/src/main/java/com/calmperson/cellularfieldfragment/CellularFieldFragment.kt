@@ -9,26 +9,15 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.coroutineScope
+import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.cellularfieldfragment.arcfabmenu.FieldInteractionArcFabMenu
 import com.calmperson.cellularfieldfragment.arcfabmenu.ToolsArcFabMenu
 import com.calmperson.cellularfieldfragment.databinding.CellularFieldFragmentBinding
-import com.calmperson.impl.render.geometry.FullscreenQuadImpl
-import com.calmperson.impl.render.geometry.RectFrameImpl
-import com.calmperson.impl.render.geometry.UnitQuadImpl
-import com.calmperson.impl.render.open_gl.OpenGlContextImpl
-import com.calmperson.impl.render.open_gl.OrthographicCameraImpl
-import com.calmperson.impl.render.open_gl.ShaderProgramImpl
-import com.calmperson.impl.render.render_entry_point.ProceduralGridRendererImpl
-import com.calmperson.impl.render.render_entry_point.SimulationFrameRendererImpl
-import com.calmperson.impl.render.render_entry_point.SimulationRendererImpl
-import com.calmperson.render.RenderThread
+import com.calmperson.render.api.RenderThread
+import dagger.Lazy
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executors
+import javax.inject.Inject
 
 
 @AndroidEntryPoint
@@ -38,7 +27,10 @@ public class CellularFieldFragment : Fragment(), SurfaceHolder.Callback {
         private val TAG = CellularFieldFragment::class.simpleName
     }
 
-    private lateinit var renderThread: RenderThread
+    @Inject
+    public lateinit var glContextExecutor: OnRenderGlContextExecutor
+    @Inject
+    public lateinit var renderThread: Lazy<RenderThread>
 
     private lateinit var binding: CellularFieldFragmentBinding
 
@@ -79,57 +71,24 @@ public class CellularFieldFragment : Fragment(), SurfaceHolder.Callback {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun surfaceCreated(holder: SurfaceHolder) {
-        val initLatch = CountDownLatch(1)
-
-        val executor = Executors.newSingleThreadExecutor { Thread(it, "OpenGLThread") }
-        val dispatcher = executor.asCoroutineDispatcher()
-        val job = SupervisorJob()
-        val scope = CoroutineScope(dispatcher + job)
-
-        scope.launch {
-            val openGlContext = OpenGlContextImpl()
-            openGlContext.initialize()
-            openGlContext.setSurface(holder.surface)
-            renderThread = RenderThread(
-                threadContext = RenderThread.Context(
-                    dispatcher = dispatcher,
-                    executor = executor,
-                    scope = scope,
-                    job = job
-                ),
-                openGlContext = openGlContext,
-                orthographicCamera = OrthographicCameraImpl(),
-                simulationRenderer = SimulationRendererImpl(),
-                simulationFrameRenderer = SimulationFrameRendererImpl(),
-                proceduralGridRenderer = ProceduralGridRendererImpl(),
-                fullscreenQuad = FullscreenQuadImpl(),
-                unitQuad = UnitQuadImpl(),
-                rectFrame = RectFrameImpl(),
-                shaderCompiler = { vertex, fragment -> ShaderProgramImpl(vertex, fragment) },
-                simulationProvider = viewModel.simulationManager,
-                simulationBoundsProvider = viewModel.simulationBoundsManager
-            )
-            initLatch.countDown()
-            renderThread.start()
-        }
-
-        initLatch.await()
+        glContextExecutor.initialize(holder.surface)
+        renderThread.get().start()
 
         binding.surfaceView?.setOnTouchListener(
             CellularFieldOnTouchListener(
-                this@CellularFieldFragment, renderThread, viewModel, requireContext(),
+                this@CellularFieldFragment, renderThread.get(), viewModel, requireContext(),
             )
         )
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-        lifecycle.coroutineScope.launch(renderThread.dispatcher) {
-            renderThread.resize(width, height)
+        lifecycle.coroutineScope.launch {
+            renderThread.get().resize(width, height)
         }
     }
 
     override fun surfaceDestroyed(p0: SurfaceHolder) {
-        renderThread.destroy()
+        renderThread.get().destroy()
     }
 }
 

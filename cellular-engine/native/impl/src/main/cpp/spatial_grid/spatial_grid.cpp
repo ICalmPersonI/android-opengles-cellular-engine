@@ -76,6 +76,22 @@ Java_com_calmperson_impl_spatial_1grid_SpatialGridImpl_create(
     return reinterpret_cast<jlong>(new spatial_grid::SpatialGrid(width_in_chunks, height_in_chunks));
 }
 
+extern "C"
+JNIEXPORT jint JNICALL
+Java_com_calmperson_impl_spatial_1grid_SpatialGridImpl_getWidth(
+        JNIEnv *env, jobject thiz, jlong handle
+) {
+    return reinterpret_cast<spatial_grid::SpatialGrid*>(handle)->get_width();
+}
+
+extern "C"
+JNIEXPORT jlong JNICALL
+Java_com_calmperson_impl_spatial_1grid_SpatialGridImpl_getChunksPtr(
+        JNIEnv *env, jobject thiz,jlong handle
+) {
+    return reinterpret_cast<jlong>(reinterpret_cast<spatial_grid::SpatialGrid*>(handle)->get_chunks());
+}
+
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_spatial_1grid_SpatialGridImpl_put(
         JNIEnv *env, jobject thiz, jlong handle, jint x, jint y, jbyte value

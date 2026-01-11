@@ -18,6 +18,14 @@ class SpatialGridImpl : MutableSpatialGrid {
         this.handle = create(widthInChunks, heightInChunks)
     }
 
+    override fun getWidth(): Int {
+        return getWidth(handle)
+    }
+
+    override fun getChunksPtr(): Long {
+        return getChunksPtr(handle)
+    }
+
     override fun put(x: Int, y: Int, value: Byte) {
         put(handle, x, y, value)
     }
@@ -43,6 +51,8 @@ class SpatialGridImpl : MutableSpatialGrid {
     }
 
     private external fun create(widthInChunks: Int, heightInChunks: Int): Long
+    private external fun getWidth(handle: Long): Int
+    private external fun getChunksPtr(handle: Long): Long
     private external fun put(handle: Long, x: Int, y: Int, value: Byte)
     private external fun putChunk(handle: Long, chunkX: Int, chunkY: Int, chunk: ByteBuffer)
     private external fun replaceWith(handle: Long, srcHandle: Long)

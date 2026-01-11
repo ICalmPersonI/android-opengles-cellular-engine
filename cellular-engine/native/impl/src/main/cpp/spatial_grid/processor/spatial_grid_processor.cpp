@@ -4,12 +4,14 @@
 #include <vector>
 #include "spatial_grid_processor.h"
 #include "extended_texture_buffer.h"
+/*
 #include "../../open_gl/texture/texture.h"
+#include "../../open_gl/pixel_buffer_object/pixel_buffer_object.h"
+#include "../../open_gl/utils/adaptive_texture/adaptive_texture.h"
+ */
 #include "../../utils/greedy_region_iterator/greedy_region_iterator.h"
 #include "../../utils/spatial_object_allocator/spatial_object_allocator.h"
 #include "../spatial_grid.h"
-#include "../../open_gl/pixel_buffer_object/pixel_buffer_object.h"
-#include "../../open_gl/utils/adaptive_texture/adaptive_texture.h"
 #include <functional>
 #include <cmath>
 #include <android/log.h>
@@ -17,6 +19,7 @@
 
 namespace spatial_grid_processor {
 
+    /*
     const static auto CREATE_INPUT_TEXTURE_BUFFER_FUNC = [](uint64_t id, uint32_t w, uint32_t h) {
         return std::make_unique<ExtendedTextureBuffer>(id, w, h);
     };
@@ -29,7 +32,6 @@ namespace spatial_grid_processor {
         return std::make_unique<open_gl::PixelBufferObject>(id, w, h, GL_RED_INTEGER);
     };
 
-    /*
     void collect_statistics(const TextureBuffer* textureBuffer, uint32_t* cell_state_count_buffer) {
         uint32_t size = textureBuffer->get_width() * textureBuffer->get_height();
         uint8_t* values = textureBuffer->get_values();
@@ -37,7 +39,6 @@ namespace spatial_grid_processor {
             cell_state_count_buffer[values[i]]++;
         }
     }
-     */
 
     inline void write_input_texture_buffer(
             ExtendedTextureBuffer* buffer,
@@ -82,6 +83,7 @@ namespace spatial_grid_processor {
 
         pbo->unmap();
     }
+    */
 
     /*
 * NOTE:
@@ -110,6 +112,8 @@ namespace spatial_grid_processor {
 * This is a deliberate trade-off: controlled CPU blocking is used
 * to minimize GPU-side disruption when immediate readback is required.
 */
+
+    /*
     open_gl::AdaptiveTexture<open_gl::PixelBufferObject> outputResources(CREATE_PBO_FUNC, CREATE_TEXTURE_FUNC);
     open_gl::AdaptiveTexture<ExtendedTextureBuffer> inputResources(CREATE_INPUT_TEXTURE_BUFFER_FUNC, CREATE_TEXTURE_FUNC);
 
@@ -168,9 +172,19 @@ namespace spatial_grid_processor {
             uint32_t dst_width = write_buffer->get_width();
             read_output_texture(outputResources.get_buffer(), dst, region_start_x, region_start_y, dst_width);
 
-            //collect_statistics(outputResources.buffer, cell_state_count_buffer);
+            collect_statistics(outputResources.buffer, cell_state_count_buffer);
         }
     }
+    */
+
+
+    void SpatialGridProcessor::process(
+            const spatial_grid::SpatialGrid* read_buffer, spatial_grid::SpatialGrid* write_buffer,
+            uint32_t *cell_state_count_buffer
+    ) {
+
+    }
+
 }
 
 extern "C"

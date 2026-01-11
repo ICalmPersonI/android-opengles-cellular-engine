@@ -2,9 +2,9 @@ package com.calmperson.cellularfieldfragment
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import com.calmperson.api.render.Color
-import com.calmperson.api.scene.SimulationBoundsManager
-import com.calmperson.api.simulation.SimulationManager
+import com.calmperson.api.core.scene.SimulationBoundsManager
+import com.calmperson.api.core.simulation.SimulationManager
+import com.calmperson.api.gl.color.Color
 import com.calmperson.rule.RuleBuilderImpl.Companion.countNeighbors
 import com.calmperson.rule.RuleBuilderImpl.Companion.withSelf
 import com.calmperson.rule.RuleBuilderImpl.Companion.returns

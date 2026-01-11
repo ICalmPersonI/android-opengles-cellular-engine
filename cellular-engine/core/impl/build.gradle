@@ -16,6 +16,7 @@ kotlin {
 }
 
 dependencies {
+    implementation project(':cellular-engine:gl:api')
     implementation project(':cellular-engine:native:api')
     implementation project(':cellular-engine:local-storage:api')
     implementation project(':cellular-engine:core:api')

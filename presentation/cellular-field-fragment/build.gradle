@@ -46,12 +46,14 @@ kotlin {
 
 dependencies {
     implementation project(":cellular-engine:android:di")
-    implementation project(':cellular-engine:render')
+
     implementation project(':cellular-engine:core:api')
-    implementation project(':cellular-engine:rule')
     implementation project(':cellular-engine:local-storage:api')
     implementation project(':cellular-engine:native:api')
-    implementation project(':cellular-engine:native:impl')
+    implementation project(':cellular-engine:render:api')
+    implementation project(':cellular-engine:gl:api')
+
+    implementation project(':cellular-engine:rule')
 
     implementation project(':presentation:arc-fab-menu')
     implementation project(':presentation:reveal-layout')

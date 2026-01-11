@@ -8,7 +8,7 @@ import android.view.ScaleGestureDetector
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.coroutineScope
-import com.calmperson.render.RenderThread
+import com.calmperson.render.api.RenderThread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -29,7 +29,7 @@ public class CellularFieldOnTouchListener(
         context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScale(detector: ScaleGestureDetector): Boolean {
                 val scale = detector.scaleFactor
-                fragment.lifecycle.coroutineScope.launch(renderThread.dispatcher) {
+                fragment.lifecycle.coroutineScope.launch {
                     renderThread.zoom(scale)
                 }
                 return true
@@ -40,7 +40,7 @@ public class CellularFieldOnTouchListener(
     public val gestureDetector: GestureDetector = GestureDetector(
         context, object : GestureDetector.SimpleOnGestureListener() {
             override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dX: Float, dY: Float): Boolean {
-                fragment.lifecycle.coroutineScope.launch(renderThread.dispatcher) {
+                fragment.lifecycle.coroutineScope.launch {
                     renderThread.move(dX, dY)
                 }
                 return true
@@ -81,7 +81,7 @@ public class CellularFieldOnTouchListener(
     }
 
     public fun move(id: UUID, screenX: Float, screenY: Float) {
-        fragment.lifecycle.coroutineScope.launch(renderThread.dispatcher) {
+        fragment.lifecycle.coroutineScope.launch {
             val (x, y) = renderThread.screenToWorld(screenX, screenY)
             withContext(Dispatchers.Main) {
                 viewModel.simulationBoundsManager.move(id, x.toInt(), y.toInt())
@@ -90,7 +90,7 @@ public class CellularFieldOnTouchListener(
     }
 
     public fun openSimulationControlOrCreateSimulationDialog(screenX: Float, screenY: Float) {
-        fragment.lifecycle.coroutineScope.launch(renderThread.dispatcher) {
+        fragment.lifecycle.coroutineScope.launch {
             val (x, y) = renderThread.screenToWorld(screenX, screenY)
             withContext(Dispatchers.Main) {
 
@@ -98,11 +98,13 @@ public class CellularFieldOnTouchListener(
 
 
                 if (bounds != null) {
-                    //viewModel.selectedSimulationId = bounds.simulationId
+                    viewModel.selectedSimulationId = bounds.simulationId
+                    /*
                     val simulation = viewModel.simulationManager.get(bounds.simulationId)
                     simulation?.let {
                         if (it.isRunning()) it.stop() else it.start()
                     }
+                     */
                 }
 
                 /*
@@ -130,7 +132,7 @@ public class CellularFieldOnTouchListener(
     }
 
     private fun putCells(screenX: Float, screenY: Float) {
-        fragment.lifecycle.coroutineScope.launch(renderThread.dispatcher) {
+        fragment.lifecycle.coroutineScope.launch {
             if (renderThread.getZoom() > 1f) {
                 withContext(Dispatchers.Main) {
                     Log.i(

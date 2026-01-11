@@ -24,7 +24,11 @@ rootProject.name = "CellularAutomaton"
 include ':app'
 include ':data'
 
-include ':cellular-engine:render'
+include ':cellular-engine:render:api'
+include ':cellular-engine:render:impl'
+
+include ':cellular-engine:gl:api'
+include ':cellular-engine:gl:impl'
 
 include ':cellular-engine:core:api'
 include ':cellular-engine:core:impl'
@@ -43,7 +47,11 @@ include ':cellular-engine:android:di'
 include ':cellular-engine:native:api'
 include ':cellular-engine:native:impl'
 
-project(':cellular-engine:render').projectDir = new File('cellular-engine/render')
+project(':cellular-engine:render:api').projectDir = new File('cellular-engine/render/api')
+project(':cellular-engine:render:impl').projectDir = new File('cellular-engine/render/impl')
+
+project(':cellular-engine:gl:api').projectDir = new File('cellular-engine/gl/api')
+project(':cellular-engine:gl:impl').projectDir = new File('cellular-engine/gl/impl')
 
 project(':cellular-engine:core:api').projectDir = new File('cellular-engine/core/api')
 project(':cellular-engine:core:impl').projectDir = new File('cellular-engine/core/impl')
