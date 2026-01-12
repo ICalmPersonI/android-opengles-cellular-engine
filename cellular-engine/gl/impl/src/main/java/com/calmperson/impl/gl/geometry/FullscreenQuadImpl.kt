@@ -21,11 +21,16 @@ class FullscreenQuadImpl : FullscreenQuad {
         bind(handle)
     }
 
+    override fun draw() {
+        draw(handle)
+    }
+
     override fun destroy() {
         destroy(handle)
     }
 
-    private external fun bind(handle: Long)
     private external fun create(): Long
+    private external fun bind(handle: Long)
+    private external fun draw(handle: Long)
     private external fun destroy(handle: Long)
 }

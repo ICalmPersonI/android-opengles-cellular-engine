@@ -1,9 +1,6 @@
 package com.calmperson.di
 
-import com.calmperson.api.spatial_grid.MutableSpatialGrid
-import com.calmperson.api.spatial_grid.MutableSpatialGridFactory
-import com.calmperson.api.spatial_grid.SpatialGridProcessor
-import com.calmperson.api.spatial_grid.SpatialGridProcessorFactory
+
 import com.calmperson.api.core.scene.SimulationBoundsManager
 import com.calmperson.api.core.simulation.SimulationManager
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
@@ -11,9 +8,12 @@ import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.impl.core.scene.aabbtree.AABBTreeTripleBuffer
 import com.calmperson.impl.core.scene.simulation.bounds.SimulationBoundsManagerImpl
 import com.calmperson.impl.core.simulation.SimulationManagerImpl
+import com.calmperson.impl.core.simulation.processor.SimulationProcessorImpl
 import com.calmperson.impl.gl.camera.OrthographicCameraImpl
 import com.calmperson.impl.gl.executor.OffRenderGlContextExecutorImpl
 import com.calmperson.impl.gl.executor.OnRenderGlContextExecutorImpl
+import com.calmperson.impl.gl.fence.FenceImpl
+import com.calmperson.impl.gl.frame_buffer_object.FrameBufferObjectImpl
 import com.calmperson.impl.gl.geometry.FullscreenQuadImpl
 import com.calmperson.impl.gl.geometry.RectFrameImpl
 import com.calmperson.impl.gl.geometry.UnitQuadImpl
@@ -21,24 +21,19 @@ import com.calmperson.impl.gl.render_entry_point.ProceduralGridRendererImpl
 import com.calmperson.impl.gl.render_entry_point.SimulationFrameRendererImpl
 import com.calmperson.impl.gl.render_entry_point.SimulationRendererImpl
 import com.calmperson.impl.gl.shader_program.ShaderProgramImpl
+import com.calmperson.impl.gl.texture.TextureImpl
 import com.calmperson.impl.serializer.SimulationBoundsDeserializer
 import com.calmperson.impl.serializer.SimulationBoundsSerializer
 import com.calmperson.impl.serializer.SimulationDeserializer
 import com.calmperson.impl.serializer.SimulationSerializer
 import com.calmperson.impl.local_storage.repository.SimulationBoundsRepositoryImpl
 import com.calmperson.impl.local_storage.repository.SimulationRepositoryImpl
-import com.calmperson.impl.spatial_grid.SpatialGridImpl
-import com.calmperson.impl.spatial_grid.SpatialGridProcessorImpl
 import com.calmperson.render.RenderThreadImpl
 import com.calmperson.render.api.RenderThread
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import java.util.concurrent.ExecutorService
 import javax.inject.Singleton
 
 @Module
@@ -47,27 +42,23 @@ public class CellularEngineModule {
 
     @Singleton
     @Provides
-    public fun provideSimulationManager(): SimulationManager {
+    public fun provideSimulationManager(
+        offRenderGlContextExecutor: OffRenderGlContextExecutor
+    ): SimulationManager {
         return SimulationManagerImpl(
             repository = SimulationRepositoryImpl(
                 serializer = SimulationSerializer(),
                 deserializer = SimulationDeserializer(),
             ),
-            spatialGridFactory = object : MutableSpatialGridFactory {
-                override fun create(widthInChunks: Int, heightInChunks: Int): MutableSpatialGrid {
-                    return SpatialGridImpl(widthInChunks, heightInChunks)
-                }
-            },
-            spatialGridProcessorFactory = object : SpatialGridProcessorFactory {
-                override fun create(
-                    scope: CoroutineScope,
-                    dispatcher: CoroutineDispatcher,
-                    executor: ExecutorService,
-                    job: Job
-                ): SpatialGridProcessor {
-                    return SpatialGridProcessorImpl(scope, dispatcher, executor, job)
-                }
-            }
+            simulationProcessor = SimulationProcessorImpl(
+                offRenderGlContextExecutor = offRenderGlContextExecutor,
+                fullscreenQuad = lazy { FullscreenQuadImpl() },
+                fbo = lazy { FrameBufferObjectImpl() },
+                fenceFactory = { FenceImpl() },
+                shaderCompiler = { vertex, fragment -> ShaderProgramImpl(vertex, fragment) },
+            ),
+            offRenderGlContextExecutor = offRenderGlContextExecutor,
+            textureFactory = { width, height -> TextureImpl(width, height) }
         )
     }
 

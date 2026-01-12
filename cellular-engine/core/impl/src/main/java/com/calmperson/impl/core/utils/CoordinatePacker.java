@@ -1,4 +1,4 @@
-package com.calmperson.utils;
+package com.calmperson.impl.core.utils;
 
 public class CoordinatePacker {
 

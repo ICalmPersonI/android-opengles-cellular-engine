@@ -22,15 +22,22 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         open_gl/geometry/unit_quad/unit_quad.h
         open_gl/geometry/fullscreen_quad/fullscreen_quad.cpp
         open_gl/geometry/fullscreen_quad/fullscreen_quad.h
-        open_gl/gl/gl.cpp
-        open_gl/frame_buffer/frame_buffer_object.h
-        open_gl/open_gl_context/open_gl_context.cpp
-        open_gl/open_gl_context/open_gl_context.h
+        open_gl/frame_buffer_object/frame_buffer_object.cpp
+        open_gl/frame_buffer_object/frame_buffer_object.h
+        open_gl/context/gl_context.h
+        open_gl/context/off_render_gl_context.cpp
+        open_gl/context/off_render_gl_context.h
+        open_gl/context/on_render_gl_context.cpp
+        open_gl/context/on_render_gl_context.h
         open_gl/shader_program/shader_program.cpp
         open_gl/shader_program/shader_program.h
+        open_gl/texture/texture.cpp
         open_gl/texture/texture.h
         open_gl/orthographic_camera/orthographic_camera.cpp
         open_gl/orthographic_camera/orthographic_camera.h
+        open_gl/fence/fence.cpp
+        open_gl/fence/fence.h
+        open_gl/static/gl.cpp
         render_entry_point/simulation/lookup_color_texture.cpp
         render_entry_point/simulation/color_indices_texture_buffer.cpp
         render_entry_point/simulation/simulation_renderer.cpp

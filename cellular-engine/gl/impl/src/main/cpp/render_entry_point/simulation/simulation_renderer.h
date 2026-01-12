@@ -16,29 +16,14 @@ namespace render_entry_point {
 
     class SimulationRenderer {
 
-        constexpr auto static CREATE_COLOR_INDICES_TEXTURE_BUFFER_FUNC = [](uint64_t id, uint32_t w, uint32_t h) {
-            return std::make_unique<ColorIndicesTextureBuffer>(id, w, h);
-        };
-
-        constexpr auto static CREATE_COLOR_INDICES_TEXTURE_FUNC = [](uint64_t id, uint32_t w, uint32_t h) {
-            return std::make_unique<open_gl::Texture>(id, w, h,GL_R8, GL_RED);
-        };
-
-        open_gl::AdaptiveTexture<ColorIndicesTextureBuffer> color_indices_texture;
-        utils::GreedyRegionIterator region_iterator;
-
         LookupColorTexture lookup_color_texture;
 
     public:
-
-        SimulationRenderer() : color_indices_texture(CREATE_COLOR_INDICES_TEXTURE_BUFFER_FUNC, CREATE_COLOR_INDICES_TEXTURE_FUNC) {
-        }
-
         void draw(
-                open_gl::OrthographicCamera *ortho_camera, open_gl::UnitQuad* unit_quad,
-                open_gl::ShaderProgram* shader_program, uint8_t* src, uint32_t src_width,
-                int32_t left, int32_t bottom,
-                int32_t min_chunk_x, int32_t max_chunk_x, int32_t min_chunk_y, int32_t max_chunk_y,
+                open_gl::OrthographicCamera *ortho_camera, open_gl::UnitQuad* unit_quad, open_gl::ShaderProgram* shader_program,
+                open_gl::Texture* color_indices_texture,
+                int32_t left, int32_t top, int32_t right, int32_t bottom,
+                int32_t width, int32_t height,
                 const std::vector<uint8_t>& cell_colors
         );
     };

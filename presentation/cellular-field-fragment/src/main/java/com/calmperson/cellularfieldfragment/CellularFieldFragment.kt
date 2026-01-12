@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.coroutineScope
+import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.cellularfieldfragment.arcfabmenu.FieldInteractionArcFabMenu
 import com.calmperson.cellularfieldfragment.arcfabmenu.ToolsArcFabMenu
@@ -28,7 +29,9 @@ public class CellularFieldFragment : Fragment(), SurfaceHolder.Callback {
     }
 
     @Inject
-    public lateinit var glContextExecutor: OnRenderGlContextExecutor
+    public lateinit var onRenderGlContextExecutor: OnRenderGlContextExecutor
+    @Inject
+    public lateinit var offRenderGlContextExecutor: OffRenderGlContextExecutor
     @Inject
     public lateinit var renderThread: Lazy<RenderThread>
 
@@ -71,7 +74,11 @@ public class CellularFieldFragment : Fragment(), SurfaceHolder.Callback {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun surfaceCreated(holder: SurfaceHolder) {
-        glContextExecutor.initialize(holder.surface)
+        onRenderGlContextExecutor.initialize(holder.surface)
+        offRenderGlContextExecutor.initialize(onRenderGlContextExecutor.glContext)
+
+        viewModel.load_test_data()
+
         renderThread.get().start()
 
         binding.surfaceView?.setOnTouchListener(

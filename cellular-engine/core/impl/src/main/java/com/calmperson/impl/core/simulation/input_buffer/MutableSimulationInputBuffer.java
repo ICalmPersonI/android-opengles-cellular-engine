@@ -2,7 +2,7 @@ package com.calmperson.impl.core.simulation.input_buffer;
 
 import static com.calmperson.api.core.Constants.CHUNK_SIZE;
 import static com.calmperson.api.core.Constants.CHUNK_SIZE_LOG2;
-import static com.calmperson.utils.CoordinatePacker.pack;
+import static com.calmperson.impl.core.utils.CoordinatePacker.pack;
 
 
 

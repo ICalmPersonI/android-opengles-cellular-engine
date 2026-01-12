@@ -2,12 +2,13 @@ package com.calmperson.impl.core.simulation
 
 
 import com.calmperson.api.core.Constants.CHUNK_SIZE_LOG2
-import com.calmperson.api.spatial_grid.MutableSpatialGridFactory
 import com.calmperson.api.local_storage.Repository
-import com.calmperson.api.spatial_grid.SpatialGridProcessorFactory
 import com.calmperson.api.core.simulation.Simulation
 import com.calmperson.api.core.simulation.SimulationManager
 import com.calmperson.api.core.scene.SimulationBounds
+import com.calmperson.api.core.simulation.SimulationProcessor
+import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
+import com.calmperson.api.gl.texture.Texture
 import com.calmperson.rule.api.Rule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -18,8 +19,9 @@ import java.util.UUID
 
 public class SimulationManagerImpl(
     private val repository: Repository<Simulation>,
-    private val spatialGridFactory: MutableSpatialGridFactory,
-    private val spatialGridProcessorFactory: SpatialGridProcessorFactory,
+    private val simulationProcessor: SimulationProcessor,
+    private val offRenderGlContextExecutor: OffRenderGlContextExecutor,
+    private val textureFactory: (Int, Int) -> Texture
 ): SimulationManager {
 
     private companion object {
@@ -31,8 +33,9 @@ public class SimulationManagerImpl(
         val simulation = SimulationImpl(
             id, width, height,
             rule,
-            spatialGridFactory,
-            spatialGridProcessorFactory,
+            simulationProcessor,
+            offRenderGlContextExecutor,
+            textureFactory
         )
         repository.put(simulation)
 

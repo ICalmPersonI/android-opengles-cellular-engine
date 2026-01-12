@@ -3,12 +3,12 @@ package com.calmperson.impl.core.simulation.input_buffer;
 
 import static com.calmperson.api.core.Constants.FLAT_CHUNK_SIZE;
 import static com.calmperson.impl.core.cell_state.CellStateRegistryImpl.EMPTY_CELL_STATE;
-import static com.calmperson.utils.CoordinatePacker.getX;
-import static com.calmperson.utils.CoordinatePacker.getY;
-import static com.calmperson.utils.CoordinatePacker.pack;
+import static com.calmperson.impl.core.utils.CoordinatePacker.getX;
+import static com.calmperson.impl.core.utils.CoordinatePacker.getY;
+import static com.calmperson.impl.core.utils.CoordinatePacker.pack;
 
-import com.calmperson.api.spatial_grid.MutableSpatialGrid;
 import com.calmperson.api.core.simulation.SimulationInputBufferChunksProvider;
+import com.calmperson.impl.core.spatial_grid.MutableSpatialGrid;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -52,7 +52,7 @@ public abstract class SimulationInputBuffer implements SimulationInputBufferChun
 
             int chunkX = getX(key);
             int chunkY = getY(key);
-            grid.put(chunkX, chunkY, buffer);
+            //grid.put(chunkX, chunkY, buffer);
         }
     }
 

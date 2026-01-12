@@ -4,6 +4,7 @@ import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.geomenty.UnitQuad
 import com.calmperson.api.gl.render_entry_point.SimulationRenderer
 import com.calmperson.api.gl.shader_program.ShaderProgram
+import com.calmperson.api.gl.texture.Texture
 
 
 class SimulationRendererImpl : SimulationRenderer {
@@ -21,16 +22,18 @@ class SimulationRendererImpl : SimulationRenderer {
     }
 
     override fun draw(
-        orthoCamera: OrthographicCamera, unitQuad: UnitQuad, shaderProgram: ShaderProgram, srcPtr: Long, srcWidht: Int,
-        left: Int, bottom: Int,
-        minChunkX: Int, maxChunkX: Int, minChunkY: Int, maxChunkY: Int,
+        orthoCamera: OrthographicCamera, unitQuad: UnitQuad, shaderProgram: ShaderProgram,
+        colorIndicesTextureHandle: Long,
+        left: Int, top: Int, right: Int, bottom: Int,
+        width: Int, height: Int,
         cellColorsIntBits: IntArray
     ) {
         draw(
             handle,
-            orthoCamera.handle, unitQuad.handle, shaderProgram.handle, srcPtr, srcWidht,
-            left, bottom,
-            minChunkX, maxChunkX, minChunkY, maxChunkY,
+            orthoCamera.handle, unitQuad.handle, shaderProgram.handle,
+            colorIndicesTextureHandle,
+            left, top, right, bottom,
+            width, height,
             cellColorsIntBits
         )
     }
@@ -42,9 +45,10 @@ class SimulationRendererImpl : SimulationRenderer {
 
     private external fun draw(
         handle: Long,
-        orthoCameraHandle: Long, unitQuadHandle: Long, shaderProgramHandle: Long, srcPtr: Long, srcWidth: Int,
-        left: Int, bottom: Int,
-        minChunkX: Int, maxChunkX: Int, minChunkY: Int, maxChunkY: Int,
+        orthoCameraHandle: Long, unitQuadHandle: Long, shaderProgramHandle: Long,
+        colorIndicesTextureHandle: Long,
+        left: Int, top: Int, right: Int, bottom: Int,
+        width: Int, height: Int,
         cellColorsIntBits: IntArray
     )
     private external fun create(): Long

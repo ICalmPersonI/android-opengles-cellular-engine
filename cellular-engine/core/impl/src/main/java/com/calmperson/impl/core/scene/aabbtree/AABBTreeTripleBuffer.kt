@@ -8,6 +8,10 @@ public class AABBTreeTripleBuffer : ThreadSafeTripleBuffer<AABBTree<MutableSimul
     override var pending: DynamicAABBTree<MutableSimulationBounds> = DynamicAABBTree()
     override val back: DynamicAABBTree<MutableSimulationBounds> = DynamicAABBTree()
 
+    override suspend fun _update() {
+        update()
+    }
+
     override fun update() {
         pending.merge(back)
         hasChanged.set(true)

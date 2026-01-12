@@ -1,8 +1,6 @@
 package com.calmperson.impl.core.spatial_grid
 
 import com.calmperson.impl.core.triple_buffer.ThreadSafeTripleBuffer
-import com.calmperson.api.spatial_grid.SpatialGrid
-import com.calmperson.api.spatial_grid.MutableSpatialGrid
 import java.util.UUID
 
 public class SpatialGridTripleBuffer(
@@ -14,8 +12,13 @@ public class SpatialGridTripleBuffer(
     override var pending: MutableSpatialGrid = factory.invoke()
     override val back: MutableSpatialGrid = factory.invoke()
 
-    override fun update() {
+    public override suspend fun _update() {
         pending.merge(back)
+        update()
+    }
+
+    override fun update() {
+        //pending.merge(back)
         hasChanged.set(true)
     }
 
@@ -34,9 +37,9 @@ public class SpatialGridTripleBuffer(
     }
 
     public fun dispose() {
-        this.active.destroy()
-        this.pending.destroy()
-        this.back.destroy()
+        this.active.dispose()
+        this.pending.dispose()
+        this.back.dispose()
     }
 
 }

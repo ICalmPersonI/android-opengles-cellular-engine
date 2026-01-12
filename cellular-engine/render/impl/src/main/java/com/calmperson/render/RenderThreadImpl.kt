@@ -5,7 +5,7 @@ import com.calmperson.api.core.scene.SimulationBoundsProvider
 import com.calmperson.api.core.simulation.SimulationProvider
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
-import com.calmperson.api.gl.context.Gl3
+import com.calmperson.api.gl.Gl3
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.api.gl.geomenty.RectFrame
@@ -70,7 +70,7 @@ public class RenderThreadImpl(
 
     public override fun start() {
         isRunning.set(true)
-        job = openGlContextExecutor.invoke { executor ->
+        job = openGlContextExecutor.run {
 
             while (isRunning.get()) {
                 Gl3.checkCurrentContext()
@@ -99,7 +99,7 @@ public class RenderThreadImpl(
                 }
                 delay(BASE_FRAME_TIME)
 
-                executor.eglSwapBuffers()
+                openGlContextExecutor.eglSwapBuffers()
             }
         }
     }
@@ -150,8 +150,7 @@ public class RenderThreadImpl(
         return@withContext orthographicCamera.getZoom()
     }
 
-
-    private fun drawSimulations(visibleChunkBounds: IntArray, visibleSimulations: List<SimulationBounds>) {
+    private suspend fun drawSimulations(visibleChunkBounds: IntArray, visibleSimulations: List<SimulationBounds>) {
         val (minChunkX, maxChunkX, minChunkY, maxChunkY) = visibleChunkBounds
         for (bounds in visibleSimulations) {
             val simulation = simulationProvider.get(bounds.simulationId)
@@ -159,21 +158,24 @@ public class RenderThreadImpl(
 
             val colors = simulation.cellStateRegistry.getRawColors()
             val tripleBuffer = simulation.spatialGridTripleBuffer
-            val spatialGrid = tripleBuffer.getActiveBuffer()
+            val active = tripleBuffer.getActiveBuffer()
 
             val widthInChunks = bounds.width
             val heightInChunks = bounds.height
 
-            val minChunkX   = max(minChunkX - bounds.left, 0)
+            val minChunkX  = max(minChunkX - bounds.left, 0)
             val maxChunkX  = min(maxChunkX - bounds.left, widthInChunks - 1)
-            val minChunkY = max(minChunkY - bounds.bottom, 0)
+            val minChunkY  = max(minChunkY - bounds.bottom, 0)
             val maxChunkY  = min(maxChunkY - bounds.bottom, heightInChunks - 1)
+
             simulationRenderer.draw(
-                orthographicCamera, unitQuad.value, simulationRegionShaderProgram, spatialGrid.getChunksPtr(), spatialGrid.getWidth(),
-                bounds.left, bounds.bottom,
-                minChunkX, maxChunkX, minChunkY, maxChunkY,
+                orthographicCamera, unitQuad.value, simulationRegionShaderProgram,
+                active.getSrcTextureHandle(),
+                bounds.left, bounds.top, bounds.right, bounds.bottom,
+                active.width, active.height,
                 colors
             )
+
         }
 
     }

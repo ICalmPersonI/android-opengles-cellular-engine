@@ -31,6 +31,10 @@ namespace open_gl {
             }
         }
 
+        void fill(uint8_t value) const {
+            glClearBufferfi(GL_R8UI, 0, 1, value);
+        }
+
         ~FrameBufferObject() {
             glDeleteFramebuffers(1, &handle);
             this->attached_texture = nullptr;

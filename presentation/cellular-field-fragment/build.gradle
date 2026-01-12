@@ -49,7 +49,6 @@ dependencies {
 
     implementation project(':cellular-engine:core:api')
     implementation project(':cellular-engine:local-storage:api')
-    implementation project(':cellular-engine:native:api')
     implementation project(':cellular-engine:render:api')
     implementation project(':cellular-engine:gl:api')
 

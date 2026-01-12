@@ -35,7 +35,7 @@ public class CellularFieldFragmentViewModel @Inject constructor(
     public val isRunning: StateFlow<Boolean>
         get() = _isRunning
 
-    init {
+    public fun load_test_data() {
         val rule = withSelf().and(1).isEquals(
             arg = 1,
             thenBranch = countNeighbors().isIn(
@@ -74,7 +74,8 @@ public class CellularFieldFragmentViewModel @Inject constructor(
             id
         }
 
-        val id1 = simulationFactory(0, 0, 2000, 2000, rule)
+        val id1 = simulationFactory(0, 0, 256, 256, rule)
+        /*
         val simulation = simulationManager.get(id1)!!
         simulation.collectStatistics { genNumber, currGenDur, avgGenDur, stateCount ->
             Log.i(
@@ -103,6 +104,7 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         val id16 = simulationFactory(1, 1, 128 * 2, 128 * 2, rule)
         val id17 = simulationFactory(0, 0, 128, 128, rule)
 
+         */
     }
 
     public fun createSimulation(x: Int, y: Int, width: Int, height: Int, rule: Rule): UUID {

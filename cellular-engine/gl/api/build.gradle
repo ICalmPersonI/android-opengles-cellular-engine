@@ -13,6 +13,5 @@ kotlin {
 }
 
 dependencies {
-    implementation project(":cellular-engine:native:api")
     implementation libs.kotlinx.coroutines.core
 }

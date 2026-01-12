@@ -18,6 +18,10 @@ public class SimulationInputTripleBuffer(
         hasChanged.set(true)
     }
 
+    override suspend fun _update() {
+        update()
+    }
+
     override fun update() {
         pending.merge(back)
         hasChanged.set(true)

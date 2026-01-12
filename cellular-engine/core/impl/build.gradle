@@ -17,10 +17,8 @@ kotlin {
 
 dependencies {
     implementation project(':cellular-engine:gl:api')
-    implementation project(':cellular-engine:native:api')
     implementation project(':cellular-engine:local-storage:api')
     implementation project(':cellular-engine:core:api')
-    implementation project(':cellular-engine:core:utils')
     implementation project(':cellular-engine:rule')
 
     implementation 'org.tinylog:tinylog-api:2.7.0'

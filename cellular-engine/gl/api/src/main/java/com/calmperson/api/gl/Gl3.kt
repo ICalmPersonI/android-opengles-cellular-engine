@@ -1,6 +1,13 @@
-package com.calmperson.api.gl.context
+package com.calmperson.api.gl
 
 object Gl3 {
+
+    init {
+        System.loadLibrary("gl")
+    }
+
+    @JvmStatic
+    public external fun getMaxTextureSize(): Int
     @JvmStatic
     public external fun checkCurrentContext()
     @JvmStatic

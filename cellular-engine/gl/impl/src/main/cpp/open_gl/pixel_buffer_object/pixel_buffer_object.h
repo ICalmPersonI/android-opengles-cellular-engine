@@ -2,6 +2,8 @@
 #define CELLULARAUTOMATON_PIXEL_BUFFER_OBJECT_H
 
 #include <GLES3/gl3.h>
+#include <stdexcept>
+#include "../open_gl_context/open_gl_context.h"
 
 namespace open_gl {
 
