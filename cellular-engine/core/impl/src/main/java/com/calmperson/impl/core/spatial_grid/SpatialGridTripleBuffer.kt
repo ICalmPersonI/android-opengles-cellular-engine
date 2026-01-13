@@ -12,13 +12,8 @@ public class SpatialGridTripleBuffer(
     override var pending: MutableSpatialGrid = factory.invoke()
     override val back: MutableSpatialGrid = factory.invoke()
 
-    public override suspend fun _update() {
-        pending.merge(back)
-        update()
-    }
-
     override fun update() {
-        //pending.merge(back)
+        back.swap(pending)
         hasChanged.set(true)
     }
 

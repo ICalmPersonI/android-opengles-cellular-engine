@@ -7,12 +7,13 @@
 #include <android/log.h>
 #include <stdexcept>
 #include <string>
+#include "../context/gl_context.h"
 
 
 namespace open_gl {
 
     class Texture {
-        constexpr static const char TAG = *"Texture";
+        constexpr static std::string_view TAG = "Texture";
 
         const uint64_t id;
 
@@ -81,18 +82,6 @@ namespace open_gl {
                 );
             }
             glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, 1, 1, format, GL_UNSIGNED_BYTE, &value);
-        }
-
-
-        void copy(Texture* dst) const {
-            if (width != dst->get_width() || height != dst->get_height()) {
-                throw std::runtime_error("Textures must be equal.");
-            }
-            glCopyImageSubData(
-                    handle, GL_TEXTURE_2D, 0, 0, 0, 0,
-                    dst->get_handle(), GL_TEXTURE_2D, 0, 0, 0, 0,
-                    width, height, 1
-            );
         }
 
         void clear(uint8_t value) const {

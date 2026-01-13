@@ -13,6 +13,7 @@ import com.calmperson.impl.core.spatial_grid.SpatialGridTripleBuffer
 import com.calmperson.rule.api.Rule
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import java.nio.ByteBuffer
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.atan2
@@ -88,8 +89,7 @@ public class SimulationImpl : Simulation {
                     }
                 }
             }
-
-            spatialGridTripleBuffer._update()
+            spatialGridTripleBuffer.update()
         }
 
         /*

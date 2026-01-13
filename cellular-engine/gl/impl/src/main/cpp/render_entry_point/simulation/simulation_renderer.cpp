@@ -1,6 +1,7 @@
 #include <jni.h>
 #include <cmath>
 #include "simulation_renderer.h"
+#include <android/log.h>
 
 
 namespace render_entry_point {
@@ -32,6 +33,7 @@ namespace render_entry_point {
         shader_program->set_uniform_i(U_COLOR_LUT_TEXTURE, COLOR_LUT_TEXTURE_BIND_INDEX);
 
         color_indices_texture->bind(COLOR_INDICES_TEXTURE_BIND_INDEX);
+
         int32_t x_offset = left << CHUNK_SIZE_LOG2;
         int32_t y_offset = bottom << CHUNK_SIZE_LOG2;
         shader_program->set_uniform_2f(U_OFFSET, float(x_offset), float(y_offset));

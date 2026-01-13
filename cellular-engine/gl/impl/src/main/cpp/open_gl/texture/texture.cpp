@@ -7,7 +7,7 @@ Java_com_calmperson_impl_gl_texture_TextureImpl_create(
         JNIEnv *env, jobject thiz,
         jint width, jint height
 ) {
-    return reinterpret_cast<jlong>(new open_gl::Texture(0, width, height, GL_R8UI, GL_UNSIGNED_INT));
+    return reinterpret_cast<jlong>(new open_gl::Texture(0, width, height, GL_R8, GL_RED));
 }
 
 extern "C"
@@ -32,18 +32,11 @@ Java_com_calmperson_impl_gl_texture_TextureImpl_writeValue(
         JNIEnv *env, jobject thiz,
         jlong handle, jint x, jint y, jbyte value
 ) {
-    reinterpret_cast<open_gl::Texture*>(handle)->write(x, y, value);
-}
-
-extern "C"
-JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureImpl_copy(
-        JNIEnv *env, jobject thiz,
-        jlong handle, jlong dst_handle
-) {
-    auto src = reinterpret_cast<open_gl::Texture*>(handle);
-    auto dst = reinterpret_cast<open_gl::Texture*>(dst_handle);
-    src->copy(dst);
+    reinterpret_cast<open_gl::Texture*>(handle)->write(
+            static_cast<GLint>(x),
+            static_cast<GLint>(y),
+            static_cast<uint8_t>(value)
+    );
 }
 
 extern "C"

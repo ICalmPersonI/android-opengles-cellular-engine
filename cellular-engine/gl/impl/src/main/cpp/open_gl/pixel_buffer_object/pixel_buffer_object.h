@@ -3,7 +3,7 @@
 
 #include <GLES3/gl3.h>
 #include <stdexcept>
-#include "../open_gl_context/open_gl_context.h"
+#include "../context/gl_context.h"
 
 namespace open_gl {
 
@@ -45,7 +45,7 @@ namespace open_gl {
             glDeleteSync(fence);
             if (!ptr) {
                 GLenum err = glGetError();
-                throw std::runtime_error("Unable to map PBO: " + std::string(OpenGlContext::glErrorToString(err)));
+                throw std::runtime_error(open_gl::glErrorToString(err).data());
             }
 
             return static_cast<uint8_t*>(ptr);

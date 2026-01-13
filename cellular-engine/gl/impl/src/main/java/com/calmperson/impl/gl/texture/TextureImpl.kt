@@ -29,10 +29,6 @@ public class TextureImpl : Texture {
         writeValue(handle, x, y, value)
     }
 
-    override fun copy(dst: Texture) {
-        copy(handle, dst.handle)
-    }
-
     override fun destroy() {
         destroy(handle)
     }
@@ -41,6 +37,5 @@ public class TextureImpl : Texture {
     private external fun bind(handle: Long)
     private external fun write(handle: Long, startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
     private external fun writeValue(handle: Long, x: Int, y: Int, value: Byte)
-    private external fun copy(handle: Long, dst: Long)
     private external fun destroy(handle: Long)
 }

@@ -20,8 +20,10 @@ public class MutableSpatialGrid(
         texture.write(x, y, value)
     }
 
-    public suspend fun merge(dst: MutableSpatialGrid): Unit = withContext(glContextExecutor.dispatcher) {
-        super.texture.copy(dst.texture)
+    public fun swap(with: MutableSpatialGrid): Unit {
+        val temp = super.texture
+        super.texture = with.texture
+        with.texture = temp
     }
 
 }

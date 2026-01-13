@@ -4,8 +4,11 @@
 #include <android/log.h>
 #include <sys/syscall.h>
 #include <unistd.h>
+#include <android/log.h>
+#include <string>
 
 
+constexpr static std::string_view TAG = "Gl3";
 
 extern "C"
 JNIEXPORT void JNICALL
@@ -13,7 +16,10 @@ Java_com_calmperson_api_gl_Gl3_glViewport(
         JNIEnv *env, jclass clazz,
         jfloat width, jfloat height
 ) {
-    glViewport(0, 0, GLsizei(width), GLsizei(height));
+    auto w = static_cast<GLsizei>(width);
+    auto h = static_cast<GLsizei>(height);
+    glViewport(0, 0, w, h);
+    __android_log_print(ANDROID_LOG_INFO, TAG.data(), "Set viewport (w=%d, h=%d)", w, h);
 }
 
 extern "C"

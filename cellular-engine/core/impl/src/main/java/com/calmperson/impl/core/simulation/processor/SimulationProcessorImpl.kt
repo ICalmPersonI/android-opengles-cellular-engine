@@ -78,7 +78,7 @@ public class SimulationProcessorImpl(
                     queue.addLast(task)
                     continue
                 }
-                task.simulation.spatialGridTripleBuffer._update()
+                task.simulation.spatialGridTripleBuffer.update()
 
                 if (!task.simulation.isRunning()) {
                     continue

@@ -17,7 +17,7 @@ public abstract class SpatialGrid : SpatialGrid {
     private val _height: Int
 
     protected val glContextExecutor: OffRenderGlContextExecutor
-    protected val texture: Texture
+    protected var texture: Texture
 
 
     public constructor(
