@@ -19,7 +19,7 @@ Java_com_calmperson_api_gl_Gl3_glViewport(
     auto w = static_cast<GLsizei>(width);
     auto h = static_cast<GLsizei>(height);
     glViewport(0, 0, w, h);
-    __android_log_print(ANDROID_LOG_INFO, TAG.data(), "Set viewport (w=%d, h=%d)", w, h);
+    //__android_log_print(ANDROID_LOG_INFO, TAG.data(), "Set viewport (w=%d, h=%d)", w, h);
 }
 
 extern "C"

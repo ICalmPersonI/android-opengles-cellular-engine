@@ -8,12 +8,12 @@ import com.calmperson.api.gl.texture.Texture
 import com.calmperson.impl.core.cell_state.CellStateRegistryImpl
 import com.calmperson.impl.core.simulation.input_buffer.MutableSimulationInputBuffer
 import com.calmperson.impl.core.simulation.input_buffer.SimulationInputTripleBuffer
+import com.calmperson.impl.core.simulation.processor.SimulationProcessorImpl
 import com.calmperson.impl.core.spatial_grid.MutableSpatialGrid
 import com.calmperson.impl.core.spatial_grid.SpatialGridTripleBuffer
 import com.calmperson.rule.api.Rule
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import java.nio.ByteBuffer
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.atan2
@@ -37,6 +37,8 @@ public class SimulationImpl : Simulation {
     private val isRunning = AtomicBoolean(false)
 
     private val statisticsBroadcast: SimulationStatisticsBroadcast
+
+    private val simulationProcessor: SimulationProcessor
 
     @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
     public constructor(
@@ -67,6 +69,8 @@ public class SimulationImpl : Simulation {
 
         this.rule = rule
         this.statisticsBroadcast = SimulationStatisticsBroadcast()
+
+        this.simulationProcessor = simulationProcessor
 
         val totalWidth = widthInChunks * CHUNK_SIZE
         val totalHeight = heightInChunks * CHUNK_SIZE
@@ -103,11 +107,12 @@ public class SimulationImpl : Simulation {
     }
 
     public override fun start() {
-
+        isRunning.set(true)
+        (simulationProcessor as SimulationProcessorImpl).poll(this, rule)
     }
 
     public override fun stop() {
-
+        isRunning.set(false)
     }
 
     public override fun scaleUpdateRate(scaleFactor: Int) {

@@ -39,7 +39,6 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         open_gl/fence/fence.h
         open_gl/static/gl.cpp
         render_entry_point/simulation/lookup_color_texture.cpp
-        render_entry_point/simulation/color_indices_texture_buffer.cpp
         render_entry_point/simulation/simulation_renderer.cpp
         render_entry_point/simulation/simulation_renderer.h
         render_entry_point/simulation/frame/simulation_frame_renderer.cpp

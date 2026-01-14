@@ -98,13 +98,11 @@ public class CellularFieldOnTouchListener(
 
 
                 if (bounds != null) {
-                    viewModel.selectedSimulationId = bounds.simulationId
-                    /*
+                    //viewModel.selectedSimulationId = bounds.simulationId
                     val simulation = viewModel.simulationManager.get(bounds.simulationId)
                     simulation?.let {
                         if (it.isRunning()) it.stop() else it.start()
                     }
-                     */
                 }
 
                 /*

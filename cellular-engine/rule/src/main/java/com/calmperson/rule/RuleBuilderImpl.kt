@@ -6,12 +6,12 @@ import com.calmperson.rule.api.RuleBuilder
 private const val FRAGMENT_SHADER_BODY = """#version 300 es
 precision highp float;
 
-out uvec4 fragColor;
-
 uniform highp usampler2D u_values;
 
+out uvec4 fragColor;
+
 void main() {
-    ivec2 coord = ivec2(gl_FragCoord.xy) + ivec2(2, 2);
+    ivec2 coord = ivec2(gl_FragCoord.xy);
 
     uint self = texelFetch(u_values, ivec2(coord + ivec2(0, 0)), 0).r;
 

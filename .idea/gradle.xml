@@ -23,9 +23,6 @@
             <option value="$PROJECT_DIR$/cellular-engine/local-storage" />
             <option value="$PROJECT_DIR$/cellular-engine/local-storage/api" />
             <option value="$PROJECT_DIR$/cellular-engine/local-storage/impl" />
-            <option value="$PROJECT_DIR$/cellular-engine/native" />
-            <option value="$PROJECT_DIR$/cellular-engine/native/api" />
-            <option value="$PROJECT_DIR$/cellular-engine/native/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/render" />
             <option value="$PROJECT_DIR$/cellular-engine/render/api" />
             <option value="$PROJECT_DIR$/cellular-engine/render/impl" />

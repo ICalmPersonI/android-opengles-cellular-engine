@@ -78,6 +78,7 @@ public class SimulationManagerImpl(
 
     public override fun dispose() {
         repository.getAll().forEach { it.dispose() }
+        simulationProcessor.dispose()
     }
 
 }

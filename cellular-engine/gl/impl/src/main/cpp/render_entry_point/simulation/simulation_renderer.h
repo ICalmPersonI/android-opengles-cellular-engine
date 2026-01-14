@@ -10,7 +10,6 @@
 #include "../../open_gl/shader_program/shader_program.h"
 #include "../../open_gl/orthographic_camera/orthographic_camera.h"
 #include "lookup_color_texture.cpp"
-#include "color_indices_texture_buffer.cpp"
 
 namespace render_entry_point {
 

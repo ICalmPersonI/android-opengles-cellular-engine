@@ -16,8 +16,8 @@ class FenceImpl : Fence {
         this.handle = create()
     }
 
-    override fun isComplete(): Boolean {
-        return isComplete(handle)
+    override fun isComplete(timeout: Long): Boolean {
+        return isComplete(handle, timeout)
     }
 
     override fun destroy() {
@@ -25,6 +25,6 @@ class FenceImpl : Fence {
     }
 
     private external fun create(): Long
-    private external fun isComplete(handle: Long): Boolean
+    private external fun isComplete(handle: Long, timeout: Long): Boolean
     private external fun destroy(handle: Long)
 }

@@ -4,4 +4,5 @@ import com.calmperson.api.gl.NativeObject
 
 interface ShaderProgram : NativeObject {
     fun bind()
+    fun setUniformI(key: String, value: Int)
 }

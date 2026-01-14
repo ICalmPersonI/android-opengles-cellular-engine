@@ -13,8 +13,8 @@ Java_com_calmperson_impl_gl_fence_FenceImpl_create(JNIEnv *env, jobject thiz) {
 
 extern "C"
 JNIEXPORT jboolean JNICALL
-Java_com_calmperson_impl_gl_fence_FenceImpl_isComplete(JNIEnv *env, jobject thiz, jlong handle) {
-    auto res = reinterpret_cast<open_gl::Fence*>(handle)->is_complete();
+Java_com_calmperson_impl_gl_fence_FenceImpl_isComplete(JNIEnv *env, jobject thiz, jlong handle, jlong timeout) {
+    auto res = reinterpret_cast<open_gl::Fence*>(handle)->is_complete(static_cast<GLint64>(timeout));
     return static_cast<jboolean>(res);
 }
 

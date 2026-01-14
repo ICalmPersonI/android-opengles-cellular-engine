@@ -9,8 +9,8 @@ class LookupColorTexture {
 public:
     open_gl::Texture* get_color_texture() {
         if (color_texture == nullptr) {
-            //color_texture = new open_gl::Texture(0, 256, 1, GL_RGBA8UI,  GL_RGBA_INTEGER);
-            color_texture = new open_gl::Texture(0, 256, 1, GL_RGBA8, GL_RGBA);
+            color_texture = new open_gl::Texture(0, 256, 1, GL_RGBA8UI,  GL_RGBA_INTEGER);
+            //color_texture = new open_gl::Texture(0, 256, 1, GL_RGBA8, GL_RGBA);
         }
         return color_texture;
     }

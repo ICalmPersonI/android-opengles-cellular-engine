@@ -7,7 +7,7 @@ Java_com_calmperson_impl_gl_texture_TextureImpl_create(
         JNIEnv *env, jobject thiz,
         jint width, jint height
 ) {
-    return reinterpret_cast<jlong>(new open_gl::Texture(0, width, height, GL_R8, GL_RED));
+    return reinterpret_cast<jlong>(new open_gl::Texture(0, width, height, GL_R8UI, GL_RED_INTEGER));
 }
 
 extern "C"

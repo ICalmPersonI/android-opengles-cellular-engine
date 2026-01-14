@@ -43,9 +43,6 @@ include ':cellular-engine:serializer:impl'
 
 include ':cellular-engine:android:di'
 
-include ':cellular-engine:native:api'
-include ':cellular-engine:native:impl'
-
 project(':cellular-engine:render:api').projectDir = new File('cellular-engine/render/api')
 project(':cellular-engine:render:impl').projectDir = new File('cellular-engine/render/impl')
 
@@ -64,9 +61,6 @@ project(':cellular-engine:serializer:api').projectDir = new File('cellular-engin
 project(':cellular-engine:serializer:impl').projectDir = new File('cellular-engine/serializer/impl')
 
 project(':cellular-engine:android:di').projectDir = new File('cellular-engine/android/di')
-
-project(':cellular-engine:native:api').projectDir = new File('cellular-engine/native/api')
-project(':cellular-engine:native:impl').projectDir = new File('cellular-engine/native/impl')
 
 include ':presentation:arc-fab-menu'
 include ':presentation:reveal-layout'
