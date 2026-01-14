@@ -1,11 +1,8 @@
 package com.calmperson.impl.core.scene.simulation.bounds
 
-import com.calmperson.api.core.Constants.CHUNK_SIZE
-import com.calmperson.api.core.Constants.CHUNK_SIZE_LOG2
 import com.calmperson.api.core.scene.SimulationBounds
 import com.calmperson.impl.core.scene.Box
 import java.util.UUID
-import kotlin.math.ceil
 
 public class MutableSimulationBounds : Box, SimulationBounds {
 
@@ -20,18 +17,13 @@ public class MutableSimulationBounds : Box, SimulationBounds {
     public companion object {
 
         public fun of(
-            simulationId: UUID, worldX: Int, worldY: Int, width: Int, height: Int
+            simulationId: UUID, x: Int, y: Int, width: Int, height: Int
         ): MutableSimulationBounds {
-            val centerChunkX: Int = worldX shr CHUNK_SIZE_LOG2
-            val centerChunkY: Int = worldY shr CHUNK_SIZE_LOG2
 
-            val widthInChunks = ceil(width / CHUNK_SIZE.toDouble()).toInt()
-            val heightInChunks = ceil(height / CHUNK_SIZE.toDouble()).toInt()
-
-            val left = centerChunkX - (widthInChunks / 2)
-            val bottom = centerChunkY - (heightInChunks / 2)
-            val top = bottom + heightInChunks - 1
-            val right = left + widthInChunks - 1
+            val left = x - (width / 2)
+            val bottom = y - (height / 2)
+            val top = bottom + height - 1
+            val right = left + width - 1
 
             return MutableSimulationBounds(
                 simulationId,
@@ -44,17 +36,12 @@ public class MutableSimulationBounds : Box, SimulationBounds {
         }
     }
 
-    public fun moveTo(worldX: Int, worldY: Int, width: Int, height: Int) {
-        val centerChunkX: Int = worldX shr CHUNK_SIZE_LOG2
-        val centerChunkY: Int = worldY shr CHUNK_SIZE_LOG2
+    public fun moveTo(x: Int, y: Int, width: Int, height: Int) {
 
-        val widthInChunks = ceil(width / CHUNK_SIZE.toDouble()).toInt()
-        val heightInChunks = ceil(height / CHUNK_SIZE.toDouble()).toInt()
-
-        val left = centerChunkX - (widthInChunks / 2)
-        val bottom = centerChunkY - (heightInChunks / 2)
-        val top = bottom + heightInChunks - 1
-        val right = left + widthInChunks - 1
+        val left = x - (width / 2)
+        val bottom = y - (height / 2)
+        val top = bottom + height - 1
+        val right = left + width - 1
 
         update(left, top, right, bottom)
     }

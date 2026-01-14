@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
-import com.calmperson.api.core.simulation.Simulation
 import com.calmperson.cellularfieldfragment.databinding.SimulationControlDialogFragmentBinding
 
 
@@ -43,7 +42,8 @@ public class SimulationControlDialogFragment : DialogFragment() {
         val x = args.getInt(TOUCH_X)
         val y = args.getInt(TOUCH_Y)
 
-        val bounds = viewModel.simulationBoundsManager.get(x, y)
+        /*
+        val bounds = viewModel.get(x, y)
         if (bounds == null) return binding.root
 
         val simulation: Simulation? = viewModel.simulationManager.get(bounds.simulationId)
@@ -60,6 +60,8 @@ public class SimulationControlDialogFragment : DialogFragment() {
         binding.pauseButton.setOnClickListener {
             simulation.stop()
         }
+
+         */
 
         return binding.root
     }

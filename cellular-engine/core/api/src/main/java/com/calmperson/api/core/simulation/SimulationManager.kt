@@ -6,7 +6,7 @@ import java.io.File
 import java.util.UUID
 
 public interface SimulationManager : SimulationProvider {
-    public fun create(width: Int, height: Int, rule: Rule): UUID
+    public fun create(widthInChunks: Int, heightInChunks: Int, rule: Rule): UUID
     public fun remove(id: UUID)
     public fun putCells(
         bounds: SimulationBounds, centerX: Int, centerY: Int,

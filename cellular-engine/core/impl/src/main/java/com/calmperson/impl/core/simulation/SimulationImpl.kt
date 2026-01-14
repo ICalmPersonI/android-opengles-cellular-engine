@@ -17,7 +17,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.atan2
-import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -43,7 +42,7 @@ public class SimulationImpl : Simulation {
     @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
     public constructor(
         id: UUID,
-        width: Int, height: Int,
+        widthInChunks: Int, heightInChunks: Int,
         rule: Rule,
         simulationProcessor: SimulationProcessor,
         glContextExecutor: OffRenderGlContextExecutor,
@@ -51,13 +50,10 @@ public class SimulationImpl : Simulation {
     ) {
         this.id = id
 
-        val widthInChunks = ceil(width / CHUNK_SIZE.toDouble()).toInt()
-        val heightInChunks = ceil(height / CHUNK_SIZE.toDouble()).toInt()
-
         this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id) {
             MutableSpatialGrid(
-                width = width,
-                height = height,
+                widthInChunks = widthInChunks,
+                heightInChunks = heightInChunks,
                 glContextExecutor = glContextExecutor,
                 textureFactory = textureFactory
             )

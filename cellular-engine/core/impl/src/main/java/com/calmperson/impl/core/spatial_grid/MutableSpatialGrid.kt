@@ -6,11 +6,13 @@ import kotlinx.coroutines.withContext
 import java.nio.ByteBuffer
 
 public class MutableSpatialGrid(
-    width: Int,
-    height: Int,
+    widthInChunks: Int, heightInChunks: Int,
     glContextExecutor: OffRenderGlContextExecutor,
     textureFactory: suspend (Int, Int) -> Texture
-) : SpatialGrid(width, height, glContextExecutor, textureFactory) {
+) : SpatialGrid(
+    widthInChunks, heightInChunks,
+    glContextExecutor, textureFactory
+) {
 
     public suspend fun put(xOffset: Int, yOffset: Int, width: Int, height: Int, buffer: ByteBuffer): Unit = withContext(glContextExecutor.dispatcher) {
         texture.write(xOffset, yOffset, width, height, buffer)

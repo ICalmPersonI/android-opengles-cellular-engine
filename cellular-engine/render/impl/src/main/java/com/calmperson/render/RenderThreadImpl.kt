@@ -7,6 +7,7 @@ import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.Gl3
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
+import com.calmperson.api.gl.fence.Fence
 import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.api.gl.geomenty.RectFrame
 import com.calmperson.api.gl.geomenty.UnitQuad
@@ -37,6 +38,8 @@ public class RenderThreadImpl(
     private val unitQuad: Lazy<UnitQuad>,
     private val rectFrame: Lazy<RectFrame>,
     private val shaderCompiler: (vertexShaderStr: String, fragmentShaderStr: String) -> ShaderProgram,
+
+    private val fenceFactory: () -> Fence,
 
     private val simulationProvider: SimulationProvider,
     private val simulationBoundsProvider: SimulationBoundsProvider,
@@ -97,9 +100,17 @@ public class RenderThreadImpl(
 
                     orthographicCamera.update()
                 }
+
                 delay(BASE_FRAME_TIME)
 
                 openGlContextExecutor.eglSwapBuffers()
+
+                /*
+                val fence = fenceFactory.invoke()
+                fence.isComplete(BASE_FRAME_TIME)
+                fence.destroy()
+
+                 */
             }
         }
     }
@@ -172,7 +183,7 @@ public class RenderThreadImpl(
                 orthographicCamera, unitQuad.value, simulationRegionShaderProgram,
                 active.getSrcTextureHandle(),
                 bounds.left, bounds.top, bounds.right, bounds.bottom,
-                active.width, active.height,
+                active.totalWidth, active.totalHeight,
                 colors
             )
 

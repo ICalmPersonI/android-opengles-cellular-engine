@@ -84,7 +84,7 @@ public class CellularFieldOnTouchListener(
         fragment.lifecycle.coroutineScope.launch {
             val (x, y) = renderThread.screenToWorld(screenX, screenY)
             withContext(Dispatchers.Main) {
-                viewModel.simulationBoundsManager.move(id, x.toInt(), y.toInt())
+                viewModel.moveSimulation(id, x.toInt(), y.toInt())
             }
         }
     }
@@ -94,12 +94,12 @@ public class CellularFieldOnTouchListener(
             val (x, y) = renderThread.screenToWorld(screenX, screenY)
             withContext(Dispatchers.Main) {
 
-                val bounds = viewModel.simulationBoundsManager.get(x.toInt(), y.toInt())
+                val bounds = viewModel.getSimulationBoundsAt(x.toInt(), y.toInt())
 
 
                 if (bounds != null) {
                     //viewModel.selectedSimulationId = bounds.simulationId
-                    val simulation = viewModel.simulationManager.get(bounds.simulationId)
+                    val simulation = viewModel.getSimulation(bounds.simulationId)
                     simulation?.let {
                         if (it.isRunning()) it.stop() else it.start()
                     }

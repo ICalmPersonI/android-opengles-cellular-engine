@@ -1,6 +1,5 @@
 package com.calmperson.impl.core.scene.simulation.bounds
 
-import com.calmperson.api.core.Constants.CHUNK_SIZE_LOG2
 import com.calmperson.api.local_storage.Repository
 import com.calmperson.api.core.scene.SimulationBounds
 import com.calmperson.api.core.scene.SimulationBoundsManager
@@ -28,12 +27,12 @@ public class SimulationBoundsManagerImpl(
 
     public override fun create(
         id: UUID,
-        centerWorldX: Int, centerWorldY: Int,
+        x: Int, y: Int,
         width: Int, height: Int,
     ) {
         val bounds = MutableSimulationBounds.of(
             id,
-            centerWorldX, centerWorldY,
+            x, y,
             width, height
         )
 
@@ -47,15 +46,15 @@ public class SimulationBoundsManagerImpl(
 
     private val tempBounds = MutableSimulationBounds.of(UUID.randomUUID(), -1, -1, -1, -1)
 
-    public override fun move(id: UUID, worldX: Int, worldY: Int, width: Int, height: Int) {
+    public override fun move(id: UUID, x: Int, y: Int, width: Int, height: Int) {
         val aabbTree = aabbTreeTripleBuffer.back
         val bounds = aabbTree.get(id)
         if (bounds == null) return
 
         tempBounds.moveTo(
-            worldX, worldY,
-            if (width <= 0) bounds.width shl CHUNK_SIZE_LOG2 else width,
-            if (height <= 0) bounds.height shl CHUNK_SIZE_LOG2 else height
+            x, y,
+            if (width <= 0) bounds.width else width,
+            if (height <= 0) bounds.height else height
         )
 
         val res = aabbTree.update(
@@ -77,10 +76,8 @@ public class SimulationBoundsManagerImpl(
         return repository.get(id)
     }
 
-    public override fun get(worldX: Int, worldY: Int): SimulationBounds? {
-        val chunkX: Int = worldX shr CHUNK_SIZE_LOG2
-        val chunkY: Int = worldY shr CHUNK_SIZE_LOG2
-        val retrieved = aabbTreeTripleBuffer.back.get(chunkX, chunkY)
+    public override fun get(x: Int, y: Int): SimulationBounds? {
+        val retrieved = aabbTreeTripleBuffer.back.get(x, y)
         return retrieved
     }
 

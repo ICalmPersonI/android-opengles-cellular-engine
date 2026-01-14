@@ -103,6 +103,7 @@ public class CellularEngineModule {
             unitQuad = lazy { UnitQuadImpl() },
             rectFrame = lazy { RectFrameImpl() },
             shaderCompiler = { vertex, fragment -> ShaderProgramImpl(vertex, fragment) },
+            fenceFactory = { FenceImpl() },
             simulationProvider = simulationProvider,
             simulationBoundsProvider = simulationBoundsProvider,
         )

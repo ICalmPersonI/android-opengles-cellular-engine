@@ -28,14 +28,16 @@ public class SimulationManagerImpl(
         private val TAG = SimulationManagerImpl::class.simpleName
     }
 
-    public override fun create(width: Int, height: Int, rule: Rule): UUID {
+    public override fun create(widthInChunks: Int, heightInChunks: Int, rule: Rule): UUID {
         val id = UUID.randomUUID()
         val simulation = SimulationImpl(
-            id, width, height,
-            rule,
-            simulationProcessor,
-            offRenderGlContextExecutor,
-            textureFactory
+            id = id,
+            widthInChunks = widthInChunks,
+            heightInChunks = heightInChunks,
+            rule = rule,
+            simulationProcessor = simulationProcessor,
+            glContextExecutor = offRenderGlContextExecutor,
+            textureFactory = textureFactory
         )
         repository.put(simulation)
 

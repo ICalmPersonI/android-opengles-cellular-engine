@@ -2,7 +2,11 @@ package com.calmperson.cellularfieldfragment
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import com.calmperson.api.core.Constants.CHUNK_SIZE
+import com.calmperson.api.core.Constants.CHUNK_SIZE_LOG2
+import com.calmperson.api.core.scene.SimulationBounds
 import com.calmperson.api.core.scene.SimulationBoundsManager
+import com.calmperson.api.core.simulation.Simulation
 import com.calmperson.api.core.simulation.SimulationManager
 import com.calmperson.api.gl.color.Color
 import com.calmperson.rule.RuleBuilderImpl.Companion.countNeighbors
@@ -14,11 +18,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.util.UUID
 import javax.inject.Inject
+import kotlin.math.ceil
 
 @HiltViewModel
 public class CellularFieldFragmentViewModel @Inject constructor(
-    public val simulationBoundsManager: SimulationBoundsManager,
-    public val simulationManager: SimulationManager,
+    private val simulationBoundsManager: SimulationBoundsManager,
+    private val simulationManager: SimulationManager,
 ) : ViewModel() {
 
     public companion object {
@@ -87,6 +92,8 @@ public class CellularFieldFragmentViewModel @Inject constructor(
             )
         }
 
+         */
+
         val id2 = simulationFactory(0, 0, 128, 128, rule)
         val id3 = simulationFactory(200, 200, 128, 128, rule)
         val id4 = simulationFactory(-200, -200, 128, 128, rule)
@@ -103,27 +110,48 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         val id15 = simulationFactory(-1128, 0, 1128, 1128, rule)
         val id16 = simulationFactory(1, 1, 128 * 2, 128 * 2, rule)
         val id17 = simulationFactory(0, 0, 128, 128, rule)
-
-         */
     }
 
     public fun createSimulation(x: Int, y: Int, width: Int, height: Int, rule: Rule): UUID {
-        val id = simulationManager.create(width, height, rule)
-        simulationBoundsManager.create(id, x, y, width, height)
+        val widthInChunks = ceil(width / CHUNK_SIZE.toDouble()).toInt()
+        val heightInChunks = ceil(height / CHUNK_SIZE.toDouble()).toInt()
+        val id = simulationManager.create(widthInChunks, heightInChunks, rule)
+
+        val centerChunkX: Int = x shr CHUNK_SIZE_LOG2
+        val centerChunkY: Int = y shr CHUNK_SIZE_LOG2
+        simulationBoundsManager.create(id, centerChunkX, centerChunkY, widthInChunks, heightInChunks)
         return id
     }
 
-    public fun putCells(centerX: Int, centerY: Int) {
-        val bounds = simulationBoundsManager.get(centerX, centerY)
+    public fun moveSimulation(id: UUID, x: Int, y: Int) {
+        val chunkX: Int = x shr CHUNK_SIZE_LOG2
+        val chunkY: Int = y shr CHUNK_SIZE_LOG2
+        simulationBoundsManager.move(id, chunkX, chunkY)
+    }
+
+    public fun getSimulationBoundsAt(x: Int, y: Int): SimulationBounds? {
+        val chunkX: Int = x shr CHUNK_SIZE_LOG2
+        val chunkY: Int = y shr CHUNK_SIZE_LOG2
+        return simulationBoundsManager.get(chunkX, chunkY)
+    }
+
+    public fun getSimulation(id: UUID): Simulation? {
+        return simulationManager.get(id)
+    }
+
+    public fun putCells(x: Int, y: Int) {
+        val chunkX: Int = x shr CHUNK_SIZE_LOG2
+        val chunkY: Int = y shr CHUNK_SIZE_LOG2
+        val bounds = simulationBoundsManager.get(chunkX, chunkY)
         if (bounds == null) {
-            Log.e(TAG, "No simulation found at x=$centerX, y=$centerY.")
+            Log.e(TAG, "No simulation found at x=$x, y=$y.")
             return
         }
 
         val result =
-            simulationManager.putCells(bounds, centerX, centerY, cellBrushState, cellBrushSize)
+            simulationManager.putCells(bounds, x, y, cellBrushState, cellBrushSize)
         if (!result) {
-            Log.e(TAG, "Unable to put cells at x=$centerX, y=$centerY.")
+            Log.e(TAG, "Unable to put cells at x=$x, y=$y.")
         }
     }
 

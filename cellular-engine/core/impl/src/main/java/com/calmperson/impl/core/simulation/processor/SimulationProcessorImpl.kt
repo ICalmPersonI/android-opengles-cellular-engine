@@ -105,7 +105,7 @@ public class SimulationProcessorImpl(
         val active = tripleBuffer.getActiveBuffer()
         val back = tripleBuffer.back
 
-        Gl3.glViewport(active.width.toFloat(), active.height.toFloat())
+        Gl3.glViewport(active.totalWidth.toFloat(), active.totalHeight.toFloat())
 
         back.bindSrcTexture()
         fbo.value.attachTexture(back.getSrcTextureHandle())
