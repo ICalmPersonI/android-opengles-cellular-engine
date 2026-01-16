@@ -1,6 +1,5 @@
-package com.calmperson.impl.core.triple_buffer
+package com.calmperson.triple_buffer
 
-import com.calmperson.api.core.TripleBuffer
 import java.util.concurrent.atomic.AtomicBoolean
 
 public abstract class ThreadSafeTripleBuffer<T, E : T> : TripleBuffer<T> {

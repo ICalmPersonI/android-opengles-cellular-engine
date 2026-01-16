@@ -6,7 +6,7 @@ import com.calmperson.api.core.scene.SimulationBoundsManager
 import com.calmperson.api.core.scene.SimulationBoundsProvider
 import com.calmperson.impl.core.scene.aabbtree.AABBTree
 import com.calmperson.impl.core.scene.aabbtree.DynamicAABBTree
-import com.calmperson.impl.core.triple_buffer.ThreadSafeTripleBuffer
+import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

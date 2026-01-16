@@ -11,7 +11,6 @@ namespace open_gl {
         constexpr static const char TAG = *"FrameBufferObject";
 
         GLuint handle = 0;
-        Texture* attached_texture = nullptr;
 
     public:
         FrameBufferObject() {
@@ -23,9 +22,8 @@ namespace open_gl {
             glBindFramebuffer(GL_FRAMEBUFFER, handle);
         }
 
-        void attachTexture(Texture* texture_ptr) {
-            this->attached_texture = texture_ptr;
-            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, attached_texture->get_handle(), 0);
+        void attachTexture(Texture* texture_ptr) const {
+            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture_ptr->get_handle(), 0);
             if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
                 throw std::runtime_error("Texture has not been attached!");
             }
@@ -37,7 +35,6 @@ namespace open_gl {
 
         ~FrameBufferObject() {
             glDeleteFramebuffers(1, &handle);
-            this->attached_texture = nullptr;
         }
     };
 

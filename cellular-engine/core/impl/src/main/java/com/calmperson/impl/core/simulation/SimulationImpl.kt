@@ -1,25 +1,16 @@
 package com.calmperson.impl.core.simulation
 
-import com.calmperson.api.core.Constants.CHUNK_SIZE
 import com.calmperson.api.core.simulation.Simulation
-import com.calmperson.api.core.simulation.SimulationProcessor
-import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
-import com.calmperson.api.gl.texture.Texture
 import com.calmperson.impl.core.cell_state.CellStateRegistryImpl
 import com.calmperson.impl.core.simulation.input_buffer.MutableSimulationInputBuffer
 import com.calmperson.impl.core.simulation.input_buffer.SimulationInputTripleBuffer
-import com.calmperson.impl.core.simulation.processor.SimulationProcessorImpl
-import com.calmperson.impl.core.spatial_grid.MutableSpatialGrid
-import com.calmperson.impl.core.spatial_grid.SpatialGridTripleBuffer
 import com.calmperson.rule.api.Rule
+import com.calmperson.spatial_grid.api.grid.SpatialGrid
+import com.calmperson.triple_buffer.TripleBuffer
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 public class SimulationImpl : Simulation {
 
@@ -28,87 +19,34 @@ public class SimulationImpl : Simulation {
     }
 
     public override val id: UUID
-    public override val spatialGridTripleBuffer: SpatialGridTripleBuffer
+    public override val spatialGridTripleBuffer: TripleBuffer<SpatialGrid>
     public override val inputBufferTripleBuffer: SimulationInputTripleBuffer
     public override val cellStateRegistry: CellStateRegistryImpl
 
-    private var rule: Rule
+    private var _rule: Rule
+    public override val rule: Rule
+        get() = _rule
     private val isRunning = AtomicBoolean(false)
 
     private val statisticsBroadcast: SimulationStatisticsBroadcast
-
-    private val simulationProcessor: SimulationProcessor
 
     @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
     public constructor(
         id: UUID,
         widthInChunks: Int, heightInChunks: Int,
         rule: Rule,
-        simulationProcessor: SimulationProcessor,
-        glContextExecutor: OffRenderGlContextExecutor,
-        textureFactory: suspend (Int, Int) -> Texture
+        spatialGridTripleBuffer: TripleBuffer<SpatialGrid>,
     ) {
         this.id = id
 
-        this.spatialGridTripleBuffer = SpatialGridTripleBuffer(id) {
-            MutableSpatialGrid(
-                widthInChunks = widthInChunks,
-                heightInChunks = heightInChunks,
-                glContextExecutor = glContextExecutor,
-                textureFactory = textureFactory
-            )
-        }
+        this.spatialGridTripleBuffer = spatialGridTripleBuffer
         this.inputBufferTripleBuffer = SimulationInputTripleBuffer(id) {
             MutableSimulationInputBuffer(widthInChunks, heightInChunks)
         }
         this.cellStateRegistry = CellStateRegistryImpl()
 
-        this.rule = rule
+        this._rule = rule
         this.statisticsBroadcast = SimulationStatisticsBroadcast()
-
-        this.simulationProcessor = simulationProcessor
-
-        val totalWidth = widthInChunks * CHUNK_SIZE
-        val totalHeight = heightInChunks * CHUNK_SIZE
-
-        val centerX = totalWidth / 2.0
-        val centerY = totalHeight / 2.0
-
-        glContextExecutor.runBlocking {
-            for (x in 0 until totalWidth) {
-                for (y in 0 until totalHeight) {
-                    val shiftedX = x - centerX
-                    val shiftedY = y - centerY
-
-                    val r = sqrt((shiftedX * shiftedX + shiftedY * shiftedY))
-                    val angle = atan2(shiftedY, shiftedX)
-
-                    val value = sin(r / 20 + cos(angle * 3))
-                    if (value > 0.9) {
-                        spatialGridTripleBuffer.back.put(x, y, 1)
-                    }
-                }
-            }
-            spatialGridTripleBuffer.update()
-        }
-
-        /*
-        for (x in 0 until totalWidth) {
-            for (y in 0 until totalHeight) {
-                val value: Byte = Random.nextInt(Byte.MIN_VALUE.toInt(), Byte.MAX_VALUE.toInt()).toByte()
-                spatialGridTripleBuffer.back.put(x, y, value)
-            }
-        }
-         */
-    }
-
-    public override fun start() {
-        isRunning.set(true)
-        (simulationProcessor as SimulationProcessorImpl).poll(this, rule)
-    }
-
-    public override fun stop() {
-        isRunning.set(false)
     }
 
     public override fun scaleUpdateRate(scaleFactor: Int) {

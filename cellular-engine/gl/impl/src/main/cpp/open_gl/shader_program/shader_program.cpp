@@ -37,11 +37,23 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_bind(JNIEnv *env, 
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniformI(
+Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform1i(
         JNIEnv *env, jobject thiz,
-        jlong handle, jstring key, jint value
+        jlong handle, jstring k, jint v
 ) {
-    auto k = jstring_to_string(env, key);
-    auto v = static_cast<int32_t>(value);
-    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_i(k, v);
+    auto key = jstring_to_string(env, k);
+    auto value = static_cast<int32_t>(v);
+    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_i(key, value);
+}
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform2i(
+        JNIEnv *env, jobject thiz,
+        jlong handle,
+        jstring k, jint v1, jint v2
+) {
+    auto key = jstring_to_string(env, k);
+    auto value1 = static_cast<int32_t>(v1);
+    auto value2 = static_cast<int32_t>(v2);
+    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_2i(key, value1, value2);
 }

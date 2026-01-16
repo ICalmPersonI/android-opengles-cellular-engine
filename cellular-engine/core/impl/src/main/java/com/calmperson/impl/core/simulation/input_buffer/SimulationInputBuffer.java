@@ -8,7 +8,6 @@ import static com.calmperson.impl.core.utils.CoordinatePacker.getY;
 import static com.calmperson.impl.core.utils.CoordinatePacker.pack;
 
 import com.calmperson.api.core.simulation.SimulationInputBufferChunksProvider;
-import com.calmperson.impl.core.spatial_grid.MutableSpatialGrid;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -45,7 +44,7 @@ public abstract class SimulationInputBuffer implements SimulationInputBufferChun
         return chunk != null && isNotEmpty.get(key) ? chunk : null;
     }
 
-    public void release(MutableSpatialGrid grid) {
+    public void release() {//MutableSpatialGrid grid) {
         for (Long2ObjectMap.Entry<ByteBuffer> entry : chunks.long2ObjectEntrySet()) {
             long key = entry.getLongKey();
             ByteBuffer buffer = entry.getValue();

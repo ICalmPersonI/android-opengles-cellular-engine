@@ -4,14 +4,13 @@ import com.calmperson.api.gl.NativeObject
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.geomenty.UnitQuad
 import com.calmperson.api.gl.shader_program.ShaderProgram
-import com.calmperson.api.gl.texture.Texture
 
 interface SimulationRenderer : NativeObject {
     fun draw(
         orthoCamera: OrthographicCamera, unitQuad: UnitQuad, shaderProgram: ShaderProgram,
         colorIndicesTextureHandle: Long,
-        left: Int, top: Int, right: Int, bottom: Int,
-        width: Int, height: Int,
+        left: Int, top: Int, right: Int, bottom: Int, chunkSize: Int,
+        minChunkX: Int, maxChunkX: Int, minChunkY: Int, maxChunkY: Int,
         cellColorsIntBits: IntArray
     )
 }

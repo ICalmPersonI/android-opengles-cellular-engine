@@ -6,7 +6,6 @@ import com.calmperson.api.core.Constants.CHUNK_SIZE
 import com.calmperson.api.core.Constants.CHUNK_SIZE_LOG2
 import com.calmperson.api.core.scene.SimulationBounds
 import com.calmperson.api.core.scene.SimulationBoundsManager
-import com.calmperson.api.core.simulation.Simulation
 import com.calmperson.api.core.simulation.SimulationManager
 import com.calmperson.api.gl.color.Color
 import com.calmperson.rule.RuleBuilderImpl.Companion.countNeighbors
@@ -41,6 +40,7 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         get() = _isRunning
 
     public fun load_test_data() {
+        /*
         val rule = withSelf().and(1).isEquals(
             arg = 1,
             thenBranch = countNeighbors().isIn(
@@ -58,7 +58,8 @@ public class CellularFieldFragmentViewModel @Inject constructor(
                 elseBranch = returns(0)
             )
         ).build() // Game of Life
-        /*
+         */
+
         val rule = countNeighbors().plusSelf().isIn(
             array = byteArrayOf(0, 1, 2, 3, 5),
             thenBranch = withSelf().shl(1).or(0),
@@ -68,18 +69,17 @@ public class CellularFieldFragmentViewModel @Inject constructor(
                 elseBranch = returns(1)
             )
         ).build() // Vote
-         */
 
         val simulationFactory: (Int, Int, Int, Int, Rule) -> (UUID) = { x, y, w, h, rule ->
             val id = createSimulation(x, y, w, h, rule)
             val simulation = simulationManager.get(id)!!
-            //simulation.cellStateRegistry.fillWithRandomColors()
+            simulation.cellStateRegistry.fillWithRandomColors()
             simulation.cellStateRegistry.edit(0, Color.BLACK)
             simulation.cellStateRegistry.edit(1, Color.WHITE)
             id
         }
 
-        val id1 = simulationFactory(0, 0, 2048, 2048, rule)
+        val id1 = simulationFactory(0, 0, 2000, 2000, rule)
         /*
         val simulation = simulationManager.get(id1)!!
         simulation.collectStatistics { genNumber, currGenDur, avgGenDur, stateCount ->
@@ -93,7 +93,16 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         }
 
          */
+        /*
+        val id2 = simulationFactory(0, 0, 2046, 2046, rule)
+        val id3 = simulationFactory(200, 200, 2046, 2046, rule)
+        val id4 = simulationFactory(200, 200, 2046, 2046, rule)
+        val id5 = simulationFactory(200, 200, 2046, 2046, rule)
+        val id7 = simulationFactory(200, 200, 2046, 2046, rule)
+        val id8 = simulationFactory(200, 200, 2046, 2046, rule)
+        */
 
+        /*
         val id2 = simulationFactory(0, 0, 128, 128, rule)
         val id3 = simulationFactory(200, 200, 128, 128, rule)
         val id4 = simulationFactory(-200, -200, 128, 128, rule)
@@ -110,6 +119,8 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         val id15 = simulationFactory(-1128, 0, 1128, 1128, rule)
         val id16 = simulationFactory(1, 1, 128 * 2, 128 * 2, rule)
         val id17 = simulationFactory(0, 0, 128, 128, rule)
+
+         */
     }
 
     public fun createSimulation(x: Int, y: Int, width: Int, height: Int, rule: Rule): UUID {
@@ -135,8 +146,16 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         return simulationBoundsManager.get(chunkX, chunkY)
     }
 
-    public fun getSimulation(id: UUID): Simulation? {
-        return simulationManager.get(id)
+    public fun startSimulation(id: UUID) {
+        simulationManager.start(id)
+    }
+
+    public fun isSimulationRunning(id: UUID): Boolean {
+        return simulationManager.isRunning(id)
+    }
+
+    public fun stopSimulation(id: UUID) {
+        simulationManager.stop(id)
     }
 
     public fun putCells(x: Int, y: Int) {

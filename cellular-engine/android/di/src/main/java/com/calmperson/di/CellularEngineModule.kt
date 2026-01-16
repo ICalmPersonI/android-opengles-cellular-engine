@@ -8,7 +8,6 @@ import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.impl.core.scene.aabbtree.AABBTreeTripleBuffer
 import com.calmperson.impl.core.scene.simulation.bounds.SimulationBoundsManagerImpl
 import com.calmperson.impl.core.simulation.SimulationManagerImpl
-import com.calmperson.impl.core.simulation.processor.SimulationProcessorImpl
 import com.calmperson.impl.gl.camera.OrthographicCameraImpl
 import com.calmperson.impl.gl.executor.OffRenderGlContextExecutorImpl
 import com.calmperson.impl.gl.executor.OnRenderGlContextExecutorImpl
@@ -30,6 +29,8 @@ import com.calmperson.impl.local_storage.repository.SimulationBoundsRepositoryIm
 import com.calmperson.impl.local_storage.repository.SimulationRepositoryImpl
 import com.calmperson.render.RenderThreadImpl
 import com.calmperson.render.api.RenderThread
+import com.calmperson.spatial_grid.impl.grid.SpatialGridTripleBufferFactoryImpl
+import com.calmperson.spatial_grid.impl.processor.SimulationProcessorImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -55,10 +56,12 @@ public class CellularEngineModule {
                 fullscreenQuad = lazy { FullscreenQuadImpl() },
                 fbo = lazy { FrameBufferObjectImpl() },
                 fenceFactory = { FenceImpl() },
-                shaderCompiler = { vertex, fragment -> ShaderProgramImpl(vertex, fragment) },
+                shaderCompiler = { vertex, fragment -> ShaderProgramImpl(vertex, fragment) }
             ),
-            offRenderGlContextExecutor = offRenderGlContextExecutor,
-            textureFactory = { width, height -> TextureImpl(width, height) }
+            spatialGridTripleBufferFactory = SpatialGridTripleBufferFactoryImpl(
+                glContextExecutor = offRenderGlContextExecutor,
+                textureFactory = { width, height -> TextureImpl(width, height) }
+            ),
         )
     }
 
@@ -103,7 +106,6 @@ public class CellularEngineModule {
             unitQuad = lazy { UnitQuadImpl() },
             rectFrame = lazy { RectFrameImpl() },
             shaderCompiler = { vertex, fragment -> ShaderProgramImpl(vertex, fragment) },
-            fenceFactory = { FenceImpl() },
             simulationProvider = simulationProvider,
             simulationBoundsProvider = simulationBoundsProvider,
         )

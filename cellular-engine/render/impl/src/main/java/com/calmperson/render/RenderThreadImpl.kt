@@ -7,7 +7,6 @@ import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.Gl3
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
-import com.calmperson.api.gl.fence.Fence
 import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.api.gl.geomenty.RectFrame
 import com.calmperson.api.gl.geomenty.UnitQuad
@@ -16,11 +15,12 @@ import com.calmperson.api.gl.render_entry_point.SimulationFrameRenderer
 import com.calmperson.api.gl.render_entry_point.SimulationRenderer
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.render.api.RenderThread
+import com.calmperson.spatial_grid.api.grid.SpatialGrid.Companion.CHUNK_SIZE
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.max
 import kotlin.math.min
@@ -38,8 +38,6 @@ public class RenderThreadImpl(
     private val unitQuad: Lazy<UnitQuad>,
     private val rectFrame: Lazy<RectFrame>,
     private val shaderCompiler: (vertexShaderStr: String, fragmentShaderStr: String) -> ShaderProgram,
-
-    private val fenceFactory: () -> Fence,
 
     private val simulationProvider: SimulationProvider,
     private val simulationBoundsProvider: SimulationBoundsProvider,
@@ -99,18 +97,9 @@ public class RenderThreadImpl(
                     swapBuffers(visibleSimulations)
 
                     orthographicCamera.update()
+                    openGlContextExecutor.eglSwapBuffers()
                 }
-
-                delay(BASE_FRAME_TIME)
-
-                openGlContextExecutor.eglSwapBuffers()
-
-                /*
-                val fence = fenceFactory.invoke()
-                fence.isComplete(BASE_FRAME_TIME)
-                fence.destroy()
-
-                 */
+                yield()
             }
         }
     }
@@ -139,7 +128,7 @@ public class RenderThreadImpl(
     }
 
     public override suspend fun resize(width: Int, height: Int): Unit = withContext(openGlContextExecutor.dispatcher) {
-        Gl3.glViewport(width.toFloat(), height.toFloat())
+        Gl3.glViewport(0, 0, width.toFloat(), height.toFloat())
         orthographicCamera.setToOrtho(width.toFloat(), height.toFloat())
         orthographicCamera.setPosition(0f, 0f)
         orthographicCamera.update()
@@ -182,8 +171,8 @@ public class RenderThreadImpl(
             simulationRenderer.draw(
                 orthographicCamera, unitQuad.value, simulationRegionShaderProgram,
                 active.getSrcTextureHandle(),
-                bounds.left, bounds.top, bounds.right, bounds.bottom,
-                active.totalWidth, active.totalHeight,
+                bounds.left, bounds.top, bounds.right, bounds.bottom, CHUNK_SIZE,
+                minChunkX, maxChunkX, minChunkY, maxChunkY,
                 colors
             )
 

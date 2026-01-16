@@ -16,13 +16,14 @@ namespace render_entry_point {
     class SimulationRenderer {
 
         LookupColorTexture lookup_color_texture;
+        utils::GreedyRegionIterator region_iterator;
 
     public:
         void draw(
                 open_gl::OrthographicCamera *ortho_camera, open_gl::UnitQuad* unit_quad, open_gl::ShaderProgram* shader_program,
                 open_gl::Texture* color_indices_texture,
-                int32_t left, int32_t top, int32_t right, int32_t bottom,
-                int32_t width, int32_t height,
+                int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t chunk_size,
+                int32_t min_chunk_x, int32_t max_chunk_x, int32_t min_chunk_y, int32_t max_chunk_y,
                 const std::vector<uint8_t>& cell_colors
         );
     };

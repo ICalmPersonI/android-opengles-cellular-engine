@@ -6,10 +6,10 @@ import com.calmperson.api.local_storage.Repository
 import com.calmperson.api.core.simulation.Simulation
 import com.calmperson.api.core.simulation.SimulationManager
 import com.calmperson.api.core.scene.SimulationBounds
-import com.calmperson.api.core.simulation.SimulationProcessor
-import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
-import com.calmperson.api.gl.texture.Texture
+import com.calmperson.spatial_grid.api.processor.SimulationProcessor
 import com.calmperson.rule.api.Rule
+import com.calmperson.spatial_grid.api.grid.InitialContent
+import com.calmperson.spatial_grid.api.grid.SpatialGridTripleBufferFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.tinylog.Logger
@@ -20,8 +20,7 @@ import java.util.UUID
 public class SimulationManagerImpl(
     private val repository: Repository<Simulation>,
     private val simulationProcessor: SimulationProcessor,
-    private val offRenderGlContextExecutor: OffRenderGlContextExecutor,
-    private val textureFactory: (Int, Int) -> Texture
+    private val spatialGridTripleBufferFactory: SpatialGridTripleBufferFactory
 ): SimulationManager {
 
     private companion object {
@@ -35,13 +34,32 @@ public class SimulationManagerImpl(
             widthInChunks = widthInChunks,
             heightInChunks = heightInChunks,
             rule = rule,
-            simulationProcessor = simulationProcessor,
-            glContextExecutor = offRenderGlContextExecutor,
-            textureFactory = textureFactory
+            spatialGridTripleBuffer = spatialGridTripleBufferFactory.create(
+                widthInChunks = widthInChunks,
+                heightInChunks = heightInChunks,
+                initialContent = InitialContent.RANDOM
+            )
         )
         repository.put(simulation)
 
         return id
+    }
+
+    override fun start(id: UUID) {
+        val simulation = repository.get(id)
+        if (simulation == null) {
+            Logger.error { "Unable to start: simulation with id $id was not found." }
+            return
+        }
+        simulationProcessor.start(id, simulation.spatialGridTripleBuffer, simulation.rule)
+    }
+
+    override fun isRunning(id: UUID): Boolean {
+        return simulationProcessor.isRunning(id)
+    }
+
+    override fun stop(id: UUID) {
+        simulationProcessor.stop(id)
     }
 
     override fun remove(id: UUID) {

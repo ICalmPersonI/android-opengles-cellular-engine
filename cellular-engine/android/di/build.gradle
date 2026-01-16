@@ -52,6 +52,9 @@ dependencies {
     implementation project(':cellular-engine:gl:impl')
     implementation project(':cellular-engine:render:api')
     implementation project(':cellular-engine:render:impl')
+    implementation project(':cellular-engine:spatial-grid:api')
+    implementation project(':cellular-engine:spatial-grid:impl')
+    implementation project(':cellular-engine:triple-buffer')
 
     implementation libs.androidx.core.ktx
     implementation libs.androidx.appcompat

@@ -30,6 +30,10 @@
             <option value="$PROJECT_DIR$/cellular-engine/serializer" />
             <option value="$PROJECT_DIR$/cellular-engine/serializer/api" />
             <option value="$PROJECT_DIR$/cellular-engine/serializer/impl" />
+            <option value="$PROJECT_DIR$/cellular-engine/spatial-grid" />
+            <option value="$PROJECT_DIR$/cellular-engine/spatial-grid/api" />
+            <option value="$PROJECT_DIR$/cellular-engine/spatial-grid/impl" />
+            <option value="$PROJECT_DIR$/cellular-engine/triple-buffer" />
             <option value="$PROJECT_DIR$/data" />
             <option value="$PROJECT_DIR$/presentation" />
             <option value="$PROJECT_DIR$/presentation/arc-fab-menu" />

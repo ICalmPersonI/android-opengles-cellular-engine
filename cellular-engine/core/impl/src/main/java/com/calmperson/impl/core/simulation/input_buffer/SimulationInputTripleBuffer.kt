@@ -1,6 +1,6 @@
 package com.calmperson.impl.core.simulation.input_buffer
 
-import com.calmperson.impl.core.triple_buffer.ThreadSafeTripleBuffer
+import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import java.util.UUID
 
 public class SimulationInputTripleBuffer(
@@ -33,7 +33,7 @@ public class SimulationInputTripleBuffer(
         return id.hashCode()
     }
 
-    public fun dispose() {
+    override fun dispose() {
         this.active.dispose()
         this.pending.dispose()
         this.back.dispose()
