@@ -5,7 +5,7 @@ import com.calmperson.triple_buffer.TripleBuffer
 
 interface SpatialGridTripleBufferFactory {
     fun create(
-        widthInChunks: Int, heightInChunks: Int,
+        width: Int, height: Int,
         initialContent: InitialContent
     ): TripleBuffer<SpatialGrid>
 }

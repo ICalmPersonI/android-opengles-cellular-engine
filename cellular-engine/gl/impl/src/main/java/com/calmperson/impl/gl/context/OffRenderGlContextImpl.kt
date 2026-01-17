@@ -21,11 +21,11 @@ class OffRenderGlContextImpl : OffRenderGlContext {
         destroy(handle)
     }
 
-    override fun initialize(onRenderGlContext: OnRenderGlContext) {
+    override suspend fun initialize(onRenderGlContext: OnRenderGlContext) {
         initialize(handle, onRenderGlContext.handle)
     }
 
-    override fun makeContextCurrent() {
+    override suspend fun makeContextCurrent() {
         makeContextCurrent(handle)
     }
 

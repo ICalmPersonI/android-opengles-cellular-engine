@@ -1,8 +1,12 @@
 package com.calmperson.impl.gl.shader_program
 
+import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.shader_program.ShaderProgram
 
-class ShaderProgramImpl : ShaderProgram {
+class ShaderProgramImpl(
+    private val vertexShaderStr: String,
+    private val fragmentShaderStr: String
+) : ShaderProgram {
 
     companion object {
         init {
@@ -11,24 +15,29 @@ class ShaderProgramImpl : ShaderProgram {
     }
 
     override val handle: Long
+        get() = _handle
 
-    constructor(vertexShaderStr: String, fragmentShaderStr: String) {
-        this.handle = create(vertexShaderStr, fragmentShaderStr)
-    }
+    private var _handle: Long = -1L
 
-    override fun bind() {
+    override suspend fun bind() {
+        if (_handle == -1L) {
+            _handle = create(vertexShaderStr, fragmentShaderStr)
+        }
         bind(handle)
     }
 
-    override fun setUniform1i(key: String, v1: Int) {
+    override suspend fun setUniform1i(key: String, v1: Int) {
+        assertInitialized<ShaderProgram>()
         setUniform1i(handle, key, v1)
     }
 
-    override fun setUniform2i(key: String, v1: Int, v2: Int) {
+    override suspend fun setUniform2i(key: String, v1: Int, v2: Int) {
+        assertInitialized<ShaderProgram>()
         setUniform2i(handle, key, v1, v2)
     }
 
-    override fun destroy() {
+    override suspend fun destroy() {
+        assertInitialized<ShaderProgram>()
         destroy(handle)
     }
 

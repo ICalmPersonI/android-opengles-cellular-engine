@@ -1,11 +1,13 @@
 package com.calmperson.render
 
+import com.calmperson.api.core.Constants.CHUNK_SIZE
 import com.calmperson.api.core.scene.SimulationBounds
 import com.calmperson.api.core.scene.SimulationBoundsProvider
 import com.calmperson.api.core.simulation.SimulationProvider
+import com.calmperson.api.gl.Gl3
+import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
-import com.calmperson.api.gl.Gl3
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.api.gl.geomenty.RectFrame
@@ -15,7 +17,6 @@ import com.calmperson.api.gl.render_entry_point.SimulationFrameRenderer
 import com.calmperson.api.gl.render_entry_point.SimulationRenderer
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.render.api.RenderThread
-import com.calmperson.spatial_grid.api.grid.SpatialGrid.Companion.CHUNK_SIZE
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
@@ -27,77 +28,73 @@ import kotlin.math.min
 import kotlin.system.measureTimeMillis
 
 public class RenderThreadImpl(
-    private val openGlContextExecutor: OnRenderGlContextExecutor,
+    private val glContextExecutor: OnRenderGlContextExecutor,
+    private val glObjectAllocator: GlObjectAllocator,
     private val orthographicCamera: OrthographicCamera,
 
     private val simulationRenderer: SimulationRenderer,
     private val simulationFrameRenderer: SimulationFrameRenderer,
     private val proceduralGridRenderer: ProceduralGridRenderer,
 
-    private val fullscreenQuad: Lazy<FullscreenQuad>,
-    private val unitQuad: Lazy<UnitQuad>,
-    private val rectFrame: Lazy<RectFrame>,
-    private val shaderCompiler: (vertexShaderStr: String, fragmentShaderStr: String) -> ShaderProgram,
-
     private val simulationProvider: SimulationProvider,
     private val simulationBoundsProvider: SimulationBoundsProvider,
 ) : RenderThread {
 
     private companion object {
-        private const val BASE_FRAME_TIME = 10L
+
     }
 
-    private val simulationRegionShaderProgram: ShaderProgram by lazy {
-        loadShaderProgram(
-            vertexPath = "/shaders/simulation_region_vertex.glsl",
-            fragmentPath = "/shaders/simulation_region_fragment.glsl"
-        )
-    }
-    private val simulationFrameShaderProgram: ShaderProgram by lazy {
-        loadShaderProgram(
-            vertexPath = "/shaders/simulation_frame_vertex.glsl",
-            fragmentPath = "/shaders/simulation_frame_fragment.glsl"
-        )
-    }
-    private val proceduralGridShaderProgram: ShaderProgram by lazy {
-        loadShaderProgram(
-            vertexPath = "/shaders/procedural_grid_vertex.glsl",
-            fragmentPath = "/shaders/procedural_grid_fragment.glsl"
-        )
-    }
+    private val simulationRegionShaderProgram: ShaderProgram = loadShaderProgram(
+        vertexPath = "/shaders/simulation_region_vertex.glsl",
+        fragmentPath = "/shaders/simulation_region_fragment.glsl"
+    )
+
+    private val simulationFrameShaderProgram: ShaderProgram = loadShaderProgram(
+        vertexPath = "/shaders/simulation_frame_vertex.glsl",
+        fragmentPath = "/shaders/simulation_frame_fragment.glsl"
+    )
+
+    private val proceduralGridShaderProgram: ShaderProgram = loadShaderProgram(
+        vertexPath = "/shaders/procedural_grid_vertex.glsl",
+        fragmentPath = "/shaders/procedural_grid_fragment.glsl"
+    )
+
+    private val fullscreenQuad: FullscreenQuad = glObjectAllocator.createFullScreenQuad()
+    private val unitQuad: UnitQuad = glObjectAllocator.createUnitQuad()
+    private val rectFrame: RectFrame = glObjectAllocator.createRectFrame()
+    private val gl3: Gl3 = glObjectAllocator.getGl3Object()
 
     private val isRunning = AtomicBoolean(false)
     private var job: Job? = null
 
     public override fun start() {
         isRunning.set(true)
-        job = openGlContextExecutor.run {
+        job = glContextExecutor.run {
 
             while (isRunning.get()) {
-                Gl3.checkCurrentContext()
 
                 val millis = measureTimeMillis {
-                    Gl3.glClear()
+                    gl3.glClear()
 
                     val visibleChunkBounds = orthographicCamera.getVisibleChunksBounds()
                     val visibleSimulations = simulationBoundsProvider.get(visibleChunkBounds)
 
-                    unitQuad.value.bind()
+                    unitQuad.bind()
                     simulationRegionShaderProgram.bind()
                     drawSimulations(visibleChunkBounds, visibleSimulations)
 
-                    rectFrame.value.bind()
+                    rectFrame.bind()
                     simulationFrameShaderProgram.bind()
                     drawSimulationFrames(visibleSimulations, Color.WHITE)
 
-                    fullscreenQuad.value.bind()
+                    fullscreenQuad.bind()
                     proceduralGridShaderProgram.bind()
                     drawProceduralGrid(Color.WHITE)
 
                     swapBuffers(visibleSimulations)
 
                     orthographicCamera.update()
-                    openGlContextExecutor.eglSwapBuffers()
+                    glContextExecutor.eglSwapBuffers()
                 }
                 yield()
             }
@@ -110,43 +107,45 @@ public class RenderThreadImpl(
             job?.cancelAndJoin()
         }
 
-        orthographicCamera.destroy()
+        glContextExecutor.runBlocking {
+            orthographicCamera.destroy()
 
-        fullscreenQuad.value.destroy()
-        unitQuad.value.destroy()
-        rectFrame.value.destroy()
+            fullscreenQuad.destroy()
+            unitQuad.destroy()
+            rectFrame.destroy()
 
-        simulationRegionShaderProgram.destroy()
-        simulationFrameShaderProgram.destroy()
-        proceduralGridShaderProgram.destroy()
+            simulationRegionShaderProgram.destroy()
+            simulationFrameShaderProgram.destroy()
+            proceduralGridShaderProgram.destroy()
 
-        simulationRenderer.destroy()
-        simulationFrameRenderer.destroy()
-        proceduralGridRenderer.destroy()
+            simulationRenderer.destroy()
+            simulationFrameRenderer.destroy()
+            proceduralGridRenderer.destroy()
+        }
 
-        openGlContextExecutor.destroy()
+        glContextExecutor.destroy()
     }
 
-    public override suspend fun resize(width: Int, height: Int): Unit = withContext(openGlContextExecutor.dispatcher) {
-        Gl3.glViewport(0, 0, width.toFloat(), height.toFloat())
+    public override suspend fun resize(width: Int, height: Int): Unit = withContext(glContextExecutor.dispatcher) {
+        gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
         orthographicCamera.setToOrtho(width.toFloat(), height.toFloat())
         orthographicCamera.setPosition(0f, 0f)
         orthographicCamera.update()
     }
 
-    public override suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float> = withContext(openGlContextExecutor.dispatcher) {
+    public override suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float> = withContext(glContextExecutor.dispatcher) {
         return@withContext orthographicCamera.screenToWorld(screenX, screenY)
     }
 
-    public override suspend fun move(deltaX: Float, deltaY: Float): Unit = withContext(openGlContextExecutor.dispatcher) {
+    public override suspend fun move(deltaX: Float, deltaY: Float): Unit = withContext(glContextExecutor.dispatcher) {
         orthographicCamera.move(deltaX, deltaY)
     }
 
-    public override suspend fun zoom(scaleFactor: Float): Unit = withContext(openGlContextExecutor.dispatcher) {
+    public override suspend fun zoom(scaleFactor: Float): Unit = withContext(glContextExecutor.dispatcher) {
         orthographicCamera.zoom(scaleFactor)
     }
 
-    public override suspend fun getZoom(): Float = withContext(openGlContextExecutor.dispatcher) {
+    public override suspend fun getZoom(): Float = withContext(glContextExecutor.dispatcher) {
         return@withContext orthographicCamera.getZoom()
     }
 
@@ -159,6 +158,7 @@ public class RenderThreadImpl(
             val colors = simulation.cellStateRegistry.getRawColors()
             val tripleBuffer = simulation.spatialGridTripleBuffer
             val active = tripleBuffer.getActiveBuffer()
+            active.bind()
 
             val widthInChunks = bounds.width
             val heightInChunks = bounds.height
@@ -169,7 +169,7 @@ public class RenderThreadImpl(
             val maxChunkY  = min(maxChunkY - bounds.bottom, heightInChunks - 1)
 
             simulationRenderer.draw(
-                orthographicCamera, unitQuad.value, simulationRegionShaderProgram,
+                orthographicCamera, unitQuad, simulationRegionShaderProgram,
                 active.getSrcTextureHandle(),
                 bounds.left, bounds.top, bounds.right, bounds.bottom, CHUNK_SIZE,
                 minChunkX, maxChunkX, minChunkY, maxChunkY,
@@ -183,7 +183,7 @@ public class RenderThreadImpl(
     private fun drawSimulationFrames(visibleSimulations: List<SimulationBounds>, lineColor: Color) {
         for (bounds in visibleSimulations) {
             simulationFrameRenderer.draw(
-                orthographicCamera, rectFrame.value, simulationFrameShaderProgram,
+                orthographicCamera, rectFrame, simulationFrameShaderProgram,
                 bounds.left, bounds.right, bounds.top, bounds.bottom,
                 lineColor
             )
@@ -193,7 +193,7 @@ public class RenderThreadImpl(
     private fun drawProceduralGrid(lineColor: Color) {
         proceduralGridRenderer.draw(
             orthographicCamera,
-            fullscreenQuad.value, proceduralGridShaderProgram,
+            fullscreenQuad, proceduralGridShaderProgram,
             lineColor
         )
     }
@@ -211,7 +211,7 @@ public class RenderThreadImpl(
     private fun loadShaderProgram(vertexPath: String, fragmentPath: String): ShaderProgram {
         val vertexCode = readResourceFile(vertexPath)
         val fragmentCode = readResourceFile(fragmentPath)
-        return shaderCompiler(vertexCode, fragmentCode)
+        return glObjectAllocator.createShaderProgram(vertexCode, fragmentCode)
     }
 
     private fun readResourceFile(path: String): String {

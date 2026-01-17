@@ -9,6 +9,7 @@ public data class SimulationProcessorTask(
     val id: UUID,
     val tripleBuffer: SpatialGridTripleBuffer,
     val shaderProgram: ShaderProgram,
+    val tileSize: Int,
     var fence: Fence? = null,
     var start: Long,
 ) {

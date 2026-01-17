@@ -1,6 +1,7 @@
 package com.calmperson.impl.gl.frame_buffer_object
 
 import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
+import com.calmperson.api.gl.assertInitialized
 import java.nio.ByteBuffer
 
 class FrameBufferObjectImpl : FrameBufferObject {
@@ -9,31 +10,38 @@ class FrameBufferObjectImpl : FrameBufferObject {
         init {
             System.loadLibrary("gl")
         }
+        private val TAG = FrameBufferObjectImpl::class.simpleName
     }
 
     override val handle: Long
+        get() = _handle
 
-    constructor() {
-        this.handle = create()
-    }
+    private var _handle: Long = -1L
 
-    override fun bind() {
+    override suspend fun bind() {
+        if (_handle == -1L) {
+            _handle = create()
+        }
         bind(handle)
     }
 
-    override fun attachTexture(textureHandle: Long) {
+    override suspend fun attachTexture(textureHandle: Long) {
+        assertInitialized<FrameBufferObject>()
         attachTexture(handle, textureHandle)
     }
 
-    override fun read(): ByteBuffer {
+    override suspend fun read(): ByteBuffer {
+        assertInitialized<FrameBufferObject>()
         return read(handle)
     }
 
-    override fun fill(value: Byte) {
+    override suspend fun fill(value: Byte) {
+        assertInitialized<FrameBufferObject>()
         fill(handle, value)
     }
 
-    override fun destroy() {
+    override suspend fun destroy() {
+        assertInitialized<FrameBufferObject>()
         destroy(handle)
     }
 

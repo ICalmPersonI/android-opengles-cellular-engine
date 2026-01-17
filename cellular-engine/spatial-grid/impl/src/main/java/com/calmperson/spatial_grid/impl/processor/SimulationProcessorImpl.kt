@@ -1,30 +1,26 @@
 package com.calmperson.spatial_grid.impl.processor
 
 import com.calmperson.api.gl.Gl3
+import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
-import com.calmperson.api.gl.fence.Fence
 import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.geomenty.FullscreenQuad
-import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.rule.api.Rule
 import com.calmperson.spatial_grid.api.processor.SimulationProcessor
 import com.calmperson.spatial_grid.api.grid.SpatialGrid
-import com.calmperson.spatial_grid.api.grid.SpatialGrid.Companion.CHUNK_SIZE
 import com.calmperson.spatial_grid.impl.grid.SpatialGridTripleBuffer
 import com.calmperson.triple_buffer.TripleBuffer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import java.lang.Integer.min
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 public class SimulationProcessorImpl(
-    private val offRenderGlContextExecutor: OffRenderGlContextExecutor,
-    private val fullscreenQuad: Lazy<FullscreenQuad>,
-    private val fbo: Lazy<FrameBufferObject>,
-    private val fenceFactory: () -> Fence,
-    private val shaderCompiler: (vertexShader: String, fragmentShader: String) -> ShaderProgram,
+    private val glContextExecutor: OffRenderGlContextExecutor,
+    private val glObjectAllocator: GlObjectAllocator
 ) : SimulationProcessor {
 
     private companion object {
@@ -38,123 +34,143 @@ public class SimulationProcessorImpl(
         """
 
         private const val U_VALUES = "u_values"
+        private const val BASE_DELAY = 10L
     }
+
+    private val fullscreenQuad: FullscreenQuad = glObjectAllocator.createFullScreenQuad()
+    private val fbo: FrameBufferObject = glObjectAllocator.createFrameBufferObject()
+    private val gl3: Gl3 = glObjectAllocator.getGl3Object()
 
     private val queue = ArrayDeque<SimulationProcessorTask>()
-    private val isActive = hashMapOf<UUID, AtomicBoolean>()
+    private val isActive = HashMap<UUID, Boolean>()
 
-    private val isLoopRunning: AtomicBoolean = AtomicBoolean(false)
+    private var isLoopRunning: Boolean = false
     private var job: Job? = null
 
-    override fun start(id: UUID, tripleBuffer: TripleBuffer<SpatialGrid>, rule: Rule) {
-        if (isActive.get(id)?.get() ?: false) return
+    private var delayMs: AtomicLong = AtomicLong(BASE_DELAY)
 
-        val task = SimulationProcessorTask(
-            id = id,
-            tripleBuffer = tripleBuffer as SpatialGridTripleBuffer,
-            shaderProgram = offRenderGlContextExecutor.runBlockingResult {
-                shaderCompiler.invoke(
-                    VERTEX_SHADER,
-                    rule.fragmentShader
-                )
-            },
-            start = System.currentTimeMillis(),
-        )
-        queue.addLast(task)
+    override suspend fun start(
+        id: UUID, tripleBuffer: TripleBuffer<SpatialGrid>, rule: Rule, tileSize: Int
+    ) = withContext(glContextExecutor.dispatcher) {
+            if (isActive[id] ?: false) return@withContext
+            val task = SimulationProcessorTask(
+                id = id,
+                tripleBuffer = tripleBuffer as SpatialGridTripleBuffer,
+                shaderProgram = glObjectAllocator.createShaderProgram(
+                    vertexShader = VERTEX_SHADER,
+                    fragmentShader = rule.fragmentShader
+                ),
+                tileSize = tileSize,
+                start = System.currentTimeMillis(),
+            )
+            queue.addLast(task)
 
-        isActive.computeIfAbsent(id) { AtomicBoolean(true) }
-        isActive[id]?.set(true)
+            isActive[id] = true
 
-        if (!isLoopRunning.get()) {
-            startLoop()
-        }
-    }
-
-    override fun isRunning(id: UUID): Boolean {
-        return isActive.get(id)?.get() ?: false
-    }
-
-    override fun stop(id: UUID) {
-        isActive.get(id)?.set(false)
-    }
-
-    public override fun dispose() {
-        isLoopRunning.set(false)
-        runBlocking {
-            job?.cancelAndJoin()
+            if (!isLoopRunning) {
+                job = createLoop()
+            }
         }
 
-        offRenderGlContextExecutor.runBlockingResult {
-            fullscreenQuad.value.destroy()
-            fbo.value.destroy()
+    override suspend fun isRunning(id: UUID): Boolean = withContext(glContextExecutor.dispatcher) {
+        isActive[id] ?: false
+    }
+
+    override suspend fun stop(id: UUID): Unit = withContext(glContextExecutor.dispatcher) {
+        isActive[id] = false
+    }
+
+    override suspend fun scaleDelay(scaleFactor: Float) = withContext(glContextExecutor.dispatcher) {
+        if (scaleFactor < 1f || scaleFactor > 10f) {
+            return@withContext
+        }
+        delayMs.set((BASE_DELAY * scaleFactor).toLong())
+    }
+
+    override fun dispose() {
+        glContextExecutor.runBlocking {
+            isLoopRunning = false
+            runBlocking {
+                job?.cancelAndJoin()
+            }
+
+            fullscreenQuad.destroy()
+            fbo.destroy()
             for (task in queue) {
                 task.destroy()
             }
         }
 
-        offRenderGlContextExecutor.destroy()
+        glContextExecutor.destroy()
     }
 
-    private fun startLoop() {
-        job = offRenderGlContextExecutor.run {
-            isLoopRunning.set(true)
-            fbo.value.bind()
-            fullscreenQuad.value.bind()
-            while (queue.isNotEmpty() && isLoopRunning.get()) {
-                val size = queue.size
-                for (i in 0 until size) {
+    private fun createLoop(): Job = glContextExecutor.run {
+        isLoopRunning = true
+        fbo.bind()
+        fullscreenQuad.bind()
 
-                    val task = queue.removeFirst()
-                    if (!(isActive.get(task.id)?.get() ?: false)) {
-                        task.destroy()
-                        continue
-                    }
+        while (queue.isNotEmpty() && isLoopRunning) {
+            var size = queue.size
+            while (size-- > 0) {
 
-                    if (task.fence?.isComplete() ?: true) {
-                        if (task.fence != null) {
-                            task.tripleBuffer.update()
-                            //Logger.info { "${System.currentTimeMillis() - task.start}ms" }
-                        }
-                        execute(task)
-                    }
-
-                    queue.addLast(task)
+                val task = queue.removeFirst()
+                if (!(isActive[task.id] ?: false)) {
+                    task.destroy()
+                    continue
                 }
-                delay(10)
+
+                if (task.fence?.isComplete() ?: true) {
+                    if (task.fence != null) {
+                        task.tripleBuffer.update()
+                        //Logger.info { "${System.currentTimeMillis() - task.start}ms" }
+                    }
+                    execute(task)
+                }
+
+                queue.addLast(task)
             }
 
-            isLoopRunning.set(false)
+            delay(delayMs.get())
         }
+
+        isLoopRunning = false
     }
 
+
     private suspend fun execute(task: SimulationProcessorTask) {
-        val active = task.tripleBuffer.getActiveBuffer()
+        val read = task.tripleBuffer.getCurrentReadBuffer()
         val back = task.tripleBuffer.back
 
-        val width = active.totalWidth
-        val height = active.totalHeight
-        val widthInChunks = active.widthInChunks
-        val heightInChunks = active.heightInChunks
-        Gl3.glViewport(0, 0, width.toFloat(), height.toFloat())
+        val width = read.width
+        val height = read.height
 
-        back.bindSrcTexture()
-        fbo.value.attachTexture(back.getSrcTextureHandle())
+        back.bind()
+        back.attach(fbo)
 
-        active.bindSrcTexture()
+        read.bind()
         task.shaderProgram.bind()
         task.shaderProgram.setUniform1i(U_VALUES, 0)
-        //fullscreenQuad.value.draw()
-        for (chunkX in 0 until widthInChunks) {
-            for (chunkY in 0 until heightInChunks) {
-                val x = chunkX * CHUNK_SIZE
-                val y = chunkY * CHUNK_SIZE
-                Gl3.glViewport(x, y, CHUNK_SIZE.toFloat(), CHUNK_SIZE.toFloat())
-                fullscreenQuad.value.draw()
+
+        val tileSize = task.tileSize
+        val tilesWidth = (width + tileSize - 1) / tileSize
+        val tilesHeight = (height + tileSize - 1) / tileSize
+        for (tileX in 0 until tilesWidth) {
+            for (tileY in 0 until tilesHeight) {
+                val x = tileX * tileSize
+                val y = tileY * tileSize
+                val tileWidth = min(tileSize, width - x)
+                val tileHeight = min(tileSize, height - y)
+
+                gl3.glViewport(
+                    x.toFloat(), y.toFloat(),
+                    tileWidth.toFloat(), tileHeight.toFloat()
+                )
+                fullscreenQuad.draw()
             }
         }
 
         task.fence?.destroy()
-        task.fence = fenceFactory.invoke()
+        task.fence = glObjectAllocator.createFence()
         task.start = System.currentTimeMillis()
     }
 

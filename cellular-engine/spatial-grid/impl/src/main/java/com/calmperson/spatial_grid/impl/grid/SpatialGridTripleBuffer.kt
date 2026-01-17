@@ -1,10 +1,11 @@
 package com.calmperson.spatial_grid.impl.grid
 
-import com.calmperson.spatial_grid.api.grid.SpatialGrid
+import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 
 public class SpatialGridTripleBuffer(
-    factory: () -> MutableSpatialGrid,
+    private val glContextExecutor: OffRenderGlContextExecutor,
+    factory: () -> MutableSpatialGrid
 ) : ThreadSafeTripleBuffer<SpatialGrid, MutableSpatialGrid>() {
 
     override var active: MutableSpatialGrid = factory.invoke()
@@ -21,9 +22,11 @@ public class SpatialGridTripleBuffer(
     }
 
     override fun dispose() {
-        this.active.dispose()
-        this.pending.dispose()
-        this.back.dispose()
+        glContextExecutor.runBlocking {
+            active.dispose()
+            pending.dispose()
+            back.dispose()
+        }
     }
 
 }

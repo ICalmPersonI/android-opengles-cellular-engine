@@ -20,19 +20,19 @@ class OnRenderGlContextImpl : OnRenderGlContext {
         destroy(handle)
     }
 
-    override fun initialize() {
+    override suspend fun initialize() {
         initialize(handle)
     }
 
-    override fun setSurface(surface: Any) {
+    override suspend fun setSurface(surface: Any) {
         setSurface(handle, surface)
     }
 
-    override fun eglSwapBuffers() {
+    override suspend fun eglSwapBuffers() {
         eglSwapBuffers(handle)
     }
 
-    override fun makeContextCurrent() {
+    override suspend fun makeContextCurrent() {
         makeContextCurrent(handle)
     }
 

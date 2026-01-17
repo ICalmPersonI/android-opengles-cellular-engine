@@ -1,10 +1,9 @@
 package com.calmperson.api.gl.texture
 
-import com.calmperson.api.gl.NativeObject
+import com.calmperson.api.gl.GlObject
 import java.nio.ByteBuffer
 
-interface Texture : NativeObject {
-    fun bind()
-    fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
-    fun write(x: Int, y: Int, value: Byte)
+interface Texture : GlObject {
+    suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
+    suspend fun write(x: Int, y: Int, value: Byte)
 }

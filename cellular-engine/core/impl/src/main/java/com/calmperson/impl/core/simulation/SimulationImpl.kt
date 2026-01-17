@@ -33,7 +33,7 @@ public class SimulationImpl : Simulation {
     @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
     public constructor(
         id: UUID,
-        widthInChunks: Int, heightInChunks: Int,
+        width: Int, height: Int,
         rule: Rule,
         spatialGridTripleBuffer: TripleBuffer<SpatialGrid>,
     ) {
@@ -41,7 +41,7 @@ public class SimulationImpl : Simulation {
 
         this.spatialGridTripleBuffer = spatialGridTripleBuffer
         this.inputBufferTripleBuffer = SimulationInputTripleBuffer(id) {
-            MutableSimulationInputBuffer(widthInChunks, heightInChunks)
+            MutableSimulationInputBuffer(width, height)
         }
         this.cellStateRegistry = CellStateRegistryImpl()
 

@@ -6,10 +6,10 @@ import java.io.File
 import java.util.UUID
 
 public interface SimulationManager : SimulationProvider {
-    public fun create(widthInChunks: Int, heightInChunks: Int, rule: Rule): UUID
-    public fun start(id: UUID)
-    public fun isRunning(id: UUID): Boolean
-    public fun stop(id: UUID)
+    public fun create(width: Int, height: Int, rule: Rule): UUID
+    public suspend fun start(id: UUID)
+    public suspend fun isRunning(id: UUID): Boolean
+    public suspend fun stop(id: UUID)
     public fun remove(id: UUID)
     public fun putCells(
         bounds: SimulationBounds, centerX: Int, centerY: Int,

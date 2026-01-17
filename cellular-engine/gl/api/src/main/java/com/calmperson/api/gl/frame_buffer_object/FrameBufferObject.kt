@@ -1,11 +1,10 @@
 package com.calmperson.api.gl.frame_buffer_object
 
-import com.calmperson.api.gl.NativeObject
+import com.calmperson.api.gl.GlObject
 import java.nio.ByteBuffer
 
-interface FrameBufferObject : NativeObject {
-    fun bind()
-    fun attachTexture(textureHandle: Long)
-    fun read(): ByteBuffer
-    fun fill(value: Byte)
+interface FrameBufferObject : GlObject {
+    suspend fun attachTexture(textureHandle: Long)
+    suspend fun read(): ByteBuffer
+    suspend fun fill(value: Byte)
 }

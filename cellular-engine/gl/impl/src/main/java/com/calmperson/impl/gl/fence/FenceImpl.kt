@@ -16,11 +16,13 @@ class FenceImpl : Fence {
         this.handle = create()
     }
 
-    override fun isComplete(timeout: Long): Boolean {
+    override suspend fun bind() { }
+
+    override suspend fun isComplete(timeout: Long): Boolean {
         return isComplete(handle, timeout)
     }
 
-    override fun destroy() {
+    override suspend fun destroy() {
         destroy(handle)
     }
 

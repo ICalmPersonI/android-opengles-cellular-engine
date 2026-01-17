@@ -27,6 +27,7 @@ class OnRenderGlContextExecutorImpl(
             initLatch.countDown()
         }
         initLatch.await()
+        isContextInitialized = true
     }
 
     override suspend fun eglSwapBuffers() = withContext(dispatcher) {

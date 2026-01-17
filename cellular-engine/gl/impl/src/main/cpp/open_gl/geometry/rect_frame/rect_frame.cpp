@@ -8,6 +8,12 @@ Java_com_calmperson_impl_gl_geometry_RectFrameImpl_bind(JNIEnv *env, jobject thi
 }
 
 extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_geometry_RectFrameImpl_draw(JNIEnv *env, jobject thiz, jlong handle) {
+    reinterpret_cast<open_gl::RectFrame*>(handle)->draw();
+}
+
+extern "C"
 JNIEXPORT jlong JNICALL
 Java_com_calmperson_impl_gl_geometry_RectFrameImpl_create(JNIEnv *env, jobject thiz) {
     return reinterpret_cast<jlong>(new open_gl::RectFrame());

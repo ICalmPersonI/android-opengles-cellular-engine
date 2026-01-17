@@ -1,8 +1,8 @@
 package com.calmperson.api.gl.geomenty
 
-import com.calmperson.api.gl.NativeObject
+import com.calmperson.api.gl.GlObject
 
 
-interface RectFrame : NativeObject {
-    fun bind()
+interface RectFrame : GlObject {
+    suspend fun draw()
 }

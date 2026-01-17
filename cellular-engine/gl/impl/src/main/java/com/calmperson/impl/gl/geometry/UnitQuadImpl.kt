@@ -1,5 +1,6 @@
 package com.calmperson.impl.gl.geometry
 
+import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.geomenty.UnitQuad
 
 
@@ -12,20 +13,29 @@ class UnitQuadImpl : UnitQuad {
     }
 
     override val handle: Long
+        get() = _handle
 
-    constructor() {
-        this.handle = create()
-    }
+    private var _handle: Long = -1L
 
-    override fun bind() {
+    override suspend fun bind() {
+        if (_handle == -1L) {
+            _handle = create()
+        }
         bind(handle)
     }
 
-    override fun destroy() {
+    override suspend fun draw() {
+        assertInitialized<UnitQuad>()
+        draw(handle)
+    }
+
+    override suspend fun destroy() {
+        assertInitialized<UnitQuad>()
         destroy(handle)
     }
 
     private external fun bind(handle: Long)
+    private external fun draw(handle: Long)
     private external fun create(): Long
     private external fun destroy(handle: Long)
 

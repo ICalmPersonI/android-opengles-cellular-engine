@@ -1,28 +1,21 @@
 package com.calmperson.spatial_grid.impl.grid
 
-import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
-import com.calmperson.api.gl.texture.Texture
-import com.calmperson.spatial_grid.api.grid.SpatialGrid
-import kotlinx.coroutines.withContext
+import com.calmperson.api.gl.allocator.GlObjectAllocator
 import java.nio.ByteBuffer
 
-public class MutableSpatialGrid : SpatialGrid {
+public class MutableSpatialGrid(
+    width: Int, height: Int,
+    glObjectAllocator: GlObjectAllocator
+) : SpatialGrid(
+    width, height,
+    glObjectAllocator
+) {
 
-
-    constructor(
-        widthInChunks: Int, heightInChunks: Int,
-        glContextExecutor: OffRenderGlContextExecutor,
-        textureFactory: suspend (Int, Int) -> Texture
-    ) : super(
-        widthInChunks, heightInChunks,
-        glContextExecutor, textureFactory
-    )
-
-    public suspend fun put(xOffset: Int, yOffset: Int, width: Int, height: Int, buffer: ByteBuffer): Unit = withContext(glContextExecutor.dispatcher) {
+    public suspend fun put(xOffset: Int, yOffset: Int, width: Int, height: Int, buffer: ByteBuffer): Unit  {
         texture.write(xOffset, yOffset, width, height, buffer)
     }
 
-    public suspend fun put(x: Int, y: Int, value: Byte): Unit = withContext(glContextExecutor.dispatcher) {
+    public suspend fun put(x: Int, y: Int, value: Byte): Unit {
         texture.write(x, y, value)
     }
 

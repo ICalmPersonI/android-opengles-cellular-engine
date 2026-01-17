@@ -1,9 +1,8 @@
 package com.calmperson.api.gl.geomenty
 
-import com.calmperson.api.gl.NativeObject
+import com.calmperson.api.gl.GlObject
 
 
-interface FullscreenQuad : NativeObject {
-    fun bind()
-    fun draw()
+interface FullscreenQuad : GlObject {
+    suspend fun draw()
 }

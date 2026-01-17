@@ -12,16 +12,17 @@ object InitialContentImpl {
     suspend fun InitialContent.apply(tripleBuffer: SpatialGridTripleBuffer) {
         val back = tripleBuffer.back
 
-        val totalWidth = tripleBuffer.back.totalWidth
-        val totalHeight = tripleBuffer.back.totalHeight
+        val width = tripleBuffer.back.width
+        val height = tripleBuffer.back.height
 
-        val centerX = totalWidth / 2.0
-        val centerY = totalHeight / 2.0
+        val centerX = width / 2.0
+        val centerY = height / 2.0
 
+        back.bind()
         when (this) {
             InitialContent.RADIAL_WAVE -> {
-                for (x in 0 until totalWidth) {
-                    for (y in 0 until totalHeight) {
+                for (x in 0 until width) {
+                    for (y in 0 until height) {
                         val shiftedX = x - centerX
                         val shiftedY = y - centerY
 
@@ -37,8 +38,8 @@ object InitialContentImpl {
             }
 
             InitialContent.RANDOM -> {
-                for (x in 0 until totalWidth) {
-                    for (y in 0 until totalHeight) {
+                for (x in 0 until width) {
+                    for (y in 0 until height) {
                         val value: Byte = Random.nextInt(Byte.MIN_VALUE.toInt(), Byte.MAX_VALUE.toInt()).toByte()
                         back.put(x, y, value)
                     }

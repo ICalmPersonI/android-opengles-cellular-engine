@@ -23,6 +23,7 @@ class OffRenderGlContextExecutorImpl(
             initLatch.countDown()
         }
         initLatch.await()
+        isContextInitialized = true
     }
 
     override fun destroy() {

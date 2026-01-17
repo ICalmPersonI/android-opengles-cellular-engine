@@ -126,11 +126,15 @@ public class CellularFieldFragmentViewModel @Inject constructor(
     public fun createSimulation(x: Int, y: Int, width: Int, height: Int, rule: Rule): UUID {
         val widthInChunks = ceil(width / CHUNK_SIZE.toDouble()).toInt()
         val heightInChunks = ceil(height / CHUNK_SIZE.toDouble()).toInt()
-        val id = simulationManager.create(widthInChunks, heightInChunks, rule)
+
+        val realWidth = widthInChunks * CHUNK_SIZE
+        val realHeight = heightInChunks * CHUNK_SIZE
+        val id = simulationManager.create(realWidth, realHeight, rule)
 
         val centerChunkX: Int = x shr CHUNK_SIZE_LOG2
         val centerChunkY: Int = y shr CHUNK_SIZE_LOG2
         simulationBoundsManager.create(id, centerChunkX, centerChunkY, widthInChunks, heightInChunks)
+
         return id
     }
 
@@ -146,15 +150,15 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         return simulationBoundsManager.get(chunkX, chunkY)
     }
 
-    public fun startSimulation(id: UUID) {
+    public suspend fun startSimulation(id: UUID) {
         simulationManager.start(id)
     }
 
-    public fun isSimulationRunning(id: UUID): Boolean {
+    public suspend fun isSimulationRunning(id: UUID): Boolean {
         return simulationManager.isRunning(id)
     }
 
-    public fun stopSimulation(id: UUID) {
+    public suspend fun stopSimulation(id: UUID) {
         simulationManager.stop(id)
     }
 

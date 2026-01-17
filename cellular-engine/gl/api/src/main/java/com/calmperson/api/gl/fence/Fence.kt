@@ -1,7 +1,7 @@
 package com.calmperson.api.gl.fence
 
-import com.calmperson.api.gl.NativeObject
+import com.calmperson.api.gl.GlObject
 
-interface Fence : NativeObject {
-    fun isComplete(timeout: Long = 0L): Boolean
+interface Fence : GlObject {
+    suspend fun isComplete(timeout: Long = 0L): Boolean
 }

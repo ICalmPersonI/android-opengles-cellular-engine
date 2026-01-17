@@ -1,6 +1,7 @@
 package com.calmperson.impl.core.simulation
 
 
+import com.calmperson.api.core.Constants.CHUNK_SIZE
 import com.calmperson.api.core.Constants.CHUNK_SIZE_LOG2
 import com.calmperson.api.local_storage.Repository
 import com.calmperson.api.core.simulation.Simulation
@@ -27,16 +28,16 @@ public class SimulationManagerImpl(
         private val TAG = SimulationManagerImpl::class.simpleName
     }
 
-    public override fun create(widthInChunks: Int, heightInChunks: Int, rule: Rule): UUID {
+    public override fun create(width: Int, height: Int, rule: Rule): UUID {
         val id = UUID.randomUUID()
         val simulation = SimulationImpl(
             id = id,
-            widthInChunks = widthInChunks,
-            heightInChunks = heightInChunks,
+            width = width,
+            height = height,
             rule = rule,
             spatialGridTripleBuffer = spatialGridTripleBufferFactory.create(
-                widthInChunks = widthInChunks,
-                heightInChunks = heightInChunks,
+                width = width,
+                height = height,
                 initialContent = InitialContent.RANDOM
             )
         )
@@ -45,20 +46,20 @@ public class SimulationManagerImpl(
         return id
     }
 
-    override fun start(id: UUID) {
+    override suspend fun start(id: UUID) {
         val simulation = repository.get(id)
         if (simulation == null) {
             Logger.error { "Unable to start: simulation with id $id was not found." }
             return
         }
-        simulationProcessor.start(id, simulation.spatialGridTripleBuffer, simulation.rule)
+        simulationProcessor.start(id, simulation.spatialGridTripleBuffer, simulation.rule, CHUNK_SIZE)
     }
 
-    override fun isRunning(id: UUID): Boolean {
+    override suspend fun isRunning(id: UUID): Boolean {
         return simulationProcessor.isRunning(id)
     }
 
-    override fun stop(id: UUID) {
+    override suspend fun stop(id: UUID) {
         simulationProcessor.stop(id)
     }
 
