@@ -7,6 +7,8 @@
       <module name="CellularAutomaton.cellular-engine.open-gl" target="21" />
       <module name="CellularAutomaton.cellular-engine.open-gl.impl" target="21" />
       <module name="CellularAutomaton.cellular-engine.simulation-processor.impl" target="21" />
+      <module name="CellularAutomaton.cellular-engine.spatial-grid.impl" target="21" />
+      <module name="CellularAutomaton.cellular-engine.spatial-grid.impl.main" target="21" />
       <module name="CellularAutomaton.cellular-engine.spatial-grid.impl.test" target="21" />
       <module name="impl.CellularAutomaton.cellular-engine.gl" target="21" />
     </bytecodeTargetLevel>

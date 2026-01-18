@@ -1,7 +1,7 @@
 package com.calmperson.impl.serializer
 
-import com.calmperson.api.core.scene.SimulationBounds
 import com.calmperson.api.serializer.Serializer
+import com.calmperson.layout.api.SimulationBounds
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 

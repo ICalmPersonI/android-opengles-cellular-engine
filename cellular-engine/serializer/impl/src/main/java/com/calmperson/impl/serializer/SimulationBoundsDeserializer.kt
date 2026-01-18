@@ -1,8 +1,9 @@
 package com.calmperson.impl.serializer
 
-import com.calmperson.api.core.scene.SimulationBounds
-import com.calmperson.impl.core.scene.simulation.bounds.MutableSimulationBounds
+
 import com.calmperson.api.serializer.Deserializer
+import com.calmperson.layout.api.SimulationBounds
+import com.calmperson.layout.impl.simulation_bounds.MutableSimulationBounds
 import java.nio.ByteBuffer
 import java.util.UUID
 

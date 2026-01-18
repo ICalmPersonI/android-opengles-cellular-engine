@@ -2,16 +2,12 @@ package com.calmperson.cellularfieldfragment
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import com.calmperson.api.core.Constants.CHUNK_SIZE
-import com.calmperson.api.core.Constants.CHUNK_SIZE_LOG2
-import com.calmperson.api.core.scene.SimulationBounds
-import com.calmperson.api.core.scene.SimulationBoundsManager
-import com.calmperson.api.core.simulation.SimulationManager
 import com.calmperson.api.gl.color.Color
-import com.calmperson.rule.RuleBuilderImpl.Companion.countNeighbors
-import com.calmperson.rule.RuleBuilderImpl.Companion.withSelf
-import com.calmperson.rule.RuleBuilderImpl.Companion.returns
-import com.calmperson.rule.api.Rule
+import com.calmperson.layout.api.SimulationBounds
+import com.calmperson.layout.api.SimulationBoundsManager
+import com.calmperson.simulation.api.rule.Rule
+import com.calmperson.simulation.api.rule.RuleBuilder
+import com.calmperson.simulation.api.simulation.SimulationManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,10 +19,13 @@ import kotlin.math.ceil
 public class CellularFieldFragmentViewModel @Inject constructor(
     private val simulationBoundsManager: SimulationBoundsManager,
     private val simulationManager: SimulationManager,
+    private val ruleBuilder: RuleBuilder
 ) : ViewModel() {
 
     public companion object {
         private val TAG = CellularFieldFragmentViewModel::class.simpleName
+        private const val CHUNK_SIZE: Int = 256
+        private const val CHUNK_SIZE_LOG2: Int = 8
     }
 
     public var fieldMode: FieldMode = FieldMode.MOVE
@@ -60,13 +59,13 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         ).build() // Game of Life
          */
 
-        val rule = countNeighbors().plusSelf().isIn(
+        val rule = ruleBuilder.countNeighbors().plusSelf().isIn(
             array = byteArrayOf(0, 1, 2, 3, 5),
-            thenBranch = withSelf().shl(1).or(0),
-            elseBranch = countNeighbors().plusSelf().isIn(
+            thenBranch = ruleBuilder.withSelf().shl(1).or(0),
+            elseBranch = ruleBuilder.countNeighbors().plusSelf().isIn(
                 array = byteArrayOf(4, 6, 7, 8, 9),
-                thenBranch = withSelf().shl(1).or(1),
-                elseBranch = returns(1)
+                thenBranch = ruleBuilder.withSelf().shl(1).or(1),
+                elseBranch = ruleBuilder.returns(1)
             )
         ).build() // Vote
 
@@ -100,7 +99,9 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         val id5 = simulationFactory(200, 200, 2046, 2046, rule)
         val id7 = simulationFactory(200, 200, 2046, 2046, rule)
         val id8 = simulationFactory(200, 200, 2046, 2046, rule)
-        */
+
+         */
+
 
         /*
         val id2 = simulationFactory(0, 0, 128, 128, rule)
@@ -171,8 +172,13 @@ public class CellularFieldFragmentViewModel @Inject constructor(
             return
         }
 
-        val result =
-            simulationManager.putCells(bounds, x, y, cellBrushState, cellBrushSize)
+        val normX = x - (bounds.left shl CHUNK_SIZE_LOG2)
+        val normY = y - (bounds.bottom shl CHUNK_SIZE_LOG2)
+        val result = simulationManager.putCells(
+            bounds.simulationId,
+            normX, normY,
+            cellBrushState, cellBrushSize
+        )
         if (!result) {
             Log.e(TAG, "Unable to put cells at x=$x, y=$y.")
         }

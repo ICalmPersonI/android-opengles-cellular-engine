@@ -34,7 +34,6 @@ class OnRenderGlContextExecutorImpl(
         _glContext.eglSwapBuffers()
     }
 
-
     override fun destroy() {
         runBlocking { job.cancelAndJoin() }
         executor.shutdown()

@@ -1,10 +1,10 @@
 package com.calmperson.impl.local_storage.repository
 
 import com.calmperson.api.local_storage.Repository
-import com.calmperson.api.core.simulation.Simulation
 import com.calmperson.impl.local_storage.data_persister.DataPersister
 import com.calmperson.api.serializer.Deserializer
 import com.calmperson.api.serializer.Serializer
+import com.calmperson.simulation.api.simulation.Simulation
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap

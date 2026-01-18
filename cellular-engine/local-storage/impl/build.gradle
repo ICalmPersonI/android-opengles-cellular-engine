@@ -16,7 +16,8 @@ kotlin {
 }
 
 dependencies {
-    implementation project(":cellular-engine:core:api")
+    implementation project(":cellular-engine:simulation:api")
+    implementation project(":cellular-engine:layout:api")
     implementation project(":cellular-engine:serializer:api")
     implementation project(":cellular-engine:local-storage:api")
 }

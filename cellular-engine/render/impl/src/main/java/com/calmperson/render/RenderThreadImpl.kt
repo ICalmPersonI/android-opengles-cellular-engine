@@ -1,9 +1,5 @@
 package com.calmperson.render
 
-import com.calmperson.api.core.Constants.CHUNK_SIZE
-import com.calmperson.api.core.scene.SimulationBounds
-import com.calmperson.api.core.scene.SimulationBoundsProvider
-import com.calmperson.api.core.simulation.SimulationProvider
 import com.calmperson.api.gl.Gl3
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.camera.OrthographicCamera
@@ -16,7 +12,10 @@ import com.calmperson.api.gl.render_entry_point.ProceduralGridRenderer
 import com.calmperson.api.gl.render_entry_point.SimulationFrameRenderer
 import com.calmperson.api.gl.render_entry_point.SimulationRenderer
 import com.calmperson.api.gl.shader_program.ShaderProgram
+import com.calmperson.layout.api.SimulationBounds
+import com.calmperson.layout.api.SimulationBoundsProvider
 import com.calmperson.render.api.RenderThread
+import com.calmperson.simulation.api.simulation.SimulationProvider
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
@@ -41,7 +40,7 @@ public class RenderThreadImpl(
 ) : RenderThread {
 
     private companion object {
-
+        private const val CHUNK_SIZE = 256
     }
 
     private val simulationRegionShaderProgram: ShaderProgram = loadShaderProgram(

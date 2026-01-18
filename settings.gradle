@@ -24,19 +24,17 @@ rootProject.name = "CellularAutomaton"
 include ':app'
 include ':data'
 
-include ':cellular-engine:spatial-grid:api'
-include ':cellular-engine:spatial-grid:impl'
+include ':cellular-engine:layout:api'
+include ':cellular-engine:layout:impl'
+
+include ':cellular-engine:simulation:api'
+include ':cellular-engine:simulation:impl'
 
 include ':cellular-engine:render:api'
 include ':cellular-engine:render:impl'
 
 include ':cellular-engine:gl:api'
 include ':cellular-engine:gl:impl'
-
-include ':cellular-engine:core:api'
-include ':cellular-engine:core:impl'
-
-include ':cellular-engine:rule'
 
 include ':cellular-engine:local-storage:api'
 include ':cellular-engine:local-storage:impl'
@@ -48,19 +46,17 @@ include ':cellular-engine:android:di'
 
 include ':cellular-engine:triple-buffer'
 
-project(':cellular-engine:spatial-grid:api').projectDir = new File('cellular-engine/spatial-grid/api')
-project(':cellular-engine:spatial-grid:impl').projectDir = new File('cellular-engine/spatial-grid/impl')
+project(':cellular-engine:layout:api').projectDir = new File('cellular-engine/layout/api')
+project(':cellular-engine:layout:impl').projectDir = new File('cellular-engine/layout/impl')
+
+project(':cellular-engine:simulation:api').projectDir = new File('cellular-engine/simulation/api')
+project(':cellular-engine:simulation:impl').projectDir = new File('cellular-engine/simulation/impl')
 
 project(':cellular-engine:render:api').projectDir = new File('cellular-engine/render/api')
 project(':cellular-engine:render:impl').projectDir = new File('cellular-engine/render/impl')
 
 project(':cellular-engine:gl:api').projectDir = new File('cellular-engine/gl/api')
 project(':cellular-engine:gl:impl').projectDir = new File('cellular-engine/gl/impl')
-
-project(':cellular-engine:core:api').projectDir = new File('cellular-engine/core/api')
-project(':cellular-engine:core:impl').projectDir = new File('cellular-engine/core/impl')
-
-project(':cellular-engine:rule').projectDir = new File('cellular-engine/rule')
 
 project(':cellular-engine:triple-buffer').projectDir = new File('cellular-engine/triple-buffer')
 

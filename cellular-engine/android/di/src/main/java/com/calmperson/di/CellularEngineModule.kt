@@ -1,14 +1,9 @@
 package com.calmperson.di
 
 
-import com.calmperson.api.core.scene.SimulationBoundsManager
-import com.calmperson.api.core.simulation.SimulationManager
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
-import com.calmperson.impl.core.scene.aabbtree.AABBTreeTripleBuffer
-import com.calmperson.impl.core.scene.simulation.bounds.SimulationBoundsManagerImpl
-import com.calmperson.impl.core.simulation.SimulationManagerImpl
 import com.calmperson.impl.gl.allocator.GlObjectAllocatorImpl
 import com.calmperson.impl.gl.camera.OrthographicCameraImpl
 import com.calmperson.impl.gl.executor.OffRenderGlContextExecutorImpl
@@ -22,10 +17,17 @@ import com.calmperson.impl.serializer.SimulationDeserializer
 import com.calmperson.impl.serializer.SimulationSerializer
 import com.calmperson.impl.local_storage.repository.SimulationBoundsRepositoryImpl
 import com.calmperson.impl.local_storage.repository.SimulationRepositoryImpl
+import com.calmperson.layout.api.SimulationBoundsManager
+import com.calmperson.layout.impl.aabbtree.AABBTreeTripleBuffer
+import com.calmperson.layout.impl.simulation_bounds.SimulationBoundsManagerImpl
 import com.calmperson.render.RenderThreadImpl
 import com.calmperson.render.api.RenderThread
-import com.calmperson.spatial_grid.impl.grid.SpatialGridTripleBufferFactoryImpl
-import com.calmperson.spatial_grid.impl.processor.SimulationProcessorImpl
+import com.calmperson.simulation.api.rule.RuleBuilder
+import com.calmperson.simulation.api.simulation.SimulationManager
+import com.calmperson.simulation.impl.SimulationManagerImpl
+import com.calmperson.simulation.impl.grid.SpatialGridTripleBufferFactoryImpl
+import com.calmperson.simulation.impl.processor.SimulationProcessorImpl
+import com.calmperson.simulation.impl.rule.RuleBuilderImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -68,6 +70,12 @@ public class CellularEngineModule {
             ),
             aabbTreeTripleBuffer = AABBTreeTripleBuffer()
         )
+    }
+
+    @Singleton
+    @Provides
+    public fun ruleBuilder(): RuleBuilder {
+        return RuleBuilderImpl()
     }
 
     @Singleton
