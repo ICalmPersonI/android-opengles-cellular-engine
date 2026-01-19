@@ -6,8 +6,10 @@ import com.calmperson.impl.gl.Gl3Impl
 import java.nio.ByteBuffer
 
 public class TextureImpl(
-    private val width: Int,
-    private val height: Int
+    override val width: Int,
+    override val height: Int,
+    private val internalFormat: Texture.InternalFormat,
+    private val format: Texture.Format
 ) : Texture {
 
     companion object {
@@ -27,9 +29,20 @@ public class TextureImpl(
             if (width > maxTextureSize || height > maxTextureSize) {
                 throw IllegalArgumentException("Cannot initialize texture: width or height is greater than MAX_TEXTURE_SIZE ($maxTextureSize).")
             }
-            _handle = create(width, height)
+            _handle = create(width, height, internalFormat.id, format.id)
         }
         bind(handle)
+    }
+
+    override suspend fun bind(index: Int) {
+        if (_handle == -1L) {
+            val maxTextureSize: Int = Gl3Impl.getMaxTextureSize()
+            if (width > maxTextureSize || height > maxTextureSize) {
+                throw IllegalArgumentException("Cannot initialize texture: width or height is greater than MAX_TEXTURE_SIZE ($maxTextureSize).")
+            }
+            _handle = create(width, height, internalFormat.id, format.id)
+        }
+        bindIndex(handle, index)
     }
 
     override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer) {
@@ -47,8 +60,9 @@ public class TextureImpl(
         destroy(handle)
     }
 
-    private external fun create(width: Int, height: Int): Long
+    private external fun create(width: Int, height: Int, internalFormat: Int, format: Int): Long
     private external fun bind(handle: Long)
+    private external fun bindIndex(handle: Long, index: Int)
     private external fun write(handle: Long, startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
     private external fun writeValue(handle: Long, x: Int, y: Int, value: Byte)
     private external fun destroy(handle: Long)

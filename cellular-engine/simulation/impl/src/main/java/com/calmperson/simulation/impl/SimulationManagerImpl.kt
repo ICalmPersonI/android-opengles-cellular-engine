@@ -25,7 +25,7 @@ public class SimulationManagerImpl(
         private val TAG = SimulationManagerImpl::class.simpleName
     }
 
-    public override fun create(width: Int, height: Int, rule: Rule): UUID {
+    public override fun create(width: Int, height: Int, rule: Rule, initialContent: InitialContent): UUID {
         val id = UUID.randomUUID()
         val simulation = SimulationImpl(
             id = id,
@@ -35,7 +35,7 @@ public class SimulationManagerImpl(
             spatialGridTripleBuffer = spatialGridTripleBufferFactory.create(
                 width = width,
                 height = height,
-                initialContent = InitialContent.RANDOM
+                initialContent = initialContent
             )
         )
         repository.put(simulation)

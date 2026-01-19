@@ -7,4 +7,6 @@ public interface CellStateRegistry {
     public fun fillWithRandomColors()
     public fun getColors(): Array<Color>
     public fun getRawColors(): IntArray
+    public fun isDirty(): Boolean
+    public fun makeClean()
 }

@@ -19,7 +19,10 @@ public class MutableSpatialGrid : SpatialGrid {
     ) {
         this.width = width
         this.height = height
-        this.texture = glObjectAllocator.createTexture(width, height)
+        this.texture = glObjectAllocator.createTexture(
+            width, height,
+            Texture.InternalFormat.GL_R8UI, Texture.Format.GL_RED_INTEGER
+        )
     }
 
     override fun getSrcTextureHandle(): Long {
@@ -28,6 +31,10 @@ public class MutableSpatialGrid : SpatialGrid {
 
     public override suspend fun bind() {
         texture.bind()
+    }
+
+    public override suspend fun bind(index: Int) {
+        texture.bind(index)
     }
 
     public override suspend fun attach(fbo: FrameBufferObject) {

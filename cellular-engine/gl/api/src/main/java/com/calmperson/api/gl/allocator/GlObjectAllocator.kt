@@ -12,7 +12,7 @@ import com.calmperson.api.gl.texture.Texture
 interface GlObjectAllocator {
     fun createFence(): Fence
 
-    fun createTexture(width: Int, height: Int): Texture
+    fun createTexture(width: Int, height: Int, internalFormat: Texture.InternalFormat, format: Texture.Format): Texture
     fun createShaderProgram(vertexShader: String, fragmentShader: String): ShaderProgram
     fun createFrameBufferObject(): FrameBufferObject
     fun createFullScreenQuad(): FullscreenQuad

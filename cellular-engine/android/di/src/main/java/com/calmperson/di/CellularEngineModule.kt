@@ -8,9 +8,6 @@ import com.calmperson.impl.gl.allocator.GlObjectAllocatorImpl
 import com.calmperson.impl.gl.camera.OrthographicCameraImpl
 import com.calmperson.impl.gl.executor.OffRenderGlContextExecutorImpl
 import com.calmperson.impl.gl.executor.OnRenderGlContextExecutorImpl
-import com.calmperson.impl.gl.render_entry_point.ProceduralGridRendererImpl
-import com.calmperson.impl.gl.render_entry_point.SimulationFrameRendererImpl
-import com.calmperson.impl.gl.render_entry_point.SimulationRendererImpl
 import com.calmperson.impl.serializer.SimulationBoundsDeserializer
 import com.calmperson.impl.serializer.SimulationBoundsSerializer
 import com.calmperson.impl.serializer.SimulationDeserializer
@@ -108,9 +105,6 @@ public class CellularEngineModule {
             glContextExecutor = glContextExecutor,
             glObjectAllocator = glObjectAllocator,
             orthographicCamera = OrthographicCameraImpl(),
-            simulationRenderer = SimulationRendererImpl(),
-            simulationFrameRenderer = SimulationFrameRendererImpl(),
-            proceduralGridRenderer = ProceduralGridRendererImpl(),
             simulationProvider = simulationProvider,
             simulationBoundsProvider = simulationBoundsProvider,
         )

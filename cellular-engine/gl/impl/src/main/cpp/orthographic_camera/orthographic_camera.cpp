@@ -65,11 +65,11 @@ Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_setViewport(
 
 extern "C"
 JNIEXPORT jintArray JNICALL
-Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getVisibleChunkBounds(
-        JNIEnv *env, jobject thiz, jlong handle
+Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getVisibleTiles(
+        JNIEnv *env, jobject thiz, jlong handle, jint tile_size
 ) {
     auto* obj = reinterpret_cast<open_gl::OrthographicCamera*>(handle);
-    auto bounds = obj->get_visible_chunks_bounds();
+    auto bounds = obj->get_visible_tiles(static_cast<int32_t>(tile_size));
     jint data[] = {bounds[0], bounds[1], bounds[2], bounds[3]};
 
     jintArray arr = env->NewIntArray(4);
@@ -82,7 +82,7 @@ JNIEXPORT jfloat JNICALL
 Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getViewportWidth(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
-    return reinterpret_cast<open_gl::OrthographicCamera*>(handle)->get_viewport_width();
+    return static_cast<jfloat>(reinterpret_cast<open_gl::OrthographicCamera*>(handle)->get_viewport_width());
 }
 
 extern "C"
@@ -90,7 +90,23 @@ JNIEXPORT jfloat JNICALL
 Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getViewportHeight(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
-    return reinterpret_cast<open_gl::OrthographicCamera*>(handle)->get_viewport_height();
+    return static_cast<jfloat>(reinterpret_cast<open_gl::OrthographicCamera*>(handle)->get_viewport_height());
+}
+
+extern "C"
+JNIEXPORT jfloat JNICALL
+Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getPositionX(
+        JNIEnv *env, jobject thiz, jlong handle
+) {
+    return static_cast<jfloat>(reinterpret_cast<open_gl::OrthographicCamera*>(handle)->get_camera_x());
+}
+
+extern "C"
+JNIEXPORT jfloat JNICALL
+Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getPositionY(
+        JNIEnv *env, jobject thiz, jlong handle
+) {
+    return static_cast<jfloat>(reinterpret_cast<open_gl::OrthographicCamera*>(handle)->get_camera_y());
 }
 
 extern "C"
@@ -98,7 +114,23 @@ JNIEXPORT jfloat JNICALL
 Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getZoom(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
-    return reinterpret_cast<open_gl::OrthographicCamera*>(handle)->get_zoom();
+    return static_cast<jfloat>(reinterpret_cast<open_gl::OrthographicCamera*>(handle)->get_zoom());
+}
+
+extern "C"
+JNIEXPORT jfloat JNICALL
+Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getMinZoom(
+        JNIEnv *env, jobject thiz
+) {
+    return static_cast<jfloat>(open_gl::OrthographicCamera::MIN_ZOOM);
+}
+
+extern "C"
+JNIEXPORT jfloat JNICALL
+Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getMaxZoom(
+        JNIEnv *env, jobject thiz
+) {
+    return static_cast<jfloat>(open_gl::OrthographicCamera::MAX_ZOOM);
 }
 
 extern "C"

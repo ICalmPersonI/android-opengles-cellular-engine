@@ -7,15 +7,12 @@
 #include <android/log.h>
 #include <stdexcept>
 #include <string>
-#include "../context/gl_context.h"
 
 
 namespace open_gl {
 
     class Texture {
         constexpr static std::string_view TAG = "Texture";
-
-        const uint64_t id;
 
         GLuint handle = 0;
         const GLenum format;
@@ -26,22 +23,24 @@ namespace open_gl {
     public:
 
         Texture(
-                uint64_t id, GLsizei width, GLsizei height, GLint internal_format, GLenum format
-        ) : id(id), width(GLsizei(width)), height(GLsizei(height)), format(format) {
+                GLsizei width, GLsizei height, GLint internal_format, GLenum format
+        ) : width(GLsizei(width)), height(GLsizei(height)), format(format) {
             glGenTextures(1, &handle);
             glBindTexture(GL_TEXTURE_2D, handle);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+            //glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
             glTexImage2D(GL_TEXTURE_2D, 0, internal_format, this->width, this->height, 0, format, GL_UNSIGNED_BYTE, nullptr);
         }
 
-        inline void bind() const {
+        void bind() const {
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, handle);
         }
 
-        inline void bind(uint32_t index) const {
+        void bind(uint32_t index) const {
             glActiveTexture(GL_TEXTURE0 + index);
             glBindTexture(GL_TEXTURE_2D, handle);
         }
@@ -50,47 +49,38 @@ namespace open_gl {
             glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, format, GL_UNSIGNED_BYTE, src);
         }
 
-        void write(GLint x_offset, GLint y_offset, GLsizei width, GLsizei height, const uint8_t* src) const {
-            if (width != this->width || height != this->height) {
+        void write(GLint x_offset, GLint y_offset, GLsizei w, GLsizei h, const uint8_t* src) const {
+            if (w != this->width || h != this->height) {
                 throw std::runtime_error(
                         "Texture::write() failed: provided region size ("
-                        + std::to_string(width) + "×" + std::to_string(height) +
+                        + std::to_string(w) + "×" + std::to_string(h) +
                         ") does not match texture dimensions ("
                         + std::to_string(this->width) + "×" + std::to_string(this->height) + ")"
                 );
             }
 
             if (x_offset < 0 || y_offset < 0 ||
-                x_offset + width  > this->width ||
-                y_offset + height > this->height) {
+                x_offset + w > this->width ||
+                y_offset + h > this->height) {
                 throw std::runtime_error(
                         "Texture::write() failed: region out of bounds\n"
                         "  texture size:   " + std::to_string(this->width) + "×" + std::to_string(this->height) + "\n"
-                                                                                                                  "  requested area: [" + std::to_string(x_offset)   + ", " + std::to_string(y_offset) +
-                        " → " + std::to_string(x_offset + width) + ", " + std::to_string(y_offset + height) + "]"
+                        "  requested area: [" + std::to_string(x_offset)   + ", " + std::to_string(y_offset) +
+                        " → " + std::to_string(x_offset + w) + ", " + std::to_string(y_offset + h) + "]"
                 );
             }
-            glTexSubImage2D(GL_TEXTURE_2D, 0, x_offset, y_offset, width, height, format, GL_UNSIGNED_BYTE, src);
+            glTexSubImage2D(GL_TEXTURE_2D, 0, x_offset, y_offset, w, h, format, GL_UNSIGNED_BYTE, src);
         }
 
-        void write(GLint x, GLint y, uint8_t value) const {
+        void write(GLint x, GLint y, const uint8_t value) const {
             if (x < 0 || y < 0 || x >= this->width || y >= this->height) {
                 throw std::runtime_error(
                         "Texture::write(pixel) failed: coordinate out of bounds\n"
-                        "  texture size: " + std::to_string(this->width) + "×" + std::to_string(this->height) + "\n"
-                                                                                                                "  requested:    (" + std::to_string(x) + ", " + std::to_string(y) + ")"
+                        " texture size: " + std::to_string(this->width) + "×" + std::to_string(this->height) + "\n"
+                        "  requested:    (" + std::to_string(x) + ", " + std::to_string(y) + ")"
                 );
             }
             glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, 1, 1, format, GL_UNSIGNED_BYTE, &value);
-        }
-
-        void clear(uint8_t value) const {
-
-        }
-        
-
-        [[nodiscard]] uint64_t get_id() const {
-            return id;
         }
 
         [[nodiscard]] GLuint get_handle() const {

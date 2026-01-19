@@ -6,6 +6,7 @@ import com.calmperson.simulation.api.cell_state.CellStateRegistry;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 
 public class CellStateRegistryImpl implements CellStateRegistry {
@@ -17,6 +18,7 @@ public class CellStateRegistryImpl implements CellStateRegistry {
     public static final byte EMPTY_CELL_STATE = (byte) EMPTY_CELL_STATE_ID;
 
     private volatile Color[] colors = new Color[CELL_STATES_NUMBER];
+    private final AtomicBoolean isDirty = new AtomicBoolean(true);
 
     public CellStateRegistryImpl() {
         Arrays.fill(colors, Color.BLACK);
@@ -33,6 +35,8 @@ public class CellStateRegistryImpl implements CellStateRegistry {
         }
         clone[stateId] = color;
         colors = clone;
+
+        isDirty.set(true);
     }
 
     @Override
@@ -67,6 +71,15 @@ public class CellStateRegistryImpl implements CellStateRegistry {
         return colors;
     }
 
+    @Override
+    public boolean isDirty() {
+        return isDirty.get();
+    }
+
+    @Override
+    public void makeClean() {
+        isDirty.set(false);
+    }
 }
 
 

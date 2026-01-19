@@ -5,13 +5,8 @@ import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
-import com.calmperson.api.gl.geomenty.FullscreenQuad
-import com.calmperson.api.gl.geomenty.RectFrame
-import com.calmperson.api.gl.geomenty.UnitQuad
-import com.calmperson.api.gl.render_entry_point.ProceduralGridRenderer
-import com.calmperson.api.gl.render_entry_point.SimulationFrameRenderer
-import com.calmperson.api.gl.render_entry_point.SimulationRenderer
 import com.calmperson.api.gl.shader_program.ShaderProgram
+import com.calmperson.api.gl.texture.Texture
 import com.calmperson.layout.api.SimulationBounds
 import com.calmperson.layout.api.SimulationBoundsProvider
 import com.calmperson.render.api.RenderThread
@@ -22,8 +17,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.math.max
-import kotlin.math.min
 import kotlin.system.measureTimeMillis
 
 public class RenderThreadImpl(
@@ -31,37 +24,45 @@ public class RenderThreadImpl(
     private val glObjectAllocator: GlObjectAllocator,
     private val orthographicCamera: OrthographicCamera,
 
-    private val simulationRenderer: SimulationRenderer,
-    private val simulationFrameRenderer: SimulationFrameRenderer,
-    private val proceduralGridRenderer: ProceduralGridRenderer,
-
     private val simulationProvider: SimulationProvider,
     private val simulationBoundsProvider: SimulationBoundsProvider,
 ) : RenderThread {
 
     private companion object {
-        private const val CHUNK_SIZE = 256
+        private const val TILE_SIZE = 256
+        private const val COLOR_LUT_TEXTURE_WIDTH = 256
+        private const val COLOR_LUT_TEXTURE_HEIGHT = 1
     }
 
-    private val simulationRegionShaderProgram: ShaderProgram = loadShaderProgram(
-        vertexPath = "/shaders/simulation_region_vertex.glsl",
-        fragmentPath = "/shaders/simulation_region_fragment.glsl"
-    )
-
-    private val simulationFrameShaderProgram: ShaderProgram = loadShaderProgram(
-        vertexPath = "/shaders/simulation_frame_vertex.glsl",
-        fragmentPath = "/shaders/simulation_frame_fragment.glsl"
-    )
-
-    private val proceduralGridShaderProgram: ShaderProgram = loadShaderProgram(
-        vertexPath = "/shaders/procedural_grid_vertex.glsl",
-        fragmentPath = "/shaders/procedural_grid_fragment.glsl"
-    )
-
-    private val fullscreenQuad: FullscreenQuad = glObjectAllocator.createFullScreenQuad()
-    private val unitQuad: UnitQuad = glObjectAllocator.createUnitQuad()
-    private val rectFrame: RectFrame = glObjectAllocator.createRectFrame()
     private val gl3: Gl3 = glObjectAllocator.getGl3Object()
+
+    private val simulationRenderer = SimulationRenderer(
+        colorLookupTexture = glObjectAllocator.createTexture(
+            COLOR_LUT_TEXTURE_WIDTH, COLOR_LUT_TEXTURE_HEIGHT,
+            Texture.InternalFormat.GL_RGBA8UI, Texture.Format.GL_RGBA_INTEGER
+        ),
+        unitQuad = glObjectAllocator.createUnitQuad(),
+        shaderProgram = loadShaderProgram(
+            vertexPath = "/shaders/simulation_region_vertex.glsl",
+            fragmentPath = "/shaders/simulation_region_fragment.glsl"
+        )
+    )
+
+    private val simulationFrameRenderer = SimulationFrameRenderer(
+        rectFrame = glObjectAllocator.createRectFrame(),
+        shaderProgram = loadShaderProgram(
+            vertexPath = "/shaders/simulation_frame_vertex.glsl",
+            fragmentPath = "/shaders/simulation_frame_fragment.glsl"
+        )
+    )
+
+    private val proceduralGridRenderer = ProceduralGridRenderer(
+        fullScreenQuad = glObjectAllocator.createFullScreenQuad(),
+        shaderProgram = loadShaderProgram(
+            vertexPath = "/shaders/procedural_grid_vertex.glsl",
+            fragmentPath = "/shaders/procedural_grid_fragment.glsl"
+        )
+    )
 
     private val isRunning = AtomicBoolean(false)
     private var job: Job? = null
@@ -75,20 +76,12 @@ public class RenderThreadImpl(
                 val millis = measureTimeMillis {
                     gl3.glClear()
 
-                    val visibleChunkBounds = orthographicCamera.getVisibleChunksBounds()
+                    val visibleChunkBounds = orthographicCamera.getVisibleTiles(TILE_SIZE)
                     val visibleSimulations = simulationBoundsProvider.get(visibleChunkBounds)
 
-                    unitQuad.bind()
-                    simulationRegionShaderProgram.bind()
-                    drawSimulations(visibleChunkBounds, visibleSimulations)
-
-                    rectFrame.bind()
-                    simulationFrameShaderProgram.bind()
+                    drawSimulations(visibleSimulations)
                     drawSimulationFrames(visibleSimulations, Color.WHITE)
-
-                    fullscreenQuad.bind()
-                    proceduralGridShaderProgram.bind()
-                    drawProceduralGrid(Color.WHITE)
+                    proceduralGridRenderer.draw(orthographicCamera, Color.WHITE, TILE_SIZE)
 
                     swapBuffers(visibleSimulations)
 
@@ -108,14 +101,6 @@ public class RenderThreadImpl(
 
         glContextExecutor.runBlocking {
             orthographicCamera.destroy()
-
-            fullscreenQuad.destroy()
-            unitQuad.destroy()
-            rectFrame.destroy()
-
-            simulationRegionShaderProgram.destroy()
-            simulationFrameShaderProgram.destroy()
-            proceduralGridShaderProgram.destroy()
 
             simulationRenderer.destroy()
             simulationFrameRenderer.destroy()
@@ -148,53 +133,29 @@ public class RenderThreadImpl(
         return@withContext orthographicCamera.getZoom()
     }
 
-    private suspend fun drawSimulations(visibleChunkBounds: IntArray, visibleSimulations: List<SimulationBounds>) {
-        val (minChunkX, maxChunkX, minChunkY, maxChunkY) = visibleChunkBounds
+    private suspend fun drawSimulations(visibleSimulations: List<SimulationBounds>) {
         for (bounds in visibleSimulations) {
             val simulation = simulationProvider.get(bounds.simulationId)
             if (simulation == null) continue
 
-            val colors = simulation.cellStateRegistry.getRawColors()
+            val cellStateRegistry = simulation.cellStateRegistry
+            if (cellStateRegistry.isDirty()) {
+                val colors = cellStateRegistry.getColors()
+                simulationRenderer.updateColorLookupTexture(colors)
+                cellStateRegistry.makeClean()
+            }
+
             val tripleBuffer = simulation.spatialGridTripleBuffer
             val active = tripleBuffer.getActiveBuffer()
-            active.bind()
-
-            val widthInChunks = bounds.width
-            val heightInChunks = bounds.height
-
-            val minChunkX  = max(minChunkX - bounds.left, 0)
-            val maxChunkX  = min(maxChunkX - bounds.left, widthInChunks - 1)
-            val minChunkY  = max(minChunkY - bounds.bottom, 0)
-            val maxChunkY  = min(maxChunkY - bounds.bottom, heightInChunks - 1)
-
-            simulationRenderer.draw(
-                orthographicCamera, unitQuad, simulationRegionShaderProgram,
-                active.getSrcTextureHandle(),
-                bounds.left, bounds.top, bounds.right, bounds.bottom, CHUNK_SIZE,
-                minChunkX, maxChunkX, minChunkY, maxChunkY,
-                colors
-            )
-
+            simulationRenderer.draw(bounds, active, orthographicCamera, TILE_SIZE)
         }
 
     }
 
-    private fun drawSimulationFrames(visibleSimulations: List<SimulationBounds>, lineColor: Color) {
+    private suspend fun drawSimulationFrames(visibleSimulations: List<SimulationBounds>, lineColor: Color) {
         for (bounds in visibleSimulations) {
-            simulationFrameRenderer.draw(
-                orthographicCamera, rectFrame, simulationFrameShaderProgram,
-                bounds.left, bounds.right, bounds.top, bounds.bottom,
-                lineColor
-            )
+            simulationFrameRenderer.draw(bounds, orthographicCamera, lineColor, TILE_SIZE)
         }
-    }
-
-    private fun drawProceduralGrid(lineColor: Color) {
-        proceduralGridRenderer.draw(
-            orthographicCamera,
-            fullscreenQuad, proceduralGridShaderProgram,
-            lineColor
-        )
     }
 
     private fun swapBuffers(visibleSimulations: List<SimulationBounds>) {

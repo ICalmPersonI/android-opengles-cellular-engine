@@ -9,9 +9,13 @@ interface OrthographicCamera : NativeObject {
     fun zoom(scaleFactor: Float)
     fun move(deltaX: Float, deltaY: Float)
     fun setViewport(width: Float, height: Float)
-    fun getVisibleChunksBounds(): IntArray
+    fun getVisibleTiles(tileSize: Int): IntArray
     fun getViewportWidth(): Float
     fun getViewportHeight(): Float
+    fun getPositionX(): Float
+    fun getPositionY(): Float
     fun getZoom(): Float
+    fun getMinZoom(): Float
+    fun getMaxZoom(): Float
     fun update()
 }

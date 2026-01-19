@@ -15,38 +15,28 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(glm)
 
 add_library(${CMAKE_PROJECT_NAME} SHARED
-        open_gl/utils/adaptive_texture/adaptive_texture.h
-        open_gl/geometry/rect_frame/rect_frame.cpp
-        open_gl/geometry/rect_frame/rect_frame.h
-        open_gl/geometry/unit_quad/unit_quad.cpp
-        open_gl/geometry/unit_quad/unit_quad.h
-        open_gl/geometry/fullscreen_quad/fullscreen_quad.cpp
-        open_gl/geometry/fullscreen_quad/fullscreen_quad.h
-        open_gl/frame_buffer_object/frame_buffer_object.cpp
-        open_gl/frame_buffer_object/frame_buffer_object.h
-        open_gl/context/gl_context.h
-        open_gl/context/off_render_gl_context.cpp
-        open_gl/context/off_render_gl_context.h
-        open_gl/context/on_render_gl_context.cpp
-        open_gl/context/on_render_gl_context.h
-        open_gl/shader_program/shader_program.cpp
-        open_gl/shader_program/shader_program.h
-        open_gl/texture/texture.cpp
-        open_gl/texture/texture.h
-        open_gl/orthographic_camera/orthographic_camera.cpp
-        open_gl/orthographic_camera/orthographic_camera.h
-        open_gl/fence/fence.cpp
-        open_gl/fence/fence.h
-        open_gl/static/gl.cpp
-        render_entry_point/simulation/lookup_color_texture.cpp
-        render_entry_point/simulation/simulation_renderer.cpp
-        render_entry_point/simulation/simulation_renderer.h
-        render_entry_point/simulation/frame/simulation_frame_renderer.cpp
-        render_entry_point/simulation/frame/simulation_frame_renderer.h
-        render_entry_point/procedural_grid/procedural_grid_renderer.cpp
-        render_entry_point/procedural_grid/procedural_grid_renderer.h
-        utils/spatial_object_allocator/spatial_object_allocator.h
-        utils/greedy_region_iterator/greedy_region_iterator.h
+        geometry/rect_frame/rect_frame.cpp
+        geometry/rect_frame/rect_frame.h
+        geometry/unit_quad/unit_quad.cpp
+        geometry/unit_quad/unit_quad.h
+        geometry/fullscreen_quad/fullscreen_quad.cpp
+        geometry/fullscreen_quad/fullscreen_quad.h
+        frame_buffer_object/frame_buffer_object.cpp
+        frame_buffer_object/frame_buffer_object.h
+        context/gl_context.h
+        context/off_render_gl_context.cpp
+        context/off_render_gl_context.h
+        context/on_render_gl_context.cpp
+        context/on_render_gl_context.h
+        shader_program/shader_program.cpp
+        shader_program/shader_program.h
+        texture/texture.cpp
+        texture/texture.h
+        orthographic_camera/orthographic_camera.cpp
+        orthographic_camera/orthographic_camera.h
+        fence/fence.cpp
+        fence/fence.h
+        static/gl.cpp
         utils/utils.cpp
 )
 

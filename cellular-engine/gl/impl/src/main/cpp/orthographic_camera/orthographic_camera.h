@@ -4,7 +4,6 @@
 #include <vector>
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
-//#include "../../spatial_grid/spatial_grid.h"
 #include "../../utils/utils.cpp"
 
 namespace open_gl {
@@ -106,19 +105,19 @@ namespace open_gl {
             return combined;
         }
 
-        [[nodiscard]] std::vector<int32_t> get_visible_chunks_bounds() const {
+        [[nodiscard]] std::vector<int32_t> get_visible_tiles(int32_t tile_size) const {
             float hw = final_viewport_width * 0.5f * final_zoom_value;
             float hh = final_viewport_height * 0.5f * final_zoom_value;
 
-            auto min_chunk_x = (int32_t) floor((final_position.x - hw) / 256);
-            auto max_chunk_x = (int32_t) floor((final_position.x + hw) / 256);
-            auto min_chunk_y = (int32_t) floor((final_position.y - hh) / 256);
-            auto max_chunk_y = (int32_t) floor((final_position.y + hh) / 256);
+            auto min_chunk_x = static_cast<int32_t>(floor((final_position.x - hw) / float(tile_size)));
+            auto max_chunk_x = static_cast<int32_t>(floor((final_position.x + hw) / float(tile_size)));
+            auto min_chunk_y = static_cast<int32_t>(floor((final_position.y - hh) / float(tile_size)));
+            auto max_chunk_y = static_cast<int32_t>(floor((final_position.y + hh) / float(tile_size)));
 
             return { min_chunk_x, max_chunk_x, min_chunk_y, max_chunk_y };
         }
 
-        glm::vec2 unproject(float x, float y) const {
+        [[nodiscard]] glm::vec2 unproject(float x, float y) const {
             float ndcX = (2.0f * x) / final_viewport_width - 1.0f;
             float ndcY = 1.0f - (2.0f * y) / final_viewport_height;
 
@@ -128,7 +127,7 @@ namespace open_gl {
 
             glm::vec4 world = inv * clip;
 
-            return glm::vec2(world);
+            return { world };
         }
     };
 }

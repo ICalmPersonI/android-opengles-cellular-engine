@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import com.calmperson.api.gl.color.Color
 import com.calmperson.layout.api.SimulationBounds
 import com.calmperson.layout.api.SimulationBoundsManager
+import com.calmperson.simulation.api.grid.InitialContent
 import com.calmperson.simulation.api.rule.Rule
 import com.calmperson.simulation.api.rule.RuleBuilder
 import com.calmperson.simulation.api.simulation.SimulationManager
@@ -130,7 +131,7 @@ public class CellularFieldFragmentViewModel @Inject constructor(
 
         val realWidth = widthInChunks * CHUNK_SIZE
         val realHeight = heightInChunks * CHUNK_SIZE
-        val id = simulationManager.create(realWidth, realHeight, rule)
+        val id = simulationManager.create(realWidth, realHeight, rule, InitialContent.RANDOM)
 
         val centerChunkX: Int = x shr CHUNK_SIZE_LOG2
         val centerChunkY: Int = y shr CHUNK_SIZE_LOG2

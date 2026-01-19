@@ -48,8 +48,8 @@ class OrthographicCameraImpl : OrthographicCamera {
         setViewport(handle, width, height)
     }
 
-    override fun getVisibleChunksBounds(): IntArray {
-        return getVisibleChunkBounds(handle)
+    override fun getVisibleTiles(tileSize: Int): IntArray {
+        return getVisibleTiles(handle, tileSize)
     }
 
     override fun getViewportWidth(): Float {
@@ -58,6 +58,14 @@ class OrthographicCameraImpl : OrthographicCamera {
 
     override fun getViewportHeight(): Float {
         return getViewportHeight(handle)
+    }
+
+    override fun getPositionX(): Float {
+        return getPositionX(handle)
+    }
+
+    override fun getPositionY(): Float {
+        return getPositionY(handle)
     }
 
     override fun getZoom(): Float {
@@ -78,10 +86,14 @@ class OrthographicCameraImpl : OrthographicCamera {
     private external fun zoom(handle: Long, scaleFactor: Float)
     private external fun move(handle: Long, deltaX: Float, deltaY: Float)
     private external fun setViewport(handle: Long, width: Float, height: Float)
-    private external fun getVisibleChunkBounds(handle: Long): IntArray
+    private external fun getVisibleTiles(handle: Long, tileSize: Int): IntArray
     private external fun getViewportWidth(handle: Long): Float
     private external fun getViewportHeight(handle: Long): Float
+    private external fun getPositionX(handle: Long): Float
+    private external fun getPositionY(handle: Long): Float
     private external fun getZoom(handle: Long): Float
+    external override fun getMinZoom(): Float
+    external override fun getMaxZoom(): Float
     private external fun update(handle: Long)
 
     private external fun create(): Long

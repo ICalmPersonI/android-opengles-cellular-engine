@@ -20,8 +20,8 @@ import com.calmperson.impl.gl.texture.TextureImpl
 
 class GlObjectAllocatorImpl : GlObjectAllocator {
     
-    override fun createTexture(width: Int, height: Int): Texture  {
-        return TextureImpl(width, height)
+    override fun createTexture(width: Int, height: Int, internalFormat: Texture.InternalFormat, format: Texture.Format): Texture  {
+        return TextureImpl(width, height, internalFormat, format)
     }
     
     override fun createFence(): Fence {

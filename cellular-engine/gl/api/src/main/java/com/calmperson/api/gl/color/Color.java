@@ -73,6 +73,10 @@ public class Color {
         Color.a = ((value & 0x000000ff)) / 255f;
     }
 
+    public int[] rgba() {
+        return new int[] {(int) (255 * r), (int) (255 * g), (int) (255 * b), (int) (255 * a) };
+    }
+
     public float getA() {
         return a;
     }
@@ -85,4 +89,6 @@ public class Color {
     public float getB() {
         return b;
     }
+
+    public void setA(float a) { this.a = a; }
 }
