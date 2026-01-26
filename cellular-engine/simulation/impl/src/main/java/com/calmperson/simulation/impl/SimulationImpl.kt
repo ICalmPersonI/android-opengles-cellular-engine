@@ -1,73 +1,34 @@
 package com.calmperson.simulation.impl
 
-import com.calmperson.simulation.api.grid.SpatialGrid
+import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.rule.Rule
 import com.calmperson.simulation.api.simulation.Simulation
+import com.calmperson.simulation.api.simulation.input_buffer.SimulationInputBuffer
 import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
-import com.calmperson.simulation.impl.input_buffer.MutableSimulationInputBuffer
-import com.calmperson.simulation.impl.input_buffer.SimulationInputTripleBuffer
-import com.calmperson.triple_buffer.TripleBuffer
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.calmperson.simulation.impl.input_buffer.SimulationInputBufferImpl
+import com.calmperson.simulation.impl.spatial_grid.SpatialGridImpl
+import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicBoolean
 
-public class SimulationImpl : Simulation {
+public class SimulationImpl(
+    override val id: UUID,
+    override val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>,
+    override val inputTripleBuffer: ThreadSafeTripleBuffer<SimulationInputBuffer, SimulationInputBufferImpl>,
+    override val cellStateRegistry: CellStateRegistryImpl,
+    private val statisticsBroadcast: SimulationStatisticsBroadcast,
+    private var _rule: Rule
+) : Simulation {
 
     public companion object {
         private val TAG = SimulationImpl::class.simpleName
     }
 
-    public override val id: UUID
-    public override val spatialGridTripleBuffer: TripleBuffer<SpatialGrid>
-    //public override val inputBufferTripleBuffer: SimulationInputTripleBuffer
-    public override val cellStateRegistry: CellStateRegistryImpl
-
-    private var _rule: Rule
     public override val rule: Rule
         get() = _rule
-    private val isRunning = AtomicBoolean(false)
 
-    private val statisticsBroadcast: SimulationStatisticsBroadcast
-
-    @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
-    public constructor(
-        id: UUID,
-        width: Int, height: Int,
-        rule: Rule,
-        spatialGridTripleBuffer: TripleBuffer<SpatialGrid>,
-    ) {
-        this.id = id
-
-        this.spatialGridTripleBuffer = spatialGridTripleBuffer
-        /*
-        this.inputBufferTripleBuffer = SimulationInputTripleBuffer(id) {
-            MutableSimulationInputBuffer(width, height)
-        }
-
-         */
-        this.cellStateRegistry = CellStateRegistryImpl()
-
-        this._rule = rule
-        this.statisticsBroadcast = SimulationStatisticsBroadcast()
-    }
-
-    public override fun scaleUpdateRate(scaleFactor: Int) {
-
-    }
-
-    public override fun collectStatistics(update: (Int, Int, Float, IntArray) -> Unit): UUID {
-        return statisticsBroadcast.subscribe(update)
-    }
-
-    public override fun isRunning(): Boolean {
-        return isRunning.get()
-    }
 
     public override fun putCells(centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
-        if (isRunning()) return false
-
-        //val back = inputBufferTripleBuffer.back
+        val back = inputTripleBuffer.back
 
         val startY = centerY - radius
         val startX = centerX - radius
@@ -78,32 +39,18 @@ public class SimulationImpl : Simulation {
         while (y <= endY) {
             var x = startX
             while (x <= endX) {
-                //back.put(x, y,cellState)
+                back.put(x, y,cellState)
                 x++
             }
             y++
         }
 
-        //inputBufferTripleBuffer.update()
+        inputTripleBuffer.update()
         return true
     }
 
-    public override fun releaseInputBuffer() {
-        /*
-        if (inputBufferTripleBuffer.back.isEmpty()) return
-
-        spatialGridTripleBuffer.back.replaceWith(spatialGridTripleBuffer.getActiveBuffer())
-
-        inputBufferTripleBuffer.getActiveBuffer().release(spatialGridTripleBuffer.back)
-        spatialGridTripleBuffer.update()
-
-        inputBufferTripleBuffer.clear()
-
-         */
-    }
-
     public override fun dispose() {
-        //inputBufferTripleBuffer.dispose()
+        inputTripleBuffer.dispose()
         spatialGridTripleBuffer.dispose()
         System.gc()
     }

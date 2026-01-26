@@ -16,6 +16,8 @@ dependencies {
     implementation project(':cellular-engine:layout:api')
     implementation project(':cellular-engine:triple-buffer')
     implementation project(':cellular-engine:local-storage:api')
+    implementation project(':cellular-engine:local-storage:impl')
+    implementation project(':cellular-engine:serializer:api')
 
     implementation libs.kotlinx.coroutines.core
     implementation libs.fastutil

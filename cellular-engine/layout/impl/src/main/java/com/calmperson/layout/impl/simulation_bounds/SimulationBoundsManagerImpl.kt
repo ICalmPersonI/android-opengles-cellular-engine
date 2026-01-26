@@ -5,6 +5,7 @@ import com.calmperson.layout.api.SimulationBounds
 import com.calmperson.layout.api.SimulationBoundsManager
 import com.calmperson.layout.api.SimulationBoundsProvider
 import com.calmperson.layout.impl.aabbtree.AABBTree
+import com.calmperson.layout.impl.aabbtree.DynamicAABBTree
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -16,8 +17,8 @@ import kotlin.collections.component3
 import kotlin.collections.component4
 
 public class SimulationBoundsManagerImpl(
-    private val repository: Repository<SimulationBounds>,
-    private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree<MutableSimulationBounds>, com.calmperson.layout.impl.aabbtree.DynamicAABBTree<MutableSimulationBounds>>
+    private val repository: Repository<MutableSimulationBounds>,
+    private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree<MutableSimulationBounds>, DynamicAABBTree<MutableSimulationBounds>>
 ) : SimulationBoundsManager, SimulationBoundsProvider {
 
     private companion object {

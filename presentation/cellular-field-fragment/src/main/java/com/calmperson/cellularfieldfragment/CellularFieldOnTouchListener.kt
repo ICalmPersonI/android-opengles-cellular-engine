@@ -54,9 +54,14 @@ public class CellularFieldOnTouchListener(
 
     override fun onTouch(view: View?, event: MotionEvent?): Boolean {
         if (event == null) return false
-        if (event.action == MotionEvent.ACTION_UP) {
-            viewModel.selectedSimulationId = null
-            viewModel.releaseInputBuffers()
+        when (event.actionMasked) {
+            MotionEvent.ACTION_UP,
+            MotionEvent.ACTION_CANCEL,
+            MotionEvent.ACTION_POINTER_UP -> {
+                viewModel.selectedSimulationId = null
+                viewModel.releaseInputBuffers()
+                return true
+            }
         }
         val screenX = event.x
         val screenY = event.y

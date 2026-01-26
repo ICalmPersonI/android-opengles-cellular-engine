@@ -7,9 +7,9 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 
-internal object DataPersister {
+public object DataPersister {
 
-    internal fun persist(dir: File, name: String, buffer: ByteBuffer) {
+    public fun persist(dir: File, name: String, buffer: ByteBuffer) {
         val file = File(dir, name)
         FileOutputStream(file).channel.use { channel ->
             while (buffer.hasRemaining()) {
@@ -18,7 +18,7 @@ internal object DataPersister {
         }
     }
 
-    internal fun retrieve(file: File): ByteBuffer {
+    public fun retrieve(file: File): ByteBuffer {
         val size = file.length().toInt()
         val buffer = ByteBuffer.allocate(size).order(ByteOrder.nativeOrder())
         FileInputStream(file).channel.use { channel ->

@@ -52,6 +52,18 @@ Java_com_calmperson_impl_gl_texture_TextureImpl_write(
 
 extern "C"
 JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_texture_TextureImpl_writeJavaArray(
+        JNIEnv *env, jobject thiz,
+        jlong handle, jint start_x, jint start_y, jint width, jint height, jbyteArray arr
+) {
+    jbyte* arr_ptr = env->GetByteArrayElements(arr, nullptr);
+    auto uint8_prt = reinterpret_cast<uint8_t*>(arr_ptr);
+    reinterpret_cast<open_gl::Texture*>(handle)->write(start_x, start_y, width, height, uint8_prt);
+    env->ReleaseByteArrayElements(arr, arr_ptr, JNI_ABORT);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_texture_TextureImpl_writeValue(
         JNIEnv *env, jobject thiz,
         jlong handle, jint x, jint y, jbyte value

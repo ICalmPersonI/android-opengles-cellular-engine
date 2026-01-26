@@ -11,6 +11,7 @@ import com.calmperson.layout.api.SimulationBounds
 import com.calmperson.layout.api.SimulationBoundsProvider
 import com.calmperson.render.api.RenderThread
 import com.calmperson.simulation.api.simulation.SimulationProvider
+import com.calmperson.simulation.api.tile.TileSize
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
@@ -29,18 +30,21 @@ public class RenderThreadImpl(
 ) : RenderThread {
 
     private companion object {
-        private const val TILE_SIZE = 256
+        private val TILE_SIZE: TileSize = TileSize(256)
         private const val COLOR_LUT_TEXTURE_WIDTH = 256
         private const val COLOR_LUT_TEXTURE_HEIGHT = 1
     }
 
     private val gl3: Gl3 = glObjectAllocator.getGl3Object()
 
-    private val simulationRenderer = SimulationRenderer(
-        colorLookupTexture = glObjectAllocator.createTexture(
+    private val lookupColorTexture = LookupColorTexture(
+        texture = glObjectAllocator.createTexture(
             COLOR_LUT_TEXTURE_WIDTH, COLOR_LUT_TEXTURE_HEIGHT,
             Texture.InternalFormat.GL_RGBA8UI, Texture.Format.GL_RGBA_INTEGER
-        ),
+        )
+    )
+
+    private val simulationRenderer = SimulationRenderer(
         unitQuad = glObjectAllocator.createUnitQuad(),
         shaderProgram = loadShaderProgram(
             vertexPath = "/shaders/simulation_region_vertex.glsl",
@@ -64,6 +68,18 @@ public class RenderThreadImpl(
         )
     )
 
+    private val simulationInputBufferRenderer = SimulationInputBufferRenderer(
+        unitQuad = glObjectAllocator.createUnitQuad(),
+        shaderProgram = loadShaderProgram(
+            vertexPath = "/shaders/simulation_region_vertex.glsl",
+            fragmentPath = "/shaders/simulation_region_fragment.glsl"
+        ),
+        texture = glObjectAllocator.createTexture(
+            TILE_SIZE.size, TILE_SIZE.size,
+            Texture.InternalFormat.GL_R8UI, Texture.Format.GL_RED_INTEGER
+        )
+    )
+
     private val isRunning = AtomicBoolean(false)
     private var job: Job? = null
 
@@ -76,12 +92,13 @@ public class RenderThreadImpl(
                 val millis = measureTimeMillis {
                     gl3.glClear()
 
-                    val visibleChunkBounds = orthographicCamera.getVisibleTiles(TILE_SIZE)
-                    val visibleSimulations = simulationBoundsProvider.get(visibleChunkBounds)
+                    val visibleTilesBounds = orthographicCamera.getVisibleTiles(TILE_SIZE.size)
+                    val visibleSimulations = simulationBoundsProvider.get(visibleTilesBounds)
 
                     drawSimulations(visibleSimulations)
+                    drawSimulationInputBuffers(visibleTilesBounds, visibleSimulations)
                     drawSimulationFrames(visibleSimulations, Color.WHITE)
-                    proceduralGridRenderer.draw(orthographicCamera, Color.WHITE, TILE_SIZE)
+                    proceduralGridRenderer.draw(orthographicCamera, Color.WHITE, TILE_SIZE.size)
 
                     swapBuffers(visibleSimulations)
 
@@ -102,9 +119,9 @@ public class RenderThreadImpl(
         glContextExecutor.runBlocking {
             orthographicCamera.destroy()
 
-            simulationRenderer.destroy()
-            simulationFrameRenderer.destroy()
-            proceduralGridRenderer.destroy()
+            simulationRenderer.dispose()
+            simulationFrameRenderer.dispose()
+            proceduralGridRenderer.dispose()
         }
 
         glContextExecutor.destroy()
@@ -139,22 +156,35 @@ public class RenderThreadImpl(
             if (simulation == null) continue
 
             val cellStateRegistry = simulation.cellStateRegistry
-            if (cellStateRegistry.isDirty()) {
-                val colors = cellStateRegistry.getColors()
-                simulationRenderer.updateColorLookupTexture(colors)
-                cellStateRegistry.makeClean()
-            }
+            val colors = cellStateRegistry.getColors()
+            lookupColorTexture.updateColorLookupTexture(colors)
 
             val tripleBuffer = simulation.spatialGridTripleBuffer
             val active = tripleBuffer.getActiveBuffer()
-            simulationRenderer.draw(bounds, active, orthographicCamera, TILE_SIZE)
+            simulationRenderer.draw(bounds, active, orthographicCamera, lookupColorTexture, TILE_SIZE.size)
+        }
+
+    }
+
+    private suspend fun drawSimulationInputBuffers(visibleTileBounds: IntArray, visibleSimulations: List<SimulationBounds>) {
+        for (bounds in visibleSimulations) {
+            val simulation = simulationProvider.get(bounds.simulationId)
+            if (simulation == null) continue
+
+            val cellStateRegistry = simulation.cellStateRegistry
+            val colors = cellStateRegistry.getColors()
+            lookupColorTexture.updateColorLookupTexture(colors)
+
+            val tripleBuffer = simulation.inputTripleBuffer
+            val active = tripleBuffer.getActiveBuffer()
+            simulationInputBufferRenderer.draw(visibleTileBounds, bounds, orthographicCamera, active, lookupColorTexture, TILE_SIZE)
         }
 
     }
 
     private suspend fun drawSimulationFrames(visibleSimulations: List<SimulationBounds>, lineColor: Color) {
         for (bounds in visibleSimulations) {
-            simulationFrameRenderer.draw(bounds, orthographicCamera, lineColor, TILE_SIZE)
+            simulationFrameRenderer.draw(bounds, orthographicCamera, lineColor, TILE_SIZE.size)
         }
     }
 
@@ -163,6 +193,7 @@ public class RenderThreadImpl(
             val simulation = simulationProvider.get(bounds.simulationId)
             if (simulation == null) continue
             simulation.spatialGridTripleBuffer.swap()
+            simulation.inputTripleBuffer.swap()
         }
 
         simulationBoundsProvider.swapTripleBuffer()

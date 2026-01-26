@@ -1,0 +1,42 @@
+package com.calmperson.render
+
+import com.calmperson.api.gl.color.Color
+import com.calmperson.api.gl.texture.Texture
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+class LookupColorTexture(
+    private val texture: Texture
+) {
+
+    private companion object {
+        const val RGBA_SIZE = 4
+    }
+
+    private val colorBuffer = ByteBuffer.allocateDirect(texture.width * RGBA_SIZE).order(ByteOrder.nativeOrder())
+    private val rgba = byteArrayOf(0, 0, 0, 0)
+
+    public suspend fun updateColorLookupTexture(colors: Array<Color>) {
+        colorBuffer.clear()
+        for (color in colors) {
+            rgba[0] = (color.r * 255).toInt().toByte()
+            rgba[1] = (color.g * 255).toInt().toByte()
+            rgba[2] = (color.b * 255).toInt().toByte()
+            rgba[3] = (color.a * 255).toInt().toByte()
+            colorBuffer.put(rgba)
+        }
+
+        colorBuffer.flip()
+        texture.bind()
+        texture.write(0, 0, texture.width, texture.height, colorBuffer)
+    }
+
+
+    public suspend fun bind(index: Int) {
+        texture.bind(index)
+    }
+
+    public suspend fun destroy() {
+        texture.destroy()
+    }
+}

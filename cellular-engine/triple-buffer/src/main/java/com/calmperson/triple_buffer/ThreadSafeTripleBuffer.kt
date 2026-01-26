@@ -2,13 +2,17 @@ package com.calmperson.triple_buffer
 
 import java.util.concurrent.atomic.AtomicBoolean
 
-public abstract class ThreadSafeTripleBuffer<T, E : T> : TripleBuffer<T> {
+public abstract class ThreadSafeTripleBuffer<out T, E : T> : TripleBuffer<T> {
 
     protected abstract var active: E
     protected abstract var pending: E
     public abstract val back: E
 
     protected val hasChanged: AtomicBoolean = AtomicBoolean(false)
+
+    public fun getCurrentReadBuffer(): E {
+        return if (hasChanged.get()) pending else active
+    }
 
     public override fun swap() {
         if (!hasChanged.get()) return

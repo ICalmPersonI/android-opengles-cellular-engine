@@ -1,25 +1,24 @@
-package com.calmperson.simulation.impl.grid
+package com.calmperson.simulation.impl.spatial_grid
 
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
-import com.calmperson.simulation.api.grid.InitialContent
-import com.calmperson.simulation.api.grid.SpatialGrid
-import com.calmperson.simulation.api.grid.SpatialGridTripleBufferFactory
-import com.calmperson.simulation.impl.grid.InitialContentImpl.apply
-import com.calmperson.triple_buffer.TripleBuffer
+import com.calmperson.simulation.api.spatial_grid.InitialContent
+import com.calmperson.simulation.api.spatial_grid.SpatialGrid
+import com.calmperson.simulation.impl.spatial_grid.InitialContentImpl.apply
+import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 
 class SpatialGridTripleBufferFactoryImpl(
     private val glContextExecutor: OffRenderGlContextExecutor,
     private val glObjectAllocator: GlObjectAllocator
-) : SpatialGridTripleBufferFactory {
+) : SpatialGridTripleBufferFactory<SpatialGridImpl> {
 
     override fun create(
         width: Int,
         height: Int,
         initialContent: InitialContent,
-    ): TripleBuffer<SpatialGrid> {
+    ): ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl> {
         val tripleBuffer = SpatialGridTripleBuffer(glContextExecutor) {
-            MutableSpatialGrid(
+            SpatialGridImpl(
                 width, height,
                 glObjectAllocator,
             )

@@ -50,6 +50,11 @@ public class TextureImpl(
         write(handle, startX, startY, width, height, buffer)
     }
 
+    override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray) {
+        assertInitialized<Texture>()
+        writeJavaArray(handle, startX, startY, width, height, arr)
+    }
+
     override suspend fun write(x: Int, y: Int, value: Byte) {
         assertInitialized<Texture>()
         writeValue(handle, x, y, value)
@@ -64,6 +69,7 @@ public class TextureImpl(
     private external fun bind(handle: Long)
     private external fun bindIndex(handle: Long, index: Int)
     private external fun write(handle: Long, startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
+    private external fun writeJavaArray(handle: Long, startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray)
     private external fun writeValue(handle: Long, x: Int, y: Int, value: Byte)
     private external fun destroy(handle: Long)
 }

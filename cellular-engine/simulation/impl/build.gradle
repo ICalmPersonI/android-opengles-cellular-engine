@@ -15,6 +15,8 @@ kotlin {
 dependencies {
     implementation project(':cellular-engine:simulation:api')
     implementation project(':cellular-engine:local-storage:api')
+    implementation project(':cellular-engine:local-storage:impl')
+    implementation project(':cellular-engine:serializer:api')
     implementation project(':cellular-engine:gl:api')
     implementation project(':cellular-engine:triple-buffer')
 
@@ -22,4 +24,5 @@ dependencies {
     implementation 'org.tinylog:tinylog-impl:2.7.0'
 
     implementation libs.kotlinx.coroutines.core
+    implementation libs.fastutil
 }

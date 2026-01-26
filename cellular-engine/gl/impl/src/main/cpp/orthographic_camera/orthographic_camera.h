@@ -109,12 +109,12 @@ namespace open_gl {
             float hw = final_viewport_width * 0.5f * final_zoom_value;
             float hh = final_viewport_height * 0.5f * final_zoom_value;
 
-            auto min_chunk_x = static_cast<int32_t>(floor((final_position.x - hw) / float(tile_size)));
-            auto max_chunk_x = static_cast<int32_t>(floor((final_position.x + hw) / float(tile_size)));
-            auto min_chunk_y = static_cast<int32_t>(floor((final_position.y - hh) / float(tile_size)));
-            auto max_chunk_y = static_cast<int32_t>(floor((final_position.y + hh) / float(tile_size)));
+            auto min_tile_x = static_cast<int32_t>(floor((final_position.x - hw) / float(tile_size)));
+            auto max_tile_x = static_cast<int32_t>(floor((final_position.x + hw) / float(tile_size)));
+            auto min_tile_y = static_cast<int32_t>(floor((final_position.y - hh) / float(tile_size)));
+            auto max_tile_y = static_cast<int32_t>(floor((final_position.y + hh) / float(tile_size)));
 
-            return { min_chunk_x, max_chunk_x, min_chunk_y, max_chunk_y };
+            return { min_tile_x, max_tile_x, min_tile_y, max_tile_y };
         }
 
         [[nodiscard]] glm::vec2 unproject(float x, float y) const {

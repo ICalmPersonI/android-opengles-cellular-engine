@@ -8,7 +8,7 @@ import com.calmperson.api.gl.shader_program.ShaderProgram
 class ProceduralGridRenderer(
     private val fullScreenQuad: FullscreenQuad,
     private val shaderProgram: ShaderProgram
-) {
+) : Renderer {
 
     private companion object {
         const val U_PROJ_TRANS = "u_projTrans"
@@ -21,7 +21,7 @@ class ProceduralGridRenderer(
     }
 
     public suspend fun draw(orthographicCamera: OrthographicCamera, lineColor: Color, tileSize: Int) {
-        val zoom = orthographicCamera.getZoom();
+        val zoom = orthographicCamera.getZoom()
         val cellSize = if (zoom <= 0.1f) 1.0f else if (zoom > 0.1f && zoom < 0.8f) tileSize.toFloat() else 0f
         val lineThickness = if (zoom <= 0.1f) 0.1f else if (zoom > 0.1f && zoom < 0.8f) 1.0f else 0f
 
@@ -40,7 +40,7 @@ class ProceduralGridRenderer(
         fullScreenQuad.draw()
     }
 
-    public suspend fun destroy() {
+    override suspend fun dispose() {
         fullScreenQuad.destroy()
         shaderProgram.destroy()
     }

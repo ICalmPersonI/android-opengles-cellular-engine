@@ -1,4 +1,4 @@
-package com.calmperson.simulation.api.grid
+package com.calmperson.simulation.api.spatial_grid
 
 import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 

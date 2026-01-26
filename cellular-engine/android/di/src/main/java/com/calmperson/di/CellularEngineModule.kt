@@ -8,21 +8,18 @@ import com.calmperson.impl.gl.allocator.GlObjectAllocatorImpl
 import com.calmperson.impl.gl.camera.OrthographicCameraImpl
 import com.calmperson.impl.gl.executor.OffRenderGlContextExecutorImpl
 import com.calmperson.impl.gl.executor.OnRenderGlContextExecutorImpl
-import com.calmperson.impl.serializer.SimulationBoundsDeserializer
-import com.calmperson.impl.serializer.SimulationBoundsSerializer
-import com.calmperson.impl.serializer.SimulationDeserializer
-import com.calmperson.impl.serializer.SimulationSerializer
-import com.calmperson.impl.local_storage.repository.SimulationBoundsRepositoryImpl
-import com.calmperson.impl.local_storage.repository.SimulationRepositoryImpl
 import com.calmperson.layout.api.SimulationBoundsManager
 import com.calmperson.layout.impl.aabbtree.AABBTreeTripleBuffer
 import com.calmperson.layout.impl.simulation_bounds.SimulationBoundsManagerImpl
+import com.calmperson.layout.impl.simulation_bounds.SimulationBoundsRepository
 import com.calmperson.render.RenderThreadImpl
 import com.calmperson.render.api.RenderThread
 import com.calmperson.simulation.api.rule.RuleBuilder
 import com.calmperson.simulation.api.simulation.SimulationManager
 import com.calmperson.simulation.impl.SimulationManagerImpl
-import com.calmperson.simulation.impl.grid.SpatialGridTripleBufferFactoryImpl
+import com.calmperson.simulation.impl.SimulationRepository
+import com.calmperson.simulation.impl.spatial_grid.SpatialGridTripleBufferFactoryImpl
+import com.calmperson.simulation.impl.input_buffer.SimulationInputBufferTripleBufferFactoryImpl
 import com.calmperson.simulation.impl.processor.SimulationProcessorImpl
 import com.calmperson.simulation.impl.rule.RuleBuilderImpl
 import dagger.Module
@@ -42,10 +39,7 @@ public class CellularEngineModule {
         glObjectAllocator: GlObjectAllocator
     ): SimulationManager {
         return SimulationManagerImpl(
-            repository = SimulationRepositoryImpl(
-                serializer = SimulationSerializer(),
-                deserializer = SimulationDeserializer(),
-            ),
+            repository = SimulationRepository(),
             simulationProcessor = SimulationProcessorImpl(
                 glContextExecutor = offRenderGlContextExecutor,
                 glObjectAllocator = glObjectAllocator
@@ -54,6 +48,7 @@ public class CellularEngineModule {
                 glContextExecutor = offRenderGlContextExecutor,
                 glObjectAllocator = glObjectAllocator
             ),
+            simulationInputBufferTripleBufferFactory = SimulationInputBufferTripleBufferFactoryImpl()
         )
     }
 
@@ -61,10 +56,7 @@ public class CellularEngineModule {
     @Provides
     public fun provideSimulationBoundsManager(): SimulationBoundsManager {
         return SimulationBoundsManagerImpl(
-            repository = SimulationBoundsRepositoryImpl(
-                serializer = SimulationBoundsSerializer(),
-                deserializer = SimulationBoundsDeserializer(),
-            ),
+            repository = SimulationBoundsRepository(),
             aabbTreeTripleBuffer = AABBTreeTripleBuffer()
         )
     }

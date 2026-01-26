@@ -2,12 +2,18 @@ package com.calmperson.simulation.impl
 
 
 import com.calmperson.api.local_storage.Repository
-import com.calmperson.simulation.api.grid.InitialContent
-import com.calmperson.simulation.api.grid.SpatialGridTripleBufferFactory
-import com.calmperson.simulation.api.processor.SimulationProcessor
+import com.calmperson.simulation.api.spatial_grid.InitialContent
+import com.calmperson.simulation.impl.spatial_grid.SpatialGridTripleBufferFactory
+import com.calmperson.simulation.impl.processor.SimulationProcessor
 import com.calmperson.simulation.api.rule.Rule
 import com.calmperson.simulation.api.simulation.Simulation
 import com.calmperson.simulation.api.simulation.SimulationManager
+import com.calmperson.simulation.impl.input_buffer.SimulationInputBufferTripleBufferFactory
+import com.calmperson.simulation.api.tile.TileSize
+import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
+import com.calmperson.simulation.impl.input_buffer.SimulationInputBufferImpl
+import com.calmperson.simulation.impl.input_buffer.SimulationInputTripleBuffer
+import com.calmperson.simulation.impl.spatial_grid.SpatialGridImpl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.tinylog.Logger
@@ -16,41 +22,53 @@ import java.util.UUID
 
 
 public class SimulationManagerImpl(
-    private val repository: Repository<Simulation>,
+    private val repository: Repository<SimulationImpl>,
     private val simulationProcessor: SimulationProcessor,
-    private val spatialGridTripleBufferFactory: SpatialGridTripleBufferFactory
+    private val spatialGridTripleBufferFactory: SpatialGridTripleBufferFactory<SpatialGridImpl>,
+    private val simulationInputBufferTripleBufferFactory: SimulationInputBufferTripleBufferFactory<SimulationInputBufferImpl>
 ): SimulationManager {
 
     private companion object {
         private val TAG = SimulationManagerImpl::class.simpleName
     }
 
-    public override fun create(width: Int, height: Int, rule: Rule, initialContent: InitialContent): UUID {
+    public override fun create(
+        tileSize: TileSize,
+        widthInTiles: Int, heightInTiles: Int,
+        totalWidth: Int, totalHeight: Int,
+        rule: Rule, initialContent: InitialContent,
+        inputBufferCapacity: Int
+    ): UUID {
         val id = UUID.randomUUID()
         val simulation = SimulationImpl(
             id = id,
-            width = width,
-            height = height,
-            rule = rule,
             spatialGridTripleBuffer = spatialGridTripleBufferFactory.create(
-                width = width,
-                height = height,
+                width = totalWidth,
+                height = totalHeight,
                 initialContent = initialContent
-            )
+            ),
+            inputTripleBuffer = simulationInputBufferTripleBufferFactory.create(
+                tileSize = tileSize,
+                widthInTiles = widthInTiles,
+                heightInTiles = heightInTiles,
+                capacity = inputBufferCapacity
+            ),
+            cellStateRegistry = CellStateRegistryImpl(),
+            statisticsBroadcast = SimulationStatisticsBroadcast(),
+            _rule = rule,
         )
         repository.put(simulation)
 
         return id
     }
 
-    override suspend fun start(id: UUID) {
+    override suspend fun start(id: UUID, tileSize: TileSize) {
         val simulation = repository.get(id)
         if (simulation == null) {
             Logger.error { "Unable to start: simulation with id $id was not found." }
             return
         }
-        val tileSize = 256
-        simulationProcessor.start(id, simulation.spatialGridTripleBuffer, simulation.rule, tileSize)
+        simulationProcessor.start(id, simulation.spatialGridTripleBuffer, simulation.rule, tileSize.size)
     }
 
     override suspend fun isRunning(id: UUID): Boolean {
@@ -59,6 +77,22 @@ public class SimulationManagerImpl(
 
     override suspend fun stop(id: UUID) {
         simulationProcessor.stop(id)
+    }
+
+    public override fun releaseInputBuffers() {
+        repository.getAll().filterNot {
+            it.inputTripleBuffer.back.isEmpty()
+        }.forEach {
+            val copy = it.inputTripleBuffer.back.copy()
+            simulationProcessor.applyInputBuffer(
+                it.id,
+                it.spatialGridTripleBuffer,
+                copy
+            )
+
+            (it.inputTripleBuffer as SimulationInputTripleBuffer).clear()
+            //it.inputTripleBuffer.update()
+        }
     }
 
     override fun remove(id: UUID) {
@@ -73,10 +107,6 @@ public class SimulationManagerImpl(
         }
 
         return simulation.putCells(centerX, centerY, cellState, radius)
-    }
-
-    public override fun releaseInputBuffers() {
-        repository.getAll().forEach { it.releaseInputBuffer() }
     }
 
     public override fun get(id: UUID): Simulation? {

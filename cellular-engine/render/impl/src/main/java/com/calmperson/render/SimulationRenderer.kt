@@ -1,24 +1,17 @@
 package com.calmperson.render
 
 import com.calmperson.api.gl.camera.OrthographicCamera
-import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.geomenty.UnitQuad
 import com.calmperson.api.gl.shader_program.ShaderProgram
-import com.calmperson.api.gl.texture.Texture
 import com.calmperson.layout.api.SimulationBounds
-import com.calmperson.simulation.api.grid.SpatialGrid
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
+import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 
 class SimulationRenderer(
-    private val colorLookupTexture: Texture,
     private val unitQuad: UnitQuad,
     private val shaderProgram: ShaderProgram
-) {
+) : Renderer {
 
     private companion object {
-        const val RGBA_SIZE = 4
-
         const val COLOR_INDICES_TEXTURE_BIND_INDEX = 1
         const val COLOR_LUT_TEXTURE_BIND_INDEX = 2
 
@@ -29,29 +22,12 @@ class SimulationRenderer(
         const val U_SIZE = "u_size"
     }
 
-    private val colorBuffer = ByteBuffer.allocateDirect(colorLookupTexture.width * RGBA_SIZE).order(ByteOrder.nativeOrder())
-    private val rgba = byteArrayOf(0, 0, 0, 0)
-
-    public suspend fun updateColorLookupTexture(colors: Array<Color>) {
-        colorBuffer.clear()
-        for (color in colors) {
-            rgba[0] = (color.r * 255).toInt().toByte()
-            rgba[1] = (color.g * 255).toInt().toByte()
-            rgba[2] = (color.b * 255).toInt().toByte()
-            rgba[3] = (color.a * 255).toInt().toByte()
-            colorBuffer.put(rgba)
-        }
-
-        colorBuffer.flip()
-        colorLookupTexture.bind()
-        colorLookupTexture.write(0, 0, colorLookupTexture.width, colorLookupTexture.height, colorBuffer)
-    }
-
     public suspend fun draw(
         bounds: SimulationBounds, spatialGrid: SpatialGrid, orthographicCamera: OrthographicCamera,
+        lookupColorTexture: LookupColorTexture,
         tileSize: Int
     ) {
-        colorLookupTexture.bind(COLOR_LUT_TEXTURE_BIND_INDEX)
+        lookupColorTexture.bind(COLOR_LUT_TEXTURE_BIND_INDEX)
 
         shaderProgram.bind()
         shaderProgram.setUniformProjectMat(U_PROJ_TRANS, orthographicCamera)
@@ -71,9 +47,9 @@ class SimulationRenderer(
         unitQuad.draw()
     }
 
-    public suspend fun destroy() {
+    override suspend fun dispose() {
         shaderProgram.destroy()
         unitQuad.destroy()
-        colorLookupTexture.destroy()
     }
+
 }

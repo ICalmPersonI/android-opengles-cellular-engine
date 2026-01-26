@@ -12,7 +12,7 @@ out uvec4 fragColor;
 void main() {
     ivec2 coord = ivec2(gl_FragCoord.xy);
 
-    uint self = texelFetch(u_values, ivec2(coord + ivec2(0, 0)), 0).r;
+    uint self = texelFetch(u_values, coord, 0).r;
 
     uint nw = texelFetch(u_values, ivec2(coord + ivec2(-1, -1)), 0).r;
     uint n = texelFetch(u_values, ivec2(coord + ivec2(0, -1)), 0).r;

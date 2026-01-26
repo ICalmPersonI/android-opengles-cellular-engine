@@ -1,30 +1,30 @@
-package com.calmperson.impl.local_storage.repository
+package com.calmperson.simulation.impl
 
 import com.calmperson.api.local_storage.Repository
-import com.calmperson.impl.local_storage.data_persister.DataPersister
 import com.calmperson.api.serializer.Deserializer
 import com.calmperson.api.serializer.Serializer
-import com.calmperson.simulation.api.simulation.Simulation
+import com.calmperson.impl.local_storage.data_persister.DataPersister
 import java.io.File
+import java.nio.ByteBuffer
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-public class SimulationRepositoryImpl(
-    private val serializer: Serializer<Simulation>,
-    private val deserializer: Deserializer<Simulation>,
-) : Repository<Simulation> {
+class SimulationRepository : Repository<SimulationImpl> {
 
-    private val map = ConcurrentHashMap<UUID, Simulation>()
+    private val serializer = Serializer<SimulationImpl> { ByteBuffer.allocate(0) }
+    private val deserializer = Deserializer<SimulationImpl> { null }
 
-    override fun put(obj: Simulation) {
+    private val map = ConcurrentHashMap<UUID, SimulationImpl>()
+
+    override fun put(obj: SimulationImpl) {
         map.put(obj.id, obj)
     }
 
-    override fun get(id: UUID): Simulation? {
+    override fun get(id: UUID): SimulationImpl? {
         return map.get(id)
     }
 
-    override fun remove(id: UUID): Simulation? {
+    override fun remove(id: UUID): SimulationImpl? {
         return map.remove(id)
     }
 
@@ -32,7 +32,7 @@ public class SimulationRepositoryImpl(
         return map.containsKey(id)
     }
 
-    override fun getAll(): List<Simulation> {
+    override fun getAll(): List<SimulationImpl> {
         return map.values.toList()
     }
 

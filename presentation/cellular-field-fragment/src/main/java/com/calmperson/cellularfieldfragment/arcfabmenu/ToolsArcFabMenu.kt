@@ -1,6 +1,5 @@
 package com.calmperson.cellularfieldfragment.arcfabmenu
 
-import android.util.Log
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -10,9 +9,6 @@ import com.calmperson.cellularfieldfragment.CellularFieldFragmentViewModel
 import com.calmperson.cellularfieldfragment.R
 import com.calmperson.cellularfieldfragment.databinding.CellularFieldFragmentBinding
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 
@@ -27,7 +23,7 @@ public class ToolsArcFabMenu(
     }
 
     public val pauseResumeButton: ButtonConfig = ButtonConfig(
-        iconId = if (viewModel.isRunning.value) R.drawable.pause else R.drawable.play,
+        iconId =  R.drawable.pause,
         onClick = {
             with(viewModel) {
                 //if (isRunning.value) stop() else start()
@@ -56,17 +52,7 @@ public class ToolsArcFabMenu(
     public val observeIsRunning: () -> Job = {
         fragment.viewLifecycleOwner.lifecycleScope.launch {
             fragment.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.isRunning
-                    .onEach { isRunning ->
-                        binding.toolsArcFabMenu.edit(
-                            index = 0,
-                            config = pauseResumeButton.copy(
-                                iconId = if (isRunning) R.drawable.pause else R.drawable.play,
-                                onClick = pauseResumeButton.onClick
-                            )
-                        )
-                    }.catch { Log.e(TAG, "", it) }
-                    .launchIn(this)
+
             }
         }
     }

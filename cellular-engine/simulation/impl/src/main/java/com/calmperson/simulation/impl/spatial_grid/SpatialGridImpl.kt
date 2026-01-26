@@ -1,12 +1,11 @@
-package com.calmperson.simulation.impl.grid
+package com.calmperson.simulation.impl.spatial_grid
 
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.texture.Texture
-import com.calmperson.simulation.api.grid.SpatialGrid
 import java.nio.ByteBuffer
 
-public class MutableSpatialGrid : SpatialGrid {
+public class SpatialGridImpl : MutableSpatialGrid {
 
     override val width: Int
     override val height: Int
@@ -45,18 +44,19 @@ public class MutableSpatialGrid : SpatialGrid {
         texture.destroy()
     }
 
-    public suspend fun put(xOffset: Int, yOffset: Int, width: Int, height: Int, buffer: ByteBuffer): Unit  {
+    public override suspend fun put(xOffset: Int, yOffset: Int, width: Int, height: Int, buffer: ByteBuffer): Unit  {
         texture.write(xOffset, yOffset, width, height, buffer)
     }
 
-    public suspend fun put(x: Int, y: Int, value: Byte): Unit {
+    public override suspend fun put(x: Int, y: Int, value: Byte): Unit {
         texture.write(x, y, value)
     }
 
-    public fun swap(with: MutableSpatialGrid): Unit {
+    fun swap(with: SpatialGridImpl) {
         val temp = texture
         texture = with.texture
         with.texture = temp
     }
+
 
 }

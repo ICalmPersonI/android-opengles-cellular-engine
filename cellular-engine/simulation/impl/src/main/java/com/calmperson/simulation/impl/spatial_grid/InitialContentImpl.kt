@@ -1,6 +1,6 @@
-package com.calmperson.simulation.impl.grid
+package com.calmperson.simulation.impl.spatial_grid
 
-import com.calmperson.simulation.api.grid.InitialContent
+import com.calmperson.simulation.api.spatial_grid.InitialContent
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin

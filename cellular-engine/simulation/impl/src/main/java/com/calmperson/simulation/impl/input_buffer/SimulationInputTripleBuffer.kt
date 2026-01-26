@@ -1,42 +1,28 @@
 package com.calmperson.simulation.impl.input_buffer
 
+import com.calmperson.simulation.api.simulation.input_buffer.SimulationInputBuffer
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
-import java.util.UUID
 
 public class SimulationInputTripleBuffer(
-    private val id: UUID,
-    factory: () -> MutableSimulationInputBuffer
-) : ThreadSafeTripleBuffer<SimulationInputBuffer, MutableSimulationInputBuffer>() {
+    factory: () -> SimulationInputBufferImpl
+) : ThreadSafeTripleBuffer<SimulationInputBuffer, SimulationInputBufferImpl>() {
 
-    override var active: MutableSimulationInputBuffer = factory()
-    override var pending: MutableSimulationInputBuffer = factory()
-    override val back: MutableSimulationInputBuffer = factory()
+    override var active: SimulationInputBufferImpl = factory()
+    override var pending: SimulationInputBufferImpl = factory()
+    override val back: SimulationInputBufferImpl = factory()
 
-    public fun clear() {
-        //pending.clear()
-        //back.clear()
+    fun clear() {
+        pending.clear()
+        back.clear()
         hasChanged.set(true)
     }
 
     override fun update() {
-        //pending.merge(back)
+        back.copy(pending)
         hasChanged.set(true)
     }
 
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is SimulationInputTripleBuffer) return false
-        return id == other.id
-    }
-
-    override fun hashCode(): Int {
-        return id.hashCode()
-    }
-
     override fun dispose() {
-        //this.active.dispose()
-        //this.pending.dispose()
-        //this.back.dispose()
     }
 
 }

@@ -10,7 +10,7 @@ import kotlin.math.min
 class SimulationFrameRenderer(
     private val rectFrame: RectFrame,
     private val shaderProgram: ShaderProgram
-) {
+) : Renderer {
 
     private companion object {
         const val LINE_COLOR_ALPHA = 0.4f
@@ -44,8 +44,9 @@ class SimulationFrameRenderer(
         rectFrame.draw()
     }
 
-    public suspend fun destroy() {
+    override suspend fun dispose() {
         rectFrame.destroy()
         shaderProgram.destroy()
     }
+
 }
