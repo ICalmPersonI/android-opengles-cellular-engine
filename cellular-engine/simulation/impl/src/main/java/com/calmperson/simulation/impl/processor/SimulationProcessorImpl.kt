@@ -8,12 +8,16 @@ import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.rule.Rule
 import com.calmperson.simulation.api.simulation.input_buffer.SimulationInputBuffer
+import com.calmperson.simulation.impl.processor.task.ApplyInputBufferTask
+import com.calmperson.simulation.impl.processor.task.ComputeTask
+import com.calmperson.simulation.impl.processor.task.SimulationProcessorTask
 import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import java.lang.Integer.min
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
@@ -52,7 +56,9 @@ public class SimulationProcessorImpl(
     private val fbo: FrameBufferObject = glObjectAllocator.createFrameBufferObject()
     private val gl3: Gl3 = glObjectAllocator.getGl3Object()
 
-    private val queue = ArrayDeque<SimulationProcessorTask>()
+    private var isHighPriorityQueueDirty = false
+    private val highPriorityQueue = ArrayDeque<SimulationProcessorTask>()
+    private val lowPriorityQueue = ArrayDeque<ComputeTask<*>>()
     private val isActive = HashMap<UUID, Boolean>()
 
     private var isLoopRunning: Boolean = false
@@ -61,7 +67,10 @@ public class SimulationProcessorImpl(
     private var delayMs: AtomicLong = AtomicLong(BASE_DELAY)
 
     override suspend fun <T : MutableSpatialGrid> start(
-        id: UUID, spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>, rule: Rule, tileSize: Int
+        id: UUID,
+        spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
+        rule: Rule,
+        tileSize: Int
     ) = withContext(glContextExecutor.dispatcher) {
             if (isActive[id] ?: false) return@withContext
             val task = ComputeTask(
@@ -74,12 +83,12 @@ public class SimulationProcessorImpl(
                 tileSize = tileSize,
                 start = System.currentTimeMillis(),
             )
-            queue.addLast(task)
+            lowPriorityQueue.addLast(task)
 
             isActive[id] = true
 
             if (!isLoopRunning) {
-                job = createLoop()
+                job = launchLoop()
             }
     }
 
@@ -87,8 +96,20 @@ public class SimulationProcessorImpl(
         id: UUID,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         inputBuffer: SimulationInputBuffer,
+        tileSize: Int
     ): Job = glContextExecutor.run {
-        val task = ApplyInputBufferTask(
+        val task1 = ComputeTask(
+            id = id,
+            spatialGridTripleBuffer = spatialGridTripleBuffer,
+            shaderProgram = glObjectAllocator.createShaderProgram(
+                vertexShader = VERTEX_SHADER,
+                fragmentShader = COPY_FRAGMENT_SHADER
+            ),
+            tileSize = tileSize,
+            start = System.currentTimeMillis(),
+        )
+
+        val task2 = ApplyInputBufferTask(
             id = id,
             spatialGridTripleBuffer = spatialGridTripleBuffer,
             inputBuffer = inputBuffer,
@@ -97,10 +118,13 @@ public class SimulationProcessorImpl(
                 fragmentShader = COPY_FRAGMENT_SHADER
             )
         )
-        queue.addLast(task)
+        highPriorityQueue.addLast(task1)
+        highPriorityQueue.addLast(task2)
+
+        isHighPriorityQueueDirty = true
 
         if (!isLoopRunning) {
-            job = createLoop()
+            job = launchLoop()
         }
     }
 
@@ -128,7 +152,10 @@ public class SimulationProcessorImpl(
 
             fullscreenQuad.destroy()
             fbo.destroy()
-            for (task in queue) {
+            for (task in highPriorityQueue) {
+                task.destroy()
+            }
+            for (task in lowPriorityQueue) {
                 task.destroy()
             }
         }
@@ -136,59 +163,76 @@ public class SimulationProcessorImpl(
         glContextExecutor.destroy()
     }
 
-    private fun createLoop(): Job = glContextExecutor.run {
+    private fun launchLoop(): Job = glContextExecutor.run {
         isLoopRunning = true
         fbo.bind()
         fullscreenQuad.bind()
 
-        while (queue.isNotEmpty() && isLoopRunning) {
-            var size = queue.size
-            while (size-- > 0) {
-
-                val task = queue.removeFirst()
-                if (task is ComputeTask<*> && !(isActive[task.id] ?: false)) {
-                    task.destroy()
-                    continue
-                }
-
-                if (task.fence?.isComplete() ?: true) {
-                    when (task) {
-                        is ComputeTask<*> -> {
-                            if (task.fence != null) {
-                                task.spatialGridTripleBuffer.update()
-                                //Logger.info { "${System.currentTimeMillis() - task.start}ms" }
-                            }
-                            execute(task)
-                        }
-                        is ApplyInputBufferTask<*> -> {
-                            if (task.fence == null) {
-                                execute(task)
-                            } else {
-                                val back = task.spatialGridTripleBuffer.back
-
-                                back.bind()
-                                task.inputBuffer.apply(back)
-                                val fence = glObjectAllocator.createFence()
-                                fence.isComplete(100)
-                                fence.destroy()
-
-                                task.spatialGridTripleBuffer.update()
-                                continue
-                            }
-                        }
-                    }
-                }
-
-                queue.addLast(task)
+        while ((lowPriorityQueue.isNotEmpty() || highPriorityQueue.isNotEmpty()) && isLoopRunning) {
+            if (isHighPriorityQueueDirty) {
+                isHighPriorityQueueDirty = false
+                processHighPriorityQueue()
+                continue
             }
+            processLowPriorityQueue()
 
+            yield()
             delay(delayMs.get())
         }
 
         isLoopRunning = false
     }
 
-    private suspend fun execute(task: ComputeTask<*>) {
+    private suspend fun processHighPriorityQueue() {
+        while (highPriorityQueue.isNotEmpty()) {
+            val task = highPriorityQueue.removeFirst()
+
+            if (task.fence?.isComplete() ?: false) {
+                task.destroy()
+                if (task is ApplyInputBufferTask<*> && !(isActive[task.id] ?: false)) {
+                    task.spatialGridTripleBuffer.update()
+                }
+                continue
+            }
+
+            if (task.fence == null) {
+                when (task) {
+                    is ComputeTask<*> -> {
+                        solve(task)
+                    }
+                    is ApplyInputBufferTask<*> -> {
+                        solve(task)
+                    }
+                }
+            }
+
+            highPriorityQueue.addFirst(task)
+        }
+    }
+
+    private suspend fun processLowPriorityQueue() {
+        var size = lowPriorityQueue.size
+        while (size-- > 0) {
+
+            val task = lowPriorityQueue.removeFirst()
+            if (!(isActive[task.id] ?: false)) {
+                task.destroy()
+                continue
+            }
+
+            if (task.fence?.isComplete() ?: true) {
+                if (task.fence != null) {
+                    task.spatialGridTripleBuffer.update()
+                    //Logger.info { "${System.currentTimeMillis() - task.start}ms" }
+                }
+                solve(task)
+            }
+
+            lowPriorityQueue.addLast(task)
+        }
+    }
+
+    private suspend fun solve(task: ComputeTask<*>) {
         val read = task.spatialGridTripleBuffer.getCurrentReadBuffer()
         val back = task.spatialGridTripleBuffer.back
 
@@ -225,19 +269,11 @@ public class SimulationProcessorImpl(
         task.start = System.currentTimeMillis()
     }
 
-
-    private suspend fun execute(task: ApplyInputBufferTask<*>) {
-        val read = task.spatialGridTripleBuffer.getCurrentReadBuffer()
+    private suspend fun solve(task: ApplyInputBufferTask<*>) {
         val back = task.spatialGridTripleBuffer.back
 
         back.bind()
-        back.attach(fbo)
-
-        read.bind()
-        task.shaderProgram.bind()
-        task.shaderProgram.setUniform1i(U_VALUES, 0)
-        gl3.glViewport(0f, 0f, read.width.toFloat(), read.height.toFloat())
-        fullscreenQuad.draw()
+        task.inputBuffer.apply(back)
 
         task.fence?.destroy()
         task.fence = glObjectAllocator.createFence()

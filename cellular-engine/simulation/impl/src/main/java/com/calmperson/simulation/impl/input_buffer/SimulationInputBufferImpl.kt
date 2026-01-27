@@ -8,11 +8,11 @@ import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap
 
 class SimulationInputBufferImpl(
-    private val tileSize: TileSize,
+    override val tileSize: TileSize,
     private val widthInTiles: Int,
     private val heightInTiles: Int,
     private val capacity: Int
-) : SimulationInputBuffer, MutableSimulationInputBuffer {
+) : MutableSimulationInputBuffer {
 
     private companion object {
         private const val INPUT_BUFFER_LOAD_FACTOR = 0.75f

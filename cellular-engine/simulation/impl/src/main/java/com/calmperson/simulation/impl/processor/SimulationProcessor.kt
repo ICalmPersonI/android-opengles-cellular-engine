@@ -18,7 +18,8 @@ public interface SimulationProcessor {
     public fun <T : MutableSpatialGrid> applyInputBuffer(
         id: UUID,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
-        inputBuffer: SimulationInputBuffer
+        inputBuffer: SimulationInputBuffer,
+        tileSize: Int
     ): Job
     public suspend fun isRunning(id: UUID): Boolean
     public suspend fun stop(id: UUID)

@@ -8,6 +8,7 @@ import com.calmperson.simulation.impl.processor.SimulationProcessor
 import com.calmperson.simulation.api.rule.Rule
 import com.calmperson.simulation.api.simulation.Simulation
 import com.calmperson.simulation.api.simulation.SimulationManager
+import com.calmperson.simulation.api.simulation.input_buffer.SimulationInputBuffer
 import com.calmperson.simulation.impl.input_buffer.SimulationInputBufferTripleBufferFactory
 import com.calmperson.simulation.api.tile.TileSize
 import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
@@ -83,11 +84,13 @@ public class SimulationManagerImpl(
         repository.getAll().filterNot {
             it.inputTripleBuffer.back.isEmpty()
         }.forEach {
-            val copy = it.inputTripleBuffer.back.copy()
+            val copy: SimulationInputBuffer = it.inputTripleBuffer.back.copy()
             simulationProcessor.applyInputBuffer(
-                it.id,
-                it.spatialGridTripleBuffer,
-                copy
+                id = it.id,
+                spatialGridTripleBuffer = it.spatialGridTripleBuffer,
+                inputBuffer = copy,
+                tileSize = copy.tileSize.size
+
             )
 
             (it.inputTripleBuffer as SimulationInputTripleBuffer).clear()
