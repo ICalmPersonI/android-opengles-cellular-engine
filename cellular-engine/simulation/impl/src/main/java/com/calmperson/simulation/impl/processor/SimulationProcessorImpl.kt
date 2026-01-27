@@ -112,11 +112,7 @@ public class SimulationProcessorImpl(
         val task2 = ApplyInputBufferTask(
             id = id,
             spatialGridTripleBuffer = spatialGridTripleBuffer,
-            inputBuffer = inputBuffer,
-            shaderProgram = glObjectAllocator.createShaderProgram(
-                vertexShader = VERTEX_SHADER,
-                fragmentShader = COPY_FRAGMENT_SHADER
-            )
+            inputBuffer = inputBuffer
         )
         highPriorityQueue.addLast(task1)
         highPriorityQueue.addLast(task2)
