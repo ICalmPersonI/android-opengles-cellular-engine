@@ -8,6 +8,7 @@ import com.calmperson.layout.impl.aabbtree.AABBTree
 import com.calmperson.layout.impl.aabbtree.DynamicAABBTree
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
@@ -39,7 +40,7 @@ public class SimulationBoundsManagerImpl(
         val aabbTree = aabbTreeTripleBuffer.back
         aabbTree.resolveCollisionAndInsert(bounds)
 
-        aabbTreeTripleBuffer.update()
+        runBlocking { aabbTreeTripleBuffer.update() }
 
         repository.put(bounds)
     }
@@ -63,7 +64,7 @@ public class SimulationBoundsManagerImpl(
             tempBounds.right, tempBounds.bottom
         )
         if (res) {
-            aabbTreeTripleBuffer.update()
+            runBlocking { aabbTreeTripleBuffer.update() }
         }
     }
 
@@ -103,7 +104,7 @@ public class SimulationBoundsManagerImpl(
         aabbTreeTripleBuffer.update()
     }
 
-    public override fun swapTripleBuffer() {
+    public override suspend fun swapTripleBuffer() {
         aabbTreeTripleBuffer.swap()
     }
 

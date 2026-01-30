@@ -75,7 +75,7 @@ public class CellularFieldFragmentViewModel @Inject constructor(
             id
         }
 
-        val id1 = simulationFactory(0, 0, 2000, 2000, rule)
+        val id1 = simulationFactory(0, 0, 1000, 1000, rule)
         /*
         val simulation = simulationManager.get(id1)!!
         simulation.collectStatistics { genNumber, currGenDur, avgGenDur, stateCount ->
@@ -98,6 +98,7 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         val id8 = simulationFactory(200, 200, 2046, 2046, rule)
 
          */
+
 
 
         /*

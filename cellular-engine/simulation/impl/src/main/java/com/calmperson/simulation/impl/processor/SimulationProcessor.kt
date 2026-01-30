@@ -1,7 +1,7 @@
 package com.calmperson.simulation.impl.processor
 
 import com.calmperson.simulation.api.rule.Rule
-import com.calmperson.simulation.api.simulation.input_buffer.SimulationInputBuffer
+import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
@@ -18,7 +18,7 @@ public interface SimulationProcessor {
     public fun <T : MutableSpatialGrid> applyInputBuffer(
         id: UUID,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
-        inputBuffer: SimulationInputBuffer,
+        inputBuffer: SpatialGridInputBuffer,
         tileSize: Int
     ): Job
     public suspend fun isRunning(id: UUID): Boolean

@@ -1,5 +1,6 @@
 package com.calmperson.simulation.api.tile
 
+import kotlin.math.ceil
 import kotlin.math.ln
 
 class TileSize {
@@ -19,4 +20,9 @@ class TileSize {
         this.flatSize = size * size
         this.flatLog2 = log2 * log2
     }
+
+    fun sizeInTiles(size: Int): Int {
+        return ceil(size / this.size.toDouble()).toInt()
+    }
+
 }

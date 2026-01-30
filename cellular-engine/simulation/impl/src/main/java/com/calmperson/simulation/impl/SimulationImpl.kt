@@ -3,17 +3,18 @@ package com.calmperson.simulation.impl
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.rule.Rule
 import com.calmperson.simulation.api.simulation.Simulation
-import com.calmperson.simulation.api.simulation.input_buffer.SimulationInputBuffer
+import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
 import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
-import com.calmperson.simulation.impl.input_buffer.SimulationInputBufferImpl
+import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputBufferImpl
 import com.calmperson.simulation.impl.spatial_grid.SpatialGridImpl
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
+import kotlinx.coroutines.runBlocking
 import java.util.UUID
 
 public class SimulationImpl(
     override val id: UUID,
     override val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>,
-    override val inputTripleBuffer: ThreadSafeTripleBuffer<SimulationInputBuffer, SimulationInputBufferImpl>,
+    override val spatialGridInputTripleBuffer: ThreadSafeTripleBuffer<SpatialGridInputBuffer, SpatialGridInputBufferImpl>,
     override val cellStateRegistry: CellStateRegistryImpl,
     private val statisticsBroadcast: SimulationStatisticsBroadcast,
     private var _rule: Rule
@@ -28,7 +29,7 @@ public class SimulationImpl(
 
 
     public override fun putCells(centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
-        val back = inputTripleBuffer.back
+        val back = spatialGridInputTripleBuffer.back
 
         val startY = centerY - radius
         val startX = centerX - radius
@@ -45,12 +46,12 @@ public class SimulationImpl(
             y++
         }
 
-        inputTripleBuffer.update()
+        runBlocking { spatialGridInputTripleBuffer.update() }
         return true
     }
 
     public override fun dispose() {
-        inputTripleBuffer.dispose()
+        spatialGridInputTripleBuffer.dispose()
         spatialGridTripleBuffer.dispose()
         System.gc()
     }

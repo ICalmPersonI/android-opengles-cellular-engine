@@ -29,6 +29,14 @@ namespace open_gl {
             }
         }
 
+        void read(GLint x_offset, GLint y_offset, GLsizei width, GLsizei height, GLenum format, GLenum type, void* buffer) const {
+            glReadPixels(x_offset, y_offset, width, height, format, type, buffer);
+        }
+
+        void copy(GLint src_x, GLint src_y, GLint dst_x, GLint dst_y, GLint width, GLint height) const {
+            glCopyTexSubImage2D(GL_TEXTURE_2D, 0, dst_x, dst_y, src_x, src_y, width, height);
+        }
+
         void fill(uint8_t value) const {
             glClearBufferfi(GL_R8UI, 0, 1, value);
         }

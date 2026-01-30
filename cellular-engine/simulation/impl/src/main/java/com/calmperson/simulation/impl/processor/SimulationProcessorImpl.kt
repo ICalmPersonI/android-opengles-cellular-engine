@@ -7,7 +7,7 @@ import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.rule.Rule
-import com.calmperson.simulation.api.simulation.input_buffer.SimulationInputBuffer
+import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
 import com.calmperson.simulation.impl.processor.task.ApplyInputBufferTask
 import com.calmperson.simulation.impl.processor.task.ComputeTask
 import com.calmperson.simulation.impl.processor.task.SimulationProcessorTask
@@ -18,7 +18,6 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
-import java.lang.Integer.min
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 
@@ -48,7 +47,6 @@ public class SimulationProcessorImpl(
         }
         """
 
-        private const val U_VALUES = "u_values"
         private const val BASE_DELAY = 10L
     }
 
@@ -56,9 +54,9 @@ public class SimulationProcessorImpl(
     private val fbo: FrameBufferObject = glObjectAllocator.createFrameBufferObject()
     private val gl3: Gl3 = glObjectAllocator.getGl3Object()
 
-    private var isHighPriorityQueueDirty = false
     private val highPriorityQueue = ArrayDeque<SimulationProcessorTask>()
     private val lowPriorityQueue = ArrayDeque<ComputeTask<*>>()
+
     private val isActive = HashMap<UUID, Boolean>()
 
     private var isLoopRunning: Boolean = false
@@ -76,6 +74,10 @@ public class SimulationProcessorImpl(
             val task = ComputeTask(
                 id = id,
                 spatialGridTripleBuffer = spatialGridTripleBuffer,
+                gl3 = gl3,
+                fbo = fbo,
+                fullscreenQuad = fullscreenQuad,
+                fenceFactory = { glObjectAllocator.createFence() },
                 shaderProgram = glObjectAllocator.createShaderProgram(
                     vertexShader = VERTEX_SHADER,
                     fragmentShader = rule.fragmentShader
@@ -95,12 +97,16 @@ public class SimulationProcessorImpl(
     override fun <T : MutableSpatialGrid> applyInputBuffer(
         id: UUID,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
-        inputBuffer: SimulationInputBuffer,
+        inputBuffer: SpatialGridInputBuffer,
         tileSize: Int
     ): Job = glContextExecutor.run {
         val task1 = ComputeTask(
             id = id,
             spatialGridTripleBuffer = spatialGridTripleBuffer,
+            gl3 = gl3,
+            fbo = fbo,
+            fullscreenQuad = fullscreenQuad,
+            fenceFactory = { glObjectAllocator.createFence() },
             shaderProgram = glObjectAllocator.createShaderProgram(
                 vertexShader = VERTEX_SHADER,
                 fragmentShader = COPY_FRAGMENT_SHADER
@@ -111,13 +117,13 @@ public class SimulationProcessorImpl(
 
         val task2 = ApplyInputBufferTask(
             id = id,
+            tileSize = tileSize,
             spatialGridTripleBuffer = spatialGridTripleBuffer,
-            inputBuffer = inputBuffer
+            inputBuffer = inputBuffer,
+            fenceFactory = { glObjectAllocator.createFence() },
         )
-        highPriorityQueue.addLast(task1)
-        highPriorityQueue.addLast(task2)
-
-        isHighPriorityQueueDirty = true
+        highPriorityQueue.addFirst(task2)
+        highPriorityQueue.addFirst(task1)
 
         if (!isLoopRunning) {
             job = launchLoop()
@@ -148,6 +154,7 @@ public class SimulationProcessorImpl(
 
             fullscreenQuad.destroy()
             fbo.destroy()
+
             for (task in highPriorityQueue) {
                 task.destroy()
             }
@@ -164,12 +171,14 @@ public class SimulationProcessorImpl(
         fbo.bind()
         fullscreenQuad.bind()
 
-        while ((lowPriorityQueue.isNotEmpty() || highPriorityQueue.isNotEmpty()) && isLoopRunning) {
-            if (isHighPriorityQueueDirty) {
-                isHighPriorityQueueDirty = false
+        while ((highPriorityQueue.isNotEmpty() || lowPriorityQueue.isNotEmpty()) && isLoopRunning) {
+            if (highPriorityQueue.isNotEmpty()) {
+                val tasks = suspendLowPriorityQueue()
                 processHighPriorityQueue()
+                resumeLowPriorityQueue(tasks)
                 continue
             }
+
             processLowPriorityQueue()
 
             yield()
@@ -185,7 +194,7 @@ public class SimulationProcessorImpl(
 
             if (task.fence?.isComplete() ?: false) {
                 task.destroy()
-                if (task is ApplyInputBufferTask<*> && !(isActive[task.id] ?: false)) {
+                if (task is ApplyInputBufferTask<*>) {
                     task.spatialGridTripleBuffer.update()
                 }
                 continue
@@ -194,10 +203,10 @@ public class SimulationProcessorImpl(
             if (task.fence == null) {
                 when (task) {
                     is ComputeTask<*> -> {
-                        solve(task)
+                        task.solve()
                     }
                     is ApplyInputBufferTask<*> -> {
-                        solve(task)
+                        task.solve()
                     }
                 }
             }
@@ -211,6 +220,7 @@ public class SimulationProcessorImpl(
         while (size-- > 0) {
 
             val task = lowPriorityQueue.removeFirst()
+
             if (!(isActive[task.id] ?: false)) {
                 task.destroy()
                 continue
@@ -221,58 +231,35 @@ public class SimulationProcessorImpl(
                     task.spatialGridTripleBuffer.update()
                     //Logger.info { "${System.currentTimeMillis() - task.start}ms" }
                 }
-                solve(task)
+                task.solve()
             }
 
             lowPriorityQueue.addLast(task)
         }
     }
 
-    private suspend fun solve(task: ComputeTask<*>) {
-        val read = task.spatialGridTripleBuffer.getCurrentReadBuffer()
-        val back = task.spatialGridTripleBuffer.back
-
-        val width = read.width
-        val height = read.height
-
-        back.bind()
-        back.attach(fbo)
-
-        read.bind()
-        task.shaderProgram.bind()
-        task.shaderProgram.setUniform1i(U_VALUES, 0)
-
-        val tileSize = task.tileSize
-        val tilesWidth = (width + tileSize - 1) / tileSize
-        val tilesHeight = (height + tileSize - 1) / tileSize
-        for (tileX in 0 until tilesWidth) {
-            for (tileY in 0 until tilesHeight) {
-                val x = tileX * tileSize
-                val y = tileY * tileSize
-                val tileWidth = min(tileSize, width - x)
-                val tileHeight = min(tileSize, height - y)
-
-                gl3.glViewport(
-                    x.toFloat(), y.toFloat(),
-                    tileWidth.toFloat(), tileHeight.toFloat()
-                )
-                fullscreenQuad.draw()
+    private suspend fun suspendLowPriorityQueue(): List<ComputeTask<*>> {
+        val tasks = mutableListOf<ComputeTask<*>>()
+        while (lowPriorityQueue.isNotEmpty()) {
+            val task = lowPriorityQueue.removeFirst()
+            isActive[task.id] = false
+            if (task.fence?.isComplete() ?: true) {
+                tasks.add(task)
+                task.fence?.destroy()
+                task.fence = null
+                continue
             }
+            lowPriorityQueue.addLast(task)
         }
 
-        task.fence?.destroy()
-        task.fence = glObjectAllocator.createFence()
-        task.start = System.currentTimeMillis()
+        return tasks
     }
 
-    private suspend fun solve(task: ApplyInputBufferTask<*>) {
-        val back = task.spatialGridTripleBuffer.back
-
-        back.bind()
-        task.inputBuffer.apply(back)
-
-        task.fence?.destroy()
-        task.fence = glObjectAllocator.createFence()
+    private fun resumeLowPriorityQueue(tasks: List<ComputeTask<*>>) {
+        for (task in tasks) {
+            isActive[task.id] = true
+            lowPriorityQueue.addLast(task)
+        }
     }
 
 }

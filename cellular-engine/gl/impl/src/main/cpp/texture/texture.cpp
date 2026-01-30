@@ -1,31 +1,43 @@
 #include "texture.h"
 #include <jni.h>
 
-GLint cast_internal_format(jint format) {
-    switch (format) {
-        case 0: return GL_R8UI;
-        case 1: return GL_RGBA8UI;
-    }
-    throw std::runtime_error("Invalid texture internal format.");
-}
-
-GLenum cast_format(jint format) {
-    switch (format) {
-        case 0: return GL_RED_INTEGER;
-        case 1: return GL_RGBA_INTEGER;
-    }
-    throw std::runtime_error("Invalid texture format.");
-}
-
 extern "C"
 JNIEXPORT jlong JNICALL
 Java_com_calmperson_impl_gl_texture_TextureImpl_create(
         JNIEnv *env, jobject thiz,
         jint width, jint height, jint internal_format, jint format
 ) {
-    GLint txt_internal_format = cast_internal_format(internal_format);
-    GLenum txt_format = cast_format(format);
-    return reinterpret_cast<jlong>(new open_gl::Texture(width, height, txt_internal_format, txt_format));
+    GLint _internal_format;
+    switch (internal_format) {
+        case 0: {
+            _internal_format = GL_R8UI;
+            break;
+        }
+        case 1: {
+            _internal_format = GL_RGBA8UI;
+            break;
+        }
+        default: {
+            throw std::runtime_error("Invalid texture internal format.");
+        }
+    }
+
+    GLenum _format;
+    switch (format) {
+        case 0: {
+            _format = GL_RED_INTEGER;
+            break;
+        }
+        case 1: {
+            _format = GL_RGBA_INTEGER;
+            break;
+        }
+        default: {
+            throw std::runtime_error("Invalid texture format.");
+        }
+    }
+
+    return reinterpret_cast<jlong>(new open_gl::Texture(width, height, _internal_format, _format));
 }
 
 extern "C"
@@ -38,6 +50,15 @@ extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_texture_TextureImpl_bindIndex(JNIEnv *env, jobject thiz, jlong handle, jint index) {
     reinterpret_cast<open_gl::Texture*>(handle)->bind(static_cast<int32_t>(index));
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_texture_TextureImpl_applyPbo(
+        JNIEnv *env, jobject thiz, jlong handle,
+        jint start_x, jint start_y, jint width, jint height
+) {
+    reinterpret_cast<open_gl::Texture*>(handle)->apply_pbo(start_x, start_y, width, height);
 }
 
 extern "C"

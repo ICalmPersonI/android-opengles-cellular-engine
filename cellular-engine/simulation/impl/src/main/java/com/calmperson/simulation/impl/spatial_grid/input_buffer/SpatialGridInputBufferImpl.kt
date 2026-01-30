@@ -1,18 +1,18 @@
-package com.calmperson.simulation.impl.input_buffer
+package com.calmperson.simulation.impl.spatial_grid.input_buffer
 
-import com.calmperson.simulation.api.simulation.input_buffer.SimulationInputBuffer
+import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.tile.TileSize
 import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
 import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap
 
-class SimulationInputBufferImpl(
+class SpatialGridInputBufferImpl(
     override val tileSize: TileSize,
     private val widthInTiles: Int,
     private val heightInTiles: Int,
     private val capacity: Int
-) : MutableSimulationInputBuffer {
+) : MutableSpatialGridInputBuffer {
 
     private companion object {
         private const val INPUT_BUFFER_LOAD_FACTOR = 0.75f
@@ -42,17 +42,9 @@ class SimulationInputBufferImpl(
                 val tile: ByteArray? = tiles[tileIndex]
                 if (tile == null) continue
 
-                for (i in 0 until tileSize.flatSize) {
-                    val value = tile[i]
-                    if (value == CellStateRegistryImpl.EMPTY_CELL_STATE) continue
-
-                    val localX = i % tileSize.size
-                    val localY = i / tileSize.size
-
-                    val x = tileX * tileSize.size + localX
-                    val y = tileY * tileSize.size + localY
-                    spatialGrid.put(x, y, value)
-                }
+                val xOffset = tileX * tileSize.size
+                val yOffset = tileY * tileSize.size
+                spatialGrid.put(xOffset, yOffset, tile)
             }
         }
     }
@@ -75,7 +67,7 @@ class SimulationInputBufferImpl(
         tile[cellIndex] = value
     }
 
-    fun copy(to: SimulationInputBufferImpl) {
+    fun copy(to: SpatialGridInputBufferImpl) {
         to.clear()
 
         for ((tileIndex, tile) in tiles.int2ObjectEntrySet()) {
@@ -88,14 +80,14 @@ class SimulationInputBufferImpl(
         isDirty.fill(true)
     }
 
-    override fun copy(): SimulationInputBuffer {
-        val buffer = SimulationInputBufferImpl(tileSize, widthInTiles, heightInTiles, capacity)
+    override fun copy(): SpatialGridInputBuffer {
+        val buffer = SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, capacity)
         copy(buffer)
         return buffer
     }
 
     private fun createTile(): ByteArray {
-        return ByteArray(tileSize.flatSize) { i -> CellStateRegistryImpl.EMPTY_CELL_STATE }
+        return ByteArray(tileSize.flatSize) { i -> CellStateRegistryImpl.EMPTY_CELL_STATE_ID.toByte() }
     }
 
 }

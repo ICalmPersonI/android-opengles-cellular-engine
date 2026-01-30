@@ -49,3 +49,9 @@ Java_com_calmperson_impl_gl_Gl3Impl_getMaxTextureSize(JNIEnv *env, jobject thiz)
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTextureSize);
     return static_cast<jint>(maxTextureSize);
 }
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_Gl3Impl_glFinish(JNIEnv *env, jobject thiz) {
+    glFinish();
+}

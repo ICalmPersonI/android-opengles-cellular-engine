@@ -37,6 +37,11 @@ class ShaderProgramImpl(
         setUniform2i(handle, key, v1, v2)
     }
 
+    override suspend fun setUniform1ui(key: String, v1: Int) {
+        assertInitialized<ShaderProgram>()
+        setUniform1ui(handle, key, v1)
+    }
+
     override suspend fun setUniform1f(key: String, v1: Float) {
         assertInitialized<ShaderProgram>()
         setUniform1f(handle, key, v1)
@@ -64,6 +69,7 @@ class ShaderProgramImpl(
     private external fun bind(handle: Long)
     private external fun setUniform1i(handle: Long, key: String, v1: Int)
     private external fun setUniform2i(handle: Long, key: String, v1: Int, v2: Int)
+    private external fun setUniform1ui(handle: Long, key: String, v1: Int)
     private external fun setUniform1f(handle: Long, key: String, v1: Float)
     private external fun setUniform2f(handle: Long, key: String, v1: Float, v2: Float)
     private external fun setUniform4f(handle: Long, key: String, v1: Float, v2: Float, v3: Float, v4: Float)

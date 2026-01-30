@@ -13,9 +13,6 @@ public class CellStateRegistryImpl implements CellStateRegistry {
     public static final int EMPTY_CELL_STATE_ID = 255;
     public static final int CELL_STATES_NUMBER = 256;
 
-    public static final byte DEFAULT_DEAD_CELL_STATE = 0;
-    public static final byte EMPTY_CELL_STATE = (byte) EMPTY_CELL_STATE_ID;
-
     private volatile Color[] colors = new Color[CELL_STATES_NUMBER];
 
     public CellStateRegistryImpl() {

@@ -19,7 +19,7 @@ import com.calmperson.impl.gl.shader_program.ShaderProgramImpl
 import com.calmperson.impl.gl.texture.TextureImpl
 
 class GlObjectAllocatorImpl : GlObjectAllocator {
-    
+
     override fun createTexture(width: Int, height: Int, internalFormat: Texture.InternalFormat, format: Texture.Format): Texture  {
         return TextureImpl(width, height, internalFormat, format)
     }

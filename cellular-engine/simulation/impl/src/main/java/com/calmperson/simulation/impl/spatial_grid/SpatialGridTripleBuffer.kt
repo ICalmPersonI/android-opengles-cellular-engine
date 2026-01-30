@@ -3,6 +3,7 @@ package com.calmperson.simulation.impl.spatial_grid
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
+import kotlinx.coroutines.sync.withLock
 
 public class SpatialGridTripleBuffer(
     private val glContextExecutor: OffRenderGlContextExecutor,
@@ -13,7 +14,7 @@ public class SpatialGridTripleBuffer(
     override var pending: SpatialGridImpl = factory.invoke()
     override val back: SpatialGridImpl = factory.invoke()
 
-    override fun update() {
+    override suspend fun update() = mutex.withLock {
         back.swap(pending)
         hasChanged.set(true)
     }

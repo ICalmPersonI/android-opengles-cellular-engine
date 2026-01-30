@@ -26,11 +26,63 @@ Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_attachTe
 }
 
 extern "C"
-JNIEXPORT jobject JNICALL
+JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_read(
-        JNIEnv *env, jobject thiz,jlong handle
+        JNIEnv *env, jobject thiz, jlong handle,
+        jint x_offset, jint y_offset,
+        jint width, jint height,
+        jint format, jint type,
+        jobject buffer
 ) {
-    // TODO: implement read()
+    GLenum _type;
+    switch (type) {
+        case 0: {
+            _type = GL_UNSIGNED_INT;
+            break;
+        }
+        default: {
+            throw std::runtime_error("Invalid type.");
+        }
+    }
+
+    GLenum _format;
+    switch (format) {
+        case 0: {
+            _format = GL_RED_INTEGER;
+            break;
+        }
+        case 1: {
+            _format = GL_RGBA_INTEGER;
+            break;
+        }
+        default: {
+            throw std::runtime_error("Invalid format.");
+        }
+    }
+
+    auto* buffer_ptr = (uint32_t*) env->GetDirectBufferAddress(buffer);
+    reinterpret_cast<open_gl::FrameBufferObject*>(handle)->read(
+            static_cast<GLint>(x_offset), static_cast<GLint>(y_offset),
+            static_cast<GLsizei>(width), static_cast<GLsizei>(height),
+            _format, _type,
+            buffer_ptr
+    );
+}
+
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_copy(
+        JNIEnv *env, jobject thiz, jlong handle,
+        jint src_x, jint src_y,
+        jint dst_x, jint dst_y,
+        jint width, jint height
+) {
+    reinterpret_cast<open_gl::FrameBufferObject*>(handle)->copy(
+       static_cast<GLint>(src_x),static_cast<GLint>(src_y),
+       static_cast<GLint>(dst_x),static_cast<GLint>(dst_y),
+       static_cast<GLint>(width),static_cast<GLint>(height)
+    );
 }
 
 extern "C"

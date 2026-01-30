@@ -8,8 +8,8 @@ import java.nio.ByteBuffer
 public class TextureImpl(
     override val width: Int,
     override val height: Int,
-    private val internalFormat: Texture.InternalFormat,
-    private val format: Texture.Format
+    override val internalFormat: Texture.InternalFormat,
+    override val format: Texture.Format
 ) : Texture {
 
     companion object {
@@ -45,6 +45,11 @@ public class TextureImpl(
         bindIndex(handle, index)
     }
 
+    override suspend fun applyPbo(startX: Int, startY: Int, width: Int, height: Int) {
+        assertInitialized<Texture>()
+        applyPbo(handle, startX, startY, width, height)
+    }
+
     override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer) {
         assertInitialized<Texture>()
         write(handle, startX, startY, width, height, buffer)
@@ -68,6 +73,7 @@ public class TextureImpl(
     private external fun create(width: Int, height: Int, internalFormat: Int, format: Int): Long
     private external fun bind(handle: Long)
     private external fun bindIndex(handle: Long, index: Int)
+    private external fun applyPbo(handle: Long, startX: Int, startY: Int, width: Int, height: Int)
     private external fun write(handle: Long, startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
     private external fun writeJavaArray(handle: Long, startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray)
     private external fun writeValue(handle: Long, x: Int, y: Int, value: Byte)

@@ -68,7 +68,7 @@ namespace open_gl {
             glUseProgram(program);
         }
 
-        inline void set_uniform_i(const std::string& key, int32_t v) const {
+        inline void set_uniform_i(const std::string& key, GLint v) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             if (loc == -1) {
                 throw std::runtime_error("Field with name '" + key + "' has not been found.");
@@ -76,7 +76,15 @@ namespace open_gl {
             glUniform1i(loc, v);
         }
 
-        inline void set_uniform_f(const std::string& key, float v) const {
+        inline void set_uniform_ui(const std::string& key, GLuint v) const {
+            GLint loc = glGetUniformLocation(program, key.c_str());
+            if (loc == -1) {
+                throw std::runtime_error("Field with name '" + key + "' has not been found.");
+            }
+            glUniform1ui(loc, v);
+        }
+
+        inline void set_uniform_f(const std::string& key, GLfloat v) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             if (loc == -1) {
                 throw std::runtime_error("Field with name '" + key + "' has not been found.");
@@ -84,7 +92,7 @@ namespace open_gl {
             glUniform1f(loc, v);
         }
 
-        inline void set_uniform_2f(const std::string& key, float v0, float v1) const {
+        inline void set_uniform_2f(const std::string& key, GLfloat v0, GLfloat v1) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             if (loc == -1) {
                 throw std::runtime_error("Field with name '" + key + "' has not been found.");
@@ -92,7 +100,7 @@ namespace open_gl {
             glUniform2f(loc, v0, v1);
         }
 
-        inline void set_uniform_2i(const std::string& key, int32_t v0, int32_t v1) const {
+        inline void set_uniform_2i(const std::string& key, GLint v0, GLint v1) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             if (loc == -1) {
                 throw std::runtime_error("Field with name '" + key + "' has not been found.");
@@ -100,12 +108,12 @@ namespace open_gl {
             glUniform2i(loc, v0, v1);
         }
 
-        inline void set_uniform_4f(const std::string& key, const glm::vec4& vec4) const {
+        inline void set_uniform_4f(const std::string& key, GLfloat v0, GLfloat v1, GLfloat v2, GLfloat v3) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             if (loc == -1) {
                 throw std::runtime_error("Field with name '" + key + "' has not been found.");
             }
-            glUniform4f(loc, vec4.r, vec4.g, vec4.b, vec4.a);
+            glUniform4f(loc, v0, v1, v2, v3);
         }
 
         inline void set_uniform_proj_mat(const std::string& key, const glm::mat4& proj) const {

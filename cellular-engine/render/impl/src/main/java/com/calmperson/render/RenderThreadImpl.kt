@@ -175,7 +175,7 @@ public class RenderThreadImpl(
             val colors = cellStateRegistry.getColors()
             lookupColorTexture.updateColorLookupTexture(colors)
 
-            val tripleBuffer = simulation.inputTripleBuffer
+            val tripleBuffer = simulation.spatialGridInputTripleBuffer
             val active = tripleBuffer.getActiveBuffer()
             simulationInputBufferRenderer.draw(visibleTileBounds, bounds, orthographicCamera, active, lookupColorTexture, TILE_SIZE)
         }
@@ -188,12 +188,12 @@ public class RenderThreadImpl(
         }
     }
 
-    private fun swapBuffers(visibleSimulations: List<SimulationBounds>) {
+    private suspend fun swapBuffers(visibleSimulations: List<SimulationBounds>) {
         for (bounds in visibleSimulations) {
             val simulation = simulationProvider.get(bounds.simulationId)
             if (simulation == null) continue
             simulation.spatialGridTripleBuffer.swap()
-            simulation.inputTripleBuffer.swap()
+            simulation.spatialGridInputTripleBuffer.swap()
         }
 
         simulationBoundsProvider.swapTripleBuffer()

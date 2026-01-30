@@ -5,7 +5,7 @@ import com.calmperson.api.gl.geomenty.UnitQuad
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.layout.api.SimulationBounds
-import com.calmperson.simulation.api.simulation.input_buffer.SimulationInputBuffer
+import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
 import com.calmperson.simulation.api.tile.TileSize
 import java.lang.Integer.max
 import java.lang.Integer.min
@@ -29,7 +29,7 @@ class SimulationInputBufferRenderer(
 
     public suspend fun draw(
         visibleTilesBounds: IntArray, bounds: SimulationBounds,
-        orthographicCamera: OrthographicCamera, inputBuffer: SimulationInputBuffer,
+        orthographicCamera: OrthographicCamera, inputBuffer: SpatialGridInputBuffer,
         lookupColorTexture: LookupColorTexture,
         tileSize: TileSize
     ) {

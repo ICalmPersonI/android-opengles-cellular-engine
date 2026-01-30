@@ -43,7 +43,7 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform1i(
         jlong handle, jstring k, jint v
 ) {
     auto key = jstring_to_string(env, k);
-    auto value = static_cast<int32_t>(v);
+    auto value = static_cast<GLint>(v);
     reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_i(key, value);
 }
 extern "C"
@@ -54,9 +54,20 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform2i(
         jstring k, jint v1, jint v2
 ) {
     auto key = jstring_to_string(env, k);
-    auto value1 = static_cast<int32_t>(v1);
-    auto value2 = static_cast<int32_t>(v2);
-    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_2i(key, value1, value2);
+    auto value1 = static_cast<GLint>(v1);
+    auto value2 = static_cast<GLint>(v2);
+    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_2i(key,value1,value2);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform1ui(
+        JNIEnv *env, jobject thiz, jlong handle,
+        jstring k, jint v1
+) {
+    auto key = jstring_to_string(env, k);
+    auto value = static_cast<GLuint>(v1);
+    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_ui(key, value);
 }
 
 extern "C"
@@ -67,7 +78,7 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform1f(
         jstring k, jfloat v1
 ) {
     auto key = jstring_to_string(env, k);
-    auto value1 = static_cast<float>(v1);
+    auto value1 = static_cast<GLfloat>(v1);
     reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_f(key, value1);
 }
 
@@ -79,9 +90,9 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform2f(
         jstring k, jfloat v1, jfloat v2
 ) {
     auto key = jstring_to_string(env, k);
-    auto value1 = static_cast<float>(v1);
-    auto value2 = static_cast<float>(v2);
-    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_2f(key, value1, value2);
+    auto value1 = static_cast<GLfloat>(v1);
+    auto value2 = static_cast<GLfloat>(v2);
+    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_2f(key,value1,value2);
 }
 
 extern "C"
@@ -92,11 +103,11 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform4f(
         jstring k, jfloat v1, jfloat v2, jfloat v3, jfloat v4
 ) {
     auto key = jstring_to_string(env, k);
-    auto value1 = static_cast<float>(v1);
-    auto value2 = static_cast<float>(v2);
-    auto value3 = static_cast<float>(v3);
-    auto value4 = static_cast<float>(v4);
-    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_4f(key, { value1, value2, value3, value4 });
+    auto value1 = static_cast<GLfloat>(v1);
+    auto value2 = static_cast<GLfloat>(v2);
+    auto value3 = static_cast<GLfloat>(v3);
+    auto value4 = static_cast<GLfloat>(v4);
+    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_4f(key, value1, value2, value3, value4);
 }
 
 extern "C"

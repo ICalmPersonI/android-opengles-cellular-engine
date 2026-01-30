@@ -12,4 +12,5 @@ object Gl3Impl : Gl3 {
     external override fun getMaxTextureSize(): Int
     external override fun checkCurrentContext()
     external override fun glClear()
+    external override fun glFinish()
 }

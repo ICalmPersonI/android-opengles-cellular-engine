@@ -8,12 +8,12 @@ import com.calmperson.simulation.impl.processor.SimulationProcessor
 import com.calmperson.simulation.api.rule.Rule
 import com.calmperson.simulation.api.simulation.Simulation
 import com.calmperson.simulation.api.simulation.SimulationManager
-import com.calmperson.simulation.api.simulation.input_buffer.SimulationInputBuffer
-import com.calmperson.simulation.impl.input_buffer.SimulationInputBufferTripleBufferFactory
+import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
+import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputBufferTripleBufferFactory
 import com.calmperson.simulation.api.tile.TileSize
 import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
-import com.calmperson.simulation.impl.input_buffer.SimulationInputBufferImpl
-import com.calmperson.simulation.impl.input_buffer.SimulationInputTripleBuffer
+import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputBufferImpl
+import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputTripleBuffer
 import com.calmperson.simulation.impl.spatial_grid.SpatialGridImpl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -26,7 +26,7 @@ public class SimulationManagerImpl(
     private val repository: Repository<SimulationImpl>,
     private val simulationProcessor: SimulationProcessor,
     private val spatialGridTripleBufferFactory: SpatialGridTripleBufferFactory<SpatialGridImpl>,
-    private val simulationInputBufferTripleBufferFactory: SimulationInputBufferTripleBufferFactory<SimulationInputBufferImpl>
+    private val spatialGridInputBufferTripleBufferFactory: SpatialGridInputBufferTripleBufferFactory<SpatialGridInputBufferImpl>
 ): SimulationManager {
 
     private companion object {
@@ -46,9 +46,10 @@ public class SimulationManagerImpl(
             spatialGridTripleBuffer = spatialGridTripleBufferFactory.create(
                 width = totalWidth,
                 height = totalHeight,
+                tileSize = tileSize,
                 initialContent = initialContent
             ),
-            inputTripleBuffer = simulationInputBufferTripleBufferFactory.create(
+            spatialGridInputTripleBuffer = spatialGridInputBufferTripleBufferFactory.create(
                 tileSize = tileSize,
                 widthInTiles = widthInTiles,
                 heightInTiles = heightInTiles,
@@ -82,9 +83,9 @@ public class SimulationManagerImpl(
 
     public override fun releaseInputBuffers() {
         repository.getAll().filterNot {
-            it.inputTripleBuffer.back.isEmpty()
+            it.spatialGridInputTripleBuffer.back.isEmpty()
         }.forEach {
-            val copy: SimulationInputBuffer = it.inputTripleBuffer.back.copy()
+            val copy: SpatialGridInputBuffer = it.spatialGridInputTripleBuffer.back.copy()
             simulationProcessor.applyInputBuffer(
                 id = it.id,
                 spatialGridTripleBuffer = it.spatialGridTripleBuffer,
@@ -93,7 +94,7 @@ public class SimulationManagerImpl(
 
             )
 
-            (it.inputTripleBuffer as SimulationInputTripleBuffer).clear()
+            (it.spatialGridInputTripleBuffer as SpatialGridInputTripleBuffer).clear()
             //it.inputTripleBuffer.update()
         }
     }
