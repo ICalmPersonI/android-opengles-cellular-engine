@@ -7,6 +7,7 @@ import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.api.gl.geomenty.RectFrame
 import com.calmperson.api.gl.geomenty.UnitQuad
 import com.calmperson.api.gl.shader_program.ShaderProgram
+import com.calmperson.api.gl.text_builder.TextBuilder
 import com.calmperson.api.gl.texture.Texture
 
 interface GlObjectAllocator {
@@ -19,4 +20,5 @@ interface GlObjectAllocator {
     fun createUnitQuad(): UnitQuad
     fun createRectFrame(): RectFrame
     fun getGl3Object(): Gl3
+    fun createTextBuilder(): TextBuilder
 }

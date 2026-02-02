@@ -36,6 +36,8 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         orthographic_camera/orthographic_camera.h
         fence/fence.cpp
         fence/fence.h
+        text_builder/text_builder.cpp
+        text_builder/text_builder.h
         static/gl.cpp
         utils/utils.cpp
 )

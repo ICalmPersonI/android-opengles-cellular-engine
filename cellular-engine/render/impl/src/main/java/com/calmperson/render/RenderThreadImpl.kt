@@ -6,6 +6,7 @@ import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.api.gl.shader_program.ShaderProgram
+import com.calmperson.api.gl.text_builder.TextBuilder
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.layout.api.SimulationBounds
 import com.calmperson.layout.api.SimulationBoundsProvider
@@ -24,6 +25,7 @@ public class RenderThreadImpl(
     private val glContextExecutor: OnRenderGlContextExecutor,
     private val glObjectAllocator: GlObjectAllocator,
     private val orthographicCamera: OrthographicCamera,
+    private val debugInfoCamera: OrthographicCamera,
 
     private val simulationProvider: SimulationProvider,
     private val simulationBoundsProvider: SimulationBoundsProvider,
@@ -33,6 +35,10 @@ public class RenderThreadImpl(
         private val TILE_SIZE: TileSize = TileSize(256)
         private const val COLOR_LUT_TEXTURE_WIDTH = 256
         private const val COLOR_LUT_TEXTURE_HEIGHT = 1
+
+        private const val MAX_TEXT_LENGTH = 1024
+
+        private const val DEBUG_INFO_SCALE = 2f
     }
 
     private val gl3: Gl3 = glObjectAllocator.getGl3Object()
@@ -80,8 +86,25 @@ public class RenderThreadImpl(
         )
     )
 
+    private val textRenderer = TextRenderer(
+        unitQuad = glObjectAllocator.createUnitQuad(),
+        shaderProgram = loadShaderProgram(
+            vertexPath = "/shaders/text_vertex.glsl",
+            fragmentPath = "/shaders/text_fragment.glsl"
+        ),
+        textBuilder = glObjectAllocator.createTextBuilder(),
+        texture = glObjectAllocator.createTexture(
+            width = MAX_TEXT_LENGTH,
+            height = TextBuilder.CHAR_HEIGHT,
+            internalFormat = Texture.InternalFormat.GL_R8UI,
+            format = Texture.Format.GL_RED_INTEGER
+        )
+    )
+
     private val isRunning = AtomicBoolean(false)
     private var job: Job? = null
+
+    private var frameTimeMs: Long = 0
 
     public override fun start() {
         isRunning.set(true)
@@ -89,7 +112,7 @@ public class RenderThreadImpl(
 
             while (isRunning.get()) {
 
-                val millis = measureTimeMillis {
+                frameTimeMs = measureTimeMillis {
                     gl3.glClear()
 
                     val visibleTilesBounds = orthographicCamera.getVisibleTiles(TILE_SIZE.size)
@@ -100,11 +123,16 @@ public class RenderThreadImpl(
                     drawSimulationFrames(visibleSimulations, Color.WHITE)
                     proceduralGridRenderer.draw(orthographicCamera, Color.WHITE, TILE_SIZE.size)
 
+                    drawDebugInfo(Color.WHITE)
+
                     swapBuffers(visibleSimulations)
 
                     orthographicCamera.update()
+                    debugInfoCamera.update()
+
                     glContextExecutor.eglSwapBuffers()
                 }
+
                 yield()
             }
         }
@@ -118,10 +146,12 @@ public class RenderThreadImpl(
 
         glContextExecutor.runBlocking {
             orthographicCamera.destroy()
+            debugInfoCamera.destroy()
 
             simulationRenderer.dispose()
             simulationFrameRenderer.dispose()
             proceduralGridRenderer.dispose()
+            textRenderer.dispose()
         }
 
         glContextExecutor.destroy()
@@ -129,9 +159,14 @@ public class RenderThreadImpl(
 
     public override suspend fun resize(width: Int, height: Int): Unit = withContext(glContextExecutor.dispatcher) {
         gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
+
         orthographicCamera.setToOrtho(width.toFloat(), height.toFloat())
         orthographicCamera.setPosition(0f, 0f)
         orthographicCamera.update()
+
+        debugInfoCamera.setToOrtho(width.toFloat(), height.toFloat())
+        debugInfoCamera.setPosition(width / 2f, -(height / 2f))
+        debugInfoCamera.update()
     }
 
     public override suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float> = withContext(glContextExecutor.dispatcher) {
@@ -186,6 +221,18 @@ public class RenderThreadImpl(
         for (bounds in visibleSimulations) {
             simulationFrameRenderer.draw(bounds, orthographicCamera, lineColor, TILE_SIZE.size)
         }
+    }
+
+    private suspend fun drawDebugInfo(color: Color) {
+        val x = 10f
+        val y = -TextBuilder.CHAR_HEIGHT.toFloat() - 40f
+
+        textRenderer.bind()
+        textRenderer.draw("FPS: ${1000 / frameTimeMs.coerceIn(1, 1000)}", x, y, DEBUG_INFO_SCALE, debugInfoCamera, color)
+        textRenderer.draw("Frame time: ${frameTimeMs}ms", x, y - 40f, DEBUG_INFO_SCALE, debugInfoCamera, color)
+        textRenderer.draw("Zoom: " + orthographicCamera.getZoom(), x, y - 80f, DEBUG_INFO_SCALE, debugInfoCamera, color)
+        textRenderer.draw("x: " + orthographicCamera.getPositionX(), x, y - 120f, DEBUG_INFO_SCALE, debugInfoCamera, color)
+        textRenderer.draw("y: " + orthographicCamera.getPositionY(), x, y - 160f, DEBUG_INFO_SCALE, debugInfoCamera, color)
     }
 
     private suspend fun swapBuffers(visibleSimulations: List<SimulationBounds>) {

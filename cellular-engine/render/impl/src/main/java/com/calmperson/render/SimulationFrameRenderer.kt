@@ -26,12 +26,12 @@ class SimulationFrameRenderer(
     public suspend fun draw(bounds: SimulationBounds, orthographicCamera: OrthographicCamera, lineColor: Color, tileSize: Int) {
         val lineThickness = min(orthographicCamera.getZoom() / orthographicCamera.getMaxZoom(), MIN_LINE_THICKNESS)
 
-        lineColor.a = LINE_COLOR_ALPHA
+        val color = Color(lineColor.r, lineColor.g, lineColor.b, LINE_COLOR_ALPHA)
 
         shaderProgram.bind()
         shaderProgram.setUniformProjectMat(U_PROJ_TRANS, orthographicCamera)
         shaderProgram.setUniform1f(U_LINE_THICKNESS, lineThickness)
-        shaderProgram.setUniform4f(U_LINE_COLOR, lineColor.r, lineColor.g, lineColor.b, lineColor.a)
+        shaderProgram.setUniform4f(U_LINE_COLOR, color.r, color.g, color.b, color.a)
 
         val xOffset = (bounds.left * tileSize).toFloat()
         val yOffset = (bounds.bottom * tileSize).toFloat()

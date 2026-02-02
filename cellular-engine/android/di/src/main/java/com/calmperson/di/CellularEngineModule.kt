@@ -97,6 +97,7 @@ public class CellularEngineModule {
             glContextExecutor = glContextExecutor,
             glObjectAllocator = glObjectAllocator,
             orthographicCamera = OrthographicCameraImpl(),
+            debugInfoCamera = OrthographicCameraImpl(),
             simulationProvider = simulationProvider,
             simulationBoundsProvider = simulationBoundsProvider,
         )

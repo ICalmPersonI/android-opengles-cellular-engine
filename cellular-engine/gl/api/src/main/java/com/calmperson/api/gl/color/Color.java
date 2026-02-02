@@ -90,5 +90,4 @@ public class Color {
         return b;
     }
 
-    public void setA(float a) { this.a = a; }
 }

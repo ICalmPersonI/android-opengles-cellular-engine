@@ -1,4 +1,4 @@
-#version 310 es
+#version 300 es
 precision highp float;
 
 uniform highp usampler2D u_colorLutTexture;
