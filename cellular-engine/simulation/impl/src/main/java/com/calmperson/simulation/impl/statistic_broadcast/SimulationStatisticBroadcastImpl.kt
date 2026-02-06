@@ -1,15 +1,15 @@
-package com.calmperson.simulation.impl
+package com.calmperson.simulation.impl.statistic_broadcast
 
-import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl.CELL_STATES_NUMBER
-import java.nio.ByteBuffer
+import com.calmperson.simulation.api.statistic_broadcast.SimulationStatisticBroadcast
+import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-public class SimulationStatisticsBroadcast {
+public class SimulationStatisticBroadcastImpl : SimulationStatisticBroadcast {
 
     private class Subscriber(
         val update: (genNumber: Int, currentGenDuration: Int, averageGenDuration: Float, stateCount: IntArray) -> Unit,
-        val stateCount: IntArray = IntArray(CELL_STATES_NUMBER)
+        val stateCount: IntArray = IntArray(CellStateRegistryImpl.CELL_STATES_NUMBER)
     )
 
     private val subscribes = ConcurrentHashMap<UUID, Subscriber>()
@@ -17,19 +17,23 @@ public class SimulationStatisticsBroadcast {
     private var genNumber: Int = 0
     private var averageGenDuration: Float = 0f
 
-    public fun update(genDuration: Int, stateCountBuffer: ByteBuffer) {
-        val intBuffer = stateCountBuffer.asIntBuffer()
-
-        this.genNumber++
+    public override fun update(genDuration: Int, stateCountArray: IntArray?) {
+        if (genDuration != 0) {
+            this.genNumber++
+        }
         this.averageGenDuration = ((averageGenDuration * (genNumber - 1)) + genDuration) / genNumber
         for (sub in subscribes.values) {
             val stateCount = sub.stateCount
-            intBuffer.get(stateCount)
+            stateCountArray?.let { arr ->
+                System.arraycopy(stateCountArray, 0, stateCount, 0,
+                    CellStateRegistryImpl.CELL_STATES_NUMBER
+                )
+            }
             sub.update(genNumber, genDuration, averageGenDuration, stateCount)
         }
     }
 
-    public fun subscribe(update: (Int, Int, Float, IntArray) -> Unit): UUID {
+    public override fun subscribe(update: (Int, Int, Float, IntArray) -> Unit): UUID {
         val id = UUID.randomUUID()
         subscribes.put(id, Subscriber(update))
         return id

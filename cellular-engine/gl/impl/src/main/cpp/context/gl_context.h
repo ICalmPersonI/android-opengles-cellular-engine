@@ -34,7 +34,7 @@ namespace open_gl {
         static std::string get_current_thread_name() {
             char threadName[16] { };
             pthread_getname_np(pthread_self(), threadName, sizeof(threadName));
-            return {threadName };
+            return threadName;
         }
 
         EGLConfig config = nullptr;
@@ -79,8 +79,7 @@ namespace open_gl {
                     __android_log_print(ANDROID_LOG_INFO, TAG.data(),"%s", glGetString(GL_VERSION));
                     __android_log_print(
                             ANDROID_LOG_INFO, TAG.data(),
-                            "EGLContext(%p) is current for thread: %s, Tid=%ld display=%p context=%p surface=%p config=%p",
-                            current,
+                            "EGLContext is current for thread: %s, Tid=%ld display=%p context=%p surface=%p config=%p",
                             get_current_thread_name().c_str(),
                             syscall(SYS_gettid),
                             eglGetCurrentDisplay(),

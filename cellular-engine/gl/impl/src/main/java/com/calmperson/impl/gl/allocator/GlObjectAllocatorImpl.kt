@@ -7,8 +7,8 @@ import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.api.gl.geomenty.RectFrame
 import com.calmperson.api.gl.geomenty.UnitQuad
+import com.calmperson.api.gl.texture.TextureReadBuffer
 import com.calmperson.api.gl.shader_program.ShaderProgram
-import com.calmperson.api.gl.text_builder.TextBuilder
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.impl.gl.Gl3Impl
 import com.calmperson.impl.gl.fence.FenceImpl
@@ -16,18 +16,22 @@ import com.calmperson.impl.gl.frame_buffer_object.FrameBufferObjectImpl
 import com.calmperson.impl.gl.geometry.FullscreenQuadImpl
 import com.calmperson.impl.gl.geometry.RectFrameImpl
 import com.calmperson.impl.gl.geometry.UnitQuadImpl
+import com.calmperson.impl.gl.texture.TextureReadBufferImpl
 import com.calmperson.impl.gl.shader_program.ShaderProgramImpl
-import com.calmperson.impl.gl.text_builder.TextBuilderImpl
 import com.calmperson.impl.gl.texture.TextureImpl
 
 class GlObjectAllocatorImpl : GlObjectAllocator {
 
+    override fun createFence(): Fence {
+        return FenceImpl()
+    }
+
     override fun createTexture(width: Int, height: Int, internalFormat: Texture.InternalFormat, format: Texture.Format): Texture  {
         return TextureImpl(width, height, internalFormat, format)
     }
-    
-    override fun createFence(): Fence {
-        return FenceImpl()
+
+    override fun createTextureReader(width: Int, height: Int, format: Texture.Format): TextureReadBuffer {
+        return TextureReadBufferImpl(width, height, format)
     }
     
     override fun createShaderProgram(vertexShader: String, fragmentShader: String): ShaderProgram {
@@ -52,10 +56,6 @@ class GlObjectAllocatorImpl : GlObjectAllocator {
     
     override fun getGl3Object(): Gl3 {
         return Gl3Impl
-    }
-
-    override fun createTextBuilder(): TextBuilder {
-        return TextBuilderImpl()
     }
     
 }

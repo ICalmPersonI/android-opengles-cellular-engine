@@ -17,6 +17,7 @@ public interface SimulationManager : SimulationProvider {
     public suspend fun start(id: UUID, tileSize: TileSize)
     public suspend fun isRunning(id: UUID): Boolean
     public suspend fun stop(id: UUID)
+    public fun updateCellStateCount(id: UUID)
     public fun releaseInputBuffers()
     public fun remove(id: UUID)
     public fun putCells(

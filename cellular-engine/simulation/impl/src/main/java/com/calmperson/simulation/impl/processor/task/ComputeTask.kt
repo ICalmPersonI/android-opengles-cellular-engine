@@ -5,8 +5,9 @@ import com.calmperson.api.gl.fence.Fence
 import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.api.gl.shader_program.ShaderProgram
-import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
+import com.calmperson.simulation.api.spatial_grid.SpatialGrid
+import com.calmperson.simulation.api.statistic_broadcast.SimulationStatisticBroadcast
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import java.lang.Integer.min
 import java.util.UUID
@@ -16,6 +17,7 @@ class ComputeTask<T : MutableSpatialGrid>(
     override var fence: Fence? = null,
 
     val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
+    val statisticBroadcast: SimulationStatisticBroadcast? = null,
 
     val gl3: Gl3,
     val fbo: FrameBufferObject,
@@ -30,7 +32,7 @@ class ComputeTask<T : MutableSpatialGrid>(
         private const val U_VALUES = "u_values"
     }
 
-    public suspend fun solve() {
+    public override suspend fun solve() {
         val front = spatialGridTripleBuffer.getCurrentReadBuffer()
         val back = spatialGridTripleBuffer.back
 

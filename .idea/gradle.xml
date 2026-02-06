@@ -26,12 +26,14 @@
             <option value="$PROJECT_DIR$/cellular-engine/render" />
             <option value="$PROJECT_DIR$/cellular-engine/render/api" />
             <option value="$PROJECT_DIR$/cellular-engine/render/impl" />
+            <option value="$PROJECT_DIR$/cellular-engine/render/native-ops" />
             <option value="$PROJECT_DIR$/cellular-engine/serializer" />
             <option value="$PROJECT_DIR$/cellular-engine/serializer/api" />
             <option value="$PROJECT_DIR$/cellular-engine/serializer/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/simulation" />
             <option value="$PROJECT_DIR$/cellular-engine/simulation/api" />
             <option value="$PROJECT_DIR$/cellular-engine/simulation/impl" />
+            <option value="$PROJECT_DIR$/cellular-engine/simulation/native-ops" />
             <option value="$PROJECT_DIR$/cellular-engine/triple-buffer" />
             <option value="$PROJECT_DIR$/data" />
             <option value="$PROJECT_DIR$/presentation" />

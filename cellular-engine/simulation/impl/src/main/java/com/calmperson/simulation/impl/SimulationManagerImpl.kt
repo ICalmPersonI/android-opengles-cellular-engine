@@ -4,7 +4,6 @@ package com.calmperson.simulation.impl
 import com.calmperson.api.local_storage.Repository
 import com.calmperson.simulation.api.spatial_grid.InitialContent
 import com.calmperson.simulation.impl.spatial_grid.SpatialGridTripleBufferFactory
-import com.calmperson.simulation.impl.processor.SimulationProcessor
 import com.calmperson.simulation.api.rule.Rule
 import com.calmperson.simulation.api.simulation.Simulation
 import com.calmperson.simulation.api.simulation.SimulationManager
@@ -15,6 +14,8 @@ import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
 import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputBufferImpl
 import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputTripleBuffer
 import com.calmperson.simulation.impl.spatial_grid.SpatialGridImpl
+import com.calmperson.simulation.impl.processor.SimulationProcessor
+import com.calmperson.simulation.impl.statistic_broadcast.SimulationStatisticBroadcastImpl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.tinylog.Logger
@@ -56,7 +57,7 @@ public class SimulationManagerImpl(
                 capacity = inputBufferCapacity
             ),
             cellStateRegistry = CellStateRegistryImpl(),
-            statisticsBroadcast = SimulationStatisticsBroadcast(),
+            statisticBroadcast = SimulationStatisticBroadcastImpl(),
             _rule = rule,
         )
         repository.put(simulation)
@@ -70,7 +71,13 @@ public class SimulationManagerImpl(
             Logger.error { "Unable to start: simulation with id $id was not found." }
             return
         }
-        simulationProcessor.start(id, simulation.spatialGridTripleBuffer, simulation.rule, tileSize.size)
+        simulationProcessor.start(
+            id,
+            simulation.spatialGridTripleBuffer,
+            simulation.statisticBroadcast,
+            simulation.rule,
+            tileSize.size
+        )
     }
 
     override suspend fun isRunning(id: UUID): Boolean {
@@ -79,6 +86,19 @@ public class SimulationManagerImpl(
 
     override suspend fun stop(id: UUID) {
         simulationProcessor.stop(id)
+    }
+
+    override fun updateCellStateCount(id: UUID) {
+        val simulation = repository.get(id)
+        if (simulation == null) {
+            Logger.error { "Unable to update cell state count: simulation with id $id was not found." }
+            return
+        }
+        simulationProcessor.updateCellStateCount(
+            id = id,
+            simulation.spatialGridTripleBuffer,
+            simulation.statisticBroadcast
+        )
     }
 
     public override fun releaseInputBuffers() {

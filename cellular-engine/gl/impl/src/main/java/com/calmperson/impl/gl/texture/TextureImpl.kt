@@ -45,14 +45,14 @@ public class TextureImpl(
         bindIndex(handle, index)
     }
 
-    override suspend fun applyPbo(startX: Int, startY: Int, width: Int, height: Int) {
+    override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, bufferPtr: Long) {
         assertInitialized<Texture>()
-        applyPbo(handle, startX, startY, width, height)
+        write(handle, startX, startY, width, height, bufferPtr)
     }
 
     override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer) {
         assertInitialized<Texture>()
-        write(handle, startX, startY, width, height, buffer)
+        writeByteBuffer(handle, startX, startY, width, height, buffer)
     }
 
     override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray) {
@@ -73,8 +73,8 @@ public class TextureImpl(
     private external fun create(width: Int, height: Int, internalFormat: Int, format: Int): Long
     private external fun bind(handle: Long)
     private external fun bindIndex(handle: Long, index: Int)
-    private external fun applyPbo(handle: Long, startX: Int, startY: Int, width: Int, height: Int)
-    private external fun write(handle: Long, startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
+    private external fun write(handle: Long, startX: Int, startY: Int, width: Int, height: Int, bufferPtr: Long)
+    private external fun writeByteBuffer(handle: Long, startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
     private external fun writeJavaArray(handle: Long, startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray)
     private external fun writeValue(handle: Long, x: Int, y: Int, value: Byte)
     private external fun destroy(handle: Long)

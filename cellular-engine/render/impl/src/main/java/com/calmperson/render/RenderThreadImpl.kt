@@ -6,11 +6,11 @@ import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.api.gl.shader_program.ShaderProgram
-import com.calmperson.api.gl.text_builder.TextBuilder
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.layout.api.SimulationBounds
 import com.calmperson.layout.api.SimulationBoundsProvider
 import com.calmperson.render.api.RenderThread
+import com.calmperson.render.api.TextBuilder
 import com.calmperson.simulation.api.simulation.SimulationProvider
 import com.calmperson.simulation.api.tile.TileSize
 import kotlinx.coroutines.Job
@@ -26,6 +26,8 @@ public class RenderThreadImpl(
     private val glObjectAllocator: GlObjectAllocator,
     private val orthographicCamera: OrthographicCamera,
     private val debugInfoCamera: OrthographicCamera,
+
+    private val textBuilder: TextBuilder,
 
     private val simulationProvider: SimulationProvider,
     private val simulationBoundsProvider: SimulationBoundsProvider,
@@ -92,7 +94,7 @@ public class RenderThreadImpl(
             vertexPath = "/shaders/text_vertex.glsl",
             fragmentPath = "/shaders/text_fragment.glsl"
         ),
-        textBuilder = glObjectAllocator.createTextBuilder(),
+        textBuilder = textBuilder,
         texture = glObjectAllocator.createTexture(
             width = MAX_TEXT_LENGTH,
             height = TextBuilder.CHAR_HEIGHT,

@@ -111,6 +111,12 @@ public class CellularFieldOnTouchListener(
                     } else {
                         viewModel.startSimulation(simId)
                     }
+
+                    /*
+                    val simId = bounds.simulationId
+                    viewModel.updateCellStateCount(simId)
+
+                     */
                 }
 
                 /*

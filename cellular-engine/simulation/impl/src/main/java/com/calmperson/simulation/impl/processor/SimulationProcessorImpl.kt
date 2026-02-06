@@ -5,13 +5,18 @@ import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.geomenty.FullscreenQuad
+import com.calmperson.api.gl.texture.Texture
+import com.calmperson.simulation.api.native_ops.CellStateCounter
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.rule.Rule
+import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
 import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
+import com.calmperson.simulation.api.statistic_broadcast.SimulationStatisticBroadcast
+import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
 import com.calmperson.simulation.impl.processor.task.ApplyInputBufferTask
 import com.calmperson.simulation.impl.processor.task.ComputeTask
+import com.calmperson.simulation.impl.processor.task.CountCellStateTask
 import com.calmperson.simulation.impl.processor.task.SimulationProcessorTask
-import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
@@ -23,10 +28,12 @@ import java.util.concurrent.atomic.AtomicLong
 
 public class SimulationProcessorImpl(
     private val glContextExecutor: OffRenderGlContextExecutor,
-    private val glObjectAllocator: GlObjectAllocator
+    private val glObjectAllocator: GlObjectAllocator,
+    private val cellSateCounter: CellStateCounter,
 ) : SimulationProcessor {
 
     private companion object {
+
         private const val VERTEX_SHADER = """#version 300 es
         layout(location = 0) in vec2 aPos;
         out vec2 vUV;
@@ -67,6 +74,7 @@ public class SimulationProcessorImpl(
     override suspend fun <T : MutableSpatialGrid> start(
         id: UUID,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
+        statisticBroadcast: SimulationStatisticBroadcast,
         rule: Rule,
         tileSize: Int
     ) = withContext(glContextExecutor.dispatcher) {
@@ -74,6 +82,7 @@ public class SimulationProcessorImpl(
             val task = ComputeTask(
                 id = id,
                 spatialGridTripleBuffer = spatialGridTripleBuffer,
+                statisticBroadcast = statisticBroadcast,
                 gl3 = gl3,
                 fbo = fbo,
                 fullscreenQuad = fullscreenQuad,
@@ -117,7 +126,6 @@ public class SimulationProcessorImpl(
 
         val task2 = ApplyInputBufferTask(
             id = id,
-            tileSize = tileSize,
             spatialGridTripleBuffer = spatialGridTripleBuffer,
             inputBuffer = inputBuffer,
             fenceFactory = { glObjectAllocator.createFence() },
@@ -125,6 +133,27 @@ public class SimulationProcessorImpl(
         highPriorityQueue.addFirst(task2)
         highPriorityQueue.addFirst(task1)
 
+        if (!isLoopRunning) {
+            job = launchLoop()
+        }
+    }
+
+    override fun <T : MutableSpatialGrid> updateCellStateCount(
+        id: UUID,
+        spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
+        statisticBroadcast: SimulationStatisticBroadcast
+    ) : Job = glContextExecutor.run {
+        val width = spatialGridTripleBuffer.back.width
+        val height = spatialGridTripleBuffer.back.height
+        val task = CountCellStateTask(
+            id = id,
+            spatialGridTripleBuffer = spatialGridTripleBuffer,
+            statisticBroadcast = statisticBroadcast,
+            fbo = fbo,
+            textureReadBuffer = glObjectAllocator.createTextureReader(width, height, Texture.Format.GL_RED_INTEGER),
+            fenceFactory = { glObjectAllocator.createFence() }
+        )
+        highPriorityQueue.addFirst(task)
         if (!isLoopRunning) {
             job = launchLoop()
         }
@@ -193,22 +222,33 @@ public class SimulationProcessorImpl(
             val task = highPriorityQueue.removeFirst()
 
             if (task.fence?.isComplete() ?: false) {
-                task.destroy()
+
                 if (task is ApplyInputBufferTask<*>) {
                     task.spatialGridTripleBuffer.update()
                 }
+
+                if (task is CountCellStateTask<*>) {
+                    task.textureReadBuffer.bind()
+                    val textureDataPtr = task.textureReadBuffer.map()
+                    val count = cellSateCounter.count(
+                        textureDataPtr = textureDataPtr,
+                        textureWidth = task.spatialGridTripleBuffer.back.width,
+                        textureHeight = task.spatialGridTripleBuffer.back.height,
+                        cellStateNumber = CellStateRegistryImpl.CELL_STATES_NUMBER
+                    )
+                    task.textureReadBuffer.unmap()
+                    task.textureReadBuffer.unbind()
+
+                    task.statisticBroadcast.update(0, count)
+                }
+
+                task.destroy()
+
                 continue
             }
 
             if (task.fence == null) {
-                when (task) {
-                    is ComputeTask<*> -> {
-                        task.solve()
-                    }
-                    is ApplyInputBufferTask<*> -> {
-                        task.solve()
-                    }
-                }
+                task.solve()
             }
 
             highPriorityQueue.addFirst(task)
@@ -229,7 +269,8 @@ public class SimulationProcessorImpl(
             if (task.fence?.isComplete() ?: true) {
                 if (task.fence != null) {
                     task.spatialGridTripleBuffer.update()
-                    //Logger.info { "${System.currentTimeMillis() - task.start}ms" }
+                    val duration = (System.currentTimeMillis() - task.start).toInt()
+                    task.statisticBroadcast?.update(duration)
                 }
                 task.solve()
             }

@@ -4,8 +4,8 @@ import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.geomenty.UnitQuad
 import com.calmperson.api.gl.shader_program.ShaderProgram
-import com.calmperson.api.gl.text_builder.TextBuilder
 import com.calmperson.api.gl.texture.Texture
+import com.calmperson.render.api.TextBuilder
 
 class TextRenderer(
     private val unitQuad: UnitQuad,
@@ -42,7 +42,9 @@ class TextRenderer(
 
         shaderProgram.setUniform1i(U_VALUES, 0)
 
-        textBuilder.build(text, texture)
+        val textBufferPtr = textBuilder.build(text)
+        texture.write(0, 0, textLen, texture.height, textBufferPtr)
+        textBuilder.delete(textBufferPtr)
 
         unitQuad.draw()
     }
@@ -50,7 +52,6 @@ class TextRenderer(
     override suspend fun dispose() {
         unitQuad.destroy()
         shaderProgram.destroy()
-        textBuilder.destroy()
     }
 
 }

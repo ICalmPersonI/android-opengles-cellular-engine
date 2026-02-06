@@ -19,7 +19,7 @@ interface Texture : GlObject {
     val internalFormat: InternalFormat
 
     suspend fun bind(index: Int)
-    suspend fun applyPbo(startX: Int, startY: Int, width: Int, height: Int)
+    suspend fun write(startX: Int, startY: Int, width: Int, height: Int, bufferPtr: Long)
     suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
     suspend fun write(startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray)
     suspend fun write(x: Int, y: Int, value: Byte)

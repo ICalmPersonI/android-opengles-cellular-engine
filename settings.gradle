@@ -21,6 +21,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "CellularAutomaton"
+
 include ':app'
 include ':data'
 
@@ -29,9 +30,11 @@ include ':cellular-engine:layout:impl'
 
 include ':cellular-engine:simulation:api'
 include ':cellular-engine:simulation:impl'
+include ':cellular-engine:simulation:native-ops'
 
 include ':cellular-engine:render:api'
 include ':cellular-engine:render:impl'
+include ':cellular-engine:render:native-ops'
 
 include ':cellular-engine:gl:api'
 include ':cellular-engine:gl:impl'
@@ -51,9 +54,11 @@ project(':cellular-engine:layout:impl').projectDir = new File('cellular-engine/l
 
 project(':cellular-engine:simulation:api').projectDir = new File('cellular-engine/simulation/api')
 project(':cellular-engine:simulation:impl').projectDir = new File('cellular-engine/simulation/impl')
+project(':cellular-engine:simulation:native-ops').projectDir = new File('cellular-engine/simulation/native-ops')
 
 project(':cellular-engine:render:api').projectDir = new File('cellular-engine/render/api')
 project(':cellular-engine:render:impl').projectDir = new File('cellular-engine/render/impl')
+project(':cellular-engine:render:native-ops').projectDir = new File('cellular-engine/render/native-ops')
 
 project(':cellular-engine:gl:api').projectDir = new File('cellular-engine/gl/api')
 project(':cellular-engine:gl:impl').projectDir = new File('cellular-engine/gl/impl')

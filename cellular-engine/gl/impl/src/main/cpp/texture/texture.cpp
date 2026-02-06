@@ -54,16 +54,20 @@ Java_com_calmperson_impl_gl_texture_TextureImpl_bindIndex(JNIEnv *env, jobject t
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureImpl_applyPbo(
+Java_com_calmperson_impl_gl_texture_TextureImpl_write(
         JNIEnv *env, jobject thiz, jlong handle,
-        jint start_x, jint start_y, jint width, jint height
+        jint start_x, jint start_y, jint width,
+        jint height, jlong buffer_ptr
 ) {
-    reinterpret_cast<open_gl::Texture*>(handle)->apply_pbo(start_x, start_y, width, height);
+    reinterpret_cast<open_gl::Texture*>(handle)->write(
+            start_x, start_y, width, height,
+            reinterpret_cast<uint8_t*>(buffer_ptr)
+    );
 }
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureImpl_write(
+Java_com_calmperson_impl_gl_texture_TextureImpl_writeByteBuffer(
         JNIEnv *env, jobject thiz,
         jlong handle, jint start_x, jint start_y, jint width, jint height, jobject buffer
 ) {

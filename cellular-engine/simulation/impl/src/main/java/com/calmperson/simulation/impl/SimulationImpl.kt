@@ -4,6 +4,7 @@ import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.rule.Rule
 import com.calmperson.simulation.api.simulation.Simulation
 import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
+import com.calmperson.simulation.api.statistic_broadcast.SimulationStatisticBroadcast
 import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
 import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputBufferImpl
 import com.calmperson.simulation.impl.spatial_grid.SpatialGridImpl
@@ -16,8 +17,8 @@ public class SimulationImpl(
     override val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>,
     override val spatialGridInputTripleBuffer: ThreadSafeTripleBuffer<SpatialGridInputBuffer, SpatialGridInputBufferImpl>,
     override val cellStateRegistry: CellStateRegistryImpl,
-    private val statisticsBroadcast: SimulationStatisticsBroadcast,
-    private var _rule: Rule
+    override val statisticBroadcast: SimulationStatisticBroadcast,
+    private var _rule: Rule,
 ) : Simulation {
 
     public companion object {

@@ -30,14 +30,14 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         context/on_render_gl_context.h
         shader_program/shader_program.cpp
         shader_program/shader_program.h
+        texture/read_buffer/texture_read_buffer.cpp
+        texture/read_buffer/texture_read_buffer.h
         texture/texture.cpp
         texture/texture.h
         orthographic_camera/orthographic_camera.cpp
         orthographic_camera/orthographic_camera.h
         fence/fence.cpp
         fence/fence.h
-        text_builder/text_builder.cpp
-        text_builder/text_builder.h
         static/gl.cpp
         utils/utils.cpp
 )

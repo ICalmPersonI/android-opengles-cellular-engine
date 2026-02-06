@@ -76,19 +76,16 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         }
 
         val id1 = simulationFactory(0, 0, 1000, 1000, rule)
-        /*
         val simulation = simulationManager.get(id1)!!
-        simulation.collectStatistics { genNumber, currGenDur, avgGenDur, stateCount ->
+        simulation.statisticBroadcast.subscribe {  genNumber, currGenDur, avgGenDur, stateCount ->
             Log.i(
                 TAG,
                 "Gen number: ${genNumber}, " +
                         "Curr gen duration: $currGenDur ms, " +
                         "Avg gen duration: $avgGenDur ms, " +
-                        "Dead cells: ${stateCount.count { (it and 1) == 0 }}"
+                        "Dead cells: ${stateCount.count { it != 0 }}"
             )
         }
-
-         */
         /*
         val id2 = simulationFactory(0, 0, 2046, 2046, rule)
         val id3 = simulationFactory(200, 200, 2046, 2046, rule)
@@ -191,6 +188,10 @@ public class CellularFieldFragmentViewModel @Inject constructor(
 
     public fun releaseInputBuffers() {
         simulationManager.releaseInputBuffers()
+    }
+
+    public fun updateCellStateCount(id: UUID) {
+        simulationManager.updateCellStateCount(id)
     }
 
     override fun onCleared() {

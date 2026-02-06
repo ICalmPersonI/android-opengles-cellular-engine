@@ -14,14 +14,16 @@ import com.calmperson.layout.impl.simulation_bounds.SimulationBoundsManagerImpl
 import com.calmperson.layout.impl.simulation_bounds.SimulationBoundsRepository
 import com.calmperson.render.RenderThreadImpl
 import com.calmperson.render.api.RenderThread
+import com.calmperson.render.native_ops.TextBuilderImpl
 import com.calmperson.simulation.api.rule.RuleBuilder
 import com.calmperson.simulation.api.simulation.SimulationManager
 import com.calmperson.simulation.impl.SimulationManagerImpl
 import com.calmperson.simulation.impl.SimulationRepository
 import com.calmperson.simulation.impl.spatial_grid.SpatialGridTripleBufferFactoryImpl
 import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputBufferTripleBufferFactoryImpl
-import com.calmperson.simulation.impl.processor.SimulationProcessorImpl
 import com.calmperson.simulation.impl.rule.RuleBuilderImpl
+import com.calmperson.simulation.impl.processor.SimulationProcessorImpl
+import com.calmperson.simulation.native_ops.CellStateCounterImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -42,7 +44,8 @@ public class CellularEngineModule {
             repository = SimulationRepository(),
             simulationProcessor = SimulationProcessorImpl(
                 glContextExecutor = offRenderGlContextExecutor,
-                glObjectAllocator = glObjectAllocator
+                glObjectAllocator = glObjectAllocator,
+                cellSateCounter = CellStateCounterImpl()
             ),
             spatialGridTripleBufferFactory = SpatialGridTripleBufferFactoryImpl(
                 glContextExecutor = offRenderGlContextExecutor,
@@ -98,6 +101,7 @@ public class CellularEngineModule {
             glObjectAllocator = glObjectAllocator,
             orthographicCamera = OrthographicCameraImpl(),
             debugInfoCamera = OrthographicCameraImpl(),
+            textBuilder = TextBuilderImpl(),
             simulationProvider = simulationProvider,
             simulationBoundsProvider = simulationBoundsProvider,
         )
