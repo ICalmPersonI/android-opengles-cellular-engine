@@ -42,9 +42,9 @@ class TextRenderer(
 
         shaderProgram.setUniform1i(U_VALUES, 0)
 
-        val textBufferPtr = textBuilder.build(text)
-        texture.write(0, 0, textLen, texture.height, textBufferPtr)
-        textBuilder.delete(textBufferPtr)
+        val buffer = textBuilder.build(text)
+        texture.write(0, 0, textLen, texture.height, buffer.ptr)
+        textBuilder.delete(buffer)
 
         unitQuad.draw()
     }

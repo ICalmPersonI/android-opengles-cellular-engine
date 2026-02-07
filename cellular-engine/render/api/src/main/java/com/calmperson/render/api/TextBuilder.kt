@@ -8,6 +8,8 @@ interface TextBuilder {
         public const val CHAR_WIDTH = 16
     }
 
-    fun build(str: String): Long
-    fun delete(textBufferPtr: Long)
+    class TextBuffer(val ptr: Long)
+
+    fun build(str: String): TextBuffer
+    fun delete(buffer: TextBuffer)
 }

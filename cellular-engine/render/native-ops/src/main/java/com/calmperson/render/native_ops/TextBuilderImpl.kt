@@ -10,7 +10,15 @@ class TextBuilderImpl : TextBuilder {
         }
     }
 
-    external override fun build(str: String): Long
-    external override fun delete(textBufferPtr: Long)
+    override fun build(str: String): TextBuilder.TextBuffer {
+        return TextBuilder.TextBuffer(buildText(str))
+    }
+
+    override fun delete(buffer: TextBuilder.TextBuffer) {
+        delete(buffer.ptr)
+    }
+
+    external fun buildText(str: String): Long
+    external fun delete(prt: Long)
 
 }

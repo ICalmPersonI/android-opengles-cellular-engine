@@ -5,7 +5,7 @@
 
 extern "C"
 JNIEXPORT jlong JNICALL
-Java_com_calmperson_render_native_1ops_TextBuilderImpl_build(
+Java_com_calmperson_render_native_1ops_TextBuilderImpl_buildText(
         JNIEnv *env, jobject thiz,
         jstring jstr
 ) {
