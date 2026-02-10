@@ -5,5 +5,4 @@ interface Gl3 {
     public fun getMaxTextureSize(): Int
     public fun checkCurrentContext()
     public fun glClear()
-    public fun glFinish()
 }

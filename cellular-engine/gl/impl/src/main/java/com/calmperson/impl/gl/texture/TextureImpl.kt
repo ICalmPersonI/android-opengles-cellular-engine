@@ -3,6 +3,7 @@ package com.calmperson.impl.gl.texture
 import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.impl.gl.Gl3Impl
+import com.calmperson.render.native_ops.api.TextBuilder
 import java.nio.ByteBuffer
 
 public class TextureImpl(
@@ -45,9 +46,9 @@ public class TextureImpl(
         bindIndex(handle, index)
     }
 
-    override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, bufferPtr: Long) {
+    override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, textBuffer: TextBuilder.TextBuffer) {
         assertInitialized<Texture>()
-        write(handle, startX, startY, width, height, bufferPtr)
+        write(handle, startX, startY, width, height, textBuffer.ptr)
     }
 
     override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer) {

@@ -31,14 +31,14 @@ namespace open_gl {
         void create_display() {
             display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
             if (display == EGL_NO_DISPLAY) {
-                throw std::runtime_error("eglGetDisplay failed");
+                assert("eglGetDisplay failed");
             } else {
                 __android_log_print(ANDROID_LOG_INFO, TAG.data(), "EGLDisplay acquired");
             }
 
             EGLint major, minor;
             if (!eglInitialize(display, &major, &minor)) {
-                throw std::runtime_error("eglInitialize failed");
+                assert("eglInitialize failed");
             } else {
                 __android_log_print(ANDROID_LOG_INFO, TAG.data(), "EGL initialized %d.%d", major, minor);
             }
@@ -47,7 +47,7 @@ namespace open_gl {
         void choose_config() {
             EGLint num_configs;
             if (!eglChooseConfig(display, CONFIG_ATTRS, &config, 1, &num_configs) || num_configs == 0) {
-                throw std::runtime_error("eglChooseConfig failed");
+                assert("eglChooseConfig failed");
             } else {
                 __android_log_print(ANDROID_LOG_INFO, TAG.data(), "EGLConfig chosen");
             }
@@ -65,7 +65,7 @@ namespace open_gl {
             this->window = window;
             surface = eglCreateWindowSurface(display, config, window, nullptr);
             if (surface == EGL_NO_SURFACE) {
-                throw std::runtime_error("eglCreateWindowSurface failed");
+                assert("eglCreateWindowSurface failed");
             } else {
                 __android_log_print(ANDROID_LOG_INFO, TAG.data(), "ANativeWindow as surface attached");
             }
@@ -77,14 +77,14 @@ namespace open_gl {
 
         [[nodiscard]] EGLDisplay get_display() {
             if (display == EGL_NO_DISPLAY) {
-                throw std::runtime_error("EGLDisplay is not read.");
+                assert("EGLDisplay is not read.");
             }
             return display;
         }
 
         [[nodiscard]] EGLContext get_context() {
             if (context == EGL_NO_CONTEXT) {
-                throw std::runtime_error("EGLContext is not read.");
+                assert("EGLContext is not read.");
             }
             return context;
         }

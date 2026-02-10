@@ -59,7 +59,7 @@ namespace open_gl {
                     GL_FLOAT,
                     GL_FALSE,
                     sizeof(Vertex),
-                    (void*)0
+                    nullptr
             );
 
             glEnableVertexAttribArray(1);

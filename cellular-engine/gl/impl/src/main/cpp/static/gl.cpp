@@ -7,9 +7,6 @@
 #include <android/log.h>
 #include <string>
 
-
-constexpr static std::string_view TAG = "Gl3";
-
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_Gl3Impl_glViewport(
@@ -18,10 +15,9 @@ Java_com_calmperson_impl_gl_Gl3Impl_glViewport(
 ) {
     auto _x = static_cast<GLint>(x);
     auto _y = static_cast<GLint>(y);
-    auto w = static_cast<GLsizei>(width);
-    auto h = static_cast<GLsizei>(height);
-    glViewport(_x, _y, w, h);
-    //__android_log_print(ANDROID_LOG_INFO, TAG.data(), "Set viewport (w=%d, h=%d)", w, h);
+    auto _width = static_cast<GLsizei>(width);
+    auto _height = static_cast<GLsizei>(height);
+    glViewport(_x, _y, _width, _height);
 }
 
 extern "C"
@@ -38,7 +34,7 @@ extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_Gl3Impl_checkCurrentContext(JNIEnv *env, jobject thiz) {
     if (eglGetCurrentContext() == EGL_NO_CONTEXT) {
-        __android_log_print(ANDROID_LOG_ERROR, TAG.data(), "CONTEXT LOST tid=%ld", syscall(SYS_gettid));
+        __android_log_print(ANDROID_LOG_ERROR, "Gl3", "CONTEXT LOST tid=%ld", syscall(SYS_gettid));
     }
 }
 
@@ -48,10 +44,4 @@ Java_com_calmperson_impl_gl_Gl3Impl_getMaxTextureSize(JNIEnv *env, jobject thiz)
     GLint maxTextureSize = 0;
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTextureSize);
     return static_cast<jint>(maxTextureSize);
-}
-
-extern "C"
-JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_Gl3Impl_glFinish(JNIEnv *env, jobject thiz) {
-    glFinish();
 }

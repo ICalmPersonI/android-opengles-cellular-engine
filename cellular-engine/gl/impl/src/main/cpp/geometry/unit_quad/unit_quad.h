@@ -4,6 +4,7 @@
 #include <GLES3/gl3.h>
 
 namespace open_gl {
+
     class UnitQuad {
         constexpr static float VERTICES[] = {
                 0, 0,  // v0: BL

@@ -52,10 +52,12 @@ dependencies {
     implementation project(':cellular-engine:gl:impl')
     implementation project(':cellular-engine:render:api')
     implementation project(':cellular-engine:render:impl')
-    implementation project(':cellular-engine:render:native-ops')
+    implementation project(':cellular-engine:render:native-ops:api')
+    implementation project(':cellular-engine:render:native-ops:impl')
     implementation project(':cellular-engine:simulation:api')
     implementation project(':cellular-engine:simulation:impl')
-    implementation project(':cellular-engine:simulation:native-ops')
+    implementation project(':cellular-engine:simulation:native-ops:api')
+    implementation project(':cellular-engine:simulation:native-ops:impl')
     implementation project(':cellular-engine:triple-buffer')
 
     implementation libs.androidx.core.ktx

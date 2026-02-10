@@ -2,9 +2,10 @@
 #define CELLULARAUTOMATON_FENCE_H
 
 #include <GLES3/gl3.h>
-#include <stdexcept>
+#include <cassert>
 
 namespace open_gl {
+
     class Fence {
 
         GLsync handle;
@@ -17,7 +18,7 @@ namespace open_gl {
         bool is_complete(GLuint64 timeout) {
             GLenum r = glClientWaitSync(handle, GL_SYNC_FLUSH_COMMANDS_BIT, timeout);
             if (r == GL_WAIT_FAILED) {
-                throw std::runtime_error("glClientWaitSync failed");
+                assert("glClientWaitSync failed");
             }
             return r == GL_ALREADY_SIGNALED || r == GL_CONDITION_SATISFIED;
         }

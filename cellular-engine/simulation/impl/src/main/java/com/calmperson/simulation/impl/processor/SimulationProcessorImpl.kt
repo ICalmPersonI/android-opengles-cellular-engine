@@ -6,7 +6,6 @@ import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.api.gl.texture.Texture
-import com.calmperson.simulation.api.native_ops.CellStateCounter
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.rule.Rule
 import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
@@ -18,6 +17,7 @@ import com.calmperson.simulation.impl.processor.task.ComputeTask
 import com.calmperson.simulation.impl.processor.task.CountCellStateTask
 import com.calmperson.simulation.impl.processor.task.SimulationProcessorTask
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
+import com.calmperson.simulation.native_ops.api.CellStateCounter
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -168,7 +168,7 @@ public class SimulationProcessorImpl(
     }
 
     override suspend fun scaleDelay(scaleFactor: Float) = withContext(glContextExecutor.dispatcher) {
-        if (scaleFactor < 1f || scaleFactor > 10f) {
+        if (scaleFactor !in 1f..10f) {
             return@withContext
         }
         delayMs.set((BASE_DELAY * scaleFactor).toLong())
@@ -229,9 +229,8 @@ public class SimulationProcessorImpl(
 
                 if (task is CountCellStateTask<*>) {
                     task.textureReadBuffer.bind()
-                    val textureDataPtr = task.textureReadBuffer.map()
                     val count = cellSateCounter.count(
-                        textureDataPtr = textureDataPtr,
+                        readBufferData = task.textureReadBuffer.map(),
                         textureWidth = task.spatialGridTripleBuffer.back.width,
                         textureHeight = task.spatialGridTripleBuffer.back.height,
                         cellStateNumber = CellStateRegistryImpl.CELL_STATES_NUMBER

@@ -1,5 +1,6 @@
 #include <jni.h>
 #include "fullscreen_quad.h"
+#include "../../utils/utils.cpp"
 
 extern "C"
 JNIEXPORT jlong JNICALL
@@ -10,7 +11,7 @@ Java_com_calmperson_impl_gl_geometry_FullscreenQuadImpl_create(JNIEnv *env, jobj
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_geometry_FullscreenQuadImpl_bind(JNIEnv *env, jobject thiz, jlong handle) {
-    reinterpret_cast<open_gl::FullScreenQuad*>(handle)->bind();
+    utils::reinterpret_handle<open_gl::FullScreenQuad>(handle)->bind();
 }
 
 extern "C"
@@ -18,12 +19,11 @@ JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_geometry_FullscreenQuadImpl_draw(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
-    reinterpret_cast<open_gl::FullScreenQuad*>(handle)->draw();
+    utils::reinterpret_handle<open_gl::FullScreenQuad>(handle)->draw();
 }
 
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_geometry_FullscreenQuadImpl_destroy(JNIEnv *env, jobject thiz, jlong handle) {
-    auto *obj = reinterpret_cast<open_gl::FullScreenQuad*>(handle);
-    delete obj;
+    delete utils::reinterpret_handle<open_gl::FullScreenQuad>(handle);
 }

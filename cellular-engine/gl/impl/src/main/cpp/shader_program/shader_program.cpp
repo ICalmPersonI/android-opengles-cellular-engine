@@ -2,38 +2,21 @@
 #include "shader_program.h"
 #include "../orthographic_camera/orthographic_camera.h"
 
-
-std::string jstring_to_string(JNIEnv *env, jstring str) {
-    const char* chars = env->GetStringUTFChars(str, nullptr);
-    if (!chars) throw std::runtime_error("Unable to cast shader string.");
-    std::string result(chars);
-    env->ReleaseStringUTFChars(str, chars);
-    return result;
-}
-
 extern "C"
 JNIEXPORT jlong JNICALL
 Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_create(
         JNIEnv *env, jobject thiz,
         jstring vertex_shader_str, jstring fragment_shader_str
 ) {
-    std::string vertex_shader_c_str = jstring_to_string(env, vertex_shader_str);
-    std::string fragment_shader_c_str = jstring_to_string(env, fragment_shader_str);
-
+    std::string vertex_shader_c_str = utils::jstring_to_string(env, vertex_shader_str);
+    std::string fragment_shader_c_str = utils::jstring_to_string(env, fragment_shader_str);
     return reinterpret_cast<jlong>(new open_gl::ShaderProgram(vertex_shader_c_str, fragment_shader_c_str));
 }
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_destroy(JNIEnv *env, jobject thiz, jlong handle) {
-    auto *obj = reinterpret_cast<open_gl::ShaderProgram*>(handle);
-    delete obj;
-}
-
-extern "C"
-JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_bind(JNIEnv *env, jobject thiz, jlong handle) {
-    reinterpret_cast<open_gl::ShaderProgram*>(handle)->bind();
+    utils::reinterpret_handle<open_gl::ShaderProgram>(handle)->bind();
 }
 
 extern "C"
@@ -42,9 +25,9 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform1i(
         JNIEnv *env, jobject thiz,
         jlong handle, jstring k, jint v
 ) {
-    auto key = jstring_to_string(env, k);
+    auto key = utils::jstring_to_string(env, k);
     auto value = static_cast<GLint>(v);
-    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_i(key, value);
+    utils::reinterpret_handle<open_gl::ShaderProgram>(handle)->set_uniform_i(key, value);
 }
 extern "C"
 JNIEXPORT void JNICALL
@@ -53,10 +36,10 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform2i(
         jlong handle,
         jstring k, jint v1, jint v2
 ) {
-    auto key = jstring_to_string(env, k);
+    auto key = utils::jstring_to_string(env, k);
     auto value1 = static_cast<GLint>(v1);
     auto value2 = static_cast<GLint>(v2);
-    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_2i(key,value1,value2);
+    utils::reinterpret_handle<open_gl::ShaderProgram>(handle)->set_uniform_2i(key,value1,value2);
 }
 
 extern "C"
@@ -65,9 +48,9 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform1ui(
         JNIEnv *env, jobject thiz, jlong handle,
         jstring k, jint v1
 ) {
-    auto key = jstring_to_string(env, k);
+    auto key = utils::jstring_to_string(env, k);
     auto value = static_cast<GLuint>(v1);
-    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_ui(key, value);
+    utils::reinterpret_handle<open_gl::ShaderProgram>(handle)->set_uniform_ui(key, value);
 }
 
 extern "C"
@@ -77,9 +60,9 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform1f(
         jlong handle,
         jstring k, jfloat v1
 ) {
-    auto key = jstring_to_string(env, k);
+    auto key = utils::jstring_to_string(env, k);
     auto value1 = static_cast<GLfloat>(v1);
-    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_f(key, value1);
+    utils::reinterpret_handle<open_gl::ShaderProgram>(handle)->set_uniform_f(key, value1);
 }
 
 extern "C"
@@ -89,10 +72,10 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform2f(
         jlong handle,
         jstring k, jfloat v1, jfloat v2
 ) {
-    auto key = jstring_to_string(env, k);
+    auto key = utils::jstring_to_string(env, k);
     auto value1 = static_cast<GLfloat>(v1);
     auto value2 = static_cast<GLfloat>(v2);
-    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_2f(key,value1,value2);
+    utils::reinterpret_handle<open_gl::ShaderProgram>(handle)->set_uniform_2f(key,value1,value2);
 }
 
 extern "C"
@@ -102,12 +85,12 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform4f(
         jlong handle,
         jstring k, jfloat v1, jfloat v2, jfloat v3, jfloat v4
 ) {
-    auto key = jstring_to_string(env, k);
+    auto key = utils::jstring_to_string(env, k);
     auto value1 = static_cast<GLfloat>(v1);
     auto value2 = static_cast<GLfloat>(v2);
     auto value3 = static_cast<GLfloat>(v3);
     auto value4 = static_cast<GLfloat>(v4);
-    reinterpret_cast<open_gl::ShaderProgram*>(handle)->set_uniform_4f(key, value1, value2, value3, value4);
+    utils::reinterpret_handle<open_gl::ShaderProgram>(handle)->set_uniform_4f(key, value1, value2, value3, value4);
 }
 
 extern "C"
@@ -117,8 +100,13 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniformProjMat(
         jlong handle,
         jstring k, jlong camera_handle
 ) {
-    auto key = jstring_to_string(env, k);
+    auto key = utils::jstring_to_string(env, k);
     auto camera = reinterpret_cast<open_gl::OrthographicCamera*>(camera_handle);
-    auto sp = reinterpret_cast<open_gl::ShaderProgram*>(handle);
-    sp->set_uniform_proj_mat(key, camera->get_combined());
+    utils::reinterpret_handle<open_gl::ShaderProgram>(handle)->set_uniform_proj_mat(key, camera->get_combined());
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_destroy(JNIEnv *env, jobject thiz, jlong handle) {
+    delete utils::reinterpret_handle<open_gl::ShaderProgram>(handle);
 }

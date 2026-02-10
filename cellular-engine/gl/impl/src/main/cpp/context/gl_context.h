@@ -3,11 +3,11 @@
 
 #include <EGL/egl.h>
 #include <GLES3/gl3.h>
-#include <stdexcept>
 #include <android/log.h>
 #include <string_view>
 #include <sys/syscall.h>
 #include <unistd.h>
+#include <cassert>
 
 namespace open_gl {
 
@@ -45,7 +45,7 @@ namespace open_gl {
         void create_context(EGLContext share_context) {
             context = eglCreateContext(display, config, share_context, CONTEXT_ATTRS);
             if (context == EGL_NO_CONTEXT) {
-                throw std::runtime_error("eglCreateContext failed");
+                assert("eglCreateContext failed");
             } else {
                 __android_log_print(ANDROID_LOG_INFO, TAG.data(), "EGLContext created");
             }
@@ -69,12 +69,12 @@ namespace open_gl {
 
         void make_context_current() {
             if (!eglMakeCurrent(display, surface, surface, context)) {
-                throw std::runtime_error("eglMakeCurrent failed");
+                assert("eglMakeCurrent failed");
             } else {
                 EGLContext current = eglGetCurrentContext();
                 auto current_thread_name = get_current_thread_name();
                 if (current != context) {
-                    throw std::runtime_error(std::string("Context is NOT current for thread: %s" + get_current_thread_name()));
+                    assert(std::string("Context is NOT current for thread: %s" + get_current_thread_name()).data());
                 } else {
                     __android_log_print(ANDROID_LOG_INFO, TAG.data(),"%s", glGetString(GL_VERSION));
                     __android_log_print(

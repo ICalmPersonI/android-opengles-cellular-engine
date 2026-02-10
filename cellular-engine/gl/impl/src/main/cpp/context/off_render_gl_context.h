@@ -16,7 +16,7 @@ namespace open_gl {
             EGLint attrs[] = { EGL_WIDTH, 1, EGL_HEIGHT, 1, EGL_NONE };
             surface = eglCreatePbufferSurface(display, config, attrs);
             if (surface == EGL_NO_SURFACE) {
-                throw std::runtime_error("eglCreatePBufferSurface failed");
+                assert("eglCreatePBufferSurface failed");
             } else {
                 __android_log_print(ANDROID_LOG_INFO, TAG.data(), "PixelBuffer surface created");
             }

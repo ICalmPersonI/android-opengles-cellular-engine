@@ -10,9 +10,9 @@ import com.calmperson.api.gl.texture.Texture
 import com.calmperson.layout.api.SimulationBounds
 import com.calmperson.layout.api.SimulationBoundsProvider
 import com.calmperson.render.api.RenderThread
-import com.calmperson.render.api.TextBuilder
 import com.calmperson.simulation.api.simulation.SimulationProvider
 import com.calmperson.simulation.api.tile.TileSize
+import com.calmperson.render.native_ops.api.TextBuilder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking

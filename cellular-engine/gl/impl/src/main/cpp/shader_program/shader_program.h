@@ -1,7 +1,6 @@
 #ifndef CELLULARAUTOMATON_SHADER_PROGRAM_H
 #define CELLULARAUTOMATON_SHADER_PROGRAM_H
 #include <GLES3/gl3.h>
-#include <stdexcept>
 #include "glm/mat4x4.hpp"
 #include "glm/gtc/type_ptr.hpp"
 #include <utility>
@@ -10,7 +9,8 @@
 
 namespace open_gl {
     class ShaderProgram {
-        constexpr static const char TAG = *"ShaderProgram";
+
+        inline static constexpr std::string_view TAG = "ShaderProgram";
 
         static GLuint compile_shader(GLenum type, const char* code) {
             GLuint shader = glCreateShader(type);
@@ -27,13 +27,13 @@ namespace open_gl {
         static void throw_shader_exception(GLuint shader) {
             char log[512];
             glGetShaderInfoLog(shader, 512, nullptr, log);
-            throw std::runtime_error(log);
+            assert(std::string(log).data());
         }
 
         static void throw_shader_program_exception(GLuint program) {
             char log[512];
             glGetProgramInfoLog(program, 512, nullptr, log);
-            throw std::runtime_error(log);
+            assert(std::string(log).data());
         }
 
         GLuint program;
@@ -71,7 +71,7 @@ namespace open_gl {
         inline void set_uniform_i(const std::string& key, GLint v) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             if (loc == -1) {
-                throw std::runtime_error("Field with name '" + key + "' has not been found.");
+                assert(std::string("Field with name '" + key + "' has not been found.").data());
             }
             glUniform1i(loc, v);
         }
@@ -79,7 +79,7 @@ namespace open_gl {
         inline void set_uniform_ui(const std::string& key, GLuint v) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             if (loc == -1) {
-                throw std::runtime_error("Field with name '" + key + "' has not been found.");
+                assert(std::string("Field with name '" + key + "' has not been found.").data());
             }
             glUniform1ui(loc, v);
         }
@@ -87,7 +87,7 @@ namespace open_gl {
         inline void set_uniform_f(const std::string& key, GLfloat v) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             if (loc == -1) {
-                throw std::runtime_error("Field with name '" + key + "' has not been found.");
+                assert(std::string("Field with name '" + key + "' has not been found.").data());
             }
             glUniform1f(loc, v);
         }
@@ -95,7 +95,7 @@ namespace open_gl {
         inline void set_uniform_2f(const std::string& key, GLfloat v0, GLfloat v1) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             if (loc == -1) {
-                throw std::runtime_error("Field with name '" + key + "' has not been found.");
+                assert(std::string("Field with name '" + key + "' has not been found.").data());
             }
             glUniform2f(loc, v0, v1);
         }
@@ -103,7 +103,7 @@ namespace open_gl {
         inline void set_uniform_2i(const std::string& key, GLint v0, GLint v1) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             if (loc == -1) {
-                throw std::runtime_error("Field with name '" + key + "' has not been found.");
+                assert(std::string("Field with name '" + key + "' has not been found.").data());
             }
             glUniform2i(loc, v0, v1);
         }
@@ -111,7 +111,7 @@ namespace open_gl {
         inline void set_uniform_4f(const std::string& key, GLfloat v0, GLfloat v1, GLfloat v2, GLfloat v3) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             if (loc == -1) {
-                throw std::runtime_error("Field with name '" + key + "' has not been found.");
+                assert(std::string("Field with name '" + key + "' has not been found.").data());
             }
             glUniform4f(loc, v0, v1, v2, v3);
         }
@@ -119,13 +119,9 @@ namespace open_gl {
         inline void set_uniform_proj_mat(const std::string& key, const glm::mat4& proj) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             if (loc == -1) {
-                throw std::runtime_error("Field with name '" + key + "' has not been found.");
+                assert(std::string("Field with name '" + key + "' has not been found.").data());
             }
             glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(proj));
-        }
-
-        [[nodiscard]] inline const std::string& get_fragment_shader() const {
-            return fragment_shader;
         }
 
         ~ShaderProgram() {

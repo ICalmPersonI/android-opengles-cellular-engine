@@ -1,6 +1,7 @@
 package com.calmperson.api.gl.texture
 
 import com.calmperson.api.gl.GlObject
+import com.calmperson.render.native_ops.api.TextBuilder
 import java.nio.ByteBuffer
 
 interface Texture : GlObject {
@@ -19,7 +20,7 @@ interface Texture : GlObject {
     val internalFormat: InternalFormat
 
     suspend fun bind(index: Int)
-    suspend fun write(startX: Int, startY: Int, width: Int, height: Int, bufferPtr: Long)
+    suspend fun write(startX: Int, startY: Int, width: Int, height: Int, textBuffer: TextBuilder.TextBuffer)
     suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
     suspend fun write(startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray)
     suspend fun write(x: Int, y: Int, value: Byte)

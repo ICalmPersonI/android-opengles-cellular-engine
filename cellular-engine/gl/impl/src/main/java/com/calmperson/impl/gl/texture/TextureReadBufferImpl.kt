@@ -33,9 +33,9 @@ class TextureReadBufferImpl(
         unbind(handle)
     }
 
-    override suspend fun map(): Long {
+    override suspend fun map(): TextureReadBuffer.TextureReadBufferData {
         assertInitialized<TextureReadBuffer>()
-        return map(handle)
+        return TextureReadBuffer.TextureReadBufferData(map(handle))
     }
 
     override suspend fun unmap() {

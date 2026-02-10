@@ -12,7 +12,7 @@ namespace open_gl {
                  1,  1, // v2: TR
                 -1,  1  // v3: TL
         };
-        constexpr static short INDICES[] = { 0,1,3,2 };
+        constexpr static short INDICES[] = { 0, 1, 3, 2 };
 
         GLuint vao, vbo, ebo;
 
