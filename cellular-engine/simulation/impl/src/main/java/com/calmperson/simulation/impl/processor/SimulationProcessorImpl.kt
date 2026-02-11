@@ -16,6 +16,7 @@ import com.calmperson.simulation.impl.processor.task.ApplyInputBufferTask
 import com.calmperson.simulation.impl.processor.task.ComputeTask
 import com.calmperson.simulation.impl.processor.task.CountCellStateTask
 import com.calmperson.simulation.impl.processor.task.SimulationProcessorTask
+import com.calmperson.simulation.impl.utils.Utils.readResourceFile
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import com.calmperson.simulation.native_ops.api.CellStateCounter
 import kotlinx.coroutines.Job
@@ -33,27 +34,6 @@ internal class SimulationProcessorImpl(
 ) : SimulationProcessor {
 
     private companion object {
-
-        private const val VERTEX_SHADER = """#version 300 es
-        layout(location = 0) in vec2 aPos;
-        out vec2 vUV;
-
-        void main() {
-            gl_Position = vec4(aPos, 0.0, 1.0);
-        }
-        """
-
-        private const val COPY_FRAGMENT_SHADER = """#version 300 es
-        uniform lowp usampler2D u_values;
-
-        out uvec4 fragColor;
-
-        void main() {
-            ivec2 coord = ivec2(gl_FragCoord.xy);
-            fragColor = texelFetch(u_values, coord, 0);
-        }
-        """
-
         private const val BASE_DELAY = 10L
     }
 
@@ -88,7 +68,7 @@ internal class SimulationProcessorImpl(
                 fullscreenQuad = fullscreenQuad,
                 fenceFactory = { glObjectAllocator.createFence() },
                 shaderProgram = glObjectAllocator.createShaderProgram(
-                    vertexShader = VERTEX_SHADER,
+                    vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
                     fragmentShader = rule.fragmentShader
                 ),
                 tileSize = tileSize,
@@ -117,8 +97,8 @@ internal class SimulationProcessorImpl(
             fullscreenQuad = fullscreenQuad,
             fenceFactory = { glObjectAllocator.createFence() },
             shaderProgram = glObjectAllocator.createShaderProgram(
-                vertexShader = VERTEX_SHADER,
-                fragmentShader = COPY_FRAGMENT_SHADER
+                vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
+                fragmentShader = readResourceFile("/shaders/simulation_processor/copy_fragment.glsl")
             ),
             tileSize = tileSize,
             start = System.currentTimeMillis(),

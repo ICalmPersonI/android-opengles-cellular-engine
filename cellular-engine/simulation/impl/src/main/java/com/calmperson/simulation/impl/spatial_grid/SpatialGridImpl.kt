@@ -8,6 +8,7 @@ import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.simulation.api.tile.TileSize
 import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
+import com.calmperson.simulation.impl.utils.Utils.readResourceFile
 
 internal class SpatialGridImpl(
     override val width: Int,
@@ -22,50 +23,6 @@ internal class SpatialGridImpl(
         private const val U_TILE = "u_tile"
         private const val U_FILTER_MASK = "u_filterMask"
         private const val U_EMPTY_CELL_VALUE = "u_emptyCellValue"
-
-        private const val VERTEX_SHADER = """#version 300 es
-        layout(location = 0) in vec2 aPos;
-        out vec2 vUV;
-
-        void main() {
-            gl_Position = vec4(aPos, 0.0, 1.0);
-        }
-        """
-
-        private const val COPY_TILE_FRAGMENT_SHADER = """#version 300 es    
-        uniform lowp usampler2D u_values;
-        
-        uniform ivec2 u_offset;
-     
-        out uvec4 fragColor;
-
-        void main() {
-            ivec2 coord = ivec2(gl_FragCoord.xy) + u_offset;
-            fragColor = texelFetch(u_values, coord, 0);
-        }
-        """
-
-        private const val FILTER_TILE_FRAGMENT_SHADER = """#version 300 es    
-        uniform lowp usampler2D u_tile;
-        uniform lowp usampler2D u_filterMask;
-        
-        uniform uint u_emptyCellValue;
-     
-        out uvec4 fragColor;
-
-        void main() {
-            ivec2 coord = ivec2(gl_FragCoord.xy);
-            
-            uvec4 value = texelFetch(u_filterMask, coord, 0);
-            
-            if (value.r == u_emptyCellValue) {
-                fragColor = texelFetch(u_tile, coord, 0);
-            } else {
-                fragColor = value;
-            }
-                       
-        }
-        """
     }
 
     private val fbo: FrameBufferObject = glObjectAllocator.createFrameBufferObject()
@@ -95,13 +52,13 @@ internal class SpatialGridImpl(
 
 
     private val filterTileShaderProgram: ShaderProgram = glObjectAllocator.createShaderProgram(
-        vertexShader = VERTEX_SHADER,
-        fragmentShader = FILTER_TILE_FRAGMENT_SHADER
+        vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
+        fragmentShader = readResourceFile("/shaders/spatial_grid/filter_tile_fragment.glsl"),
     )
 
     private val copyTileShaderProgram: ShaderProgram = glObjectAllocator.createShaderProgram(
-        vertexShader = VERTEX_SHADER,
-        fragmentShader = COPY_TILE_FRAGMENT_SHADER
+        vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
+        fragmentShader = readResourceFile("/shaders/spatial_grid/copy_tile_fragment.glsl"),
     )
 
     override fun getSrcTextureHandle(): Long {
