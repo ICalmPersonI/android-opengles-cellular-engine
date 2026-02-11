@@ -12,7 +12,7 @@ import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import java.lang.Integer.min
 import java.util.UUID
 
-class ComputeTask<T : MutableSpatialGrid>(
+internal class ComputeTask<T : MutableSpatialGrid>(
     override val id: UUID,
     override var fence: Fence? = null,
 
@@ -32,7 +32,7 @@ class ComputeTask<T : MutableSpatialGrid>(
         private const val U_VALUES = "u_values"
     }
 
-    public override suspend fun solve() {
+    override suspend fun solve() {
         val front = spatialGridTripleBuffer.getCurrentReadBuffer()
         val back = spatialGridTripleBuffer.back
 
@@ -69,7 +69,7 @@ class ComputeTask<T : MutableSpatialGrid>(
         start = System.currentTimeMillis()
     }
 
-    public override suspend fun destroy() {
+    override suspend fun destroy() {
         shaderProgram.destroy()
         fence?.destroy()
     }

@@ -12,12 +12,12 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 
-public abstract class GlContextExecutorImpl(
+abstract class GlContextExecutorImpl(
     private val name: String
 ) : GlContextExecutor {
 
     protected val executor: ExecutorService = Executors.newSingleThreadExecutor { Thread(it, name) }
-    public override val dispatcher: CoroutineDispatcher = executor.asCoroutineDispatcher()
+    override val dispatcher: CoroutineDispatcher = executor.asCoroutineDispatcher()
     protected val job: Job = SupervisorJob()
     protected val scope: CoroutineScope = CoroutineScope(dispatcher + job)
 

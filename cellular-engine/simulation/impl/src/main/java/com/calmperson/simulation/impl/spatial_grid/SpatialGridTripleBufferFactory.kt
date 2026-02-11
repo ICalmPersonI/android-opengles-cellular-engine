@@ -5,8 +5,8 @@ import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.tile.TileSize
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 
-interface SpatialGridTripleBufferFactory<T : MutableSpatialGrid> {
-    fun  create(
+internal interface SpatialGridTripleBufferFactory<T : MutableSpatialGrid> {
+    fun create(
         width: Int, height: Int,
         tileSize: TileSize,
         initialContent: InitialContent

@@ -2,7 +2,7 @@ package com.calmperson.impl.gl.fence
 
 import com.calmperson.api.gl.fence.Fence
 
-class FenceImpl : Fence {
+internal class FenceImpl : Fence {
 
     companion object {
         init {
@@ -12,7 +12,7 @@ class FenceImpl : Fence {
 
     override val handle: Long
 
-    public constructor() {
+    constructor() {
         this.handle = create()
     }
 

@@ -9,11 +9,11 @@ import com.calmperson.api.gl.texture.Texture
 import com.calmperson.simulation.api.tile.TileSize
 import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
 
-public class SpatialGridImpl(
+internal class SpatialGridImpl(
     override val width: Int,
     override val height: Int,
     override val tileSize: TileSize,
-    private val glObjectAllocator: GlObjectAllocator,
+    glObjectAllocator: GlObjectAllocator,
 ) : MutableSpatialGrid {
 
     companion object {
@@ -108,19 +108,19 @@ public class SpatialGridImpl(
         return texture.handle
     }
 
-    public override suspend fun bind() {
+    override suspend fun bind() {
         texture.bind()
     }
 
-    public override suspend fun bind(index: Int) {
+    override suspend fun bind(index: Int) {
         texture.bind(index)
     }
 
-    public override suspend fun attach(fbo: FrameBufferObject) {
+    override suspend fun attach(fbo: FrameBufferObject) {
         fbo.attachTexture(texture.handle)
     }
 
-    public override suspend fun dispose() {
+    override suspend fun dispose() {
         texture.destroy()
         filterMask.destroy()
         tile.destroy()

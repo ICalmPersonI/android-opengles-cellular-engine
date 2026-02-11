@@ -7,7 +7,7 @@ import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.render.native_ops.api.TextBuilder
 
-class TextRenderer(
+internal class TextRenderer(
     private val unitQuad: UnitQuad,
     private val shaderProgram: ShaderProgram,
     private val textBuilder: TextBuilder,
@@ -24,13 +24,13 @@ class TextRenderer(
         const val U_SCALE = "u_scale"
     }
 
-    public suspend fun bind() {
+    suspend fun bind() {
         shaderProgram.bind()
         unitQuad.bind()
         texture.bind()
     }
 
-    public suspend fun draw(text: String, x: Float, y: Float, scale: Float, orthographicCamera: OrthographicCamera, color: Color) {
+    suspend fun draw(text: String, x: Float, y: Float, scale: Float, orthographicCamera: OrthographicCamera, color: Color) {
         val textLen = TextBuilder.CHAR_WIDTH * text.length
 
         shaderProgram.setUniformProjectMat(U_PROJ_TRANS, orthographicCamera)

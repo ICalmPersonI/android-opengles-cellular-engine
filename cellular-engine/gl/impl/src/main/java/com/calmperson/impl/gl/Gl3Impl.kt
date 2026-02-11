@@ -2,7 +2,7 @@ package com.calmperson.impl.gl
 
 import com.calmperson.api.gl.Gl3
 
-object Gl3Impl : Gl3 {
+internal object Gl3Impl : Gl3 {
 
     init {
         System.loadLibrary("gl")

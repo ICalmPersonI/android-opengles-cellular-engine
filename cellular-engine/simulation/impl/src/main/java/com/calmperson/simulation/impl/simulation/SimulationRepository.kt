@@ -1,4 +1,4 @@
-package com.calmperson.simulation.impl
+package com.calmperson.simulation.impl.simulation
 
 import com.calmperson.api.local_storage.Repository
 import com.calmperson.api.serializer.Deserializer
@@ -9,7 +9,7 @@ import java.nio.ByteBuffer
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-class SimulationRepository : Repository<SimulationImpl> {
+internal class SimulationRepository : Repository<SimulationImpl> {
 
     private val serializer = Serializer<SimulationImpl> { ByteBuffer.allocate(0) }
     private val deserializer = Deserializer<SimulationImpl> { null }

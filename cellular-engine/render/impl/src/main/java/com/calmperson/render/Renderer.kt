@@ -1,5 +1,5 @@
 package com.calmperson.render
 
-interface Renderer {
-    public suspend fun dispose()
+internal interface Renderer {
+    suspend fun dispose()
 }

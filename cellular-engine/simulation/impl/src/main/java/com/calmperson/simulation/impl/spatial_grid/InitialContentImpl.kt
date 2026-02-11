@@ -12,7 +12,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
 
-object InitialContentImpl {
+internal object InitialContentImpl {
 
     suspend fun <T: MutableSpatialGrid> InitialContent.apply(
         tripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,

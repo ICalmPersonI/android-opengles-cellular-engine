@@ -9,7 +9,7 @@ import com.calmperson.simulation.api.statistic_broadcast.SimulationStatisticBroa
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import java.util.UUID
 
-class CountCellStateTask<T : MutableSpatialGrid>(
+internal class CountCellStateTask<T : MutableSpatialGrid>(
     override val id: UUID,
     override var fence: Fence? = null,
     val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
@@ -19,7 +19,7 @@ class CountCellStateTask<T : MutableSpatialGrid>(
     val fenceFactory: () -> (Fence)
 ) : SimulationProcessorTask {
 
-    public override suspend fun solve() {
+    override suspend fun solve() {
         val active = spatialGridTripleBuffer.getActiveBuffer()
 
         active.bind()

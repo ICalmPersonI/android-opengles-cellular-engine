@@ -17,7 +17,7 @@ import kotlin.collections.component2
 import kotlin.collections.component3
 import kotlin.collections.component4
 
-public class SimulationBoundsManagerImpl(
+internal class SimulationBoundsManagerImpl(
     private val repository: Repository<MutableSimulationBounds>,
     private val aabbTreeTripleBuffer: ThreadSafeTripleBuffer<AABBTree<MutableSimulationBounds>, DynamicAABBTree<MutableSimulationBounds>>
 ) : SimulationBoundsManager, SimulationBoundsProvider {
@@ -26,7 +26,7 @@ public class SimulationBoundsManagerImpl(
         private val TAG = SimulationBoundsManagerImpl::class.simpleName
     }
 
-    public override fun create(
+    override fun create(
         id: UUID,
         x: Int, y: Int,
         width: Int, height: Int,
@@ -47,7 +47,7 @@ public class SimulationBoundsManagerImpl(
 
     private val tempBounds = MutableSimulationBounds.of(UUID.randomUUID(), -1, -1, -1, -1)
 
-    public override fun move(id: UUID, x: Int, y: Int, width: Int, height: Int) {
+    override fun move(id: UUID, x: Int, y: Int, width: Int, height: Int) {
         val aabbTree = aabbTreeTripleBuffer.back
         val bounds = aabbTree.get(id)
         if (bounds == null) return
@@ -68,34 +68,34 @@ public class SimulationBoundsManagerImpl(
         }
     }
 
-    public override fun delete(id: UUID): Boolean {
+    override fun delete(id: UUID): Boolean {
         repository.remove(id)
         return aabbTreeTripleBuffer.back.remove(id)
     }
 
-    public override fun get(id: UUID): SimulationBounds? {
+    override fun get(id: UUID): SimulationBounds? {
         return repository.get(id)
     }
 
-    public override fun get(x: Int, y: Int): SimulationBounds? {
+    override fun get(x: Int, y: Int): SimulationBounds? {
         val retrieved = aabbTreeTripleBuffer.back.get(x, y)
         return retrieved
     }
 
-    public override fun get(minX: Int, minY: Int, maxX: Int, maxY: Int): List<SimulationBounds> {
+    override fun get(minX: Int, minY: Int, maxX: Int, maxY: Int): List<SimulationBounds> {
         return aabbTreeTripleBuffer.getActiveBuffer().get(minX, minY, maxX, maxY)
     }
 
-    public override fun get(bounds: IntArray): List<SimulationBounds> {
+    override fun get(bounds: IntArray): List<SimulationBounds> {
         val (minX, maxX, minY, maxY) = bounds
         return aabbTreeTripleBuffer.getActiveBuffer().get(minX, minY, maxX, maxY)
     }
 
-    public override suspend fun save(dir: File): Unit = withContext(Dispatchers.IO) {
+    override suspend fun save(dir: File): Unit = withContext(Dispatchers.IO) {
         repository.save(dir)
     }
 
-    public override suspend fun load(dir: Array<File>): Unit = withContext(Dispatchers.IO) {
+    override suspend fun load(dir: Array<File>): Unit = withContext(Dispatchers.IO) {
         repository.load(dir)
         val back = aabbTreeTripleBuffer.back
         for (bounds in repository.getAll()) {
@@ -104,7 +104,7 @@ public class SimulationBoundsManagerImpl(
         aabbTreeTripleBuffer.update()
     }
 
-    public override suspend fun swapTripleBuffer() {
+    override suspend fun swapTripleBuffer() {
         aabbTreeTripleBuffer.swap()
     }
 

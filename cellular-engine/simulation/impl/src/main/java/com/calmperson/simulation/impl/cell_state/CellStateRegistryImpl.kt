@@ -4,7 +4,7 @@ import com.calmperson.api.gl.color.Color
 import com.calmperson.simulation.api.cell_state.CellStateRegistry
 import kotlin.concurrent.Volatile
 
-class CellStateRegistryImpl : CellStateRegistry {
+internal class CellStateRegistryImpl : CellStateRegistry {
 
     companion object {
         const val EMPTY_CELL_STATE_ID: Int = 255

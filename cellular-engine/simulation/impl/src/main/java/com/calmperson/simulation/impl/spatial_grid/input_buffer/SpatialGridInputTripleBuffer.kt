@@ -4,7 +4,7 @@ import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputB
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.sync.withLock
 
-public class SpatialGridInputTripleBuffer(
+internal class SpatialGridInputTripleBuffer(
     factory: () -> SpatialGridInputBufferImpl
 ) : ThreadSafeTripleBuffer<SpatialGridInputBuffer, SpatialGridInputBufferImpl>() {
 

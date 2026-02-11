@@ -10,7 +10,7 @@ import java.nio.ByteOrder
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-class SimulationBoundsRepository : Repository<MutableSimulationBounds> {
+internal class SimulationBoundsRepository : Repository<MutableSimulationBounds> {
 
     private companion object {
         private const val BUFFER_SIZE = 16 + 4 + 4 + 4 + 4

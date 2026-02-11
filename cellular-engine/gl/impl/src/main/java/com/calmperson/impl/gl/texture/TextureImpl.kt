@@ -6,7 +6,7 @@ import com.calmperson.impl.gl.Gl3Impl
 import com.calmperson.render.native_ops.api.TextBuilder
 import java.nio.ByteBuffer
 
-public class TextureImpl(
+internal class TextureImpl(
     override val width: Int,
     override val height: Int,
     override val internalFormat: Texture.InternalFormat,

@@ -10,7 +10,7 @@ import com.calmperson.simulation.api.tile.TileSize
 import java.lang.Integer.max
 import java.lang.Integer.min
 
-class SimulationInputBufferRenderer(
+internal class SimulationInputBufferRenderer(
     private val texture: Texture,
     private val unitQuad: UnitQuad,
     private val shaderProgram: ShaderProgram,
@@ -27,7 +27,7 @@ class SimulationInputBufferRenderer(
         const val U_SIZE = "u_size"
     }
 
-    public suspend fun draw(
+    suspend fun draw(
         visibleTilesBounds: IntArray, bounds: SimulationBounds,
         orthographicCamera: OrthographicCamera, inputBuffer: SpatialGridInputBuffer,
         lookupColorTexture: LookupColorTexture,

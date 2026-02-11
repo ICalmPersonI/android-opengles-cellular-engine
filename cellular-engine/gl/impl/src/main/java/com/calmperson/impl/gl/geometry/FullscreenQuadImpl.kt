@@ -4,7 +4,7 @@ import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.geomenty.FullscreenQuad
 
 
-class FullscreenQuadImpl : FullscreenQuad {
+internal class FullscreenQuadImpl : FullscreenQuad {
 
     companion object {
         init {

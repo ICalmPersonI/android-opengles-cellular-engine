@@ -2,7 +2,7 @@ package com.calmperson.impl.gl.context
 
 import com.calmperson.api.gl.context.OnRenderGlContext
 
-class OnRenderGlContextImpl : OnRenderGlContext {
+internal class OnRenderGlContextImpl : OnRenderGlContext {
 
     companion object {
         init {

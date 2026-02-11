@@ -1,4 +1,4 @@
-package com.calmperson.simulation.impl
+package com.calmperson.simulation.impl.simulation
 
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.rule.Rule
@@ -12,7 +12,7 @@ import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.runBlocking
 import java.util.UUID
 
-public class SimulationImpl(
+internal class SimulationImpl(
     override val id: UUID,
     override val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>,
     override val spatialGridInputTripleBuffer: ThreadSafeTripleBuffer<SpatialGridInputBuffer, SpatialGridInputBufferImpl>,
@@ -21,15 +21,15 @@ public class SimulationImpl(
     private var _rule: Rule,
 ) : Simulation {
 
-    public companion object {
+    companion object {
         private val TAG = SimulationImpl::class.simpleName
     }
 
-    public override val rule: Rule
+    override val rule: Rule
         get() = _rule
 
 
-    public override fun putCells(centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
+    override fun putCells(centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
         val back = spatialGridInputTripleBuffer.back
 
         val startY = centerY - radius
@@ -51,7 +51,7 @@ public class SimulationImpl(
         return true
     }
 
-    public override fun dispose() {
+    override fun dispose() {
         spatialGridInputTripleBuffer.dispose()
         spatialGridTripleBuffer.dispose()
         System.gc()

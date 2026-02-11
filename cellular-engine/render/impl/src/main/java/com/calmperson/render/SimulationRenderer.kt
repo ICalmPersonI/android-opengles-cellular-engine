@@ -6,7 +6,7 @@ import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.layout.api.SimulationBounds
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 
-class SimulationRenderer(
+internal class SimulationRenderer(
     private val unitQuad: UnitQuad,
     private val shaderProgram: ShaderProgram
 ) : Renderer {
@@ -22,7 +22,7 @@ class SimulationRenderer(
         const val U_SIZE = "u_size"
     }
 
-    public suspend fun draw(
+    suspend fun draw(
         bounds: SimulationBounds, spatialGrid: SpatialGrid, orthographicCamera: OrthographicCamera,
         lookupColorTexture: LookupColorTexture,
         tileSize: Int

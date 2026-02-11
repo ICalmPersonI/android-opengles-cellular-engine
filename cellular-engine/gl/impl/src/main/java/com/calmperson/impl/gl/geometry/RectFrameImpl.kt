@@ -3,7 +3,7 @@ package com.calmperson.impl.gl.geometry
 import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.geomenty.RectFrame
 
-class RectFrameImpl : RectFrame {
+internal class RectFrameImpl : RectFrame {
 
     companion object {
         init {

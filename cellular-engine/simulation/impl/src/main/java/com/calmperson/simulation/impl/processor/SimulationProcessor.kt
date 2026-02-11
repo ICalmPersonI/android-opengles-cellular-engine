@@ -9,8 +9,8 @@ import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.Job
 import java.util.UUID
 
-public interface SimulationProcessor {
-    public suspend fun <T : MutableSpatialGrid> start(
+internal interface SimulationProcessor {
+    suspend fun <T : MutableSpatialGrid> start(
         id: UUID,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         statisticBroadcast: SimulationStatisticBroadcast,
@@ -18,20 +18,20 @@ public interface SimulationProcessor {
         tileSize: Int
     )
 
-    public fun <T : MutableSpatialGrid> applyInputBuffer(
+    fun <T : MutableSpatialGrid> applyInputBuffer(
         id: UUID,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         inputBuffer: SpatialGridInputBuffer,
         tileSize: Int
     ): Job
 
-    public fun <T : MutableSpatialGrid> updateCellStateCount(
+    fun <T : MutableSpatialGrid> updateCellStateCount(
         id: UUID,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         statisticBroadcast: SimulationStatisticBroadcast
     ): Job
-    public suspend fun isRunning(id: UUID): Boolean
-    public suspend fun stop(id: UUID)
-    public suspend fun scaleDelay(scaleFactor: Float)
-    public fun dispose()
+    suspend fun isRunning(id: UUID): Boolean
+    suspend fun stop(id: UUID)
+    suspend fun scaleDelay(scaleFactor: Float)
+    fun dispose()
 }

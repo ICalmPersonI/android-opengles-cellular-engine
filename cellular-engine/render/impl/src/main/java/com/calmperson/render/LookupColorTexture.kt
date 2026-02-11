@@ -5,7 +5,7 @@ import com.calmperson.api.gl.texture.Texture
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-class LookupColorTexture(
+internal class LookupColorTexture(
     private val texture: Texture
 ) {
 
@@ -16,7 +16,7 @@ class LookupColorTexture(
     private val colorBuffer = ByteBuffer.allocateDirect(texture.width * RGBA_SIZE).order(ByteOrder.nativeOrder())
     private val rgba = byteArrayOf(0, 0, 0, 0)
 
-    public suspend fun updateColorLookupTexture(colors: Array<Color>) {
+    suspend fun updateColorLookupTexture(colors: Array<Color>) {
         colorBuffer.clear()
         for (color in colors) {
             rgba[0] = (color.r * 255).toInt().toByte()
@@ -32,11 +32,11 @@ class LookupColorTexture(
     }
 
 
-    public suspend fun bind(index: Int) {
+    suspend fun bind(index: Int) {
         texture.bind(index)
     }
 
-    public suspend fun destroy() {
+    suspend fun destroy() {
         texture.destroy()
     }
 }

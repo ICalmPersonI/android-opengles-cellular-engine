@@ -8,7 +8,7 @@ import com.calmperson.simulation.api.tile.TileSize
 import com.calmperson.simulation.impl.spatial_grid.InitialContentImpl.apply
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 
-class SpatialGridTripleBufferFactoryImpl(
+internal class SpatialGridTripleBufferFactoryImpl(
     private val glContextExecutor: OffRenderGlContextExecutor,
     private val glObjectAllocator: GlObjectAllocator
 ) : SpatialGridTripleBufferFactory<SpatialGridImpl> {

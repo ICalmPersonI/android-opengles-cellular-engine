@@ -6,7 +6,7 @@ import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject.Format
 import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject.Type
 import java.nio.IntBuffer
 
-class FrameBufferObjectImpl : FrameBufferObject {
+internal class FrameBufferObjectImpl : FrameBufferObject {
 
     companion object {
         init {

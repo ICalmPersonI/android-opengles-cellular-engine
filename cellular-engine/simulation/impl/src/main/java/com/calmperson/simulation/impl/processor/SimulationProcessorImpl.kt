@@ -26,7 +26,7 @@ import kotlinx.coroutines.yield
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 
-public class SimulationProcessorImpl(
+internal class SimulationProcessorImpl(
     private val glContextExecutor: OffRenderGlContextExecutor,
     private val glObjectAllocator: GlObjectAllocator,
     private val cellSateCounter: CellStateCounter,

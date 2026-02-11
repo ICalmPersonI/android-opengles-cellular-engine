@@ -7,7 +7,7 @@ import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import java.util.UUID
 
-class ApplyInputBufferTask<T : MutableSpatialGrid> (
+internal class ApplyInputBufferTask<T : MutableSpatialGrid> (
     override val id: UUID,
     override var fence: Fence? = null,
     val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
@@ -15,7 +15,7 @@ class ApplyInputBufferTask<T : MutableSpatialGrid> (
     val fenceFactory: () -> (Fence)
 ) : SimulationProcessorTask {
 
-    public override suspend fun solve() {
+    override suspend fun solve() {
         val back = spatialGridTripleBuffer.back
 
         back.bind()

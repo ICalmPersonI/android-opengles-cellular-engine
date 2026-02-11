@@ -5,7 +5,7 @@ import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-public class SimulationStatisticBroadcastImpl : SimulationStatisticBroadcast {
+internal class SimulationStatisticBroadcastImpl : SimulationStatisticBroadcast {
 
     private class Subscriber(
         val update: (genNumber: Int, currentGenDuration: Int, averageGenDuration: Float, stateCount: IntArray) -> Unit,
@@ -17,7 +17,7 @@ public class SimulationStatisticBroadcastImpl : SimulationStatisticBroadcast {
     private var genNumber: Int = 0
     private var averageGenDuration: Float = 0f
 
-    public override fun update(genDuration: Int, stateCountArray: IntArray?) {
+    override fun update(genDuration: Int, stateCountArray: IntArray?) {
         if (genDuration != 0) {
             this.genNumber++
         }
@@ -33,7 +33,7 @@ public class SimulationStatisticBroadcastImpl : SimulationStatisticBroadcast {
         }
     }
 
-    public override fun subscribe(update: (Int, Int, Float, IntArray) -> Unit): UUID {
+    override fun subscribe(update: (Int, Int, Float, IntArray) -> Unit): UUID {
         val id = UUID.randomUUID()
         subscribes.put(id, Subscriber(update))
         return id
@@ -43,7 +43,7 @@ public class SimulationStatisticBroadcastImpl : SimulationStatisticBroadcast {
         subscribes.remove(id)
     }
 
-    public fun dispose() {
+    fun dispose() {
         subscribes.clear()
     }
 

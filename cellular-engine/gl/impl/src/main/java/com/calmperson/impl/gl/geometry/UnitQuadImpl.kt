@@ -4,7 +4,7 @@ import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.geomenty.UnitQuad
 
 
-class UnitQuadImpl : UnitQuad {
+internal class UnitQuadImpl : UnitQuad {
 
     companion object {
         init {

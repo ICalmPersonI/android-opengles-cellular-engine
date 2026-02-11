@@ -4,19 +4,19 @@ import com.calmperson.layout.api.SimulationBounds
 import com.calmperson.layout.impl.Box
 import java.util.UUID
 
-public class MutableSimulationBounds : Box, SimulationBounds {
+internal  class MutableSimulationBounds : Box, SimulationBounds {
 
     override val simulationId: UUID
         get() = id
 
-    public constructor(
+    constructor(
         id: UUID,
         left: Int, top: Int, right: Int, bottom: Int
     ) : super(id, left, top, right, bottom)
 
-    public companion object {
+    companion object {
 
-        public fun of(
+        fun of(
             simulationId: UUID, x: Int, y: Int, width: Int, height: Int
         ): MutableSimulationBounds {
 
@@ -31,12 +31,12 @@ public class MutableSimulationBounds : Box, SimulationBounds {
             )
         }
 
-        public fun of(bounds: SimulationBounds): MutableSimulationBounds {
+        fun of(bounds: SimulationBounds): MutableSimulationBounds {
             return MutableSimulationBounds(bounds.simulationId, bounds.left, bounds.top, bounds.right, bounds.bottom)
         }
     }
 
-    public fun moveTo(x: Int, y: Int, width: Int, height: Int) {
+    fun moveTo(x: Int, y: Int, width: Int, height: Int) {
 
         val left = x - (width / 2)
         val bottom = y - (height / 2)
@@ -46,7 +46,7 @@ public class MutableSimulationBounds : Box, SimulationBounds {
         update(left, top, right, bottom)
     }
 
-    public override fun copy(): MutableSimulationBounds {
+    override fun copy(): MutableSimulationBounds {
         return MutableSimulationBounds(
             simulationId,
             left, top, right, bottom

@@ -7,7 +7,7 @@ import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.layout.api.SimulationBounds
 import kotlin.math.min
 
-class SimulationFrameRenderer(
+internal class SimulationFrameRenderer(
     private val rectFrame: RectFrame,
     private val shaderProgram: ShaderProgram
 ) : Renderer {
@@ -23,7 +23,7 @@ class SimulationFrameRenderer(
         const val U_SIZE = "u_size"
     }
 
-    public suspend fun draw(bounds: SimulationBounds, orthographicCamera: OrthographicCamera, lineColor: Color, tileSize: Int) {
+    suspend fun draw(bounds: SimulationBounds, orthographicCamera: OrthographicCamera, lineColor: Color, tileSize: Int) {
         val lineThickness = min(orthographicCamera.getZoom() / orthographicCamera.getMaxZoom(), MIN_LINE_THICKNESS)
 
         val color = Color(lineColor.r, lineColor.g, lineColor.b, LINE_COLOR_ALPHA)

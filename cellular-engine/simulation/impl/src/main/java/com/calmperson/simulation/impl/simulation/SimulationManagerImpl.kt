@@ -1,4 +1,4 @@
-package com.calmperson.simulation.impl
+package com.calmperson.simulation.impl.simulation
 
 
 import com.calmperson.api.local_storage.Repository
@@ -23,7 +23,7 @@ import java.io.File
 import java.util.UUID
 
 
-public class SimulationManagerImpl(
+internal class SimulationManagerImpl(
     private val repository: Repository<SimulationImpl>,
     private val simulationProcessor: SimulationProcessor,
     private val spatialGridTripleBufferFactory: SpatialGridTripleBufferFactory<SpatialGridImpl>,
@@ -34,7 +34,7 @@ public class SimulationManagerImpl(
         private val TAG = SimulationManagerImpl::class.simpleName
     }
 
-    public override fun create(
+    override fun create(
         tileSize: TileSize,
         widthInTiles: Int, heightInTiles: Int,
         totalWidth: Int, totalHeight: Int,
@@ -101,7 +101,7 @@ public class SimulationManagerImpl(
         )
     }
 
-    public override fun releaseInputBuffers() {
+    override fun releaseInputBuffers() {
         repository.getAll().filterNot {
             it.spatialGridInputTripleBuffer.back.isEmpty()
         }.forEach {
@@ -123,7 +123,7 @@ public class SimulationManagerImpl(
         repository.remove(id)?.dispose()
     }
 
-    public override fun putCells(simId: UUID, centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
+    override fun putCells(simId: UUID, centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
         val simulation = repository.get(simId)
         if (simulation == null) {
             Logger.error { "Unable to put cells: simulation with id $simId was not found." }
@@ -133,19 +133,19 @@ public class SimulationManagerImpl(
         return simulation.putCells(centerX, centerY, cellState, radius)
     }
 
-    public override fun get(id: UUID): Simulation? {
+    override fun get(id: UUID): Simulation? {
         return repository.get(id)
     }
 
-    public override suspend fun save(dir: File): Unit = withContext(Dispatchers.IO) {
+    override suspend fun save(dir: File): Unit = withContext(Dispatchers.IO) {
         repository.save(dir)
     }
 
-    public override suspend fun load(dir: Array<File>): Unit = withContext(Dispatchers.IO) {
+    override suspend fun load(dir: Array<File>): Unit = withContext(Dispatchers.IO) {
         repository.load(dir)
     }
 
-    public override fun dispose() {
+    override fun dispose() {
         repository.getAll().forEach { it.dispose() }
         simulationProcessor.dispose()
     }

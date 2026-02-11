@@ -3,7 +3,7 @@ package com.calmperson.impl.gl.context
 import com.calmperson.api.gl.context.OffRenderGlContext
 import com.calmperson.api.gl.context.OnRenderGlContext
 
-class OffRenderGlContextImpl : OffRenderGlContext {
+internal class OffRenderGlContextImpl : OffRenderGlContext {
 
     companion object {
         init {

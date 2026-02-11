@@ -4,7 +4,7 @@ import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.shader_program.ShaderProgram
 
-class ShaderProgramImpl(
+internal class ShaderProgramImpl(
     private val vertexShaderStr: String,
     private val fragmentShaderStr: String
 ) : ShaderProgram {

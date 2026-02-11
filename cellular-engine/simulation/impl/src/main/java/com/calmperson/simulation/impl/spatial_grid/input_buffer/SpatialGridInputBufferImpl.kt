@@ -7,7 +7,7 @@ import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
 import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap
 
-class SpatialGridInputBufferImpl(
+internal class SpatialGridInputBufferImpl(
     override val tileSize: TileSize,
     private val widthInTiles: Int,
     private val heightInTiles: Int,
@@ -57,7 +57,7 @@ class SpatialGridInputBufferImpl(
         val tileIndex = tileY * widthInTiles + tileX
         isDirty[tileIndex] = true
 
-        val tile: ByteArray = tiles.computeIfAbsent(tileIndex) { k -> createTile() }
+        val tile: ByteArray = tiles.computeIfAbsent(tileIndex) { _ -> createTile() }
 
         val cellX = (x and (tileSize.size - 1))
         val cellY = (y and (tileSize.size - 1))

@@ -5,7 +5,7 @@ import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.sync.withLock
 
-public class SpatialGridTripleBuffer(
+internal class SpatialGridTripleBuffer(
     private val glContextExecutor: OffRenderGlContextExecutor,
     factory: () -> SpatialGridImpl
 ) : ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>() {

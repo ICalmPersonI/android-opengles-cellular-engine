@@ -4,7 +4,7 @@ import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputB
 import com.calmperson.simulation.api.tile.TileSize
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 
-class SpatialGridInputBufferTripleBufferFactoryImpl : SpatialGridInputBufferTripleBufferFactory<SpatialGridInputBufferImpl> {
+internal class SpatialGridInputBufferTripleBufferFactoryImpl : SpatialGridInputBufferTripleBufferFactory<SpatialGridInputBufferImpl> {
     override fun create(
         tileSize: TileSize,
         widthInTiles: Int,

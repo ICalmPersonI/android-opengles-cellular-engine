@@ -4,7 +4,7 @@ import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.texture.TextureReadBuffer
 import com.calmperson.api.gl.texture.Texture
 
-class TextureReadBufferImpl(
+internal class TextureReadBufferImpl(
     override val width: Int,
     override val height: Int,
     override val format: Texture.Format
