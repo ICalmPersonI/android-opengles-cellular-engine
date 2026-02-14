@@ -5,10 +5,9 @@ import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
 import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
-import java.util.UUID
 
 internal class ApplyInputBufferTask<T : MutableSpatialGrid> (
-    override val id: UUID,
+    override val id: Long,
     override var fence: Fence? = null,
     val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
     val inputBuffer: SpatialGridInputBuffer,

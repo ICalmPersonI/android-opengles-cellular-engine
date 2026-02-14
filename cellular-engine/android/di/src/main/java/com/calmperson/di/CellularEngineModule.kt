@@ -9,6 +9,8 @@ import com.calmperson.impl.gl.camera.OrthographicCameraImpl
 import com.calmperson.impl.gl.executor.OffRenderGlContextExecutorImpl
 import com.calmperson.impl.gl.executor.OnRenderGlContextExecutorImpl
 import com.calmperson.layout.api.SimulationBoundsManager
+import com.calmperson.layout.dynamic_tree.impl.DynamicTreeImpl
+import com.calmperson.layout.dynamic_tree.impl.PlacementResolverImpl
 import com.calmperson.layout.impl.simulation_bounds.SimulationBoundsManagerFactory
 import com.calmperson.render.RenderThreadImpl
 import com.calmperson.render.api.RenderThread
@@ -44,7 +46,10 @@ class CellularEngineModule {
     @Singleton
     @Provides
     fun provideSimulationBoundsManager(): SimulationBoundsManager {
-        return SimulationBoundsManagerFactory.create()
+        return SimulationBoundsManagerFactory.create(
+            dynamicTree = DynamicTreeImpl(),
+            placementResolver = PlacementResolverImpl()
+        )
     }
 
     @Singleton

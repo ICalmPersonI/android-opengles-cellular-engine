@@ -8,7 +8,6 @@ interface GlContextExecutor {
 
     fun run(block: suspend GlContextExecutor.() -> Unit): Job
     fun runBlocking(block: suspend GlContextExecutor.() -> Unit)
-    fun <T> runBlockingResult(block: suspend GlContextExecutor.() -> T): T
 
     fun destroy()
 }

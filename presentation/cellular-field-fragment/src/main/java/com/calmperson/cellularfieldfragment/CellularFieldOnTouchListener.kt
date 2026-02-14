@@ -12,20 +12,19 @@ import com.calmperson.render.api.RenderThread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.UUID
 
-public class CellularFieldOnTouchListener(
+class CellularFieldOnTouchListener(
     private val fragment: Fragment,
     private val renderThread: RenderThread,
     private val viewModel: CellularFieldFragmentViewModel,
     context: Context
 ) : View.OnTouchListener {
 
-    public companion object {
+    companion object {
         private val TAG = CellularFieldOnTouchListener::class.simpleName
     }
 
-    public val scaleGestureDetector: ScaleGestureDetector = ScaleGestureDetector(
+    val scaleGestureDetector: ScaleGestureDetector = ScaleGestureDetector(
         context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScale(detector: ScaleGestureDetector): Boolean {
                 val scale = detector.scaleFactor
@@ -37,7 +36,7 @@ public class CellularFieldOnTouchListener(
         }
     )
 
-    public val gestureDetector: GestureDetector = GestureDetector(
+    val gestureDetector: GestureDetector = GestureDetector(
         context, object : GestureDetector.SimpleOnGestureListener() {
             override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dX: Float, dY: Float): Boolean {
                 fragment.lifecycle.coroutineScope.launch {
@@ -85,7 +84,7 @@ public class CellularFieldOnTouchListener(
         return true
     }
 
-    public fun move(id: UUID, screenX: Float, screenY: Float) {
+    fun move(id: Long, screenX: Float, screenY: Float) {
         fragment.lifecycle.coroutineScope.launch {
             val (x, y) = renderThread.screenToWorld(screenX, screenY)
             withContext(Dispatchers.Main) {
@@ -94,7 +93,7 @@ public class CellularFieldOnTouchListener(
         }
     }
 
-    public fun openSimulationControlOrCreateSimulationDialog(screenX: Float, screenY: Float) {
+    fun openSimulationControlOrCreateSimulationDialog(screenX: Float, screenY: Float) {
         fragment.lifecycle.coroutineScope.launch {
             val (x, y) = renderThread.screenToWorld(screenX, screenY)
             withContext(Dispatchers.Main) {
@@ -103,9 +102,9 @@ public class CellularFieldOnTouchListener(
 
 
                 if (bounds != null) {
-                    //viewModel.selectedSimulationId = bounds.simulationId
+                    //viewModel.selectedSimulationId = bounds.id
 
-                    val simId = bounds.simulationId
+                    val simId = bounds.id
                     if (viewModel.isSimulationRunning(simId)) {
                         viewModel.stopSimulation(simId)
                     } else {

@@ -11,6 +11,7 @@ import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputB
 import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputBufferTripleBufferFactory
 import com.calmperson.simulation.api.tile.TileSize
 import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
+import com.calmperson.simulation.impl.long_id.LongId
 import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputBufferImpl
 import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputTripleBuffer
 import com.calmperson.simulation.impl.spatial_grid.SpatialGridImpl
@@ -20,7 +21,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.tinylog.Logger
 import java.io.File
-import java.util.UUID
 
 
 internal class SimulationManagerImpl(
@@ -34,14 +34,14 @@ internal class SimulationManagerImpl(
         private val TAG = SimulationManagerImpl::class.simpleName
     }
 
-    override fun create(
+    override suspend fun create(
         tileSize: TileSize,
         widthInTiles: Int, heightInTiles: Int,
         totalWidth: Int, totalHeight: Int,
         rule: Rule, initialContent: InitialContent,
         inputBufferCapacity: Int
-    ): UUID {
-        val id = UUID.randomUUID()
+    ): Long {
+        val id = LongId.generateId()
         val simulation = SimulationImpl(
             id = id,
             spatialGridTripleBuffer = spatialGridTripleBufferFactory.create(
@@ -60,12 +60,13 @@ internal class SimulationManagerImpl(
             statisticBroadcast = SimulationStatisticBroadcastImpl(),
             _rule = rule,
         )
+
         repository.put(simulation)
 
         return id
     }
 
-    override suspend fun start(id: UUID, tileSize: TileSize) {
+    override suspend fun start(id: Long, tileSize: TileSize) {
         val simulation = repository.get(id)
         if (simulation == null) {
             Logger.error { "Unable to start: simulation with id $id was not found." }
@@ -80,15 +81,15 @@ internal class SimulationManagerImpl(
         )
     }
 
-    override suspend fun isRunning(id: UUID): Boolean {
+    override suspend fun isRunning(id: Long): Boolean {
         return simulationProcessor.isRunning(id)
     }
 
-    override suspend fun stop(id: UUID) {
+    override suspend fun stop(id: Long) {
         simulationProcessor.stop(id)
     }
 
-    override fun updateCellStateCount(id: UUID) {
+    override fun updateCellStateCount(id: Long) {
         val simulation = repository.get(id)
         if (simulation == null) {
             Logger.error { "Unable to update cell state count: simulation with id $id was not found." }
@@ -119,11 +120,11 @@ internal class SimulationManagerImpl(
         }
     }
 
-    override fun remove(id: UUID) {
+    override suspend fun remove(id: Long) {
         repository.remove(id)?.dispose()
     }
 
-    override fun putCells(simId: UUID, centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
+    override suspend fun putCells(simId: Long, centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean {
         val simulation = repository.get(simId)
         if (simulation == null) {
             Logger.error { "Unable to put cells: simulation with id $simId was not found." }
@@ -133,7 +134,7 @@ internal class SimulationManagerImpl(
         return simulation.putCells(centerX, centerY, cellState, radius)
     }
 
-    override fun get(id: UUID): Simulation? {
+    override fun get(id: Long): Simulation? {
         return repository.get(id)
     }
 
@@ -145,7 +146,7 @@ internal class SimulationManagerImpl(
         repository.load(dir)
     }
 
-    override fun dispose() {
+    override suspend fun dispose() {
         repository.getAll().forEach { it.dispose() }
         simulationProcessor.dispose()
     }

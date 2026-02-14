@@ -1,8 +1,8 @@
 package com.calmperson.triple_buffer
 
-public interface TripleBuffer<out T> {
-    public suspend fun swap()
-    public suspend fun update()
-    public fun getActiveBuffer(): T
-    public fun dispose()
+interface TripleBuffer<out T> {
+    suspend fun swap()
+    suspend fun update()
+    fun getActiveBuffer(): T
+    suspend fun dispose()
 }

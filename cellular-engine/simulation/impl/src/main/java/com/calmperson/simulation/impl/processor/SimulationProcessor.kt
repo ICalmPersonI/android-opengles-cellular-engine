@@ -7,11 +7,10 @@ import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputB
 import com.calmperson.simulation.api.statistic_broadcast.SimulationStatisticBroadcast
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.Job
-import java.util.UUID
 
 internal interface SimulationProcessor {
     suspend fun <T : MutableSpatialGrid> start(
-        id: UUID,
+        id: Long,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         statisticBroadcast: SimulationStatisticBroadcast,
         rule: Rule,
@@ -19,19 +18,19 @@ internal interface SimulationProcessor {
     )
 
     fun <T : MutableSpatialGrid> applyInputBuffer(
-        id: UUID,
+        id: Long,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         inputBuffer: SpatialGridInputBuffer,
         tileSize: Int
     ): Job
 
     fun <T : MutableSpatialGrid> updateCellStateCount(
-        id: UUID,
+        id: Long,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         statisticBroadcast: SimulationStatisticBroadcast
     ): Job
-    suspend fun isRunning(id: UUID): Boolean
-    suspend fun stop(id: UUID)
+    suspend fun isRunning(id: Long): Boolean
+    suspend fun stop(id: Long)
     suspend fun scaleDelay(scaleFactor: Float)
-    fun dispose()
+    suspend fun dispose()
 }

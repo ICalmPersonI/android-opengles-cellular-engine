@@ -1,11 +1,10 @@
 package com.calmperson.simulation.impl.processor.task
 
 import com.calmperson.api.gl.fence.Fence
-import java.util.UUID
 
 internal interface SimulationProcessorTask {
 
-    val id: UUID
+    val id: Long
     var fence: Fence?
 
     suspend fun solve()

@@ -6,7 +6,6 @@ import com.calmperson.api.serializer.Serializer
 import com.calmperson.impl.local_storage.data_persister.DataPersister
 import java.io.File
 import java.nio.ByteBuffer
-import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 internal class SimulationRepository : Repository<SimulationImpl> {
@@ -14,21 +13,21 @@ internal class SimulationRepository : Repository<SimulationImpl> {
     private val serializer = Serializer<SimulationImpl> { ByteBuffer.allocate(0) }
     private val deserializer = Deserializer<SimulationImpl> { null }
 
-    private val map = ConcurrentHashMap<UUID, SimulationImpl>()
+    private val map = ConcurrentHashMap<Long, SimulationImpl>()
 
     override fun put(obj: SimulationImpl) {
         map.put(obj.id, obj)
     }
 
-    override fun get(id: UUID): SimulationImpl? {
+    override fun get(id: Long): SimulationImpl? {
         return map.get(id)
     }
 
-    override fun remove(id: UUID): SimulationImpl? {
+    override fun remove(id: Long): SimulationImpl? {
         return map.remove(id)
     }
 
-    override fun contains(id: UUID): Boolean {
+    override fun contains(id: Long): Boolean {
         return map.containsKey(id)
     }
 

@@ -38,10 +38,10 @@ internal class SimulationInputBufferRenderer(
         unitQuad.bind()
         shaderProgram.bind()
 
-        val minTileX  = max(visibleTilesBounds[0] - bounds.left, 0)
-        val maxTileX  = min(visibleTilesBounds[1] - bounds.left, bounds.width - 1)
-        val minTileY  = max(visibleTilesBounds[2] - bounds.bottom, 0)
-        val maxTileY  = min(visibleTilesBounds[3] - bounds.bottom, bounds.height - 1)
+        val minTileX  = max(visibleTilesBounds[0] - bounds.minX, 0)
+        val maxTileX  = min(visibleTilesBounds[1] - bounds.minX, bounds.width - 1)
+        val minTileY  = max(visibleTilesBounds[2] - bounds.minY, 0)
+        val maxTileY  = min(visibleTilesBounds[3] - bounds.minY, bounds.height - 1)
 
         lookupColorTexture.bind(COLOR_LUT_TEXTURE_BIND_INDEX)
         texture.bind(COLOR_INDICES_TEXTURE_BIND_INDEX)
@@ -57,8 +57,8 @@ internal class SimulationInputBufferRenderer(
 
                 texture.write(0, 0, tileSize.size, tileSize.size, tile)
 
-                val xOffset = (bounds.left + tileX) * tileSize.size
-                val yOffset = (bounds.bottom + tileY) * tileSize.size
+                val xOffset = (bounds.minX + tileX) * tileSize.size
+                val yOffset = (bounds.minY + tileY) * tileSize.size
                 shaderProgram.setUniform2f(U_OFFSET, xOffset.toFloat(), yOffset.toFloat())
                 shaderProgram.setUniform2f(U_SIZE, tileSize.size.toFloat(), tileSize.size.toFloat())
                 unitQuad.draw()

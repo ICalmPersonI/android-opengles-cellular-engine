@@ -27,6 +27,8 @@ include ':data'
 
 include ':cellular-engine:layout:api'
 include ':cellular-engine:layout:impl'
+include ':cellular-engine:layout:dynamic-tree:api'
+include ':cellular-engine:layout:dynamic-tree:impl'
 
 include ':cellular-engine:simulation:api'
 include ':cellular-engine:simulation:impl'
@@ -53,6 +55,8 @@ include ':cellular-engine:triple-buffer'
 
 project(':cellular-engine:layout:api').projectDir = new File('cellular-engine/layout/api')
 project(':cellular-engine:layout:impl').projectDir = new File('cellular-engine/layout/impl')
+project(':cellular-engine:layout:dynamic-tree:api').projectDir = new File('cellular-engine/layout/dynamic-tree/api')
+project(':cellular-engine:layout:dynamic-tree:impl').projectDir = new File('cellular-engine/layout/dynamic-tree/impl')
 
 project(':cellular-engine:simulation:api').projectDir = new File('cellular-engine/simulation/api')
 project(':cellular-engine:simulation:impl').projectDir = new File('cellular-engine/simulation/impl')

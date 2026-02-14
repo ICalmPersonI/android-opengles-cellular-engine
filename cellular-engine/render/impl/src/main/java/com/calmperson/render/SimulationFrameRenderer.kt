@@ -33,8 +33,8 @@ internal class SimulationFrameRenderer(
         shaderProgram.setUniform1f(U_LINE_THICKNESS, lineThickness)
         shaderProgram.setUniform4f(U_LINE_COLOR, color.r, color.g, color.b, color.a)
 
-        val xOffset = (bounds.left * tileSize).toFloat()
-        val yOffset = (bounds.bottom * tileSize).toFloat()
+        val xOffset = (bounds.minX * tileSize).toFloat()
+        val yOffset = (bounds.minY * tileSize).toFloat()
         val width = (bounds.width * tileSize).toFloat()
         val height = (bounds.height * tileSize).toFloat()
         shaderProgram.setUniform2f(U_OFFSET, xOffset, yOffset)

@@ -36,8 +36,8 @@ internal class SimulationRenderer(
 
         spatialGrid.bind(COLOR_INDICES_TEXTURE_BIND_INDEX)
 
-        val xOffset = (bounds.left * tileSize).toFloat()
-        val yOffset = (bounds.bottom * tileSize).toFloat()
+        val xOffset = (bounds.minX * tileSize).toFloat()
+        val yOffset = (bounds.minY * tileSize).toFloat()
         val width = (bounds.width * tileSize).toFloat()
         val height = (bounds.height * tileSize).toFloat()
         shaderProgram.setUniform2f(U_OFFSET, xOffset, yOffset)

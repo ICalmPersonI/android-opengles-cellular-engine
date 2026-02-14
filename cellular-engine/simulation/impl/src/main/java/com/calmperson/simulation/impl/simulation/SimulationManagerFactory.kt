@@ -23,7 +23,6 @@ object SimulationManagerFactory {
               cellSateCounter = cellSateCounter
           ),
           spatialGridTripleBufferFactory = SpatialGridTripleBufferFactoryImpl(
-              glContextExecutor = offRenderGlContextExecutor,
               glObjectAllocator = glObjectAllocator
           ),
           spatialGridInputBufferTripleBufferFactory = SpatialGridInputBufferTripleBufferFactoryImpl()

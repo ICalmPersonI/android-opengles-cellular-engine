@@ -1,65 +1,108 @@
 package com.calmperson.layout.impl.simulation_bounds
 
 import com.calmperson.layout.api.SimulationBounds
-import com.calmperson.layout.impl.Box
-import java.util.UUID
 
-internal  class MutableSimulationBounds : Box, SimulationBounds {
+internal class MutableSimulationBounds : SimulationBounds {
 
-    override val simulationId: UUID
-        get() = id
+    override val id: Long
+
+    override val centerX: Int
+        get() = _centerX
+    override val centerY: Int
+        get() = _centerY
+
+
+    override val minX: Int
+        get() = _minX
+    override val minY: Int
+        get() = _minY
+    override val maxX: Int
+        get() = _maxX
+    override val maxY: Int
+        get() = _maxY
+
+    override val width: Int
+        get() = _width
+    override val height: Int
+        get() = _height
+
+
+    private var _centerX: Int = 0
+    private var _centerY: Int = 0
+
+
+    private var _minX: Int = 0
+    private var _minY: Int = 0
+    private var _maxX: Int = 0
+    private var _maxY: Int = 0
+
+    private var _width: Int = 0
+    private var _height: Int = 0
+
 
     constructor(
-        id: UUID,
-        left: Int, top: Int, right: Int, bottom: Int
-    ) : super(id, left, top, right, bottom)
+        id: Long,
+        minX: Int, minY: Int, maxX: Int, maxY: Int
+    ) {
+        this.id = id
+        update(minX, minY, maxX, maxY)
+    }
 
     companion object {
 
         fun of(
-            simulationId: UUID, x: Int, y: Int, width: Int, height: Int
+            simulationId: Long, x: Int, y: Int, width: Int, height: Int
         ): MutableSimulationBounds {
 
-            val left = x - (width / 2)
-            val bottom = y - (height / 2)
-            val top = bottom + height - 1
-            val right = left + width - 1
+            val minX = x - (width / 2)
+            val minY = y - (height / 2)
+            val maxX = minX + width - 1
+            val maxY = minY + height - 1
 
-            return MutableSimulationBounds(
-                simulationId,
-                left, top, right, bottom
-            )
+            return MutableSimulationBounds(simulationId, minX, minY, maxX, maxY)
         }
 
         fun of(bounds: SimulationBounds): MutableSimulationBounds {
-            return MutableSimulationBounds(bounds.simulationId, bounds.left, bounds.top, bounds.right, bounds.bottom)
+            return MutableSimulationBounds(bounds.id, bounds.minX, bounds.minY, bounds.maxX, bounds.maxY)
         }
+    }
+
+    fun update(minX: Int, minY: Int, maxX: Int, maxY: Int) {
+        this._centerX = (minX + maxX) / 2
+        this._centerY = (minY + maxY) / 2
+
+        this._minX = minX
+        this._minY = minY
+        this._maxX = maxX
+        this._maxY = maxY
+
+        this._width = maxX - minX + 1
+        this._height = maxY - minY + 1
     }
 
     fun moveTo(x: Int, y: Int, width: Int, height: Int) {
 
-        val left = x - (width / 2)
-        val bottom = y - (height / 2)
-        val top = bottom + height - 1
-        val right = left + width - 1
+        val minX = x - (width / 2)
+        val minY = y - (height / 2)
+        val maxX = minX + width - 1
+        val maxY = minY + height - 1
 
-        update(left, top, right, bottom)
+        update(minX, minY, maxX, maxY)
     }
 
-    override fun copy(): MutableSimulationBounds {
-        return MutableSimulationBounds(
-            simulationId,
-            left, top, right, bottom
-        )
+    fun isCongruent(other: SimulationBounds): Boolean {
+        return minX == other.minX && minY == other.minY && maxX == other.maxX && maxY == other.maxY
     }
 
     override fun toString(): String {
         return "SimulationBounds(" +
-                "simulationId=$simulationId," +
+                "id=$id," +
                 " centerChunkX=${centerX}, centerChunkY=${centerY}," +
-                " leftChunk=${left}, topChunk=${top}, rightChunk=${right}, bottomChunk=${bottom}," +
+                " min_x=${minX}, min_y=${minY}, max_x=${maxX}, max_y=${maxY}," +
                 " width=${width}, height=${height}" +
                 ")"
     }
+
+
 
 }

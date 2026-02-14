@@ -1,16 +1,17 @@
 package com.calmperson.layout.api
 
 import java.io.File
-import java.util.UUID
 
-public interface SimulationBoundsManager : SimulationBoundsProvider {
-    public fun create(
-        id: UUID,
+interface SimulationBoundsManager : SimulationBoundsProvider {
+    suspend fun create(
+        id: Long,
         x: Int, y: Int,
         width: Int, height: Int,
     )
-    public fun move(id: UUID, x: Int, y: Int, width: Int = -1, height: Int = -1)
-    public fun delete(id: UUID): Boolean
-    public suspend fun save(dir: File)
-    public suspend fun load(dir: Array<File>)
+    suspend fun move(id: Long, x: Int, y: Int, width: Int = -1, height: Int = -1)
+    suspend fun delete(id: Long): Boolean
+    suspend fun save(dir: File)
+    suspend fun load(dir: Array<File>)
+
+    fun dispose()
 }

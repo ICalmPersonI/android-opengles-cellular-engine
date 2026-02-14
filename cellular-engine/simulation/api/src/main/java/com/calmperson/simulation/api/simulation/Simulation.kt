@@ -6,17 +6,16 @@ import com.calmperson.simulation.api.rule.Rule
 import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
 import com.calmperson.simulation.api.statistic_broadcast.SimulationStatisticBroadcast
 import com.calmperson.triple_buffer.TripleBuffer
-import java.util.UUID
 
-public interface Simulation {
-    public val id: UUID
+interface Simulation {
+    val id: Long
 
-    public val spatialGridTripleBuffer: TripleBuffer<SpatialGrid>
-    public val spatialGridInputTripleBuffer: TripleBuffer<SpatialGridInputBuffer>
-    public val cellStateRegistry: CellStateRegistry
-    public val statisticBroadcast: SimulationStatisticBroadcast
-    public val rule: Rule
+    val spatialGridTripleBuffer: TripleBuffer<SpatialGrid>
+    val spatialGridInputTripleBuffer: TripleBuffer<SpatialGridInputBuffer>
+    val cellStateRegistry: CellStateRegistry
+    val statisticBroadcast: SimulationStatisticBroadcast
+    val rule: Rule
 
-    public fun putCells(centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean
-    public fun dispose()
+    suspend fun putCells(centerX: Int, centerY: Int, cellState: Byte, radius: Int): Boolean
+    suspend fun dispose()
 }

@@ -21,7 +21,7 @@ import kotlinx.coroutines.yield
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureTimeMillis
 
-public class RenderThreadImpl(
+class RenderThreadImpl(
     private val glContextExecutor: OnRenderGlContextExecutor,
     private val glObjectAllocator: GlObjectAllocator,
     private val orthographicCamera: OrthographicCamera,
@@ -108,7 +108,7 @@ public class RenderThreadImpl(
 
     private var frameTimeMs: Long = 0
 
-    public override fun start() {
+    override fun start() {
         isRunning.set(true)
         job = glContextExecutor.run {
 
@@ -140,7 +140,7 @@ public class RenderThreadImpl(
         }
     }
 
-    public override fun destroy() {
+    override fun destroy() {
         isRunning.set(false)
         runBlocking {
             job?.cancelAndJoin()
@@ -159,7 +159,7 @@ public class RenderThreadImpl(
         glContextExecutor.destroy()
     }
 
-    public override suspend fun resize(width: Int, height: Int): Unit = withContext(glContextExecutor.dispatcher) {
+    override suspend fun resize(width: Int, height: Int): Unit = withContext(glContextExecutor.dispatcher) {
         gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
 
         orthographicCamera.setToOrtho(width.toFloat(), height.toFloat())
@@ -171,25 +171,25 @@ public class RenderThreadImpl(
         debugInfoCamera.update()
     }
 
-    public override suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float> = withContext(glContextExecutor.dispatcher) {
+    override suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float> = withContext(glContextExecutor.dispatcher) {
         return@withContext orthographicCamera.screenToWorld(screenX, screenY)
     }
 
-    public override suspend fun move(deltaX: Float, deltaY: Float): Unit = withContext(glContextExecutor.dispatcher) {
+    override suspend fun move(deltaX: Float, deltaY: Float): Unit = withContext(glContextExecutor.dispatcher) {
         orthographicCamera.move(deltaX, deltaY)
     }
 
-    public override suspend fun zoom(scaleFactor: Float): Unit = withContext(glContextExecutor.dispatcher) {
+    override suspend fun zoom(scaleFactor: Float): Unit = withContext(glContextExecutor.dispatcher) {
         orthographicCamera.zoom(scaleFactor)
     }
 
-    public override suspend fun getZoom(): Float = withContext(glContextExecutor.dispatcher) {
+    override suspend fun getZoom(): Float = withContext(glContextExecutor.dispatcher) {
         return@withContext orthographicCamera.getZoom()
     }
 
     private suspend fun drawSimulations(visibleSimulations: List<SimulationBounds>) {
         for (bounds in visibleSimulations) {
-            val simulation = simulationProvider.get(bounds.simulationId)
+            val simulation = simulationProvider.get(bounds.id)
             if (simulation == null) continue
 
             val cellStateRegistry = simulation.cellStateRegistry
@@ -205,7 +205,7 @@ public class RenderThreadImpl(
 
     private suspend fun drawSimulationInputBuffers(visibleTileBounds: IntArray, visibleSimulations: List<SimulationBounds>) {
         for (bounds in visibleSimulations) {
-            val simulation = simulationProvider.get(bounds.simulationId)
+            val simulation = simulationProvider.get(bounds.id)
             if (simulation == null) continue
 
             val cellStateRegistry = simulation.cellStateRegistry
@@ -239,13 +239,11 @@ public class RenderThreadImpl(
 
     private suspend fun swapBuffers(visibleSimulations: List<SimulationBounds>) {
         for (bounds in visibleSimulations) {
-            val simulation = simulationProvider.get(bounds.simulationId)
+            val simulation = simulationProvider.get(bounds.id)
             if (simulation == null) continue
             simulation.spatialGridTripleBuffer.swap()
             simulation.spatialGridInputTripleBuffer.swap()
         }
-
-        simulationBoundsProvider.swapTripleBuffer()
     }
 
     private fun loadShaderProgram(vertexPath: String, fragmentPath: String): ShaderProgram {

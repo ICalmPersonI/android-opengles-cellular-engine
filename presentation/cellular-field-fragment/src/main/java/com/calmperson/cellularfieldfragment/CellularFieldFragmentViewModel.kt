@@ -2,6 +2,7 @@ package com.calmperson.cellularfieldfragment
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.calmperson.api.gl.color.Color
 import com.calmperson.layout.api.SimulationBounds
 import com.calmperson.layout.api.SimulationBoundsManager
@@ -11,18 +12,18 @@ import com.calmperson.simulation.api.rule.RuleBuilder
 import com.calmperson.simulation.api.simulation.SimulationManager
 import com.calmperson.simulation.api.tile.TileSize
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.util.UUID
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.math.ceil
 
 @HiltViewModel
-public class CellularFieldFragmentViewModel @Inject constructor(
+class CellularFieldFragmentViewModel @Inject constructor(
     private val simulationBoundsManager: SimulationBoundsManager,
     private val simulationManager: SimulationManager,
     private val ruleBuilder: RuleBuilder
 ) : ViewModel() {
 
-    public companion object {
+    companion object {
         private val TAG = CellularFieldFragmentViewModel::class.simpleName
         private const val DEFAULT_TILE_SIZE = 256
         private const val DEFAULT_SIMULATION_INPUT_BUFFER_CAPACITY = 10
@@ -30,12 +31,12 @@ public class CellularFieldFragmentViewModel @Inject constructor(
 
     private var tileSize = TileSize(DEFAULT_TILE_SIZE)
 
-    public var fieldMode: FieldMode = FieldMode.MOVE
-    public var cellBrushSize: Int = 0
-    public var cellBrushState: Byte = 1
-    public var selectedSimulationId: UUID? = null
+    var fieldMode: FieldMode = FieldMode.MOVE
+    var cellBrushSize: Int = 0
+    var cellBrushState: Byte = 1
+    var selectedSimulationId: Long? = null
     
-    public fun load_test_data() {
+    suspend fun load_test_data() {
         /*
         val rule = withSelf().and(1).isEquals(
             arg = 1,
@@ -66,7 +67,7 @@ public class CellularFieldFragmentViewModel @Inject constructor(
             )
         ).build() // Vote
 
-        val simulationFactory: (Int, Int, Int, Int, Rule) -> (UUID) = { x, y, w, h, rule ->
+        val simulationFactory: suspend (Int, Int, Int, Int, Rule) -> (Long) = { x, y, w, h, rule ->
             val id = createSimulation(x, y, w, h, rule)
             val simulation = simulationManager.get(id)!!
             simulation.cellStateRegistry.fillWithRandomColors()
@@ -97,7 +98,6 @@ public class CellularFieldFragmentViewModel @Inject constructor(
          */
 
 
-
         /*
         val id2 = simulationFactory(0, 0, 128, 128, rule)
         val id3 = simulationFactory(200, 200, 128, 128, rule)
@@ -119,7 +119,7 @@ public class CellularFieldFragmentViewModel @Inject constructor(
          */
     }
 
-    public fun createSimulation(x: Int, y: Int, width: Int, height: Int, rule: Rule): UUID {
+    suspend fun createSimulation(x: Int, y: Int, width: Int, height: Int, rule: Rule): Long {
         val widthInTiles = ceil(width / tileSize.size.toDouble()).toInt()
         val heightInTiles = ceil(height / tileSize.size.toDouble()).toInt()
 
@@ -136,36 +136,43 @@ public class CellularFieldFragmentViewModel @Inject constructor(
 
         val centerTileX: Int = x shr tileSize.log2
         val centerTileY: Int = y shr tileSize.log2
-        simulationBoundsManager.create(id, centerTileX, centerTileY, widthInTiles, heightInTiles)
+
+        simulationBoundsManager.create(
+            id,
+            centerTileX,
+            centerTileY,
+            widthInTiles,
+            heightInTiles
+        )
 
         return id
     }
 
-    public fun moveSimulation(id: UUID, x: Int, y: Int) {
+    suspend fun moveSimulation(id: Long, x: Int, y: Int) {
         val tileX: Int = x shr tileSize.log2
         val tileY: Int = y shr tileSize.log2
         simulationBoundsManager.move(id, tileX, tileY)
     }
 
-    public fun getSimulationBoundsAt(x: Int, y: Int): SimulationBounds? {
+    suspend fun getSimulationBoundsAt(x: Int, y: Int): SimulationBounds? {
         val tileX: Int = x shr tileSize.log2
         val tileY: Int = y shr tileSize.log2
         return simulationBoundsManager.get(tileX, tileY)
     }
 
-    public suspend fun startSimulation(id: UUID) {
+    suspend fun startSimulation(id: Long) {
         simulationManager.start(id, tileSize)
     }
 
-    public suspend fun isSimulationRunning(id: UUID): Boolean {
+    suspend fun isSimulationRunning(id: Long): Boolean {
         return simulationManager.isRunning(id)
     }
 
-    public suspend fun stopSimulation(id: UUID) {
+    suspend fun stopSimulation(id: Long) {
         simulationManager.stop(id)
     }
 
-    public fun putCells(x: Int, y: Int) {
+    suspend fun putCells(x: Int, y: Int) {
         val tileX: Int = x shr tileSize.log2
         val tileY: Int = y shr tileSize.log2
         val bounds = simulationBoundsManager.get(tileX, tileY)
@@ -174,10 +181,10 @@ public class CellularFieldFragmentViewModel @Inject constructor(
             return
         }
 
-        val normX = x - (bounds.left shl tileSize.log2)
-        val normY = y - (bounds.bottom shl tileSize.log2)
+        val normX = x - (bounds.minX shl tileSize.log2)
+        val normY = y - (bounds.minY shl tileSize.log2)
         val result = simulationManager.putCells(
-            bounds.simulationId,
+            bounds.id,
             normX, normY,
             cellBrushState, cellBrushSize
         )
@@ -186,16 +193,16 @@ public class CellularFieldFragmentViewModel @Inject constructor(
         }
     }
 
-    public fun releaseInputBuffers() {
+    fun releaseInputBuffers() {
         simulationManager.releaseInputBuffers()
     }
 
-    public fun updateCellStateCount(id: UUID) {
+    fun updateCellStateCount(id: Long) {
         simulationManager.updateCellStateCount(id)
     }
 
     override fun onCleared() {
-        simulationManager.dispose()
+        viewModelScope.launch { simulationManager.dispose() }
         super.onCleared()
     }
 

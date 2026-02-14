@@ -7,10 +7,9 @@ import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.statistic_broadcast.SimulationStatisticBroadcast
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
-import java.util.UUID
 
 internal class CountCellStateTask<T : MutableSpatialGrid>(
-    override val id: UUID,
+    override val id: Long,
     override var fence: Fence? = null,
     val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
     val statisticBroadcast: SimulationStatisticBroadcast,

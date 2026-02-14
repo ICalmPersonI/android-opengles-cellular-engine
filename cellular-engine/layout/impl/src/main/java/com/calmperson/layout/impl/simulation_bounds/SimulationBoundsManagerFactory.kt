@@ -1,14 +1,16 @@
 package com.calmperson.layout.impl.simulation_bounds
 
 import com.calmperson.layout.api.SimulationBoundsManager
-import com.calmperson.layout.impl.aabbtree.AABBTreeTripleBuffer
+import com.calmperson.layout.dynamic_tree.api.DynamicTree
+import com.calmperson.layout.dynamic_tree.api.PlacementResolver
 
 object SimulationBoundsManagerFactory {
 
-    fun create(): SimulationBoundsManager {
+    fun create(dynamicTree: DynamicTree, placementResolver: PlacementResolver): SimulationBoundsManager {
         return SimulationBoundsManagerImpl(
             repository = SimulationBoundsRepository(),
-            aabbTreeTripleBuffer = AABBTreeTripleBuffer()
+            dynamicTree = dynamicTree,
+            placementResolver = placementResolver
         )
     }
 }

@@ -19,6 +19,9 @@
             <option value="$PROJECT_DIR$/cellular-engine/gl/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/layout" />
             <option value="$PROJECT_DIR$/cellular-engine/layout/api" />
+            <option value="$PROJECT_DIR$/cellular-engine/layout/dynamic-tree" />
+            <option value="$PROJECT_DIR$/cellular-engine/layout/dynamic-tree/api" />
+            <option value="$PROJECT_DIR$/cellular-engine/layout/dynamic-tree/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/layout/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/local-storage" />
             <option value="$PROJECT_DIR$/cellular-engine/local-storage/api" />

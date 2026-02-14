@@ -7,7 +7,6 @@ import com.calmperson.impl.local_storage.data_persister.DataPersister
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 internal class SimulationBoundsRepository : Repository<MutableSimulationBounds> {
@@ -18,46 +17,40 @@ internal class SimulationBoundsRepository : Repository<MutableSimulationBounds> 
 
     private val serializer = Serializer<MutableSimulationBounds> { obj ->
         val buffer = ByteBuffer.allocate(BUFFER_SIZE).order(ByteOrder.nativeOrder())
-        buffer.put(obj.simulationId.toString().toByteArray())
-        buffer.putInt(obj.left)
-        buffer.putInt(obj.top)
-        buffer.putInt(obj.right)
-        buffer.putInt(obj.bottom)
+        buffer.put(obj.id.toString().toByteArray())
+        buffer.putInt(obj.minX)
+        buffer.putInt(obj.minY)
+        buffer.putInt(obj.maxX)
+        buffer.putInt(obj.maxY)
         buffer.flip()
         buffer
     }
 
     private val deserializer = Deserializer { buffer ->
 
-        fun ByteBuffer.getUUID(): UUID {
-            val mostSigBits = this.long
-            val leastSigBits = this.long
-            return UUID(mostSigBits, leastSigBits)
-        }
-
-        val id: UUID = buffer.getUUID()
-        val left = buffer.int
-        val top = buffer.int
-        val right = buffer.int
-        val bottom = buffer.int
-        MutableSimulationBounds(id, left, top, right, bottom)
+        val id: Long = buffer.getLong()
+        val minX = buffer.int
+        val minY = buffer.int
+        val maxX = buffer.int
+        val maxY = buffer.int
+        MutableSimulationBounds(id, minX, minY, maxX, maxY)
     }
 
-    private val map = ConcurrentHashMap<UUID, MutableSimulationBounds>()
+    private val map = ConcurrentHashMap<Long, MutableSimulationBounds>()
 
     override fun put(obj: MutableSimulationBounds) {
-        map.put(obj.simulationId, obj)
+        map.put(obj.id, obj)
     }
 
-    override fun get(id: UUID): MutableSimulationBounds? {
+    override fun get(id: Long): MutableSimulationBounds? {
         return map.get(id)
     }
 
-    override fun remove(id: UUID): MutableSimulationBounds? {
+    override fun remove(id: Long): MutableSimulationBounds? {
         return map.remove(id)
     }
 
-    override fun contains(id: UUID): Boolean {
+    override fun contains(id: Long): Boolean {
         return map.containsKey(id)
     }
 
@@ -77,7 +70,7 @@ internal class SimulationBoundsRepository : Repository<MutableSimulationBounds> 
             val buffer = DataPersister.retrieve(file)
             if (buffer.remaining() == 0) continue
             val bounds = deserializer.deserialize(buffer)
-            map.put(bounds.simulationId, bounds)
+            map.put(bounds.id, bounds)
         }
     }
 }

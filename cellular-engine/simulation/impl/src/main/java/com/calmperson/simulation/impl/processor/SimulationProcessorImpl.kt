@@ -24,7 +24,6 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
-import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 
 internal class SimulationProcessorImpl(
@@ -44,7 +43,7 @@ internal class SimulationProcessorImpl(
     private val highPriorityQueue = ArrayDeque<SimulationProcessorTask>()
     private val lowPriorityQueue = ArrayDeque<ComputeTask<*>>()
 
-    private val isActive = HashMap<UUID, Boolean>()
+    private val isActive = HashMap<Long, Boolean>()
 
     private var isLoopRunning: Boolean = false
     private var job: Job? = null
@@ -52,7 +51,7 @@ internal class SimulationProcessorImpl(
     private var delayMs: AtomicLong = AtomicLong(BASE_DELAY)
 
     override suspend fun <T : MutableSpatialGrid> start(
-        id: UUID,
+        id: Long,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         statisticBroadcast: SimulationStatisticBroadcast,
         rule: Rule,
@@ -84,7 +83,7 @@ internal class SimulationProcessorImpl(
     }
 
     override fun <T : MutableSpatialGrid> applyInputBuffer(
-        id: UUID,
+        id: Long,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         inputBuffer: SpatialGridInputBuffer,
         tileSize: Int
@@ -119,7 +118,7 @@ internal class SimulationProcessorImpl(
     }
 
     override fun <T : MutableSpatialGrid> updateCellStateCount(
-        id: UUID,
+        id: Long,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         statisticBroadcast: SimulationStatisticBroadcast
     ) : Job = glContextExecutor.run {
@@ -139,11 +138,11 @@ internal class SimulationProcessorImpl(
         }
     }
 
-    override suspend fun isRunning(id: UUID): Boolean = withContext(glContextExecutor.dispatcher) {
+    override suspend fun isRunning(id: Long): Boolean = withContext(glContextExecutor.dispatcher) {
         isActive[id] ?: false
     }
 
-    override suspend fun stop(id: UUID): Unit = withContext(glContextExecutor.dispatcher) {
+    override suspend fun stop(id: Long): Unit = withContext(glContextExecutor.dispatcher) {
         isActive[id] = false
     }
 
@@ -154,12 +153,10 @@ internal class SimulationProcessorImpl(
         delayMs.set((BASE_DELAY * scaleFactor).toLong())
     }
 
-    override fun dispose() {
-        glContextExecutor.runBlocking {
+    override suspend fun dispose() {
+        withContext(glContextExecutor.dispatcher) {
             isLoopRunning = false
-            runBlocking {
-                job?.cancelAndJoin()
-            }
+            job?.cancelAndJoin()
 
             fullscreenQuad.destroy()
             fbo.destroy()

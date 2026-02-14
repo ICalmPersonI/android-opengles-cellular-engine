@@ -42,19 +42,6 @@ abstract class GlContextExecutorImpl(
         latch.await()
     }
 
-    override fun <T> runBlockingResult(block: suspend GlContextExecutor.() -> T): T {
-        assertInitialized()
-
-        val latch = CountDownLatch(1)
-        var res: T? = null
-        scope.launch {
-            res = block.invoke(this@GlContextExecutorImpl)
-            latch.countDown()
-        }
-        latch.await()
-        return res!!
-    }
-
     private fun assertInitialized() {
         if (!isContextInitialized) {
             throw IllegalStateException("$name has not been initialized.")

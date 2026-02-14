@@ -1,12 +1,10 @@
 package com.calmperson.simulation.impl.spatial_grid
 
-import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import kotlinx.coroutines.sync.withLock
 
 internal class SpatialGridTripleBuffer(
-    private val glContextExecutor: OffRenderGlContextExecutor,
     factory: () -> SpatialGridImpl
 ) : ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>() {
 
@@ -19,12 +17,10 @@ internal class SpatialGridTripleBuffer(
         hasChanged.set(true)
     }
 
-    override fun dispose() {
-        glContextExecutor.runBlocking {
-            active.dispose()
-            pending.dispose()
-            back.dispose()
-        }
+    override suspend fun dispose() {
+        active.dispose()
+        pending.dispose()
+        back.dispose()
     }
 
 }

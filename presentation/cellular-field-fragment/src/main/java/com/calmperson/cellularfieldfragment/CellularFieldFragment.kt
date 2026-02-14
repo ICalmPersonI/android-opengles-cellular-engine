@@ -22,18 +22,18 @@ import javax.inject.Inject
 
 
 @AndroidEntryPoint
-public class CellularFieldFragment : Fragment(), SurfaceHolder.Callback {
+class CellularFieldFragment : Fragment(), SurfaceHolder.Callback {
 
-    public companion object {
+    companion object {
         private val TAG = CellularFieldFragment::class.simpleName
     }
 
     @Inject
-    public lateinit var onRenderGlContextExecutor: OnRenderGlContextExecutor
+    lateinit var onRenderGlContextExecutor: OnRenderGlContextExecutor
     @Inject
-    public lateinit var offRenderGlContextExecutor: OffRenderGlContextExecutor
+    lateinit var offRenderGlContextExecutor: OffRenderGlContextExecutor
     @Inject
-    public lateinit var renderThread: Lazy<RenderThread>
+    lateinit var renderThread: Lazy<RenderThread>
 
     private lateinit var binding: CellularFieldFragmentBinding
 
@@ -77,7 +77,7 @@ public class CellularFieldFragment : Fragment(), SurfaceHolder.Callback {
         onRenderGlContextExecutor.initialize(holder.surface)
         offRenderGlContextExecutor.initialize(onRenderGlContextExecutor.glContext)
 
-        viewModel.load_test_data()
+        offRenderGlContextExecutor.run { viewModel.load_test_data() }
 
         renderThread.get().start()
 
