@@ -69,8 +69,7 @@ internal class SimulationBoundsRepository : Repository<MutableSimulationBounds> 
         for (file in dir) {
             val buffer = DataPersister.retrieve(file)
             if (buffer.remaining() == 0) continue
-            val bounds = deserializer.deserialize(buffer)
-            map.put(bounds.id, bounds)
+            deserializer.deserialize(buffer)?.let { bounds -> map.put(bounds.id, bounds) }
         }
     }
 }

@@ -1,93 +1,85 @@
-package com.calmperson.api.gl.color;
+package com.calmperson.api.gl.color
 
-public class Color {
-    public static final Color TRANSPARENT = new Color(0, 0, 0, 0);
+class Color(
+    private var _r: Float,
+    private var _g: Float,
+    private var _b: Float,
+    private var _a: Float
+) {
 
-    public static final Color WHITE = new Color(1, 1, 1, 1);
-    public static final Color LIGHT_GRAY = new Color(0xbfbfbfff);
-    public static final Color GRAY = new Color(0x7f7f7fff);
-    public static final Color DARK_GRAY = new Color(0x3f3f3fff);
-    public static final Color BLACK = new Color(0, 0, 0, 1);
+    val r: Float
+        get() = _r
+    val g: Float
+        get() = _g
+    val b: Float
+        get() = _b
+    val a: Float
+        get() = _a
 
-    public static final Color CLEAR = new Color(0, 0, 0, 0);
+    companion object {
+        val TRANSPARENT = Color(0f, 0f, 0f, 0f)
 
-    public static final Color BLUE = new Color(0, 0, 1, 1);
-    public static final Color NAVY = new Color(0, 0, 0.5f, 1);
-    public static final Color ROYAL = new Color(0x4169e1ff);
-    public static final Color SLATE = new Color(0x708090ff);
-    public static final Color SKY = new Color(0x87ceebff);
-    public static final Color CYAN = new Color(0, 1, 1, 1);
-    public static final Color TEAL = new Color(0, 0.5f, 0.5f, 1);
+        val WHITE = Color(1f, 1f, 1f, 1f)
+        val LIGHT_GRAY = rgba8888ToColor(0xbfbfbfff.toInt())
+        val GRAY = rgba8888ToColor(0x7f7f7fff.toInt())
+        val DARK_GRAY = rgba8888ToColor(0x3f3f3fff.toInt())
+        val BLACK = Color(0f, 0f, 0f, 1f)
 
-    public static final Color GREEN = new Color(0x00ff00ff);
-    public static final Color CHARTREUSE = new Color(0x7fff00ff);
-    public static final Color LIME = new Color(0x32cd32ff);
-    public static final Color FOREST = new Color(0x228b22ff);
-    public static final Color OLIVE = new Color(0x6b8e23ff);
+        val BLUE = Color(0f, 0f, 1f, 1f)
+        val NAVY = Color(0f, 0f, 0.5f, 1f)
+        val ROYAL = rgba8888ToColor(0x4169e1ff.toInt())
+        val SLATE = rgba8888ToColor(0x708090ff.toInt())
+        val SKY = rgba8888ToColor(0x87ceebff.toInt())
+        val CYAN = Color(0f, 1f, 1f, 1f)
+        val TEAL = Color(0f, 0.5f, 0.5f, 1f)
 
-    public static final Color YELLOW = new Color(0xffff00ff);
-    public static final Color GOLD = new Color(0xffd700ff);
-    public static final Color GOLDENROD = new Color(0xdaa520ff);
-    public static final Color ORANGE = new Color(0xffa500ff);
+        val GREEN = rgba8888ToColor(0x00ff00ff.toInt())
+        val CHARTREUSE = rgba8888ToColor(0x7fff00ff.toInt())
+        val LIME = rgba8888ToColor(0x32cd32ff.toInt())
+        val FOREST = rgba8888ToColor(0x228b22ff.toInt())
+        val OLIVE = rgba8888ToColor(0x6b8e23ff.toInt())
 
-    public static final Color BROWN = new Color(0x8b4513ff);
-    public static final Color TAN = new Color(0xd2b48cff);
-    public static final Color FIREBRICK = new Color(0xb22222ff);
+        val YELLOW = rgba8888ToColor(0xffff00ff.toInt())
+        val GOLD = rgba8888ToColor(0xffd700ff.toInt())
+        val GOLDENROD = rgba8888ToColor(0xdaa520ff.toInt())
+        val ORANGE = rgba8888ToColor(0xffa500ff.toInt())
 
-    public static final Color RED = new Color(0xff0000ff);
-    public static final Color SCARLET = new Color(0xff341cff);
-    public static final Color CORAL = new Color(0xff7f50ff);
-    public static final Color SALMON = new Color(0xfa8072ff);
-    public static final Color PINK = new Color(0xff69b4ff);
-    public static final Color MAGENTA = new Color(1, 0, 1, 1);
+        val BROWN = rgba8888ToColor(0x8b4513ff.toInt())
+        val TAN = rgba8888ToColor(0xd2b48cff.toInt())
+        val FIREBRICK = rgba8888ToColor(0xb22222ff.toInt())
 
-    public static final Color PURPLE = new Color(0xa020f0ff);
-    public static final Color VIOLET = new Color(0xee82eeff);
-    public static final Color MAROON = new Color(0xb03060ff);
+        val RED = rgba8888ToColor(0xff0000ff.toInt())
+        val SCARLET = rgba8888ToColor(0xff341cff.toInt())
+        val CORAL = rgba8888ToColor(0xff7f50ff.toInt())
+        val SALMON = rgba8888ToColor(0xfa8072ff.toInt())
+        val PINK = rgba8888ToColor(0xff69b4ff.toInt())
+        val MAGENTA = Color(1f, 0f, 1f, 1f)
 
-    private float r, g, b, a;
+        val PURPLE = rgba8888ToColor(0xa020f0ff.toInt())
+        val VIOLET = rgba8888ToColor(0xee82eeff.toInt())
+        val MAROON = rgba8888ToColor(0xb03060ff.toInt())
 
-    public Color(float r, float g, float b, float a) {
-        this.r = r;
-        this.g = g;
-        this.b = b;
-        this.a = a;
+        fun rgba8888ToColor(value: Int): Color {
+            val r = ((value and 0xff000000.toInt()) ushr 24) / 255f
+            val g = ((value and 0x00ff0000) ushr 16) / 255f
+            val b = ((value and 0x0000ff00) ushr 8) / 255f
+            val a = ((value and 0x000000ff)) / 255f
+
+            return Color(r, g, b, a)
+        }
+
     }
 
-    public Color(int rgba8888) {
-        rgba8888ToColor(this, rgba8888);
+    fun toIntBits(): Int {
+        return ((255 * a).toInt() shl 24) or ((255 * b).toInt() shl 16) or ((255 * g).toInt() shl 8) or (255 * r).toInt()
     }
 
-    public Color cpy() {
-        return new Color(r, g, b, a);
+    fun rgba(): IntArray {
+        return intArrayOf((255 * r).toInt(), (255 * g).toInt(), (255 * b).toInt(), (255 * a).toInt())
     }
 
-    public int toIntBits() {
-        return ((int) (255 * a) << 24) | ((int) (255 * b) << 16) | ((int) (255 * g) << 8) | ((int) (255 * r));
-    }
-
-    public static void rgba8888ToColor(Color Color, int value) {
-        Color.r = ((value & 0xff000000) >>> 24) / 255f;
-        Color.g = ((value & 0x00ff0000) >>> 16) / 255f;
-        Color.b = ((value & 0x0000ff00) >>> 8) / 255f;
-        Color.a = ((value & 0x000000ff)) / 255f;
-    }
-
-    public int[] rgba() {
-        return new int[] {(int) (255 * r), (int) (255 * g), (int) (255 * b), (int) (255 * a) };
-    }
-
-    public float getA() {
-        return a;
-    }
-    public float getR() {
-        return r;
-    }
-    public float getG() {
-        return g;
-    }
-    public float getB() {
-        return b;
+    fun cpy(): Color {
+        return Color(r, g, b, a)
     }
 
 }

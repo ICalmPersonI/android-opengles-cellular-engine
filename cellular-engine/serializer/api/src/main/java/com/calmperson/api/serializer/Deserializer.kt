@@ -1,7 +1,7 @@
-package com.calmperson.api.serializer;
+package com.calmperson.api.serializer
 
-import java.nio.ByteBuffer;
+import java.nio.ByteBuffer
 
-public interface Deserializer<T> {
-    T deserialize(ByteBuffer buffer);
+fun interface Deserializer<T> {
+    fun deserialize(buffer: ByteBuffer): T?
 }

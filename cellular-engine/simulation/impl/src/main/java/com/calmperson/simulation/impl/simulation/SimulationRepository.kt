@@ -46,8 +46,9 @@ internal class SimulationRepository : Repository<SimulationImpl> {
         for (file in dir) {
             val buffer = DataPersister.retrieve(file)
             if (buffer.remaining() == 0) continue
-            val simulation = deserializer.deserialize(buffer)
-            map.put(simulation.id, simulation)
+            deserializer.deserialize(buffer)?.let { simulation ->
+                map.put(simulation.id, simulation)
+            }
         }
     }
 }

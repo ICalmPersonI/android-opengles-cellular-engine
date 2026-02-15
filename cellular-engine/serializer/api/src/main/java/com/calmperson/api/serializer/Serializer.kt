@@ -1,7 +1,6 @@
-package com.calmperson.api.serializer;
+package com.calmperson.api.serializer
 
-import java.nio.ByteBuffer;
-
-public interface Serializer<T> {
-    ByteBuffer serialize(T obj);
+import java.nio.ByteBuffer
+fun interface Serializer<T> {
+    fun serialize(obj: T): ByteBuffer
 }
