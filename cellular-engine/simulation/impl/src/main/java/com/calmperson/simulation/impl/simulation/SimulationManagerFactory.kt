@@ -13,19 +13,20 @@ object SimulationManagerFactory {
     fun create(
         offRenderGlContextExecutor: OffRenderGlContextExecutor,
         glObjectAllocator: GlObjectAllocator,
-        cellSateCounter: CellStateCounter,
+        cellStateCounter: CellStateCounter
     ): SimulationManager {
       return SimulationManagerImpl(
           repository = SimulationRepository(),
           simulationProcessor = SimulationProcessorImpl(
-              glContextExecutor = offRenderGlContextExecutor,
+              offRenderGlContextExecutor = offRenderGlContextExecutor,
               glObjectAllocator = glObjectAllocator,
-              cellSateCounter = cellSateCounter
+              cellStateCounter = cellStateCounter
           ),
           spatialGridTripleBufferFactory = SpatialGridTripleBufferFactoryImpl(
               glObjectAllocator = glObjectAllocator
           ),
-          spatialGridInputBufferTripleBufferFactory = SpatialGridInputBufferTripleBufferFactoryImpl()
+          spatialGridInputBufferTripleBufferFactory = SpatialGridInputBufferTripleBufferFactoryImpl(),
+          glObjectAllocator = glObjectAllocator
       )
     }
 

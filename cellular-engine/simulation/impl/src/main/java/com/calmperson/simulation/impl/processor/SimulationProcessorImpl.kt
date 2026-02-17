@@ -1,282 +1,106 @@
 package com.calmperson.simulation.impl.processor
 
-import com.calmperson.api.gl.Gl3
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
-import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
-import com.calmperson.api.gl.geomenty.FullscreenQuad
-import com.calmperson.api.gl.texture.Texture
-import com.calmperson.simulation.api.spatial_grid.SpatialGrid
+import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
+import com.calmperson.api.gl.texture.TextureReadBuffer
 import com.calmperson.simulation.api.rule.Rule
-import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
+import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
 import com.calmperson.simulation.api.statistic_broadcast.SimulationStatisticBroadcast
-import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
+import com.calmperson.simulation.api.tile.TileSize
 import com.calmperson.simulation.impl.processor.task.ApplyInputBufferTask
-import com.calmperson.simulation.impl.processor.task.ComputeTask
+import com.calmperson.simulation.impl.processor.task.ComputeRule
 import com.calmperson.simulation.impl.processor.task.CountCellStateTask
-import com.calmperson.simulation.impl.processor.task.SimulationProcessorTask
+import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
 import com.calmperson.simulation.impl.utils.Utils.readResourceFile
-import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import com.calmperson.simulation.native_ops.api.CellStateCounter
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.yield
-import java.util.concurrent.atomic.AtomicLong
+import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
+import java.util.UUID
 
 internal class SimulationProcessorImpl(
-    private val glContextExecutor: OffRenderGlContextExecutor,
+    offRenderGlContextExecutor: OffRenderGlContextExecutor,
     private val glObjectAllocator: GlObjectAllocator,
-    private val cellSateCounter: CellStateCounter,
-) : SimulationProcessor {
+    private val cellStateCounter: CellStateCounter,
+) : OffRenderProcessor(offRenderGlContextExecutor, glObjectAllocator), SimulationProcessor {
 
-    private companion object {
-        private const val BASE_DELAY = 10L
-    }
+    private val computeRuleTasks = HashMap<Long, UUID>()
 
-    private val fullscreenQuad: FullscreenQuad = glObjectAllocator.createFullScreenQuad()
-    private val fbo: FrameBufferObject = glObjectAllocator.createFrameBufferObject()
-    private val gl3: Gl3 = glObjectAllocator.getGl3Object()
-
-    private val highPriorityQueue = ArrayDeque<SimulationProcessorTask>()
-    private val lowPriorityQueue = ArrayDeque<ComputeTask<*>>()
-
-    private val isActive = HashMap<Long, Boolean>()
-
-    private var isLoopRunning: Boolean = false
-    private var job: Job? = null
-
-    private var delayMs: AtomicLong = AtomicLong(BASE_DELAY)
-
-    override suspend fun <T : MutableSpatialGrid> start(
-        id: Long,
+    override suspend fun <T : MutableSpatialGrid> computeRule(
+        simulationId: Long,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         statisticBroadcast: SimulationStatisticBroadcast,
         rule: Rule,
-        tileSize: Int
-    ) = withContext(glContextExecutor.dispatcher) {
-            if (isActive[id] ?: false) return@withContext
-            val task = ComputeTask(
-                id = id,
-                spatialGridTripleBuffer = spatialGridTripleBuffer,
-                statisticBroadcast = statisticBroadcast,
-                gl3 = gl3,
-                fbo = fbo,
-                fullscreenQuad = fullscreenQuad,
-                fenceFactory = { glObjectAllocator.createFence() },
-                shaderProgram = glObjectAllocator.createShaderProgram(
-                    vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
-                    fragmentShader = rule.fragmentShader
-                ),
-                tileSize = tileSize,
-                start = System.currentTimeMillis(),
-            )
-            lowPriorityQueue.addLast(task)
+        tileSize: TileSize
+    ) {
+        createQueue(simulationId)
 
-            isActive[id] = true
+        computeRuleTasks[simulationId]?.let { taskId -> cancelTask(taskId) }
 
-            if (!isLoopRunning) {
-                job = launchLoop()
-            }
+        val taskId = UUID.randomUUID()
+        val task = ComputeRule(
+            id = taskId,
+            shaderProgram = glObjectAllocator.createShaderProgram(
+                vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
+                fragmentShader = rule.fragmentShader
+            ),
+            tileSize = tileSize.size,
+            spatialGridTripleBuffer = spatialGridTripleBuffer,
+            statisticBroadcast = statisticBroadcast
+        )
+
+        computeRuleTasks[simulationId] = taskId
+        pushTask(simulationId, task)
     }
 
-    override fun <T : MutableSpatialGrid> applyInputBuffer(
-        id: Long,
+    override suspend fun stopComputingRule(simulationId: Long) {
+        computeRuleTasks.remove(simulationId)?.let { taskId -> cancelTask(taskId) }
+    }
+
+    override suspend fun isRuleComputing(simulationId: Long): Boolean {
+        return computeRuleTasks.get(simulationId)?.let { taskId -> isTaskActive(taskId) } ?: false
+    }
+
+    override suspend fun <T : MutableSpatialGrid> applyInputBuffer(
+        simulationId: Long,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         inputBuffer: SpatialGridInputBuffer,
-        tileSize: Int
-    ): Job = glContextExecutor.run {
-        val task1 = ComputeTask(
-            id = id,
-            spatialGridTripleBuffer = spatialGridTripleBuffer,
-            gl3 = gl3,
-            fbo = fbo,
-            fullscreenQuad = fullscreenQuad,
-            fenceFactory = { glObjectAllocator.createFence() },
+        tileSize: TileSize
+    ) {
+        createQueue(simulationId)
+
+        val task = ApplyInputBufferTask(
+            id = UUID.randomUUID(),
             shaderProgram = glObjectAllocator.createShaderProgram(
                 vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
                 fragmentShader = readResourceFile("/shaders/simulation_processor/copy_fragment.glsl")
             ),
-            tileSize = tileSize,
-            start = System.currentTimeMillis(),
-        )
-
-        val task2 = ApplyInputBufferTask(
-            id = id,
+            tileSize = tileSize.size,
             spatialGridTripleBuffer = spatialGridTripleBuffer,
-            inputBuffer = inputBuffer,
-            fenceFactory = { glObjectAllocator.createFence() },
+            inputBuffer = inputBuffer
         )
-        highPriorityQueue.addFirst(task2)
-        highPriorityQueue.addFirst(task1)
 
-        if (!isLoopRunning) {
-            job = launchLoop()
-        }
+        pushTask(simulationId, task)
     }
 
-    override fun <T : MutableSpatialGrid> updateCellStateCount(
-        id: Long,
+    override suspend fun <T : MutableSpatialGrid> updateCellStateCount(
+        simulationId: Long,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
+        spatialGridReadBuffer: TextureReadBuffer,
         statisticBroadcast: SimulationStatisticBroadcast
-    ) : Job = glContextExecutor.run {
-        val width = spatialGridTripleBuffer.back.width
-        val height = spatialGridTripleBuffer.back.height
+    ) {
+        createQueue(simulationId)
+
         val task = CountCellStateTask(
-            id = id,
+            id = UUID.randomUUID(),
             spatialGridTripleBuffer = spatialGridTripleBuffer,
             statisticBroadcast = statisticBroadcast,
-            fbo = fbo,
-            textureReadBuffer = glObjectAllocator.createTextureReader(width, height, Texture.Format.GL_RED_INTEGER),
-            fenceFactory = { glObjectAllocator.createFence() }
+            cellStateCounter = cellStateCounter,
+            textureReadBuffer = spatialGridReadBuffer
         )
-        highPriorityQueue.addFirst(task)
-        if (!isLoopRunning) {
-            job = launchLoop()
-        }
+
+        pushTask(simulationId, task)
     }
 
-    override suspend fun isRunning(id: Long): Boolean = withContext(glContextExecutor.dispatcher) {
-        isActive[id] ?: false
-    }
-
-    override suspend fun stop(id: Long): Unit = withContext(glContextExecutor.dispatcher) {
-        isActive[id] = false
-    }
-
-    override suspend fun scaleDelay(scaleFactor: Float) = withContext(glContextExecutor.dispatcher) {
-        if (scaleFactor !in 1f..10f) {
-            return@withContext
-        }
-        delayMs.set((BASE_DELAY * scaleFactor).toLong())
-    }
-
-    override suspend fun dispose() {
-        withContext(glContextExecutor.dispatcher) {
-            isLoopRunning = false
-            job?.cancelAndJoin()
-
-            fullscreenQuad.destroy()
-            fbo.destroy()
-
-            for (task in highPriorityQueue) {
-                task.destroy()
-            }
-            for (task in lowPriorityQueue) {
-                task.destroy()
-            }
-        }
-
-        glContextExecutor.destroy()
-    }
-
-    private fun launchLoop(): Job = glContextExecutor.run {
-        isLoopRunning = true
-        fbo.bind()
-        fullscreenQuad.bind()
-
-        while ((highPriorityQueue.isNotEmpty() || lowPriorityQueue.isNotEmpty()) && isLoopRunning) {
-            if (highPriorityQueue.isNotEmpty()) {
-                val tasks = suspendLowPriorityQueue()
-                processHighPriorityQueue()
-                resumeLowPriorityQueue(tasks)
-                continue
-            }
-
-            processLowPriorityQueue()
-
-            yield()
-            delay(delayMs.get())
-        }
-
-        isLoopRunning = false
-    }
-
-    private suspend fun processHighPriorityQueue() {
-        while (highPriorityQueue.isNotEmpty()) {
-            val task = highPriorityQueue.removeFirst()
-
-            if (task.fence?.isComplete() ?: false) {
-
-                if (task is ApplyInputBufferTask<*>) {
-                    task.spatialGridTripleBuffer.update()
-                }
-
-                if (task is CountCellStateTask<*>) {
-                    task.textureReadBuffer.bind()
-                    val count = cellSateCounter.count(
-                        readBufferData = task.textureReadBuffer.map(),
-                        textureWidth = task.spatialGridTripleBuffer.back.width,
-                        textureHeight = task.spatialGridTripleBuffer.back.height,
-                        cellStateNumber = CellStateRegistryImpl.CELL_STATES_NUMBER
-                    )
-                    task.textureReadBuffer.unmap()
-                    task.textureReadBuffer.unbind()
-
-                    task.statisticBroadcast.update(0, count)
-                }
-
-                task.destroy()
-
-                continue
-            }
-
-            if (task.fence == null) {
-                task.solve()
-            }
-
-            highPriorityQueue.addFirst(task)
-        }
-    }
-
-    private suspend fun processLowPriorityQueue() {
-        var size = lowPriorityQueue.size
-        while (size-- > 0) {
-
-            val task = lowPriorityQueue.removeFirst()
-
-            if (!(isActive[task.id] ?: false)) {
-                task.destroy()
-                continue
-            }
-
-            if (task.fence?.isComplete() ?: true) {
-                if (task.fence != null) {
-                    task.spatialGridTripleBuffer.update()
-                    val duration = (System.currentTimeMillis() - task.start).toInt()
-                    task.statisticBroadcast?.update(duration)
-                }
-                task.solve()
-            }
-
-            lowPriorityQueue.addLast(task)
-        }
-    }
-
-    private suspend fun suspendLowPriorityQueue(): List<ComputeTask<*>> {
-        val tasks = mutableListOf<ComputeTask<*>>()
-        while (lowPriorityQueue.isNotEmpty()) {
-            val task = lowPriorityQueue.removeFirst()
-            isActive[task.id] = false
-            if (task.fence?.isComplete() ?: true) {
-                tasks.add(task)
-                task.fence?.destroy()
-                task.fence = null
-                continue
-            }
-            lowPriorityQueue.addLast(task)
-        }
-
-        return tasks
-    }
-
-    private fun resumeLowPriorityQueue(tasks: List<ComputeTask<*>>) {
-        for (task in tasks) {
-            isActive[task.id] = true
-            lowPriorityQueue.addLast(task)
-        }
-    }
 
 }

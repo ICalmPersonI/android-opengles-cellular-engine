@@ -1,21 +1,22 @@
 package com.calmperson.simulation.impl.simulation
 
 
+import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.texture.Texture
 import com.calmperson.api.local_storage.Repository
 import com.calmperson.simulation.api.spatial_grid.InitialContent
 import com.calmperson.simulation.impl.spatial_grid.SpatialGridTripleBufferFactory
 import com.calmperson.simulation.api.rule.Rule
 import com.calmperson.simulation.api.simulation.Simulation
 import com.calmperson.simulation.api.simulation.SimulationManager
-import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
 import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputBufferTripleBufferFactory
 import com.calmperson.simulation.api.tile.TileSize
 import com.calmperson.simulation.impl.cell_state.CellStateRegistryImpl
 import com.calmperson.simulation.impl.long_id.LongId
+import com.calmperson.simulation.impl.processor.SimulationProcessor
 import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputBufferImpl
 import com.calmperson.simulation.impl.spatial_grid.input_buffer.SpatialGridInputTripleBuffer
 import com.calmperson.simulation.impl.spatial_grid.SpatialGridImpl
-import com.calmperson.simulation.impl.processor.SimulationProcessor
 import com.calmperson.simulation.impl.statistic_broadcast.SimulationStatisticBroadcastImpl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -27,7 +28,8 @@ internal class SimulationManagerImpl(
     private val repository: Repository<SimulationImpl>,
     private val simulationProcessor: SimulationProcessor,
     private val spatialGridTripleBufferFactory: SpatialGridTripleBufferFactory<SpatialGridImpl>,
-    private val spatialGridInputBufferTripleBufferFactory: SpatialGridInputBufferTripleBufferFactory<SpatialGridInputBufferImpl>
+    private val spatialGridInputBufferTripleBufferFactory: SpatialGridInputBufferTripleBufferFactory<SpatialGridInputBufferImpl>,
+    private val glObjectAllocator: GlObjectAllocator
 ): SimulationManager {
 
     private companion object {
@@ -50,6 +52,7 @@ internal class SimulationManagerImpl(
                 tileSize = tileSize,
                 initialContent = initialContent
             ),
+            spatialGridReadBuffer = glObjectAllocator.createTextureReader(totalWidth, totalHeight, Texture.Format.GL_RED_INTEGER),
             spatialGridInputTripleBuffer = spatialGridInputBufferTripleBufferFactory.create(
                 tileSize = tileSize,
                 widthInTiles = widthInTiles,
@@ -72,51 +75,50 @@ internal class SimulationManagerImpl(
             Logger.error { "Unable to start: simulation with id $id was not found." }
             return
         }
-        simulationProcessor.start(
-            id,
-            simulation.spatialGridTripleBuffer,
-            simulation.statisticBroadcast,
-            simulation.rule,
-            tileSize.size
+
+        simulationProcessor.computeRule(
+            simulationId = simulation.id,
+            spatialGridTripleBuffer = simulation.spatialGridTripleBuffer,
+            statisticBroadcast = simulation.statisticBroadcast,
+            rule = simulation.rule,
+            tileSize = tileSize
         )
     }
 
     override suspend fun isRunning(id: Long): Boolean {
-        return simulationProcessor.isRunning(id)
+        return simulationProcessor.isRuleComputing(id)
     }
 
     override suspend fun stop(id: Long) {
-        simulationProcessor.stop(id)
+        simulationProcessor.stopComputingRule(id)
     }
 
-    override fun updateCellStateCount(id: Long) {
+    override suspend fun updateCellStateCount(id: Long) {
         val simulation = repository.get(id)
         if (simulation == null) {
             Logger.error { "Unable to update cell state count: simulation with id $id was not found." }
             return
         }
+
         simulationProcessor.updateCellStateCount(
-            id = id,
-            simulation.spatialGridTripleBuffer,
-            simulation.statisticBroadcast
+            simulationId = simulation.id,
+            spatialGridTripleBuffer = simulation.spatialGridTripleBuffer,
+            spatialGridReadBuffer = simulation.spatialGridReadBuffer,
+            statisticBroadcast = simulation.statisticBroadcast
         )
     }
 
-    override fun releaseInputBuffers() {
+    override suspend fun releaseInputBuffers() {
         repository.getAll().filterNot {
             it.spatialGridInputTripleBuffer.back.isEmpty()
-        }.forEach {
-            val copy: SpatialGridInputBuffer = it.spatialGridInputTripleBuffer.back.copy()
+        }.forEach { simulation ->
             simulationProcessor.applyInputBuffer(
-                id = it.id,
-                spatialGridTripleBuffer = it.spatialGridTripleBuffer,
-                inputBuffer = copy,
-                tileSize = copy.tileSize.size
-
+                simulationId = simulation.id,
+                spatialGridTripleBuffer = simulation.spatialGridTripleBuffer,
+                inputBuffer = simulation.spatialGridInputTripleBuffer.back.copy(),
+                tileSize = simulation.spatialGridInputTripleBuffer.back.tileSize
             )
-
-            (it.spatialGridInputTripleBuffer as SpatialGridInputTripleBuffer).clear()
-            //it.inputTripleBuffer.update()
+            (simulation.spatialGridInputTripleBuffer as SpatialGridInputTripleBuffer).clear()
         }
     }
 

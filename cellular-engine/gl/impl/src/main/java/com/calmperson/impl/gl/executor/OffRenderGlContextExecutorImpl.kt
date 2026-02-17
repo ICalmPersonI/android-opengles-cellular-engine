@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.CountDownLatch
 
 class OffRenderGlContextExecutorImpl(
-    public val name: String,
+    val name: String,
 ) : OffRenderGlContextExecutor, GlContextExecutorImpl(name) {
 
     private lateinit var glContext: OffRenderGlContext

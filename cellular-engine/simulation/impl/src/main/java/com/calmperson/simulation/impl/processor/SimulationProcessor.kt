@@ -1,36 +1,37 @@
 package com.calmperson.simulation.impl.processor
 
+import com.calmperson.api.gl.texture.TextureReadBuffer
 import com.calmperson.simulation.api.rule.Rule
-import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
 import com.calmperson.simulation.api.statistic_broadcast.SimulationStatisticBroadcast
+import com.calmperson.simulation.api.tile.TileSize
+import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
-import kotlinx.coroutines.Job
 
 internal interface SimulationProcessor {
-    suspend fun <T : MutableSpatialGrid> start(
-        id: Long,
+
+    suspend fun <T : MutableSpatialGrid> computeRule(
+        simulationId: Long,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         statisticBroadcast: SimulationStatisticBroadcast,
         rule: Rule,
-        tileSize: Int
+        tileSize: TileSize
     )
-
-    fun <T : MutableSpatialGrid> applyInputBuffer(
-        id: Long,
+    suspend fun stopComputingRule(simulationId: Long)
+    suspend fun isRuleComputing(simulationId: Long): Boolean
+    suspend fun <T : MutableSpatialGrid> applyInputBuffer(
+        simulationId: Long,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
         inputBuffer: SpatialGridInputBuffer,
-        tileSize: Int
-    ): Job
-
-    fun <T : MutableSpatialGrid> updateCellStateCount(
-        id: Long,
+        tileSize: TileSize
+    )
+    suspend fun <T : MutableSpatialGrid> updateCellStateCount(
+        simulationId: Long,
         spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
+        spatialGridReadBuffer: TextureReadBuffer,
         statisticBroadcast: SimulationStatisticBroadcast
-    ): Job
-    suspend fun isRunning(id: Long): Boolean
-    suspend fun stop(id: Long)
-    suspend fun scaleDelay(scaleFactor: Float)
+    )
+
     suspend fun dispose()
 }

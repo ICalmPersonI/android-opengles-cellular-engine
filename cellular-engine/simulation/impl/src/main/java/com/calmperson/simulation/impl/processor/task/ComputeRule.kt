@@ -4,34 +4,37 @@ import com.calmperson.api.gl.Gl3
 import com.calmperson.api.gl.fence.Fence
 import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.geomenty.FullscreenQuad
+import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.simulation.impl.spatial_grid.MutableSpatialGrid
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.statistic_broadcast.SimulationStatisticBroadcast
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import java.lang.Integer.min
+import java.util.UUID
 
-internal class ComputeTask<T : MutableSpatialGrid>(
-    override val id: Long,
-    override var fence: Fence? = null,
+internal class ComputeRule<T : MutableSpatialGrid>(
+    id: UUID,
 
-    val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
-    val statisticBroadcast: SimulationStatisticBroadcast? = null,
+    private val shaderProgram: ShaderProgram,
+    private val tileSize: Int,
 
-    val gl3: Gl3,
-    val fbo: FrameBufferObject,
-    val fullscreenQuad: FullscreenQuad,
-    val shaderProgram: ShaderProgram,
-    val fenceFactory: () -> (Fence),
-    val tileSize: Int,
-    var start: Long,
-) : SimulationProcessorTask {
+    private val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, T>,
+    private val statisticBroadcast: SimulationStatisticBroadcast,
+) : OffRenderProcessorRepeatableTask(id) {
 
     private companion object {
         private const val U_VALUES = "u_values"
     }
 
-    override suspend fun solve() {
+    override suspend fun begin(
+        fbo: FrameBufferObject,
+        fullscreenQuad: FullscreenQuad,
+        gl3: Gl3,
+        fenceFactory: () -> Fence
+    ) {
+        startTimestamp = System.currentTimeMillis()
+
         val front = spatialGridTripleBuffer.getCurrentReadBuffer()
         val back = spatialGridTripleBuffer.back
 
@@ -65,7 +68,15 @@ internal class ComputeTask<T : MutableSpatialGrid>(
 
         fence?.destroy()
         fence = fenceFactory.invoke()
-        start = System.currentTimeMillis()
+    }
+
+    override suspend fun onEnd() {
+        super.onEnd()
+        spatialGridTripleBuffer.update()
+        startTimestamp?.let { timestamp ->
+            val genDuration = System.currentTimeMillis() - timestamp
+            statisticBroadcast.update(genDuration.toInt())
+        }
     }
 
     override suspend fun destroy() {

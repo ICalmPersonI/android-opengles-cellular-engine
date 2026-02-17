@@ -39,7 +39,7 @@ class CellularEngineModule {
         return SimulationManagerFactory.create(
             offRenderGlContextExecutor = offRenderGlContextExecutor,
             glObjectAllocator = glObjectAllocator,
-            cellSateCounter = CellStateCounterImpl()
+            cellStateCounter = CellStateCounterImpl()
         )
     }
 

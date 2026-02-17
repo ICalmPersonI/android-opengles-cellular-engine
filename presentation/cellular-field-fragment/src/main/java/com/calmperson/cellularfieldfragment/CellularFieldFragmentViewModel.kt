@@ -38,23 +38,24 @@ class CellularFieldFragmentViewModel @Inject constructor(
     
     suspend fun load_test_data() {
         /*
-        val rule = withSelf().and(1).isEquals(
+        val rule = ruleBuilder.withSelf().and(1).isEquals(
             arg = 1,
-            thenBranch = countNeighbors().isIn(
+            thenBranch = ruleBuilder.countNeighbors().isIn(
                 array = byteArrayOf(2, 3),
-                thenBranch = returns(1),
-                elseBranch = returns(0)
+                thenBranch = ruleBuilder.returns(1),
+                elseBranch = ruleBuilder.returns(0)
             ),
-            elseBranch = withSelf().and(1).isEquals(
+            elseBranch = ruleBuilder.withSelf().and(1).isEquals(
                 arg = 0,
-                thenBranch = countNeighbors().isEquals(
+                thenBranch = ruleBuilder.countNeighbors().isEquals(
                     arg = 3,
-                    thenBranch = returns(1),
-                    elseBranch = returns(0)
+                    thenBranch = ruleBuilder.returns(1),
+                    elseBranch = ruleBuilder.returns(0)
                 ),
-                elseBranch = returns(0)
+                elseBranch = ruleBuilder.returns(0)
             )
         ).build() // Game of Life
+
          */
 
         val rule = ruleBuilder.countNeighbors().plusSelf().isIn(
@@ -117,6 +118,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
         val id17 = simulationFactory(0, 0, 128, 128, rule)
 
          */
+
     }
 
     suspend fun createSimulation(x: Int, y: Int, width: Int, height: Int, rule: Rule): Long {
@@ -193,11 +195,11 @@ class CellularFieldFragmentViewModel @Inject constructor(
         }
     }
 
-    fun releaseInputBuffers() {
+    suspend fun releaseInputBuffers() {
         simulationManager.releaseInputBuffers()
     }
 
-    fun updateCellStateCount(id: Long) {
+    suspend fun updateCellStateCount(id: Long) {
         simulationManager.updateCellStateCount(id)
     }
 

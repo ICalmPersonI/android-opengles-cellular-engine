@@ -1,5 +1,6 @@
 package com.calmperson.simulation.api.simulation
 
+import com.calmperson.api.gl.texture.TextureReadBuffer
 import com.calmperson.simulation.api.cell_state.CellStateRegistry
 import com.calmperson.simulation.api.spatial_grid.SpatialGrid
 import com.calmperson.simulation.api.rule.Rule
@@ -12,6 +13,7 @@ interface Simulation {
 
     val spatialGridTripleBuffer: TripleBuffer<SpatialGrid>
     val spatialGridInputTripleBuffer: TripleBuffer<SpatialGridInputBuffer>
+    val spatialGridReadBuffer: TextureReadBuffer
     val cellStateRegistry: CellStateRegistry
     val statisticBroadcast: SimulationStatisticBroadcast
     val rule: Rule
