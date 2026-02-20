@@ -2,6 +2,21 @@ package com.calmperson.uint8_buffer.api
 
 interface Uint8Buffer {
 
+    /**
+     * Returns a copy of the data as a ByteArray.
+     */
     fun toByteArray(): ByteArray
+
+    /**
+     * Makes this Uint8Buffer inactive and frees the data pointer.
+     * Use this only if Uint8Buffer owns the data.
+     */
     fun destroy()
+
+    /**
+     * Makes this Uint8Buffer inactive without freeing the data pointer.
+     * Use this if Uint8Buffer is not responsible for the data.
+     * Primarily intended to prevent use-after-free errors.
+     */
+    fun dispose()
 }

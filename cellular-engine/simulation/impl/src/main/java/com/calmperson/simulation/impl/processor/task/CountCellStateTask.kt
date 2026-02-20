@@ -53,7 +53,7 @@ internal class CountCellStateTask<T : MutableSpatialGrid> (
         )
         textureReadBuffer.unmap()
         textureReadBuffer.unbind()
-        buffer.destroy()
+        buffer.dispose()
 
         statisticBroadcast.update(0, count)
     }

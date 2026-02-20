@@ -37,6 +37,11 @@ class Uint8BufferImpl : Uint8Buffer {
         _handle = 0L
     }
 
+    override fun dispose() {
+        if (_handle == 0L) return
+        _handle = 0L
+    }
+
     private external fun create(byteArray: ByteArray): Long
     private external fun toByteArray(handle: Long, size: Int): ByteArray
     private external fun destroy(handle: Long)
