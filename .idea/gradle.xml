@@ -32,9 +32,6 @@
             <option value="$PROJECT_DIR$/cellular-engine/render/native-ops" />
             <option value="$PROJECT_DIR$/cellular-engine/render/native-ops/api" />
             <option value="$PROJECT_DIR$/cellular-engine/render/native-ops/impl" />
-            <option value="$PROJECT_DIR$/cellular-engine/serializer" />
-            <option value="$PROJECT_DIR$/cellular-engine/serializer/api" />
-            <option value="$PROJECT_DIR$/cellular-engine/serializer/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/simulation" />
             <option value="$PROJECT_DIR$/cellular-engine/simulation/api" />
             <option value="$PROJECT_DIR$/cellular-engine/simulation/impl" />
@@ -42,6 +39,9 @@
             <option value="$PROJECT_DIR$/cellular-engine/simulation/native-ops/api" />
             <option value="$PROJECT_DIR$/cellular-engine/simulation/native-ops/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/triple-buffer" />
+            <option value="$PROJECT_DIR$/cellular-engine/uint8-buffer" />
+            <option value="$PROJECT_DIR$/cellular-engine/uint8-buffer/api" />
+            <option value="$PROJECT_DIR$/cellular-engine/uint8-buffer/impl" />
             <option value="$PROJECT_DIR$/data" />
             <option value="$PROJECT_DIR$/presentation" />
             <option value="$PROJECT_DIR$/presentation/arc-fab-menu" />

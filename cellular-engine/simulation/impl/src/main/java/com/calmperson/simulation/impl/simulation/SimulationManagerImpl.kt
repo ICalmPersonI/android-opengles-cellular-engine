@@ -3,7 +3,7 @@ package com.calmperson.simulation.impl.simulation
 
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.texture.Texture
-import com.calmperson.api.local_storage.Repository
+import com.calmperson.local_storage.api.repository.LocalRepository
 import com.calmperson.simulation.api.spatial_grid.InitialContent
 import com.calmperson.simulation.impl.spatial_grid.SpatialGridTripleBufferFactory
 import com.calmperson.simulation.api.rule.Rule
@@ -25,7 +25,7 @@ import java.io.File
 
 
 internal class SimulationManagerImpl(
-    private val repository: Repository<SimulationImpl>,
+    private val repository: LocalRepository<SimulationImpl>,
     private val simulationProcessor: SimulationProcessor,
     private val spatialGridTripleBufferFactory: SpatialGridTripleBufferFactory<SpatialGridImpl>,
     private val spatialGridInputBufferTripleBufferFactory: SpatialGridInputBufferTripleBufferFactory<SpatialGridInputBufferImpl>,
@@ -136,7 +136,7 @@ internal class SimulationManagerImpl(
         return simulation.putCells(centerX, centerY, cellState, radius)
     }
 
-    override fun get(id: Long): Simulation? {
+    override suspend fun get(id: Long): Simulation? {
         return repository.get(id)
     }
 

@@ -1,7 +1,7 @@
 package com.calmperson.simulation.native_ops.api
 
-import com.calmperson.api.gl.texture.TextureReadBuffer
+import com.calmperson.uint8_buffer.api.Uint8Buffer
 
 interface CellStateCounter {
-    fun count(readBufferData: TextureReadBuffer.TextureReadBufferData, textureWidth: Int, textureHeight: Int, cellStateNumber: Int): IntArray
+    fun count(readBufferData: Uint8Buffer, textureWidth: Int, textureHeight: Int, cellStateNumber: Int): IntArray
 }

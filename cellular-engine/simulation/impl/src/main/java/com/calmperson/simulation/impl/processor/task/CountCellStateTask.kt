@@ -44,14 +44,16 @@ internal class CountCellStateTask<T : MutableSpatialGrid> (
     override suspend fun onEnd() {
         super.onEnd()
         textureReadBuffer.bind()
+        val buffer = textureReadBuffer.map()
         val count = cellStateCounter.count(
-            readBufferData = textureReadBuffer.map(),
+            readBufferData = buffer,
             textureWidth = spatialGridTripleBuffer.back.width,
             textureHeight = spatialGridTripleBuffer.back.height,
             cellStateNumber = CellStateRegistryImpl.CELL_STATES_NUMBER
         )
         textureReadBuffer.unmap()
         textureReadBuffer.unbind()
+        buffer.destroy()
 
         statisticBroadcast.update(0, count)
     }

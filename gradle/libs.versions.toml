@@ -1,21 +1,23 @@
 [versions]
+kotlin = "2.1.21"
+jetbrainsKotlinJvm = "2.1.21"
+kotlinTest = "2.1.21"
+kotlinSerialization = "2.1.21"
+kotlinSerializationJson = "1.9.0"
 agp = "8.9.0"
 fastutil = "8.5.16"
 fragmentKtx = "1.8.7"
-kotlin = "2.1.0"
 coreKtx = "1.15.0"
-junit = "4.13.2"
+junit = "4.13"
 junitVersion = "1.2.1"
 espressoCore = "3.6.1"
 appcompat = "1.7.0"
-kotlinTest = "2.1.21"
 kotlinxCoroutinesCore = "1.8.1"
 material = "1.12.0"
 activity = "1.10.1"
 constraintlayout = "2.2.1"
-jetbrainsKotlinJvm = "2.0.21"
 dagger = "2.55"
-junitJunit = "4.12"
+tinylogApiKotlin = "2.7.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -29,10 +31,12 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlinTest" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutinesCore" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinSerializationJson" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
-junit-junit = { group = "junit", name = "junit", version.ref = "junitJunit" }
+tinylog-api-kotlin = { module = "org.tinylog:tinylog-api-kotlin", version.ref = "tinylogApiKotlin" }
+tinylog-impl = { module = "org.tinylog:tinylog-impl", version.ref = "tinylogApiKotlin" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -41,5 +45,6 @@ jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "jetbrai
 kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin"}
 android-library = { id = "com.android.library", version.ref = "agp" }
 dagger-hilt = { id = "com.google.dagger.hilt.android", version.ref = "dagger"}
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinSerialization"}
 
 

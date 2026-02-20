@@ -11,17 +11,17 @@ namespace open_gl {
 
         const GLsizei width;
         const GLsizei height;
-        const GLsizei length;
+        const GLsizei size;
         const GLenum format;
 
     public:
 
         TextureReadBuffer(
                 GLsizei width, GLsizei height, GLenum format
-        ) : width(width), height(height), length(width * height), format(format) {
+        ) : width(width), height(height), size(width * height), format(format) {
             glGenBuffers(1, &handle);
             glBindBuffer(GL_PIXEL_PACK_BUFFER, handle);
-            glBufferData(GL_PIXEL_PACK_BUFFER, length, nullptr, GL_STREAM_READ);
+            glBufferData(GL_PIXEL_PACK_BUFFER, size, nullptr, GL_STREAM_READ);
         }
 
         void bind() const {
@@ -33,7 +33,7 @@ namespace open_gl {
         }
 
         [[nodiscard]] void* map() const {
-            return glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, length, GL_MAP_READ_BIT);
+            return glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, size, GL_MAP_READ_BIT);
         }
 
         void unmap() const {
@@ -46,6 +46,10 @@ namespace open_gl {
 
         void write() const {
             glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, format, GL_UNSIGNED_BYTE, nullptr);
+        }
+
+        [[nodiscard]] GLsizei get_size() const {
+            return this->size;
         }
 
         ~TextureReadBuffer() {

@@ -12,6 +12,10 @@ import com.calmperson.layout.api.SimulationBoundsManager
 import com.calmperson.layout.dynamic_tree.impl.DynamicTreeImpl
 import com.calmperson.layout.dynamic_tree.impl.PlacementResolverImpl
 import com.calmperson.layout.impl.simulation_bounds.SimulationBoundsManagerFactory
+import com.calmperson.local_storage.api.file.FileReader
+import com.calmperson.local_storage.api.file.FileWriter
+import com.calmperson.local_storage.impl.FileReaderImpl
+import com.calmperson.local_storage.impl.FileWriterImpl
 import com.calmperson.render.RenderThreadImpl
 import com.calmperson.render.api.RenderThread
 import com.calmperson.render.native_ops.impl.TextBuilderImpl
@@ -34,21 +38,31 @@ class CellularEngineModule {
     @Provides
     fun provideSimulationManager(
         offRenderGlContextExecutor: OffRenderGlContextExecutor,
-        glObjectAllocator: GlObjectAllocator
+        glObjectAllocator: GlObjectAllocator,
+        fileReader: FileReader,
+        fileWriter: FileWriter
     ): SimulationManager {
         return SimulationManagerFactory.create(
             offRenderGlContextExecutor = offRenderGlContextExecutor,
             glObjectAllocator = glObjectAllocator,
-            cellStateCounter = CellStateCounterImpl()
+            cellStateCounter = CellStateCounterImpl(),
+            fileReader = fileReader,
+            fileWriter = fileWriter
+
         )
     }
 
     @Singleton
     @Provides
-    fun provideSimulationBoundsManager(): SimulationBoundsManager {
+    fun provideSimulationBoundsManager(
+        fileReader: FileReader,
+        fileWriter: FileWriter
+    ): SimulationBoundsManager {
         return SimulationBoundsManagerFactory.create(
             dynamicTree = DynamicTreeImpl(),
-            placementResolver = PlacementResolverImpl()
+            placementResolver = PlacementResolverImpl(),
+            fileReader = fileReader,
+            fileWriter = fileWriter
         )
     }
 
@@ -74,6 +88,18 @@ class CellularEngineModule {
     @Provides
     fun provideOnRenderGlContextExecutor(): OnRenderGlContextExecutor {
         return OnRenderGlContextExecutorImpl("OnRenderThread")
+    }
+
+    @Singleton
+    @Provides
+    fun provideFileWriter(): FileWriter {
+        return FileWriterImpl()
+    }
+
+    @Singleton
+    @Provides
+    fun provideFileReader(): FileReader {
+        return FileReaderImpl()
     }
 
     @Singleton

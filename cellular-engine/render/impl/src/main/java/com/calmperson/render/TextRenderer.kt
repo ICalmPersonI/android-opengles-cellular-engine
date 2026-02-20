@@ -44,7 +44,7 @@ internal class TextRenderer(
 
         val buffer = textBuilder.build(text)
         texture.write(0, 0, textLen, texture.height, buffer)
-        textBuilder.delete(buffer)
+        buffer.destroy()
 
         unitQuad.draw()
     }

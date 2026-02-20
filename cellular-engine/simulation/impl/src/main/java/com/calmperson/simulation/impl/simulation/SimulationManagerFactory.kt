@@ -2,6 +2,8 @@ package com.calmperson.simulation.impl.simulation
 
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
+import com.calmperson.local_storage.api.file.FileReader
+import com.calmperson.local_storage.api.file.FileWriter
 import com.calmperson.simulation.api.simulation.SimulationManager
 import com.calmperson.simulation.impl.processor.SimulationProcessorImpl
 import com.calmperson.simulation.impl.spatial_grid.SpatialGridTripleBufferFactoryImpl
@@ -13,10 +15,15 @@ object SimulationManagerFactory {
     fun create(
         offRenderGlContextExecutor: OffRenderGlContextExecutor,
         glObjectAllocator: GlObjectAllocator,
-        cellStateCounter: CellStateCounter
+        cellStateCounter: CellStateCounter,
+        fileReader: FileReader,
+        fileWriter: FileWriter
     ): SimulationManager {
       return SimulationManagerImpl(
-          repository = SimulationRepository(),
+          repository = SimulationLocalRepository(
+              fileReader = fileReader,
+              fileWriter = fileWriter
+          ),
           simulationProcessor = SimulationProcessorImpl(
               offRenderGlContextExecutor = offRenderGlContextExecutor,
               glObjectAllocator = glObjectAllocator,

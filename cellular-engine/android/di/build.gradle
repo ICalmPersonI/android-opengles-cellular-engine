@@ -47,8 +47,6 @@ dependencies {
     implementation project(":cellular-engine:layout:dynamic-tree:impl")
     implementation project(':cellular-engine:local-storage:api')
     implementation project(':cellular-engine:local-storage:impl')
-    implementation project(':cellular-engine:serializer:api')
-    implementation project(':cellular-engine:serializer:impl')
     implementation project(':cellular-engine:gl:api')
     implementation project(':cellular-engine:gl:impl')
     implementation project(':cellular-engine:render:api')

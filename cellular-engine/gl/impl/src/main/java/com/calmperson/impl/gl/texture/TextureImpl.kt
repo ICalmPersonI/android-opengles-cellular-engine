@@ -3,7 +3,8 @@ package com.calmperson.impl.gl.texture
 import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.impl.gl.Gl3Impl
-import com.calmperson.render.native_ops.api.TextBuilder
+import com.calmperson.uint8_buffer.api.Uint8Buffer
+import com.calmperson.uint8_buffer.impl.Uint8BufferImpl
 import java.nio.ByteBuffer
 
 internal class TextureImpl(
@@ -46,9 +47,10 @@ internal class TextureImpl(
         bindIndex(handle, index)
     }
 
-    override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, textBuffer: TextBuilder.TextBuffer) {
+    override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: Uint8Buffer) {
         assertInitialized<Texture>()
-        write(handle, startX, startY, width, height, textBuffer.ptr)
+        if (buffer !is Uint8BufferImpl) return
+        write(handle, startX, startY, width, height, buffer.handle)
     }
 
     override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer) {

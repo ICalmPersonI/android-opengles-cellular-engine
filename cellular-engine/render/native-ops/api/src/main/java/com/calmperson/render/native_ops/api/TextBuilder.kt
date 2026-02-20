@@ -1,14 +1,13 @@
 package com.calmperson.render.native_ops.api
 
+import com.calmperson.uint8_buffer.api.Uint8Buffer
+
 interface TextBuilder {
 
     companion object {
-        public const val CHAR_HEIGHT = 16
-        public const val CHAR_WIDTH = 16
+        const val CHAR_HEIGHT = 16
+        const val CHAR_WIDTH = 16
     }
 
-    class TextBuffer(val ptr: Long)
-
-    fun build(str: String): TextBuffer
-    fun delete(buffer: TextBuffer)
+    fun build(str: String): Uint8Buffer
 }

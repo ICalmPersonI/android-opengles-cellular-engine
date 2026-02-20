@@ -1,6 +1,6 @@
 package com.calmperson.layout.impl.simulation_bounds
 
-import com.calmperson.api.local_storage.Repository
+import com.calmperson.local_storage.api.repository.LocalRepository
 import com.calmperson.layout.api.SimulationBounds
 import com.calmperson.layout.api.SimulationBoundsManager
 import com.calmperson.layout.api.SimulationBoundsProvider
@@ -16,7 +16,7 @@ import kotlin.collections.component3
 import kotlin.collections.component4
 
 internal class SimulationBoundsManagerImpl(
-    private val repository: Repository<MutableSimulationBounds>,
+    private val repository: LocalRepository<MutableSimulationBounds>,
     private val dynamicTree: DynamicTree,
     private val placementResolver: PlacementResolver,
 ) : SimulationBoundsManager, SimulationBoundsProvider {

@@ -1,6 +1,8 @@
 package com.calmperson.render.native_ops.impl
 
 import com.calmperson.render.native_ops.api.TextBuilder
+import com.calmperson.uint8_buffer.api.Uint8Buffer
+import com.calmperson.uint8_buffer.impl.Uint8BufferImpl
 
 
 class TextBuilderImpl : TextBuilder {
@@ -11,15 +13,10 @@ class TextBuilderImpl : TextBuilder {
         }
     }
 
-    override fun build(str: String): TextBuilder.TextBuffer {
-        return TextBuilder.TextBuffer(buildText(str))
+    override fun build(str: String): Uint8Buffer {
+        return buildText(str)
     }
 
-    override fun delete(buffer: TextBuilder.TextBuffer) {
-        delete(buffer.ptr)
-    }
-
-    external fun buildText(str: String): Long
-    external fun delete(prt: Long)
+    external fun buildText(str: String): Uint8BufferImpl
 
 }

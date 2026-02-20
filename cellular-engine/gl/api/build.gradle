@@ -14,6 +14,7 @@ kotlin {
 
 dependencies {
     implementation project(':cellular-engine:render:native-ops:api')
+    implementation project(":cellular-engine:uint8-buffer:api")
 
     implementation libs.kotlinx.coroutines.core
 }

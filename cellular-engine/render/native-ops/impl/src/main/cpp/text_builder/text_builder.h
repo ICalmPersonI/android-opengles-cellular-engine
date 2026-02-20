@@ -6,7 +6,7 @@
 
 struct TextBuilder {
 
-    static uint8_t* build(const std::string& str) {
+    static std::pair<uint8_t*, uint32_t> build(const std::string& str) {
         auto data = str.data();
         auto len = static_cast<int>(strlen(data));
 
@@ -43,7 +43,7 @@ struct TextBuilder {
 
         delete[] char_buffer;
 
-        return text_buffer;
+        return { text_buffer, len * FONT_16x16_WIDTH * FONT_16x16_HEIGHT };
     }
 };
 

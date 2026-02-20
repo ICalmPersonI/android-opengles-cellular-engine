@@ -15,5 +15,5 @@ kotlin {
 }
 
 dependencies {
-    implementation project(":cellular-engine:simulation:api")
+    implementation project(":cellular-engine:uint8-buffer:api")
 }

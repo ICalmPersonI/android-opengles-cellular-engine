@@ -1,7 +1,9 @@
 package com.calmperson.layout.impl.simulation_bounds
 
 import com.calmperson.layout.api.SimulationBounds
+import kotlinx.serialization.Serializable
 
+@Serializable
 internal class MutableSimulationBounds : SimulationBounds {
 
     override val id: Long
@@ -38,7 +40,6 @@ internal class MutableSimulationBounds : SimulationBounds {
 
     private var _width: Int = 0
     private var _height: Int = 0
-
 
     constructor(
         id: Long,
