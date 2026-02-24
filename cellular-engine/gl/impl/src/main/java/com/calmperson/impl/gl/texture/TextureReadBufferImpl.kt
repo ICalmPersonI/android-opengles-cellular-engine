@@ -50,11 +50,6 @@ internal class TextureReadBufferImpl(
         read(handle)
     }
 
-    override suspend fun write() {
-        assertInitialized<TextureReadBuffer>()
-        write(handle)
-    }
-
     override suspend fun destroy() {
         assertInitialized<TextureReadBuffer>()
         destroy(handle)
@@ -66,7 +61,6 @@ internal class TextureReadBufferImpl(
     private external fun map(handle: Long): Uint8BufferImpl
     private external fun unmap(handle: Long)
     private external fun read(handle: Long)
-    private external fun write(handle: Long)
     private external fun destroy(handle: Long)
 
 }

@@ -66,14 +66,6 @@ Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_read(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_write(
-        JNIEnv *env, jobject thiz, jlong handle
-) {
-    utils::reinterpret_handle<open_gl::TextureReadBuffer>(handle)->write();
-}
-
-extern "C"
-JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_destroy(
         JNIEnv *env, jobject thiz, jlong handle
 ) {

@@ -13,7 +13,6 @@ internal class OffRenderProcessorTaskQueue(
     private val gl3: Gl3,
     private val fenceFactory: () -> Fence
 ) {
-
     private val deque = ArrayDeque<OffRenderProcessorTask>()
     private var current: OffRenderProcessorTask? = null
 

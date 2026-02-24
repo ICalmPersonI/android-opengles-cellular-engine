@@ -19,11 +19,14 @@ import com.calmperson.local_storage.impl.FileWriterImpl
 import com.calmperson.render.RenderThreadImpl
 import com.calmperson.render.api.RenderThread
 import com.calmperson.render.native_ops.impl.TextBuilderImpl
-import com.calmperson.simulation.api.rule.RuleBuilder
+import com.calmperson.rule.api.RuleBuilder
+import com.calmperson.rule.impl.RuleBuilderImpl
 import com.calmperson.simulation.api.simulation.SimulationManager
-import com.calmperson.simulation.impl.rule.RuleBuilderImpl
 import com.calmperson.simulation.impl.simulation.SimulationManagerFactory
-import com.calmperson.simulation.native_ops.impl.CellStateCounterImpl
+import com.calmperson.simulation.statistics_broadcast.impl.CellIdCounterImpl
+import com.calmperson.simulation.statistics_broadcast.impl.SimulationStatisticsBroadcastFactoryImpl
+import com.calmperson.spatial_grid.api.SpatialGridManager
+import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -37,17 +40,13 @@ class CellularEngineModule {
     @Singleton
     @Provides
     fun provideSimulationManager(
-        offRenderGlContextExecutor: OffRenderGlContextExecutor,
-        glObjectAllocator: GlObjectAllocator,
-        fileReader: FileReader,
-        fileWriter: FileWriter
+        spatialGridManager: SpatialGridManager,
+        simulationBoundsManager: SimulationBoundsManager
     ): SimulationManager {
         return SimulationManagerFactory.create(
-            offRenderGlContextExecutor = offRenderGlContextExecutor,
-            glObjectAllocator = glObjectAllocator,
-            cellStateCounter = CellStateCounterImpl(),
-            fileReader = fileReader,
-            fileWriter = fileWriter
+            simulationBoundsManager = simulationBoundsManager,
+            spatialGridManager = spatialGridManager,
+            simulationStatisticsBroadcastFactory = SimulationStatisticsBroadcastFactoryImpl
 
         )
     }
@@ -63,6 +62,23 @@ class CellularEngineModule {
             placementResolver = PlacementResolverImpl(),
             fileReader = fileReader,
             fileWriter = fileWriter
+        )
+    }
+
+    @Singleton
+    @Provides
+    fun provideSpatialGridController(
+        offRenderGlContextExecutor: OffRenderGlContextExecutor,
+        glObjectAllocator: GlObjectAllocator,
+        fileReader: FileReader,
+        fileWriter: FileWriter
+    ): SpatialGridManager {
+        return SpatialGridManagerFactory.create(
+            offRenderGlContextExecutor = offRenderGlContextExecutor,
+            glObjectAllocator = glObjectAllocator,
+            fileReader = fileReader,
+            fileWriter = fileWriter,
+            cellIdCounter = CellIdCounterImpl()
         )
     }
 
@@ -107,8 +123,7 @@ class CellularEngineModule {
     fun provideRenderThread(
         glContextExecutor: OnRenderGlContextExecutor,
         glObjectAllocator: GlObjectAllocator,
-        simulationProvider: SimulationManager,
-        simulationBoundsProvider: SimulationBoundsManager
+        simulationManager: SimulationManager
     ): RenderThread {
         return RenderThreadImpl(
             glContextExecutor = glContextExecutor,
@@ -116,8 +131,7 @@ class CellularEngineModule {
             orthographicCamera = OrthographicCameraImpl(),
             debugInfoCamera = OrthographicCameraImpl(),
             textBuilder = TextBuilderImpl(),
-            simulationProvider = simulationProvider,
-            simulationBoundsProvider = simulationBoundsProvider,
+            simulationProvider = simulationManager,
         )
     }
 

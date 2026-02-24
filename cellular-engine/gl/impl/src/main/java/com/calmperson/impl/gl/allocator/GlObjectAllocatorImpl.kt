@@ -10,6 +10,7 @@ import com.calmperson.api.gl.geomenty.UnitQuad
 import com.calmperson.api.gl.texture.TextureReadBuffer
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.api.gl.texture.Texture
+import com.calmperson.api.gl.texture.TextureWriteBuffer
 import com.calmperson.impl.gl.Gl3Impl
 import com.calmperson.impl.gl.fence.FenceImpl
 import com.calmperson.impl.gl.frame_buffer_object.FrameBufferObjectImpl
@@ -19,6 +20,7 @@ import com.calmperson.impl.gl.geometry.UnitQuadImpl
 import com.calmperson.impl.gl.texture.TextureReadBufferImpl
 import com.calmperson.impl.gl.shader_program.ShaderProgramImpl
 import com.calmperson.impl.gl.texture.TextureImpl
+import com.calmperson.impl.gl.texture.TextureWriteBufferImpl
 
 class GlObjectAllocatorImpl : GlObjectAllocator {
 
@@ -30,7 +32,11 @@ class GlObjectAllocatorImpl : GlObjectAllocator {
         return TextureImpl(width, height, internalFormat, format)
     }
 
-    override fun createTextureReader(width: Int, height: Int, format: Texture.Format): TextureReadBuffer {
+    override fun createTextureWriteBuffer(width: Int, height: Int, format: Texture.Format): TextureWriteBuffer {
+        return TextureWriteBufferImpl(width, height, format)
+    }
+
+    override fun createTextureReadBuffer(width: Int, height: Int, format: Texture.Format): TextureReadBuffer {
         return TextureReadBufferImpl(width, height, format)
     }
     

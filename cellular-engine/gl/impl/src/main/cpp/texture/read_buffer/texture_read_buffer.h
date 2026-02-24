@@ -2,7 +2,7 @@
 #define CELLULARAUTOMATON_TEXTURE_READ_BUFFER_H
 
 #include <GLES3/gl3.h>
-#include <stdexcept>
+#include <cassert>
 
 namespace open_gl {
 
@@ -33,7 +33,9 @@ namespace open_gl {
         }
 
         [[nodiscard]] void* map() const {
-            return glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, size, GL_MAP_READ_BIT);
+            void* ptr = glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, size, GL_MAP_READ_BIT);
+            assert(ptr && "Unable to map VRAM buffer.");
+            return ptr;
         }
 
         void unmap() const {
@@ -42,10 +44,6 @@ namespace open_gl {
 
         void read() const {
             glReadPixels(0, 0, width, height, format, GL_UNSIGNED_BYTE, nullptr);
-        }
-
-        void write() const {
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, format, GL_UNSIGNED_BYTE, nullptr);
         }
 
         [[nodiscard]] GLsizei get_size() const {

@@ -13,5 +13,4 @@ interface TextureReadBuffer : GlObject {
     suspend fun map(): Uint8Buffer
     suspend fun unmap()
     suspend fun read()
-    suspend fun write()
 }

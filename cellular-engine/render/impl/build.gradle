@@ -14,6 +14,7 @@ kotlin {
 
 dependencies {
     implementation project(":cellular-engine:simulation:api")
+    implementation project(":cellular-engine:spatial-grid:api")
     implementation project(":cellular-engine:layout:api")
     implementation project(":cellular-engine:render:api")
     implementation project(":cellular-engine:gl:api")
@@ -22,8 +23,8 @@ dependencies {
 
     implementation project(":cellular-engine:triple-buffer")
 
-    implementation 'org.tinylog:tinylog-api-kotlin:2.7.0'
-    implementation 'org.tinylog:tinylog-impl:2.7.0'
+    implementation libs.tinylog.api.kotlin
+    implementation libs.tinylog.impl
 
     implementation libs.kotlinx.coroutines.core
 }

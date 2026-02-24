@@ -54,6 +54,15 @@ class Uint8BufferTest {
     }
 
     @Test
+    fun toByteArray_AfterDispose_ReturnsEmptyArray() {
+        val data = ByteArray(5) { i -> i.toByte()}
+        uint8Buffer = Uint8BufferImpl(data)
+        assertNotNull(uint8Buffer)
+        uint8Buffer!!.dispose()
+        assertContentEquals(byteArrayOf(), uint8Buffer!!.toByteArray())
+    }
+
+    @Test
     fun destroy_Success_DoesNotCrash() {
         uint8Buffer = Uint8BufferImpl(byteArrayOf())
         assertNotNull(uint8Buffer)

@@ -4,7 +4,7 @@ import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.geomenty.UnitQuad
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.layout.api.SimulationBounds
-import com.calmperson.simulation.api.spatial_grid.SpatialGrid
+import com.calmperson.spatial_grid.api.SpatialGrid
 
 internal class SimulationRenderer(
     private val unitQuad: UnitQuad,

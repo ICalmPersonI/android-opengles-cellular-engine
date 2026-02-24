@@ -32,6 +32,8 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         shader_program/shader_program.h
         texture/read_buffer/texture_read_buffer.cpp
         texture/read_buffer/texture_read_buffer.h
+        texture/write_buffer/texture_write_buffer.cpp
+        texture/write_buffer/texture_write_buffer.h
         texture/texture.cpp
         texture/texture.h
         orthographic_camera/orthographic_camera.cpp

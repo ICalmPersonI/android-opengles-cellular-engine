@@ -1,0 +1,85 @@
+package com.calmperson.spatial_grid.impl.processor.task
+
+import com.calmperson.api.gl.Gl3
+import com.calmperson.api.gl.fence.Fence
+import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
+import com.calmperson.api.gl.geomenty.FullscreenQuad
+import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
+import com.calmperson.api.gl.shader_program.ShaderProgram
+import com.calmperson.spatial_grid.api.SpatialGrid
+import com.calmperson.spatial_grid.api.SpatialGridInputBuffer
+import com.calmperson.spatial_grid.impl.instance.SpatialGridImpl
+import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
+import java.lang.Integer.min
+import java.util.UUID
+
+internal class ApplyInputBufferTask(
+    id: UUID,
+
+    private val shaderProgram: ShaderProgram,
+    private val tileSize: Int,
+
+    private val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>,
+    private val inputBuffer: SpatialGridInputBuffer
+) : OffRenderProcessorTask(id) {
+
+    private companion object {
+        private const val U_VALUES = "u_values"
+    }
+
+    override suspend fun begin(
+        fbo: FrameBufferObject,
+        fullscreenQuad: FullscreenQuad,
+        gl3: Gl3,
+        fenceFactory: () -> Fence
+    ) {
+        startTimestamp = System.currentTimeMillis()
+
+        val front = spatialGridTripleBuffer.getCurrentReadBuffer()
+        val back = spatialGridTripleBuffer.back
+
+        val width = front.width
+        val height = front.height
+
+        back.bind()
+        back.attach(fbo)
+
+        front.bind()
+        shaderProgram.bind()
+        shaderProgram.setUniform1i(U_VALUES, 0)
+
+        val tileSize = tileSize
+        val tilesWidth = (width + tileSize - 1) / tileSize
+        val tilesHeight = (height + tileSize - 1) / tileSize
+        for (tileX in 0 until tilesWidth) {
+            for (tileY in 0 until tilesHeight) {
+                val x = tileX * tileSize
+                val y = tileY * tileSize
+                val tileWidth = min(tileSize, width - x)
+                val tileHeight = min(tileSize, height - y)
+
+                gl3.glViewport(
+                    x.toFloat(), y.toFloat(),
+                    tileWidth.toFloat(), tileHeight.toFloat()
+                )
+                fullscreenQuad.draw()
+            }
+        }
+
+        inputBuffer.apply(back)
+
+        fence?.destroy()
+        fence = fenceFactory.invoke()
+    }
+
+    override suspend fun onEnd() {
+        super.onEnd()
+        spatialGridTripleBuffer.update()
+    }
+
+    override suspend fun destroy() {
+        shaderProgram.destroy()
+        fence?.destroy()
+    }
+
+}

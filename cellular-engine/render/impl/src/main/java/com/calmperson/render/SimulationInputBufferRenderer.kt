@@ -5,8 +5,8 @@ import com.calmperson.api.gl.geomenty.UnitQuad
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.layout.api.SimulationBounds
-import com.calmperson.simulation.api.spatial_grid.input_buffer.SpatialGridInputBuffer
-import com.calmperson.simulation.api.tile.TileSize
+import com.calmperson.spatial_grid.api.SpatialGridInputBuffer
+import com.calmperson.spatial_grid.api.tile.TileSize
 import java.lang.Integer.max
 import java.lang.Integer.min
 

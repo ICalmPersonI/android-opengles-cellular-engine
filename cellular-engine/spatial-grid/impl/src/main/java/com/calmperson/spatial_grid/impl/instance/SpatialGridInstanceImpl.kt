@@ -1,0 +1,54 @@
+package com.calmperson.spatial_grid.impl.instance
+
+import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.texture.Texture
+import com.calmperson.api.gl.texture.TextureReadBuffer
+import com.calmperson.api.gl.texture.TextureWriteBuffer
+import com.calmperson.spatial_grid.api.SpatialGrid
+import com.calmperson.spatial_grid.api.SpatialGridInstance
+import com.calmperson.spatial_grid.api.tile.TileSize
+import com.calmperson.spatial_grid.impl.cell_color_registry.CellColorRegistryImpl
+import com.calmperson.spatial_grid.impl.input_buffer.SpatialGridInputBufferImpl
+import com.calmperson.spatial_grid.impl.input_buffer.SpatialGridInputTripleBuffer
+import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
+
+internal class SpatialGridInstanceImpl(
+    override val id: Long,
+    override val tripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>,
+    override val inputTripleBuffer: SpatialGridInputTripleBuffer,
+    override val cellColorRegistry: CellColorRegistryImpl,
+    val writeBuffer: TextureWriteBuffer,
+    val readBuffer: TextureReadBuffer,
+) : SpatialGridInstance {
+
+    companion object {
+        fun create(
+            id: Long, width: Int, height: Int, tileSize: TileSize,
+            glObjectAllocator: GlObjectAllocator,
+            cellColorRegistryContent: ByteArray? = null
+        ): SpatialGridInstanceImpl {
+            val widthInTiles = tileSize.sizeInTiles(width)
+            val heightInTiles = tileSize.sizeInTiles(height)
+
+            return SpatialGridInstanceImpl(
+                id = id,
+                tripleBuffer = SpatialGridTripleBuffer {
+                    SpatialGridImpl(width, height, tileSize, glObjectAllocator)
+                },
+                inputTripleBuffer = SpatialGridInputTripleBuffer {
+                    SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, widthInTiles * heightInTiles)
+                },
+                cellColorRegistry = cellColorRegistryContent?.let { CellColorRegistryImpl(it) } ?: CellColorRegistryImpl(),
+                writeBuffer = glObjectAllocator.createTextureWriteBuffer(width, height, Texture.Format.GL_RED_INTEGER),
+                readBuffer = glObjectAllocator.createTextureReadBuffer(width, height, Texture.Format.GL_RED_INTEGER)
+            )
+        }
+    }
+
+    override suspend fun dispose() {
+        tripleBuffer.dispose()
+        inputTripleBuffer.dispose()
+        writeBuffer.destroy()
+        readBuffer.destroy()
+    }
+}

@@ -6,7 +6,6 @@ import com.calmperson.layout.api.SimulationBoundsManager
 import com.calmperson.layout.api.SimulationBoundsProvider
 import com.calmperson.layout.dynamic_tree.api.DynamicTree
 import com.calmperson.layout.dynamic_tree.api.PlacementResolver
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
@@ -31,7 +30,7 @@ internal class SimulationBoundsManagerImpl(
         id: Long,
         x: Int, y: Int,
         width: Int, height: Int,
-    ) = mutex.withLock {
+    ): SimulationBounds = mutex.withLock {
         val bounds = MutableSimulationBounds.of(
             id,
             x, y,
@@ -49,13 +48,14 @@ internal class SimulationBoundsManagerImpl(
         dynamicTree.insert(id, bounds.minX, bounds.minY, bounds.maxX, bounds.maxY)
 
         repository.put(bounds)
+
+        return bounds
     }
 
     private val tempBounds = MutableSimulationBounds.of(-1L, -1, -1, -1, -1)
 
     override suspend fun move(id: Long, x: Int, y: Int, width: Int, height: Int) = mutex.withLock {
-        val bounds = repository.get(id)
-        if (bounds == null) return
+        val bounds = repository.get(id) ?: return
 
         tempBounds.moveTo(
             x, y,
@@ -112,18 +112,21 @@ internal class SimulationBoundsManagerImpl(
         return retrieved.map { id -> repository.get(id) as SimulationBounds }
     }
 
-    override suspend fun save(dir: File): Unit = mutex.withLock(Dispatchers.IO)  {
-        repository.save(dir)
+    override suspend fun save(id: Long, dir: File)  {
+        repository.save(id, dir)
     }
 
-    override suspend fun load(dir: Array<File>): Unit = mutex.withLock(Dispatchers.IO) {
-        repository.load(dir)
-        for (bounds in repository.getAll()) {
-            dynamicTree.insert(bounds.id, bounds.minX, bounds.minY, bounds.maxX, bounds.maxY)
+    override suspend fun load(id: Long, dir: File) {
+        repository.load(id, dir)
+
+        repository.get(id)?.let { bounds ->
+            mutex.withLock {
+                dynamicTree.insert(bounds.id, bounds.minX, bounds.minY, bounds.maxX, bounds.maxY)
+            }
         }
     }
 
-    override fun dispose() {
+    override suspend fun dispose() {
         dynamicTree.destroy()
         placementResolver.destroy()
     }

@@ -7,11 +7,11 @@ interface SimulationBoundsManager : SimulationBoundsProvider {
         id: Long,
         x: Int, y: Int,
         width: Int, height: Int,
-    )
+    ): SimulationBounds
     suspend fun move(id: Long, x: Int, y: Int, width: Int = -1, height: Int = -1)
     suspend fun delete(id: Long): Boolean
-    suspend fun save(dir: File)
-    suspend fun load(dir: Array<File>)
+    suspend fun save(id: Long, dir: File)
+    suspend fun load(id: Long, dir: File)
 
-    fun dispose()
+    suspend fun dispose()
 }

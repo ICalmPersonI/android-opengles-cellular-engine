@@ -16,6 +16,7 @@ object SimulationBoundsManagerFactory {
     ): SimulationBoundsManager {
         return SimulationBoundsManagerImpl(
             repository = SimulationBoundsLocalRepository(
+                version = 1,
                 fileReader = fileReader,
                 fileWriter = fileWriter
             ),

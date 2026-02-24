@@ -47,7 +47,7 @@ abstract class OffRenderProcessor(
         if (queues[id] != null) return@withContext
 
         queues[id] = OffRenderProcessorTaskQueue(
-            isTaskActive ,
+            isTaskActive,
             fullscreenQuad,
             fbo,
             gl3,
@@ -94,14 +94,18 @@ abstract class OffRenderProcessor(
         while (true) {
             var breakLoop = true
 
-            for ((id, queue) in queues) {
+            val iterator = queues.iterator()
+            while (iterator.hasNext()) {
+
+                val (_, queue) = iterator.next()
                 if (queue.isEmpty()) {
-                    queues.remove(id)
+                    iterator.remove()
                     continue
                 }
                 queue.compute()
                 breakLoop = false
-           }
+
+            }
 
             if (breakLoop) break
 

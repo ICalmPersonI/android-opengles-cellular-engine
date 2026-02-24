@@ -15,9 +15,12 @@ kotlin {
 
 dependencies {
     implementation project(':cellular-engine:simulation:api')
-    implementation project(":cellular-engine:simulation:native-ops:api")
+    implementation project(":cellular-engine:simulation:rule:api")
+    implementation project(":cellular-engine:simulation:statistics-broadcast:api")
+    implementation project(':cellular-engine:spatial-grid:api')
+    implementation project(":cellular-engine:gl:api")
+    implementation project(":cellular-engine:layout:api")
     implementation project(':cellular-engine:local-storage:api')
-    implementation project(':cellular-engine:gl:api')
     implementation project(':cellular-engine:triple-buffer')
     implementation project(":cellular-engine:uint8-buffer:api")
 
@@ -27,5 +30,4 @@ dependencies {
     implementation libs.kotlinx.serialization.json
 
     implementation libs.kotlinx.coroutines.core
-    implementation libs.fastutil
 }

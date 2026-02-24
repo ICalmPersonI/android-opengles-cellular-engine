@@ -1,17 +1,22 @@
 package com.calmperson.simulation.api.simulation
 
-import com.calmperson.simulation.api.spatial_grid.InitialContent
-import com.calmperson.simulation.api.rule.Rule
-import com.calmperson.simulation.api.tile.TileSize
+import com.calmperson.layout.api.SimulationBoundsManager
+import com.calmperson.rule.api.Rule
+import com.calmperson.spatial_grid.api.InitialContent
+import com.calmperson.spatial_grid.api.SpatialGridManager
+import com.calmperson.spatial_grid.api.tile.TileSize
 import java.io.File
 
 interface SimulationManager : SimulationProvider {
+
+    val spatialGridManager: SpatialGridManager
+    val simulationBoundsManager: SimulationBoundsManager
+
     suspend fun create(
+        x: Int, y: Int,
+        width: Int, height: Int,
         tileSize: TileSize,
-        widthInTiles: Int, heightInTiles: Int,
-        totalWidth: Int, totalHeight: Int,
-        rule: Rule, initialContent: InitialContent,
-        inputBufferCapacity: Int
+        rule: Rule, initialContent: InitialContent
     ): Long
     suspend fun start(id: Long, tileSize: TileSize)
     suspend fun isRunning(id: Long): Boolean
@@ -23,7 +28,9 @@ interface SimulationManager : SimulationProvider {
         simId: Long, centerX: Int, centerY: Int,
         cellState: Byte, radius: Int
     ): Boolean
-    suspend fun save(dir: File)
-    suspend fun load(dir: Array<File>)
+
+    suspend fun save(id: Long, dir: File)
+    suspend fun load(id: Long, dir: File)
+    suspend fun saveAll(dir: File)
     suspend fun dispose()
 }

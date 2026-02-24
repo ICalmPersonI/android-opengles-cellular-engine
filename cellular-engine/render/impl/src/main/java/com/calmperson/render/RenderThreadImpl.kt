@@ -8,11 +8,10 @@ import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.layout.api.SimulationBounds
-import com.calmperson.layout.api.SimulationBoundsProvider
 import com.calmperson.render.api.RenderThread
-import com.calmperson.simulation.api.simulation.SimulationProvider
-import com.calmperson.simulation.api.tile.TileSize
 import com.calmperson.render.native_ops.api.TextBuilder
+import com.calmperson.simulation.api.simulation.SimulationProvider
+import com.calmperson.spatial_grid.api.tile.TileSize
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
@@ -29,8 +28,7 @@ class RenderThreadImpl(
 
     private val textBuilder: TextBuilder,
 
-    private val simulationProvider: SimulationProvider,
-    private val simulationBoundsProvider: SimulationBoundsProvider,
+    private val simulationProvider: SimulationProvider
 ) : RenderThread {
 
     private companion object {
@@ -118,7 +116,7 @@ class RenderThreadImpl(
                     gl3.glClear()
 
                     val visibleTilesBounds = orthographicCamera.getVisibleTiles(TILE_SIZE.size)
-                    val visibleSimulations = simulationBoundsProvider.get(visibleTilesBounds)
+                    val visibleSimulations = simulationProvider.simulationBoundsProvider.get(visibleTilesBounds)
 
                     drawSimulations(visibleSimulations)
                     drawSimulationInputBuffers(visibleTilesBounds, visibleSimulations)
@@ -192,11 +190,11 @@ class RenderThreadImpl(
             val simulation = simulationProvider.get(bounds.id)
             if (simulation == null) continue
 
-            val cellStateRegistry = simulation.cellStateRegistry
+            val cellStateRegistry = simulation.spatialGridInstance.cellColorRegistry
             val colors = cellStateRegistry.getColors()
             lookupColorTexture.updateColorLookupTexture(colors)
 
-            val tripleBuffer = simulation.spatialGridTripleBuffer
+            val tripleBuffer = simulation.spatialGridInstance.tripleBuffer
             val active = tripleBuffer.getActiveBuffer()
             simulationRenderer.draw(bounds, active, orthographicCamera, lookupColorTexture, TILE_SIZE.size)
         }
@@ -208,11 +206,11 @@ class RenderThreadImpl(
             val simulation = simulationProvider.get(bounds.id)
             if (simulation == null) continue
 
-            val cellStateRegistry = simulation.cellStateRegistry
+            val cellStateRegistry = simulation.spatialGridInstance.cellColorRegistry
             val colors = cellStateRegistry.getColors()
             lookupColorTexture.updateColorLookupTexture(colors)
 
-            val tripleBuffer = simulation.spatialGridInputTripleBuffer
+            val tripleBuffer = simulation.spatialGridInstance.inputTripleBuffer
             val active = tripleBuffer.getActiveBuffer()
             simulationInputBufferRenderer.draw(visibleTileBounds, bounds, orthographicCamera, active, lookupColorTexture, TILE_SIZE)
         }
@@ -241,8 +239,9 @@ class RenderThreadImpl(
         for (bounds in visibleSimulations) {
             val simulation = simulationProvider.get(bounds.id)
             if (simulation == null) continue
-            simulation.spatialGridTripleBuffer.swap()
-            simulation.spatialGridInputTripleBuffer.swap()
+
+            simulation.spatialGridInstance.tripleBuffer.swap()
+            simulation.spatialGridInstance.inputTripleBuffer.swap()
         }
     }
 
