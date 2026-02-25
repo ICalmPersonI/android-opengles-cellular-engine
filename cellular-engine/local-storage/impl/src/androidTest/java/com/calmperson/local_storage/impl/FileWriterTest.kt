@@ -114,6 +114,57 @@ internal class FileWriterTest {
     }
 
     @Test
+    fun writeByteArray_RewriteFile_Success() {
+        val expectedContentLength = 10
+        val expectedContent = generateContent(expectedContentLength)
+        val expectedChecksum = crc32Checksum(expectedContent)
+
+        runTest {
+            assertTrue(writer.write(expectedContent, file), "Fail to write data.")
+        }
+
+        assertFileContentSuccess(file, expectedContent, expectedChecksum)
+
+        val rewrittenExpectedContentLength = 20
+        val rewrittenExpectedContent = generateContent(rewrittenExpectedContentLength)
+        val rewrittenExpectedChecksum = crc32Checksum(rewrittenExpectedContent)
+
+        runTest {
+            assertTrue(writer.write(rewrittenExpectedContent, file), "Fail to rewrite data.")
+        }
+
+        assertFileContentSuccess(file, rewrittenExpectedContent, rewrittenExpectedChecksum)
+    }
+
+    @Test
+    fun writeUint8Buffer_RewriteFile_Success() {
+        val expectedContentLength = 10
+        val expectedContent = generateContent(expectedContentLength)
+        val expectedChecksum = crc32Checksum(expectedContent)
+
+        uint8Buffer = Uint8BufferImpl(expectedContent)
+
+        runTest {
+            assertTrue(writer.write(uint8Buffer!!, file), "Fail to write data.")
+        }
+
+        assertFileContentSuccess(file, expectedContent, expectedChecksum)
+        uint8Buffer!!.destroy()
+
+        val rewrittenExpectedContentLength = 20
+        val rewrittenExpectedContent = generateContent(rewrittenExpectedContentLength)
+        val rewrittenExpectedChecksum = crc32Checksum(rewrittenExpectedContent)
+
+        uint8Buffer = Uint8BufferImpl(rewrittenExpectedContent)
+
+        runTest {
+            assertTrue(writer.write(uint8Buffer!!, file), "Fail to rewrite data.")
+        }
+
+        assertFileContentSuccess(file, rewrittenExpectedContent, rewrittenExpectedChecksum)
+    }
+
+    @Test
     fun writeByteArray_ContentLengthIs10_Success() {
         val expectedContentLength = 10
         val expectedContent = generateContent(expectedContentLength)
