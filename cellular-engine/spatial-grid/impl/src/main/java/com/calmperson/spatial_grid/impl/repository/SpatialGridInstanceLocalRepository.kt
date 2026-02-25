@@ -13,19 +13,18 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.File
 import org.tinylog.kotlin.Logger
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 
 internal class SpatialGridInstanceLocalRepository(
     override val version: Int,
     private val spatialGridProcessor: SpatialGridProcessor,
     private val glObjectAllocator: GlObjectAllocator,
-    private val fileWriter: FileWriter,
-    private val fileReader: FileReader
-) : LocalRepository<SpatialGridInstanceImpl> {
+    fileWriter: FileWriter,
+    fileReader: FileReader
+) : LocalRepository<SpatialGridInstanceImpl>(fileWriter, fileReader) {
 
     @Serializable
     private data class MetaData(
@@ -66,29 +65,32 @@ internal class SpatialGridInstanceLocalRepository(
         return map.values.toList()
     }
 
-    override suspend fun save(id: Long, dir: File): Result<Unit> = mutex.withLock {
-        val instance = map[id] ?: return Result.failure(IllegalArgumentException())
+    override suspend fun save(id: Long, dir: File): Boolean = mutex.withLock {
+        val instance = map[id] ?: return false
 
-        instance.saveMetaData(dir).let { result -> if (result.isFailure) return@withLock result }
-        instance.saveCellColorRegistryContent(dir).let { result -> if (result.isFailure) return@withLock result }
+        if (instance.saveMetaData(dir)) return false
+        if (instance.saveCellColorRegistryContent(dir)) return false
 
-        spatialGridProcessor.requestUint8Buffer(instance) { buffer ->
+        if (spatialGridProcessor.requestUint8Buffer(instance) { buffer ->
             withContext(Dispatchers.IO) {
                 saveSpatialGridContent(id, buffer, dir)
             }
-        }.await().let { result -> if (result.isFailure) return@withLock result }
+        }.await()) return false
 
         commit(id, dir)
 
-        return@withLock Result.success(Unit)
+        return@withLock true
     }
 
-    override suspend fun load(id: Long, dir: File): Result<Unit> = mutex.withLock {
-        val metaData = loadMetaData(id, dir).onFailure { return@withLock Result.failure(it) }.getOrNull()
-        if (metaData!!.version != version) return@withLock Result.failure(IllegalStateException("The file version does not equal current repository version."))
+    override suspend fun load(id: Long, dir: File): Boolean = mutex.withLock {
+        val metaData = loadMetaData(id, dir) ?: return false
+        if (metaData.version != version) {
+            Logger.warn { "The file version does not equal current repository version." }
+            return false
+        }
 
-        val content = loadSpatialGridContent(id, dir).onFailure { return@withLock Result.failure(it) }.getOrNull()
-        val cellColorRegistryContent = loadCellColorRegistryContent(id, dir).onFailure { return@withLock Result.failure(it) }.getOrNull()
+        val content = loadSpatialGridContent(id, dir) ?: return false
+        val cellColorRegistryContent = loadCellColorRegistryContent(id, dir) ?: return false
 
         val (_, width, height) = metaData
         val tileSize = TileSize(metaData.tileSize)
@@ -102,87 +104,20 @@ internal class SpatialGridInstanceLocalRepository(
             cellColorRegistryContent = cellColorRegistryContent
         )
 
-        spatialGridProcessor.applyUint8Buffer(instance, content!!)
+        spatialGridProcessor.applyUint8Buffer(instance, content)
 
         map[instance.id] = instance
 
-        return@withLock Result.success(Unit)
+        return@withLock true
     }
 
     private fun commit(id: Long, dir: File) {
-        fun rename(path: String) {
-            val source = File(dir, "$path.temp").toPath()
-            val target = File(dir, "$path.bin").toPath()
-
-            Files.createDirectories(target.parent)
-            Files.move(
-                source,
-                target,
-                StandardCopyOption.ATOMIC_MOVE,
-                StandardCopyOption.REPLACE_EXISTING
-            )
-        }
-
-        rename("${META_DATA_DIR}${File.separator}meta_data$id")
-        rename("${CELL_COLOR_REGISTRY_DIR}${File.separator}content$id")
-        rename("${SPATIAL_GRID_CONTENT_DIR}${File.separator}content$id")
+        rename(dir, metaDataPath(id, "temp"), metaDataPath(id, "bin"))
+        rename(dir,cellColorRegistryContentPath(id, "temp"), cellColorRegistryContentPath(id, "bin"))
+        rename(dir,spatialGridContentPath(id, "temp"), spatialGridContentPath(id, "bin"))
     }
 
-    private suspend fun write(dir: File, fileName: String, byteArray: ByteArray, message: String): Result<Unit> = try {
-        withContext(Dispatchers.IO) {
-            val file = File(dir, fileName)
-            file.parentFile?.mkdirs()
-            fileWriter.write(byteArray, file)
-        }
-        Result.success(Unit)
-    } catch (e: Exception) {
-        Logger.warn { message + "\n" + e.stackTraceToString() }
-        Result.failure(e)
-    }
-
-    private suspend fun writeUint8Buffer(dir: File, fileName: String, buffer: Uint8Buffer, message: String): Result<Unit> = try {
-        withContext(Dispatchers.IO) {
-            val file = File(dir, fileName)
-            file.parentFile?.mkdirs()
-            fileWriter.write(buffer, file)
-        }
-        Result.success(Unit)
-    } catch (e: Exception) {
-        Logger.warn { message + "\n" + e.stackTraceToString() }
-        Result.failure(e)
-    }
-
-    private suspend inline fun <reified T> read(dir: File, fileName: String, message: String): Result<T> = try {
-        val bytes = withContext(Dispatchers.IO) {
-            val file = File(dir, fileName)
-            fileReader.read(file)
-        }
-        if (bytes == null) {
-            Result.failure(NullPointerException())
-        } else {
-            Result.success(Json.decodeFromString<T>(bytes.toString(Charsets.UTF_8)))
-        }
-    } catch (e: Exception) {
-        Logger.warn { message + "\n" + e.stackTraceToString() }
-        Result.failure(e)
-    }
-
-    private suspend fun readAsUint8Buffer(dir: File, fileName: String, message: String): Result<Uint8Buffer> = try {
-        val buffer = withContext(Dispatchers.IO) {
-            val file = File(dir, fileName)
-            fileReader.readAsUint8Buffer(file)
-        }
-        if (buffer == null) {
-            Result.failure(NullPointerException())
-        } else {
-            Result.success(buffer)
-        }
-    } catch (e: Exception) {
-        Logger.warn { message + "\n" + e.stackTraceToString() }
-        Result.failure(e)
-    }
-
-    private suspend fun SpatialGridInstanceImpl.saveMetaData(dir: File): Result<Unit> {
+    private suspend fun SpatialGridInstanceImpl.saveMetaData(dir: File): Boolean = try {
         val spatialGrid = this.tripleBuffer.back
         val metaData = MetaData(
             version = version,
@@ -190,63 +125,53 @@ internal class SpatialGridInstanceLocalRepository(
             height = spatialGrid.height,
             tileSize = spatialGrid.tileSize.size
         )
-        val byteArray = Json.encodeToString(metaData).toByteArray()
-        val fileName = metaDataPath(id, "temp")
-        return write(
+        write(
             dir = dir,
-            fileName = fileName,
-            byteArray = byteArray,
+            fileName = metaDataPath(id, "temp"),
+            byteArray = Json.encodeToString(metaData).toByteArray(),
             message = "Failed to save meta data"
         )
+    } catch (e: SerializationException) {
+        Logger.warn { "Failed to encode meta data" + "\n" + e.stackTraceToString() }
+        false
     }
 
-    private suspend fun loadMetaData(id: Long, dir: File): Result<MetaData> {
-        val fileName = metaDataPath(id, "bin")
-        return read(
+    private suspend fun loadMetaData(id: Long, dir: File): MetaData? = try {
+        read(
             dir = dir,
-            fileName = fileName,
+            fileName = metaDataPath(id, "bin"),
             message = "Failed to load meta data"
-        )
+        )?.let { bytes -> Json.decodeFromString<MetaData>(bytes.toString(Charsets.UTF_8)) }
+    } catch (e: SerializationException) {
+        Logger.warn { "Failed to decode meta data" + "\n" + e.stackTraceToString() }
+        null
     }
 
-    private suspend fun saveSpatialGridContent(id: Long, buffer: Uint8Buffer, dir: File): Result<Unit> {
-        val fileName = spatialGridContentPath(id, "temp")
-        return writeUint8Buffer(
-            dir = dir,
-            fileName = fileName,
-            buffer = buffer,
-            message = "Failed to save SpatialGridContent"
-        )
-    }
+    private suspend fun saveSpatialGridContent(id: Long, buffer: Uint8Buffer, dir: File): Boolean = writeUint8Buffer(
+        dir = dir,
+        fileName = spatialGridContentPath(id, "temp"),
+        buffer = buffer,
+        message = "Failed to save SpatialGridContent"
+    )
 
-    private suspend fun loadSpatialGridContent(id: Long, dir: File): Result<Uint8Buffer> {
-        val fileName = spatialGridContentPath(id, "bin")
-        return readAsUint8Buffer(
-            dir = dir,
-            fileName = fileName,
-            message = "Failed to load SpatialGridContent"
-        )
-    }
+    private suspend fun loadSpatialGridContent(id: Long, dir: File): Uint8Buffer? = readAsUint8Buffer(
+        dir = dir,
+        fileName = spatialGridContentPath(id, "bin"),
+        message = "Failed to load SpatialGridContent"
+    )
 
-    private suspend fun SpatialGridInstanceImpl.saveCellColorRegistryContent(dir: File): Result<Unit> {
-        val fileName = cellColorRegistryContentPath(id, "temp")
-        val byteArray = this.cellColorRegistry.serialize()
-        return write(
-            dir = dir,
-            fileName = fileName,
-            byteArray = byteArray,
-            message = "Failed to save cellColorRegistryContent"
-        )
-    }
+    private suspend fun SpatialGridInstanceImpl.saveCellColorRegistryContent(dir: File): Boolean = write(
+        dir = dir,
+        fileName = cellColorRegistryContentPath(id, "temp"),
+        byteArray = this.cellColorRegistry.serialize(),
+        message = "Failed to save cellColorRegistryContent"
+    )
 
-    private suspend fun loadCellColorRegistryContent(id: Long, dir: File): Result<ByteArray> {
-        val fileName = cellColorRegistryContentPath(id, "bin")
-        return read(
-            dir = dir,
-            fileName = fileName,
-            message = "Failed to load cellColorRegistryContent"
-        )
-    }
+    private suspend fun loadCellColorRegistryContent(id: Long, dir: File): ByteArray? = read(
+        dir = dir,
+        fileName = cellColorRegistryContentPath(id, "bin"),
+        message = "Failed to load cellColorRegistryContent"
+    )
 
     private fun metaDataPath(id: Long, ext: String) = "${META_DATA_DIR}${File.separator}meta_data${id}.$ext"
     private fun spatialGridContentPath(id: Long, ext: String) = "${SPATIAL_GRID_CONTENT_DIR}${File.separator}content${id}.$ext"

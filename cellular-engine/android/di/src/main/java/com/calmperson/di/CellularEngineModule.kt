@@ -22,7 +22,7 @@ import com.calmperson.render.native_ops.impl.TextBuilderImpl
 import com.calmperson.rule.api.RuleBuilder
 import com.calmperson.rule.impl.RuleBuilderImpl
 import com.calmperson.simulation.api.simulation.SimulationManager
-import com.calmperson.simulation.impl.simulation.SimulationManagerFactory
+import com.calmperson.simulation.impl.SimulationManagerFactory
 import com.calmperson.simulation.statistics_broadcast.impl.CellIdCounterImpl
 import com.calmperson.simulation.statistics_broadcast.impl.SimulationStatisticsBroadcastFactoryImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager

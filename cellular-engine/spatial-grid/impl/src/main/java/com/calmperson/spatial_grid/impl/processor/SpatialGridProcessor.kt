@@ -20,7 +20,7 @@ internal interface SpatialGridProcessor {
     suspend fun applyInputBuffer(instance: SpatialGridInstanceImpl, tileSize: TileSize)
     suspend fun applyUint8Buffer(instance: SpatialGridInstanceImpl, buffer: Uint8Buffer)
     suspend fun applyByteBuffer(instance: SpatialGridInstanceImpl, byteArray: ByteArray)
-    suspend fun requestUint8Buffer(instance: SpatialGridInstanceImpl, result: suspend (Uint8Buffer) -> Result<Unit>): CompletableDeferred<Result<Unit>>
+    suspend fun <T> requestUint8Buffer(instance: SpatialGridInstanceImpl, result: suspend (Uint8Buffer) -> T): CompletableDeferred<T>
     suspend fun scaleDelay(scaleFactor: Float)
     suspend fun dispose()
 

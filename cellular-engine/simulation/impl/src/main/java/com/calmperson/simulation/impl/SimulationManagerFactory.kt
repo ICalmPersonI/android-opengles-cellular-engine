@@ -1,4 +1,4 @@
-package com.calmperson.simulation.impl.simulation
+package com.calmperson.simulation.impl
 
 import com.calmperson.layout.api.SimulationBoundsManager
 import com.calmperson.simulation.api.simulation.SimulationManager
