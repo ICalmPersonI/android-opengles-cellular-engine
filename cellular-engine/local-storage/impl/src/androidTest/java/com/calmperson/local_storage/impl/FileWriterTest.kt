@@ -20,6 +20,7 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.zip.CRC32
 import kotlin.random.Random
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -49,40 +50,59 @@ internal class FileWriterTest {
 
         file = File(context.filesDir, "test_native.bin")
     }
-    private fun generateTestData(size: Int): ByteArray {
-        val byteArray = ByteArray(size)
-        Random.nextBytes(byteArray)
-        return byteArray
+
+    private fun crc32Checksum(bytes: ByteArray): Int {
+        val crc = CRC32()
+        val sizeBytes = ByteBuffer.allocate(4).order(ByteOrder.nativeOrder()).putInt(bytes.size).array()
+        crc.update(sizeBytes)
+        crc.update(bytes)
+        return crc.value.toInt()
     }
 
-    private fun assertFileContentSuccess(file: File, expectedData: ByteArray) {
-        // File structure: [4 bytes - data size][data]
-        // The first 4 bytes contain the length of the data (uint32), so we skip them
-        val fileBytes = file.readBytes()
-        val actualHeader = ByteBuffer.wrap(fileBytes.sliceArray(0 until 4))
+    private fun generateContent(size: Int): ByteArray {
+        val content = ByteArray(size)
+        Random.nextBytes(content)
+        return content
+    }
+
+    /**
+     *  File structure: `[4 bytes - checksum(content size + content)][4 bytes - content size][content]`
+     */
+    private fun assertFileContentSuccess(file: File, expectedContent: ByteArray, expectedChecksum: Int) {
+        val bytes = file.readBytes()
+
+        val actualChecksum = ByteBuffer.wrap(bytes.sliceArray(0 until 4))
             .order(ByteOrder.nativeOrder())
             .int
-        assertEquals(expectedData.size, actualHeader)
-        val actualContent = fileBytes.sliceArray(4 until fileBytes.size)
-        assertContentEquals(expectedData, actualContent)
+        assertEquals(expectedChecksum, actualChecksum, "Mismatch checksum.")
+        
+        val actualContentLength = ByteBuffer.wrap(bytes.sliceArray(4 until 8))
+            .order(ByteOrder.nativeOrder())
+            .int
+        assertEquals(expectedContent.size, actualContentLength, "Mismatch content length.")
+        
+        val actualContent = bytes.sliceArray(8 until bytes.size)
+        assertContentEquals(expectedContent, actualContent, "Mismatch content.")
     }
 
     @Test
     fun writeByteArray_EmptyData_Success() {
-        val expectedHeader = 0
-        val expectedContent = generateTestData(expectedHeader)
+        val expectedContentLength = 0
+        val expectedContent = generateContent(expectedContentLength)
+        val expectedChecksum = crc32Checksum(expectedContent)
 
         runTest {
             assertTrue(writer.write(expectedContent, file), "Fail to write data.")
         }
 
-        assertFileContentSuccess(file, expectedContent)
+        assertFileContentSuccess(file, expectedContent, expectedChecksum)
     }
 
     @Test
     fun writeUint8Buffer_EmptyData_Success() {
-        val expectedHeader = 0
-        val expectedContent = generateTestData(expectedHeader)
+        val expectedContentLength = 0
+        val expectedContent = generateContent(expectedContentLength)
+        val expectedChecksum = crc32Checksum(expectedContent)
 
         uint8Buffer = Uint8BufferImpl(expectedContent)
 
@@ -90,25 +110,27 @@ internal class FileWriterTest {
             assertTrue(writer.write(uint8Buffer!!, file), "Fail to write data.")
         }
 
-        assertFileContentSuccess(file, expectedContent)
+        assertFileContentSuccess(file, expectedContent, expectedChecksum)
     }
 
     @Test
-    fun writeByteArray_SmallData_Success() {
-        val expectedHeader = 10
-        val expectedContent = generateTestData(expectedHeader)
+    fun writeByteArray_ContentLengthIs10_Success() {
+        val expectedContentLength = 10
+        val expectedContent = generateContent(expectedContentLength)
+        val expectedChecksum = crc32Checksum(expectedContent)
 
         runTest {
             assertTrue(writer.write(expectedContent, file), "Fail to write data.")
         }
 
-        assertFileContentSuccess(file, expectedContent)
+        assertFileContentSuccess(file, expectedContent, expectedChecksum)
     }
 
     @Test
-    fun writeUint8Buffer_SmallData_Success() {
-        val expectedHeader = 10
-        val expectedContent = generateTestData(expectedHeader)
+    fun writeUint8Buffer_ContentLengthIs10_Success() {
+        val expectedContentLength = 10
+        val expectedContent = generateContent(expectedContentLength)
+        val expectedChecksum = crc32Checksum(expectedContent)
 
         uint8Buffer = Uint8BufferImpl(expectedContent)
 
@@ -116,25 +138,27 @@ internal class FileWriterTest {
             assertTrue(writer.write(uint8Buffer!!, file), "Fail to write data.")
         }
 
-        assertFileContentSuccess(file, expectedContent)
+        assertFileContentSuccess(file, expectedContent, expectedChecksum)
     }
 
     @Test
-    fun writeByteArray_MediumData_Success() {
-        val expectedHeader = writer.getMaxAllowedSize() / 2
-        val expectedContent = generateTestData(expectedHeader)
+    fun writeByteArray_ContentLengthIs50PercentOfAllowed_Success() {
+        val expectedContentLength = writer.getMaxAllowedSize() / 2
+        val expectedContent = generateContent(expectedContentLength)
+        val expectedChecksum = crc32Checksum(expectedContent)
 
         runTest {
             assertTrue(writer.write(expectedContent, file), "Fail to write data.")
         }
 
-        assertFileContentSuccess(file, expectedContent)
+        assertFileContentSuccess(file, expectedContent, expectedChecksum)
     }
 
     @Test
-    fun writeUint8Buffer_MediumData_Success() {
-        val expectedHeader = writer.getMaxAllowedSize() / 2
-        val expectedContent = generateTestData(expectedHeader)
+    fun writeUint8Buffer_ContentLengthIs50PercentOfAllowed_Success() {
+        val expectedContentLength = writer.getMaxAllowedSize() / 2
+        val expectedContent = generateContent(expectedContentLength)
+        val expectedChecksum = crc32Checksum(expectedContent)
 
         uint8Buffer = Uint8BufferImpl(expectedContent)
 
@@ -142,47 +166,47 @@ internal class FileWriterTest {
             assertTrue(writer.write(uint8Buffer!!, file), "Fail to write data.")
         }
 
-        assertFileContentSuccess(file, expectedContent)
+        assertFileContentSuccess(file, expectedContent, expectedChecksum)
     }
 
     @Test
-    fun writeByteArray_BigData_Fails() {
-        val byteArray = generateTestData(writer.getMaxAllowedSize() + 1)
+    fun writeByteArray_ContentLengthExceedsAllowed_Fails() {
+        val content = generateContent(writer.getMaxAllowedSize() + 1)
 
         runTest {
             assertFalse(
-                writer.write(byteArray, file),
-                "Data is greater than MAX_ALLOWED_SIZE(${writer.getMaxAllowedSize()} bytes) should not been written."
+                writer.write(content, file),
+                "Content length is greater than MAX_ALLOWED_SIZE(${writer.getMaxAllowedSize()} bytes) should not been written."
             )
         }
     }
 
     @Test
-    fun writeUint8Buffer_BigData_Fails() {
-        val byteArray = generateTestData(writer.getMaxAllowedSize() + 1)
-        uint8Buffer = Uint8BufferImpl(byteArray)
+    fun writeUint8Buffer_ContentLengthExceedsAllowed_Fails() {
+        val content = generateContent(writer.getMaxAllowedSize() + 1)
+        uint8Buffer = Uint8BufferImpl(content)
 
         runTest {
             assertFalse(
                 writer.write(uint8Buffer!!, file),
-                "Data is greater than MAX_ALLOWED_SIZE(${writer.getMaxAllowedSize()} bytes) should not been written."
+                "Content length is greater than MAX_ALLOWED_SIZE(${writer.getMaxAllowedSize()} bytes) should not been written."
             )
         }
     }
 
     @Test
     fun writeByteArray_UnexistedFile_CreatesFile() {
-        val byteArray = byteArrayOf(1, 2, 3, 4)
+        val content = byteArrayOf(1, 2, 3, 4)
 
         runTest {
-            assertTrue(writer.write(byteArray, file), "File should be created.")
+            assertTrue(writer.write(content, file), "File should be created.")
         }
     }
 
     @Test
     fun writeUint8Buffer_UnexistedFile_CreatesFile() {
-        val byteArray = byteArrayOf(1, 2, 3, 4)
-        uint8Buffer = Uint8BufferImpl(byteArray)
+        val content = byteArrayOf(1, 2, 3, 4)
+        uint8Buffer = Uint8BufferImpl(content)
 
         runTest {
             assertTrue(writer.write(uint8Buffer!!, file), "File should be created.")
@@ -219,10 +243,21 @@ internal class FileWriterTest {
     }
 
     @Test
+    fun writeUint8Buffer_DisposedUint8Buffer_Fails() {
+        val buffer = Uint8BufferImpl(byteArrayOf())
+        buffer.dispose()
+
+        runTest {
+            assertFalse(writer.write(buffer, file), "Disposed uint8buffer can't be written.")
+        }
+    }
+
+    @Test
     fun writeUint8Buffer_InvalidUint8Buffer_Fails() {
         val buffer = object : Uint8Buffer {
             override fun toByteArray(): ByteArray = byteArrayOf()
             override fun destroy() {}
+            override fun dispose() {}
         }
 
         runTest {

@@ -10,7 +10,12 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         utils.cpp
 )
 
+find_package(ZLIB REQUIRED)
+
+target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE ${ZLIB_INCLUDE_DIRS})
+
 target_link_libraries(${CMAKE_PROJECT_NAME}
+        ${ZLIB_LIBRARIES}
         android
         log)
 

@@ -13,9 +13,17 @@ bool write(std::string& file_name, uint8_t* src, uint32_t size) {
         return false;
     }
 
-    size_t header_written = std::fwrite(&size, sizeof(size), 1, f);
-    if (header_written != 1) {
-        __android_log_print(ANDROID_LOG_ERROR, TAG.data(), "Failed to write header for %s", file_name.data());
+    uint32_t checksum = utils::crc32_checksum(src, size);
+    size_t checksum_written = std::fwrite(&checksum, sizeof(checksum), 1, f);
+    if (checksum_written != 1) {
+        __android_log_print(ANDROID_LOG_ERROR, TAG.data(), "Failed to write checksum for %s", file_name.data());
+        std::fclose(f);
+        return false;
+    }
+
+    size_t data_size_written = std::fwrite(&size, sizeof(size), 1, f);
+    if (data_size_written != 1) {
+        __android_log_print(ANDROID_LOG_ERROR, TAG.data(), "Failed to write data size for %s", file_name.data());
         std::fclose(f);
         return false;
     }
@@ -41,7 +49,7 @@ Java_com_calmperson_local_1storage_impl_FileWriterImpl_write(
     auto file_name = utils::jstring_to_string(env, jfile_name);
     auto size = static_cast<uint32_t>(jsize);
 
-    if (jsize > MAX_ALLOWED_SIZE) {
+    if (size > MAX_ALLOWED_SIZE) {
         __android_log_print(ANDROID_LOG_ERROR, TAG.data(), "%s size (%d bytes) is greater than the maximum allowed size (%d bytes)", file_name.data(), size, MAX_ALLOWED_SIZE);
         return false;
     }

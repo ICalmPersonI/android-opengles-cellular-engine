@@ -19,6 +19,7 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.zip.CRC32
 import kotlin.random.Random
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -49,16 +50,30 @@ internal class FileReaderTest {
         file = File(context.filesDir, "test_native.bin")
     }
 
-    private fun generateTestData(size: Int): Pair<ByteArray, ByteArray> {
-        val byteArray = ByteArray(size)
-        Random.nextBytes(byteArray)
-
-        val header = createHeader(size)
-        return Pair(header, byteArray)
+    private fun crc32Checksum(data: ByteArray): Int {
+        val crc = CRC32()
+        val sizeBytes = ByteBuffer.allocate(4).order(ByteOrder.nativeOrder()).putInt(data.size).array()
+        crc.update(sizeBytes)
+        crc.update(data)
+        return crc.value.toInt()
     }
 
-    private fun createHeader(value: Int): ByteArray {
-        return ByteBuffer.allocate(4).order(ByteOrder.nativeOrder()).putInt(value).array()
+    private fun generateContent(size: Int): ByteArray {
+        val byteArray = ByteArray(size)
+        Random.nextBytes(byteArray)
+        return byteArray
+    }
+
+    /**
+     * Header structure: `[4 bytes - checksum(content size + content)][4 bytes - content size]`
+     * @return Header - `byteArrayOf(checksum(content size + content) + content size)`
+     */
+    private fun createHeader(data: ByteArray, size: Int): ByteArray {
+        val header = ByteBuffer.allocate(8).order(ByteOrder.nativeOrder())
+        val checksum = crc32Checksum(data)
+        header.putInt(checksum)
+        header.putInt(size)
+        return header.array()
     }
 
     private suspend fun readAndAssertContent(expected: ByteArray) {
@@ -75,8 +90,9 @@ internal class FileReaderTest {
     }
 
     @Test
-    fun read_SmallData_Success() {
-        val (header, expectedContent) = generateTestData(10)
+    fun read_ContentLengthIs10_Success() {
+        val expectedContent = generateContent(10)
+        val header = createHeader(expectedContent, expectedContent.size)
 
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
@@ -87,8 +103,9 @@ internal class FileReaderTest {
     }
 
     @Test
-    fun readAsUint8Buffer_SmallData_Success() {
-        val (header, expectedContent) = generateTestData(10)
+    fun readAsUint8Buffer_ContentLengthIs10_Success() {
+        val expectedContent = generateContent(10)
+        val header = createHeader(expectedContent, expectedContent.size)
 
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
@@ -99,8 +116,9 @@ internal class FileReaderTest {
     }
 
     @Test
-    fun read_MediumData_Success() {
-        val (header, expectedContent) = generateTestData(reader.getMaxAllowedSize() / 2)
+    fun read_ContentLengthIs50PercentOfAllowed_Success() {
+        val expectedContent = generateContent(reader.getMaxAllowedSize() / 2)
+        val header = createHeader(expectedContent, expectedContent.size)
 
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
@@ -111,8 +129,9 @@ internal class FileReaderTest {
     }
 
     @Test
-    fun readAsUint8Buffer_MediumData_Success() {
-        val (header, expectedContent) = generateTestData(reader.getMaxAllowedSize() / 2)
+    fun readAsUint8Buffer_ContentLengthIs50PercentOfAllowed_Success() {
+        val expectedContent = generateContent(reader.getMaxAllowedSize() / 2)
+        val header = createHeader(expectedContent, expectedContent.size)
 
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
@@ -123,8 +142,9 @@ internal class FileReaderTest {
     }
 
     @Test
-    fun read_BigData_Fails() {
-        val (header, expectedContent) = generateTestData(reader.getMaxAllowedSize() + 1)
+    fun read_ContentLengthExceedsAllowed_Fails() {
+        val expectedContent = generateContent(reader.getMaxAllowedSize() + 1)
+        val header = createHeader(expectedContent, expectedContent.size)
 
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
@@ -136,8 +156,9 @@ internal class FileReaderTest {
     }
 
     @Test
-    fun readAsUint8Buffer_BigData_Fails() {
-        val (header, expectedContent) = generateTestData(reader.getMaxAllowedSize() + 1)
+    fun readAsUint8Buffer_ContentLengthExceedsAllowed_Fails() {
+        val expectedContent = generateContent(reader.getMaxAllowedSize() + 1)
+        val header = createHeader(expectedContent, expectedContent.size)
 
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
@@ -181,8 +202,9 @@ internal class FileReaderTest {
     }
 
     @Test
-    fun read_EmptyData_Fails() {
-        val (header, expectedContent) = generateTestData(reader.getMaxAllowedSize() + 1)
+    fun read_EmptyContent_Fails() {
+        val expectedContent = generateContent(0)
+        val header = createHeader(expectedContent, expectedContent.size)
 
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
@@ -193,8 +215,9 @@ internal class FileReaderTest {
     }
 
     @Test
-    fun readAsUint8Buffer_EmptyData_Fails() {
-        val (header, expectedContent) = generateTestData(reader.getMaxAllowedSize() + 1)
+    fun readAsUint8Buffer_EmptyContent_Fails() {
+        val expectedContent = generateContent(0)
+        val header = createHeader(expectedContent, expectedContent.size)
 
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
@@ -206,39 +229,68 @@ internal class FileReaderTest {
     }
 
     @Test
-    fun read_ContentLenIsSmallerThanRealContentSize_Success() {
-        val (header, expectedContent) = generateTestData(reader.getMaxAllowedSize() / 2)
-        val contentLen = createHeader(20)
+    fun read_ContentDoesNotEqualActual_Fails() {
+        val expectedContent = generateContent(reader.getMaxAllowedSize() / 2)
+        val header = createHeader(byteArrayOf(1, 2, 3, 4, 5), expectedContent.size)
 
         assertTrue(file.createNewFile(), "File has not been created.")
-        file.writeBytes(contentLen + expectedContent)
+        file.writeBytes(header + expectedContent)
 
 
         runTest {
-            readAndAssertContent(expectedContent.sliceArray(0 until 20))
+            assertNull(reader.read(file), "File should not be read.")
         }
     }
 
     @Test
-    fun readAsUint8Buffer_ContentLenIsSmallerThanRealContentSize_Success() {
-        val (header, expectedContent) = generateTestData(reader.getMaxAllowedSize() / 2)
-        val contentLen = createHeader(20)
+    fun readAsUint8Buffer_ContentDoesNotEqualActual_Fails() {
+        val expectedContent = generateContent(reader.getMaxAllowedSize() / 2)
+        val header = createHeader(byteArrayOf(1, 2, 3, 4, 5), expectedContent.size)
 
         assertTrue(file.createNewFile(), "File has not been created.")
-        file.writeBytes(contentLen + expectedContent)
+        file.writeBytes(header + expectedContent)
 
         runTest {
-            readAsUint8BufferAndAssertContent(expectedContent.sliceArray(0 until 20))
+            uint8Buffer = reader.readAsUint8Buffer(file)
+            assertNull(uint8Buffer, "File should not be read.")
         }
     }
 
     @Test
-    fun read_ContentLenIsGreaterThanRealContentLen_Fails() {
-        val (header, expectedContent) = generateTestData(reader.getMaxAllowedSize() / 2)
-        val contentLen = createHeader(expectedContent.size + 40)
+    fun read_ContentLengthLessThanActual_Fails() {
+        val expectedContent = generateContent(reader.getMaxAllowedSize() / 2)
+        val header = createHeader(expectedContent, 20)
 
         assertTrue(file.createNewFile(), "File has not been created.")
-        file.writeBytes(contentLen + expectedContent)
+        file.writeBytes(header + expectedContent)
+
+
+        runTest {
+            assertNull(reader.read(file), "File should not be read.")
+        }
+    }
+
+    @Test
+    fun readAsUint8Buffer_ContentLengthLessThanActual_Fails() {
+        val expectedContent = generateContent(reader.getMaxAllowedSize() / 2)
+        val header = createHeader(expectedContent, 20)
+
+        assertTrue(file.createNewFile(), "File has not been created.")
+        file.writeBytes(header + expectedContent)
+
+        runTest {
+            uint8Buffer = reader.readAsUint8Buffer(file)
+            assertNull(uint8Buffer, "File should not be read.")
+        }
+    }
+
+    @Test
+    fun read_ContentLengthExceedsActual_Fails() {
+        val expectedContent = generateContent(reader.getMaxAllowedSize() / 2)
+        val header = createHeader(expectedContent, expectedContent.size + 40)
+
+        assertTrue(file.createNewFile(), "File has not been created.")
+        file.writeBytes(header + expectedContent)
 
         runTest {
             val retrievedBytes = reader.read(file)
@@ -247,12 +299,12 @@ internal class FileReaderTest {
     }
 
     @Test
-    fun readAsUint8Buffer_ContentLenIsGreaterThanRealContentLen_Fails() {
-        val (header, expectedContent) = generateTestData(reader.getMaxAllowedSize() / 2)
-        val contentLen = createHeader(expectedContent.size + 40)
+    fun readAsUint8Buffer_ContentLengthExceedsActual_Fails() {
+        val expectedContent = generateContent(reader.getMaxAllowedSize() / 2)
+        val header = createHeader(expectedContent, expectedContent.size + 40)
 
         assertTrue(file.createNewFile(), "File has not been created.")
-        file.writeBytes(contentLen + expectedContent)
+        file.writeBytes(header + expectedContent)
 
         runTest {
             uint8Buffer = reader.readAsUint8Buffer(file)
@@ -262,11 +314,11 @@ internal class FileReaderTest {
 
     @Test
     fun read_ContentLenIsZero_Fails() {
-        val (header, expectedContent) = generateTestData(reader.getMaxAllowedSize() / 2)
-        val contentLen = createHeader(0)
+        val expectedContent = generateContent(reader.getMaxAllowedSize() / 2)
+        val header = createHeader(expectedContent, 0)
 
         assertTrue(file.createNewFile(), "File has not been created.")
-        file.writeBytes(contentLen + expectedContent)
+        file.writeBytes(header + expectedContent)
 
         runTest {
             val retrievedBytes = reader.read(file)
@@ -276,11 +328,11 @@ internal class FileReaderTest {
 
     @Test
     fun readAsUint8Buffer_ContentLenIsZero_Fails() {
-        val (header, expectedContent) = generateTestData(reader.getMaxAllowedSize() / 2)
-        val contentLen = createHeader(0)
+        val expectedContent = generateContent(reader.getMaxAllowedSize() / 2)
+        val header = createHeader(expectedContent, 0)
 
         assertTrue(file.createNewFile(), "File has not been created.")
-        file.writeBytes(contentLen + expectedContent)
+        file.writeBytes(header + expectedContent)
 
         runTest {
             uint8Buffer = reader.readAsUint8Buffer(file)
