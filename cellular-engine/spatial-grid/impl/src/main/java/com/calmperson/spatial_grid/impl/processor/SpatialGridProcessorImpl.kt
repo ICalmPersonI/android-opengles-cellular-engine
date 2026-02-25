@@ -107,13 +107,12 @@ internal class SpatialGridProcessorImpl(
         pushTask(instance.id, task)
     }
 
-    override suspend fun requestUint8Buffer(
-        instance: SpatialGridInstanceImpl,
-        result: suspend (Uint8Buffer) -> Result<Unit>
-    ): CompletableDeferred<Result<Unit>> {
+    override suspend fun <T> requestUint8Buffer(
+        instance: SpatialGridInstanceImpl, result: suspend (Uint8Buffer) -> T
+    ): CompletableDeferred<T> {
         createQueue(instance.id)
 
-        val done = CompletableDeferred<Result<Unit>>()
+        val done = CompletableDeferred<T>()
         val task = RequestUint8BufferTask(
             id = UUID.randomUUID(),
             spatialGridTripleBuffer = instance.tripleBuffer,

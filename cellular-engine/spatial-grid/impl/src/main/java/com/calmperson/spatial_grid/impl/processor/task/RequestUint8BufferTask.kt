@@ -12,12 +12,12 @@ import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 import java.util.UUID
 
-internal class RequestUint8BufferTask(
+internal class RequestUint8BufferTask<T>(
     id: UUID,
 
     private val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>,
     private val spatialGridReadBuffer: TextureReadBuffer,
-    private val result: suspend (Uint8Buffer) -> Unit
+    private val result: suspend (Uint8Buffer) -> T
 ) : OffRenderProcessorTask(id) {
 
     override suspend fun begin(
