@@ -187,11 +187,10 @@ class RenderThreadImpl(
 
     private suspend fun drawSimulations(visibleSimulations: List<SimulationBounds>) {
         for (bounds in visibleSimulations) {
-            val simulation = simulationProvider.get(bounds.id)
-            if (simulation == null) continue
+            val simulation = simulationProvider.get(bounds.id) ?: continue
 
-            val cellStateRegistry = simulation.spatialGridInstance.cellColorRegistry
-            val colors = cellStateRegistry.getColors()
+            val cellStateColorTable = simulation.spatialGridInstance.cellStateColorTable
+            val colors = cellStateColorTable.getColors()
             lookupColorTexture.updateColorLookupTexture(colors)
 
             val tripleBuffer = simulation.spatialGridInstance.tripleBuffer
@@ -203,11 +202,10 @@ class RenderThreadImpl(
 
     private suspend fun drawSimulationInputBuffers(visibleTileBounds: IntArray, visibleSimulations: List<SimulationBounds>) {
         for (bounds in visibleSimulations) {
-            val simulation = simulationProvider.get(bounds.id)
-            if (simulation == null) continue
+            val simulation = simulationProvider.get(bounds.id) ?: continue
 
-            val cellStateRegistry = simulation.spatialGridInstance.cellColorRegistry
-            val colors = cellStateRegistry.getColors()
+            val cellStateColorTable = simulation.spatialGridInstance.cellStateColorTable
+            val colors = cellStateColorTable.getColors()
             lookupColorTexture.updateColorLookupTexture(colors)
 
             val tripleBuffer = simulation.spatialGridInstance.inputTripleBuffer
@@ -237,8 +235,7 @@ class RenderThreadImpl(
 
     private suspend fun swapBuffers(visibleSimulations: List<SimulationBounds>) {
         for (bounds in visibleSimulations) {
-            val simulation = simulationProvider.get(bounds.id)
-            if (simulation == null) continue
+            val simulation = simulationProvider.get(bounds.id) ?: continue
 
             simulation.spatialGridInstance.tripleBuffer.swap()
             simulation.spatialGridInstance.inputTripleBuffer.swap()

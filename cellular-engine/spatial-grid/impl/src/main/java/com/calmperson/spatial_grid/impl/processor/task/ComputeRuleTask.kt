@@ -6,7 +6,7 @@ import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
 import com.calmperson.api.gl.shader_program.ShaderProgram
-import com.calmperson.simulation.statistics_broadcast.api.SimulationStatisticsBroadcast
+import com.calmperson.simulation.statistics.api.SimulationStatistics
 import com.calmperson.spatial_grid.api.SpatialGrid
 import com.calmperson.spatial_grid.impl.instance.SpatialGridImpl
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
@@ -20,7 +20,7 @@ internal class ComputeRuleTask(
     private val tileSize: Int,
 
     private val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>,
-    private val statisticBroadcast: SimulationStatisticsBroadcast,
+    private val statistics: SimulationStatistics,
 ) : OffRenderProcessorRepeatableTask(id) {
 
     private companion object {
@@ -75,7 +75,7 @@ internal class ComputeRuleTask(
         spatialGridTripleBuffer.update()
         startTimestamp?.let { timestamp ->
             val genDuration = System.currentTimeMillis() - timestamp
-            statisticBroadcast.update(genDuration.toInt())
+            statistics.update(genDuration.toInt())
         }
     }
 

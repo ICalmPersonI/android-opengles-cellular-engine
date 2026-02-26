@@ -4,12 +4,11 @@ package com.calmperson.simulation.impl
 import com.calmperson.layout.api.SimulationBoundsManager
 import com.calmperson.layout.api.SimulationBoundsProvider
 import com.calmperson.rule.api.Rule
-import com.calmperson.spatial_grid.api.cell_color_registry.CellColorRegistry
 import com.calmperson.simulation.api.simulation.Simulation
 import com.calmperson.simulation.api.simulation.SimulationManager
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.simulation.impl.long_id.LongId
-import com.calmperson.simulation.statistics_broadcast.api.SimulationStatisticsBroadcastFactory
+import com.calmperson.simulation.statistics.api.SimulationStatisticsFactory
 import com.calmperson.spatial_grid.api.InitialContent
 import com.calmperson.spatial_grid.api.SpatialGridInstanceProvider
 import com.calmperson.spatial_grid.api.SpatialGridManager
@@ -21,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 internal class SimulationManagerImpl(
     override val spatialGridManager: SpatialGridManager,
     override val simulationBoundsManager: SimulationBoundsManager,
-    private val simulationStatisticsBroadcastFactory: SimulationStatisticsBroadcastFactory
+    private val simulationStatisticsFactory: SimulationStatisticsFactory
 ): SimulationManager {
 
     override val spatialGridProvider: SpatialGridInstanceProvider
@@ -62,9 +61,7 @@ internal class SimulationManagerImpl(
                 height = widthInTiles,
                 width = heightInTiles
             ),
-            statisticsBroadcast = simulationStatisticsBroadcastFactory.create(
-                cellColorsNumber = CellColorRegistry.CELL_COLORS_NUMBER
-            ),
+            statistics = simulationStatisticsFactory.create(),
             _rule = rule
         )
 
@@ -83,7 +80,7 @@ internal class SimulationManagerImpl(
         spatialGridManager.startRuleComputing(
             id = simulation.id,
             rule = simulation.rule,
-            statisticsBroadcast = simulation.statisticsBroadcast,
+            statistics = simulation.statistics,
             tileSize = tileSize
         )
     }
@@ -97,7 +94,7 @@ internal class SimulationManagerImpl(
     }
 
     override suspend fun updateCellStateCount(id: Long) {
-        val simulation = aliveSimulations.get(id)
+        val simulation = aliveSimulations[id]
         if (simulation == null) {
             Logger.error { "Unable to update cell state count: simulation with id $id was not found." }
             return
@@ -105,7 +102,7 @@ internal class SimulationManagerImpl(
 
         spatialGridManager.collectStatistic(
             id = simulation.id,
-            statisticsBroadcast = simulation.statisticsBroadcast
+            statistics = simulation.statistics
         )
     }
 

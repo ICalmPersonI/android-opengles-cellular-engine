@@ -3,14 +3,15 @@ package com.calmperson.simulation.impl
 import com.calmperson.layout.api.SimulationBounds
 import com.calmperson.rule.api.Rule
 import com.calmperson.simulation.api.simulation.Simulation
-import com.calmperson.simulation.statistics_broadcast.api.SimulationStatisticsBroadcast
+import com.calmperson.simulation.statistics.api.SimulationStatistics
+import com.calmperson.simulation.statistics.api.SimulationStatisticsBroadcast
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 
 internal class SimulationImpl(
     override val id: Long,
     override val bounds: SimulationBounds,
     override val spatialGridInstance: SpatialGridInstance,
-    override val statisticsBroadcast: SimulationStatisticsBroadcast,
+    val statistics: SimulationStatistics,
     private var _rule: Rule,
 ) : Simulation {
 
@@ -18,11 +19,16 @@ internal class SimulationImpl(
         private val TAG = SimulationImpl::class.simpleName
     }
 
+    override val statisticsBroadcast: SimulationStatisticsBroadcast
+        get() = statistics.broadcast
+
     override val rule: Rule
         get() = _rule
 
 
     override suspend fun dispose() {
+        spatialGridInstance.dispose()
+        statisticsBroadcast.dispose()
         System.gc()
     }
 

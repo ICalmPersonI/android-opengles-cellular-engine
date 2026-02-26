@@ -3,8 +3,7 @@ package com.calmperson.spatial_grid.impl.manager
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.local_storage.api.repository.LocalRepository
 import com.calmperson.rule.api.Rule
-import com.calmperson.simulation.statistics_broadcast.api.CellIdCounter
-import com.calmperson.simulation.statistics_broadcast.api.SimulationStatisticsBroadcast
+import com.calmperson.simulation.statistics.api.SimulationStatistics
 import com.calmperson.spatial_grid.api.InitialContent
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.impl.processor.SpatialGridProcessor
@@ -17,8 +16,7 @@ import java.io.File
 internal class SpatialGridManagerImpl(
     private val spatialGridProcessor: SpatialGridProcessor,
     private val repository: LocalRepository<SpatialGridInstanceImpl>,
-    private val glObjectAllocator: GlObjectAllocator,
-    private val cellIdCounter: CellIdCounter
+    private val glObjectAllocator: GlObjectAllocator
 ) : SpatialGridManager {
 
     override suspend fun create(
@@ -57,12 +55,12 @@ internal class SpatialGridManagerImpl(
         repository.remove(id)
     }
 
-    override suspend fun startRuleComputing(id: Long, rule: Rule, statisticsBroadcast: SimulationStatisticsBroadcast, tileSize: TileSize) {
+    override suspend fun startRuleComputing(id: Long, rule: Rule, statistics: SimulationStatistics, tileSize: TileSize) {
         val spatialGridInstance = repository.get(id) ?: return
 
         spatialGridProcessor.computeRule(
             instance = spatialGridInstance,
-            statisticBroadcast = statisticsBroadcast,
+            statistics = statistics,
             rule = rule,
             tileSize = tileSize
         )
@@ -89,14 +87,12 @@ internal class SpatialGridManagerImpl(
         return spatialGridProcessor.isRuleComputing(spatialGridInstance)
     }
 
-    override suspend fun collectStatistic(id: Long, statisticsBroadcast: SimulationStatisticsBroadcast) {
+    override suspend fun collectStatistic(id: Long, statistics: SimulationStatistics) {
         val spatialGridInstance = repository.get(id) ?: return
 
         spatialGridProcessor.requestUint8Buffer(spatialGridInstance) { buffer ->
-            val count: IntArray = cellIdCounter.count(buffer)
-            statisticsBroadcast.update(0, count)
-            Result.success(Unit)
-        }.await()
+            statistics.update(0, buffer)
+        }
     }
 
     override suspend fun putCells(

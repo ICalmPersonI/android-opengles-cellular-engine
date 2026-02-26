@@ -2,7 +2,7 @@ package com.calmperson.simulation.impl
 
 import com.calmperson.layout.api.SimulationBoundsManager
 import com.calmperson.simulation.api.simulation.SimulationManager
-import com.calmperson.simulation.statistics_broadcast.api.SimulationStatisticsBroadcastFactory
+import com.calmperson.simulation.statistics.api.SimulationStatisticsFactory
 import com.calmperson.spatial_grid.api.SpatialGridManager
 
 object SimulationManagerFactory {
@@ -10,12 +10,12 @@ object SimulationManagerFactory {
     fun create(
         spatialGridManager: SpatialGridManager,
         simulationBoundsManager: SimulationBoundsManager,
-        simulationStatisticsBroadcastFactory: SimulationStatisticsBroadcastFactory
+        simulationStatisticsFactory: SimulationStatisticsFactory
     ): SimulationManager {
       return SimulationManagerImpl(
           spatialGridManager = spatialGridManager,
           simulationBoundsManager = simulationBoundsManager,
-          simulationStatisticsBroadcastFactory = simulationStatisticsBroadcastFactory
+          simulationStatisticsFactory = simulationStatisticsFactory
       )
     }
 

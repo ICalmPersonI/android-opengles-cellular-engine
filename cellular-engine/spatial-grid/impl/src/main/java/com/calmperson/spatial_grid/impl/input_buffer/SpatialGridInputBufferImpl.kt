@@ -1,6 +1,6 @@
 package com.calmperson.spatial_grid.impl.input_buffer
 
-import com.calmperson.spatial_grid.api.cell_color_registry.CellColorRegistry
+import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.SpatialGrid
 import com.calmperson.spatial_grid.api.SpatialGridInputBuffer
 import com.calmperson.spatial_grid.api.tile.TileSize
@@ -87,7 +87,7 @@ internal class SpatialGridInputBufferImpl(
     }
 
     private fun createTile(): ByteArray {
-        return ByteArray(tileSize.flatSize) { i -> CellColorRegistry.EMPTY_CELL_COLOR_ID.toByte() }
+        return ByteArray(tileSize.flatSize) { i -> CellStateColorTable.EMPTY_CELL_COLOR_ID.toByte() }
     }
 
 }

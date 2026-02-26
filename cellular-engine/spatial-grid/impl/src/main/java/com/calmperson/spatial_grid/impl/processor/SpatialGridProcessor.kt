@@ -1,7 +1,7 @@
 package com.calmperson.spatial_grid.impl.processor
 
 import com.calmperson.rule.api.Rule
-import com.calmperson.simulation.statistics_broadcast.api.SimulationStatisticsBroadcast
+import com.calmperson.simulation.statistics.api.SimulationStatistics
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.spatial_grid.impl.instance.SpatialGridInstanceImpl
 import com.calmperson.uint8_buffer.api.Uint8Buffer
@@ -11,7 +11,7 @@ internal interface SpatialGridProcessor {
 
     suspend fun computeRule(
         instance: SpatialGridInstanceImpl,
-        statisticBroadcast: SimulationStatisticsBroadcast,
+        statistics: SimulationStatistics,
         rule: Rule,
         tileSize: TileSize
     )

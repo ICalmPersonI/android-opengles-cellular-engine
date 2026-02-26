@@ -38,9 +38,9 @@
             <option value="$PROJECT_DIR$/cellular-engine/simulation/rule" />
             <option value="$PROJECT_DIR$/cellular-engine/simulation/rule/api" />
             <option value="$PROJECT_DIR$/cellular-engine/simulation/rule/impl" />
-            <option value="$PROJECT_DIR$/cellular-engine/simulation/statistics-broadcast" />
-            <option value="$PROJECT_DIR$/cellular-engine/simulation/statistics-broadcast/api" />
-            <option value="$PROJECT_DIR$/cellular-engine/simulation/statistics-broadcast/impl" />
+            <option value="$PROJECT_DIR$/cellular-engine/simulation/statistics" />
+            <option value="$PROJECT_DIR$/cellular-engine/simulation/statistics/api" />
+            <option value="$PROJECT_DIR$/cellular-engine/simulation/statistics/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/spatial-grid" />
             <option value="$PROJECT_DIR$/cellular-engine/spatial-grid/api" />
             <option value="$PROJECT_DIR$/cellular-engine/spatial-grid/impl" />

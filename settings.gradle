@@ -37,8 +37,8 @@ include ':cellular-engine:simulation:api'
 include ':cellular-engine:simulation:impl'
 include ':cellular-engine:simulation:rule:api'
 include ':cellular-engine:simulation:rule:impl'
-include ':cellular-engine:simulation:statistics-broadcast:api'
-include ':cellular-engine:simulation:statistics-broadcast:impl'
+include ':cellular-engine:simulation:statistics:api'
+include ':cellular-engine:simulation:statistics:impl'
 
 include ':cellular-engine:spatial-grid:api'
 include ':cellular-engine:spatial-grid:impl'
@@ -70,8 +70,8 @@ project(':cellular-engine:simulation:api').projectDir = new File('cellular-engin
 project(':cellular-engine:simulation:impl').projectDir = new File('cellular-engine/simulation/impl')
 project(':cellular-engine:simulation:rule:api').projectDir = new File('cellular-engine/simulation/rule/api')
 project(':cellular-engine:simulation:rule:impl').projectDir = new File('cellular-engine/simulation/rule/impl')
-project(':cellular-engine:simulation:statistics-broadcast:api').projectDir = new File('cellular-engine/simulation/statistics-broadcast/api')
-project(':cellular-engine:simulation:statistics-broadcast:impl').projectDir = new File('cellular-engine/simulation/statistics-broadcast/impl')
+project(':cellular-engine:simulation:statistics:api').projectDir = new File('cellular-engine/simulation/statistics/api')
+project(':cellular-engine:simulation:statistics:impl').projectDir = new File('cellular-engine/simulation/statistics/impl')
 
 project(':cellular-engine:spatial-grid:api').projectDir = new File('cellular-engine/spatial-grid/api')
 project(':cellular-engine:spatial-grid:impl').projectDir = new File('cellular-engine/spatial-grid/impl')

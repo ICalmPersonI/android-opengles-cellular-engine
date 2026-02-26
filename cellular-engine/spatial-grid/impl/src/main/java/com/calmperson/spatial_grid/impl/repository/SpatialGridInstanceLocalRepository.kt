@@ -38,7 +38,7 @@ internal class SpatialGridInstanceLocalRepository(
         private const val MAIN_DIR = "spatial_grid_instance"
         private val META_DATA_DIR = "${MAIN_DIR}${File.separator}spatial_grid_meta_data"
         private val SPATIAL_GRID_CONTENT_DIR = "${MAIN_DIR}${File.separator}spatial_grid_content"
-        private val CELL_COLOR_REGISTRY_DIR = "${MAIN_DIR}${File.separator}cell_color_registry"
+        private val CELL_STATE_COLOR_TABLE_DIR = "${MAIN_DIR}${File.separator}cell_color_table"
     }
 
     private val map = HashMap<Long, SpatialGridInstanceImpl>()
@@ -69,7 +69,7 @@ internal class SpatialGridInstanceLocalRepository(
         val instance = map[id] ?: return false
 
         if (instance.saveMetaData(dir)) return false
-        if (instance.saveCellColorRegistryContent(dir)) return false
+        if (instance.saveCellStateColorTableContent(dir)) return false
 
         if (spatialGridProcessor.requestUint8Buffer(instance) { buffer ->
             withContext(Dispatchers.IO) {
@@ -90,7 +90,7 @@ internal class SpatialGridInstanceLocalRepository(
         }
 
         val content = loadSpatialGridContent(id, dir) ?: return false
-        val cellColorRegistryContent = loadCellColorRegistryContent(id, dir) ?: return false
+        val cellColorRegistryContent = loadCellStateColorTableContent(id, dir) ?: return false
 
         val (_, width, height) = metaData
         val tileSize = TileSize(metaData.tileSize)
@@ -101,7 +101,7 @@ internal class SpatialGridInstanceLocalRepository(
             height = height,
             tileSize = tileSize,
             glObjectAllocator = glObjectAllocator,
-            cellColorRegistryContent = cellColorRegistryContent
+            cellStateColorTableContent = cellColorRegistryContent
         )
 
         spatialGridProcessor.applyUint8Buffer(instance, content)
@@ -113,7 +113,7 @@ internal class SpatialGridInstanceLocalRepository(
 
     private fun commit(id: Long, dir: File) {
         rename(dir, metaDataPath(id, "temp"), metaDataPath(id, "bin"))
-        rename(dir,cellColorRegistryContentPath(id, "temp"), cellColorRegistryContentPath(id, "bin"))
+        rename(dir,cellStateColorTablePath(id, "temp"), cellStateColorTablePath(id, "bin"))
         rename(dir,spatialGridContentPath(id, "temp"), spatialGridContentPath(id, "bin"))
     }
 
@@ -160,21 +160,21 @@ internal class SpatialGridInstanceLocalRepository(
         message = "Failed to load SpatialGridContent"
     )
 
-    private suspend fun SpatialGridInstanceImpl.saveCellColorRegistryContent(dir: File): Boolean = write(
+    private suspend fun SpatialGridInstanceImpl.saveCellStateColorTableContent(dir: File): Boolean = write(
         dir = dir,
-        fileName = cellColorRegistryContentPath(id, "temp"),
-        byteArray = this.cellColorRegistry.serialize(),
-        message = "Failed to save cellColorRegistryContent"
+        fileName = cellStateColorTablePath(id, "temp"),
+        byteArray = this.cellStateColorTable.serialize(),
+        message = "Failed to save cellStateColorTableContent"
     )
 
-    private suspend fun loadCellColorRegistryContent(id: Long, dir: File): ByteArray? = read(
+    private suspend fun loadCellStateColorTableContent(id: Long, dir: File): ByteArray? = read(
         dir = dir,
-        fileName = cellColorRegistryContentPath(id, "bin"),
-        message = "Failed to load cellColorRegistryContent"
+        fileName = cellStateColorTablePath(id, "bin"),
+        message = "Failed to load cellStateColorTableContent"
     )
 
     private fun metaDataPath(id: Long, ext: String) = "${META_DATA_DIR}${File.separator}meta_data${id}.$ext"
     private fun spatialGridContentPath(id: Long, ext: String) = "${SPATIAL_GRID_CONTENT_DIR}${File.separator}content${id}.$ext"
-    private fun cellColorRegistryContentPath(id: Long, ext: String) = "${CELL_COLOR_REGISTRY_DIR}${File.separator}content${id}.$ext"
+    private fun cellStateColorTablePath(id: Long, ext: String) = "${CELL_STATE_COLOR_TABLE_DIR}${File.separator}content${id}.$ext"
 
 }

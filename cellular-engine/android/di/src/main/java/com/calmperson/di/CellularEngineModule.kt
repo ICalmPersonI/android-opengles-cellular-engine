@@ -23,8 +23,7 @@ import com.calmperson.rule.api.RuleBuilder
 import com.calmperson.rule.impl.RuleBuilderImpl
 import com.calmperson.simulation.api.simulation.SimulationManager
 import com.calmperson.simulation.impl.SimulationManagerFactory
-import com.calmperson.simulation.statistics_broadcast.impl.CellIdCounterImpl
-import com.calmperson.simulation.statistics_broadcast.impl.SimulationStatisticsBroadcastFactoryImpl
+import com.calmperson.simulation.statistics.impl.SimulationStatisticsFactoryImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 import dagger.Module
@@ -46,7 +45,7 @@ class CellularEngineModule {
         return SimulationManagerFactory.create(
             simulationBoundsManager = simulationBoundsManager,
             spatialGridManager = spatialGridManager,
-            simulationStatisticsBroadcastFactory = SimulationStatisticsBroadcastFactoryImpl
+            simulationStatisticsFactory = SimulationStatisticsFactoryImpl
 
         )
     }
@@ -77,8 +76,7 @@ class CellularEngineModule {
             offRenderGlContextExecutor = offRenderGlContextExecutor,
             glObjectAllocator = glObjectAllocator,
             fileReader = fileReader,
-            fileWriter = fileWriter,
-            cellIdCounter = CellIdCounterImpl()
+            fileWriter = fileWriter
         )
     }
 

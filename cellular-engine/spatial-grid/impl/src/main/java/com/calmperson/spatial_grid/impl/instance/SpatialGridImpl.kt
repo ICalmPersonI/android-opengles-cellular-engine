@@ -6,7 +6,7 @@ import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.api.gl.texture.Texture
-import com.calmperson.spatial_grid.api.cell_color_registry.CellColorRegistry
+import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.spatial_grid.impl.utils.Utils.readResourceFile
 
@@ -128,7 +128,7 @@ internal class SpatialGridImpl(
         filterTileShaderProgram.bind()
         filterTileShaderProgram.setUniform1i(U_TILE, 0)
         filterTileShaderProgram.setUniform1i(U_FILTER_MASK, 1)
-        filterTileShaderProgram.setUniform1ui(U_EMPTY_CELL_VALUE, CellColorRegistry.EMPTY_CELL_COLOR_ID)
+        filterTileShaderProgram.setUniform1ui(U_EMPTY_CELL_VALUE, CellStateColorTable.EMPTY_CELL_COLOR_ID)
 
         gl3.glViewport(0f, 0f, tileSize.size.toFloat(), tileSize.size.toFloat())
         fullscreenQuad.draw()

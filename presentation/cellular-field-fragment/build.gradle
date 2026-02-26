@@ -49,7 +49,7 @@ dependencies {
     implementation project(':cellular-engine:local-storage:api')
     implementation project(':cellular-engine:simulation:api')
     implementation project(':cellular-engine:simulation:rule:api')
-    implementation project(':cellular-engine:simulation:statistics-broadcast:api')
+    implementation project(':cellular-engine:simulation:statistics:api')
     implementation project(':cellular-engine:layout:api')
     implementation project(':cellular-engine:spatial-grid:api')
     implementation project(':cellular-engine:render:api')

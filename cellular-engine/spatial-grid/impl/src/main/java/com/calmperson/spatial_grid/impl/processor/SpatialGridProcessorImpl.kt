@@ -4,7 +4,7 @@ import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.rule.api.Rule
-import com.calmperson.simulation.statistics_broadcast.api.SimulationStatisticsBroadcast
+import com.calmperson.simulation.statistics.api.SimulationStatistics
 import com.calmperson.spatial_grid.impl.processor.task.ApplyInputBufferTask
 import com.calmperson.spatial_grid.impl.processor.task.ComputeRuleTask
 import com.calmperson.spatial_grid.api.tile.TileSize
@@ -27,7 +27,7 @@ internal class SpatialGridProcessorImpl(
 
     override suspend fun computeRule(
         instance: SpatialGridInstanceImpl,
-        statisticBroadcast: SimulationStatisticsBroadcast,
+        statistics: SimulationStatistics,
         rule: Rule,
         tileSize: TileSize
     )  {
@@ -44,7 +44,7 @@ internal class SpatialGridProcessorImpl(
             ),
             tileSize = tileSize.size,
             spatialGridTripleBuffer = instance.tripleBuffer,
-            statisticBroadcast = statisticBroadcast
+            statistics = statistics
         )
 
         computeRuleTasks[instance.id] = taskId

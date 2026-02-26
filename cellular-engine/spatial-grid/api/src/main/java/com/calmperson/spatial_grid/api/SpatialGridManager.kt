@@ -1,8 +1,8 @@
 package com.calmperson.spatial_grid.api
 
 import com.calmperson.rule.api.Rule
+import com.calmperson.simulation.statistics.api.SimulationStatistics
 import com.calmperson.spatial_grid.api.tile.TileSize
-import com.calmperson.simulation.statistics_broadcast.api.SimulationStatisticsBroadcast
 import java.io.File
 
 interface SpatialGridManager : SpatialGridInstanceProvider {
@@ -13,11 +13,11 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
         initialContent: InitialContent
     ): SpatialGridInstance
     suspend fun remove(id: Long)
-    suspend fun startRuleComputing(id: Long, rule: Rule, statisticsBroadcast: SimulationStatisticsBroadcast, tileSize: TileSize)
+    suspend fun startRuleComputing(id: Long, rule: Rule, statistics: SimulationStatistics, tileSize: TileSize)
     suspend fun stopRuleComputing(id: Long)
     suspend fun isRuleComputing(id: Long): Boolean
     suspend fun applyInputBuffer(id: Long)
-    suspend fun collectStatistic(id: Long, statisticsBroadcast: SimulationStatisticsBroadcast)
+    suspend fun collectStatistic(id: Long, statistics: SimulationStatistics)
     suspend fun scaleProcessorDelay(scaleFactor: Float)
     suspend fun putCells(
         id: Long, centerX: Int, centerY: Int,

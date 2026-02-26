@@ -67,9 +67,9 @@ class CellularFieldFragmentViewModel @Inject constructor(
         val simulationFactory: suspend (Int, Int, Int, Int, Rule) -> (Long) = { x, y, w, h, rule ->
             val id = createSimulation(x, y, w, h, rule)
             val simulation = simulationManager.get(id)!!
-            simulation.spatialGridInstance.cellColorRegistry.fillWithRandomColors()
+            simulation.spatialGridInstance.cellStateColorTable.fillWithRandomColors()
             //simulation.cellStateRegistry.edit(0, Color.BLACK)
-            simulation.spatialGridInstance.cellColorRegistry.edit(1, Color.WHITE)
+            simulation.spatialGridInstance.cellStateColorTable.edit(1, Color.WHITE)
             id
         }
 
@@ -84,7 +84,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
                         "Dead cells: ${stateCount.count { it != 0 }}"
             )
 
-            Log.i(TAG, stateCount.joinToString(separator = ","))
+            //Log.i(TAG, stateCount.joinToString(separator = ","))
         }
         /*
         val id2 = simulationFactory(0, 0, 2046, 2046, rule)

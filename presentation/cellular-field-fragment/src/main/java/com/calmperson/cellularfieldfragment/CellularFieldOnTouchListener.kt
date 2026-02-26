@@ -106,7 +106,7 @@ class CellularFieldOnTouchListener(
                 if (bounds != null) {
                     //viewModel.selectedSimulationId = bounds.id
 
-                    /*
+
                     val simId = bounds.id
                     if (viewModel.isSimulationRunning(simId)) {
                         viewModel.stopSimulation(simId)
@@ -114,10 +114,10 @@ class CellularFieldOnTouchListener(
                         viewModel.startSimulation(simId)
                     }
 
-                     */
-
+                    /*
                     val simId = bounds.id
                     viewModel.updateCellStateCount(simId)
+                     */
 
                 }
 
