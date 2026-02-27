@@ -8,7 +8,9 @@ import org.junit.Before
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.fail
 
 @RunWith(AndroidJUnit4::class)
 class Uint8BufferTest {
@@ -21,7 +23,7 @@ class Uint8BufferTest {
     }
 
     @Test
-    fun create_ByteArrayIsEmpty_Success() {
+    fun create_EmptyByteArray_Success() {
         val data = byteArrayOf()
         uint8Buffer = Uint8BufferImpl(data)
         assertNotNull(uint8Buffer)
@@ -45,21 +47,31 @@ class Uint8BufferTest {
     }
 
     @Test
-    fun toByteArray_AfterDestroy_ReturnsEmptyArray() {
+    fun toByteArray_AfterDestroy_ThrowsException() {
         val data = ByteArray(100) { i -> i.toByte()}
         uint8Buffer = Uint8BufferImpl(data)
         assertNotNull(uint8Buffer)
         uint8Buffer!!.destroy()
-        assertContentEquals(byteArrayOf(), uint8Buffer!!.toByteArray())
+        try {
+            uint8Buffer!!.toByteArray()
+            fail("Destroyed uint8buffer should throw exception.")
+        } catch (e: IllegalStateException) {
+            assertEquals("Uint8Buffer has been destroyed, disposed, or not initialized.", e.message)
+        }
     }
 
     @Test
-    fun toByteArray_AfterDispose_ReturnsEmptyArray() {
+    fun toByteArray_AfterDispose_ThrowsException() {
         val data = ByteArray(5) { i -> i.toByte()}
         uint8Buffer = Uint8BufferImpl(data)
         assertNotNull(uint8Buffer)
         uint8Buffer!!.dispose()
-        assertContentEquals(byteArrayOf(), uint8Buffer!!.toByteArray())
+        try {
+            uint8Buffer!!.toByteArray()
+            fail("Disposed uint8buffer should throw exception.")
+        } catch (e: IllegalStateException) {
+            assertEquals("Uint8Buffer has been destroyed, disposed, or not initialized.", e.message)
+        }
     }
 
     @Test
@@ -70,15 +82,69 @@ class Uint8BufferTest {
     }
 
     @Test
-    fun destroy_AfterDestroy_DoesNotCrash() {
+    fun destroy_AfterDestroy_ThrowsException() {
         uint8Buffer = Uint8BufferImpl(byteArrayOf())
         assertNotNull(uint8Buffer)
         uint8Buffer!!.destroy()
+        try {
+            uint8Buffer!!.destroy()
+            fail("Destroyed uint8buffer should throw exception.")
+        } catch (e: IllegalStateException) {
+            assertEquals("Uint8Buffer has been destroyed, disposed, or not initialized.", e.message)
+        }
+    }
+
+    @Test
+    fun destroy_AfterDispose_ThrowsException() {
+        uint8Buffer = Uint8BufferImpl(byteArrayOf())
+        assertNotNull(uint8Buffer)
+        uint8Buffer!!.dispose()
+        try {
+            uint8Buffer!!.destroy()
+            fail("Disposed uint8buffer should throw exception.")
+        } catch (e: IllegalStateException) {
+            assertEquals("Uint8Buffer has been destroyed, disposed, or not initialized.", e.message)
+        }
+    }
+
+    @Test
+    fun dispose_Success_DoesNotCrash() {
+        uint8Buffer = Uint8BufferImpl(byteArrayOf())
+        assertNotNull(uint8Buffer)
+        uint8Buffer!!.dispose()
+    }
+
+    @Test
+    fun dispose_AfterDestroy_ThrowsException() {
+        uint8Buffer = Uint8BufferImpl(byteArrayOf())
+        assertNotNull(uint8Buffer)
         uint8Buffer!!.destroy()
+        try {
+            uint8Buffer!!.dispose()
+            fail("Destroyed uint8buffer should throw exception.")
+        } catch (e: IllegalStateException) {
+            assertEquals("Uint8Buffer has been destroyed, disposed, or not initialized.", e.message)
+        }
+    }
+
+    @Test
+    fun dispose_AfterDispose_ThrowsException() {
+        uint8Buffer = Uint8BufferImpl(byteArrayOf())
+        assertNotNull(uint8Buffer)
+        uint8Buffer!!.dispose()
+        try {
+            uint8Buffer!!.dispose()
+            fail("Disposed uint8buffer should throw exception.")
+        } catch (e: IllegalStateException) {
+            assertEquals("Uint8Buffer has been destroyed, disposed, or not initialized.", e.message)
+        }
     }
 
     @After
     fun cleanUp() {
-        uint8Buffer?.destroy()
+        try {
+            uint8Buffer?.destroy()
+        } catch (_: IllegalStateException) { }
     }
+
 }

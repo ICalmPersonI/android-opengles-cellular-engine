@@ -8,11 +8,14 @@ class Uint8BufferImpl : Uint8Buffer {
         init {
             System.loadLibrary("uint8-buffer")
         }
+
+        private val USE_AFTER_FREE_EXCEPTION = IllegalStateException("Uint8Buffer has been destroyed, disposed, or not initialized.")
     }
 
     val handle: Long
         get() = _handle
     private var _handle: Long
+
     val size: Int
 
     constructor(byteArray: ByteArray) {
@@ -26,19 +29,25 @@ class Uint8BufferImpl : Uint8Buffer {
     }
 
     override fun toByteArray(): ByteArray {
-        if (_handle == 0L) return byteArrayOf()
+        if (_handle == 0L) {
+            throw USE_AFTER_FREE_EXCEPTION
+        }
         return toByteArray(_handle, size)
     }
 
     override fun destroy() {
-        if (_handle == 0L) return
+        if (_handle == 0L) {
+            throw USE_AFTER_FREE_EXCEPTION
+        }
 
         destroy(_handle)
         _handle = 0L
     }
 
     override fun dispose() {
-        if (_handle == 0L) return
+        if (_handle == 0L) {
+            throw USE_AFTER_FREE_EXCEPTION
+        }
         _handle = 0L
     }
 
