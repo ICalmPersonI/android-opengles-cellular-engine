@@ -2,8 +2,6 @@ package com.calmperson.spatial_grid.impl.manager
 
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.local_storage.api.repository.LocalRepository
-import com.calmperson.rule.api.Rule
-import com.calmperson.simulation.statistics.api.SimulationStatistics
 import com.calmperson.spatial_grid.api.InitialContent
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.impl.processor.SpatialGridProcessor
@@ -11,6 +9,8 @@ import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.spatial_grid.impl.instance.InitialContentImpl.createBuffer
 import com.calmperson.spatial_grid.impl.instance.SpatialGridInstanceImpl
+import com.calmperson.uint8_buffer.api.Uint8Buffer
+import kotlinx.coroutines.CompletableDeferred
 import java.io.File
 
 internal class SpatialGridManagerImpl(
@@ -43,7 +43,7 @@ internal class SpatialGridManagerImpl(
         return instance
     }
 
-    override suspend fun scaleProcessorDelay(scaleFactor: Float) {
+    override suspend fun scaleSpatialGridProcessorDelay(scaleFactor: Float) {
         spatialGridProcessor.scaleDelay(scaleFactor)
     }
 
@@ -55,20 +55,27 @@ internal class SpatialGridManagerImpl(
         repository.remove(id)
     }
 
-    override suspend fun startRuleComputing(id: Long, rule: Rule, statistics: SimulationStatistics, tileSize: TileSize) {
+    override suspend fun startRepeatableComputeTask(id: Long, fragmentShader: String, tileSize: TileSize, afterEnd: (Long) -> Unit) {
         val spatialGridInstance = repository.get(id) ?: return
-
-        spatialGridProcessor.computeRule(
-            instance = spatialGridInstance,
-            statistics = statistics,
-            rule = rule,
-            tileSize = tileSize
-        )
+        spatialGridProcessor.startRepeatableComputeTask(spatialGridInstance, fragmentShader, tileSize, afterEnd)
     }
 
-    override suspend fun stopRuleComputing(id: Long) {
+    override suspend fun stopRepeatableTask(id: Long) {
         val spatialGridInstance = repository.get(id) ?: return
-        spatialGridProcessor.stopComputingRule(spatialGridInstance)
+        spatialGridProcessor.stopRepeatableTask(spatialGridInstance)
+    }
+
+    override suspend fun isRepeatableTaskActive(id: Long): Boolean {
+        val spatialGridInstance = repository.get(id) ?: return false
+        return spatialGridProcessor.isRepeatableTaskActive(spatialGridInstance)
+    }
+
+    override suspend fun <T> requestUint8Buffer(
+        id: Long,
+        result: suspend (Uint8Buffer) -> T
+    ): CompletableDeferred<T>? {
+        val spatialGridInstance = repository.get(id) ?: return null
+        return spatialGridProcessor.requestUint8Buffer(spatialGridInstance, result)
     }
 
     override suspend fun applyInputBuffer(id: Long) {
@@ -80,19 +87,6 @@ internal class SpatialGridManagerImpl(
             instance = spatialGridInstance,
             tileSize = spatialGridInstance.inputTripleBuffer.back.tileSize
         )
-    }
-
-    override suspend fun isRuleComputing(id: Long): Boolean {
-        val spatialGridInstance = repository.get(id) ?: return false
-        return spatialGridProcessor.isRuleComputing(spatialGridInstance)
-    }
-
-    override suspend fun collectStatistic(id: Long, statistics: SimulationStatistics) {
-        val spatialGridInstance = repository.get(id) ?: return
-
-        spatialGridProcessor.requestUint8Buffer(spatialGridInstance) { buffer ->
-            statistics.update(0, buffer)
-        }
     }
 
     override suspend fun putCells(

@@ -1,10 +1,10 @@
 package com.calmperson.simulation.impl
 
 import com.calmperson.layout.api.SimulationBounds
-import com.calmperson.rule.api.Rule
+import com.calmperson.simulation.api.simulation.rule.Rule
 import com.calmperson.simulation.api.simulation.Simulation
-import com.calmperson.simulation.statistics.api.SimulationStatistics
-import com.calmperson.simulation.statistics.api.SimulationStatisticsBroadcast
+import com.calmperson.simulation.impl.statistics.SimulationStatistics
+import com.calmperson.simulation.api.simulation.statistics.SimulationStatisticsBroadcast
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 
 internal class SimulationImpl(

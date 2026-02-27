@@ -1,8 +1,8 @@
 package com.calmperson.spatial_grid.api
 
-import com.calmperson.rule.api.Rule
-import com.calmperson.simulation.statistics.api.SimulationStatistics
 import com.calmperson.spatial_grid.api.tile.TileSize
+import com.calmperson.uint8_buffer.api.Uint8Buffer
+import kotlinx.coroutines.CompletableDeferred
 import java.io.File
 
 interface SpatialGridManager : SpatialGridInstanceProvider {
@@ -13,12 +13,12 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
         initialContent: InitialContent
     ): SpatialGridInstance
     suspend fun remove(id: Long)
-    suspend fun startRuleComputing(id: Long, rule: Rule, statistics: SimulationStatistics, tileSize: TileSize)
-    suspend fun stopRuleComputing(id: Long)
-    suspend fun isRuleComputing(id: Long): Boolean
+    suspend fun startRepeatableComputeTask(id: Long, fragmentShader: String, tileSize: TileSize,  afterEnd: (Long) -> Unit)
+    suspend fun stopRepeatableTask(id: Long)
+    suspend fun isRepeatableTaskActive(id: Long): Boolean
+    suspend fun <T> requestUint8Buffer(id: Long, result: suspend (Uint8Buffer) -> T): CompletableDeferred<T>?
     suspend fun applyInputBuffer(id: Long)
-    suspend fun collectStatistic(id: Long, statistics: SimulationStatistics)
-    suspend fun scaleProcessorDelay(scaleFactor: Float)
+    suspend fun scaleSpatialGridProcessorDelay(scaleFactor: Float)
     suspend fun putCells(
         id: Long, centerX: Int, centerY: Int,
         cellState: Byte, radius: Int

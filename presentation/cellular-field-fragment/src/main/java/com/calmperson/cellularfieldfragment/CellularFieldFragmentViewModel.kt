@@ -5,8 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.api.gl.color.Color
 import com.calmperson.layout.api.SimulationBounds
-import com.calmperson.rule.api.Rule
-import com.calmperson.rule.api.RuleBuilder
+import com.calmperson.simulation.api.simulation.rule.Rule
+import com.calmperson.simulation.api.simulation.rule.RuleBuilder
 import com.calmperson.simulation.api.simulation.SimulationManager
 import com.calmperson.spatial_grid.api.InitialContent
 import com.calmperson.spatial_grid.api.tile.TileSize

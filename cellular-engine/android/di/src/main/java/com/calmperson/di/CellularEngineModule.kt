@@ -4,6 +4,7 @@ package com.calmperson.di
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
+import com.calmperson.cell_state_counter.impl.CellStateCounterImpl
 import com.calmperson.impl.gl.allocator.GlObjectAllocatorImpl
 import com.calmperson.impl.gl.camera.OrthographicCameraImpl
 import com.calmperson.impl.gl.executor.OffRenderGlContextExecutorImpl
@@ -19,11 +20,10 @@ import com.calmperson.local_storage.impl.FileWriterImpl
 import com.calmperson.render.RenderThreadImpl
 import com.calmperson.render.api.RenderThread
 import com.calmperson.render.native_ops.impl.TextBuilderImpl
-import com.calmperson.rule.api.RuleBuilder
-import com.calmperson.rule.impl.RuleBuilderImpl
+import com.calmperson.simulation.api.simulation.rule.RuleBuilder
+import com.calmperson.simulation.impl.rule.RuleBuilderImpl
 import com.calmperson.simulation.api.simulation.SimulationManager
 import com.calmperson.simulation.impl.SimulationManagerFactory
-import com.calmperson.simulation.statistics.impl.SimulationStatisticsFactoryImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 import dagger.Module
@@ -45,7 +45,7 @@ class CellularEngineModule {
         return SimulationManagerFactory.create(
             simulationBoundsManager = simulationBoundsManager,
             spatialGridManager = spatialGridManager,
-            simulationStatisticsFactory = SimulationStatisticsFactoryImpl
+            cellStateCounter = CellStateCounterImpl()
 
         )
     }

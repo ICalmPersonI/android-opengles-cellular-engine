@@ -1,14 +1,16 @@
 package com.calmperson.simulation.impl
 
 
+import com.calmperson.cell_state_counter.api.CellStateCounter
 import com.calmperson.layout.api.SimulationBoundsManager
 import com.calmperson.layout.api.SimulationBoundsProvider
-import com.calmperson.rule.api.Rule
+import com.calmperson.simulation.api.simulation.rule.Rule
 import com.calmperson.simulation.api.simulation.Simulation
 import com.calmperson.simulation.api.simulation.SimulationManager
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.simulation.impl.long_id.LongId
-import com.calmperson.simulation.statistics.api.SimulationStatisticsFactory
+import com.calmperson.simulation.impl.statistics.SimulationStatisticBroadcastImpl
+import com.calmperson.simulation.impl.statistics.SimulationStatisticsImpl
 import com.calmperson.spatial_grid.api.InitialContent
 import com.calmperson.spatial_grid.api.SpatialGridInstanceProvider
 import com.calmperson.spatial_grid.api.SpatialGridManager
@@ -20,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap
 internal class SimulationManagerImpl(
     override val spatialGridManager: SpatialGridManager,
     override val simulationBoundsManager: SimulationBoundsManager,
-    private val simulationStatisticsFactory: SimulationStatisticsFactory
+    private val cellStateCounter: CellStateCounter,
 ): SimulationManager {
 
     override val spatialGridProvider: SpatialGridInstanceProvider
@@ -61,7 +63,10 @@ internal class SimulationManagerImpl(
                 height = widthInTiles,
                 width = heightInTiles
             ),
-            statistics = simulationStatisticsFactory.create(),
+            statistics = SimulationStatisticsImpl(
+                broadcast = SimulationStatisticBroadcastImpl(),
+                cellStateCounter = cellStateCounter
+            ),
             _rule = rule
         )
 
@@ -77,20 +82,21 @@ internal class SimulationManagerImpl(
             return
         }
 
-        spatialGridManager.startRuleComputing(
+        spatialGridManager.startRepeatableComputeTask(
             id = simulation.id,
-            rule = simulation.rule,
-            statistics = simulation.statistics,
+            fragmentShader = simulation.rule.fragmentShader,
             tileSize = tileSize
-        )
+        ) { computeDuration ->
+            simulation.statistics.update(computeDuration.toInt())
+        }
     }
 
     override suspend fun isRunning(id: Long): Boolean {
-        return spatialGridManager.isRuleComputing(id)
+        return spatialGridManager.isRepeatableTaskActive(id)
     }
 
     override suspend fun stop(id: Long) {
-        spatialGridManager.stopRuleComputing(id)
+        spatialGridManager.stopRepeatableTask(id)
     }
 
     override suspend fun updateCellStateCount(id: Long) {
@@ -100,10 +106,9 @@ internal class SimulationManagerImpl(
             return
         }
 
-        spatialGridManager.collectStatistic(
-            id = simulation.id,
-            statistics = simulation.statistics
-        )
+        spatialGridManager.requestUint8Buffer(id) { buffer ->
+            simulation.statistics.update(0, buffer)
+        }
     }
 
     override suspend fun releaseInputBuffers() {

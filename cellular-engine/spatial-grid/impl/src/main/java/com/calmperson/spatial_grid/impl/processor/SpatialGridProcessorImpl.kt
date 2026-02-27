@@ -3,14 +3,12 @@ package com.calmperson.spatial_grid.impl.processor
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
-import com.calmperson.rule.api.Rule
-import com.calmperson.simulation.statistics.api.SimulationStatistics
 import com.calmperson.spatial_grid.impl.processor.task.ApplyInputBufferTask
-import com.calmperson.spatial_grid.impl.processor.task.ComputeRuleTask
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.spatial_grid.impl.instance.SpatialGridInstanceImpl
 import com.calmperson.spatial_grid.impl.processor.task.ApplyByteBufferTask
 import com.calmperson.spatial_grid.impl.processor.task.ApplyUint8BufferTask
+import com.calmperson.spatial_grid.impl.processor.task.RepeatableComputeTask
 import com.calmperson.spatial_grid.impl.processor.task.RequestUint8BufferTask
 import com.calmperson.spatial_grid.impl.utils.Utils.readResourceFile
 import com.calmperson.uint8_buffer.api.Uint8Buffer
@@ -23,40 +21,41 @@ internal class SpatialGridProcessorImpl(
     offRenderGlContextExecutor: OffRenderGlContextExecutor,
 ) : OffRenderProcessor(offRenderGlContextExecutor, glObjectAllocator), SpatialGridProcessor {
 
-    private val computeRuleTasks = ConcurrentHashMap<Long, UUID>()
+    private val repeatableTasks = ConcurrentHashMap<Long, UUID>()
 
-    override suspend fun computeRule(
+
+    override suspend fun startRepeatableComputeTask(
         instance: SpatialGridInstanceImpl,
-        statistics: SimulationStatistics,
-        rule: Rule,
-        tileSize: TileSize
-    )  {
+        fragmentShader: String,
+        tileSize: TileSize,
+        afterEnd: (Long) -> Unit
+    ) {
         createQueue(instance.id)
 
-        computeRuleTasks[instance.id]?.let { taskId -> cancelTask(taskId) }
+        repeatableTasks[instance.id]?.let { taskId -> cancelTask(taskId) }
 
         val taskId = UUID.randomUUID()
-        val task = ComputeRuleTask(
+        val task = RepeatableComputeTask(
             id = taskId,
             shaderProgram = glObjectAllocator.createShaderProgram(
                 vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
-                fragmentShader = rule.fragmentShader
+                fragmentShader = fragmentShader
             ),
             tileSize = tileSize.size,
             spatialGridTripleBuffer = instance.tripleBuffer,
-            statistics = statistics
+            afterEnd = afterEnd
         )
 
-        computeRuleTasks[instance.id] = taskId
+        repeatableTasks[instance.id] = taskId
         pushTask(instance.id, task)
     }
 
-    override suspend fun stopComputingRule(instance: SpatialGridInstanceImpl) {
-        computeRuleTasks.remove(instance.id)?.let { taskId -> cancelTask(taskId) }
+    override suspend fun stopRepeatableTask(instance: SpatialGridInstanceImpl) {
+        repeatableTasks.remove(instance.id)?.let { taskId -> cancelTask(taskId) }
     }
 
-    override suspend fun isRuleComputing(instance: SpatialGridInstanceImpl): Boolean  {
-        return computeRuleTasks[instance.id]?.let { taskId -> isTaskActive(taskId) } ?: false
+    override suspend fun isRepeatableTaskActive(instance: SpatialGridInstanceImpl): Boolean  {
+        return repeatableTasks[instance.id]?.let { taskId -> isTaskActive(taskId) } ?: false
     }
 
     override suspend fun applyInputBuffer(
