@@ -11,23 +11,14 @@ class PlacementResolverImpl : PlacementResolver {
         }
     }
 
-    private val handle: Long
-
-    constructor() {
-        this.handle = create()
-    }
-
     override fun resolve(tree: DynamicTree, minX: Int, minY: Int, maxX: Int, maxY: Int): IntArray {
-        return resolve(handle, tree.handle, minX, minY, maxX, maxY)
+        if (tree !is DynamicTreeImpl) {
+            throw IllegalStateException("Type mismatch. Required internal type: ${DynamicTreeImpl::class.simpleName}, actual: ${tree::class.qualifiedName}")
+        }
+        return resolve(tree.handle, minX, minY, maxX, maxY)
     }
 
-    override fun destroy() {
-        destroy(handle)
-    }
 
-    private external fun create(): Long
-    private external fun resolve(handle: Long, treeHandle: Long, minX: Int, minY: Int, maxX: Int, maxY: Int): IntArray
-    private external fun destroy(handle: Long)
-
+    private external fun resolve(treeHandle: Long, minX: Int, minY: Int, maxX: Int, maxY: Int): IntArray
 
 }

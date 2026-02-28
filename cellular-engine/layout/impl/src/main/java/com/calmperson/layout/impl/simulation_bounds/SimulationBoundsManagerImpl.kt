@@ -128,7 +128,6 @@ internal class SimulationBoundsManagerImpl(
 
     override suspend fun dispose() {
         dynamicTree.destroy()
-        placementResolver.destroy()
     }
 
 }

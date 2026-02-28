@@ -1,8 +1,8 @@
 package com.calmperson.impl.gl.texture
 
-import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.impl.gl.Gl3Impl
+import com.calmperson.impl.gl.NativeObjectImpl
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 import com.calmperson.uint8_buffer.impl.Uint8BufferImpl
 import java.nio.ByteBuffer
@@ -12,7 +12,7 @@ internal class TextureImpl(
     override val height: Int,
     override val internalFormat: Texture.InternalFormat,
     override val format: Texture.Format
-) : Texture {
+) : NativeObjectImpl(), Texture {
 
     companion object {
         init {
@@ -20,57 +20,55 @@ internal class TextureImpl(
         }
     }
 
-    override val handle: Long
-        get() = _handle
-
-    private var _handle: Long = -1L
-
     override suspend fun bind() {
-        if (_handle == -1L) {
+        if (handle == 0L) {
             val maxTextureSize: Int = Gl3Impl.getMaxTextureSize()
             if (width > maxTextureSize || height > maxTextureSize) {
                 throw IllegalArgumentException("Cannot initialize texture: width or height is greater than MAX_TEXTURE_SIZE ($maxTextureSize).")
             }
-            _handle = create(width, height, internalFormat.id, format.id)
+            this.handle = create(width, height, internalFormat.id, format.id)
+            assertCreation()
         }
         bind(handle)
     }
 
     override suspend fun bind(index: Int) {
-        if (_handle == -1L) {
+        if (handle == 0L) {
             val maxTextureSize: Int = Gl3Impl.getMaxTextureSize()
             if (width > maxTextureSize || height > maxTextureSize) {
                 throw IllegalArgumentException("Cannot initialize texture: width or height is greater than MAX_TEXTURE_SIZE ($maxTextureSize).")
             }
-            _handle = create(width, height, internalFormat.id, format.id)
+            this.handle = create(width, height, internalFormat.id, format.id)
+            assertCreation()
         }
         bindIndex(handle, index)
     }
 
     override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: Uint8Buffer) {
-        assertInitialized<Texture>()
-        if (buffer !is Uint8BufferImpl) return
-        write(handle, startX, startY, width, height, buffer.handle)
+        assertUseAfterFree()
+        assertType<Uint8BufferImpl>(buffer)
+        write(handle, startX, startY, width, height, (buffer as Uint8BufferImpl).getHandle())
     }
 
     override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer) {
-        assertInitialized<Texture>()
+        assertUseAfterFree()
         writeByteBuffer(handle, startX, startY, width, height, buffer)
     }
 
     override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray) {
-        assertInitialized<Texture>()
+        assertUseAfterFree()
         writeJavaArray(handle, startX, startY, width, height, arr)
     }
 
     override suspend fun write(x: Int, y: Int, value: Byte) {
-        assertInitialized<Texture>()
+        assertUseAfterFree()
         writeValue(handle, x, y, value)
     }
 
-    override suspend fun destroy() {
-        assertInitialized<Texture>()
+    override fun destroy() {
+        assertUseAfterFree()
         destroy(handle)
+        handle = 0L
     }
 
     private external fun create(width: Int, height: Int, internalFormat: Int, format: Int): Long

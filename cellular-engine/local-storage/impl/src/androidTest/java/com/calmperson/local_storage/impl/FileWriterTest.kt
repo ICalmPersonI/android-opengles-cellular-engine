@@ -26,6 +26,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.test.fail
 
 @RunWith(AndroidJUnit4::class)
 internal class FileWriterTest {
@@ -284,27 +285,33 @@ internal class FileWriterTest {
     }
 
     @Test
-    fun writeUint8Buffer_DestroyedUint8Buffer_Fails() {
+    fun writeUint8Buffer_DestroyedUint8Buffer_ThrowsException() {
         val buffer = Uint8BufferImpl(byteArrayOf())
         buffer.destroy()
 
         runTest {
-            assertFalse(writer.write(buffer, file), "Destroyed uint8buffer can't be written.")
+            try {
+                writer.write(buffer, file)
+                fail("Destroyed uint8buffer can't be written.")
+            } catch (_: IllegalStateException) { }
         }
     }
 
     @Test
-    fun writeUint8Buffer_DisposedUint8Buffer_Fails() {
+    fun writeUint8Buffer_DisposedUint8Buffer_ThrowsException() {
         val buffer = Uint8BufferImpl(byteArrayOf())
         buffer.dispose()
 
         runTest {
-            assertFalse(writer.write(buffer, file), "Disposed uint8buffer can't be written.")
+            try {
+                writer.write(buffer, file)
+                fail("Disposed uint8buffer can't be written.")
+            } catch (_: IllegalStateException) { }
         }
     }
 
     @Test
-    fun writeUint8Buffer_InvalidUint8Buffer_Fails() {
+    fun writeUint8Buffer_InvalidUint8Buffer_ThrowsException() {
         val buffer = object : Uint8Buffer {
             override fun toByteArray(): ByteArray = byteArrayOf()
             override fun destroy() {}
@@ -312,7 +319,10 @@ internal class FileWriterTest {
         }
 
         runTest {
-            assertFalse(writer.write(buffer, file), "Only Uint8BufferImpl can be written.")
+            try {
+                writer.write(buffer, file)
+                fail("Only Uint8BufferImpl can be written.")
+            } catch (_: IllegalStateException) { }
         }
     }
 

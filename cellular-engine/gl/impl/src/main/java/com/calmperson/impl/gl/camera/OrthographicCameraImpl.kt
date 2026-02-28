@@ -1,8 +1,9 @@
 package com.calmperson.impl.gl.camera
 
+import com.calmperson.impl.gl.NativeObjectImpl
 import com.calmperson.api.gl.camera.OrthographicCamera
 
-class OrthographicCameraImpl : OrthographicCamera {
+internal class OrthographicCameraImpl : NativeObjectImpl, OrthographicCamera {
 
     companion object {
         init {
@@ -10,13 +11,13 @@ class OrthographicCameraImpl : OrthographicCamera {
         }
     }
 
-    override val handle: Long
-
     constructor() {
         this.handle = create()
+        assertCreation()
     }
 
     override fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float> {
+        assertUseAfterFree()
         val res: Long = screenToWorld(handle, screenX, screenY)
 
         val xBits = (res ushr 32).toInt()
@@ -29,55 +30,69 @@ class OrthographicCameraImpl : OrthographicCamera {
     }
 
     override fun setToOrtho(viewportWidth: Float, viewportHeight: Float) {
+        assertUseAfterFree()
         setToOrtho(handle, viewportWidth, viewportHeight)
     }
 
     override fun setPosition(x: Float, y: Float) {
+        assertUseAfterFree()
         setPosition(handle, x, y)
     }
 
     override fun zoom(scaleFactor: Float) {
+        assertUseAfterFree()
         zoom(handle, scaleFactor)
     }
 
     override fun move(deltaX: Float, deltaY: Float) {
+        assertUseAfterFree()
         move(handle, deltaX, deltaY)
     }
 
     override fun setViewport(width: Float, height: Float) {
+        assertUseAfterFree()
         setViewport(handle, width, height)
     }
 
     override fun getVisibleTiles(tileSize: Int): IntArray {
+        assertUseAfterFree()
         return getVisibleTiles(handle, tileSize)
     }
 
     override fun getViewportWidth(): Float {
+        assertUseAfterFree()
         return getViewportWidth(handle)
     }
 
     override fun getViewportHeight(): Float {
+        assertUseAfterFree()
         return getViewportHeight(handle)
     }
 
     override fun getPositionX(): Float {
+        assertUseAfterFree()
         return getPositionX(handle)
     }
 
     override fun getPositionY(): Float {
+        assertUseAfterFree()
         return getPositionY(handle)
     }
 
     override fun getZoom(): Float {
+        assertUseAfterFree()
         return getZoom(handle)
     }
 
     override fun update() {
+        assertUseAfterFree()
         update(handle)
     }
 
     override fun destroy() {
+        assertUseAfterFree()
         destroy(handle)
+        handle = 0L
     }
 
     private external fun screenToWorld(handle: Long, screenX: Float, screenY: Float): Long

@@ -1,62 +1,46 @@
 package com.calmperson.impl.gl.frame_buffer_object
 
 import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
-import com.calmperson.api.gl.assertInitialized
-import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject.Format
-import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject.Type
-import java.nio.IntBuffer
+import com.calmperson.api.gl.texture.Texture
+import com.calmperson.impl.gl.NativeObjectImpl
+import com.calmperson.impl.gl.texture.TextureImpl
 
-internal class FrameBufferObjectImpl : FrameBufferObject {
+internal class FrameBufferObjectImpl : NativeObjectImpl(), FrameBufferObject {
 
     companion object {
         init {
             System.loadLibrary("gl")
         }
-        private val TAG = FrameBufferObjectImpl::class.simpleName
     }
 
-    override val handle: Long
-        get() = _handle
-
-    private var _handle: Long = -1L
-
     override suspend fun bind() {
-        if (_handle == -1L) {
-            _handle = create()
+        if (handle == 0L) {
+            this.handle = create()
+            assertCreation()
         }
         bind(handle)
     }
 
-    override suspend fun attachTexture(textureHandle: Long) {
-        assertInitialized<FrameBufferObject>()
-        attachTexture(handle, textureHandle)
-    }
-
-    override suspend fun read(xOffest: Int, yOffset: Int, width: Int, height: Int, format: Format, type: Type, buffer: IntBuffer) {
-        assertInitialized<FrameBufferObject>()
-        return read(handle, xOffest, yOffset, width, height, format.id, type.id, buffer)
+    override suspend fun attachTexture(texture: Texture) {
+        assertUseAfterFree()
+        assertType<TextureImpl>(texture)
+        attachTexture(handle, (texture as TextureImpl).getHandle())
     }
 
     override suspend fun copy(srcX: Int, srcY: Int, dstX: Int, dstY: Int, width: Int, height: Int) {
-        assertInitialized<FrameBufferObject>()
+        assertUseAfterFree()
         copy(handle, srcX, srcY, dstX, dstY, width, height)
     }
 
-    override suspend fun fill(value: Byte) {
-        assertInitialized<FrameBufferObject>()
-        fill(handle, value)
-    }
-
-    override suspend fun destroy() {
-        assertInitialized<FrameBufferObject>()
+    override fun destroy() {
+        assertUseAfterFree()
         destroy(handle)
+        handle = 0L
     }
 
     private external fun create(): Long
     private external fun bind(handle: Long)
     private external fun attachTexture(handle: Long, textureHandle: Long)
-    private external fun read(handle: Long, xOffest: Int, yOffset: Int, width: Int, height: Int, format: Int, type: Int, buffer: IntBuffer)
     private external fun copy(handle: Long, srcX: Int, srcY: Int, dstX: Int, dstY: Int, width: Int, height: Int)
-    private external fun fill(handle: Long, value: Byte)
     private external fun destroy(handle: Long)
 }

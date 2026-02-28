@@ -1,10 +1,10 @@
 package com.calmperson.impl.gl.geometry
 
-import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.geomenty.FullscreenQuad
+import com.calmperson.impl.gl.NativeObjectImpl
 
 
-internal class FullscreenQuadImpl : FullscreenQuad {
+internal class FullscreenQuadImpl : NativeObjectImpl(), FullscreenQuad {
 
     companion object {
         init {
@@ -12,26 +12,24 @@ internal class FullscreenQuadImpl : FullscreenQuad {
         }
     }
 
-    override val handle: Long
-        get() = _handle
-
-    private var _handle: Long = -1L
 
     override suspend fun bind() {
-        if (_handle == -1L) {
-            _handle = create()
+        if (handle == 0L) {
+            this.handle = create()
+            assertCreation()
         }
         bind(handle)
     }
 
     override suspend fun draw() {
-        assertInitialized<FullscreenQuad>()
+        assertUseAfterFree()
         draw(handle)
     }
 
-    override suspend fun destroy() {
-        assertInitialized<FullscreenQuad>()
+    override fun destroy() {
+        assertUseAfterFree()
         destroy(handle)
+        handle = 0L
     }
 
     private external fun create(): Long

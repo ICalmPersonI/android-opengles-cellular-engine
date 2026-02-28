@@ -1,8 +1,9 @@
 package com.calmperson.impl.gl.fence
 
 import com.calmperson.api.gl.fence.Fence
+import com.calmperson.impl.gl.NativeObjectImpl
 
-internal class FenceImpl : Fence {
+internal class FenceImpl : NativeObjectImpl, Fence {
 
     companion object {
         init {
@@ -10,20 +11,24 @@ internal class FenceImpl : Fence {
         }
     }
 
-    override val handle: Long
-
     constructor() {
         this.handle = create()
+        assertCreation()
     }
 
-    override suspend fun bind() { }
+    override suspend fun bind() {
+        assertUseAfterFree()
+    }
 
     override suspend fun isComplete(timeout: Long): Boolean {
+        assertUseAfterFree()
         return isComplete(handle, timeout)
     }
 
-    override suspend fun destroy() {
+    override fun destroy() {
+        assertUseAfterFree()
         destroy(handle)
+        handle = 0L
     }
 
     private external fun create(): Long

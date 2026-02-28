@@ -8,12 +8,8 @@ class Uint8BufferImpl : Uint8Buffer {
         init {
             System.loadLibrary("uint8-buffer")
         }
-
-        private val USE_AFTER_FREE_EXCEPTION = IllegalStateException("Uint8Buffer has been destroyed, disposed, or not initialized.")
     }
 
-    val handle: Long
-        get() = _handle
     private var _handle: Long
 
     val size: Int
@@ -21,34 +17,46 @@ class Uint8BufferImpl : Uint8Buffer {
     constructor(byteArray: ByteArray) {
         this._handle = create(byteArray)
         this.size = byteArray.size
+        assertCreation()
     }
 
     private constructor(uint8ArrayPtr: Long, size: Int) {
         this._handle = uint8ArrayPtr
         this.size = size
+        assertCreation()
+    }
+
+    fun getHandle(): Long {
+        assertUseAfterFree()
+        return _handle
     }
 
     override fun toByteArray(): ByteArray {
-        if (_handle == 0L) {
-            throw USE_AFTER_FREE_EXCEPTION
-        }
+        assertUseAfterFree()
         return toByteArray(_handle, size)
     }
 
     override fun destroy() {
-        if (_handle == 0L) {
-            throw USE_AFTER_FREE_EXCEPTION
-        }
-
+        assertUseAfterFree()
         destroy(_handle)
         _handle = 0L
     }
 
     override fun dispose() {
-        if (_handle == 0L) {
-            throw USE_AFTER_FREE_EXCEPTION
-        }
+         assertUseAfterFree()
         _handle = 0L
+    }
+
+    private fun assertUseAfterFree() {
+        if (_handle == 0L) {
+            throw  IllegalStateException("${this::class.simpleName} has been destroyed, disposed, or not initialized.")
+        }
+    }
+
+    private fun assertCreation() {
+        if (_handle == 0L) {
+            throw IllegalStateException("${this::class.simpleName} creation failed.")
+        }
     }
 
     private external fun create(byteArray: ByteArray): Long

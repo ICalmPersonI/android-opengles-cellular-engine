@@ -1,8 +1,8 @@
 package com.calmperson.impl.gl.texture
 
-import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.texture.TextureReadBuffer
 import com.calmperson.api.gl.texture.Texture
+import com.calmperson.impl.gl.NativeObjectImpl
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 import com.calmperson.uint8_buffer.impl.Uint8BufferImpl
 
@@ -10,7 +10,7 @@ internal class TextureReadBufferImpl(
     override val width: Int,
     override val height: Int,
     override val format: Texture.Format
-) : TextureReadBuffer {
+) : NativeObjectImpl(), TextureReadBuffer {
 
     companion object {
         init {
@@ -18,41 +18,38 @@ internal class TextureReadBufferImpl(
         }
     }
 
-    override val handle: Long
-        get() = _handle
-
-    private var _handle: Long = -1
-
     override suspend fun bind() {
-        if (_handle == -1L) {
-            _handle = create(width, height, format.id)
+        if (handle == 0L) {
+            this.handle = create(width, height, format.id)
+            assertCreation()
         }
         bind(handle)
     }
 
     override suspend fun unbind() {
-        assertInitialized<TextureReadBuffer>()
+        assertUseAfterFree()
         unbind(handle)
     }
 
     override suspend fun map(): Uint8Buffer {
-        assertInitialized<TextureReadBuffer>()
+        assertUseAfterFree()
         return map(handle)
     }
 
     override suspend fun unmap() {
-        assertInitialized<TextureReadBuffer>()
+        assertUseAfterFree()
         unmap(handle)
     }
 
     override suspend fun read() {
-        assertInitialized<TextureReadBuffer>()
+        assertUseAfterFree()
         read(handle)
     }
 
-    override suspend fun destroy() {
-        assertInitialized<TextureReadBuffer>()
+    override fun destroy() {
+        assertUseAfterFree()
         destroy(handle)
+        handle = 0L
     }
 
     private external fun create(width: Int, height: Int, format: Int): Long

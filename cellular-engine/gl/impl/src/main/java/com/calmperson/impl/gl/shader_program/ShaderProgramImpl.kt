@@ -1,13 +1,14 @@
 package com.calmperson.impl.gl.shader_program
 
-import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.shader_program.ShaderProgram
+import com.calmperson.impl.gl.NativeObjectImpl
+import com.calmperson.impl.gl.camera.OrthographicCameraImpl
 
 internal class ShaderProgramImpl(
     private val vertexShaderStr: String,
     private val fragmentShaderStr: String
-) : ShaderProgram {
+) : NativeObjectImpl(), ShaderProgram {
 
     companion object {
         init {
@@ -15,40 +16,36 @@ internal class ShaderProgramImpl(
         }
     }
 
-    override val handle: Long
-        get() = _handle
-
-    private var _handle: Long = -1L
-
     override suspend fun bind() {
-        if (_handle == -1L) {
-            _handle = create(vertexShaderStr, fragmentShaderStr)
+        if (handle == 0L) {
+            this.handle = create(vertexShaderStr, fragmentShaderStr)
+            assertCreation()
         }
         bind(handle)
     }
 
     override suspend fun setUniform1i(key: String, v1: Int) {
-        assertInitialized<ShaderProgram>()
+        assertUseAfterFree()
         setUniform1i(handle, key, v1)
     }
 
     override suspend fun setUniform2i(key: String, v1: Int, v2: Int) {
-        assertInitialized<ShaderProgram>()
+        assertUseAfterFree()
         setUniform2i(handle, key, v1, v2)
     }
 
     override suspend fun setUniform1ui(key: String, v1: Int) {
-        assertInitialized<ShaderProgram>()
+        assertUseAfterFree()
         setUniform1ui(handle, key, v1)
     }
 
     override suspend fun setUniform1f(key: String, v1: Float) {
-        assertInitialized<ShaderProgram>()
+        assertUseAfterFree()
         setUniform1f(handle, key, v1)
     }
 
     override suspend fun setUniform2f(key: String, v1: Float, v2: Float) {
-        assertInitialized<ShaderProgram>()
+        assertUseAfterFree()
         setUniform2f(handle, key, v1, v2)
     }
 
@@ -57,13 +54,15 @@ internal class ShaderProgramImpl(
     }
 
     override suspend fun setUniformProjectMat(key: String, camera: OrthographicCamera) {
-        assertInitialized<ShaderProgram>()
-        setUniformProjMat(handle, key, camera.handle)
+        assertUseAfterFree()
+        assertType<OrthographicCameraImpl>(camera)
+        setUniformProjMat(handle, key, (camera as OrthographicCameraImpl).getHandle())
     }
 
-    override suspend fun destroy() {
-        assertInitialized<ShaderProgram>()
+    override fun destroy() {
+        assertUseAfterFree()
         destroy(handle)
+        handle = 0L
     }
 
     private external fun bind(handle: Long)

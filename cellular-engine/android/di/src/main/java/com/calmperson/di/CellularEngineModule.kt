@@ -6,7 +6,7 @@ import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.cell_state_counter.impl.CellStateCounterImpl
 import com.calmperson.impl.gl.allocator.GlObjectAllocatorImpl
-import com.calmperson.impl.gl.camera.OrthographicCameraImpl
+import com.calmperson.impl.gl.camera.OrthographicCameraFactory
 import com.calmperson.impl.gl.executor.OffRenderGlContextExecutorImpl
 import com.calmperson.impl.gl.executor.OnRenderGlContextExecutorImpl
 import com.calmperson.layout.api.SimulationBoundsManager
@@ -126,8 +126,8 @@ class CellularEngineModule {
         return RenderThreadImpl(
             glContextExecutor = glContextExecutor,
             glObjectAllocator = glObjectAllocator,
-            orthographicCamera = OrthographicCameraImpl(),
-            debugInfoCamera = OrthographicCameraImpl(),
+            orthographicCamera = OrthographicCameraFactory.create(),
+            debugInfoCamera = OrthographicCameraFactory.create(),
             textBuilder = TextBuilderImpl(),
             simulationProvider = simulationManager,
         )

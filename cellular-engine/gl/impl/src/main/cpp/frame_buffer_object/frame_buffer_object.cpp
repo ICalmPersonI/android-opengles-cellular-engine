@@ -28,28 +28,6 @@ Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_attachTe
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_read(
-        JNIEnv *env, jobject thiz, jlong handle,
-        jint x_offset, jint y_offset,
-        jint width, jint height,
-        jint format, jint type,
-        jobject buffer
-) {
-    GLenum _type = utils::cast_data_type(type);
-    GLenum _format = utils::cast_texture_format(format);
-
-    auto* buffer_ptr = (uint32_t*) env->GetDirectBufferAddress(buffer);
-    utils::reinterpret_handle<open_gl::FrameBufferObject>(handle)->read(
-            static_cast<GLint>(x_offset), static_cast<GLint>(y_offset),
-            static_cast<GLsizei>(width), static_cast<GLsizei>(height),
-            _format, _type,
-            buffer_ptr
-    );
-}
-
-
-extern "C"
-JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_copy(
         JNIEnv *env, jobject thiz, jlong handle,
         jint src_x, jint src_y,
@@ -61,14 +39,6 @@ Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_copy(
        static_cast<GLint>(dst_x),static_cast<GLint>(dst_y),
        static_cast<GLint>(width),static_cast<GLint>(height)
     );
-}
-
-extern "C"
-JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_fill(
-        JNIEnv *env, jobject thiz, jlong handle, jbyte value
-) {
-    utils::reinterpret_handle<open_gl::FrameBufferObject>(handle)->fill(static_cast<uint8_t>(value));
 }
 
 extern "C"

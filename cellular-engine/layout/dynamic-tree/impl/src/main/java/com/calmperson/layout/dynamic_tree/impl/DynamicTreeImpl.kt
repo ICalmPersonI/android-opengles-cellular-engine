@@ -11,42 +11,58 @@ class DynamicTreeImpl : DynamicTree {
         }
     }
 
-    override val handle: Long
+    override var handle: Long = 0L
     private val proxyIdMap = ConcurrentHashMap<Long, Int>()
 
     constructor() {
         this.handle = create()
+        if (handle == 0L) {
+            throw IllegalStateException("${this::class.simpleName} creation failed.")
+        }
     }
 
     override suspend fun insert(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int) {
+        assertUseAfterFree()
         val proxyId = insert(handle, id, minX, minY, maxX, maxY)
         proxyIdMap[id] = proxyId
     }
 
     override suspend fun remove(id: Long) {
+        assertUseAfterFree()
         proxyIdMap.remove(id)?.let { proxyId ->
             remove(handle, proxyId)
         }
     }
 
     override suspend fun move(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int) {
+        assertUseAfterFree()
         proxyIdMap[id]?.let { proxyId ->
             move(handle, proxyId, minX, minY, maxX, maxY)
         }
     }
 
     override suspend fun get(minX: Int, minY: Int, maxX: Int, maxY: Int): LongArray {
+        assertUseAfterFree()
         return get(handle, minX, minY, maxX, maxY)
     }
 
     override suspend fun hasCollisionInRegion(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int): Boolean {
+        assertUseAfterFree()
         return proxyIdMap[id]?.let { proxyId ->
             hasCollisionInRegion(handle, proxyId, minX, minY, maxX, maxY)
         } ?: false
     }
 
     override fun destroy() {
+        assertUseAfterFree()
         destroy(handle)
+        handle = 0L
+    }
+
+    private fun assertUseAfterFree() {
+        if (handle == 0L) {
+            throw  IllegalStateException("${this::class.simpleName} has been destroyed, disposed, or not initialized.")
+        }
     }
 
     private external fun create(): Long

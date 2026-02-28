@@ -18,9 +18,10 @@ class FileWriterImpl : FileWriter {
     }
 
     override suspend fun write(data: Uint8Buffer, file: File): Boolean {
-        if (data !is Uint8BufferImpl) return false
-        if (data.handle == 0L) return false
-        return writeUint8Buffer(file.absolutePath, data.handle, data.size)
+        if (data !is Uint8BufferImpl) {
+            throw IllegalStateException("Type mismatch. Required internal type: ${Uint8BufferImpl::class.simpleName}, actual: ${this::class.qualifiedName}")
+        }
+        return writeUint8Buffer(file.absolutePath, data.getHandle(), data.size)
     }
 
     external override fun getMaxAllowedSize(): Int

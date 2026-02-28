@@ -1,9 +1,10 @@
 package com.calmperson.impl.gl.context
 
+import com.calmperson.impl.gl.NativeObjectImpl
 import com.calmperson.api.gl.context.OffRenderGlContext
 import com.calmperson.api.gl.context.OnRenderGlContext
 
-internal class OffRenderGlContextImpl : OffRenderGlContext {
+internal class OffRenderGlContextImpl : NativeObjectImpl, OffRenderGlContext {
 
     companion object {
         init {
@@ -11,22 +12,26 @@ internal class OffRenderGlContextImpl : OffRenderGlContext {
         }
     }
 
-    override val handle: Long
-
     constructor() {
-        handle = create()
-    }
-
-    override fun destroy() {
-        destroy(handle)
+        this.handle = create()
+        assertCreation()
     }
 
     override suspend fun initialize(onRenderGlContext: OnRenderGlContext) {
-        initialize(handle, onRenderGlContext.handle)
+        assertUseAfterFree()
+        assertType<OnRenderGlContextImpl>(onRenderGlContext)
+        initialize(handle, (onRenderGlContext as OnRenderGlContextImpl).getHandle())
     }
 
     override suspend fun makeContextCurrent() {
+        assertUseAfterFree()
         makeContextCurrent(handle)
+    }
+
+    override fun destroy() {
+        assertUseAfterFree()
+        destroy(handle)
+        handle = 0L
     }
 
     private external fun initialize(handle: Long, onRenderGlContextHandle: Long)

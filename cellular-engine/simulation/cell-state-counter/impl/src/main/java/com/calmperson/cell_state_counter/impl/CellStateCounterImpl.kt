@@ -11,9 +11,11 @@ class CellStateCounterImpl : CellStateCounter {
         System.loadLibrary("cell_state_counter")
     }
 
-    override fun Uint8Buffer.count(): IntArray? {
-        if (this !is Uint8BufferImpl) return null
-        return count(this.handle, this.size)
+    override fun Uint8Buffer.count(): IntArray {
+        if (this !is Uint8BufferImpl) {
+            throw IllegalStateException("Type mismatch. Required internal type: ${Uint8BufferImpl::class.simpleName}, actual: ${this::class.qualifiedName}")
+        }
+        return count(this.getHandle(), this.size)
     }
 
     private external fun count(bufferHandle: Long, bufferSize: Int): IntArray

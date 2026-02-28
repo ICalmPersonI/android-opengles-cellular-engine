@@ -7,4 +7,5 @@ interface OnRenderGlContext : NativeObject {
     suspend fun setSurface(surface: Any)
     suspend fun eglSwapBuffers()
     suspend fun makeContextCurrent()
+
 }

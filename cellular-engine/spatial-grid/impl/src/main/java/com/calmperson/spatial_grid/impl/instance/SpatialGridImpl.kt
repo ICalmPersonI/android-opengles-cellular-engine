@@ -61,10 +61,6 @@ internal class SpatialGridImpl(
         fragmentShader = readResourceFile("/shaders/spatial_grid/copy_tile_fragment.glsl"),
     )
 
-    override fun getSrcTextureHandle(): Long {
-        return texture.handle
-    }
-
     override suspend fun bind() {
         texture.bind()
     }
@@ -74,7 +70,7 @@ internal class SpatialGridImpl(
     }
 
     override suspend fun attach(fbo: FrameBufferObject) {
-        fbo.attachTexture(texture.handle)
+        fbo.attachTexture(texture)
     }
 
     override suspend fun dispose() {
@@ -108,7 +104,7 @@ internal class SpatialGridImpl(
 
     private suspend fun copyTile(xOffset: Int, yOffset: Int) {
         tile.bind()
-        fbo.attachTexture(tile.handle)
+        fbo.attachTexture(tile)
 
         texture.bind()
         copyTileShaderProgram.bind()
@@ -121,7 +117,7 @@ internal class SpatialGridImpl(
 
     private suspend fun filterTile() {
         filteredTile.bind()
-        fbo.attachTexture(filteredTile.handle)
+        fbo.attachTexture(filteredTile)
 
         tile.bind(0)
         filterMask.bind(1)
@@ -136,7 +132,7 @@ internal class SpatialGridImpl(
 
     private suspend fun applyFilteredTile(xOffset: Int, yOffset: Int) {
         filteredTile.bind()
-        fbo.attachTexture(filteredTile.handle)
+        fbo.attachTexture(filteredTile)
 
         texture.bind()
         fbo.copy(0, 0, xOffset, yOffset, tileSize.size, tileSize.size)

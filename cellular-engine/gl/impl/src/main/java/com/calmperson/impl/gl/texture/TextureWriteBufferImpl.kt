@@ -1,16 +1,16 @@
 package com.calmperson.impl.gl.texture
 
-import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.api.gl.texture.TextureWriteBuffer
+import com.calmperson.impl.gl.NativeObjectImpl
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 import com.calmperson.uint8_buffer.impl.Uint8BufferImpl
 
-class TextureWriteBufferImpl(
+internal class TextureWriteBufferImpl(
     override val width: Int,
     override val height: Int,
     override val format: Texture.Format
-) : TextureWriteBuffer {
+) : NativeObjectImpl(), TextureWriteBuffer {
 
     companion object {
         init {
@@ -18,47 +18,44 @@ class TextureWriteBufferImpl(
         }
     }
 
-    override val handle: Long
-        get() = _handle
-
-    private var _handle: Long = -1
-
     override suspend fun bind() {
-        if (_handle == -1L) {
-            _handle = create(width, height, format.id)
+        if (handle == 0L) {
+            this.handle = create(width, height, format.id)
+            assertCreation()
         }
         bind(handle)
     }
 
     override suspend fun unbind() {
-        assertInitialized<TextureWriteBuffer>()
+        assertUseAfterFree()
         unbind(handle)
     }
 
     override suspend fun map(uint8Buffer: Uint8Buffer) {
-        assertInitialized<TextureWriteBuffer>()
-        if (uint8Buffer !is Uint8BufferImpl) return
-        map(handle, uint8Buffer.handle)
+        assertUseAfterFree()
+        assertType<Uint8BufferImpl>(uint8Buffer)
+        map(handle, (uint8Buffer as Uint8BufferImpl).getHandle())
     }
 
     override suspend fun map(byteArray: ByteArray) {
-        assertInitialized<TextureWriteBuffer>()
+        assertUseAfterFree()
         mapByteArray(handle, byteArray)
     }
 
     override suspend fun unmap() {
-        assertInitialized<TextureWriteBuffer>()
+        assertUseAfterFree()
         unmap(handle)
     }
 
     override suspend fun write() {
-        assertInitialized<TextureWriteBuffer>()
+        assertUseAfterFree()
         write(handle)
     }
 
-    override suspend fun destroy() {
-        assertInitialized<TextureWriteBuffer>()
+    override fun destroy() {
+        assertUseAfterFree()
         destroy(handle)
+        handle = 0L
     }
 
     private external fun create(width: Int, height: Int, format: Int): Long

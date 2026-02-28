@@ -1,9 +1,9 @@
 package com.calmperson.impl.gl.geometry
 
-import com.calmperson.api.gl.assertInitialized
 import com.calmperson.api.gl.geomenty.RectFrame
+import com.calmperson.impl.gl.NativeObjectImpl
 
-internal class RectFrameImpl : RectFrame {
+internal class RectFrameImpl : NativeObjectImpl(), RectFrame {
 
     companion object {
         init {
@@ -11,26 +11,23 @@ internal class RectFrameImpl : RectFrame {
         }
     }
 
-    override val handle: Long
-        get() = _handle
-
-    private var _handle: Long = -1L
-
     override suspend fun bind() {
-        if (_handle == -1L) {
-            _handle = create()
+        if (handle == 0L) {
+            this.handle = create()
+            assertCreation()
         }
         bind(handle)
     }
 
     override suspend fun draw() {
-        assertInitialized<RectFrame>()
+        assertUseAfterFree()
         draw(handle)
     }
 
-    override suspend fun destroy() {
-        assertInitialized<RectFrame>()
+    override fun destroy() {
+        assertUseAfterFree()
         destroy(handle)
+        handle = 0L
     }
 
     private external fun bind(handle: Long)
