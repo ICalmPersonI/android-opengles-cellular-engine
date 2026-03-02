@@ -22,7 +22,7 @@ void main() {
 
     uint result = 0u;
 
-    %s
+    //rule_block
 
     fragColor = uvec4(result & 0xFFu, 0u, 0u, 0u);
 }

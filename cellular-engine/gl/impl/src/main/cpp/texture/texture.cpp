@@ -77,19 +77,6 @@ Java_com_calmperson_impl_gl_texture_TextureImpl_writeJavaArray(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureImpl_writeValue(
-        JNIEnv *env, jobject thiz,
-        jlong handle, jint x, jint y, jbyte value
-) {
-    utils::reinterpret_handle<open_gl::Texture>(handle)->write(
-            static_cast<GLint>(x),
-            static_cast<GLint>(y),
-            static_cast<uint8_t>(value)
-    );
-}
-
-extern "C"
-JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_texture_TextureImpl_destroy(JNIEnv *env, jobject thiz, jlong handle) {
     delete utils::reinterpret_handle<open_gl::Texture>(handle);
 }

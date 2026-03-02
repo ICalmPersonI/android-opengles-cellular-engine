@@ -23,5 +23,4 @@ interface Texture : GlObject {
     suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: Uint8Buffer)
     suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
     suspend fun write(startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray)
-    suspend fun write(x: Int, y: Int, value: Byte)
 }

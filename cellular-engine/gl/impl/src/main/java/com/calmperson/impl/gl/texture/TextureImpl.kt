@@ -60,11 +60,6 @@ internal class TextureImpl(
         writeJavaArray(handle, startX, startY, width, height, arr)
     }
 
-    override suspend fun write(x: Int, y: Int, value: Byte) {
-        assertUseAfterFree()
-        writeValue(handle, x, y, value)
-    }
-
     override fun destroy() {
         assertUseAfterFree()
         destroy(handle)
@@ -77,6 +72,5 @@ internal class TextureImpl(
     private external fun write(handle: Long, startX: Int, startY: Int, width: Int, height: Int, bufferPtr: Long)
     private external fun writeByteBuffer(handle: Long, startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
     private external fun writeJavaArray(handle: Long, startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray)
-    private external fun writeValue(handle: Long, x: Int, y: Int, value: Byte)
     private external fun destroy(handle: Long)
 }

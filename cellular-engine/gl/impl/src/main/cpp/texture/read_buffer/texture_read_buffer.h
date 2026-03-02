@@ -2,11 +2,14 @@
 #define CELLULARAUTOMATON_TEXTURE_READ_BUFFER_H
 
 #include <GLES3/gl3.h>
-#include <cassert>
+#include <android/log.h>
+#include <string_view>
 
 namespace open_gl {
 
     class TextureReadBuffer {
+        inline constexpr static std::string_view TAG = "TextureReadBuffer";
+
         GLuint handle = 0;
 
         const GLsizei width;
@@ -34,7 +37,10 @@ namespace open_gl {
 
         [[nodiscard]] void* map() const {
             void* ptr = glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, size, GL_MAP_READ_BIT);
-            assert(ptr && "Unable to map VRAM buffer.");
+            if (!ptr) {
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nUnable to map VRAM buffer.", __FILE__, __LINE__);
+                abort();
+            }
             return ptr;
         }
 

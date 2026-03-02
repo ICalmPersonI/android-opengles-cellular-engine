@@ -4,7 +4,7 @@
 
 #include <EGL/egl.h>
 #include <GLES3/gl3.h>
-#include <string>
+#include <string_view>
 #include "gl_context.h"
 
 namespace open_gl {
@@ -16,7 +16,8 @@ namespace open_gl {
             EGLint attrs[] = { EGL_WIDTH, 1, EGL_HEIGHT, 1, EGL_NONE };
             surface = eglCreatePbufferSurface(display, config, attrs);
             if (surface == EGL_NO_SURFACE) {
-                assert("eglCreatePBufferSurface failed");
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\neglCreatePBufferSurface failed!", __FILE__, __LINE__);
+                abort();
             } else {
                 __android_log_print(ANDROID_LOG_INFO, TAG.data(), "PixelBuffer surface created");
             }

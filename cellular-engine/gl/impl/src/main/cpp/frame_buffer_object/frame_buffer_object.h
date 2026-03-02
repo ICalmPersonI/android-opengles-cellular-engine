@@ -2,12 +2,12 @@
 #define CELLULARAUTOMATON_FRAME_BUFFER_OBJECT_H
 
 #include <GLES3/gl3.h>
-#include <cassert>
 #include "../texture/texture.h"
 
 namespace open_gl {
 
     class FrameBufferObject {
+        inline static constexpr std::string_view TAG = "FrameBufferObject";
 
         GLuint handle = 0;
 
@@ -24,7 +24,8 @@ namespace open_gl {
         void attachTexture(Texture* texture_ptr) const {
             glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture_ptr->get_handle(), 0);
             if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-                assert("Texture has not been attached!");
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nFrame Buffer Status is not GL_FRAMEBUFFER_COMPLETE!", __FILE__, __LINE__);
+                abort();
             }
         }
 

@@ -31,14 +31,16 @@ namespace open_gl {
         void create_display() {
             display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
             if (display == EGL_NO_DISPLAY) {
-                assert("eglGetDisplay failed");
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\neglGetDisplay failed!", __FILE__, __LINE__);
+                abort();
             } else {
                 __android_log_print(ANDROID_LOG_INFO, TAG.data(), "EGLDisplay acquired");
             }
 
             EGLint major, minor;
             if (!eglInitialize(display, &major, &minor)) {
-                assert("eglInitialize failed");
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\neglInitialize failed!", __FILE__, __LINE__);
+                abort();
             } else {
                 __android_log_print(ANDROID_LOG_INFO, TAG.data(), "EGL initialized %d.%d", major, minor);
             }
@@ -47,7 +49,8 @@ namespace open_gl {
         void choose_config() {
             EGLint num_configs;
             if (!eglChooseConfig(display, CONFIG_ATTRS, &config, 1, &num_configs) || num_configs == 0) {
-                assert("eglChooseConfig failed");
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\neglChooseConfig failed!", __FILE__, __LINE__);
+                abort();
             } else {
                 __android_log_print(ANDROID_LOG_INFO, TAG.data(), "EGLConfig chosen");
             }
@@ -65,7 +68,8 @@ namespace open_gl {
             this->window = window;
             surface = eglCreateWindowSurface(display, config, window, nullptr);
             if (surface == EGL_NO_SURFACE) {
-                assert("eglCreateWindowSurface failed");
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\neglCreateWindowSurface failed!", __FILE__, __LINE__);
+                abort();
             } else {
                 __android_log_print(ANDROID_LOG_INFO, TAG.data(), "ANativeWindow as surface attached");
             }
@@ -77,14 +81,16 @@ namespace open_gl {
 
         [[nodiscard]] EGLDisplay get_display() {
             if (display == EGL_NO_DISPLAY) {
-                assert("EGLDisplay is not read.");
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nEGLDisplay is EGL_NO_DISPLAY!", __FILE__, __LINE__);
+                abort();
             }
             return display;
         }
 
         [[nodiscard]] EGLContext get_context() {
             if (context == EGL_NO_CONTEXT) {
-                assert("EGLContext is not read.");
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nEGLContext is EGL_NO_CONTEXT!", __FILE__, __LINE__);
+                abort();
             }
             return context;
         }

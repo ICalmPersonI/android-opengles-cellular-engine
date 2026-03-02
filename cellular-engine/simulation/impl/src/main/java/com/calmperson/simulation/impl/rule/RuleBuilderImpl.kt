@@ -2,7 +2,6 @@ package com.calmperson.simulation.impl.rule
 
 import com.calmperson.simulation.api.simulation.rule.Rule
 import com.calmperson.simulation.api.simulation.rule.RuleBuilder
-import java.lang.String.format
 
 private val FRAGMENT_SHADER_BODY = run {
     val path = "/shaders/rule/rule_fragment.glsl"
@@ -139,7 +138,7 @@ class RuleBuilderImpl : RuleBuilder {
     }
 
     override fun build(): Rule {
-        val shader = format(FRAGMENT_SHADER_BODY, composeNodes(root))
+        val shader = FRAGMENT_SHADER_BODY.replace("//rule_block", composeNodes(root))
         return object : Rule {
             override val fragmentShader: String = shader
         }

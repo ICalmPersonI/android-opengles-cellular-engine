@@ -3,11 +3,21 @@
 #include <exception>
 #include <cassert>
 #include <GLES3/gl3.h>
+#include <android/log.h>
 
 namespace utils {
 
+
     inline float coerce_in(float value, float min, float max) {
-        if (min > max) assert("Cannot coerce value to an empty range: maximum $maximumValue is less than minimum $minimumValue.");
+        if (min > max) {
+            __android_log_print(
+                    ANDROID_LOG_ERROR,
+                    nullptr,
+                    "%s:%d\nCannot coerce value %f to an empty range: maximum %f is less than minimum %f.",
+                    __FILE__, __LINE__,
+                    value, max, min);
+            abort();
+        }
         if (value < min) return min;
         if (value > max) return max;
         return value;
@@ -24,7 +34,10 @@ namespace utils {
         switch (format) {
             case 0: return GL_R8UI;
             case 1: return GL_RGBA8UI;
-            default: assert("Invalid texture internal format.");
+            default: {
+                __android_log_print(ANDROID_LOG_ERROR,nullptr,"%s:%d\nInvalid texture internal format.", __FILE__, __LINE__);
+                abort();
+            }
         }
     }
 
@@ -32,14 +45,20 @@ namespace utils {
         switch (format) {
             case 0: return GL_RED_INTEGER;
             case 1: return GL_RGBA_INTEGER;
-            default: assert("Invalid texture format.");
+            default: {
+                __android_log_print(ANDROID_LOG_ERROR,nullptr,"%s:%d\nInvalid texture format.", __FILE__, __LINE__);
+                abort();
+            }
         }
     }
 
     inline GLenum cast_data_type(jint type) {
         switch (type) {
             case 0: return GL_UNSIGNED_INT;
-            default: assert("Invalid type.");
+            default: {
+                __android_log_print(ANDROID_LOG_ERROR,nullptr,"%s:%d\nInvalid type.", __FILE__, __LINE__);
+                abort();
+            }
         }
     }
 

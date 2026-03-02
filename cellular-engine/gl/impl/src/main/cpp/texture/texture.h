@@ -3,14 +3,13 @@
 
 #include <GLES3/gl3.h>
 #include <android/log.h>
-#include <cassert>
-#include <string>
+#include <string_view>
 
 
 namespace open_gl {
 
     class Texture {
-        constexpr static std::string_view TAG = "Texture";
+        inline constexpr static std::string_view TAG = "Texture";
 
         GLuint handle = 0;
         const GLenum format;
@@ -49,36 +48,28 @@ namespace open_gl {
 
         void write(GLint x_offset, GLint y_offset, GLsizei w, GLsizei h, const uint8_t* src) const {
             if (w > this->width || h > this->height) {
-                assert(std::string(
-                        "Texture::write() failed: provided region size ("
-                        + std::to_string(w) + "×" + std::to_string(h) +
-                        ") is not in texture dimensions ("
-                        + std::to_string(this->width) + "×" + std::to_string(this->height) + ")"
-                ).data());
+                __android_log_print(
+                        ANDROID_LOG_ERROR,
+                        TAG.data(),
+                        "%s:%d\nTexture::write() failed: provided region size (%d×%d) is not in texture dimensions (%d×%d).",
+                        __FILE__, __LINE__,
+                        w, h, this->width, this->height
+                );
+                abort();
             }
 
-            if (x_offset < 0 || y_offset < 0 ||
-                x_offset + w > this->width ||
-                y_offset + h > this->height) {
-                assert(std::string(
-                        "Texture::write() failed: region out of bounds\n"
-                        "  texture size:   " + std::to_string(this->width) + "×" + std::to_string(this->height) + "\n"
-                        "  requested area: [" + std::to_string(x_offset)   + ", " + std::to_string(y_offset) +
-                        " → " + std::to_string(x_offset + w) + ", " + std::to_string(y_offset + h) + "]"
-                ).data());
+            if (x_offset < 0 || y_offset < 0 || x_offset + w > this->width || y_offset + h > this->height) {
+                __android_log_print(
+                        ANDROID_LOG_ERROR,
+                        TAG.data(),
+                        "%s:%d\nTexture::write() failed: region out of bounds\n texture size: [%d×%d]\nrequested area: [%d×%d] → [%d×%d]",
+                        __FILE__, __LINE__,
+                        this->width, this->height,
+                        x_offset, y_offset, x_offset + w, y_offset + h
+                );
+                abort();
             }
             glTexSubImage2D(GL_TEXTURE_2D, 0, x_offset, y_offset, w, h, format, GL_UNSIGNED_BYTE, src);
-        }
-
-        void write(GLint x, GLint y, const uint8_t value) const {
-            if (x < 0 || y < 0 || x > this->width || y > this->height) {
-                assert(std::string(
-                        "Texture::write(pixel) failed: coordinate out of bounds\n"
-                        " texture size: " + std::to_string(this->width) + "×" + std::to_string(this->height) + "\n"
-                        "  requested:    (" + std::to_string(x) + ", " + std::to_string(y) + ")"
-                ).data());
-            }
-            glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, 1, 1, format, GL_UNSIGNED_BYTE, &value);
         }
 
         [[nodiscard]] GLuint get_handle() const {
