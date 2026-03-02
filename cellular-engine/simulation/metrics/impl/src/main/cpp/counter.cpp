@@ -1,10 +1,11 @@
 #include <jni.h>
 #include <string>
 #include <cassert>
+#include "utils.cpp"
 
 extern "C"
 JNIEXPORT jintArray JNICALL
-Java_com_calmperson_cell_1state_1counter_impl_CellStateCounterImpl_count(
+Java_com_calmperson_metrics_impl_CellStateCounterImpl_count(
         JNIEnv *env, jobject thiz,
         jlong buffer_handle, jint buffer_size
 ) {
@@ -13,9 +14,8 @@ Java_com_calmperson_cell_1state_1counter_impl_CellStateCounterImpl_count(
         return nullptr;
     }
 
-    auto ptr = static_cast<uintptr_t>(buffer_handle);
-    assert(ptr && "Native handle is null.");
-    auto buffer = reinterpret_cast<uint8_t*>(ptr);
+
+    auto buffer = utils::reinterpret_handle<uint8_t>(buffer_handle);
 
     auto* count = new jint[UINT8_MAX + 1]();
     for (int i = 0; i < buffer_size; i++) {

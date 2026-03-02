@@ -34,10 +34,10 @@
             <option value="$PROJECT_DIR$/cellular-engine/render/native-ops/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/simulation" />
             <option value="$PROJECT_DIR$/cellular-engine/simulation/api" />
-            <option value="$PROJECT_DIR$/cellular-engine/simulation/cell-state-counter" />
-            <option value="$PROJECT_DIR$/cellular-engine/simulation/cell-state-counter/api" />
-            <option value="$PROJECT_DIR$/cellular-engine/simulation/cell-state-counter/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/simulation/impl" />
+            <option value="$PROJECT_DIR$/cellular-engine/simulation/metrics" />
+            <option value="$PROJECT_DIR$/cellular-engine/simulation/metrics/api" />
+            <option value="$PROJECT_DIR$/cellular-engine/simulation/metrics/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/spatial-grid" />
             <option value="$PROJECT_DIR$/cellular-engine/spatial-grid/api" />
             <option value="$PROJECT_DIR$/cellular-engine/spatial-grid/impl" />

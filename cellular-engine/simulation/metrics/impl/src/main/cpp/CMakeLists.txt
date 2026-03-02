@@ -1,9 +1,10 @@
 cmake_minimum_required(VERSION 3.22.1)
 
-project("cell_state_counter")
+project("metrics")
 
 add_library(${CMAKE_PROJECT_NAME} SHARED
         counter.cpp
+        utils.cpp
 )
 
 target_link_libraries(${CMAKE_PROJECT_NAME}

@@ -4,7 +4,7 @@ package com.calmperson.di
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
-import com.calmperson.cell_state_counter.impl.CellStateCounterImpl
+import com.calmperson.metrics.impl.CellStateCounterImpl
 import com.calmperson.impl.gl.allocator.GlObjectAllocatorImpl
 import com.calmperson.impl.gl.camera.OrthographicCameraFactory
 import com.calmperson.impl.gl.executor.OffRenderGlContextExecutorImpl

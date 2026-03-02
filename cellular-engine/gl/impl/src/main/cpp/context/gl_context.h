@@ -4,7 +4,7 @@
 #include <EGL/egl.h>
 #include <GLES3/gl3.h>
 #include <android/log.h>
-#include <string_view>
+#include <string>
 #include <sys/syscall.h>
 #include <unistd.h>
 

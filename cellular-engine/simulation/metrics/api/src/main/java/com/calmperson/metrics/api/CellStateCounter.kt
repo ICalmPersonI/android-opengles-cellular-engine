@@ -1,4 +1,4 @@
-package com.calmperson.cell_state_counter.api
+package com.calmperson.metrics.api
 
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 

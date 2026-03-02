@@ -1,6 +1,6 @@
 package com.calmperson.simulation.impl.statistics
 
-import com.calmperson.cell_state_counter.api.CellStateCounter
+import com.calmperson.metrics.api.CellStateCounter
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 import java.nio.ByteBuffer
 

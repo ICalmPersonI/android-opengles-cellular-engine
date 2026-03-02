@@ -1,7 +1,7 @@
 package com.calmperson.simulation.impl
 
 
-import com.calmperson.cell_state_counter.api.CellStateCounter
+import com.calmperson.metrics.api.CellStateCounter
 import com.calmperson.layout.api.SimulationBoundsManager
 import com.calmperson.layout.api.SimulationBoundsProvider
 import com.calmperson.simulation.api.simulation.rule.Rule
