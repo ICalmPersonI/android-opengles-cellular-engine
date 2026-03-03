@@ -106,6 +106,8 @@ class RenderThreadImpl(
 
     private var frameTimeMs: Long = 0
 
+    private var isSimulationFramesEnabled = true
+
     override fun start() {
         isRunning.set(true)
         job = glContextExecutor.run {
@@ -120,7 +122,9 @@ class RenderThreadImpl(
 
                     drawSimulations(visibleSimulations)
                     drawSimulationInputBuffers(visibleTilesBounds, visibleSimulations)
-                    drawSimulationFrames(visibleSimulations, Color.WHITE)
+                    if (isSimulationFramesEnabled) {
+                        drawSimulationFrames(visibleSimulations, Color.WHITE)
+                    }
                     proceduralGridRenderer.draw(orthographicCamera, Color.WHITE, TILE_SIZE.size)
 
                     drawDebugInfo(Color.WHITE)
@@ -175,6 +179,18 @@ class RenderThreadImpl(
 
     override suspend fun move(deltaX: Float, deltaY: Float): Unit = withContext(glContextExecutor.dispatcher) {
         orthographicCamera.move(deltaX, deltaY)
+    }
+
+    override suspend fun moveTo(x: Int, y: Int) = withContext(glContextExecutor.dispatcher) {
+        orthographicCamera.setPosition(x.toFloat(), y.toFloat())
+    }
+
+    override suspend fun disableSimulationFrames() = withContext(glContextExecutor.dispatcher) {
+        isSimulationFramesEnabled = false
+    }
+
+    override suspend fun enableSimulationFrames() = withContext(glContextExecutor.dispatcher) {
+        isSimulationFramesEnabled = true
     }
 
     override suspend fun zoom(scaleFactor: Float): Unit = withContext(glContextExecutor.dispatcher) {

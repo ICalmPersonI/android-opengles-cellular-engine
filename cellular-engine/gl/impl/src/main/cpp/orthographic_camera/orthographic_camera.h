@@ -12,7 +12,7 @@ namespace open_gl {
 
     public:
         constexpr static float MIN_ZOOM = 0.01f;
-        constexpr static float MAX_ZOOM = 50.0f;
+        constexpr static float MAX_ZOOM = 5.0f;
 
     private:
 
