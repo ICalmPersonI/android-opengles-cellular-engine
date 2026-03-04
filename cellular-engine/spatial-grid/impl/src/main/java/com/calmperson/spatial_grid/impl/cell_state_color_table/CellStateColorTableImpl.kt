@@ -16,7 +16,7 @@ internal class CellStateColorTableImpl() : CellStateColorTable {
     private var colors = Array(CELL_COLORS_NUMBER) { Color.BLACK }
 
     init {
-        colors[EMPTY_CELL_COLOR_ID] = Color.TRANSPARENT
+        colors[EMPTY_CELL_COLOR_ID.toInt()] = Color.TRANSPARENT
     }
 
     constructor(bytes: ByteArray) : this() {
@@ -26,12 +26,12 @@ internal class CellStateColorTableImpl() : CellStateColorTable {
         }
     }
 
-    override fun edit(colorId: Int, color: Color) {
-        if (colorId == EMPTY_CELL_COLOR_ID) return
+    override fun edit(cellStateId: UByte, color: Color) {
+        if (cellStateId == EMPTY_CELL_COLOR_ID) return
 
         val clone = Array(CELL_COLORS_NUMBER) { i -> colors[i].cpy() }
 
-        clone[colorId] = color
+        clone[cellStateId.toInt()] = color
         colors = clone
     }
 

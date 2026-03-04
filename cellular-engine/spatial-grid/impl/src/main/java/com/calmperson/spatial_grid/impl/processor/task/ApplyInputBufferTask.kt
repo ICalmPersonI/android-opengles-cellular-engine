@@ -33,7 +33,7 @@ internal class ApplyInputBufferTask(
         gl3: Gl3,
         fenceFactory: () -> Fence
     ) {
-        startTimestamp = System.currentTimeMillis()
+        _startTimestamp = System.currentTimeMillis()
 
         val front = spatialGridTripleBuffer.getCurrentReadBuffer()
         val back = spatialGridTripleBuffer.back

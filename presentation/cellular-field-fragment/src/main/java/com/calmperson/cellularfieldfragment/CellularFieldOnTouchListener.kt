@@ -100,14 +100,14 @@ class CellularFieldOnTouchListener(
             val (x, y) = renderThread.screenToWorld(screenX, screenY)
             withContext(Dispatchers.Main) {
 
-                val bounds = viewModel.getSimulationBoundsAt(x.toInt(), y.toInt())
+                val simulation = viewModel.getSimulationAt(x.toInt(), y.toInt())
 
 
-                if (bounds != null) {
+                if (simulation != null) {
                     //viewModel.selectedSimulationId = bounds.id
 
 
-                    val simId = bounds.id
+                    val simId = simulation.id
                     if (viewModel.isSimulationRunning(simId)) {
                         viewModel.stopSimulation(simId)
                     } else {
@@ -122,7 +122,7 @@ class CellularFieldOnTouchListener(
                 }
 
                 /*
-                if (bounds != null) {
+                if (simulation != null) {
                     openSimulationControlDialog(x, y)
                 } else {
                     openCreateNewSimulationDialog(x, y)

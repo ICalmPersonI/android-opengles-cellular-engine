@@ -32,15 +32,13 @@
             <option value="$PROJECT_DIR$/cellular-engine/render/native-ops" />
             <option value="$PROJECT_DIR$/cellular-engine/render/native-ops/api" />
             <option value="$PROJECT_DIR$/cellular-engine/render/native-ops/impl" />
-            <option value="$PROJECT_DIR$/cellular-engine/simulation" />
-            <option value="$PROJECT_DIR$/cellular-engine/simulation/api" />
-            <option value="$PROJECT_DIR$/cellular-engine/simulation/impl" />
-            <option value="$PROJECT_DIR$/cellular-engine/simulation/metrics" />
-            <option value="$PROJECT_DIR$/cellular-engine/simulation/metrics/api" />
-            <option value="$PROJECT_DIR$/cellular-engine/simulation/metrics/impl" />
+            <option value="$PROJECT_DIR$/cellular-engine/rule" />
+            <option value="$PROJECT_DIR$/cellular-engine/rule/api" />
+            <option value="$PROJECT_DIR$/cellular-engine/rule/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/spatial-grid" />
             <option value="$PROJECT_DIR$/cellular-engine/spatial-grid/api" />
             <option value="$PROJECT_DIR$/cellular-engine/spatial-grid/impl" />
+            <option value="$PROJECT_DIR$/cellular-engine/spatial-grid/initial-content" />
             <option value="$PROJECT_DIR$/cellular-engine/triple-buffer" />
             <option value="$PROJECT_DIR$/cellular-engine/uint8-buffer" />
             <option value="$PROJECT_DIR$/cellular-engine/uint8-buffer/api" />
@@ -51,6 +49,9 @@
             <option value="$PROJECT_DIR$/presentation/cellular-field-fragment" />
             <option value="$PROJECT_DIR$/presentation/directional-slider" />
             <option value="$PROJECT_DIR$/presentation/reveal-layout" />
+            <option value="$PROJECT_DIR$/simulation" />
+            <option value="$PROJECT_DIR$/simulation/api" />
+            <option value="$PROJECT_DIR$/simulation/impl" />
           </set>
         </option>
       </GradleProjectSettings>

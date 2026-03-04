@@ -6,6 +6,7 @@ import com.calmperson.local_storage.api.file.FileReader
 import com.calmperson.local_storage.api.file.FileWriter
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.impl.processor.SpatialGridProcessorImpl
+import com.calmperson.spatial_grid.impl.processor.metric.SpatialGridProcessorMetricBroadcast
 import com.calmperson.spatial_grid.impl.repository.SpatialGridInstanceLocalRepository
 
 object SpatialGridManagerFactory {
@@ -16,11 +17,14 @@ object SpatialGridManagerFactory {
         fileReader: FileReader,
         fileWriter: FileWriter
     ): SpatialGridManager {
+        val processorMetricBroadcast = SpatialGridProcessorMetricBroadcast()
         val processor = SpatialGridProcessorImpl(
             offRenderGlContextExecutor = offRenderGlContextExecutor,
-            glObjectAllocator = glObjectAllocator
+            glObjectAllocator = glObjectAllocator,
+            metricBroadcast = processorMetricBroadcast
         )
         return SpatialGridManagerImpl(
+            processorMetricBroadcast = processorMetricBroadcast,
             spatialGridProcessor = processor,
             glObjectAllocator = glObjectAllocator,
             repository = SpatialGridInstanceLocalRepository(

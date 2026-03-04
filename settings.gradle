@@ -28,18 +28,20 @@ rootProject.name = "CellularAutomaton"
 include ':app'
 include ':data'
 
+include ':simulation:impl'
+include ':simulation:api'
+
+include ':cellular-engine:rule:api'
+include ':cellular-engine:rule:impl'
+
 include ':cellular-engine:layout:api'
 include ':cellular-engine:layout:impl'
 include ':cellular-engine:layout:dynamic-tree:api'
 include ':cellular-engine:layout:dynamic-tree:impl'
 
-include ':cellular-engine:simulation:api'
-include ':cellular-engine:simulation:impl'
-include ':cellular-engine:simulation:metrics:api'
-include ':cellular-engine:simulation:metrics:impl'
-
 include ':cellular-engine:spatial-grid:api'
 include ':cellular-engine:spatial-grid:impl'
+include ':cellular-engine:spatial-grid:initial-content'
 
 include ':cellular-engine:render:api'
 include ':cellular-engine:render:impl'
@@ -59,18 +61,17 @@ include ':cellular-engine:triple-buffer'
 include ':cellular-engine:uint8-buffer:api'
 include ':cellular-engine:uint8-buffer:impl'
 
+project(':cellular-engine:rule:api').projectDir = new File('cellular-engine/rule/api')
+project(':cellular-engine:rule:impl').projectDir = new File('cellular-engine/rule/impl')
+
 project(':cellular-engine:layout:api').projectDir = new File('cellular-engine/layout/api')
 project(':cellular-engine:layout:impl').projectDir = new File('cellular-engine/layout/impl')
 project(':cellular-engine:layout:dynamic-tree:api').projectDir = new File('cellular-engine/layout/dynamic-tree/api')
 project(':cellular-engine:layout:dynamic-tree:impl').projectDir = new File('cellular-engine/layout/dynamic-tree/impl')
 
-project(':cellular-engine:simulation:api').projectDir = new File('cellular-engine/simulation/api')
-project(':cellular-engine:simulation:impl').projectDir = new File('cellular-engine/simulation/impl')
-project(':cellular-engine:simulation:metrics:api').projectDir = new File('cellular-engine/simulation/metrics/api')
-project(':cellular-engine:simulation:metrics:impl').projectDir = new File('cellular-engine/simulation/metrics/impl')
-
 project(':cellular-engine:spatial-grid:api').projectDir = new File('cellular-engine/spatial-grid/api')
 project(':cellular-engine:spatial-grid:impl').projectDir = new File('cellular-engine/spatial-grid/impl')
+project(':cellular-engine:spatial-grid:initial-content').projectDir = new File('cellular-engine/spatial-grid/initial-content')
 
 project(':cellular-engine:render:api').projectDir = new File('cellular-engine/render/api')
 project(':cellular-engine:render:impl').projectDir = new File('cellular-engine/render/impl')
@@ -99,3 +100,4 @@ project(':presentation:arc-fab-menu').projectDir = new File('presentation/arc-fa
 project(':presentation:reveal-layout').projectDir = new File('presentation/reveal-layout')
 project(':presentation:directional-slider').projectDir = new File('presentation/directional-slider')
 project(':presentation:cellular-field-fragment').projectDir = new File('presentation/cellular-field-fragment')
+

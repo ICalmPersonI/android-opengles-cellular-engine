@@ -4,15 +4,14 @@ package com.calmperson.di
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
-import com.calmperson.metrics.impl.CellStateCounterImpl
 import com.calmperson.impl.gl.allocator.GlObjectAllocatorImpl
 import com.calmperson.impl.gl.camera.OrthographicCameraFactory
 import com.calmperson.impl.gl.executor.OffRenderGlContextExecutorImpl
 import com.calmperson.impl.gl.executor.OnRenderGlContextExecutorImpl
-import com.calmperson.layout.api.SimulationBoundsManager
+import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.layout.dynamic_tree.impl.DynamicTreeImpl
 import com.calmperson.layout.dynamic_tree.impl.PlacementResolverImpl
-import com.calmperson.layout.impl.simulation_bounds.SimulationBoundsManagerFactory
+import com.calmperson.layout.impl.spatial_grid_bounds.SpatialGridBoundsManagerFactory
 import com.calmperson.local_storage.api.file.FileReader
 import com.calmperson.local_storage.api.file.FileWriter
 import com.calmperson.local_storage.impl.FileReaderImpl
@@ -20,10 +19,8 @@ import com.calmperson.local_storage.impl.FileWriterImpl
 import com.calmperson.render.RenderThreadImpl
 import com.calmperson.render.api.RenderThread
 import com.calmperson.render.native_ops.impl.TextBuilderImpl
-import com.calmperson.simulation.api.simulation.rule.RuleBuilder
-import com.calmperson.simulation.impl.rule.RuleBuilderImpl
-import com.calmperson.simulation.api.simulation.SimulationManager
-import com.calmperson.simulation.impl.SimulationManagerFactory
+import com.calmperson.rule.api.RuleBuilder
+import com.calmperson.rule.impl.RuleBuilderImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 import dagger.Module
@@ -38,25 +35,11 @@ class CellularEngineModule {
 
     @Singleton
     @Provides
-    fun provideSimulationManager(
-        spatialGridManager: SpatialGridManager,
-        simulationBoundsManager: SimulationBoundsManager
-    ): SimulationManager {
-        return SimulationManagerFactory.create(
-            simulationBoundsManager = simulationBoundsManager,
-            spatialGridManager = spatialGridManager,
-            cellStateCounter = CellStateCounterImpl()
-
-        )
-    }
-
-    @Singleton
-    @Provides
-    fun provideSimulationBoundsManager(
+    fun provideSpatialGridBoundsManager(
         fileReader: FileReader,
         fileWriter: FileWriter
-    ): SimulationBoundsManager {
-        return SimulationBoundsManagerFactory.create(
+    ): SpatialGridBoundsManager {
+        return SpatialGridBoundsManagerFactory.create(
             dynamicTree = DynamicTreeImpl(),
             placementResolver = PlacementResolverImpl(),
             fileReader = fileReader,
@@ -66,7 +49,7 @@ class CellularEngineModule {
 
     @Singleton
     @Provides
-    fun provideSpatialGridController(
+    fun provideSpatialGridManager(
         offRenderGlContextExecutor: OffRenderGlContextExecutor,
         glObjectAllocator: GlObjectAllocator,
         fileReader: FileReader,
@@ -121,7 +104,8 @@ class CellularEngineModule {
     fun provideRenderThread(
         glContextExecutor: OnRenderGlContextExecutor,
         glObjectAllocator: GlObjectAllocator,
-        simulationManager: SimulationManager
+        spatialGridManager: SpatialGridManager,
+        spatialGridBoundsManager: SpatialGridBoundsManager,
     ): RenderThread {
         return RenderThreadImpl(
             glContextExecutor = glContextExecutor,
@@ -129,7 +113,8 @@ class CellularEngineModule {
             orthographicCamera = OrthographicCameraFactory.create(),
             debugInfoCamera = OrthographicCameraFactory.create(),
             textBuilder = TextBuilderImpl(),
-            simulationProvider = simulationManager,
+            spatialGridInstanceProvider = spatialGridManager,
+            spatialGridBoundsProvider = spatialGridBoundsManager
         )
     }
 

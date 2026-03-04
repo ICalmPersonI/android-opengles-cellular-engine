@@ -7,10 +7,11 @@ import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.api.gl.texture.Texture
-import com.calmperson.layout.api.SimulationBounds
+import com.calmperson.layout.api.SpatialGridBounds
+import com.calmperson.layout.api.SpatialGridBoundsProvider
 import com.calmperson.render.api.RenderThread
 import com.calmperson.render.native_ops.api.TextBuilder
-import com.calmperson.simulation.api.simulation.SimulationProvider
+import com.calmperson.spatial_grid.api.SpatialGridInstanceProvider
 import com.calmperson.spatial_grid.api.tile.TileSize
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
@@ -28,7 +29,8 @@ class RenderThreadImpl(
 
     private val textBuilder: TextBuilder,
 
-    private val simulationProvider: SimulationProvider
+    private val spatialGridInstanceProvider: SpatialGridInstanceProvider,
+    private val spatialGridBoundsProvider: SpatialGridBoundsProvider,
 ) : RenderThread {
 
     private companion object {
@@ -50,19 +52,19 @@ class RenderThreadImpl(
         )
     )
 
-    private val simulationRenderer = SimulationRenderer(
+    private val spatialGridRenderer = SpatialGridRenderer(
         unitQuad = glObjectAllocator.createUnitQuad(),
         shaderProgram = loadShaderProgram(
-            vertexPath = "/shaders/simulation_region_vertex.glsl",
-            fragmentPath = "/shaders/simulation_region_fragment.glsl"
+            vertexPath = "/shaders/spatial_grid_region_vertex.glsl",
+            fragmentPath = "/shaders/spatial_grid_region_fragment.glsl"
         )
     )
 
-    private val simulationFrameRenderer = SimulationFrameRenderer(
+    private val spatialGridFrameRenderer = SpatialGridFrameRenderer(
         rectFrame = glObjectAllocator.createRectFrame(),
         shaderProgram = loadShaderProgram(
-            vertexPath = "/shaders/simulation_frame_vertex.glsl",
-            fragmentPath = "/shaders/simulation_frame_fragment.glsl"
+            vertexPath = "/shaders/spatial_grid_frame_vertex.glsl",
+            fragmentPath = "/shaders/spatial_grid_frame_fragment.glsl"
         )
     )
 
@@ -74,11 +76,11 @@ class RenderThreadImpl(
         )
     )
 
-    private val simulationInputBufferRenderer = SimulationInputBufferRenderer(
+    private val spatialGridInputBufferRenderer = SpatialGridInputBufferRenderer(
         unitQuad = glObjectAllocator.createUnitQuad(),
         shaderProgram = loadShaderProgram(
-            vertexPath = "/shaders/simulation_region_vertex.glsl",
-            fragmentPath = "/shaders/simulation_region_fragment.glsl"
+            vertexPath = "/shaders/spatial_grid_region_vertex.glsl",
+            fragmentPath = "/shaders/spatial_grid_region_fragment.glsl"
         ),
         texture = glObjectAllocator.createTexture(
             TILE_SIZE.size, TILE_SIZE.size,
@@ -106,7 +108,7 @@ class RenderThreadImpl(
 
     private var frameTimeMs: Long = 0
 
-    private var isSimulationFramesEnabled = true
+    private var isSpatialGridFramesEnabled = true
 
     override fun start() {
         isRunning.set(true)
@@ -118,18 +120,18 @@ class RenderThreadImpl(
                     gl3.glClear()
 
                     val visibleTilesBounds = orthographicCamera.getVisibleTiles(TILE_SIZE.size)
-                    val visibleSimulations = simulationProvider.simulationBoundsProvider.get(visibleTilesBounds)
+                    val visibleGrids = spatialGridBoundsProvider.get(visibleTilesBounds)
 
-                    drawSimulations(visibleSimulations)
-                    drawSimulationInputBuffers(visibleTilesBounds, visibleSimulations)
-                    if (isSimulationFramesEnabled) {
-                        drawSimulationFrames(visibleSimulations, Color.WHITE)
+                    drawSpatialGrid(visibleGrids)
+                    drawSpatialGridInputBuffers(visibleTilesBounds, visibleGrids)
+                    if (isSpatialGridFramesEnabled) {
+                        drawSpatialGridFrames(visibleGrids, Color.WHITE)
                     }
                     proceduralGridRenderer.draw(orthographicCamera, Color.WHITE, TILE_SIZE.size)
 
                     drawDebugInfo(Color.WHITE)
 
-                    swapBuffers(visibleSimulations)
+                    swapBuffers(visibleGrids)
 
                     orthographicCamera.update()
                     debugInfoCamera.update()
@@ -152,8 +154,8 @@ class RenderThreadImpl(
             orthographicCamera.destroy()
             debugInfoCamera.destroy()
 
-            simulationRenderer.dispose()
-            simulationFrameRenderer.dispose()
+            spatialGridRenderer.dispose()
+            spatialGridFrameRenderer.dispose()
             proceduralGridRenderer.dispose()
             textRenderer.dispose()
         }
@@ -185,12 +187,12 @@ class RenderThreadImpl(
         orthographicCamera.setPosition(x.toFloat(), y.toFloat())
     }
 
-    override suspend fun disableSimulationFrames() = withContext(glContextExecutor.dispatcher) {
-        isSimulationFramesEnabled = false
+    override suspend fun disableSpatialGridFrames() = withContext(glContextExecutor.dispatcher) {
+        isSpatialGridFramesEnabled = false
     }
 
-    override suspend fun enableSimulationFrames() = withContext(glContextExecutor.dispatcher) {
-        isSimulationFramesEnabled = true
+    override suspend fun enableSpatialGridFrames() = withContext(glContextExecutor.dispatcher) {
+        isSpatialGridFramesEnabled = true
     }
 
     override suspend fun zoom(scaleFactor: Float): Unit = withContext(glContextExecutor.dispatcher) {
@@ -201,39 +203,39 @@ class RenderThreadImpl(
         return@withContext orthographicCamera.getZoom()
     }
 
-    private suspend fun drawSimulations(visibleSimulations: List<SimulationBounds>) {
-        for (bounds in visibleSimulations) {
-            val simulation = simulationProvider.get(bounds.id) ?: continue
+    private suspend fun drawSpatialGrid(visibleGrids: List<SpatialGridBounds>) {
+        for (bounds in visibleGrids) {
+            val spatialGridInstance = spatialGridInstanceProvider.get(bounds.id) ?: continue
 
-            val cellStateColorTable = simulation.spatialGridInstance.cellStateColorTable
+            val cellStateColorTable = spatialGridInstance.cellStateColorTable
             val colors = cellStateColorTable.getColors()
             lookupColorTexture.updateColorLookupTexture(colors)
 
-            val tripleBuffer = simulation.spatialGridInstance.tripleBuffer
+            val tripleBuffer = spatialGridInstance.tripleBuffer
             val active = tripleBuffer.getActiveBuffer()
-            simulationRenderer.draw(bounds, active, orthographicCamera, lookupColorTexture, TILE_SIZE.size)
+            spatialGridRenderer.draw(bounds, active, orthographicCamera, lookupColorTexture, TILE_SIZE.size)
         }
 
     }
 
-    private suspend fun drawSimulationInputBuffers(visibleTileBounds: IntArray, visibleSimulations: List<SimulationBounds>) {
-        for (bounds in visibleSimulations) {
-            val simulation = simulationProvider.get(bounds.id) ?: continue
+    private suspend fun drawSpatialGridInputBuffers(visibleTileBounds: IntArray, visibleGrids: List<SpatialGridBounds>) {
+        for (bounds in visibleGrids) {
+            val spatialGridInstance = spatialGridInstanceProvider.get(bounds.id) ?: continue
 
-            val cellStateColorTable = simulation.spatialGridInstance.cellStateColorTable
+            val cellStateColorTable = spatialGridInstance.cellStateColorTable
             val colors = cellStateColorTable.getColors()
             lookupColorTexture.updateColorLookupTexture(colors)
 
-            val tripleBuffer = simulation.spatialGridInstance.inputTripleBuffer
+            val tripleBuffer = spatialGridInstance.inputTripleBuffer
             val active = tripleBuffer.getActiveBuffer()
-            simulationInputBufferRenderer.draw(visibleTileBounds, bounds, orthographicCamera, active, lookupColorTexture, TILE_SIZE)
+            spatialGridInputBufferRenderer.draw(visibleTileBounds, bounds, orthographicCamera, active, lookupColorTexture, TILE_SIZE)
         }
 
     }
 
-    private suspend fun drawSimulationFrames(visibleSimulations: List<SimulationBounds>, lineColor: Color) {
-        for (bounds in visibleSimulations) {
-            simulationFrameRenderer.draw(bounds, orthographicCamera, lineColor, TILE_SIZE.size)
+    private suspend fun drawSpatialGridFrames(visibleGrids: List<SpatialGridBounds>, lineColor: Color) {
+        for (bounds in visibleGrids) {
+            spatialGridFrameRenderer.draw(bounds, orthographicCamera, lineColor, TILE_SIZE.size)
         }
     }
 
@@ -249,12 +251,12 @@ class RenderThreadImpl(
         textRenderer.draw("y: " + orthographicCamera.getPositionY(), x, y - 160f, DEBUG_INFO_SCALE, debugInfoCamera, color)
     }
 
-    private suspend fun swapBuffers(visibleSimulations: List<SimulationBounds>) {
-        for (bounds in visibleSimulations) {
-            val simulation = simulationProvider.get(bounds.id) ?: continue
+    private suspend fun swapBuffers(visibleGrids: List<SpatialGridBounds>) {
+        for (bounds in visibleGrids) {
+            val spatialGridInstance = spatialGridInstanceProvider.get(bounds.id) ?: continue
 
-            simulation.spatialGridInstance.tripleBuffer.swap()
-            simulation.spatialGridInstance.inputTripleBuffer.swap()
+            spatialGridInstance.tripleBuffer.swap()
+            spatialGridInstance.inputTripleBuffer.swap()
         }
     }
 

@@ -41,6 +41,8 @@ kotlin {
 
 dependencies {
 
+    implementation project(':cellular-engine:rule:api')
+    implementation project(':cellular-engine:rule:impl')
     implementation project(':cellular-engine:layout:api')
     implementation project(':cellular-engine:layout:impl')
     implementation project(":cellular-engine:layout:dynamic-tree:api")
@@ -53,10 +55,6 @@ dependencies {
     implementation project(':cellular-engine:render:impl')
     implementation project(':cellular-engine:render:native-ops:api')
     implementation project(':cellular-engine:render:native-ops:impl')
-    implementation project(':cellular-engine:simulation:api')
-    implementation project(':cellular-engine:simulation:impl')
-    implementation project(':cellular-engine:simulation:metrics:api')
-    implementation project(':cellular-engine:simulation:metrics:impl')
     implementation project(":cellular-engine:spatial-grid:api")
     implementation project(":cellular-engine:spatial-grid:impl")
     implementation project(':cellular-engine:triple-buffer')

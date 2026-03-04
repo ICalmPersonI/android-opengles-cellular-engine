@@ -44,12 +44,13 @@ kotlin {
 
 
 dependencies {
-    implementation project(':cellular-engine:android:di')
+    implementation project(':simulation:api')
+    implementation project(':simulation:impl')
 
-    implementation project(':cellular-engine:local-storage:api')
-    implementation project(':cellular-engine:simulation:api')
-    implementation project(':cellular-engine:layout:api')
-    implementation project(':cellular-engine:spatial-grid:api')
+    implementation project(':cellular-engine:rule:api')
+
+    implementation project(':cellular-engine:spatial-grid:initial-content')
+
     implementation project(':cellular-engine:render:api')
     implementation project(':cellular-engine:gl:api')
 

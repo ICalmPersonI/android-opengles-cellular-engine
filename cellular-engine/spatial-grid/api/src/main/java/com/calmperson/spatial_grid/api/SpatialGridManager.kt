@@ -1,11 +1,14 @@
 package com.calmperson.spatial_grid.api
 
+import com.calmperson.api.gl.off_render_processor.metric.OffRenderProcessorMetricBroadcast
+import com.calmperson.initial_content.InitialContent
 import com.calmperson.spatial_grid.api.tile.TileSize
-import com.calmperson.uint8_buffer.api.Uint8Buffer
 import kotlinx.coroutines.CompletableDeferred
 import java.io.File
 
 interface SpatialGridManager : SpatialGridInstanceProvider {
+
+    val processorMetricBroadcast: OffRenderProcessorMetricBroadcast
 
     suspend fun create(
         id: Long,
@@ -16,12 +19,12 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
     suspend fun startRepeatableComputeTask(id: Long, fragmentShader: String, tileSize: TileSize,  afterEnd: (Long) -> Unit)
     suspend fun stopRepeatableTask(id: Long)
     suspend fun isRepeatableTaskActive(id: Long): Boolean
-    suspend fun <T> requestUint8Buffer(id: Long, result: suspend (Uint8Buffer) -> T): CompletableDeferred<T>?
+    suspend fun requestByteArray(id: Long, result: suspend (ByteArray) -> ByteArray): CompletableDeferred<ByteArray>?
     suspend fun applyInputBuffer(id: Long)
     suspend fun scaleSpatialGridProcessorDelay(scaleFactor: Float)
     suspend fun putCells(
         id: Long, centerX: Int, centerY: Int,
-        cellState: Byte, radius: Int
+        cellStateId: UByte, radius: Int
     ): Boolean
 
     suspend fun load(id: Long, dir: File)

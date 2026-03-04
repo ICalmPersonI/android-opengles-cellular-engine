@@ -1,19 +1,20 @@
 package com.calmperson.spatial_grid.impl.manager
 
 import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.off_render_processor.metric.OffRenderProcessorMetricBroadcast
 import com.calmperson.local_storage.api.repository.LocalRepository
-import com.calmperson.spatial_grid.api.InitialContent
+import com.calmperson.initial_content.InitialContent
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.impl.processor.SpatialGridProcessor
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.spatial_grid.impl.instance.InitialContentImpl.createBuffer
 import com.calmperson.spatial_grid.impl.instance.SpatialGridInstanceImpl
-import com.calmperson.uint8_buffer.api.Uint8Buffer
 import kotlinx.coroutines.CompletableDeferred
 import java.io.File
 
 internal class SpatialGridManagerImpl(
+    override val processorMetricBroadcast: OffRenderProcessorMetricBroadcast,
     private val spatialGridProcessor: SpatialGridProcessor,
     private val repository: LocalRepository<SpatialGridInstanceImpl>,
     private val glObjectAllocator: GlObjectAllocator
@@ -70,12 +71,14 @@ internal class SpatialGridManagerImpl(
         return spatialGridProcessor.isRepeatableTaskActive(spatialGridInstance)
     }
 
-    override suspend fun <T> requestUint8Buffer(
+    override suspend fun requestByteArray(
         id: Long,
-        result: suspend (Uint8Buffer) -> T
-    ): CompletableDeferred<T>? {
+        result: suspend (ByteArray) -> ByteArray
+    ): CompletableDeferred<ByteArray>? {
         val spatialGridInstance = repository.get(id) ?: return null
-        return spatialGridProcessor.requestUint8Buffer(spatialGridInstance, result)
+        return spatialGridProcessor.requestUint8Buffer(spatialGridInstance) { buffer ->
+            result.invoke(buffer.toByteArray())
+        }
     }
 
     override suspend fun applyInputBuffer(id: Long) {
@@ -91,7 +94,7 @@ internal class SpatialGridManagerImpl(
 
     override suspend fun putCells(
         id: Long, centerX: Int, centerY: Int,
-        cellState: Byte, radius: Int
+        cellStateId: UByte, radius: Int
     ): Boolean {
         val spatialGridInstance = repository.get(id) ?: return false
 
@@ -106,7 +109,7 @@ internal class SpatialGridManagerImpl(
         while (y <= endY) {
             var x = startX
             while (x <= endX) {
-                back.put(x, y,cellState)
+                back.put(x, y,cellStateId)
                 x++
             }
             y++

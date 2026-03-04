@@ -9,8 +9,11 @@ import java.util.UUID
 abstract class OffRenderProcessorTask(
     val id: UUID,
     protected var fence: Fence? = null,
-    protected var startTimestamp: Long? = null,
+    protected var _startTimestamp: Long? = null,
 ) {
+
+    val startTimestamp: Long?
+        get() = _startTimestamp
 
     abstract suspend fun begin(fbo: FrameBufferObject, fullscreenQuad: FullscreenQuad, gl3: Gl3, fenceFactory: () -> (Fence))
 

@@ -49,7 +49,7 @@ internal class SpatialGridInputBufferImpl(
         }
     }
 
-    override fun put(x: Int, y: Int, value: Byte) {
+    override fun put(x: Int, y: Int, value: UByte) {
         if (x < 0 || x >= width || y < 0 || y >= height) return
 
         val tileX = x shr tileSize.log2
@@ -64,7 +64,7 @@ internal class SpatialGridInputBufferImpl(
 
         val cellIndex = (cellY shl tileSize.log2) + cellX
 
-        tile[cellIndex] = value
+        tile[cellIndex] = value.toByte()
     }
 
     fun copy(to: SpatialGridInputBufferImpl) {
@@ -87,7 +87,7 @@ internal class SpatialGridInputBufferImpl(
     }
 
     private fun createTile(): ByteArray {
-        return ByteArray(tileSize.flatSize) { i -> CellStateColorTable.EMPTY_CELL_COLOR_ID.toByte() }
+        return ByteArray(tileSize.flatSize) { CellStateColorTable.EMPTY_CELL_COLOR_ID.toByte() }
     }
 
 }

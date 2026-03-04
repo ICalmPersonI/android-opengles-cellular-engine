@@ -124,7 +124,7 @@ internal class SpatialGridImpl(
         filterTileShaderProgram.bind()
         filterTileShaderProgram.setUniform1i(U_TILE, 0)
         filterTileShaderProgram.setUniform1i(U_FILTER_MASK, 1)
-        filterTileShaderProgram.setUniform1ui(U_EMPTY_CELL_VALUE, CellStateColorTable.EMPTY_CELL_COLOR_ID)
+        filterTileShaderProgram.setUniform1ui(U_EMPTY_CELL_VALUE, CellStateColorTable.EMPTY_CELL_COLOR_ID.toInt())
 
         gl3.glViewport(0f, 0f, tileSize.size.toFloat(), tileSize.size.toFloat())
         fullscreenQuad.draw()
