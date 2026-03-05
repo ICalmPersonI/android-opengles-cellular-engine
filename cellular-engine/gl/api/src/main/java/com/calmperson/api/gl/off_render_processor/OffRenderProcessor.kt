@@ -6,7 +6,6 @@ import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.fence.Fence
 import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.geomenty.FullscreenQuad
-import com.calmperson.api.gl.off_render_processor.metric.OffRenderProcessorMetricBroadcast
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTaskQueue
 import kotlinx.coroutines.Job
@@ -18,7 +17,6 @@ import java.util.UUID
 
 abstract class OffRenderProcessor(
     private val glContextExecutor: OffRenderGlContextExecutor,
-    private val metricBroadcast: OffRenderProcessorMetricBroadcast,
     glObjectAllocator: GlObjectAllocator,
 ) {
 
@@ -54,8 +52,7 @@ abstract class OffRenderProcessor(
             fullscreenQuad = fullscreenQuad,
             fbo = fbo,
             gl3 = gl3,
-            fenceFactory = fenceFactory,
-            metricBroadcast = metricBroadcast
+            fenceFactory = fenceFactory
         )
     }
 

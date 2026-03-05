@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:id="@+id/cellular_field_fragment_container"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <SurfaceView
+            android:id="@+id/surface_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clickable="true"
+            android:focusable="true"/>
+
+    </FrameLayout>
+
+    <com.calmperson.reveal_layout.RevealLayout
+        android:id="@+id/cell_brush_size_slider_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="60dp"
+        android:layout_marginEnd="60dp"
+        app:layout_orientation="bottom"
+        tools:ignore="MissingConstraints">
+
+        <com.calmperson.directional_slider.DirectionalSlider
+            android:id="@+id/cell_brush_size_slider"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            app:cornerRadius="40dp"
+            app:direction="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:step="1"
+            app:valueFrom="1"
+            app:valueTo="10" />
+
+
+    </com.calmperson.reveal_layout.RevealLayout>
+
+    <com.calmperson.reveal_layout.RevealLayout
+        android:id="@+id/update_rate_slider_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_orientation="top"
+        tools:ignore="MissingConstraints">
+
+        <com.calmperson.directional_slider.DirectionalSlider
+            android:id="@+id/update_rate_slider"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            app:cornerRadius="40dp"
+            app:direction="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:step="1"
+            app:valueFrom="1"
+            app:valueTo="20" />
+
+
+    </com.calmperson.reveal_layout.RevealLayout>
+
+    <com.calmperson.arc_fab_menu.ArcFabMenu
+        android:id="@+id/field_interaction_arc_fab_menu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingEnd="10dp"
+        android:paddingBottom="10dp"
+        app:arcPosition="left"
+        app:buttonSize="56dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <com.calmperson.arc_fab_menu.ArcFabMenu
+        android:id="@+id/tools_arc_fab_menu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="10dp"
+        android:paddingBottom="10dp"
+        app:arcPosition="right"
+        app:buttonSize="56dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

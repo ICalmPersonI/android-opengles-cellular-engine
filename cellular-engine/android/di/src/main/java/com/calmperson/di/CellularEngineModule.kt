@@ -19,8 +19,6 @@ import com.calmperson.local_storage.impl.FileWriterImpl
 import com.calmperson.render.RenderThreadImpl
 import com.calmperson.render.api.RenderThread
 import com.calmperson.render.native_ops.impl.TextBuilderImpl
-import com.calmperson.rule.api.RuleBuilder
-import com.calmperson.rule.impl.RuleBuilderImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 import dagger.Module
@@ -61,12 +59,6 @@ class CellularEngineModule {
             fileReader = fileReader,
             fileWriter = fileWriter
         )
-    }
-
-    @Singleton
-    @Provides
-    fun ruleBuilder(): RuleBuilder {
-        return RuleBuilderImpl()
     }
 
     @Singleton

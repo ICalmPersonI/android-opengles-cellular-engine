@@ -1,15 +1,10 @@
 package com.calmperson.spatial_grid.api
 
-import com.calmperson.api.gl.off_render_processor.metric.OffRenderProcessorMetricBroadcast
-import com.calmperson.initial_content.InitialContent
 import com.calmperson.spatial_grid.api.tile.TileSize
 import kotlinx.coroutines.CompletableDeferred
 import java.io.File
 
 interface SpatialGridManager : SpatialGridInstanceProvider {
-
-    val processorMetricBroadcast: OffRenderProcessorMetricBroadcast
-
     suspend fun create(
         id: Long,
         tileSize: TileSize, widthInTiles: Int, heightInTiles: Int,

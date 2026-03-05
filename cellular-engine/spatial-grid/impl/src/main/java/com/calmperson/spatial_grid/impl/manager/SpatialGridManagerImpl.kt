@@ -1,9 +1,8 @@
 package com.calmperson.spatial_grid.impl.manager
 
 import com.calmperson.api.gl.allocator.GlObjectAllocator
-import com.calmperson.api.gl.off_render_processor.metric.OffRenderProcessorMetricBroadcast
 import com.calmperson.local_storage.api.repository.LocalRepository
-import com.calmperson.initial_content.InitialContent
+import com.calmperson.spatial_grid.api.InitialContent
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.impl.processor.SpatialGridProcessor
 import com.calmperson.spatial_grid.api.SpatialGridInstance
@@ -14,7 +13,6 @@ import kotlinx.coroutines.CompletableDeferred
 import java.io.File
 
 internal class SpatialGridManagerImpl(
-    override val processorMetricBroadcast: OffRenderProcessorMetricBroadcast,
     private val spatialGridProcessor: SpatialGridProcessor,
     private val repository: LocalRepository<SpatialGridInstanceImpl>,
     private val glObjectAllocator: GlObjectAllocator

@@ -3,7 +3,6 @@ package com.calmperson.spatial_grid.impl.processor
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
-import com.calmperson.api.gl.off_render_processor.metric.OffRenderProcessorMetricBroadcast
 import com.calmperson.spatial_grid.impl.processor.task.ApplyInputBufferTask
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.spatial_grid.impl.instance.SpatialGridInstanceImpl
@@ -19,9 +18,8 @@ import java.util.concurrent.ConcurrentHashMap
 
 internal class SpatialGridProcessorImpl(
     private val glObjectAllocator: GlObjectAllocator,
-    metricBroadcast: OffRenderProcessorMetricBroadcast,
     offRenderGlContextExecutor: OffRenderGlContextExecutor,
-) : OffRenderProcessor(offRenderGlContextExecutor, metricBroadcast, glObjectAllocator), SpatialGridProcessor {
+) : OffRenderProcessor(offRenderGlContextExecutor, glObjectAllocator), SpatialGridProcessor {
 
     private val repeatableTasks = ConcurrentHashMap<Long, UUID>()
 

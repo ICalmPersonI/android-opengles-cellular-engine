@@ -44,7 +44,7 @@ kotlin {
 
 dependencies {
 
-    implementation project(':presentation:cellular-field-fragment')
+    implementation project(':cellular-field:cellular-field-fragment')
 
     implementation libs.androidx.core.ktx
     implementation libs.androidx.appcompat

@@ -1,0 +1,22 @@
+package com.calmperson.simulation.impl
+
+import com.calmperson.rule.Rule
+import com.calmperson.simulation.api.Simulation
+import com.calmperson.simulation.impl.statistics.SimulationStatistics
+import com.calmperson.simulation.impl.statistics.SimulationStatisticsBroadcastImpl
+
+internal class SimulationImpl(
+    override val id: Long,
+    override val statisticsBroadcast: SimulationStatisticsBroadcastImpl,
+    val statistics: SimulationStatistics,
+    private var _rule: Rule,
+) : Simulation {
+
+    companion object {
+        private val TAG = SimulationImpl::class.simpleName
+    }
+
+    override val rule: Rule
+        get() = _rule
+
+}
