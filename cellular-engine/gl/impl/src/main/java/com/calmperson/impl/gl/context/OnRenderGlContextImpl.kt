@@ -12,34 +12,34 @@ internal class OnRenderGlContextImpl : NativeObjectImpl, OnRenderGlContext {
     }
 
     constructor() {
-        this.handle = create()
-        assertCreation()
+        val handle = create()
+        setHandle(handle)
     }
 
     override suspend fun initialize() {
         assertUseAfterFree()
-        initialize(handle)
+        initialize(getHandle())
     }
 
     override suspend fun setSurface(surface: Any) {
         assertUseAfterFree()
-        setSurface(handle, surface)
+        setSurface(getHandle(), surface)
     }
 
     override suspend fun eglSwapBuffers() {
         assertUseAfterFree()
-        eglSwapBuffers(handle)
+        eglSwapBuffers(getHandle())
     }
 
     override suspend fun makeContextCurrent() {
         assertUseAfterFree()
-        makeContextCurrent(handle)
+        makeContextCurrent(getHandle())
     }
 
     override fun destroy() {
-        assertUseAfterFree()
-        destroy(handle)
-        handle = 0L
+        onDestroy { handle ->
+            destroy(handle)
+        }
     }
 
     private external fun initialize(handle: Long)

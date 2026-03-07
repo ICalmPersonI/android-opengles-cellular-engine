@@ -9,7 +9,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CellularFieldFragmentViewModel @Inject constructor(
-    private val simulationManager: SimulationManager
+    val simulationManager: SimulationManager
 ) : ViewModel() {
 
     companion object {
@@ -24,10 +24,6 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     suspend fun getSimulation(id: Long): Simulation? {
         return simulationManager.get(id)
-    }
-
-    fun updateStatistic(id: Long, genDuration: Int) {
-        simulationManager.updateStatistic(id, genDuration, null)
     }
 
     suspend fun createSimulation(rule: Rule): Long {

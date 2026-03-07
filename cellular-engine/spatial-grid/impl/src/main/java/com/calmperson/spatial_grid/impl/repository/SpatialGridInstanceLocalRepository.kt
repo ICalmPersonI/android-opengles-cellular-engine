@@ -1,13 +1,16 @@
 package com.calmperson.spatial_grid.impl.repository
 
 import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.local_storage.api.repository.LocalRepository
 import com.calmperson.spatial_grid.impl.instance.SpatialGridInstanceImpl
-import com.calmperson.spatial_grid.impl.processor.SpatialGridProcessor
 import com.calmperson.local_storage.api.file.FileWriter
 import com.calmperson.local_storage.api.file.FileReader
 import com.calmperson.spatial_grid.api.tile.TileSize
+import com.calmperson.spatial_grid.impl.processor.task.ApplyUint8BufferTask
+import com.calmperson.spatial_grid.impl.processor.task.RequestUint8BufferTask
 import com.calmperson.uint8_buffer.api.Uint8Buffer
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -17,10 +20,11 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.File
 import org.tinylog.kotlin.Logger
+import java.util.UUID
 
 internal class SpatialGridInstanceLocalRepository(
     override val version: Int,
-    private val spatialGridProcessor: SpatialGridProcessor,
+    private val offRenderProcessor: OffRenderProcessor,
     private val glObjectAllocator: GlObjectAllocator,
     fileWriter: FileWriter,
     fileReader: FileReader
@@ -71,7 +75,7 @@ internal class SpatialGridInstanceLocalRepository(
         if (instance.saveMetaData(dir)) return false
         if (instance.saveCellStateColorTableContent(dir)) return false
 
-        if (spatialGridProcessor.requestUint8Buffer(instance) { buffer ->
+        if (requestUint8Buffer(instance) { buffer ->
             withContext(Dispatchers.IO) {
                 saveSpatialGridContent(id, buffer, dir)
             }
@@ -104,7 +108,7 @@ internal class SpatialGridInstanceLocalRepository(
             cellStateColorTableContent = cellColorRegistryContent
         )
 
-        spatialGridProcessor.applyUint8Buffer(instance, content)
+        applyUint8Buffer(instance, content)
 
         map[instance.id] = instance
 
@@ -176,5 +180,37 @@ internal class SpatialGridInstanceLocalRepository(
     private fun metaDataPath(id: Long, ext: String) = "${META_DATA_DIR}${File.separator}meta_data${id}.$ext"
     private fun spatialGridContentPath(id: Long, ext: String) = "${SPATIAL_GRID_CONTENT_DIR}${File.separator}content${id}.$ext"
     private fun cellStateColorTablePath(id: Long, ext: String) = "${CELL_STATE_COLOR_TABLE_DIR}${File.separator}content${id}.$ext"
+
+
+    private suspend fun applyUint8Buffer(instance: SpatialGridInstanceImpl, buffer: Uint8Buffer) {
+        val task = ApplyUint8BufferTask(
+            id = UUID.randomUUID(),
+            spatialGridTripleBuffer = instance.tripleBuffer,
+            spatialGridWriteBuffer = instance.writeBuffer,
+            buffer = buffer
+        )
+
+        val queueId = instance.id
+        offRenderProcessor.pushTask(queueId, task)
+    }
+
+    private suspend fun <T> requestUint8Buffer(
+        instance: SpatialGridInstanceImpl, result: suspend (Uint8Buffer) -> T
+    ): CompletableDeferred<T> {
+        val done = CompletableDeferred<T>()
+        val task = RequestUint8BufferTask(
+            id = UUID.randomUUID(),
+            spatialGridTripleBuffer = instance.tripleBuffer,
+            spatialGridReadBuffer = instance.readBuffer,
+            result = { buffer ->
+                done.complete(result.invoke(buffer))
+            }
+        )
+
+        val queueId = instance.id
+        offRenderProcessor.pushTask(queueId, task)
+
+        return done
+    }
 
 }

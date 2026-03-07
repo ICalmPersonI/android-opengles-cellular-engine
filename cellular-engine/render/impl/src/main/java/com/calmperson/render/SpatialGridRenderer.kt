@@ -47,7 +47,7 @@ internal class SpatialGridRenderer(
         unitQuad.draw()
     }
 
-    override suspend fun dispose() {
+    override suspend fun release() {
         shaderProgram.destroy()
         unitQuad.destroy()
     }

@@ -40,7 +40,7 @@ internal class ProceduralGridRenderer(
         fullScreenQuad.draw()
     }
 
-    override suspend fun dispose() {
+    override suspend fun release() {
         fullScreenQuad.destroy()
         shaderProgram.destroy()
     }

@@ -21,49 +21,49 @@ internal class TextureImpl(
     }
 
     override suspend fun bind() {
-        if (handle == 0L) {
+        if (!isInitialized()) {
             val maxTextureSize: Int = Gl3Impl.getMaxTextureSize()
             if (width > maxTextureSize || height > maxTextureSize) {
                 throw IllegalArgumentException("Cannot initialize texture: width or height is greater than MAX_TEXTURE_SIZE ($maxTextureSize).")
             }
-            this.handle = create(width, height, internalFormat.id, format.id)
-            assertCreation()
+            val handle = create(width, height, internalFormat.id, format.id)
+            setHandle(handle)
         }
-        bind(handle)
+        bind(getHandle())
     }
 
     override suspend fun bind(index: Int) {
-        if (handle == 0L) {
+        if (!isInitialized()) {
             val maxTextureSize: Int = Gl3Impl.getMaxTextureSize()
             if (width > maxTextureSize || height > maxTextureSize) {
                 throw IllegalArgumentException("Cannot initialize texture: width or height is greater than MAX_TEXTURE_SIZE ($maxTextureSize).")
             }
-            this.handle = create(width, height, internalFormat.id, format.id)
-            assertCreation()
+            val handle = create(width, height, internalFormat.id, format.id)
+            setHandle(handle)
         }
-        bindIndex(handle, index)
+        bindIndex(getHandle(), index)
     }
 
     override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: Uint8Buffer) {
         assertUseAfterFree()
         assertType<Uint8BufferImpl>(buffer)
-        write(handle, startX, startY, width, height, (buffer as Uint8BufferImpl).getHandle())
+        write(getHandle(), startX, startY, width, height, (buffer as Uint8BufferImpl).getHandle())
     }
 
     override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer) {
         assertUseAfterFree()
-        writeByteBuffer(handle, startX, startY, width, height, buffer)
+        writeByteBuffer(getHandle(), startX, startY, width, height, buffer)
     }
 
     override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray) {
         assertUseAfterFree()
-        writeJavaArray(handle, startX, startY, width, height, arr)
+        writeJavaArray(getHandle(), startX, startY, width, height, arr)
     }
 
     override fun destroy() {
-        assertUseAfterFree()
-        destroy(handle)
-        handle = 0L
+        onDestroy { handle ->
+            destroy(handle)
+        }
     }
 
     private external fun create(width: Int, height: Int, internalFormat: Int, format: Int): Long

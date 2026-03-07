@@ -9,5 +9,5 @@ interface SpatialGridInstance {
     val inputTripleBuffer: TripleBuffer<SpatialGridInputBuffer>
     val cellStateColorTable: CellStateColorTable
 
-    suspend fun dispose()
+    suspend fun release()
 }

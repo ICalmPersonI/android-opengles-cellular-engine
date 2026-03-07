@@ -1,0 +1,308 @@
+package com.calmperson.cellular_field_fragment
+
+import android.util.Log
+import android.view.SurfaceHolder
+import com.calmperson.api.gl.color.Color
+import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
+import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
+import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
+import com.calmperson.impl.gl.allocator.GlObjectAllocatorImpl
+import com.calmperson.impl.gl.camera.OrthographicCameraFactory
+import com.calmperson.impl.gl.executor.OffRenderGlContextExecutorImpl
+import com.calmperson.impl.gl.executor.OnRenderGlContextExecutorImpl
+import com.calmperson.impl.gl.off_render_processor.OffRenderProcessorImpl
+import com.calmperson.layout.api.SpatialGridBoundsManager
+import com.calmperson.layout.dynamic_tree.impl.DynamicTreeImpl
+import com.calmperson.layout.dynamic_tree.impl.PlacementResolverImpl
+import com.calmperson.layout.impl.spatial_grid_bounds.SpatialGridBoundsManagerFactory
+import com.calmperson.local_storage.impl.FileReaderImpl
+import com.calmperson.local_storage.impl.FileWriterImpl
+import com.calmperson.render.RenderThreadImpl
+import com.calmperson.render.api.RenderThread
+import com.calmperson.render.native_ops.impl.TextBuilderImpl
+import com.calmperson.rule.Rule
+import com.calmperson.rule.RuleBuilder
+import com.calmperson.spatial_grid.api.InitialContent
+import com.calmperson.spatial_grid.api.SpatialGridInstance
+import com.calmperson.spatial_grid.api.SpatialGridManager
+import com.calmperson.spatial_grid.api.tile.TileSize
+import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
+import kotlinx.coroutines.runBlocking
+
+class CellularFieldController(
+    private val viewModel: CellularFieldFragmentViewModel
+) {
+
+    companion object {
+        private val TAG = CellularFieldFragment::class.simpleName
+        val DEFAULT_TILE_SIZE = TileSize(256)
+    }
+
+    val simulationRuntimeController: SimulationRuntimeController?
+        get() = _simulationRuntimeController
+
+    private var onRenderGlContextExecutor: OnRenderGlContextExecutor? = null
+    private var offRenderGlContextExecutor: OffRenderGlContextExecutor? = null
+    private var offRenderProcessor: OffRenderProcessor? = null
+
+
+    private var spatialGridManager: SpatialGridManager? = null
+    private var spatialGridBoundsManager: SpatialGridBoundsManager? = null
+
+    private var renderThread: RenderThread? = null
+
+    private var _simulationRuntimeController: SimulationRuntimeController? = null
+
+
+    public fun onSurfaceCreated(holder: SurfaceHolder) {
+        onRenderGlContextExecutor = OnRenderGlContextExecutorImpl("OnRenderThread")
+        offRenderGlContextExecutor = OffRenderGlContextExecutorImpl("OffRenderThread")
+
+        val glObjectAllocator = GlObjectAllocatorImpl()
+        val fileReader = FileReaderImpl()
+        val fileWriter = FileWriterImpl()
+
+        offRenderProcessor = OffRenderProcessorImpl(
+            offRenderGlContextExecutor = offRenderGlContextExecutor!!,
+            glObjectAllocator = glObjectAllocator
+        )
+
+        spatialGridManager = SpatialGridManagerFactory.create(
+            offRenderProcessor = offRenderProcessor!!,
+            glObjectAllocator = glObjectAllocator,
+            fileReader = fileReader,
+            fileWriter = fileWriter
+        )
+
+        spatialGridBoundsManager = SpatialGridBoundsManagerFactory.create(
+            dynamicTree = DynamicTreeImpl(),
+            placementResolver = PlacementResolverImpl(),
+            fileReader = fileReader,
+            fileWriter = fileWriter
+        )
+
+        renderThread = RenderThreadImpl(
+            glContextExecutor = onRenderGlContextExecutor!!,
+            glObjectAllocator = glObjectAllocator,
+            orthographicCamera = OrthographicCameraFactory.create(),
+            debugInfoCamera = OrthographicCameraFactory.create(),
+            textBuilder = TextBuilderImpl(),
+            spatialGridInstanceProvider = spatialGridManager!!,
+            spatialGridBoundsProvider = spatialGridBoundsManager!!
+        )
+
+        _simulationRuntimeController = SimulationRuntimeController(
+            offRenderProcessor = offRenderProcessor!!,
+            spatialGridManager = spatialGridManager!!,
+            simulationManager = viewModel.simulationManager
+        )
+
+
+        onRenderGlContextExecutor!!.initialize(holder.surface)
+        offRenderGlContextExecutor!!.initialize(onRenderGlContextExecutor!!.glContext)
+
+        offRenderGlContextExecutor!!.run { load_test_data() }
+
+        renderThread!!.start()
+    }
+
+    fun onSurfaceDestroyed() {
+        onRenderGlContextExecutor?.runBlocking { renderThread?.release() }
+        offRenderGlContextExecutor?.runBlocking {
+            offRenderProcessor?.release()
+            spatialGridManager?.release()
+        }
+        runBlocking {
+            spatialGridBoundsManager?.release()
+            offRenderGlContextExecutor?.release()
+            onRenderGlContextExecutor?.release()
+        }
+    }
+
+    fun onSurfaceChanged(width: Int, height: Int) {
+        offRenderGlContextExecutor?.run {
+            renderThread?.resize(width, height)
+        }
+    }
+
+    suspend fun scaleCameraZoom(scaleFactor: Float) {
+        renderThread?.zoom(scaleFactor)
+    }
+
+    suspend fun moveCamera(deltaX: Float, deltaY: Float) {
+        renderThread?.move(deltaX, deltaY)
+    }
+
+    suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float>? {
+        return renderThread?.screenToWorld(screenX, screenY)
+    }
+
+    suspend fun getCameraZoom(): Float? {
+        return renderThread?.getZoom()
+    }
+
+
+    suspend fun createSpatialGrid(
+        id: Long,
+        x: Int, y: Int,
+        w: Int, h: Int,
+        initialContent: InitialContent
+    ) {
+        val widthInTiles = DEFAULT_TILE_SIZE.sizeInTiles(w)
+        val heightInTiles = DEFAULT_TILE_SIZE.sizeInTiles(h)
+
+        spatialGridManager?.create(
+            id = id,
+            tileSize = DEFAULT_TILE_SIZE,
+            widthInTiles = widthInTiles,
+            heightInTiles = heightInTiles,
+            initialContent = initialContent
+        )
+
+        spatialGridBoundsManager?.create(
+            id = id,
+            x = x shr DEFAULT_TILE_SIZE.log2,
+            y = y shr DEFAULT_TILE_SIZE.log2,
+            height = widthInTiles,
+            width = heightInTiles
+        )
+    }
+
+    suspend fun moveSpatialGrid(id: Long, x: Int, y: Int) {
+        val tileX: Int = x shr DEFAULT_TILE_SIZE.log2
+        val tileY: Int = y shr DEFAULT_TILE_SIZE.log2
+
+        spatialGridBoundsManager?.move(id, tileX, tileY)
+    }
+
+    suspend fun getSpatialGridAt(x: Int, y: Int): SpatialGridInstance? {
+        val tileX: Int = x shr DEFAULT_TILE_SIZE.log2
+        val tileY: Int = y shr DEFAULT_TILE_SIZE.log2
+
+        return spatialGridBoundsManager?.get(tileX, tileY)?.let { bounds ->
+            spatialGridManager?.get(bounds.id)
+        }
+    }
+
+    suspend fun putCells(x: Int, y: Int) {
+        val cellStateId = viewModel.cellBrushState
+        val radius = viewModel.cellBrushSize
+
+        val tileX: Int = x shr DEFAULT_TILE_SIZE.log2
+        val tileY: Int = y shr DEFAULT_TILE_SIZE.log2
+        val bounds = spatialGridBoundsManager?.get(tileX, tileY)
+        if (bounds == null) {
+            Log.e(TAG, "No spatial grid found at x=$x, y=$y.")
+            return
+        }
+
+        val normX = x - (bounds.minX shl DEFAULT_TILE_SIZE.log2)
+        val normY = y - (bounds.minY shl DEFAULT_TILE_SIZE.log2)
+
+        spatialGridManager?.putCells(
+            id = bounds.id,
+            centerX = normX,
+            centerY = normY,
+            cellStateId = cellStateId,
+            radius = radius
+        )
+    }
+
+    suspend fun applyDirtySpatialGridInputBuffers() {
+        spatialGridManager?.applyDirtyInputBuffers()
+    }
+
+    private suspend fun applySpatialGridInputBufferAt(x: Int, y: Int) {
+        val tileX: Int = x shr DEFAULT_TILE_SIZE.log2
+        val tileY: Int = y shr DEFAULT_TILE_SIZE.log2
+
+        spatialGridBoundsManager?.get(tileX, tileY)?.let { bounds ->
+            spatialGridManager?.applyInputBuffer(bounds.id)
+        }
+    }
+
+    private suspend fun load_test_data() {
+        /*
+        val rule = RuleBuilder.withSelf().and(1).isEquals(
+            arg = 1,
+            thenBranch = RuleBuilder.countNeighbors().isIn(
+                array = byteArrayOf(2, 3),
+                thenBranch = RuleBuilder.returns(1),
+                elseBranch = RuleBuilder.returns(0)
+            ),
+            elseBranch = RuleBuilder.withSelf().and(1).isEquals(
+                arg = 0,
+                thenBranch = RuleBuilder.countNeighbors().isEquals(
+                    arg = 3,
+                    thenBranch = RuleBuilder.returns(1),
+                    elseBranch = RuleBuilder.returns(0)
+                ),
+                elseBranch = RuleBuilder.returns(0)
+            )
+        ).build() // Game of Life
+
+         */
+
+        val rule = RuleBuilder.countNeighbors().plusSelf().isIn(
+            array = byteArrayOf(0, 1, 2, 3, 5),
+            thenBranch = RuleBuilder.withSelf().shl(1).or(0),
+            elseBranch = RuleBuilder.countNeighbors().plusSelf().isIn(
+                array = byteArrayOf(4, 6, 7, 8, 9),
+                thenBranch = RuleBuilder.withSelf().shl(1).or(1),
+                elseBranch = RuleBuilder.returns(1)
+            )
+        ).build() // Vote
+
+        val simulationFactory: suspend (Int, Int, Int, Int, InitialContent, Rule) -> (Long) = { x, y, w, h, initialContent, rule ->
+            val id = viewModel.createSimulation(rule)
+            createSpatialGrid(id, x, y, w, h, initialContent)
+            val spatialGridInstance = spatialGridManager!!.get(id)!!
+            spatialGridInstance.cellStateColorTable.fillWithRandomColors()
+            spatialGridInstance.cellStateColorTable.edit(1u, Color.WHITE)
+            id
+        }
+
+        val id1 = simulationFactory(0, 0, 1000, 1000, InitialContent.RANDOM, rule)
+        val simulation = viewModel.getSimulation(id1)!!
+        simulation.statisticsBroadcast.subscribe { genNumber, currGenDur, avgGenDur ->
+            Log.i(
+                TAG,
+                "Gen number: ${genNumber}, " +
+                        "Curr gen duration: $currGenDur ms, " +
+                        "Avg gen duration: $avgGenDur ms."
+            )
+        }
+
+        val id2 = simulationFactory(0, 0, 2046, 2046, InitialContent.RANDOM, rule)
+        val id3 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
+        val id4 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
+        val id5 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
+        val id7 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
+        val id8 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
+
+
+
+        /*
+        val id2 = simulationFactory(0, 0, 128, 128, InitialContent.RANDOM, rule)
+        val id3 = simulationFactory(200, 200, 128, 128, InitialContent.RANDOM, rule)
+        val id4 = simulationFactory(-200, -200, 128, 128, InitialContent.RANDOM, rule)
+        val id5 = simulationFactory(200, -200, 128 * 2, 128 * 2, InitialContent.RANDOM, rule)
+        val id6 = simulationFactory(400, 400, 128, 128, InitialContent.RANDOM, rule)
+        val id7 = simulationFactory(1, 0, 128, 128, InitialContent.RANDOM, rule)
+        val id8 = simulationFactory(1500, 1500, 1000, 1000, InitialContent.RANDOM, rule)
+        val id9 = simulationFactory(1500, 1500, 1000, 1000, InitialContent.RANDOM, rule)
+        val id10 = simulationFactory(1500, 1500, 1128, 1128, InitialContent.RANDOM, rule)
+        val id11 = simulationFactory(1500, 1500, 128 * 2, 128 * 2, InitialContent.RANDOM, rule)
+        val id12 = simulationFactory(-1500, 1500, 700, 700, InitialContent.RANDOM, rule)
+        val id13 = simulationFactory(-1128, 1128, 1128, 1128, InitialContent.RANDOM, rule)
+        val id14 = simulationFactory(5, 0, 1128, 1128, InitialContent.RANDOM, rule)
+        val id15 = simulationFactory(-1128, 0, 1128, 1128, InitialContent.RANDOM, rule)
+        val id16 = simulationFactory(1, 1, 128 * 2, 128 * 2, InitialContent.RANDOM, rule)
+        val id17 = simulationFactory(0, 0, 128, 128, InitialContent.RANDOM, rule)
+
+         */
+
+
+
+    }
+}

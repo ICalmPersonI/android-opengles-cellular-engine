@@ -63,8 +63,6 @@ include ':cellular-engine:gl:impl'
 include ':cellular-engine:local-storage:api'
 include ':cellular-engine:local-storage:impl'
 
-include ':cellular-engine:android:di'
-
 include ':cellular-engine:triple-buffer'
 
 include ':cellular-engine:uint8-buffer:api'
@@ -93,8 +91,5 @@ project(':cellular-engine:triple-buffer').projectDir = new File('cellular-engine
 project(':cellular-engine:local-storage:api').projectDir = new File('cellular-engine/local-storage/api')
 project(':cellular-engine:local-storage:impl').projectDir = new File('cellular-engine/local-storage/impl')
 
-project(':cellular-engine:android:di').projectDir = new File('cellular-engine/android/di')
-
 project(':cellular-engine:uint8-buffer:api').projectDir = new File('cellular-engine/uint8-buffer/api')
 project(':cellular-engine:uint8-buffer:impl').projectDir = new File('cellular-engine/uint8-buffer/impl')
-include ':cellular-engine:rule'

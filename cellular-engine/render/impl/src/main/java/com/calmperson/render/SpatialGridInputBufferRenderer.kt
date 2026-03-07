@@ -66,7 +66,7 @@ internal class SpatialGridInputBufferRenderer(
         }
     }
 
-    override suspend fun dispose() {
+    override suspend fun release() {
         unitQuad.destroy()
         shaderProgram.destroy()
         texture.destroy()

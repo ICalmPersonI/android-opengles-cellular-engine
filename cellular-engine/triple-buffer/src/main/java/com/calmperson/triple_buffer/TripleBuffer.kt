@@ -4,5 +4,5 @@ interface TripleBuffer<out T> {
     suspend fun swap()
     suspend fun update()
     fun getActiveBuffer(): T
-    suspend fun dispose()
+    suspend fun release()
 }

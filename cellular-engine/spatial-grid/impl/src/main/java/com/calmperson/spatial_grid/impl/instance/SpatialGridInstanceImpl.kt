@@ -45,9 +45,9 @@ internal class SpatialGridInstanceImpl(
         }
     }
 
-    override suspend fun dispose() {
-        tripleBuffer.dispose()
-        inputTripleBuffer.dispose()
+    override suspend fun release() {
+        tripleBuffer.release()
+        inputTripleBuffer.release()
         writeBuffer.destroy()
         readBuffer.destroy()
     }

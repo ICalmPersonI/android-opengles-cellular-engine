@@ -10,6 +10,6 @@ interface RenderThread {
     suspend fun enableSpatialGridFrames()
     suspend fun zoom(scaleFactor: Float)
     suspend fun getZoom(): Float
-    fun destroy()
+    suspend fun release()
 
 }

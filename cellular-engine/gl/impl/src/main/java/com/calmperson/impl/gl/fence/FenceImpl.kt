@@ -12,8 +12,8 @@ internal class FenceImpl : NativeObjectImpl, Fence {
     }
 
     constructor() {
-        this.handle = create()
-        assertCreation()
+        val handle = create()
+        setHandle(handle)
     }
 
     override suspend fun bind() {
@@ -22,13 +22,13 @@ internal class FenceImpl : NativeObjectImpl, Fence {
 
     override suspend fun isComplete(timeout: Long): Boolean {
         assertUseAfterFree()
-        return isComplete(handle, timeout)
+        return isComplete(getHandle(), timeout)
     }
 
     override fun destroy() {
-        assertUseAfterFree()
-        destroy(handle)
-        handle = 0L
+        onDestroy { handle ->
+            destroy(handle)
+        }
     }
 
     private external fun create(): Long

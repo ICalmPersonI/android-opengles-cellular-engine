@@ -13,25 +13,25 @@ internal class OffRenderGlContextImpl : NativeObjectImpl, OffRenderGlContext {
     }
 
     constructor() {
-        this.handle = create()
-        assertCreation()
+        val handle = create()
+        setHandle(handle)
     }
 
     override suspend fun initialize(onRenderGlContext: OnRenderGlContext) {
         assertUseAfterFree()
         assertType<OnRenderGlContextImpl>(onRenderGlContext)
-        initialize(handle, (onRenderGlContext as OnRenderGlContextImpl).getHandle())
+        initialize(getHandle(), (onRenderGlContext as OnRenderGlContextImpl).getHandle())
     }
 
     override suspend fun makeContextCurrent() {
         assertUseAfterFree()
-        makeContextCurrent(handle)
+        makeContextCurrent(getHandle())
     }
 
     override fun destroy() {
-        assertUseAfterFree()
-        destroy(handle)
-        handle = 0L
+        onDestroy { handle ->
+            destroy(handle)
+        }
     }
 
     private external fun initialize(handle: Long, onRenderGlContextHandle: Long)

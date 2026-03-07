@@ -44,15 +44,22 @@ kotlin {
 
 
 dependencies {
-    implementation project(':cellular-engine:android:di')
-
     implementation project(':cellular-engine:rule')
-
     implementation project(':cellular-engine:layout:api')
-    implementation project(':cellular-engine:spatial-grid:api')
-
-    implementation project(':cellular-engine:render:api')
+    implementation project(':cellular-engine:layout:impl')
+    implementation project(":cellular-engine:layout:dynamic-tree:api")
+    implementation project(":cellular-engine:layout:dynamic-tree:impl")
+    implementation project(':cellular-engine:local-storage:api')
+    implementation project(':cellular-engine:local-storage:impl')
     implementation project(':cellular-engine:gl:api')
+    implementation project(':cellular-engine:gl:impl')
+    implementation project(':cellular-engine:render:api')
+    implementation project(':cellular-engine:render:impl')
+    implementation project(':cellular-engine:render:native-ops:api')
+    implementation project(':cellular-engine:render:native-ops:impl')
+    implementation project(":cellular-engine:spatial-grid:api")
+    implementation project(":cellular-engine:spatial-grid:impl")
+    implementation project(':cellular-engine:triple-buffer')
 
     implementation project(':cellular-field:arc-fab-menu')
     implementation project(':cellular-field:reveal-layout')

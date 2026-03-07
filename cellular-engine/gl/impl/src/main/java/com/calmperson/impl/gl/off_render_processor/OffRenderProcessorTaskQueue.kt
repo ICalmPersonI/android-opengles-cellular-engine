@@ -1,9 +1,11 @@
-package com.calmperson.api.gl.off_render_processor.task
+package com.calmperson.impl.gl.off_render_processor
 
 import com.calmperson.api.gl.Gl3
 import com.calmperson.api.gl.fence.Fence
 import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.geomenty.FullscreenQuad
+import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
+import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import java.util.UUID
 
 internal class OffRenderProcessorTaskQueue(
@@ -54,6 +56,12 @@ internal class OffRenderProcessorTaskQueue(
 
     fun isEmpty(): Boolean {
         return current == null && deque.isEmpty()
+    }
+
+    suspend fun release() {
+        for (task in deque) {
+            task.destroy()
+        }
     }
 
 }

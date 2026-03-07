@@ -49,7 +49,7 @@ internal class TextRenderer(
         unitQuad.draw()
     }
 
-    override suspend fun dispose() {
+    override suspend fun release() {
         unitQuad.destroy()
         shaderProgram.destroy()
     }

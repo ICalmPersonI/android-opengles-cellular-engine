@@ -42,7 +42,7 @@ abstract class GlContextExecutorImpl(
         latch.await()
     }
 
-    private fun assertInitialized() {
+    protected fun assertInitialized() {
         if (!isContextInitialized) {
             throw IllegalStateException("$name has not been initialized.")
         }

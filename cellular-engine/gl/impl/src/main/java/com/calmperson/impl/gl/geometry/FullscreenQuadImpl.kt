@@ -14,22 +14,22 @@ internal class FullscreenQuadImpl : NativeObjectImpl(), FullscreenQuad {
 
 
     override suspend fun bind() {
-        if (handle == 0L) {
-            this.handle = create()
-            assertCreation()
+        if (!isInitialized()) {
+            val handle = create()
+            setHandle(handle)
         }
-        bind(handle)
+        bind(getHandle())
     }
 
     override suspend fun draw() {
         assertUseAfterFree()
-        draw(handle)
+        draw(getHandle())
     }
 
     override fun destroy() {
-        assertUseAfterFree()
-        destroy(handle)
-        handle = 0L
+        onDestroy { handle ->
+            destroy(handle)
+        }
     }
 
     private external fun create(): Long

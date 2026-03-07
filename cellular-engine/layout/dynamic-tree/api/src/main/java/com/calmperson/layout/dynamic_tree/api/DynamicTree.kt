@@ -1,8 +1,6 @@
 package com.calmperson.layout.dynamic_tree.api
 
 interface DynamicTree {
-
-    val handle: Long
     suspend fun insert(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int)
     suspend fun remove(id: Long)
     suspend fun move(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int)

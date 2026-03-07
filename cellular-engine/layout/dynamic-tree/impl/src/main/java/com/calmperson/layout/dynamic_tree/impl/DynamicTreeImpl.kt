@@ -11,7 +11,7 @@ class DynamicTreeImpl : DynamicTree {
         }
     }
 
-    override var handle: Long = 0L
+    private var handle: Long
     private val proxyIdMap = ConcurrentHashMap<Long, Int>()
 
     constructor() {
@@ -19,6 +19,11 @@ class DynamicTreeImpl : DynamicTree {
         if (handle == 0L) {
             throw IllegalStateException("${this::class.simpleName} creation failed.")
         }
+    }
+
+    fun getHandle(): Long {
+        assertUseAfterFree()
+        return handle
     }
 
     override suspend fun insert(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int) {
@@ -61,7 +66,7 @@ class DynamicTreeImpl : DynamicTree {
 
     private fun assertUseAfterFree() {
         if (handle == 0L) {
-            throw  IllegalStateException("${this::class.simpleName} has been destroyed, disposed, or not initialized.")
+            throw  IllegalStateException("${this::class.simpleName} has been destroyed.")
         }
     }
 

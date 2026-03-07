@@ -14,28 +14,28 @@ internal class FrameBufferObjectImpl : NativeObjectImpl(), FrameBufferObject {
     }
 
     override suspend fun bind() {
-        if (handle == 0L) {
-            this.handle = create()
-            assertCreation()
+        if (!isInitialized()) {
+            val handle = create()
+            setHandle(handle)
         }
-        bind(handle)
+        bind(getHandle())
     }
 
     override suspend fun attachTexture(texture: Texture) {
         assertUseAfterFree()
         assertType<TextureImpl>(texture)
-        attachTexture(handle, (texture as TextureImpl).getHandle())
+        attachTexture(getHandle(), (texture as TextureImpl).getHandle())
     }
 
     override suspend fun copy(srcX: Int, srcY: Int, dstX: Int, dstY: Int, width: Int, height: Int) {
         assertUseAfterFree()
-        copy(handle, srcX, srcY, dstX, dstY, width, height)
+        copy(getHandle(), srcX, srcY, dstX, dstY, width, height)
     }
 
     override fun destroy() {
-        assertUseAfterFree()
-        destroy(handle)
-        handle = 0L
+        onDestroy { handle ->
+            destroy(handle)
+        }
     }
 
     private external fun create(): Long

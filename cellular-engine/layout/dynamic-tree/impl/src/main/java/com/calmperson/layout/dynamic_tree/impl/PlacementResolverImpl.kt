@@ -15,9 +15,8 @@ class PlacementResolverImpl : PlacementResolver {
         if (tree !is DynamicTreeImpl) {
             throw IllegalStateException("Type mismatch. Required internal type: ${DynamicTreeImpl::class.simpleName}, actual: ${tree::class.qualifiedName}")
         }
-        return resolve(tree.handle, minX, minY, maxX, maxY)
+        return resolve(tree.getHandle(), minX, minY, maxX, maxY)
     }
-
 
     private external fun resolve(treeHandle: Long, minX: Int, minY: Int, maxX: Int, maxY: Int): IntArray
 

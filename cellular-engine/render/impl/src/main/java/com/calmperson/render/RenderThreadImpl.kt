@@ -15,9 +15,9 @@ import com.calmperson.spatial_grid.api.SpatialGridInstanceProvider
 import com.calmperson.spatial_grid.api.tile.TileSize
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
+import org.tinylog.kotlin.Logger
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureTimeMillis
 
@@ -144,23 +144,19 @@ class RenderThreadImpl(
         }
     }
 
-    override fun destroy() {
+    override suspend fun release() {
         isRunning.set(false)
-        runBlocking {
-            job?.cancelAndJoin()
-        }
+        job?.cancelAndJoin()
 
-        glContextExecutor.runBlocking {
-            orthographicCamera.destroy()
-            debugInfoCamera.destroy()
+        orthographicCamera.destroy()
+        debugInfoCamera.destroy()
 
-            spatialGridRenderer.dispose()
-            spatialGridFrameRenderer.dispose()
-            proceduralGridRenderer.dispose()
-            textRenderer.dispose()
-        }
+        spatialGridRenderer.release()
+        spatialGridFrameRenderer.release()
+        proceduralGridRenderer.release()
+        textRenderer.release()
 
-        glContextExecutor.destroy()
+        Logger.info { "Has been released." }
     }
 
     override suspend fun resize(width: Int, height: Int): Unit = withContext(glContextExecutor.dispatcher) {

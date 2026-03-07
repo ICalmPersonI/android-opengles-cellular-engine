@@ -17,10 +17,10 @@ internal class SpatialGridTripleBuffer(
         hasChanged.set(true)
     }
 
-    override suspend fun dispose() {
-        active.dispose()
-        pending.dispose()
-        back.dispose()
+    override suspend fun release() {
+        active.release()
+        pending.release()
+        back.release()
     }
 
 }

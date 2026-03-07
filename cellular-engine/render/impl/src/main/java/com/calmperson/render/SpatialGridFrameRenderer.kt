@@ -44,7 +44,7 @@ internal class SpatialGridFrameRenderer(
         rectFrame.draw()
     }
 
-    override suspend fun dispose() {
+    override suspend fun release() {
         rectFrame.destroy()
         shaderProgram.destroy()
     }

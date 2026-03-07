@@ -1,5 +1,6 @@
 package com.calmperson.impl.gl.executor
 
+import android.util.Log
 import com.calmperson.api.gl.context.OffRenderGlContext
 import com.calmperson.api.gl.context.OnRenderGlContext
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
@@ -15,6 +16,10 @@ class OffRenderGlContextExecutorImpl(
     private lateinit var glContext: OffRenderGlContext
 
     override fun initialize(onRenderGlContext: OnRenderGlContext) {
+        if (isContextInitialized) {
+            throw IllegalStateException("${this::class.simpleName} is already initialized.")
+        }
+
         val initLatch = CountDownLatch(1)
         scope.launch {
             glContext = OffRenderGlContextImpl()
@@ -26,10 +31,14 @@ class OffRenderGlContextExecutorImpl(
         isContextInitialized = true
     }
 
-    override fun destroy() {
-        runBlocking { job.cancelAndJoin() }
+    override suspend fun release() {
+        assertInitialized()
+
+        job.cancelAndJoin()
         executor.shutdown()
         glContext.destroy()
+
+        Log.i(this::class.simpleName, "Has been released.")
     }
 
 }

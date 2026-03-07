@@ -13,5 +13,5 @@ interface SpatialGridBoundsManager : SpatialGridBoundsProvider {
     suspend fun save(id: Long, dir: File)
     suspend fun load(id: Long, dir: File)
 
-    suspend fun dispose()
+    fun release()
 }

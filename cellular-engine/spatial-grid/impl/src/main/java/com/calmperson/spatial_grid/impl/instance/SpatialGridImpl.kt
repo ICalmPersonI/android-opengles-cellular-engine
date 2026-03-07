@@ -73,7 +73,7 @@ internal class SpatialGridImpl(
         fbo.attachTexture(texture)
     }
 
-    override suspend fun dispose() {
+    override suspend fun release() {
         texture.destroy()
         filterMask.destroy()
         tile.destroy()

@@ -17,52 +17,52 @@ internal class ShaderProgramImpl(
     }
 
     override suspend fun bind() {
-        if (handle == 0L) {
-            this.handle = create(vertexShaderStr, fragmentShaderStr)
-            assertCreation()
+        if (!isInitialized()) {
+            val handle = create(vertexShaderStr, fragmentShaderStr)
+            setHandle(handle)
         }
-        bind(handle)
+        bind(getHandle())
     }
 
     override suspend fun setUniform1i(key: String, v1: Int) {
         assertUseAfterFree()
-        setUniform1i(handle, key, v1)
+        setUniform1i(getHandle(), key, v1)
     }
 
     override suspend fun setUniform2i(key: String, v1: Int, v2: Int) {
         assertUseAfterFree()
-        setUniform2i(handle, key, v1, v2)
+        setUniform2i(getHandle(), key, v1, v2)
     }
 
     override suspend fun setUniform1ui(key: String, v1: Int) {
         assertUseAfterFree()
-        setUniform1ui(handle, key, v1)
+        setUniform1ui(getHandle(), key, v1)
     }
 
     override suspend fun setUniform1f(key: String, v1: Float) {
         assertUseAfterFree()
-        setUniform1f(handle, key, v1)
+        setUniform1f(getHandle(), key, v1)
     }
 
     override suspend fun setUniform2f(key: String, v1: Float, v2: Float) {
         assertUseAfterFree()
-        setUniform2f(handle, key, v1, v2)
+        setUniform2f(getHandle(), key, v1, v2)
     }
 
     override suspend fun setUniform4f(key: String, v1: Float, v2: Float, v3: Float, v4: Float) {
-        setUniform4f(handle, key, v1, v2, v3, v4)
+        setUniform4f(getHandle(), key, v1, v2, v3, v4)
     }
 
     override suspend fun setUniformProjectMat(key: String, camera: OrthographicCamera) {
         assertUseAfterFree()
         assertType<OrthographicCameraImpl>(camera)
-        setUniformProjMat(handle, key, (camera as OrthographicCameraImpl).getHandle())
+        setUniformProjMat(getHandle(), key, (camera as OrthographicCameraImpl).getHandle())
     }
 
     override fun destroy() {
-        assertUseAfterFree()
-        destroy(handle)
-        handle = 0L
+        onDestroy { handle ->
+            destroy(handle)
+        }
     }
 
     private external fun bind(handle: Long)

@@ -1,21 +1,29 @@
 package com.calmperson.spatial_grid.impl.manager
 
 import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.local_storage.api.repository.LocalRepository
 import com.calmperson.spatial_grid.api.InitialContent
 import com.calmperson.spatial_grid.api.SpatialGridManager
-import com.calmperson.spatial_grid.impl.processor.SpatialGridProcessor
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.spatial_grid.impl.instance.InitialContentImpl.createBuffer
 import com.calmperson.spatial_grid.impl.instance.SpatialGridInstanceImpl
+import com.calmperson.spatial_grid.impl.processor.task.ApplyByteArrayTask
+import com.calmperson.spatial_grid.impl.processor.task.ApplyInputBufferTask
+import com.calmperson.spatial_grid.impl.processor.task.RepeatableComputeTask
+import com.calmperson.spatial_grid.impl.processor.task.RequestUint8BufferTask
+import com.calmperson.spatial_grid.impl.utils.Utils.readResourceFile
+import com.calmperson.uint8_buffer.api.Uint8Buffer
 import kotlinx.coroutines.CompletableDeferred
+import org.tinylog.kotlin.Logger
 import java.io.File
+import java.util.UUID
 
 internal class SpatialGridManagerImpl(
-    private val spatialGridProcessor: SpatialGridProcessor,
+    private val offRenderProcessor: OffRenderProcessor,
+    private val glObjectAllocator: GlObjectAllocator,
     private val repository: LocalRepository<SpatialGridInstanceImpl>,
-    private val glObjectAllocator: GlObjectAllocator
 ) : SpatialGridManager {
 
     override suspend fun create(
@@ -37,13 +45,34 @@ internal class SpatialGridManagerImpl(
         repository.put(instance)
 
         val initialBuffer = createBuffer(initialContent, width, height)
-        spatialGridProcessor.applyByteBuffer(instance, initialBuffer)
+        applyByteArray(instance, initialBuffer)
 
         return instance
     }
 
-    override suspend fun scaleSpatialGridProcessorDelay(scaleFactor: Float) {
-        spatialGridProcessor.scaleDelay(scaleFactor)
+    override suspend fun submitRepeatableTask(
+        id: Long,
+        fragmentShader: String,
+        tileSize: TileSize,
+        onEnd: (Long) -> Unit
+    ): UUID? {
+        val spatialGridInstance = repository.get(id) ?: return null
+        val taskId = UUID.randomUUID()
+        val task = RepeatableComputeTask(
+            id = taskId,
+            shaderProgram = glObjectAllocator.createShaderProgram(
+                vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
+                fragmentShader = fragmentShader
+            ),
+            tileSize = tileSize.size,
+            spatialGridTripleBuffer = spatialGridInstance.tripleBuffer,
+            afterEnd = onEnd
+        )
+
+        val queueId = spatialGridInstance.id
+        offRenderProcessor.pushTask(queueId, task)
+
+        return taskId
     }
 
     override suspend fun get(id: Long): SpatialGridInstance? {
@@ -54,29 +83,11 @@ internal class SpatialGridManagerImpl(
         repository.remove(id)
     }
 
-    override suspend fun startRepeatableComputeTask(id: Long, fragmentShader: String, tileSize: TileSize, afterEnd: (Long) -> Unit) {
-        val spatialGridInstance = repository.get(id) ?: return
-        spatialGridProcessor.startRepeatableComputeTask(spatialGridInstance, fragmentShader, tileSize, afterEnd)
-    }
-
-    override suspend fun stopRepeatableTask(id: Long) {
-        val spatialGridInstance = repository.get(id) ?: return
-        spatialGridProcessor.stopRepeatableTask(spatialGridInstance)
-    }
-
-    override suspend fun isRepeatableTaskActive(id: Long): Boolean {
-        val spatialGridInstance = repository.get(id) ?: return false
-        return spatialGridProcessor.isRepeatableTaskActive(spatialGridInstance)
-    }
-
-    override suspend fun requestByteArray(
-        id: Long,
-        result: suspend (ByteArray) -> ByteArray
-    ): CompletableDeferred<ByteArray>? {
+    override suspend fun toByteArray(id: Long): ByteArray? {
         val spatialGridInstance = repository.get(id) ?: return null
-        return spatialGridProcessor.requestUint8Buffer(spatialGridInstance) { buffer ->
-            result.invoke(buffer.toByteArray())
-        }
+        return requestUint8Buffer(spatialGridInstance) { buffer ->
+            buffer.toByteArray()
+        }.await()
     }
 
     override suspend fun applyInputBuffer(id: Long) {
@@ -84,10 +95,16 @@ internal class SpatialGridManagerImpl(
 
         if (spatialGridInstance.inputTripleBuffer.back.isEmpty()) return
 
-        spatialGridProcessor.applyInputBuffer(
+        applyInputBuffer(
             instance = spatialGridInstance,
             tileSize = spatialGridInstance.inputTripleBuffer.back.tileSize
         )
+    }
+
+    override suspend fun applyDirtyInputBuffers() {
+        for (instance in repository.getAll()) {
+            applyInputBuffer(instance.id)
+        }
     }
 
     override suspend fun putCells(
@@ -125,9 +142,59 @@ internal class SpatialGridManagerImpl(
         repository.save(id, dir)
     }
 
-    override suspend fun dispose() {
-        repository.getAll().forEach { it.dispose() }
-        spatialGridProcessor.dispose()
+    override suspend fun release() {
+        repository.getAll().forEach { it.release() }
+        Logger.info { "Has been released." }
+    }
+
+    private suspend fun applyInputBuffer(instance: SpatialGridInstanceImpl, tileSize: TileSize) {
+        val inputBuffer = instance.inputTripleBuffer.back.copy()
+        instance.inputTripleBuffer.clear()
+
+        val task = ApplyInputBufferTask(
+            id = UUID.randomUUID(),
+            shaderProgram = glObjectAllocator.createShaderProgram(
+                vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
+                fragmentShader = readResourceFile("/shaders/processor/copy_fragment.glsl")
+            ),
+            tileSize = tileSize.size,
+            spatialGridTripleBuffer = instance.tripleBuffer,
+            inputBuffer = inputBuffer
+        )
+
+        val queueId = instance.id
+        offRenderProcessor.pushTask(queueId, task)
+    }
+
+    private suspend fun applyByteArray(instance: SpatialGridInstanceImpl, byteArray: ByteArray) {
+        val task = ApplyByteArrayTask(
+            id = UUID.randomUUID(),
+            spatialGridTripleBuffer = instance.tripleBuffer,
+            spatialGridWriteBuffer = instance.writeBuffer,
+            byteArray = byteArray
+        )
+
+        val queueId = instance.id
+        offRenderProcessor.pushTask(queueId, task)
+    }
+
+    private suspend fun <T> requestUint8Buffer(
+        instance: SpatialGridInstanceImpl, result: suspend (Uint8Buffer) -> T
+    ): CompletableDeferred<T> {
+        val done = CompletableDeferred<T>()
+        val task = RequestUint8BufferTask(
+            id = UUID.randomUUID(),
+            spatialGridTripleBuffer = instance.tripleBuffer,
+            spatialGridReadBuffer = instance.readBuffer,
+            result = { buffer ->
+                done.complete(result.invoke(buffer))
+            }
+        )
+
+        val queueId = instance.id
+        offRenderProcessor.pushTask(queueId, task)
+
+        return done
     }
 
 }

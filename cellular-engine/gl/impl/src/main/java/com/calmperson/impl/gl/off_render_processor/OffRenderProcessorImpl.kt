@@ -1,0 +1,124 @@
+package com.calmperson.impl.gl.off_render_processor
+
+import android.util.Log
+import com.calmperson.api.gl.Gl3
+import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
+import com.calmperson.api.gl.fence.Fence
+import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
+import com.calmperson.api.gl.geomenty.FullscreenQuad
+import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
+import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
+import java.util.UUID
+
+class OffRenderProcessorImpl(
+    private val offRenderGlContextExecutor: OffRenderGlContextExecutor,
+    glObjectAllocator: GlObjectAllocator,
+) : OffRenderProcessor {
+
+    private companion object {
+        private val TAG = OffRenderProcessorImpl::class.simpleName
+        private const val BASE_DELAY = 10L
+        private val DELAY_SCALE_FACTOR_RANGE = 1f..10f
+    }
+
+    private val fullscreenQuad: FullscreenQuad = glObjectAllocator.createFullScreenQuad()
+    private val fbo: FrameBufferObject = glObjectAllocator.createFrameBufferObject()
+    private val gl3: Gl3 = glObjectAllocator.getGl3Object()
+    private val fenceFactory: () -> Fence = { glObjectAllocator.createFence() }
+
+    private val isTaskActive = HashMap<UUID, Boolean>()
+    private val queues = HashMap<Long, OffRenderProcessorTaskQueue>()
+    private var job: Job? = null
+
+    private var delayMs: Long = BASE_DELAY
+
+    override suspend fun scaleDelay(scaleFactor: Float) = withContext(offRenderGlContextExecutor.dispatcher) {
+        if (scaleFactor !in DELAY_SCALE_FACTOR_RANGE) {
+            return@withContext
+        }
+        delayMs = (BASE_DELAY * scaleFactor).toLong()
+    }
+
+    override suspend fun pushTask(queueId: Long, task: OffRenderProcessorTask) = withContext(offRenderGlContextExecutor.dispatcher) {
+        if (queues[queueId] == null) {
+            createQueue(queueId)
+        }
+
+        queues[queueId]?.push(task)
+        isTaskActive[task.id] = true
+
+        job?.cancel()
+        job = startLoop()
+    }
+
+    override suspend fun cancelTask(id: UUID): Unit = withContext(offRenderGlContextExecutor.dispatcher) {
+        isTaskActive.remove(id)
+    }
+
+    override suspend fun isTaskActive(id: UUID): Boolean = withContext(offRenderGlContextExecutor.dispatcher) {
+        return@withContext isTaskActive[id] ?: false
+    }
+
+    override suspend fun release(): Unit = withContext(offRenderGlContextExecutor.dispatcher) {
+        for (id in isTaskActive.keys) {
+            isTaskActive[id] = false
+        }
+        for ((_, queue) in queues) {
+            queue.release()
+        }
+        job?.cancelAndJoin()
+
+        fullscreenQuad.destroy()
+        fbo.destroy()
+
+        Log.i(TAG, "Has been released.")
+    }
+
+    private fun createQueue(id: Long) {
+        if (queues[id] != null) return
+
+        queues[id] = OffRenderProcessorTaskQueue(
+            id = id,
+            isTaskActive = isTaskActive,
+            fullscreenQuad = fullscreenQuad,
+            fbo = fbo,
+            gl3 = gl3,
+            fenceFactory = fenceFactory
+        )
+    }
+
+    private fun startLoop(): Job = offRenderGlContextExecutor.run {
+        fullscreenQuad.bind()
+        fbo.bind()
+
+        while (true) {
+            var breakLoop = true
+
+            val iterator = queues.iterator()
+            while (iterator.hasNext()) {
+
+                val (_, queue) = iterator.next()
+                if (queue.isEmpty()) {
+                    iterator.remove()
+                    continue
+                }
+                queue.compute()
+                breakLoop = false
+
+            }
+
+            if (breakLoop) break
+
+            yield()
+            delay(delayMs)
+        }
+
+    }
+
+}

@@ -1,4 +1,4 @@
-package com.calmperson.layout.impl.spatial_grid_bounds
+package com.calmperson.layout.impl
 
 import com.calmperson.local_storage.api.repository.LocalRepository
 import com.calmperson.layout.api.SpatialGridBounds
@@ -6,9 +6,9 @@ import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.layout.api.SpatialGridBoundsProvider
 import com.calmperson.layout.dynamic_tree.api.DynamicTree
 import com.calmperson.layout.dynamic_tree.api.PlacementResolver
-import com.calmperson.layout.impl.MutableSpatialGridBounds
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.tinylog.kotlin.Logger
 import java.io.File
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -127,8 +127,9 @@ internal class SpatialGridBoundsManagerImpl(
         }
     }
 
-    override suspend fun dispose() {
+    override fun release() {
         dynamicTree.destroy()
+        Logger.info { "Has been released." }
     }
 
 }

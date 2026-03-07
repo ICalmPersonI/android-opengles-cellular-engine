@@ -11,7 +11,7 @@ Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_create(J
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_bind(
-        JNIEnv *env, jobject thiz,jlong handle
+        JNIEnv *env, jobject thiz, jlong handle
 ) {
     utils::reinterpret_handle<open_gl::FrameBufferObject>(handle)->bind();
 }
@@ -44,7 +44,7 @@ Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_copy(
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_destroy(
-        JNIEnv *env, jobject thiz,jlong handle
+        JNIEnv *env, jobject thiz, jlong handle
 ) {
     delete utils::reinterpret_handle<open_gl::FrameBufferObject>(handle);
 }

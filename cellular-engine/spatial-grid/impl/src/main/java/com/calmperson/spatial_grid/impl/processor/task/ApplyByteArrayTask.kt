@@ -11,7 +11,7 @@ import com.calmperson.spatial_grid.impl.instance.SpatialGridImpl
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import java.util.UUID
 
-internal class ApplyByteBufferTask(
+internal class ApplyByteArrayTask(
     id: UUID,
 
     private val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>,
