@@ -17,13 +17,13 @@ internal class OffRenderGlContextImpl : NativeObjectImpl, OffRenderGlContext {
         setHandle(handle)
     }
 
-    override suspend fun initialize(onRenderGlContext: OnRenderGlContext) {
+    override fun initialize(onRenderGlContext: OnRenderGlContext) {
         assertUseAfterFree()
         assertType<OnRenderGlContextImpl>(onRenderGlContext)
         initialize(getHandle(), (onRenderGlContext as OnRenderGlContextImpl).getHandle())
     }
 
-    override suspend fun makeContextCurrent() {
+    override fun makeContextCurrent() {
         assertUseAfterFree()
         makeContextCurrent(getHandle())
     }

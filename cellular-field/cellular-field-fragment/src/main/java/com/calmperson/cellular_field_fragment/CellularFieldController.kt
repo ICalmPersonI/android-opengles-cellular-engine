@@ -14,10 +14,10 @@ import com.calmperson.impl.gl.off_render_processor.OffRenderProcessorImpl
 import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.layout.dynamic_tree.impl.DynamicTreeImpl
 import com.calmperson.layout.dynamic_tree.impl.PlacementResolverImpl
-import com.calmperson.layout.impl.spatial_grid_bounds.SpatialGridBoundsManagerFactory
+import com.calmperson.layout.impl.SpatialGridBoundsManagerFactory
 import com.calmperson.local_storage.impl.FileReaderImpl
 import com.calmperson.local_storage.impl.FileWriterImpl
-import com.calmperson.render.RenderThreadImpl
+import com.calmperson.render.RenderThreadFactory
 import com.calmperson.render.api.RenderThread
 import com.calmperson.render.native_ops.impl.TextBuilderImpl
 import com.calmperson.rule.Rule
@@ -54,7 +54,7 @@ class CellularFieldController(
     private var _simulationRuntimeController: SimulationRuntimeController? = null
 
 
-    public fun onSurfaceCreated(holder: SurfaceHolder) {
+    fun onSurfaceCreated(holder: SurfaceHolder) {
         onRenderGlContextExecutor = OnRenderGlContextExecutorImpl("OnRenderThread")
         offRenderGlContextExecutor = OffRenderGlContextExecutorImpl("OffRenderThread")
 
@@ -81,8 +81,8 @@ class CellularFieldController(
             fileWriter = fileWriter
         )
 
-        renderThread = RenderThreadImpl(
-            glContextExecutor = onRenderGlContextExecutor!!,
+        renderThread = RenderThreadFactory.create(
+            onRenderGlContextExecutor = onRenderGlContextExecutor!!,
             glObjectAllocator = glObjectAllocator,
             orthographicCamera = OrthographicCameraFactory.create(),
             debugInfoCamera = OrthographicCameraFactory.create(),

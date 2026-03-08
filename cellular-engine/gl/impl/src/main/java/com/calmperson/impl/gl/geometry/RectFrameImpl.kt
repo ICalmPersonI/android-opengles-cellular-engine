@@ -11,7 +11,7 @@ internal class RectFrameImpl : NativeObjectImpl(), RectFrame {
         }
     }
 
-    override suspend fun bind() {
+    override fun bind() {
         if (!isInitialized()) {
             val handle = create()
             setHandle(handle)
@@ -19,7 +19,7 @@ internal class RectFrameImpl : NativeObjectImpl(), RectFrame {
         bind(getHandle())
     }
 
-    override suspend fun draw() {
+    override fun draw() {
         assertUseAfterFree()
         draw(getHandle())
     }

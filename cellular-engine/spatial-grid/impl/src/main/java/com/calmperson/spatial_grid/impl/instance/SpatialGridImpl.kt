@@ -6,6 +6,7 @@ import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.api.gl.texture.Texture
+import com.calmperson.spatial_grid.api.SpatialGrid
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.spatial_grid.impl.utils.Utils.readResourceFile
@@ -14,8 +15,8 @@ internal class SpatialGridImpl(
     override val width: Int,
     override val height: Int,
     override val tileSize: TileSize,
-    private val glObjectAllocator: GlObjectAllocator,
-) : MutableSpatialGrid {
+    glObjectAllocator: GlObjectAllocator,
+) : SpatialGrid {
 
     companion object {
         private const val U_VALUES = "u_values"
@@ -61,26 +62,26 @@ internal class SpatialGridImpl(
         fragmentShader = readResourceFile("/shaders/spatial_grid/copy_tile_fragment.glsl"),
     )
 
-    override suspend fun bind() {
+    override fun bind() {
         texture.bind()
     }
 
-    override suspend fun bind(index: Int) {
+    override fun bind(index: Int) {
         texture.bind(index)
     }
 
-    override suspend fun attach(fbo: FrameBufferObject) {
+    override fun attach(fbo: FrameBufferObject) {
         fbo.attachTexture(texture)
     }
 
-    override suspend fun release() {
+    override fun release() {
         texture.destroy()
         filterMask.destroy()
         tile.destroy()
         filteredTile.destroy()
     }
 
-    override suspend fun put(xOffset: Int, yOffset: Int, buffer: ByteArray) {
+    fun put(xOffset: Int, yOffset: Int, buffer: ByteArray) {
         filterMask.bind()
         filterMask.write(0, 0, tileSize.size, tileSize.size, buffer)
 
@@ -98,11 +99,7 @@ internal class SpatialGridImpl(
         with.texture = temp
     }
 
-    fun copy(): SpatialGridImpl {
-        return SpatialGridImpl(width, height, tileSize, glObjectAllocator)
-    }
-
-    private suspend fun copyTile(xOffset: Int, yOffset: Int) {
+    private fun copyTile(xOffset: Int, yOffset: Int) {
         tile.bind()
         fbo.attachTexture(tile)
 
@@ -115,7 +112,7 @@ internal class SpatialGridImpl(
         fullscreenQuad.draw()
     }
 
-    private suspend fun filterTile() {
+    private fun filterTile() {
         filteredTile.bind()
         fbo.attachTexture(filteredTile)
 
@@ -130,7 +127,7 @@ internal class SpatialGridImpl(
         fullscreenQuad.draw()
     }
 
-    private suspend fun applyFilteredTile(xOffset: Int, yOffset: Int) {
+    private fun applyFilteredTile(xOffset: Int, yOffset: Int) {
         filteredTile.bind()
         fbo.attachTexture(filteredTile)
 

@@ -12,7 +12,7 @@ internal class UnitQuadImpl : NativeObjectImpl(), UnitQuad {
         }
     }
 
-    override suspend fun bind() {
+    override fun bind() {
         if (!isInitialized()) {
             val handle = create()
             setHandle(handle)
@@ -20,7 +20,7 @@ internal class UnitQuadImpl : NativeObjectImpl(), UnitQuad {
         bind(getHandle())
     }
 
-    override suspend fun draw() {
+    override fun draw() {
         assertUseAfterFree()
         draw(getHandle())
     }

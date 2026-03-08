@@ -77,7 +77,7 @@ internal class RepeatableComputeTask(
         }
     }
 
-    override suspend fun destroy() {
+    override fun destroy() {
         shaderProgram.destroy()
         fence?.destroy()
     }

@@ -9,8 +9,8 @@ interface TextureReadBuffer : GlObject {
     val height: Int
     val format: Texture.Format
 
-    suspend fun unbind()
-    suspend fun map(): Uint8Buffer
-    suspend fun unmap()
-    suspend fun read()
+    fun unbind()
+    fun map(): Uint8Buffer
+    fun unmap()
+    fun read()
 }

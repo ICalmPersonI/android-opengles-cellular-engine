@@ -17,7 +17,7 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
         tileSize: TileSize,
         onEnd: (Long) -> Unit
     ): UUID?
-    suspend fun remove(id: Long)
+    fun remove(id: Long)
     suspend fun toByteArray(id: Long): ByteArray?
     suspend fun applyInputBuffer(id: Long)
     suspend fun applyDirtyInputBuffers()
@@ -28,7 +28,7 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
 
     suspend fun load(id: Long, dir: File)
     suspend fun save(id: Long, dir: File)
-    suspend fun release()
+    fun release()
 
 
 

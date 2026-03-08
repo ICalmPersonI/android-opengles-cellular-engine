@@ -1,15 +1,16 @@
-package com.calmperson.render
+package com.calmperson.render.renderer.spatial_grid
 
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.geomenty.UnitQuad
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.layout.api.SpatialGridBounds
+import com.calmperson.render.lookup_color_texture.LookupColorTexture
 import com.calmperson.spatial_grid.api.SpatialGrid
 
-internal class SpatialGridRenderer(
+internal class SpatialGridRendererImpl(
     private val unitQuad: UnitQuad,
     private val shaderProgram: ShaderProgram
-) : Renderer {
+) : SpatialGridRenderer {
 
     private companion object {
         const val COLOR_INDICES_TEXTURE_BIND_INDEX = 1
@@ -22,7 +23,7 @@ internal class SpatialGridRenderer(
         const val U_SIZE = "u_size"
     }
 
-    suspend fun draw(
+    override fun draw(
         bounds: SpatialGridBounds, spatialGrid: SpatialGrid, orthographicCamera: OrthographicCamera,
         lookupColorTexture: LookupColorTexture,
         tileSize: Int
@@ -47,7 +48,7 @@ internal class SpatialGridRenderer(
         unitQuad.draw()
     }
 
-    override suspend fun release() {
+    override fun release() {
         shaderProgram.destroy()
         unitQuad.destroy()
     }

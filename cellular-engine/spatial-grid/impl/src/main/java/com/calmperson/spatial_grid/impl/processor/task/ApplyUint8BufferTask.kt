@@ -45,7 +45,7 @@ internal class ApplyUint8BufferTask(
         spatialGridTripleBuffer.update()
     }
 
-    override suspend fun destroy() {
+    override fun destroy() {
         fence?.destroy()
     }
 

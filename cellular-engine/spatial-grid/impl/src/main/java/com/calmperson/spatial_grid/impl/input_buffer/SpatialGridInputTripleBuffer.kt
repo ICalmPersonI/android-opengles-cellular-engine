@@ -23,7 +23,10 @@ internal class SpatialGridInputTripleBuffer(
         hasChanged.set(true)
     }
 
-    override suspend fun release() {
+    override fun release() {
+        active.clear()
+        pending.clear()
+        back.clear()
     }
 
 }

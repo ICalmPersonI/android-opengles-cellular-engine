@@ -58,7 +58,7 @@ internal class OffRenderProcessorTaskQueue(
         return current == null && deque.isEmpty()
     }
 
-    suspend fun release() {
+    fun release() {
         for (task in deque) {
             task.destroy()
         }

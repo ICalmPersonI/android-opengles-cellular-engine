@@ -20,7 +20,7 @@ internal class TextureImpl(
         }
     }
 
-    override suspend fun bind() {
+    override fun bind() {
         if (!isInitialized()) {
             val maxTextureSize: Int = Gl3Impl.getMaxTextureSize()
             if (width > maxTextureSize || height > maxTextureSize) {
@@ -32,7 +32,7 @@ internal class TextureImpl(
         bind(getHandle())
     }
 
-    override suspend fun bind(index: Int) {
+    override fun bind(index: Int) {
         if (!isInitialized()) {
             val maxTextureSize: Int = Gl3Impl.getMaxTextureSize()
             if (width > maxTextureSize || height > maxTextureSize) {
@@ -44,18 +44,18 @@ internal class TextureImpl(
         bindIndex(getHandle(), index)
     }
 
-    override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: Uint8Buffer) {
+    override fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: Uint8Buffer) {
         assertUseAfterFree()
         assertType<Uint8BufferImpl>(buffer)
         write(getHandle(), startX, startY, width, height, (buffer as Uint8BufferImpl).getHandle())
     }
 
-    override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer) {
+    override fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer) {
         assertUseAfterFree()
         writeByteBuffer(getHandle(), startX, startY, width, height, buffer)
     }
 
-    override suspend fun write(startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray) {
+    override fun write(startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray) {
         assertUseAfterFree()
         writeJavaArray(getHandle(), startX, startY, width, height, arr)
     }

@@ -5,12 +5,16 @@ import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
-import com.calmperson.api.gl.shader_program.ShaderProgram
-import com.calmperson.api.gl.texture.Texture
 import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.layout.api.SpatialGridBoundsProvider
 import com.calmperson.render.api.RenderThread
+import com.calmperson.render.lookup_color_texture.LookupColorTexture
 import com.calmperson.render.native_ops.api.TextBuilder
+import com.calmperson.render.renderer.procedural_grid.ProceduralGridRenderer
+import com.calmperson.render.renderer.spatial_grid.SpatialGridRenderer
+import com.calmperson.render.renderer.spatial_grid_frame.SpatialGridFrameRenderer
+import com.calmperson.render.renderer.spatial_grid_input_buffer.SpatialGridInputBufferRenderer
+import com.calmperson.render.renderer.text.TextRenderer
 import com.calmperson.spatial_grid.api.SpatialGridInstanceProvider
 import com.calmperson.spatial_grid.api.tile.TileSize
 import kotlinx.coroutines.Job
@@ -21,87 +25,30 @@ import org.tinylog.kotlin.Logger
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureTimeMillis
 
-class RenderThreadImpl(
-    private val glContextExecutor: OnRenderGlContextExecutor,
+internal class RenderThreadImpl(
+    private val onRenderGlContextExecutor: OnRenderGlContextExecutor,
     private val glObjectAllocator: GlObjectAllocator,
     private val orthographicCamera: OrthographicCamera,
     private val debugInfoCamera: OrthographicCamera,
 
-    private val textBuilder: TextBuilder,
-
     private val spatialGridInstanceProvider: SpatialGridInstanceProvider,
     private val spatialGridBoundsProvider: SpatialGridBoundsProvider,
+
+    private val lookupColorTexture: LookupColorTexture,
+    private val proceduralGridRenderer: ProceduralGridRenderer,
+    private val spatialGridRenderer: SpatialGridRenderer,
+    private val spatialGridFrameRenderer: SpatialGridFrameRenderer,
+    private val spatialGridInputBufferRenderer: SpatialGridInputBufferRenderer,
+    private val textRenderer: TextRenderer,
+    
+    private val tileSize: TileSize
 ) : RenderThread {
 
     private companion object {
-        private val TILE_SIZE: TileSize = TileSize(256)
-        private const val COLOR_LUT_TEXTURE_WIDTH = 256
-        private const val COLOR_LUT_TEXTURE_HEIGHT = 1
-
-        private const val MAX_TEXT_LENGTH = 1024
-
         private const val DEBUG_INFO_SCALE = 2f
     }
 
     private val gl3: Gl3 = glObjectAllocator.getGl3Object()
-
-    private val lookupColorTexture = LookupColorTexture(
-        texture = glObjectAllocator.createTexture(
-            COLOR_LUT_TEXTURE_WIDTH, COLOR_LUT_TEXTURE_HEIGHT,
-            Texture.InternalFormat.GL_RGBA8UI, Texture.Format.GL_RGBA_INTEGER
-        )
-    )
-
-    private val spatialGridRenderer = SpatialGridRenderer(
-        unitQuad = glObjectAllocator.createUnitQuad(),
-        shaderProgram = loadShaderProgram(
-            vertexPath = "/shaders/spatial_grid_region_vertex.glsl",
-            fragmentPath = "/shaders/spatial_grid_region_fragment.glsl"
-        )
-    )
-
-    private val spatialGridFrameRenderer = SpatialGridFrameRenderer(
-        rectFrame = glObjectAllocator.createRectFrame(),
-        shaderProgram = loadShaderProgram(
-            vertexPath = "/shaders/spatial_grid_frame_vertex.glsl",
-            fragmentPath = "/shaders/spatial_grid_frame_fragment.glsl"
-        )
-    )
-
-    private val proceduralGridRenderer = ProceduralGridRenderer(
-        fullScreenQuad = glObjectAllocator.createFullScreenQuad(),
-        shaderProgram = loadShaderProgram(
-            vertexPath = "/shaders/procedural_grid_vertex.glsl",
-            fragmentPath = "/shaders/procedural_grid_fragment.glsl"
-        )
-    )
-
-    private val spatialGridInputBufferRenderer = SpatialGridInputBufferRenderer(
-        unitQuad = glObjectAllocator.createUnitQuad(),
-        shaderProgram = loadShaderProgram(
-            vertexPath = "/shaders/spatial_grid_region_vertex.glsl",
-            fragmentPath = "/shaders/spatial_grid_region_fragment.glsl"
-        ),
-        texture = glObjectAllocator.createTexture(
-            TILE_SIZE.size, TILE_SIZE.size,
-            Texture.InternalFormat.GL_R8UI, Texture.Format.GL_RED_INTEGER
-        )
-    )
-
-    private val textRenderer = TextRenderer(
-        unitQuad = glObjectAllocator.createUnitQuad(),
-        shaderProgram = loadShaderProgram(
-            vertexPath = "/shaders/text_vertex.glsl",
-            fragmentPath = "/shaders/text_fragment.glsl"
-        ),
-        textBuilder = textBuilder,
-        texture = glObjectAllocator.createTexture(
-            width = MAX_TEXT_LENGTH,
-            height = TextBuilder.CHAR_HEIGHT,
-            internalFormat = Texture.InternalFormat.GL_R8UI,
-            format = Texture.Format.GL_RED_INTEGER
-        )
-    )
 
     private val isRunning = AtomicBoolean(false)
     private var job: Job? = null
@@ -112,14 +59,14 @@ class RenderThreadImpl(
 
     override fun start() {
         isRunning.set(true)
-        job = glContextExecutor.run {
+        job = onRenderGlContextExecutor.run {
 
             while (isRunning.get()) {
 
                 frameTimeMs = measureTimeMillis {
                     gl3.glClear()
 
-                    val visibleTilesBounds = orthographicCamera.getVisibleTiles(TILE_SIZE.size)
+                    val visibleTilesBounds = orthographicCamera.getVisibleTiles(tileSize.size)
                     val visibleGrids = spatialGridBoundsProvider.get(visibleTilesBounds)
 
                     drawSpatialGrid(visibleGrids)
@@ -127,16 +74,13 @@ class RenderThreadImpl(
                     if (isSpatialGridFramesEnabled) {
                         drawSpatialGridFrames(visibleGrids, Color.WHITE)
                     }
-                    proceduralGridRenderer.draw(orthographicCamera, Color.WHITE, TILE_SIZE.size)
-
+                    proceduralGridRenderer.draw(orthographicCamera, Color.WHITE, tileSize.size)
                     drawDebugInfo(Color.WHITE)
 
                     swapBuffers(visibleGrids)
 
                     orthographicCamera.update()
                     debugInfoCamera.update()
-
-                    glContextExecutor.eglSwapBuffers()
                 }
 
                 yield()
@@ -159,7 +103,7 @@ class RenderThreadImpl(
         Logger.info { "Has been released." }
     }
 
-    override suspend fun resize(width: Int, height: Int): Unit = withContext(glContextExecutor.dispatcher) {
+    override suspend fun resize(width: Int, height: Int): Unit = withContext(onRenderGlContextExecutor.dispatcher) {
         gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
 
         orthographicCamera.setToOrtho(width.toFloat(), height.toFloat())
@@ -171,71 +115,71 @@ class RenderThreadImpl(
         debugInfoCamera.update()
     }
 
-    override suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float> = withContext(glContextExecutor.dispatcher) {
+    override suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float> = withContext(onRenderGlContextExecutor.dispatcher) {
         return@withContext orthographicCamera.screenToWorld(screenX, screenY)
     }
 
-    override suspend fun move(deltaX: Float, deltaY: Float): Unit = withContext(glContextExecutor.dispatcher) {
+    override suspend fun move(deltaX: Float, deltaY: Float): Unit = withContext(onRenderGlContextExecutor.dispatcher) {
         orthographicCamera.move(deltaX, deltaY)
     }
 
-    override suspend fun moveTo(x: Int, y: Int) = withContext(glContextExecutor.dispatcher) {
+    override suspend fun moveTo(x: Int, y: Int) = withContext(onRenderGlContextExecutor.dispatcher) {
         orthographicCamera.setPosition(x.toFloat(), y.toFloat())
     }
 
-    override suspend fun disableSpatialGridFrames() = withContext(glContextExecutor.dispatcher) {
+    override suspend fun disableSpatialGridFrames() = withContext(onRenderGlContextExecutor.dispatcher) {
         isSpatialGridFramesEnabled = false
     }
 
-    override suspend fun enableSpatialGridFrames() = withContext(glContextExecutor.dispatcher) {
+    override suspend fun enableSpatialGridFrames() = withContext(onRenderGlContextExecutor.dispatcher) {
         isSpatialGridFramesEnabled = true
     }
 
-    override suspend fun zoom(scaleFactor: Float): Unit = withContext(glContextExecutor.dispatcher) {
+    override suspend fun zoom(scaleFactor: Float): Unit = withContext(onRenderGlContextExecutor.dispatcher) {
         orthographicCamera.zoom(scaleFactor)
     }
 
-    override suspend fun getZoom(): Float = withContext(glContextExecutor.dispatcher) {
+    override suspend fun getZoom(): Float = withContext(onRenderGlContextExecutor.dispatcher) {
         return@withContext orthographicCamera.getZoom()
     }
 
-    private suspend fun drawSpatialGrid(visibleGrids: List<SpatialGridBounds>) {
+    private fun drawSpatialGrid(visibleGrids: List<SpatialGridBounds>) {
         for (bounds in visibleGrids) {
             val spatialGridInstance = spatialGridInstanceProvider.get(bounds.id) ?: continue
 
             val cellStateColorTable = spatialGridInstance.cellStateColorTable
             val colors = cellStateColorTable.getColors()
-            lookupColorTexture.updateColorLookupTexture(colors)
+            lookupColorTexture.update(colors)
 
             val tripleBuffer = spatialGridInstance.tripleBuffer
             val active = tripleBuffer.getActiveBuffer()
-            spatialGridRenderer.draw(bounds, active, orthographicCamera, lookupColorTexture, TILE_SIZE.size)
+            spatialGridRenderer.draw(bounds, active, orthographicCamera, lookupColorTexture, tileSize.size)
         }
 
     }
 
-    private suspend fun drawSpatialGridInputBuffers(visibleTileBounds: IntArray, visibleGrids: List<SpatialGridBounds>) {
+    private fun drawSpatialGridInputBuffers(visibleTileBounds: IntArray, visibleGrids: List<SpatialGridBounds>) {
         for (bounds in visibleGrids) {
             val spatialGridInstance = spatialGridInstanceProvider.get(bounds.id) ?: continue
 
             val cellStateColorTable = spatialGridInstance.cellStateColorTable
             val colors = cellStateColorTable.getColors()
-            lookupColorTexture.updateColorLookupTexture(colors)
+            lookupColorTexture.update(colors)
 
             val tripleBuffer = spatialGridInstance.inputTripleBuffer
             val active = tripleBuffer.getActiveBuffer()
-            spatialGridInputBufferRenderer.draw(visibleTileBounds, bounds, orthographicCamera, active, lookupColorTexture, TILE_SIZE)
+            spatialGridInputBufferRenderer.draw(visibleTileBounds, bounds, orthographicCamera, active, lookupColorTexture, tileSize)
         }
 
     }
 
-    private suspend fun drawSpatialGridFrames(visibleGrids: List<SpatialGridBounds>, lineColor: Color) {
+    private fun drawSpatialGridFrames(visibleGrids: List<SpatialGridBounds>, lineColor: Color) {
         for (bounds in visibleGrids) {
-            spatialGridFrameRenderer.draw(bounds, orthographicCamera, lineColor, TILE_SIZE.size)
+            spatialGridFrameRenderer.draw(bounds, orthographicCamera, lineColor, tileSize.size)
         }
     }
 
-    private suspend fun drawDebugInfo(color: Color) {
+    private fun drawDebugInfo(color: Color) {
         val x = 10f
         val y = -TextBuilder.CHAR_HEIGHT.toFloat() - 40f
 
@@ -254,17 +198,7 @@ class RenderThreadImpl(
             spatialGridInstance.tripleBuffer.swap()
             spatialGridInstance.inputTripleBuffer.swap()
         }
+        onRenderGlContextExecutor.eglSwapBuffers()
     }
 
-    private fun loadShaderProgram(vertexPath: String, fragmentPath: String): ShaderProgram {
-        val vertexCode = readResourceFile(vertexPath)
-        val fragmentCode = readResourceFile(fragmentPath)
-        return glObjectAllocator.createShaderProgram(vertexCode, fragmentCode)
-    }
-
-    private fun readResourceFile(path: String): String {
-        val resource = object {}.javaClass.getResource(path)
-            ?: throw IllegalArgumentException("Resource not found: $path")
-        return resource.readText()
-    }
 }

@@ -7,6 +7,5 @@ interface SpatialGridInputBuffer {
 
     fun isEmpty(): Boolean
     fun getTile(tileX: Int, tileY: Int): ByteArray?
-    suspend fun apply(spatialGrid: SpatialGrid)
     fun copy(): SpatialGridInputBuffer
 }

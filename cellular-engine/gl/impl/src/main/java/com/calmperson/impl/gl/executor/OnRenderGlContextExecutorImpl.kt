@@ -6,7 +6,6 @@ import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.impl.gl.context.OnRenderGlContextImpl
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.util.concurrent.CountDownLatch
 
 class OnRenderGlContextExecutorImpl(
@@ -35,7 +34,7 @@ class OnRenderGlContextExecutorImpl(
         isContextInitialized = true
     }
 
-    override suspend fun eglSwapBuffers() = withContext(dispatcher) {
+    override fun eglSwapBuffers()  {
         assertInitialized()
         _glContext.eglSwapBuffers()
     }

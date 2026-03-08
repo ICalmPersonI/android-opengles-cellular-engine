@@ -1,13 +1,13 @@
-package com.calmperson.render
+package com.calmperson.render.lookup_color_texture
 
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.texture.Texture
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-internal class LookupColorTexture(
+internal class LookupColorTextureImpl(
     private val texture: Texture
-) {
+) : LookupColorTexture {
 
     private companion object {
         const val RGBA_SIZE = 4
@@ -16,7 +16,7 @@ internal class LookupColorTexture(
     private val colorBuffer = ByteBuffer.allocateDirect(texture.width * RGBA_SIZE).order(ByteOrder.nativeOrder())
     private val rgba = byteArrayOf(0, 0, 0, 0)
 
-    suspend fun updateColorLookupTexture(colors: Array<Color>) {
+    override fun update(colors: Array<Color>) {
         colorBuffer.clear()
         for (color in colors) {
             rgba[0] = (color.r * 255).toInt().toByte()
@@ -32,11 +32,11 @@ internal class LookupColorTexture(
     }
 
 
-    suspend fun bind(index: Int) {
+    override fun bind(index: Int) {
         texture.bind(index)
     }
 
-    suspend fun destroy() {
+    override fun destroy() {
         texture.destroy()
     }
 }

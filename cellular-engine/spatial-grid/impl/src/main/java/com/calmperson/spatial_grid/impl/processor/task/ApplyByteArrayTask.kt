@@ -43,7 +43,7 @@ internal class ApplyByteArrayTask(
         spatialGridTripleBuffer.update()
     }
 
-    override suspend fun destroy() {
+    override fun destroy() {
         fence?.destroy()
     }
 

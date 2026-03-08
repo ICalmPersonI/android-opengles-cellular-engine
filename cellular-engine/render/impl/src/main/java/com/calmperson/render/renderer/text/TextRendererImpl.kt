@@ -1,4 +1,4 @@
-package com.calmperson.render
+package com.calmperson.render.renderer.text
 
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
@@ -7,12 +7,12 @@ import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.render.native_ops.api.TextBuilder
 
-internal class TextRenderer(
+internal class TextRendererImpl(
     private val unitQuad: UnitQuad,
     private val shaderProgram: ShaderProgram,
     private val textBuilder: TextBuilder,
     private val texture: Texture
-) : Renderer {
+) : TextRenderer {
 
     private companion object {
         const val U_PROJ_TRANS = "u_projTrans"
@@ -24,13 +24,13 @@ internal class TextRenderer(
         const val U_SCALE = "u_scale"
     }
 
-    suspend fun bind() {
+    override fun bind() {
         shaderProgram.bind()
         unitQuad.bind()
         texture.bind()
     }
 
-    suspend fun draw(text: String, x: Float, y: Float, scale: Float, orthographicCamera: OrthographicCamera, color: Color) {
+    override fun draw(text: String, x: Float, y: Float, scale: Float, orthographicCamera: OrthographicCamera, color: Color) {
         val textLen = TextBuilder.CHAR_WIDTH * text.length
 
         shaderProgram.setUniformProjectMat(U_PROJ_TRANS, orthographicCamera)
@@ -49,7 +49,7 @@ internal class TextRenderer(
         unitQuad.draw()
     }
 
-    override suspend fun release() {
+    override fun release() {
         unitQuad.destroy()
         shaderProgram.destroy()
     }

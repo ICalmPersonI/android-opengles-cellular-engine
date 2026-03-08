@@ -50,6 +50,14 @@ internal class SpatialGridManagerImpl(
         return instance
     }
 
+    override fun get(id: Long): SpatialGridInstance? {
+        return repository.get(id)
+    }
+
+    override fun remove(id: Long) {
+        repository.remove(id)
+    }
+
     override suspend fun submitRepeatableTask(
         id: Long,
         fragmentShader: String,
@@ -73,14 +81,6 @@ internal class SpatialGridManagerImpl(
         offRenderProcessor.pushTask(queueId, task)
 
         return taskId
-    }
-
-    override suspend fun get(id: Long): SpatialGridInstance? {
-        return repository.get(id)
-    }
-
-    override suspend fun remove(id: Long) {
-        repository.remove(id)
     }
 
     override suspend fun toByteArray(id: Long): ByteArray? {
@@ -142,7 +142,7 @@ internal class SpatialGridManagerImpl(
         repository.save(id, dir)
     }
 
-    override suspend fun release() {
+    override fun release() {
         repository.getAll().forEach { it.release() }
         Logger.info { "Has been released." }
     }

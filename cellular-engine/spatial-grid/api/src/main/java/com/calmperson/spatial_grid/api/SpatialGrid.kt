@@ -8,8 +8,8 @@ interface SpatialGrid {
     val height: Int
     val tileSize: TileSize
 
-    suspend fun bind()
-    suspend fun bind(index: Int)
-    suspend fun attach(fbo: FrameBufferObject)
-    suspend fun release()
+    fun bind()
+    fun bind(index: Int)
+    fun attach(fbo: FrameBufferObject)
+    fun release()
 }

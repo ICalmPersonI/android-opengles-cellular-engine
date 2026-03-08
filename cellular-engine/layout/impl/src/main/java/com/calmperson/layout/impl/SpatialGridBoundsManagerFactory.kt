@@ -1,10 +1,8 @@
-package com.calmperson.layout.impl.spatial_grid_bounds
+package com.calmperson.layout.impl
 
 import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.layout.dynamic_tree.api.DynamicTree
 import com.calmperson.layout.dynamic_tree.api.PlacementResolver
-import com.calmperson.layout.impl.SpatialGridBoundsLocalRepository
-import com.calmperson.layout.impl.SpatialGridBoundsManagerImpl
 import com.calmperson.local_storage.api.file.FileReader
 import com.calmperson.local_storage.api.file.FileWriter
 

@@ -4,5 +4,5 @@ import com.calmperson.api.gl.GlObject
 
 
 interface RectFrame : GlObject {
-    suspend fun draw()
+    fun draw()
 }

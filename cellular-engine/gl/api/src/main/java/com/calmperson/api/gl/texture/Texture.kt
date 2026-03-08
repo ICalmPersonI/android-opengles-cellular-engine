@@ -19,8 +19,8 @@ interface Texture : GlObject {
     val format: Format
     val internalFormat: InternalFormat
 
-    suspend fun bind(index: Int)
-    suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: Uint8Buffer)
-    suspend fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
-    suspend fun write(startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray)
+    fun bind(index: Int)
+    fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: Uint8Buffer)
+    fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
+    fun write(startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray)
 }

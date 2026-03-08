@@ -3,8 +3,6 @@ package com.calmperson.layout.impl
 import com.calmperson.local_storage.api.file.FileReader
 import com.calmperson.local_storage.api.file.FileWriter
 import com.calmperson.local_storage.api.repository.LocalRepository
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -28,45 +26,41 @@ internal class SpatialGridBoundsLocalRepository(
         val bounds: MutableSpatialGridBounds
     )
 
-    private val map = HashMap<Long, MutableSpatialGridBounds>()
-
-    private val mutex = Mutex()
-
-    override suspend fun put(obj: MutableSpatialGridBounds): Unit = mutex.withLock {
-        map[obj.id] = obj
+    override fun put(obj: MutableSpatialGridBounds) {
+        storage[obj.id] = obj
     }
 
-    override suspend fun get(id: Long): MutableSpatialGridBounds? = mutex.withLock {
-        return map.get(id)
+    override fun get(id: Long): MutableSpatialGridBounds? {
+        return storage.get(id)
     }
 
-    override suspend fun remove(id: Long): MutableSpatialGridBounds? = mutex.withLock {
-        return map.remove(id)
+    override fun remove(id: Long): MutableSpatialGridBounds? {
+        return storage.remove(id)
     }
 
-    override suspend fun contains(id: Long): Boolean = mutex.withLock {
-        return map.containsKey(id)
+    override fun contains(id: Long): Boolean {
+        return storage.containsKey(id)
     }
 
-    override suspend fun getAll(): List<MutableSpatialGridBounds> = mutex.withLock {
-        return map.values.toList()
+    override fun getAll(): List<MutableSpatialGridBounds> {
+        return storage.values.toList()
     }
 
-    override suspend fun save(id: Long, dir: File): Boolean = mutex.withLock {
-        val bounds = map[id] ?: return false
+    override suspend fun save(id: Long, dir: File): Boolean {
+        val bounds = storage[id] ?: return false
 
         if (bounds.saveData(dir)) return false
 
         rename(dir, dataPath(id, "temp"), dataPath(id, "bin"))
 
-        return@withLock true
+        return true
     }
 
-    override suspend fun load(id: Long, dir: File): Boolean = mutex.withLock {
+    override suspend fun load(id: Long, dir: File): Boolean {
         val data = loadData(id, dir) ?: return false
 
-        map[data.bounds.id] = data.bounds
-        return@withLock true
+        storage[data.bounds.id] = data.bounds
+        return true
     }
 
     private suspend fun loadData(id: Long, dir: File): Data? = try {

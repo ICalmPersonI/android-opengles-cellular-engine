@@ -16,11 +16,11 @@ internal class FenceImpl : NativeObjectImpl, Fence {
         setHandle(handle)
     }
 
-    override suspend fun bind() {
+    override fun bind() {
         assertUseAfterFree()
     }
 
-    override suspend fun isComplete(timeout: Long): Boolean {
+    override fun isComplete(timeout: Long): Boolean {
         assertUseAfterFree()
         return isComplete(getHandle(), timeout)
     }

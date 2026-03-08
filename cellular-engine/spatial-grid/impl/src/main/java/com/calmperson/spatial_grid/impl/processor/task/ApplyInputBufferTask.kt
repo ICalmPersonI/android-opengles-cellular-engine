@@ -7,7 +7,7 @@ import com.calmperson.api.gl.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.spatial_grid.api.SpatialGrid
-import com.calmperson.spatial_grid.api.SpatialGridInputBuffer
+import com.calmperson.spatial_grid.impl.input_buffer.SpatialGridInputBufferImpl
 import com.calmperson.spatial_grid.impl.instance.SpatialGridImpl
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
 import java.lang.Integer.min
@@ -20,7 +20,7 @@ internal class ApplyInputBufferTask(
     private val tileSize: Int,
 
     private val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>,
-    private val inputBuffer: SpatialGridInputBuffer
+    private val inputBuffer: SpatialGridInputBufferImpl
 ) : OffRenderProcessorTask(id) {
 
     private companion object {
@@ -77,7 +77,7 @@ internal class ApplyInputBufferTask(
         spatialGridTripleBuffer.update()
     }
 
-    override suspend fun destroy() {
+    override fun destroy() {
         shaderProgram.destroy()
         fence?.destroy()
     }

@@ -1,10 +1,9 @@
 package com.calmperson.spatial_grid.impl.input_buffer
 
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
-import com.calmperson.spatial_grid.api.SpatialGrid
 import com.calmperson.spatial_grid.api.SpatialGridInputBuffer
 import com.calmperson.spatial_grid.api.tile.TileSize
-import com.calmperson.spatial_grid.impl.instance.MutableSpatialGrid
+import com.calmperson.spatial_grid.impl.instance.SpatialGridImpl
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap
 
 internal class SpatialGridInputBufferImpl(
@@ -12,7 +11,7 @@ internal class SpatialGridInputBufferImpl(
     private val widthInTiles: Int,
     private val heightInTiles: Int,
     private val capacity: Int
-) : MutableSpatialGridInputBuffer {
+) : SpatialGridInputBuffer {
 
     private companion object {
         private const val INPUT_BUFFER_LOAD_FACTOR = 0.75f
@@ -33,14 +32,11 @@ internal class SpatialGridInputBufferImpl(
         return tiles.get(tileIndex)
     }
 
-    override suspend fun apply(spatialGrid: SpatialGrid) {
-        if (spatialGrid !is MutableSpatialGrid) return
-
+    fun apply(spatialGrid: SpatialGridImpl) {
         for (tileX in 0 until widthInTiles) {
             for (tileY in 0 until heightInTiles) {
                 val tileIndex = tileY * widthInTiles + tileX
-                val tile: ByteArray? = tiles[tileIndex]
-                if (tile == null) continue
+                val tile: ByteArray = tiles[tileIndex] ?: continue
 
                 val xOffset = tileX * tileSize.size
                 val yOffset = tileY * tileSize.size
@@ -49,7 +45,7 @@ internal class SpatialGridInputBufferImpl(
         }
     }
 
-    override fun put(x: Int, y: Int, value: UByte) {
+    fun put(x: Int, y: Int, value: UByte) {
         if (x < 0 || x >= width || y < 0 || y >= height) return
 
         val tileX = x shr tileSize.log2
@@ -75,12 +71,12 @@ internal class SpatialGridInputBufferImpl(
         }
     }
 
-    override fun clear() {
+    fun clear() {
         tiles.clear()
         isDirty.fill(true)
     }
 
-    override fun copy(): SpatialGridInputBuffer {
+    override fun copy(): SpatialGridInputBufferImpl {
         val buffer = SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, capacity)
         copy(buffer)
         return buffer

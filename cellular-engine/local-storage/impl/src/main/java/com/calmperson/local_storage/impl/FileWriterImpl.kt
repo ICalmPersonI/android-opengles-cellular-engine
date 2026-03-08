@@ -13,11 +13,11 @@ class FileWriterImpl : FileWriter {
         }
     }
 
-    override suspend fun write(data: ByteArray, file: File): Boolean {
+    override fun write(data: ByteArray, file: File): Boolean {
         return write(file.absolutePath, data, data.size)
     }
 
-    override suspend fun write(data: Uint8Buffer, file: File): Boolean {
+    override fun write(data: Uint8Buffer, file: File): Boolean {
         if (data !is Uint8BufferImpl) {
             throw IllegalStateException("Type mismatch. Required internal type: ${Uint8BufferImpl::class.simpleName}, actual: ${this::class.qualifiedName}")
         }

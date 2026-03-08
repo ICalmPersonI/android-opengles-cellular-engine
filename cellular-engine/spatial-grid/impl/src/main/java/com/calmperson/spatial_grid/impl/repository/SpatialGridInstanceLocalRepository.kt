@@ -11,10 +11,6 @@ import com.calmperson.spatial_grid.impl.processor.task.ApplyUint8BufferTask
 import com.calmperson.spatial_grid.impl.processor.task.RequestUint8BufferTask
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -45,48 +41,42 @@ internal class SpatialGridInstanceLocalRepository(
         private val CELL_STATE_COLOR_TABLE_DIR = "${MAIN_DIR}${File.separator}cell_color_table"
     }
 
-    private val map = HashMap<Long, SpatialGridInstanceImpl>()
-
-    private val mutex = Mutex()
-
-    override suspend fun put(obj: SpatialGridInstanceImpl) = mutex.withLock {
-        map[obj.id] = obj
+    override fun put(obj: SpatialGridInstanceImpl) {
+        storage[obj.id] = obj
     }
 
-    override suspend fun get(id: Long): SpatialGridInstanceImpl? = mutex.withLock {
-        return map[id]
+    override fun get(id: Long): SpatialGridInstanceImpl? {
+        return storage[id]
     }
 
-    override suspend fun remove(id: Long): SpatialGridInstanceImpl? = mutex.withLock {
-        return remove(id)
+    override fun remove(id: Long): SpatialGridInstanceImpl? {
+        return storage.remove(id)
     }
 
-    override suspend fun contains(id: Long): Boolean = mutex.withLock {
-        return map.contains(id)
+    override fun contains(id: Long): Boolean {
+        return storage.contains(id)
     }
 
-    override suspend fun getAll(): List<SpatialGridInstanceImpl> = mutex.withLock {
-        return map.values.toList()
+    override fun getAll(): List<SpatialGridInstanceImpl> {
+        return storage.values.toList()
     }
 
-    override suspend fun save(id: Long, dir: File): Boolean = mutex.withLock {
-        val instance = map[id] ?: return false
+    override suspend fun save(id: Long, dir: File): Boolean {
+        val instance = storage[id] ?: return false
 
         if (instance.saveMetaData(dir)) return false
         if (instance.saveCellStateColorTableContent(dir)) return false
 
         if (requestUint8Buffer(instance) { buffer ->
-            withContext(Dispatchers.IO) {
-                saveSpatialGridContent(id, buffer, dir)
-            }
+            saveSpatialGridContent(id, buffer, dir)
         }.await()) return false
 
         commit(id, dir)
 
-        return@withLock true
+        return true
     }
 
-    override suspend fun load(id: Long, dir: File): Boolean = mutex.withLock {
+    override suspend fun load(id: Long, dir: File): Boolean {
         val metaData = loadMetaData(id, dir) ?: return false
         if (metaData.version != version) {
             Logger.warn { "The file version does not equal current repository version." }
@@ -110,9 +100,9 @@ internal class SpatialGridInstanceLocalRepository(
 
         applyUint8Buffer(instance, content)
 
-        map[instance.id] = instance
+        storage[instance.id] = instance
 
-        return@withLock true
+        return true
     }
 
     private fun commit(id: Long, dir: File) {

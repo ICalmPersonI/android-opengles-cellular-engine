@@ -1,4 +1,4 @@
-package com.calmperson.render
+package com.calmperson.render.renderer.spatial_grid_frame
 
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
@@ -7,10 +7,10 @@ import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.layout.api.SpatialGridBounds
 import kotlin.math.min
 
-internal class SpatialGridFrameRenderer(
+internal class SpatialGridFrameRendererImpl(
     private val rectFrame: RectFrame,
     private val shaderProgram: ShaderProgram
-) : Renderer {
+) : SpatialGridFrameRenderer {
 
     private companion object {
         const val LINE_COLOR_ALPHA = 0.4f
@@ -23,8 +23,9 @@ internal class SpatialGridFrameRenderer(
         const val U_SIZE = "u_size"
     }
 
-    suspend fun draw(bounds: SpatialGridBounds, orthographicCamera: OrthographicCamera, lineColor: Color, tileSize: Int) {
-        val lineThickness = min(orthographicCamera.getZoom() / orthographicCamera.getMaxZoom(), MIN_LINE_THICKNESS)
+    override fun draw(bounds: SpatialGridBounds, orthographicCamera: OrthographicCamera, lineColor: Color, tileSize: Int) {
+        val lineThickness =
+            min(orthographicCamera.getZoom() / orthographicCamera.getMaxZoom(), MIN_LINE_THICKNESS)
 
         val color = Color(lineColor.r, lineColor.g, lineColor.b, LINE_COLOR_ALPHA)
 
@@ -44,7 +45,7 @@ internal class SpatialGridFrameRenderer(
         rectFrame.draw()
     }
 
-    override suspend fun release() {
+    override fun release() {
         rectFrame.destroy()
         shaderProgram.destroy()
     }

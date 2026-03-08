@@ -12,12 +12,12 @@ class FileReaderImpl : FileReader {
         }
     }
 
-    override suspend fun read(file: File): ByteArray? {
+    override fun read(file: File): ByteArray? {
         val arr = read(file.absolutePath)
         return arr
     }
 
-    override suspend fun readAsUint8Buffer(file: File): Uint8BufferImpl? {
+    override fun readAsUint8Buffer(file: File): Uint8BufferImpl? {
         val buffer = readAsUint8Buffer(file.absolutePath)
         return buffer
     }

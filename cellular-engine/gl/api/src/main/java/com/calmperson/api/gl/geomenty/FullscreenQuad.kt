@@ -4,5 +4,5 @@ import com.calmperson.api.gl.GlObject
 
 
 interface FullscreenQuad : GlObject {
-    suspend fun draw()
+    fun draw()
 }

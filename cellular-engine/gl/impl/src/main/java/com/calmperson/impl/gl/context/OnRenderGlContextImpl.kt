@@ -16,22 +16,22 @@ internal class OnRenderGlContextImpl : NativeObjectImpl, OnRenderGlContext {
         setHandle(handle)
     }
 
-    override suspend fun initialize() {
+    override fun initialize() {
         assertUseAfterFree()
         initialize(getHandle())
     }
 
-    override suspend fun setSurface(surface: Any) {
+    override fun setSurface(surface: Any) {
         assertUseAfterFree()
         setSurface(getHandle(), surface)
     }
 
-    override suspend fun eglSwapBuffers() {
+    override fun eglSwapBuffers() {
         assertUseAfterFree()
         eglSwapBuffers(getHandle())
     }
 
-    override suspend fun makeContextCurrent() {
+    override fun makeContextCurrent() {
         assertUseAfterFree()
         makeContextCurrent(getHandle())
     }

@@ -18,7 +18,7 @@ internal class TextureReadBufferImpl(
         }
     }
 
-    override suspend fun bind() {
+    override fun bind() {
         if (!isInitialized()) {
             val handle = create(width, height, format.id)
             setHandle(handle)
@@ -26,22 +26,22 @@ internal class TextureReadBufferImpl(
         bind(getHandle())
     }
 
-    override suspend fun unbind() {
+    override fun unbind() {
         assertUseAfterFree()
         unbind(getHandle())
     }
 
-    override suspend fun map(): Uint8Buffer {
+    override fun map(): Uint8Buffer {
         assertUseAfterFree()
         return map(getHandle())
     }
 
-    override suspend fun unmap() {
+    override fun unmap() {
         assertUseAfterFree()
         unmap(getHandle())
     }
 
-    override suspend fun read() {
+    override fun read() {
         assertUseAfterFree()
         read(getHandle())
     }

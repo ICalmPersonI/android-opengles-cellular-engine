@@ -9,17 +9,20 @@ import org.tinylog.kotlin.Logger
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.concurrent.ConcurrentHashMap
 
 abstract class LocalRepository<T>(
     private val fileWriter: FileWriter,
     private val fileReader: FileReader
 ) {
     abstract val version: Int
-    abstract suspend fun put(obj: T)
-    abstract suspend fun get(id: Long): T?
-    abstract suspend fun remove(id: Long): T?
-    abstract suspend fun contains(id: Long): Boolean
-    abstract suspend fun getAll(): List<T>
+
+    protected val storage = ConcurrentHashMap<Long, T & Any>()
+    abstract fun put(obj: T)
+    abstract fun get(id: Long): T?
+    abstract fun remove(id: Long): T?
+    abstract fun contains(id: Long): Boolean
+    abstract  fun getAll(): List<T>
     abstract suspend fun save(id: Long, dir: File): Boolean
     abstract suspend fun load(id: Long, dir: File): Boolean
 

@@ -1,20 +1,19 @@
-package com.calmperson.render
+package com.calmperson.render.renderer.spatial_grid_input_buffer
 
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.geomenty.UnitQuad
 import com.calmperson.api.gl.shader_program.ShaderProgram
 import com.calmperson.api.gl.texture.Texture
 import com.calmperson.layout.api.SpatialGridBounds
+import com.calmperson.render.lookup_color_texture.LookupColorTexture
 import com.calmperson.spatial_grid.api.SpatialGridInputBuffer
 import com.calmperson.spatial_grid.api.tile.TileSize
-import java.lang.Integer.max
-import java.lang.Integer.min
 
-internal class SpatialGridInputBufferRenderer(
+internal class SpatialGridInputBufferRendererImpl(
     private val texture: Texture,
     private val unitQuad: UnitQuad,
     private val shaderProgram: ShaderProgram,
-) : Renderer {
+) : SpatialGridInputBufferRenderer {
 
     private companion object {
         const val COLOR_INDICES_TEXTURE_BIND_INDEX = 1
@@ -27,7 +26,7 @@ internal class SpatialGridInputBufferRenderer(
         const val U_SIZE = "u_size"
     }
 
-    suspend fun draw(
+    override fun draw(
         visibleTilesBounds: IntArray, bounds: SpatialGridBounds,
         orthographicCamera: OrthographicCamera, inputBuffer: SpatialGridInputBuffer,
         lookupColorTexture: LookupColorTexture,
@@ -38,10 +37,10 @@ internal class SpatialGridInputBufferRenderer(
         unitQuad.bind()
         shaderProgram.bind()
 
-        val minTileX  = max(visibleTilesBounds[0] - bounds.minX, 0)
-        val maxTileX  = min(visibleTilesBounds[1] - bounds.minX, bounds.width - 1)
-        val minTileY  = max(visibleTilesBounds[2] - bounds.minY, 0)
-        val maxTileY  = min(visibleTilesBounds[3] - bounds.minY, bounds.height - 1)
+        val minTileX  = Integer.max(visibleTilesBounds[0] - bounds.minX, 0)
+        val maxTileX  = Integer.min(visibleTilesBounds[1] - bounds.minX, bounds.width - 1)
+        val minTileY  = Integer.max(visibleTilesBounds[2] - bounds.minY, 0)
+        val maxTileY  = Integer.min(visibleTilesBounds[3] - bounds.minY, bounds.height - 1)
 
         lookupColorTexture.bind(COLOR_LUT_TEXTURE_BIND_INDEX)
         texture.bind(COLOR_INDICES_TEXTURE_BIND_INDEX)
@@ -52,8 +51,7 @@ internal class SpatialGridInputBufferRenderer(
 
         for (tileX in minTileX..maxTileX) {
             for (tileY in minTileY..maxTileY) {
-                val tile = inputBuffer.getTile(tileX, tileY)
-                if (tile == null) continue
+                val tile = inputBuffer.getTile(tileX, tileY) ?: continue
 
                 texture.write(0, 0, tileSize.size, tileSize.size, tile)
 
@@ -66,7 +64,7 @@ internal class SpatialGridInputBufferRenderer(
         }
     }
 
-    override suspend fun release() {
+    override fun release() {
         unitQuad.destroy()
         shaderProgram.destroy()
         texture.destroy()

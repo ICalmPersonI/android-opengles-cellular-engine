@@ -9,9 +9,9 @@ interface TextureWriteBuffer : GlObject {
     val height: Int
     val format: Texture.Format
 
-    suspend fun unbind()
-    suspend fun map(uint8Buffer: Uint8Buffer)
-    suspend fun map(byteArray: ByteArray)
-    suspend fun unmap()
-    suspend fun write()
+    fun unbind()
+    fun map(uint8Buffer: Uint8Buffer)
+    fun map(byteArray: ByteArray)
+    fun unmap()
+    fun write()
 }

@@ -22,7 +22,7 @@ abstract class OffRenderProcessorTask(
         fence = null
     }
 
-    suspend fun isComplete(): Boolean {
+    fun isComplete(): Boolean {
         return fence?.isComplete() ?: false
     }
 
@@ -30,5 +30,5 @@ abstract class OffRenderProcessorTask(
         return fence == null
     }
 
-    abstract suspend fun destroy()
+    abstract fun destroy()
 }

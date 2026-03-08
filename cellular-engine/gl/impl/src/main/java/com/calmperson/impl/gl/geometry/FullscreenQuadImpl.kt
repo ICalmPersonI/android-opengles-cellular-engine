@@ -13,7 +13,7 @@ internal class FullscreenQuadImpl : NativeObjectImpl(), FullscreenQuad {
     }
 
 
-    override suspend fun bind() {
+    override fun bind() {
         if (!isInitialized()) {
             val handle = create()
             setHandle(handle)
@@ -21,7 +21,7 @@ internal class FullscreenQuadImpl : NativeObjectImpl(), FullscreenQuad {
         bind(getHandle())
     }
 
-    override suspend fun draw() {
+    override fun draw() {
         assertUseAfterFree()
         draw(getHandle())
     }

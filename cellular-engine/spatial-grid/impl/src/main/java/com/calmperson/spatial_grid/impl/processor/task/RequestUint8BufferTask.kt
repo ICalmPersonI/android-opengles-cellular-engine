@@ -51,7 +51,7 @@ internal class RequestUint8BufferTask<T>(
         buffer.dispose()
     }
 
-    override suspend fun destroy() {
+    override fun destroy() {
         fence?.destroy()
     }
 
