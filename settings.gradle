@@ -42,8 +42,8 @@ project(':cellular-field:cellular-field-fragment').projectDir = new File('cellul
 project(':cellular-field:simulation:api').projectDir = new File('cellular-field/simulation/api')
 project(':cellular-field:simulation:impl').projectDir = new File('cellular-field/simulation/impl')
 
-
-include ':cellular-engine:factory'
+include ':cellular-engine:factory:api'
+include ':cellular-engine:factory:impl'
 
 include ':cellular-engine:rule'
 
@@ -71,7 +71,8 @@ include ':cellular-engine:triple-buffer'
 include ':cellular-engine:uint8-buffer:api'
 include ':cellular-engine:uint8-buffer:impl'
 
-project(':cellular-engine:factory').projectDir = new File('cellular-engine/factory')
+project(':cellular-engine:factory:api').projectDir = new File('cellular-engine/factory/api')
+project(':cellular-engine:factory:impl').projectDir = new File('cellular-engine/factory/impl')
 
 project(':cellular-engine:rule').projectDir = new File('cellular-engine/rule')
 

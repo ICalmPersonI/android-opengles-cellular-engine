@@ -16,8 +16,10 @@ import androidx.lifecycle.coroutineScope
 import com.calmperson.cellular_field_fragment.arc_fab_menu.FieldInteractionArcFabMenu
 import com.calmperson.cellular_field_fragment.arc_fab_menu.ToolsArcFabMenu
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
+import com.calmperson.factory.api.CellularEngineFactory
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 
 @AndroidEntryPoint
@@ -27,10 +29,13 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         private val TAG = CellularFieldFragment::class.simpleName
     }
 
+    @Inject
+    lateinit var cellularEngineFactory: CellularEngineFactory
+
     private val viewModel: CellularFieldFragmentViewModel by viewModels()
 
     private val controller: CellularFieldController by lazy {
-        CellularFieldController(viewModel)
+        CellularFieldController(viewModel, cellularEngineFactory)
     }
 
     private lateinit var fieldInteractionMenu: FieldInteractionArcFabMenu

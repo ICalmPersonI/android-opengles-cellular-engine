@@ -1,5 +1,6 @@
-package com.calmperson.factory
+package com.calmperson.factory.impl
 
+import com.calmperson.factory.api.CellularEngineFactory
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
@@ -20,17 +21,17 @@ import com.calmperson.render.native_ops.impl.TextBuilderImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 
-object CellularEngineFactory {
+object CellularEngineFactoryImpl : CellularEngineFactory {
 
-    fun createOnRenderContextExecutor(): OnRenderGlContextExecutor {
+    override fun createOnRenderContextExecutor(): OnRenderGlContextExecutor {
         return OnRenderGlContextExecutorImpl("OnRenderThread")
     }
 
-    fun createOffRenderContextExecutor(): OffRenderGlContextExecutor {
+    override fun createOffRenderContextExecutor(): OffRenderGlContextExecutor {
         return OffRenderGlContextExecutorImpl("OffRenderThread")
     }
 
-    fun createOffRenderProcessor(
+    override fun createOffRenderProcessor(
         offRenderGlContextExecutor: OffRenderGlContextExecutor
     ): OffRenderProcessor {
         return OffRenderProcessorImpl(
@@ -39,7 +40,7 @@ object CellularEngineFactory {
         )
     }
 
-    fun createRenderThread(
+    override fun createRenderThread(
         onRenderGlContextExecutor: OnRenderGlContextExecutor,
         spatialGridManager: SpatialGridManager,
         spatialGridBoundsManager: SpatialGridBoundsManager
@@ -55,7 +56,7 @@ object CellularEngineFactory {
         )
     }
 
-    fun createSpatialGridManager(
+    override fun createSpatialGridManager(
         offRenderProcessor: OffRenderProcessor,
     ): SpatialGridManager {
         return SpatialGridManagerFactory.create(
@@ -66,7 +67,7 @@ object CellularEngineFactory {
         )
     }
 
-    fun createSpatialGridBoundsManager(): SpatialGridBoundsManager {
+    override fun createSpatialGridBoundsManager(): SpatialGridBoundsManager {
         return SpatialGridBoundsManagerFactory.create(
             dynamicTree = DynamicTreeImpl(),
             placementResolver = PlacementResolverImpl,

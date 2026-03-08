@@ -44,7 +44,8 @@ kotlin {
 
 
 dependencies {
-    implementation project(':cellular-engine:factory')
+    implementation project(':cellular-engine:factory:api')
+    implementation project(':cellular-engine:factory:impl')
     implementation project(':cellular-engine:rule')
     implementation project(':cellular-engine:layout:api')
     implementation project(':cellular-engine:gl:api')

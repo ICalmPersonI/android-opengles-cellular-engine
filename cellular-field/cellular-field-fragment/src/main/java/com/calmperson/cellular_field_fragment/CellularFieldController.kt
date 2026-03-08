@@ -6,7 +6,7 @@ import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
-import com.calmperson.factory.CellularEngineFactory
+import com.calmperson.factory.api.CellularEngineFactory
 import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.render.api.RenderThread
 import com.calmperson.rule.Rule
@@ -18,7 +18,8 @@ import com.calmperson.spatial_grid.api.tile.TileSize
 import kotlinx.coroutines.runBlocking
 
 class CellularFieldController(
-    private val viewModel: CellularFieldFragmentViewModel
+    private val viewModel: CellularFieldFragmentViewModel,
+    private val cellularEngineFactory: CellularEngineFactory,
 ) {
 
     companion object {
@@ -43,20 +44,20 @@ class CellularFieldController(
 
 
     fun onSurfaceCreated(holder: SurfaceHolder) {
-        onRenderGlContextExecutor = CellularEngineFactory.createOnRenderContextExecutor()
-        offRenderGlContextExecutor = CellularEngineFactory.createOffRenderContextExecutor()
+        onRenderGlContextExecutor = cellularEngineFactory.createOnRenderContextExecutor()
+        offRenderGlContextExecutor = cellularEngineFactory.createOffRenderContextExecutor()
 
-        offRenderProcessor = CellularEngineFactory.createOffRenderProcessor(
+        offRenderProcessor = cellularEngineFactory.createOffRenderProcessor(
             offRenderGlContextExecutor = offRenderGlContextExecutor!!
         )
 
-        spatialGridManager = CellularEngineFactory.createSpatialGridManager(
+        spatialGridManager = cellularEngineFactory.createSpatialGridManager(
             offRenderProcessor = offRenderProcessor!!,
         )
 
-        spatialGridBoundsManager = CellularEngineFactory.createSpatialGridBoundsManager()
+        spatialGridBoundsManager = cellularEngineFactory.createSpatialGridBoundsManager()
 
-        renderThread = CellularEngineFactory.createRenderThread(
+        renderThread = cellularEngineFactory.createRenderThread(
             onRenderGlContextExecutor = onRenderGlContextExecutor!!,
             spatialGridManager = spatialGridManager!!,
             spatialGridBoundsManager = spatialGridBoundsManager!!

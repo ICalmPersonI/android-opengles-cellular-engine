@@ -13,6 +13,8 @@
             <option value="$PROJECT_DIR$/app" />
             <option value="$PROJECT_DIR$/cellular-engine" />
             <option value="$PROJECT_DIR$/cellular-engine/factory" />
+            <option value="$PROJECT_DIR$/cellular-engine/factory/api" />
+            <option value="$PROJECT_DIR$/cellular-engine/factory/impl" />
             <option value="$PROJECT_DIR$/cellular-engine/gl" />
             <option value="$PROJECT_DIR$/cellular-engine/gl/api" />
             <option value="$PROJECT_DIR$/cellular-engine/gl/impl" />

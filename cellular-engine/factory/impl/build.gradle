@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace 'com.calmperson.factory'
+    namespace 'com.calmperson.factory.impl'
     compileSdk 36
 
     defaultConfig {
@@ -30,7 +30,7 @@ android {
 }
 
 dependencies {
-    implementation project(':cellular-engine:rule')
+    implementation project(':cellular-engine:factory:api')
     implementation project(':cellular-engine:layout:api')
     implementation project(':cellular-engine:layout:impl')
     implementation project(':cellular-engine:layout:dynamic-tree:api')
@@ -45,7 +45,6 @@ dependencies {
     implementation project(':cellular-engine:render:native-ops:impl')
     implementation project(':cellular-engine:spatial-grid:api')
     implementation project(':cellular-engine:spatial-grid:impl')
-    implementation project(':cellular-engine:triple-buffer')
 
     testImplementation libs.junit
 
