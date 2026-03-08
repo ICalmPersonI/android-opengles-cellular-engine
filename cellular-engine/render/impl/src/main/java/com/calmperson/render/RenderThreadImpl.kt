@@ -28,8 +28,8 @@ import kotlin.system.measureTimeMillis
 internal class RenderThreadImpl(
     private val onRenderGlContextExecutor: OnRenderGlContextExecutor,
     private val glObjectAllocator: GlObjectAllocator,
-    private val orthographicCamera: OrthographicCamera,
-    private val debugInfoCamera: OrthographicCamera,
+    private val worldCamera: OrthographicCamera,
+    private val debugCamera: OrthographicCamera,
 
     private val spatialGridInstanceProvider: SpatialGridInstanceProvider,
     private val spatialGridBoundsProvider: SpatialGridBoundsProvider,
@@ -40,7 +40,7 @@ internal class RenderThreadImpl(
     private val spatialGridFrameRenderer: SpatialGridFrameRenderer,
     private val spatialGridInputBufferRenderer: SpatialGridInputBufferRenderer,
     private val textRenderer: TextRenderer,
-    
+
     private val tileSize: TileSize
 ) : RenderThread {
 
@@ -66,7 +66,7 @@ internal class RenderThreadImpl(
                 frameTimeMs = measureTimeMillis {
                     gl3.glClear()
 
-                    val visibleTilesBounds = orthographicCamera.getVisibleTiles(tileSize.size)
+                    val visibleTilesBounds = worldCamera.getVisibleTiles(tileSize.size)
                     val visibleGrids = spatialGridBoundsProvider.get(visibleTilesBounds)
 
                     drawSpatialGrid(visibleGrids)
@@ -74,13 +74,13 @@ internal class RenderThreadImpl(
                     if (isSpatialGridFramesEnabled) {
                         drawSpatialGridFrames(visibleGrids, Color.WHITE)
                     }
-                    proceduralGridRenderer.draw(orthographicCamera, Color.WHITE, tileSize.size)
+                    proceduralGridRenderer.draw(worldCamera, Color.WHITE, tileSize.size)
                     drawDebugInfo(Color.WHITE)
 
                     swapBuffers(visibleGrids)
 
-                    orthographicCamera.update()
-                    debugInfoCamera.update()
+                    worldCamera.update()
+                    debugCamera.update()
                 }
 
                 yield()
@@ -92,8 +92,8 @@ internal class RenderThreadImpl(
         isRunning.set(false)
         job?.cancelAndJoin()
 
-        orthographicCamera.destroy()
-        debugInfoCamera.destroy()
+        worldCamera.destroy()
+        debugCamera.destroy()
 
         spatialGridRenderer.release()
         spatialGridFrameRenderer.release()
@@ -106,25 +106,25 @@ internal class RenderThreadImpl(
     override suspend fun resize(width: Int, height: Int): Unit = withContext(onRenderGlContextExecutor.dispatcher) {
         gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
 
-        orthographicCamera.setToOrtho(width.toFloat(), height.toFloat())
-        orthographicCamera.setPosition(0f, 0f)
-        orthographicCamera.update()
+        worldCamera.setToOrtho(width.toFloat(), height.toFloat())
+        worldCamera.setPosition(0f, 0f)
+        worldCamera.update()
 
-        debugInfoCamera.setToOrtho(width.toFloat(), height.toFloat())
-        debugInfoCamera.setPosition(width / 2f, -(height / 2f))
-        debugInfoCamera.update()
+        debugCamera.setToOrtho(width.toFloat(), height.toFloat())
+        debugCamera.setPosition(width / 2f, -(height / 2f))
+        debugCamera.update()
     }
 
     override suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float> = withContext(onRenderGlContextExecutor.dispatcher) {
-        return@withContext orthographicCamera.screenToWorld(screenX, screenY)
+        return@withContext worldCamera.screenToWorld(screenX, screenY)
     }
 
     override suspend fun move(deltaX: Float, deltaY: Float): Unit = withContext(onRenderGlContextExecutor.dispatcher) {
-        orthographicCamera.move(deltaX, deltaY)
+        worldCamera.move(deltaX, deltaY)
     }
 
     override suspend fun moveTo(x: Int, y: Int) = withContext(onRenderGlContextExecutor.dispatcher) {
-        orthographicCamera.setPosition(x.toFloat(), y.toFloat())
+        worldCamera.setPosition(x.toFloat(), y.toFloat())
     }
 
     override suspend fun disableSpatialGridFrames() = withContext(onRenderGlContextExecutor.dispatcher) {
@@ -136,11 +136,11 @@ internal class RenderThreadImpl(
     }
 
     override suspend fun zoom(scaleFactor: Float): Unit = withContext(onRenderGlContextExecutor.dispatcher) {
-        orthographicCamera.zoom(scaleFactor)
+        worldCamera.zoom(scaleFactor)
     }
 
     override suspend fun getZoom(): Float = withContext(onRenderGlContextExecutor.dispatcher) {
-        return@withContext orthographicCamera.getZoom()
+        return@withContext worldCamera.getZoom()
     }
 
     private fun drawSpatialGrid(visibleGrids: List<SpatialGridBounds>) {
@@ -153,7 +153,7 @@ internal class RenderThreadImpl(
 
             val tripleBuffer = spatialGridInstance.tripleBuffer
             val active = tripleBuffer.getActiveBuffer()
-            spatialGridRenderer.draw(bounds, active, orthographicCamera, lookupColorTexture, tileSize.size)
+            spatialGridRenderer.draw(bounds, active, worldCamera, lookupColorTexture, tileSize.size)
         }
 
     }
@@ -168,14 +168,14 @@ internal class RenderThreadImpl(
 
             val tripleBuffer = spatialGridInstance.inputTripleBuffer
             val active = tripleBuffer.getActiveBuffer()
-            spatialGridInputBufferRenderer.draw(visibleTileBounds, bounds, orthographicCamera, active, lookupColorTexture, tileSize)
+            spatialGridInputBufferRenderer.draw(visibleTileBounds, bounds, worldCamera, active, lookupColorTexture, tileSize)
         }
 
     }
 
     private fun drawSpatialGridFrames(visibleGrids: List<SpatialGridBounds>, lineColor: Color) {
         for (bounds in visibleGrids) {
-            spatialGridFrameRenderer.draw(bounds, orthographicCamera, lineColor, tileSize.size)
+            spatialGridFrameRenderer.draw(bounds, worldCamera, lineColor, tileSize.size)
         }
     }
 
@@ -184,11 +184,11 @@ internal class RenderThreadImpl(
         val y = -TextBuilder.CHAR_HEIGHT.toFloat() - 40f
 
         textRenderer.bind()
-        textRenderer.draw("FPS: ${1000 / frameTimeMs.coerceIn(1, 1000)}", x, y, DEBUG_INFO_SCALE, debugInfoCamera, color)
-        textRenderer.draw("Frame time: ${frameTimeMs}ms", x, y - 40f, DEBUG_INFO_SCALE, debugInfoCamera, color)
-        textRenderer.draw("Zoom: " + orthographicCamera.getZoom(), x, y - 80f, DEBUG_INFO_SCALE, debugInfoCamera, color)
-        textRenderer.draw("x: " + orthographicCamera.getPositionX(), x, y - 120f, DEBUG_INFO_SCALE, debugInfoCamera, color)
-        textRenderer.draw("y: " + orthographicCamera.getPositionY(), x, y - 160f, DEBUG_INFO_SCALE, debugInfoCamera, color)
+        textRenderer.draw("FPS: ${1000 / frameTimeMs.coerceIn(1, 1000)}", x, y, DEBUG_INFO_SCALE, debugCamera, color)
+        textRenderer.draw("Frame time: ${frameTimeMs}ms", x, y - 40f, DEBUG_INFO_SCALE, debugCamera, color)
+        textRenderer.draw("Zoom: " + worldCamera.getZoom(), x, y - 80f, DEBUG_INFO_SCALE, debugCamera, color)
+        textRenderer.draw("x: " + worldCamera.getPositionX(), x, y - 120f, DEBUG_INFO_SCALE, debugCamera, color)
+        textRenderer.draw("y: " + worldCamera.getPositionY(), x, y - 160f, DEBUG_INFO_SCALE, debugCamera, color)
     }
 
     private suspend fun swapBuffers(visibleGrids: List<SpatialGridBounds>) {

@@ -5,12 +5,10 @@ import com.calmperson.uint8_buffer.api.Uint8Buffer
 import com.calmperson.uint8_buffer.impl.Uint8BufferImpl
 import java.io.File
 
-class FileWriterImpl : FileWriter {
+object FileWriterImpl : FileWriter {
 
-    companion object {
-        init {
-            System.loadLibrary("local_storage")
-        }
+    init {
+        System.loadLibrary("local_storage")
     }
 
     override fun write(data: ByteArray, file: File): Boolean {

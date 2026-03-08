@@ -22,7 +22,7 @@ import com.calmperson.impl.gl.shader_program.ShaderProgramImpl
 import com.calmperson.impl.gl.texture.TextureImpl
 import com.calmperson.impl.gl.texture.TextureWriteBufferImpl
 
-class GlObjectAllocatorImpl : GlObjectAllocator {
+object GlObjectAllocatorImpl : GlObjectAllocator {
 
     override fun createFence(): Fence {
         return FenceImpl()

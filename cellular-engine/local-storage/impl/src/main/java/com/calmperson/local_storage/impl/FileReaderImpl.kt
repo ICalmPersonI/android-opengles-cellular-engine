@@ -4,12 +4,10 @@ import com.calmperson.local_storage.api.file.FileReader
 import com.calmperson.uint8_buffer.impl.Uint8BufferImpl
 import java.io.File
 
-class FileReaderImpl : FileReader {
+object FileReaderImpl : FileReader {
 
-    companion object {
-        init {
-            System.loadLibrary("local_storage")
-        }
+    init {
+        System.loadLibrary("local_storage")
     }
 
     override fun read(file: File): ByteArray? {

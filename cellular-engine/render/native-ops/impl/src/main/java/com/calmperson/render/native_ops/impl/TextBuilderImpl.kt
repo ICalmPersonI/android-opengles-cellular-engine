@@ -5,12 +5,10 @@ import com.calmperson.uint8_buffer.api.Uint8Buffer
 import com.calmperson.uint8_buffer.impl.Uint8BufferImpl
 
 
-class TextBuilderImpl : TextBuilder {
+object TextBuilderImpl : TextBuilder {
 
-    companion object {
-        init {
-            System.loadLibrary("render_native_ops")
-        }
+    init {
+        System.loadLibrary("render_native_ops")
     }
 
     override fun build(str: String): Uint8Buffer {

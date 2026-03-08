@@ -6,27 +6,15 @@ import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
-import com.calmperson.impl.gl.allocator.GlObjectAllocatorImpl
-import com.calmperson.impl.gl.camera.OrthographicCameraFactory
-import com.calmperson.impl.gl.executor.OffRenderGlContextExecutorImpl
-import com.calmperson.impl.gl.executor.OnRenderGlContextExecutorImpl
-import com.calmperson.impl.gl.off_render_processor.OffRenderProcessorImpl
+import com.calmperson.factory.CellularEngineFactory
 import com.calmperson.layout.api.SpatialGridBoundsManager
-import com.calmperson.layout.dynamic_tree.impl.DynamicTreeImpl
-import com.calmperson.layout.dynamic_tree.impl.PlacementResolverImpl
-import com.calmperson.layout.impl.SpatialGridBoundsManagerFactory
-import com.calmperson.local_storage.impl.FileReaderImpl
-import com.calmperson.local_storage.impl.FileWriterImpl
-import com.calmperson.render.RenderThreadFactory
 import com.calmperson.render.api.RenderThread
-import com.calmperson.render.native_ops.impl.TextBuilderImpl
 import com.calmperson.rule.Rule
 import com.calmperson.rule.RuleBuilder
 import com.calmperson.spatial_grid.api.InitialContent
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.tile.TileSize
-import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 import kotlinx.coroutines.runBlocking
 
 class CellularFieldController(
@@ -55,40 +43,23 @@ class CellularFieldController(
 
 
     fun onSurfaceCreated(holder: SurfaceHolder) {
-        onRenderGlContextExecutor = OnRenderGlContextExecutorImpl("OnRenderThread")
-        offRenderGlContextExecutor = OffRenderGlContextExecutorImpl("OffRenderThread")
+        onRenderGlContextExecutor = CellularEngineFactory.createOnRenderContextExecutor()
+        offRenderGlContextExecutor = CellularEngineFactory.createOffRenderContextExecutor()
 
-        val glObjectAllocator = GlObjectAllocatorImpl()
-        val fileReader = FileReaderImpl()
-        val fileWriter = FileWriterImpl()
-
-        offRenderProcessor = OffRenderProcessorImpl(
-            offRenderGlContextExecutor = offRenderGlContextExecutor!!,
-            glObjectAllocator = glObjectAllocator
+        offRenderProcessor = CellularEngineFactory.createOffRenderProcessor(
+            offRenderGlContextExecutor = offRenderGlContextExecutor!!
         )
 
-        spatialGridManager = SpatialGridManagerFactory.create(
+        spatialGridManager = CellularEngineFactory.createSpatialGridManager(
             offRenderProcessor = offRenderProcessor!!,
-            glObjectAllocator = glObjectAllocator,
-            fileReader = fileReader,
-            fileWriter = fileWriter
         )
 
-        spatialGridBoundsManager = SpatialGridBoundsManagerFactory.create(
-            dynamicTree = DynamicTreeImpl(),
-            placementResolver = PlacementResolverImpl(),
-            fileReader = fileReader,
-            fileWriter = fileWriter
-        )
+        spatialGridBoundsManager = CellularEngineFactory.createSpatialGridBoundsManager()
 
-        renderThread = RenderThreadFactory.create(
+        renderThread = CellularEngineFactory.createRenderThread(
             onRenderGlContextExecutor = onRenderGlContextExecutor!!,
-            glObjectAllocator = glObjectAllocator,
-            orthographicCamera = OrthographicCameraFactory.create(),
-            debugInfoCamera = OrthographicCameraFactory.create(),
-            textBuilder = TextBuilderImpl(),
-            spatialGridInstanceProvider = spatialGridManager!!,
-            spatialGridBoundsProvider = spatialGridBoundsManager!!
+            spatialGridManager = spatialGridManager!!,
+            spatialGridBoundsManager = spatialGridBoundsManager!!
         )
 
         _simulationRuntimeController = SimulationRuntimeController(

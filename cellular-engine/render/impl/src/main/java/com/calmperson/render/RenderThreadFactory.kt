@@ -28,8 +28,8 @@ object RenderThreadFactory {
     fun create(
         onRenderGlContextExecutor: OnRenderGlContextExecutor,
         glObjectAllocator: GlObjectAllocator,
-        orthographicCamera: OrthographicCamera,
-        debugInfoCamera: OrthographicCamera,
+        worldCamera: OrthographicCamera,
+        debugCamera: OrthographicCamera,
 
         textBuilder: TextBuilder,
 
@@ -38,8 +38,8 @@ object RenderThreadFactory {
     ): RenderThread = RenderThreadImpl(
         onRenderGlContextExecutor = onRenderGlContextExecutor,
         glObjectAllocator = glObjectAllocator,
-        orthographicCamera = orthographicCamera,
-        debugInfoCamera = debugInfoCamera,
+        worldCamera = worldCamera,
+        debugCamera = debugCamera,
 
         spatialGridInstanceProvider = spatialGridInstanceProvider,
         spatialGridBoundsProvider = spatialGridBoundsProvider,

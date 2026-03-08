@@ -3,12 +3,10 @@ package com.calmperson.layout.dynamic_tree.impl
 import com.calmperson.layout.dynamic_tree.api.DynamicTree
 import com.calmperson.layout.dynamic_tree.api.PlacementResolver
 
-class PlacementResolverImpl : PlacementResolver {
+object PlacementResolverImpl : PlacementResolver {
 
-    companion object {
-        init {
-            System.loadLibrary("dynamic_tree")
-        }
+    init {
+        System.loadLibrary("dynamic_tree")
     }
 
     override fun resolve(tree: DynamicTree, minX: Int, minY: Int, maxX: Int, maxY: Int): IntArray {
