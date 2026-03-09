@@ -4,7 +4,7 @@
 
 extern "C"
 JNIEXPORT jlong JNICALL
-Java_com_calmperson_impl_gl_texture_TextureImpl_create(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_create(
         JNIEnv *env, jobject thiz,
         jint width, jint height, jint internal_format, jint format
 ) {
@@ -15,19 +15,19 @@ Java_com_calmperson_impl_gl_texture_TextureImpl_create(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureImpl_bind(JNIEnv *env, jobject thiz, jlong handle) {
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_bind(JNIEnv *env, jobject thiz, jlong handle) {
     utils::reinterpret_handle<open_gl::Texture>(handle)->bind();
 }
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureImpl_bindIndex(JNIEnv *env, jobject thiz, jlong handle, jint index) {
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_bindIndex(JNIEnv *env, jobject thiz, jlong handle, jint index) {
     utils::reinterpret_handle<open_gl::Texture>(handle)->bind(static_cast<int32_t>(index));
 }
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureImpl_write(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_write(
         JNIEnv *env, jobject thiz, jlong handle,
         jint start_x, jint start_y, jint width,
         jint height, jlong buffer_ptr
@@ -43,7 +43,7 @@ Java_com_calmperson_impl_gl_texture_TextureImpl_write(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureImpl_writeByteBuffer(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_writeByteBuffer(
         JNIEnv *env, jobject thiz,
         jlong handle, jint start_x, jint start_y, jint width, jint height, jobject buffer
 ) {
@@ -59,7 +59,7 @@ Java_com_calmperson_impl_gl_texture_TextureImpl_writeByteBuffer(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureImpl_writeJavaArray(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_writeJavaArray(
         JNIEnv *env, jobject thiz,
         jlong handle, jint start_x, jint start_y, jint width, jint height, jbyteArray arr
 ) {
@@ -77,6 +77,6 @@ Java_com_calmperson_impl_gl_texture_TextureImpl_writeJavaArray(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureImpl_destroy(JNIEnv *env, jobject thiz, jlong handle) {
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_destroy(JNIEnv *env, jobject thiz, jlong handle) {
     delete utils::reinterpret_handle<open_gl::Texture>(handle);
 }

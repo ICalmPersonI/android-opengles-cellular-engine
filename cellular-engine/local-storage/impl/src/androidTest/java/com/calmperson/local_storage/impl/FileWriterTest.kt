@@ -3,16 +3,8 @@ package com.calmperson.local_storage.impl
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.calmperson.local_storage.api.file.FileWriter
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 import com.calmperson.uint8_buffer.impl.Uint8BufferImpl
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.TestDispatcher
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -31,24 +23,18 @@ import kotlin.test.fail
 @RunWith(AndroidJUnit4::class)
 internal class FileWriterTest {
 
+    private val writer = FileWriterImpl
+
     private lateinit var context: Context
-    private lateinit var writer: FileWriter
-    private lateinit var testDispatcher: TestDispatcher
 
     private lateinit var file: File
 
     private var uint8Buffer: Uint8Buffer? = null
 
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Before
     fun setUp() {
         context = InstrumentationRegistry.getInstrumentation().targetContext
-        writer = FileWriterImpl()
-
-        testDispatcher = UnconfinedTestDispatcher()
-        Dispatchers.setMain(testDispatcher)
-
         file = File(context.filesDir, "test_native.bin")
     }
 
@@ -92,9 +78,7 @@ internal class FileWriterTest {
         val expectedContent = generateContent(expectedContentLength)
         val expectedChecksum = crc32Checksum(expectedContent)
 
-        runTest {
-            assertTrue(writer.write(expectedContent, file), "Fail to write data.")
-        }
+        assertTrue(writer.write(expectedContent, file), "Fail to write data.")
 
         assertFileContentSuccess(file, expectedContent, expectedChecksum)
     }
@@ -107,9 +91,7 @@ internal class FileWriterTest {
 
         uint8Buffer = Uint8BufferImpl(expectedContent)
 
-        runTest {
-            assertTrue(writer.write(uint8Buffer!!, file), "Fail to write data.")
-        }
+        assertTrue(writer.write(uint8Buffer!!, file), "Fail to write data.")
 
         assertFileContentSuccess(file, expectedContent, expectedChecksum)
     }
@@ -120,9 +102,7 @@ internal class FileWriterTest {
         val expectedContent = generateContent(expectedContentLength)
         val expectedChecksum = crc32Checksum(expectedContent)
 
-        runTest {
-            assertTrue(writer.write(expectedContent, file), "Fail to write data.")
-        }
+        assertTrue(writer.write(expectedContent, file), "Fail to write data.")
 
         assertFileContentSuccess(file, expectedContent, expectedChecksum)
 
@@ -130,9 +110,7 @@ internal class FileWriterTest {
         val rewrittenExpectedContent = generateContent(rewrittenExpectedContentLength)
         val rewrittenExpectedChecksum = crc32Checksum(rewrittenExpectedContent)
 
-        runTest {
-            assertTrue(writer.write(rewrittenExpectedContent, file), "Fail to rewrite data.")
-        }
+        assertTrue(writer.write(rewrittenExpectedContent, file), "Fail to rewrite data.")
 
         assertFileContentSuccess(file, rewrittenExpectedContent, rewrittenExpectedChecksum)
     }
@@ -145,9 +123,7 @@ internal class FileWriterTest {
 
         uint8Buffer = Uint8BufferImpl(expectedContent)
 
-        runTest {
-            assertTrue(writer.write(uint8Buffer!!, file), "Fail to write data.")
-        }
+        assertTrue(writer.write(uint8Buffer!!, file), "Fail to write data.")
 
         assertFileContentSuccess(file, expectedContent, expectedChecksum)
         uint8Buffer!!.destroy()
@@ -158,9 +134,7 @@ internal class FileWriterTest {
 
         uint8Buffer = Uint8BufferImpl(rewrittenExpectedContent)
 
-        runTest {
-            assertTrue(writer.write(uint8Buffer!!, file), "Fail to rewrite data.")
-        }
+        assertTrue(writer.write(uint8Buffer!!, file), "Fail to rewrite data.")
 
         assertFileContentSuccess(file, rewrittenExpectedContent, rewrittenExpectedChecksum)
     }
@@ -171,9 +145,7 @@ internal class FileWriterTest {
         val expectedContent = generateContent(expectedContentLength)
         val expectedChecksum = crc32Checksum(expectedContent)
 
-        runTest {
-            assertTrue(writer.write(expectedContent, file), "Fail to write data.")
-        }
+        assertTrue(writer.write(expectedContent, file), "Fail to write data.")
 
         assertFileContentSuccess(file, expectedContent, expectedChecksum)
     }
@@ -186,9 +158,7 @@ internal class FileWriterTest {
 
         uint8Buffer = Uint8BufferImpl(expectedContent)
 
-        runTest {
-            assertTrue(writer.write(uint8Buffer!!, file), "Fail to write data.")
-        }
+        assertTrue(writer.write(uint8Buffer!!, file), "Fail to write data.")
 
         assertFileContentSuccess(file, expectedContent, expectedChecksum)
     }
@@ -199,9 +169,7 @@ internal class FileWriterTest {
         val expectedContent = generateContent(expectedContentLength)
         val expectedChecksum = crc32Checksum(expectedContent)
 
-        runTest {
-            assertTrue(writer.write(expectedContent, file), "Fail to write data.")
-        }
+        assertTrue(writer.write(expectedContent, file), "Fail to write data.")
 
         assertFileContentSuccess(file, expectedContent, expectedChecksum)
     }
@@ -214,9 +182,7 @@ internal class FileWriterTest {
 
         uint8Buffer = Uint8BufferImpl(expectedContent)
 
-        runTest {
-            assertTrue(writer.write(uint8Buffer!!, file), "Fail to write data.")
-        }
+        assertTrue(writer.write(uint8Buffer!!, file), "Fail to write data.")
 
         assertFileContentSuccess(file, expectedContent, expectedChecksum)
     }
@@ -225,12 +191,10 @@ internal class FileWriterTest {
     fun writeByteArray_ContentLengthExceedsAllowed_Fails() {
         val content = generateContent(writer.getMaxAllowedSize() + 1)
 
-        runTest {
-            assertFalse(
-                writer.write(content, file),
-                "Content length is greater than MAX_ALLOWED_SIZE(${writer.getMaxAllowedSize()} bytes) should not been written."
-            )
-        }
+        assertFalse(
+            writer.write(content, file),
+            "Content length is greater than MAX_ALLOWED_SIZE(${writer.getMaxAllowedSize()} bytes) should not been written."
+        )
     }
 
     @Test
@@ -238,21 +202,17 @@ internal class FileWriterTest {
         val content = generateContent(writer.getMaxAllowedSize() + 1)
         uint8Buffer = Uint8BufferImpl(content)
 
-        runTest {
-            assertFalse(
-                writer.write(uint8Buffer!!, file),
-                "Content length is greater than MAX_ALLOWED_SIZE(${writer.getMaxAllowedSize()} bytes) should not been written."
-            )
-        }
+        assertFalse(
+            writer.write(uint8Buffer!!, file),
+            "Content length is greater than MAX_ALLOWED_SIZE(${writer.getMaxAllowedSize()} bytes) should not been written."
+        )
     }
 
     @Test
     fun writeByteArray_UnexistedFile_CreatesFile() {
         val content = byteArrayOf(1, 2, 3, 4)
 
-        runTest {
-            assertTrue(writer.write(content, file), "File should be created.")
-        }
+        assertTrue(writer.write(content, file), "File should be created.")
     }
 
     @Test
@@ -260,18 +220,14 @@ internal class FileWriterTest {
         val content = byteArrayOf(1, 2, 3, 4)
         uint8Buffer = Uint8BufferImpl(content)
 
-        runTest {
-            assertTrue(writer.write(uint8Buffer!!, file), "File should be created.")
-        }
+        assertTrue(writer.write(uint8Buffer!!, file), "File should be created.")
     }
 
     @Test
     fun writeByteArray_InvalidDirectory_Fails() {
         val file = File("invalid/dir", "test_native.bin")
 
-        runTest {
-            assertFalse(writer.write(byteArrayOf(), file), "File should not be created.")
-        }
+        assertFalse(writer.write(byteArrayOf(), file), "File should not be created.")
     }
 
     @Test
@@ -279,9 +235,7 @@ internal class FileWriterTest {
         val file = File("invalid/dir", "test_native.bin")
         uint8Buffer = Uint8BufferImpl(byteArrayOf())
 
-        runTest {
-            assertFalse(writer.write(uint8Buffer!!, file), "File should not be created.")
-        }
+        assertFalse(writer.write(uint8Buffer!!, file), "File should not be created.")
     }
 
     @Test
@@ -289,12 +243,10 @@ internal class FileWriterTest {
         val buffer = Uint8BufferImpl(byteArrayOf())
         buffer.destroy()
 
-        runTest {
-            try {
-                writer.write(buffer, file)
-                fail("Destroyed uint8buffer can't be written.")
-            } catch (_: IllegalStateException) { }
-        }
+        try {
+            writer.write(buffer, file)
+            fail("Destroyed uint8buffer can't be written.")
+        } catch (_: IllegalStateException) { }
     }
 
     @Test
@@ -302,12 +254,10 @@ internal class FileWriterTest {
         val buffer = Uint8BufferImpl(byteArrayOf())
         buffer.dispose()
 
-        runTest {
-            try {
-                writer.write(buffer, file)
-                fail("Disposed uint8buffer can't be written.")
-            } catch (_: IllegalStateException) { }
-        }
+        try {
+            writer.write(buffer, file)
+            fail("Disposed uint8buffer can't be written.")
+        } catch (_: IllegalStateException) { }
     }
 
     @Test
@@ -318,12 +268,10 @@ internal class FileWriterTest {
             override fun dispose() {}
         }
 
-        runTest {
-            try {
-                writer.write(buffer, file)
-                fail("Only Uint8BufferImpl can be written.")
-            } catch (_: IllegalStateException) { }
-        }
+        try {
+            writer.write(buffer, file)
+            fail("Only Uint8BufferImpl can be written.")
+        } catch (_: IllegalStateException) { }
     }
 
     @Test
@@ -332,12 +280,10 @@ internal class FileWriterTest {
         assertEquals(expected, writer.getMaxAllowedSize())
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @After
     fun cleanup() {
         context.filesDir.deleteRecursively()
         uint8Buffer?.destroy()
-        Dispatchers.resetMain()
     }
 
 }

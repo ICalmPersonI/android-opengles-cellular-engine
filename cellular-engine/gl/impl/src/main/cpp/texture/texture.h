@@ -22,6 +22,20 @@ namespace open_gl {
         Texture(
                 GLsizei width, GLsizei height, GLint internal_format, GLenum format
         ) : width(GLsizei(width)), height(GLsizei(height)), format(format) {
+
+            GLint max_texture_size = 0;
+            glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_texture_size);
+            if (width > max_texture_size || height > max_texture_size) {
+                __android_log_print(
+                        ANDROID_LOG_ERROR,
+                        TAG.data(),
+                        "%s:%d\nCannot initialize texture: width or height is greater than MAX_TEXTURE_SIZE (%d).",
+                        __FILE__, __LINE__,
+                        max_texture_size
+                );
+                abort();
+            }
+
             glGenTextures(1, &handle);
             glBindTexture(GL_TEXTURE_2D, handle);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);

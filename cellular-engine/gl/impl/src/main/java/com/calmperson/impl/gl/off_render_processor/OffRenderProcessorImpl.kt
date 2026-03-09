@@ -1,12 +1,12 @@
 package com.calmperson.impl.gl.off_render_processor
 
 import android.util.Log
-import com.calmperson.api.gl.Gl3
+import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
-import com.calmperson.api.gl.fence.Fence
-import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
-import com.calmperson.api.gl.geomenty.FullscreenQuad
+import com.calmperson.api.gl.gl_object.fence.Fence
+import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
+import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import kotlinx.coroutines.Job

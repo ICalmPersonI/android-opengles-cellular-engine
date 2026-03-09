@@ -58,15 +58,6 @@ Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_move(
 }
 
 extern "C"
-JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_setViewport(
-        JNIEnv *env, jobject thiz,
-        jlong handle, jfloat width, jfloat height
-) {
-    utils::reinterpret_handle<open_gl::OrthographicCamera>(handle)->set_viewport(static_cast<float>(width), static_cast<float>(height));
-}
-
-extern "C"
 JNIEXPORT jintArray JNICALL
 Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getVisibleTiles(
         JNIEnv *env, jobject thiz, jlong handle, jint tile_size
@@ -123,7 +114,7 @@ Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getZoom(
 extern "C"
 JNIEXPORT jfloat JNICALL
 Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getMinZoom(
-        JNIEnv *env, jobject thiz
+        JNIEnv *env, jobject thiz, jlong handle
 ) {
     return static_cast<jfloat>(open_gl::OrthographicCamera::MIN_ZOOM);
 }
@@ -131,7 +122,7 @@ Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getMinZoom(
 extern "C"
 JNIEXPORT jfloat JNICALL
 Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getMaxZoom(
-        JNIEnv *env, jobject thiz
+        JNIEnv *env, jobject thiz, jlong handle
 ) {
     return static_cast<jfloat>(open_gl::OrthographicCamera::MAX_ZOOM);
 }

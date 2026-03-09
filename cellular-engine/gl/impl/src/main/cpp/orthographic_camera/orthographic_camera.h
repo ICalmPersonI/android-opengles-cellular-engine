@@ -14,6 +14,12 @@ namespace open_gl {
         constexpr static float MIN_ZOOM = 0.01f;
         constexpr static float MAX_ZOOM = 10.0f;
 
+        constexpr static float MIN_VIEWPORT_WIDTH = 1.0f;
+        constexpr static float MAX_VIEWPORT_WIDTH = 7680.0f;
+
+        constexpr static float MIN_VIEWPORT_HEIGHT = 1.0f;
+        constexpr static float MAX_VIEWPORT_HEIGHT = 7680.0f;
+
     private:
 
         glm::vec2 position = { 0.0f, 0.0f };
@@ -60,25 +66,28 @@ namespace open_gl {
         };
 
         void move(float delta_x, float delta_y) {
-            position.x += delta_x * zoom_value;
-            position.y -= delta_y * zoom_value;
+            float x = position.x + delta_x * zoom_value;
+            float y = position.y + delta_y * zoom_value;
+            set_position(x, y);
         };
 
         void set_to_ortho(float width, float height) {
-            viewport_width = width;
-            viewport_height = height;
-            position = glm::vec2(zoom_value * width / 2.0f, zoom_value * height / 2.0f);
+            viewport_width = utils::coerce_in(width, MIN_VIEWPORT_WIDTH, MAX_VIEWPORT_WIDTH);
+            viewport_height = utils::coerce_in(height, MIN_VIEWPORT_HEIGHT, MAX_VIEWPORT_HEIGHT);
+
+            float half_width  = zoom_value * viewport_width / 2.0f;
+            float half_height = zoom_value * viewport_height / 2.0f;
+
+            position = glm::vec2(half_width, half_height);
             update();
         }
 
         void set_position(float x, float y) {
-            position.x = x;
-            position.y = y;
-        }
+            float half_width  = zoom_value * viewport_width / 2.0f;
+            float half_height = zoom_value * viewport_height / 2.0f;
 
-        void set_viewport(float width, float height) {
-            viewport_width = width;
-            viewport_height = height;
+            position.x = utils::coerce_in(x, -FLT_MAX + half_width,  FLT_MAX - half_width);
+            position.y = utils::coerce_in(y, -FLT_MAX + half_height, FLT_MAX - half_height);
         }
 
         [[nodiscard]] float get_zoom() const {
@@ -105,6 +114,9 @@ namespace open_gl {
             return combined;
         }
 
+        /**
+         * @return { min_tile_x, max_tile_x, min_tile_y, max_tile_y }
+         */
         [[nodiscard]] std::vector<int32_t> get_visible_tiles(int32_t tile_size) const {
             float hw = final_viewport_width * 0.5f * final_zoom_value;
             float hh = final_viewport_height * 0.5f * final_zoom_value;
@@ -117,6 +129,9 @@ namespace open_gl {
             return { min_tile_x, max_tile_x, min_tile_y, max_tile_y };
         }
 
+        /**
+         * @return { world.x, world.y }
+         */
         [[nodiscard]] glm::vec2 unproject(float x, float y) const {
             float ndcX = (2.0f * x) / final_viewport_width - 1.0f;
             float ndcY = 1.0f - (2.0f * y) / final_viewport_height;
@@ -127,7 +142,7 @@ namespace open_gl {
 
             glm::vec4 world = inv * clip;
 
-            return { world };
+            return { world.x, world.y };
         }
     };
 }

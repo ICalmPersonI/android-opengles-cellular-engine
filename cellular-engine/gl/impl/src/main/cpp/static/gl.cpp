@@ -9,7 +9,7 @@
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_Gl3Impl_glViewport(
+Java_com_calmperson_impl_gl_gl_1object_Gl3Impl_glViewport(
         JNIEnv *env, jobject thiz,
         jfloat x, jfloat y, jfloat width, jfloat height
 ) {
@@ -22,7 +22,7 @@ Java_com_calmperson_impl_gl_Gl3Impl_glViewport(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_Gl3Impl_glClear(JNIEnv *env, jobject thiz) {
+Java_com_calmperson_impl_gl_gl_1object_Gl3Impl_glClear(JNIEnv *env, jobject thiz) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -32,7 +32,7 @@ Java_com_calmperson_impl_gl_Gl3Impl_glClear(JNIEnv *env, jobject thiz) {
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_Gl3Impl_checkCurrentContext(JNIEnv *env, jobject thiz) {
+Java_com_calmperson_impl_gl_gl_1object_Gl3Impl_checkCurrentContext(JNIEnv *env, jobject thiz) {
     if (eglGetCurrentContext() == EGL_NO_CONTEXT) {
         __android_log_print(ANDROID_LOG_ERROR, "Gl3", "CONTEXT LOST tid=%ld", syscall(SYS_gettid));
     }
@@ -40,7 +40,7 @@ Java_com_calmperson_impl_gl_Gl3Impl_checkCurrentContext(JNIEnv *env, jobject thi
 
 extern "C"
 JNIEXPORT jint JNICALL
-Java_com_calmperson_impl_gl_Gl3Impl_getMaxTextureSize(JNIEnv *env, jobject thiz) {
+Java_com_calmperson_impl_gl_gl_1object_Gl3Impl_getMaxTextureSize(JNIEnv *env, jobject thiz) {
     GLint maxTextureSize = 0;
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTextureSize);
     return static_cast<jint>(maxTextureSize);

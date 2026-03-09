@@ -1,10 +1,10 @@
 package com.calmperson.impl.gl.executor
 
 import android.util.Log
-import com.calmperson.api.gl.context.OffRenderGlContext
-import com.calmperson.api.gl.context.OnRenderGlContext
+import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
+import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
-import com.calmperson.impl.gl.context.OffRenderGlContextImpl
+import com.calmperson.impl.gl.gl_object.context.OffRenderGlContextImpl
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import java.util.concurrent.CountDownLatch

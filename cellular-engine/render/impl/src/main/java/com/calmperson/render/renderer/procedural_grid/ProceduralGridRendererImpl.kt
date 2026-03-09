@@ -2,8 +2,8 @@ package com.calmperson.render.renderer.procedural_grid
 
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
-import com.calmperson.api.gl.geomenty.FullscreenQuad
-import com.calmperson.api.gl.shader_program.ShaderProgram
+import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
+import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 
 internal class ProceduralGridRendererImpl(
     private val fullScreenQuad: FullscreenQuad,

@@ -4,7 +4,7 @@
 
 extern "C"
 JNIEXPORT jlong JNICALL
-Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_create(
+Java_com_calmperson_impl_gl_gl_1object_shader_1program_ShaderProgramImpl_create(
         JNIEnv *env, jobject thiz,
         jstring vertex_shader_str, jstring fragment_shader_str
 ) {
@@ -15,13 +15,13 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_create(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_bind(JNIEnv *env, jobject thiz, jlong handle) {
+Java_com_calmperson_impl_gl_gl_1object_shader_1program_ShaderProgramImpl_bind(JNIEnv *env, jobject thiz, jlong handle) {
     utils::reinterpret_handle<open_gl::ShaderProgram>(handle)->bind();
 }
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform1i(
+Java_com_calmperson_impl_gl_gl_1object_shader_1program_ShaderProgramImpl_setUniform1i(
         JNIEnv *env, jobject thiz,
         jlong handle, jstring k, jint v
 ) {
@@ -31,7 +31,7 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform1i(
 }
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform2i(
+Java_com_calmperson_impl_gl_gl_1object_shader_1program_ShaderProgramImpl_setUniform2i(
         JNIEnv *env, jobject thiz,
         jlong handle,
         jstring k, jint v1, jint v2
@@ -44,7 +44,7 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform2i(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform1ui(
+Java_com_calmperson_impl_gl_gl_1object_shader_1program_ShaderProgramImpl_setUniform1ui(
         JNIEnv *env, jobject thiz, jlong handle,
         jstring k, jint v1
 ) {
@@ -55,7 +55,7 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform1ui(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform1f(
+Java_com_calmperson_impl_gl_gl_1object_shader_1program_ShaderProgramImpl_setUniform1f(
         JNIEnv *env, jobject thiz,
         jlong handle,
         jstring k, jfloat v1
@@ -67,7 +67,7 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform1f(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform2f(
+Java_com_calmperson_impl_gl_gl_1object_shader_1program_ShaderProgramImpl_setUniform2f(
         JNIEnv *env, jobject thiz,
         jlong handle,
         jstring k, jfloat v1, jfloat v2
@@ -80,7 +80,7 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform2f(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform4f(
+Java_com_calmperson_impl_gl_gl_1object_shader_1program_ShaderProgramImpl_setUniform4f(
         JNIEnv *env, jobject thiz,
         jlong handle,
         jstring k, jfloat v1, jfloat v2, jfloat v3, jfloat v4
@@ -95,7 +95,7 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniform4f(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniformProjMat(
+Java_com_calmperson_impl_gl_gl_1object_shader_1program_ShaderProgramImpl_setUniformProjMat(
         JNIEnv *env,jobject thiz,
         jlong handle,
         jstring k, jlong camera_handle
@@ -107,6 +107,6 @@ Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_setUniformProjMat(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_shader_1program_ShaderProgramImpl_destroy(JNIEnv *env, jobject thiz, jlong handle) {
+Java_com_calmperson_impl_gl_gl_1object_shader_1program_ShaderProgramImpl_destroy(JNIEnv *env, jobject thiz, jlong handle) {
     delete utils::reinterpret_handle<open_gl::ShaderProgram>(handle);
 }

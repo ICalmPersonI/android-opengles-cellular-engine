@@ -3,15 +3,7 @@ package com.calmperson.local_storage.impl
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.calmperson.local_storage.api.file.FileReader
 import com.calmperson.uint8_buffer.api.Uint8Buffer
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.TestDispatcher
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -30,23 +22,16 @@ import kotlin.test.assertTrue
 @RunWith(AndroidJUnit4::class)
 internal class FileReaderTest {
 
-    private lateinit var context: Context
-    private lateinit var reader: FileReader
-    private lateinit var testDispatcher: TestDispatcher
+    private val reader = FileReaderImpl
 
+    private lateinit var context: Context
     private lateinit var file: File
 
     private var uint8Buffer: Uint8Buffer? = null
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Before
     fun setUp() {
         context = InstrumentationRegistry.getInstrumentation().targetContext
-        reader = FileReaderImpl()
-
-        testDispatcher = UnconfinedTestDispatcher()
-        Dispatchers.setMain(testDispatcher)
-
         file = File(context.filesDir, "test_native.bin")
     }
 
@@ -76,13 +61,13 @@ internal class FileReaderTest {
         return header.array()
     }
 
-    private suspend fun readAndAssertContent(expected: ByteArray) {
+    private fun readAndAssertContent(expected: ByteArray) {
         val actualContent = reader.read(file)
         assertNotNull(actualContent, "File has not been read successfully.")
         assertContentEquals(expected, actualContent)
     }
 
-    private suspend fun readAsUint8BufferAndAssertContent(expected: ByteArray) {
+    private fun readAsUint8BufferAndAssertContent(expected: ByteArray) {
         uint8Buffer = reader.readAsUint8Buffer(file)
         assertNotNull(uint8Buffer, "File has not been read successfully.")
         val actualContent = uint8Buffer!!.toByteArray()
@@ -97,9 +82,7 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            readAndAssertContent(expectedContent)
-        }
+        readAndAssertContent(expectedContent)
     }
 
     @Test
@@ -110,9 +93,7 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            readAsUint8BufferAndAssertContent(expectedContent)
-        }
+        readAsUint8BufferAndAssertContent(expectedContent)
     }
 
     @Test
@@ -123,9 +104,7 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            readAndAssertContent(expectedContent)
-        }
+        readAndAssertContent(expectedContent)
     }
 
     @Test
@@ -136,9 +115,7 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            readAsUint8BufferAndAssertContent(expectedContent)
-        }
+        readAsUint8BufferAndAssertContent(expectedContent)
     }
 
     @Test
@@ -149,10 +126,8 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            val retrievedBytes = reader.read(file)
-            assertNull(retrievedBytes, "File is greater than MAX_ALLOWED_SIZE(${reader.getMaxAllowedSize()} bytes) should not been read.")
-        }
+        val retrievedBytes = reader.read(file)
+        assertNull(retrievedBytes, "File is greater than MAX_ALLOWED_SIZE(${reader.getMaxAllowedSize()} bytes) should not been read.")
     }
 
     @Test
@@ -163,42 +138,32 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            uint8Buffer = reader.readAsUint8Buffer(file)
-            assertNull(uint8Buffer, "File is greater than MAX_ALLOWED_SIZE(${reader.getMaxAllowedSize()} bytes) should not been read.")
-        }
+        uint8Buffer = reader.readAsUint8Buffer(file)
+        assertNull(uint8Buffer, "File is greater than MAX_ALLOWED_SIZE(${reader.getMaxAllowedSize()} bytes) should not been read.")
     }
 
     @Test
     fun read_UnexistedFile_Fails() {
-        runTest {
-            assertNull(reader.read(file), "File should not be created.")
-        }
+        assertNull(reader.read(file), "File should not be created.")
     }
 
     @Test
     fun readAsUint8Buffer_UnexistedFile_Fails() {
-        runTest {
-            uint8Buffer = reader.readAsUint8Buffer(file)
-            assertNull(uint8Buffer, "File should not be created.")
-        }
+        uint8Buffer = reader.readAsUint8Buffer(file)
+        assertNull(uint8Buffer, "File should not be created.")
     }
 
     @Test
     fun read_InvalidDirectory_Fails() {
         val file = File("invalid/dir", "test_native.bin")
-        runTest {
-            assertNull(reader.read(file), "File should not be created.")
-        }
+        assertNull(reader.read(file), "File should not be created.")
     }
 
     @Test
     fun readAsUint8Buffer_InvalidDirectory_Fails() {
         val file = File("invalid/dir", "test_native.bin")
-        runTest {
-            uint8Buffer = reader.readAsUint8Buffer(file)
-            assertNull(uint8Buffer, "File should not be created.")
-        }
+        uint8Buffer = reader.readAsUint8Buffer(file)
+        assertNull(uint8Buffer, "File should not be created.")
     }
 
     @Test
@@ -209,9 +174,7 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            assertNull(reader.read(file), "File should not be read.")
-        }
+        assertNull(reader.read(file), "File should not be read.")
     }
 
     @Test
@@ -222,10 +185,8 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            uint8Buffer = reader.readAsUint8Buffer(file)
-            assertNull(uint8Buffer, "File should not be read.")
-        }
+        uint8Buffer = reader.readAsUint8Buffer(file)
+        assertNull(uint8Buffer, "File should not be read.")
     }
 
     @Test
@@ -237,9 +198,7 @@ internal class FileReaderTest {
         file.writeBytes(header + expectedContent)
 
 
-        runTest {
-            assertNull(reader.read(file), "File should not be read.")
-        }
+        assertNull(reader.read(file), "File should not be read.")
     }
 
     @Test
@@ -250,10 +209,8 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            uint8Buffer = reader.readAsUint8Buffer(file)
-            assertNull(uint8Buffer, "File should not be read.")
-        }
+        uint8Buffer = reader.readAsUint8Buffer(file)
+        assertNull(uint8Buffer, "File should not be read.")
     }
 
     @Test
@@ -265,9 +222,7 @@ internal class FileReaderTest {
         file.writeBytes(header + expectedContent)
 
 
-        runTest {
-            assertNull(reader.read(file), "File should not be read.")
-        }
+        assertNull(reader.read(file), "File should not be read.")
     }
 
     @Test
@@ -278,10 +233,8 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            uint8Buffer = reader.readAsUint8Buffer(file)
-            assertNull(uint8Buffer, "File should not be read.")
-        }
+        uint8Buffer = reader.readAsUint8Buffer(file)
+        assertNull(uint8Buffer, "File should not be read.")
     }
 
     @Test
@@ -292,10 +245,8 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            val retrievedBytes = reader.read(file)
-            assertNull(retrievedBytes, "File should not be read.")
-        }
+        val retrievedBytes = reader.read(file)
+        assertNull(retrievedBytes, "File should not be read.")
     }
 
     @Test
@@ -306,10 +257,8 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            uint8Buffer = reader.readAsUint8Buffer(file)
-            assertNull(uint8Buffer, "File should not be read.")
-        }
+        uint8Buffer = reader.readAsUint8Buffer(file)
+        assertNull(uint8Buffer, "File should not be read.")
     }
 
     @Test
@@ -320,10 +269,8 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            val retrievedBytes = reader.read(file)
-            assertNull(retrievedBytes, "File should not be read.")
-        }
+        val retrievedBytes = reader.read(file)
+        assertNull(retrievedBytes, "File should not be read.")
     }
 
     @Test
@@ -334,10 +281,8 @@ internal class FileReaderTest {
         assertTrue(file.createNewFile(), "File has not been created.")
         file.writeBytes(header + expectedContent)
 
-        runTest {
-            uint8Buffer = reader.readAsUint8Buffer(file)
-            assertNull(uint8Buffer, "File should not be read.")
-        }
+        uint8Buffer = reader.readAsUint8Buffer(file)
+        assertNull(uint8Buffer, "File should not be read.")
     }
 
     @Test
@@ -346,11 +291,9 @@ internal class FileReaderTest {
         assertEquals(expected, reader.getMaxAllowedSize())
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @After
     fun cleanup() {
         context.filesDir.deleteRecursively()
-        Dispatchers.resetMain()
 
         uint8Buffer?.destroy()
     }

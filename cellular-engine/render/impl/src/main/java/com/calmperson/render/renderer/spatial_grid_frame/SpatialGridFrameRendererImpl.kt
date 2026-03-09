@@ -2,8 +2,8 @@ package com.calmperson.render.renderer.spatial_grid_frame
 
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
-import com.calmperson.api.gl.geomenty.RectFrame
-import com.calmperson.api.gl.shader_program.ShaderProgram
+import com.calmperson.api.gl.gl_object.geomenty.RectFrame
+import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.layout.api.SpatialGridBounds
 import kotlin.math.min
 

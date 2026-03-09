@@ -1,8 +1,8 @@
 package com.calmperson.render.renderer.spatial_grid
 
 import com.calmperson.api.gl.camera.OrthographicCamera
-import com.calmperson.api.gl.geomenty.UnitQuad
-import com.calmperson.api.gl.shader_program.ShaderProgram
+import com.calmperson.api.gl.gl_object.geomenty.UnitQuad
+import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.render.lookup_color_texture.LookupColorTexture
 import com.calmperson.spatial_grid.api.SpatialGrid

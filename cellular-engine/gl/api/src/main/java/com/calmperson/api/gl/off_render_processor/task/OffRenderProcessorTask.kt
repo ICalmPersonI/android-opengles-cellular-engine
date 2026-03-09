@@ -1,9 +1,9 @@
 package com.calmperson.api.gl.off_render_processor.task
 
-import com.calmperson.api.gl.Gl3
-import com.calmperson.api.gl.fence.Fence
-import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
-import com.calmperson.api.gl.geomenty.FullscreenQuad
+import com.calmperson.api.gl.gl_object.Gl3
+import com.calmperson.api.gl.gl_object.fence.Fence
+import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
+import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import java.util.UUID
 
 abstract class OffRenderProcessorTask(

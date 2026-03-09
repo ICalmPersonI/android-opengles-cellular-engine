@@ -4,13 +4,13 @@
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_context_OnRenderGlContextImpl_initialize(JNIEnv *env, jobject thiz, jlong handle) {
+Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_initializeContext(JNIEnv *env, jobject thiz, jlong handle) {
     utils::reinterpret_handle<open_gl::OnRenderGlContext>(handle)->initialize();
 }
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_context_OnRenderGlContextImpl_setSurface(
+Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_setSurface(
         JNIEnv *env, jobject thiz,
         jlong handle, jobject surface
 ) {
@@ -20,7 +20,7 @@ Java_com_calmperson_impl_gl_context_OnRenderGlContextImpl_setSurface(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_context_OnRenderGlContextImpl_eglSwapBuffers(
+Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_eglSwapBuffers(
         JNIEnv *env, jobject thiz,
         jlong handle
 ) {
@@ -29,7 +29,7 @@ Java_com_calmperson_impl_gl_context_OnRenderGlContextImpl_eglSwapBuffers(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_context_OnRenderGlContextImpl_makeContextCurrent(
+Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_makeContextCurrent(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     utils::reinterpret_handle<open_gl::OnRenderGlContext>(handle)->make_context_current();
@@ -37,12 +37,12 @@ Java_com_calmperson_impl_gl_context_OnRenderGlContextImpl_makeContextCurrent(
 
 extern "C"
 JNIEXPORT jlong JNICALL
-Java_com_calmperson_impl_gl_context_OnRenderGlContextImpl_create(JNIEnv *env, jobject thiz) {
+Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_create(JNIEnv *env, jobject thiz) {
     return reinterpret_cast<jlong>(new open_gl::OnRenderGlContext());
 }
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_context_OnRenderGlContextImpl_destroy(JNIEnv *env, jobject thiz, jlong handle) {
+Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_destroy(JNIEnv *env, jobject thiz, jlong handle) {
     delete utils::reinterpret_handle<open_gl::OnRenderGlContext>(handle);
 }

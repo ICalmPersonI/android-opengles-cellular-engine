@@ -1,9 +1,9 @@
 package com.calmperson.spatial_grid.impl.instance
 
 import com.calmperson.api.gl.allocator.GlObjectAllocator
-import com.calmperson.api.gl.texture.Texture
-import com.calmperson.api.gl.texture.TextureReadBuffer
-import com.calmperson.api.gl.texture.TextureWriteBuffer
+import com.calmperson.api.gl.gl_object.texture.Texture
+import com.calmperson.api.gl.gl_object.texture.TextureReadBuffer
+import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
 import com.calmperson.spatial_grid.api.SpatialGrid
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.tile.TileSize

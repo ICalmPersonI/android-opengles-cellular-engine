@@ -2,9 +2,9 @@ package com.calmperson.render.renderer.text
 
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
-import com.calmperson.api.gl.geomenty.UnitQuad
-import com.calmperson.api.gl.shader_program.ShaderProgram
-import com.calmperson.api.gl.texture.Texture
+import com.calmperson.api.gl.gl_object.geomenty.UnitQuad
+import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
+import com.calmperson.api.gl.gl_object.texture.Texture
 import com.calmperson.render.native_ops.api.TextBuilder
 
 internal class TextRendererImpl(

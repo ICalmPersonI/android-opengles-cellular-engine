@@ -1,6 +1,6 @@
 package com.calmperson.render
 
-import com.calmperson.api.gl.Gl3
+import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color

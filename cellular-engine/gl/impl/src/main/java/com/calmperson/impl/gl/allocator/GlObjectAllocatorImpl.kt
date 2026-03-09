@@ -1,26 +1,26 @@
 package com.calmperson.impl.gl.allocator
 
-import com.calmperson.api.gl.Gl3
+import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.allocator.GlObjectAllocator
-import com.calmperson.api.gl.fence.Fence
-import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
-import com.calmperson.api.gl.geomenty.FullscreenQuad
-import com.calmperson.api.gl.geomenty.RectFrame
-import com.calmperson.api.gl.geomenty.UnitQuad
-import com.calmperson.api.gl.texture.TextureReadBuffer
-import com.calmperson.api.gl.shader_program.ShaderProgram
-import com.calmperson.api.gl.texture.Texture
-import com.calmperson.api.gl.texture.TextureWriteBuffer
-import com.calmperson.impl.gl.Gl3Impl
-import com.calmperson.impl.gl.fence.FenceImpl
-import com.calmperson.impl.gl.frame_buffer_object.FrameBufferObjectImpl
-import com.calmperson.impl.gl.geometry.FullscreenQuadImpl
-import com.calmperson.impl.gl.geometry.RectFrameImpl
-import com.calmperson.impl.gl.geometry.UnitQuadImpl
-import com.calmperson.impl.gl.texture.TextureReadBufferImpl
-import com.calmperson.impl.gl.shader_program.ShaderProgramImpl
-import com.calmperson.impl.gl.texture.TextureImpl
-import com.calmperson.impl.gl.texture.TextureWriteBufferImpl
+import com.calmperson.api.gl.gl_object.fence.Fence
+import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
+import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
+import com.calmperson.api.gl.gl_object.geomenty.RectFrame
+import com.calmperson.api.gl.gl_object.geomenty.UnitQuad
+import com.calmperson.api.gl.gl_object.texture.TextureReadBuffer
+import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
+import com.calmperson.api.gl.gl_object.texture.Texture
+import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
+import com.calmperson.impl.gl.gl_object.Gl3Impl
+import com.calmperson.impl.gl.gl_object.fence.FenceImpl
+import com.calmperson.impl.gl.gl_object.frame_buffer_object.FrameBufferObjectImpl
+import com.calmperson.impl.gl.gl_object.geometry.FullscreenQuadImpl
+import com.calmperson.impl.gl.gl_object.geometry.RectFrameImpl
+import com.calmperson.impl.gl.gl_object.geometry.UnitQuadImpl
+import com.calmperson.impl.gl.gl_object.texture.TextureReadBufferImpl
+import com.calmperson.impl.gl.gl_object.shader_program.ShaderProgramImpl
+import com.calmperson.impl.gl.gl_object.texture.TextureImpl
+import com.calmperson.impl.gl.gl_object.texture.TextureWriteBufferImpl
 
 object GlObjectAllocatorImpl : GlObjectAllocator {
 

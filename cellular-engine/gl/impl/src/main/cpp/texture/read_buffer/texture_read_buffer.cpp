@@ -11,7 +11,7 @@ inline jobject create_uint8_buffer(JNIEnv *env, uint8_t* buffer, uint32_t size) 
 
 extern "C"
 JNIEXPORT jlong JNICALL
-Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_create(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_create(
         JNIEnv *env, jobject thiz,
         jint width, jint height, jint format
 ) {
@@ -21,7 +21,7 @@ Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_create(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_bind(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_bind(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     utils::reinterpret_handle<open_gl::TextureReadBuffer>(handle)->bind();
@@ -29,7 +29,7 @@ Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_bind(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_unbind(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_unbind(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     utils::reinterpret_handle<open_gl::TextureReadBuffer>(handle)->unbind();
@@ -37,7 +37,7 @@ Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_unbind(
 
 extern "C"
 JNIEXPORT jobject JNICALL
-Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_map(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_map(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     auto reader = utils::reinterpret_handle<open_gl::TextureReadBuffer>(handle);
@@ -50,7 +50,7 @@ Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_map(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_unmap(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_unmap(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     utils::reinterpret_handle<open_gl::TextureReadBuffer>(handle)->unmap();
@@ -58,7 +58,7 @@ Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_unmap(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_read(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_read(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     utils::reinterpret_handle<open_gl::TextureReadBuffer>(handle)->read();
@@ -66,7 +66,7 @@ Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_read(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureReadBufferImpl_destroy(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_destroy(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     delete utils::reinterpret_handle<open_gl::TextureReadBuffer>(handle);

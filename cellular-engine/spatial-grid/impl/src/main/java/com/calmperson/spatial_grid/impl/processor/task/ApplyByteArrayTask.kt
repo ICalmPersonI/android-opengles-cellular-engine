@@ -1,11 +1,11 @@
 package com.calmperson.spatial_grid.impl.processor.task
 
-import com.calmperson.api.gl.Gl3
-import com.calmperson.api.gl.fence.Fence
-import com.calmperson.api.gl.frame_buffer_object.FrameBufferObject
-import com.calmperson.api.gl.geomenty.FullscreenQuad
+import com.calmperson.api.gl.gl_object.Gl3
+import com.calmperson.api.gl.gl_object.fence.Fence
+import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
+import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
-import com.calmperson.api.gl.texture.TextureWriteBuffer
+import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
 import com.calmperson.spatial_grid.api.SpatialGrid
 import com.calmperson.spatial_grid.impl.instance.SpatialGridImpl
 import com.calmperson.triple_buffer.ThreadSafeTripleBuffer

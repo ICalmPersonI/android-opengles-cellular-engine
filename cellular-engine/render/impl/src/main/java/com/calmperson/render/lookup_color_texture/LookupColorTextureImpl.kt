@@ -1,7 +1,7 @@
 package com.calmperson.render.lookup_color_texture
 
 import com.calmperson.api.gl.color.Color
-import com.calmperson.api.gl.texture.Texture
+import com.calmperson.api.gl.gl_object.texture.Texture
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 

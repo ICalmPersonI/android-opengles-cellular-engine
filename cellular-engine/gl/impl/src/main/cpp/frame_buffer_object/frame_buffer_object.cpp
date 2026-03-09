@@ -4,13 +4,13 @@
 
 extern "C"
 JNIEXPORT jlong JNICALL
-Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_create(JNIEnv *env, jobject thiz) {
+Java_com_calmperson_impl_gl_gl_1object_frame_1buffer_1object_FrameBufferObjectImpl_create(JNIEnv *env, jobject thiz) {
     return reinterpret_cast<jlong>(new open_gl::FrameBufferObject());
 }
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_bind(
+Java_com_calmperson_impl_gl_gl_1object_frame_1buffer_1object_FrameBufferObjectImpl_bind(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     utils::reinterpret_handle<open_gl::FrameBufferObject>(handle)->bind();
@@ -18,7 +18,7 @@ Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_bind(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_attachTexture(
+Java_com_calmperson_impl_gl_gl_1object_frame_1buffer_1object_FrameBufferObjectImpl_attachTexture(
         JNIEnv *env, jobject thiz,
         jlong handle, jlong texture_handle
 ) {
@@ -28,7 +28,7 @@ Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_attachTe
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_copy(
+Java_com_calmperson_impl_gl_gl_1object_frame_1buffer_1object_FrameBufferObjectImpl_copy(
         JNIEnv *env, jobject thiz, jlong handle,
         jint src_x, jint src_y,
         jint dst_x, jint dst_y,
@@ -43,7 +43,7 @@ Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_copy(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_frame_1buffer_1object_FrameBufferObjectImpl_destroy(
+Java_com_calmperson_impl_gl_gl_1object_frame_1buffer_1object_FrameBufferObjectImpl_destroy(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     delete utils::reinterpret_handle<open_gl::FrameBufferObject>(handle);

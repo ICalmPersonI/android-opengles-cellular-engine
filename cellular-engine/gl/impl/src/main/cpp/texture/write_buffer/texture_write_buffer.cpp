@@ -4,7 +4,7 @@
 
 extern "C"
 JNIEXPORT jlong JNICALL
-Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_create(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureWriteBufferImpl_create(
         JNIEnv *env, jobject thiz,
         jint width, jint height, jint format
 ) {
@@ -14,7 +14,7 @@ Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_create(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_bind(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureWriteBufferImpl_bind(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     utils::reinterpret_handle<open_gl::TextureWriteBuffer>(handle)->bind();
@@ -22,7 +22,7 @@ Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_bind(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_unbind(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureWriteBufferImpl_unbind(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     utils::reinterpret_handle<open_gl::TextureWriteBuffer>(handle)->unbind();
@@ -30,7 +30,7 @@ Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_unbind(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_map(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureWriteBufferImpl_map(
         JNIEnv *env, jobject thiz, jlong handle,
         jlong src_buffer_handle
 ) {
@@ -40,7 +40,7 @@ Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_map(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_mapByteArray(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureWriteBufferImpl_mapByteArray(
         JNIEnv *env, jobject thiz, jlong handle,
         jbyteArray byte_array
 ) {
@@ -53,7 +53,7 @@ Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_mapByteArray(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_unmap(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureWriteBufferImpl_unmap(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     utils::reinterpret_handle<open_gl::TextureWriteBuffer>(handle)->unmap();
@@ -61,7 +61,7 @@ Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_unmap(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_write(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureWriteBufferImpl_write(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     utils::reinterpret_handle<open_gl::TextureWriteBuffer>(handle)->write();
@@ -69,7 +69,7 @@ Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_write(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_texture_TextureWriteBufferImpl_destroy(
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureWriteBufferImpl_destroy(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     delete utils::reinterpret_handle<open_gl::TextureWriteBuffer>(handle);

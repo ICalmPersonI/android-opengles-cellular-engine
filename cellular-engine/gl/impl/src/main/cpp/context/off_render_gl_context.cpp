@@ -5,19 +5,19 @@
 
 extern "C"
 JNIEXPORT jlong JNICALL
-        Java_com_calmperson_impl_gl_context_OffRenderGlContextImpl_create(JNIEnv *env, jobject thiz) {
+Java_com_calmperson_impl_gl_gl_1object_context_OffRenderGlContextImpl_create(JNIEnv *env, jobject thiz) {
     return reinterpret_cast<jlong>(new open_gl::OffRenderGlContext());
 }
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_context_OffRenderGlContextImpl_destroy(JNIEnv *env, jobject thiz, jlong handle) {
+Java_com_calmperson_impl_gl_gl_1object_context_OffRenderGlContextImpl_destroy(JNIEnv *env, jobject thiz, jlong handle) {
     delete utils::reinterpret_handle<open_gl::OffRenderGlContext>(handle);
 }
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_context_OffRenderGlContextImpl_initialize(
+Java_com_calmperson_impl_gl_gl_1object_context_OffRenderGlContextImpl_initialize(
         JNIEnv *env, jobject thiz,
         jlong handle, jlong on_render_gl_context_handle
 ) {
@@ -28,7 +28,7 @@ Java_com_calmperson_impl_gl_context_OffRenderGlContextImpl_initialize(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_context_OffRenderGlContextImpl_makeContextCurrent(
+Java_com_calmperson_impl_gl_gl_1object_context_OffRenderGlContextImpl_makeContextCurrent(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
     utils::reinterpret_handle<open_gl::OffRenderGlContext>(handle)->make_context_current();

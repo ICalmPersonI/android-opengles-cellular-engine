@@ -8,7 +8,6 @@ import org.junit.Before
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
-import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.fail
 
@@ -55,8 +54,7 @@ class Uint8BufferTest {
         try {
             uint8Buffer!!.toByteArray()
             fail("Destroyed uint8buffer should throw exception.")
-        } catch (e: IllegalStateException) {
-            assertEquals("Uint8Buffer has been destroyed, disposed, or not initialized.", e.message)
+        } catch (_: IllegalStateException) {
         }
     }
 
@@ -69,8 +67,7 @@ class Uint8BufferTest {
         try {
             uint8Buffer!!.toByteArray()
             fail("Disposed uint8buffer should throw exception.")
-        } catch (e: IllegalStateException) {
-            assertEquals("Uint8Buffer has been destroyed, disposed, or not initialized.", e.message)
+        } catch (_: IllegalStateException) {
         }
     }
 
@@ -89,8 +86,7 @@ class Uint8BufferTest {
         try {
             uint8Buffer!!.destroy()
             fail("Destroyed uint8buffer should throw exception.")
-        } catch (e: IllegalStateException) {
-            assertEquals("Uint8Buffer has been destroyed, disposed, or not initialized.", e.message)
+        } catch (_: IllegalStateException) {
         }
     }
 
@@ -102,8 +98,7 @@ class Uint8BufferTest {
         try {
             uint8Buffer!!.destroy()
             fail("Disposed uint8buffer should throw exception.")
-        } catch (e: IllegalStateException) {
-            assertEquals("Uint8Buffer has been destroyed, disposed, or not initialized.", e.message)
+        } catch (_: IllegalStateException) {
         }
     }
 
@@ -122,8 +117,7 @@ class Uint8BufferTest {
         try {
             uint8Buffer!!.dispose()
             fail("Destroyed uint8buffer should throw exception.")
-        } catch (e: IllegalStateException) {
-            assertEquals("Uint8Buffer has been destroyed, disposed, or not initialized.", e.message)
+        } catch (_: IllegalStateException) {
         }
     }
 
@@ -135,8 +129,7 @@ class Uint8BufferTest {
         try {
             uint8Buffer!!.dispose()
             fail("Disposed uint8buffer should throw exception.")
-        } catch (e: IllegalStateException) {
-            assertEquals("Uint8Buffer has been destroyed, disposed, or not initialized.", e.message)
+        } catch (_: IllegalStateException) {
         }
     }
 

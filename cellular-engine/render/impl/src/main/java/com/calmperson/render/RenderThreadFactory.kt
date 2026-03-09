@@ -3,8 +3,8 @@ package com.calmperson.render
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
-import com.calmperson.api.gl.shader_program.ShaderProgram
-import com.calmperson.api.gl.texture.Texture
+import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
+import com.calmperson.api.gl.gl_object.texture.Texture
 import com.calmperson.layout.api.SpatialGridBoundsProvider
 import com.calmperson.render.api.RenderThread
 import com.calmperson.render.lookup_color_texture.LookupColorTextureImpl

@@ -108,7 +108,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             object : GestureDetector.SimpleOnGestureListener() {
                 override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dX: Float, dY: Float): Boolean {
                     lifecycle.coroutineScope.launch {
-                        controller.moveCamera(dX, dY)
+                        controller.moveCamera(dX, -dY)
                     }
                     return true
                 }
