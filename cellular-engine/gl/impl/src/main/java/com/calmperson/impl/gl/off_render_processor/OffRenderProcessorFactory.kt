@@ -1,0 +1,16 @@
+package com.calmperson.impl.gl.off_render_processor
+
+import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
+import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
+import com.calmperson.impl.gl.allocator.GlObjectAllocatorImpl
+
+object OffRenderProcessorFactory {
+    fun create(
+        offRenderGlContextScope: OffRenderGlContextScope
+    ): OffRenderProcessor {
+        return OffRenderProcessorImpl(
+            offRenderGlContextScope = offRenderGlContextScope,
+            glObjectAllocator = GlObjectAllocatorImpl
+        )
+    }
+}

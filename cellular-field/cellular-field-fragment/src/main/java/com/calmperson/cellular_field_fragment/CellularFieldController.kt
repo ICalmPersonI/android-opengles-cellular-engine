@@ -3,8 +3,10 @@ package com.calmperson.cellular_field_fragment
 import android.util.Log
 import android.view.SurfaceHolder
 import com.calmperson.api.gl.color.Color
-import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
-import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
+import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
+import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
+import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
+import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.factory.api.CellularEngineFactory
 import com.calmperson.layout.api.SpatialGridBoundsManager
@@ -15,6 +17,7 @@ import com.calmperson.spatial_grid.api.InitialContent
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.tile.TileSize
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 class CellularFieldController(
@@ -30,8 +33,11 @@ class CellularFieldController(
     val simulationRuntimeController: SimulationRuntimeController?
         get() = _simulationRuntimeController
 
-    private var onRenderGlContextExecutor: OnRenderGlContextExecutor? = null
-    private var offRenderGlContextExecutor: OffRenderGlContextExecutor? = null
+    private var onRenderGlContext: OnRenderGlContext? = null
+    private var offRenderGlContext: OffRenderGlContext? = null
+    private var onRenderGlContextScope: OnRenderGlContextScope? = null
+    private var offRenderGlContextScope: OffRenderGlContextScope? = null
+
     private var offRenderProcessor: OffRenderProcessor? = null
 
 
@@ -44,11 +50,14 @@ class CellularFieldController(
 
 
     fun onSurfaceCreated(holder: SurfaceHolder) {
-        onRenderGlContextExecutor = cellularEngineFactory.createOnRenderContextExecutor()
-        offRenderGlContextExecutor = cellularEngineFactory.createOffRenderContextExecutor()
+        onRenderGlContextScope = cellularEngineFactory.createOnRenderGlContextScope()
+        offRenderGlContextScope = cellularEngineFactory.createOffRenderGlContextScope()
+
+        onRenderGlContext = cellularEngineFactory.createOnRenderGlContext()
+        offRenderGlContext = cellularEngineFactory.createOffRenderGlContext()
 
         offRenderProcessor = cellularEngineFactory.createOffRenderProcessor(
-            offRenderGlContextExecutor = offRenderGlContextExecutor!!
+            offRenderGlContextScope = offRenderGlContextScope!!
         )
 
         spatialGridManager = cellularEngineFactory.createSpatialGridManager(
@@ -58,7 +67,8 @@ class CellularFieldController(
         spatialGridBoundsManager = cellularEngineFactory.createSpatialGridBoundsManager()
 
         renderThread = cellularEngineFactory.createRenderThread(
-            onRenderGlContextExecutor = onRenderGlContextExecutor!!,
+            onRenderGlContext = onRenderGlContext!!,
+            onRenderGlContextScope = onRenderGlContextScope!!,
             spatialGridManager = spatialGridManager!!,
             spatialGridBoundsManager = spatialGridBoundsManager!!
         )
@@ -69,30 +79,38 @@ class CellularFieldController(
             simulationManager = viewModel.simulationManager
         )
 
+        runBlocking {
+            onRenderGlContextScope!!.launch { onRenderGlContext!!.initialize(holder.surface) }.join()
+            offRenderGlContextScope!!.launch { offRenderGlContext!!.initialize(onRenderGlContext!!) }.join()
+        }
 
-        onRenderGlContextExecutor!!.initialize(holder.surface)
-        offRenderGlContextExecutor!!.initialize(onRenderGlContextExecutor!!.glContext)
-
-        offRenderGlContextExecutor!!.run { load_test_data() }
+        offRenderGlContextScope!!.launch { load_test_data() }
 
         renderThread!!.start()
     }
 
     fun onSurfaceDestroyed() {
-        onRenderGlContextExecutor?.runBlocking { renderThread?.release() }
-        offRenderGlContextExecutor?.runBlocking {
-            offRenderProcessor?.release()
-            spatialGridManager?.release()
-        }
         runBlocking {
+            onRenderGlContextScope?.launch {
+                renderThread?.release()
+            }?.join()
+            offRenderGlContextScope?.launch {
+                offRenderProcessor?.release()
+                spatialGridManager?.release()
+            }?.join()
+
             spatialGridBoundsManager?.release()
-            offRenderGlContextExecutor?.release()
-            onRenderGlContextExecutor?.release()
+
+            offRenderGlContextScope?.launch { offRenderGlContext?.destroy() }?.join()
+            onRenderGlContextScope?.launch { onRenderGlContext?.destroy() }?.join()
         }
+
+        offRenderGlContextScope?.release()
+        onRenderGlContextScope?.release()
     }
 
     fun onSurfaceChanged(width: Int, height: Int) {
-        offRenderGlContextExecutor?.run {
+        onRenderGlContextScope?.launch {
             renderThread?.resize(width, height)
         }
     }

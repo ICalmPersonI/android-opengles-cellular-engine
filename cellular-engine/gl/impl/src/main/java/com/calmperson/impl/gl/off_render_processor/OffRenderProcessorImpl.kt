@@ -3,7 +3,7 @@ package com.calmperson.impl.gl.off_render_processor
 import android.util.Log
 import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.allocator.GlObjectAllocator
-import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
+import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import com.calmperson.api.gl.gl_object.fence.Fence
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
@@ -12,12 +12,13 @@ import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import java.util.UUID
 
-class OffRenderProcessorImpl(
-    private val offRenderGlContextExecutor: OffRenderGlContextExecutor,
+internal class OffRenderProcessorImpl(
+    private val offRenderGlContextScope: OffRenderGlContextScope,
     glObjectAllocator: GlObjectAllocator,
 ) : OffRenderProcessor {
 
@@ -38,14 +39,14 @@ class OffRenderProcessorImpl(
 
     private var delayMs: Long = BASE_DELAY
 
-    override suspend fun scaleDelay(scaleFactor: Float) = withContext(offRenderGlContextExecutor.dispatcher) {
+    override suspend fun scaleDelay(scaleFactor: Float) = withContext(offRenderGlContextScope.coroutineContext) {
         if (scaleFactor !in DELAY_SCALE_FACTOR_RANGE) {
             return@withContext
         }
         delayMs = (BASE_DELAY * scaleFactor).toLong()
     }
 
-    override suspend fun pushTask(queueId: Long, task: OffRenderProcessorTask) = withContext(offRenderGlContextExecutor.dispatcher) {
+    override suspend fun pushTask(queueId: Long, task: OffRenderProcessorTask) = withContext(offRenderGlContextScope.coroutineContext) {
         if (queues[queueId] == null) {
             createQueue(queueId)
         }
@@ -57,15 +58,15 @@ class OffRenderProcessorImpl(
         job = startLoop()
     }
 
-    override suspend fun cancelTask(id: UUID): Unit = withContext(offRenderGlContextExecutor.dispatcher) {
+    override suspend fun cancelTask(id: UUID): Unit = withContext(offRenderGlContextScope.coroutineContext) {
         isTaskActive.remove(id)
     }
 
-    override suspend fun isTaskActive(id: UUID): Boolean = withContext(offRenderGlContextExecutor.dispatcher) {
+    override suspend fun isTaskActive(id: UUID): Boolean = withContext(offRenderGlContextScope.coroutineContext) {
         return@withContext isTaskActive[id] ?: false
     }
 
-    override suspend fun release(): Unit = withContext(offRenderGlContextExecutor.dispatcher) {
+    override suspend fun release(): Unit = withContext(offRenderGlContextScope.coroutineContext) {
         for (id in isTaskActive.keys) {
             isTaskActive[id] = false
         }
@@ -93,7 +94,7 @@ class OffRenderProcessorImpl(
         )
     }
 
-    private fun startLoop(): Job = offRenderGlContextExecutor.run {
+    private fun startLoop(): Job = offRenderGlContextScope.launch {
         fullscreenQuad.bind()
         fbo.bind()
 

@@ -2,7 +2,8 @@ package com.calmperson.render
 
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.camera.OrthographicCamera
-import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
+import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
+import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.api.gl.gl_object.texture.Texture
 import com.calmperson.layout.api.SpatialGridBoundsProvider
@@ -26,7 +27,8 @@ object RenderThreadFactory {
     private const val MAX_TEXT_LENGTH = 1024
 
     fun create(
-        onRenderGlContextExecutor: OnRenderGlContextExecutor,
+        onRenderGlContext: OnRenderGlContext,
+        onRenderGlContextScope: OnRenderGlContextScope,
         glObjectAllocator: GlObjectAllocator,
         worldCamera: OrthographicCamera,
         debugCamera: OrthographicCamera,
@@ -36,7 +38,8 @@ object RenderThreadFactory {
         spatialGridInstanceProvider: SpatialGridInstanceProvider,
         spatialGridBoundsProvider: SpatialGridBoundsProvider,
     ): RenderThread = RenderThreadImpl(
-        onRenderGlContextExecutor = onRenderGlContextExecutor,
+        onRenderGlContext = onRenderGlContext,
+        onRenderGlContextScope = onRenderGlContextScope,
         glObjectAllocator = glObjectAllocator,
         worldCamera = worldCamera,
         debugCamera = debugCamera,

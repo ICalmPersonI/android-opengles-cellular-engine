@@ -3,7 +3,7 @@ package com.calmperson.layout.dynamic_tree.impl
 import com.calmperson.layout.dynamic_tree.api.DynamicTree
 import java.util.concurrent.ConcurrentHashMap
 
-class DynamicTreeImpl : DynamicTree {
+internal class DynamicTreeImpl : DynamicTree {
 
     companion object {
         init {

@@ -3,7 +3,7 @@ package com.calmperson.impl.gl.gl_object.context
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.impl.gl.NativeObject
 
-internal class OnRenderGlContextImpl : NativeObject, OnRenderGlContext {
+internal class OnRenderGlContextImpl : NativeObject(), OnRenderGlContext {
 
     companion object {
         init {
@@ -11,24 +11,15 @@ internal class OnRenderGlContextImpl : NativeObject, OnRenderGlContext {
         }
     }
 
-    constructor() {
+    override fun initialize(surface: Any) {
         super.initialize(create())
-    }
-
-    override fun initialize() {
         initializeContext(getHandle())
-    }
-
-    override fun setSurface(surface: Any) {
         setSurface(getHandle(), surface)
+        makeContextCurrent(getHandle())
     }
 
     override fun eglSwapBuffers() {
         eglSwapBuffers(getHandle())
-    }
-
-    override fun makeContextCurrent() {
-        makeContextCurrent(getHandle())
     }
 
     override fun destroy() {

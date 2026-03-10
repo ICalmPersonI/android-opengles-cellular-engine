@@ -104,6 +104,9 @@ namespace open_gl {
                 eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
                 destroy_surface();
                 destroy_context();
+                __android_log_print(ANDROID_LOG_INFO, TAG.data(), "Has been destroyed");
+            } else {
+                __android_log_print(ANDROID_LOG_INFO, TAG.data(), "Destroy called on uninitialized context");
             }
             if (window) {
                 ANativeWindow_release(window);

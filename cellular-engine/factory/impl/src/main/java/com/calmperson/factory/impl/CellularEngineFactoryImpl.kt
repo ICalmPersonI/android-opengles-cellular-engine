@@ -1,16 +1,18 @@
 package com.calmperson.factory.impl
 
+import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
+import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.factory.api.CellularEngineFactory
-import com.calmperson.api.gl.executor.OffRenderGlContextExecutor
-import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
+import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
+import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.impl.gl.allocator.GlObjectAllocatorImpl
 import com.calmperson.impl.gl.camera.OrthographicCameraFactory
-import com.calmperson.impl.gl.executor.OffRenderGlContextExecutorImpl
-import com.calmperson.impl.gl.executor.OnRenderGlContextExecutorImpl
-import com.calmperson.impl.gl.off_render_processor.OffRenderProcessorImpl
+import com.calmperson.impl.gl.coroutine_score.GlContextScopeFactory
+import com.calmperson.impl.gl.gl_object.context.GlContextFactory
+import com.calmperson.impl.gl.off_render_processor.OffRenderProcessorFactory
 import com.calmperson.layout.api.SpatialGridBoundsManager
-import com.calmperson.layout.dynamic_tree.impl.DynamicTreeImpl
+import com.calmperson.layout.dynamic_tree.impl.DynamicTreeFactory
 import com.calmperson.layout.dynamic_tree.impl.PlacementResolverImpl
 import com.calmperson.layout.impl.SpatialGridBoundsManagerFactory
 import com.calmperson.local_storage.impl.FileReaderImpl
@@ -23,30 +25,39 @@ import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 
 object CellularEngineFactoryImpl : CellularEngineFactory {
 
-    override fun createOnRenderContextExecutor(): OnRenderGlContextExecutor {
-        return OnRenderGlContextExecutorImpl("OnRenderThread")
+    override fun createOnRenderGlContextScope(): OnRenderGlContextScope {
+        return GlContextScopeFactory.createOnRenderGlContextScope()
     }
 
-    override fun createOffRenderContextExecutor(): OffRenderGlContextExecutor {
-        return OffRenderGlContextExecutorImpl("OffRenderThread")
+    override fun createOffRenderGlContextScope(): OffRenderGlContextScope {
+        return GlContextScopeFactory.createOffRenderGlContextScope()
+    }
+
+    override fun createOnRenderGlContext(): OnRenderGlContext {
+        return GlContextFactory.createOnRenderGlContext()
+    }
+
+    override fun createOffRenderGlContext(): OffRenderGlContext {
+        return GlContextFactory.createOffRenderGlContext()
     }
 
     override fun createOffRenderProcessor(
-        offRenderGlContextExecutor: OffRenderGlContextExecutor
+        offRenderGlContextScope: OffRenderGlContextScope
     ): OffRenderProcessor {
-        return OffRenderProcessorImpl(
-            offRenderGlContextExecutor = offRenderGlContextExecutor,
-            glObjectAllocator = GlObjectAllocatorImpl
+        return OffRenderProcessorFactory.create(
+            offRenderGlContextScope = offRenderGlContextScope
         )
     }
 
     override fun createRenderThread(
-        onRenderGlContextExecutor: OnRenderGlContextExecutor,
+        onRenderGlContext: OnRenderGlContext,
+        onRenderGlContextScope: OnRenderGlContextScope,
         spatialGridManager: SpatialGridManager,
         spatialGridBoundsManager: SpatialGridBoundsManager
     ): RenderThread {
         return RenderThreadFactory.create(
-            onRenderGlContextExecutor = onRenderGlContextExecutor,
+            onRenderGlContext = onRenderGlContext,
+            onRenderGlContextScope = onRenderGlContextScope,
             glObjectAllocator = GlObjectAllocatorImpl,
             worldCamera = OrthographicCameraFactory.create(),
             debugCamera = OrthographicCameraFactory.create(),
@@ -69,7 +80,7 @@ object CellularEngineFactoryImpl : CellularEngineFactory {
 
     override fun createSpatialGridBoundsManager(): SpatialGridBoundsManager {
         return SpatialGridBoundsManagerFactory.create(
-            dynamicTree = DynamicTreeImpl(),
+            dynamicTree = DynamicTreeFactory.create(),
             placementResolver = PlacementResolverImpl,
             fileReader = FileReaderImpl,
             fileWriter = FileWriterImpl

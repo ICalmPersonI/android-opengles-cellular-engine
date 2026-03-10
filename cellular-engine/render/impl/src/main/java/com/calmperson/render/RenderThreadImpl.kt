@@ -4,7 +4,8 @@ import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
-import com.calmperson.api.gl.executor.OnRenderGlContextExecutor
+import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
+import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.layout.api.SpatialGridBoundsProvider
 import com.calmperson.render.api.RenderThread
@@ -19,6 +20,7 @@ import com.calmperson.spatial_grid.api.SpatialGridInstanceProvider
 import com.calmperson.spatial_grid.api.tile.TileSize
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import org.tinylog.kotlin.Logger
@@ -26,7 +28,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureTimeMillis
 
 internal class RenderThreadImpl(
-    private val onRenderGlContextExecutor: OnRenderGlContextExecutor,
+    private val onRenderGlContext: OnRenderGlContext,
+    private val onRenderGlContextScope: OnRenderGlContextScope,
     private val glObjectAllocator: GlObjectAllocator,
     private val worldCamera: OrthographicCamera,
     private val debugCamera: OrthographicCamera,
@@ -59,7 +62,7 @@ internal class RenderThreadImpl(
 
     override fun start() {
         isRunning.set(true)
-        job = onRenderGlContextExecutor.run {
+        job = onRenderGlContextScope.launch {
 
             while (isRunning.get()) {
 
@@ -103,7 +106,7 @@ internal class RenderThreadImpl(
         Logger.info { "Has been released." }
     }
 
-    override suspend fun resize(width: Int, height: Int): Unit = withContext(onRenderGlContextExecutor.dispatcher) {
+    override suspend fun resize(width: Int, height: Int): Unit = withContext(onRenderGlContextScope.coroutineContext) {
         gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
 
         worldCamera.setToOrtho(width.toFloat(), height.toFloat())
@@ -115,31 +118,31 @@ internal class RenderThreadImpl(
         debugCamera.update()
     }
 
-    override suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float> = withContext(onRenderGlContextExecutor.dispatcher) {
+    override suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float> = withContext(onRenderGlContextScope.coroutineContext) {
         return@withContext worldCamera.screenToWorld(screenX, screenY)
     }
 
-    override suspend fun move(deltaX: Float, deltaY: Float): Unit = withContext(onRenderGlContextExecutor.dispatcher) {
+    override suspend fun move(deltaX: Float, deltaY: Float): Unit = withContext(onRenderGlContextScope.coroutineContext) {
         worldCamera.move(deltaX, deltaY)
     }
 
-    override suspend fun moveTo(x: Int, y: Int) = withContext(onRenderGlContextExecutor.dispatcher) {
+    override suspend fun moveTo(x: Int, y: Int) = withContext(onRenderGlContextScope.coroutineContext) {
         worldCamera.setPosition(x.toFloat(), y.toFloat())
     }
 
-    override suspend fun disableSpatialGridFrames() = withContext(onRenderGlContextExecutor.dispatcher) {
+    override suspend fun disableSpatialGridFrames() = withContext(onRenderGlContextScope.coroutineContext) {
         isSpatialGridFramesEnabled = false
     }
 
-    override suspend fun enableSpatialGridFrames() = withContext(onRenderGlContextExecutor.dispatcher) {
+    override suspend fun enableSpatialGridFrames() = withContext(onRenderGlContextScope.coroutineContext) {
         isSpatialGridFramesEnabled = true
     }
 
-    override suspend fun zoom(scaleFactor: Float): Unit = withContext(onRenderGlContextExecutor.dispatcher) {
+    override suspend fun zoom(scaleFactor: Float): Unit = withContext(onRenderGlContextScope.coroutineContext) {
         worldCamera.zoom(scaleFactor)
     }
 
-    override suspend fun getZoom(): Float = withContext(onRenderGlContextExecutor.dispatcher) {
+    override suspend fun getZoom(): Float = withContext(onRenderGlContextScope.coroutineContext) {
         return@withContext worldCamera.getZoom()
     }
 
@@ -198,7 +201,7 @@ internal class RenderThreadImpl(
             spatialGridInstance.tripleBuffer.swap()
             spatialGridInstance.inputTripleBuffer.swap()
         }
-        onRenderGlContextExecutor.eglSwapBuffers()
+        onRenderGlContext.eglSwapBuffers()
     }
 
 }

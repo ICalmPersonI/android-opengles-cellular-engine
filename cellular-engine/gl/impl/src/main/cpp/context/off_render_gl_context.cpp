@@ -17,7 +17,7 @@ Java_com_calmperson_impl_gl_gl_1object_context_OffRenderGlContextImpl_destroy(JN
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_gl_1object_context_OffRenderGlContextImpl_initialize(
+Java_com_calmperson_impl_gl_gl_1object_context_OffRenderGlContextImpl_initializeContext(
         JNIEnv *env, jobject thiz,
         jlong handle, jlong on_render_gl_context_handle
 ) {

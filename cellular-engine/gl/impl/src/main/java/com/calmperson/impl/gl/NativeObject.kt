@@ -23,7 +23,7 @@ internal abstract class NativeObject {
 
     protected fun initialize(handle: Long) {
         if (this.handle != null) {
-            throw IllegalStateException("Attempted to set handle while ${this::class.simpleName} is deleted or active.")
+            throw IllegalStateException("Attempted to initialize while ${this::class.simpleName} is deleted or initialized.")
         }
         if (handle == 0L) {
             throw IllegalStateException("${this::class.simpleName} creation failed.")
