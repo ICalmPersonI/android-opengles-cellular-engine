@@ -6,7 +6,7 @@ internal abstract class NativeObject {
 
     private var handle: Long? = null
 
-    protected fun assertUseAfterFree() {
+    private fun assertUseAfterFree() {
         if (handle == null) {
             throw IllegalStateException("${this::class.simpleName} has not been initialized.")
         }

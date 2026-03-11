@@ -11,7 +11,6 @@ import kotlin.test.fail
 class NativeObjectTest {
 
     private class NativeObjectImpl : NativeObject() {
-        fun assertUseAfterFreeImpl() { super.assertUseAfterFree() }
         fun assertTypeImpl(obj: Any) { super.assertType<NativeObjectImpl>(obj) }
         fun initializeImpl(handle: Long) { super.initialize(handle) }
         fun isInitializedImpl(): Boolean { return super.isInitialized() }
@@ -31,24 +30,6 @@ class NativeObjectTest {
     @Before
     fun setUp() {
         nativeObject = NativeObjectImpl()
-    }
-
-    @Test
-    fun assertUseAfterFree_ObjectIsNotInitialized_ThrowsException() = checkThrowsIllegalState {
-        nativeObject.assertUseAfterFreeImpl()
-    }
-
-    @Test
-    fun assertUseAfterFree_ObjectDestroyed_ThrowsException() = checkThrowsIllegalState {
-        nativeObject.initializeImpl(1)
-        nativeObject.onDestroyImpl()
-        nativeObject.assertUseAfterFreeImpl()
-    }
-
-    @Test
-    fun assertUseAfterFree_ObjectIsInitialized_DoesNotThrowException() {
-        nativeObject.initializeImpl(1)
-        nativeObject.assertUseAfterFreeImpl()
     }
 
     @Test

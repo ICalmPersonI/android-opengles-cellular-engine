@@ -1,4 +1,4 @@
-package com.calmperson.impl.gl.off_render_processor
+package com.calmperson.impl.gl.allocator
 
 import com.calmperson.api.gl.allocator.GlObjectAllocator
 import com.calmperson.api.gl.camera.OrthographicCamera
@@ -70,7 +70,7 @@ class FakeGlObjectAllocator(
             override fun destroy() {}
         }
     },
-    private val createShaderProgram: (vertexShader: String, fragmentShader: String) -> ShaderProgram = { vertexShader, fragmentShader ->
+    private val createShaderProgram: (vertexShader: String, fragmentShader: String) -> ShaderProgram = { _, _ ->
         object : ShaderProgram {
             override fun bind() {}
             override fun setUniform1i(key: String, v1: Int) {}

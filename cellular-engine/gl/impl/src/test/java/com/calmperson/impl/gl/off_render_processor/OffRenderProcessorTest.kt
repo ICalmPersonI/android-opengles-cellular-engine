@@ -9,6 +9,7 @@ import com.calmperson.api.gl.gl_object.texture.Texture
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
+import com.calmperson.impl.gl.allocator.FakeGlObjectAllocator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -58,26 +59,32 @@ class OffRenderProcessorTest {
                 createFence = {
                     object : Fence {
                         override fun isComplete(timeout: Long): Boolean = true
-                        override fun destroy() { }
+                        override fun destroy() {}
 
                     }
                 },
                 createFullScreenQuad = {
                     object : FullscreenQuad {
-                        override fun bind() { }
-                        override fun draw() { }
-                        override fun destroy() { hasBeenFullScreenQuadDestroyed = true }
+                        override fun bind() {}
+                        override fun draw() {}
+                        override fun destroy() {
+                            hasBeenFullScreenQuadDestroyed = true
+                        }
 
                     }
                 },
                 createFrameBufferObject = {
                     object : FrameBufferObject {
-                        override fun bind() { }
-                        override fun attachTexture(texture: Texture) { }
+                        override fun bind() {}
+                        override fun attachTexture(texture: Texture) {}
                         override fun copy(
                             srcX: Int, srcY: Int, dstX: Int, dstY: Int, width: Int, height: Int
-                        ) { }
-                        override fun destroy() { hasBeenFrameBufferObjectDestroyed = true }
+                        ) {
+                        }
+
+                        override fun destroy() {
+                            hasBeenFrameBufferObjectDestroyed = true
+                        }
                     }
                 }
             )
