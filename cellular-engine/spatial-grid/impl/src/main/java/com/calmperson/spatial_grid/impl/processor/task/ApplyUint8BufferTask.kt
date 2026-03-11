@@ -1,7 +1,6 @@
 package com.calmperson.spatial_grid.impl.processor.task
 
 import com.calmperson.api.gl.gl_object.Gl3
-import com.calmperson.api.gl.gl_object.fence.Fence
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
@@ -23,8 +22,7 @@ internal class ApplyUint8BufferTask(
     override suspend fun begin(
         fbo: FrameBufferObject,
         fullscreenQuad: FullscreenQuad,
-        gl3: Gl3,
-        fenceFactory: () -> Fence
+        gl3: Gl3
     ) {
         val back = spatialGridTripleBuffer.back
 
@@ -34,19 +32,14 @@ internal class ApplyUint8BufferTask(
         spatialGridWriteBuffer.unmap()
         spatialGridWriteBuffer.write()
 
-        fence?.destroy()
-        fence = fenceFactory.invoke()
         spatialGridWriteBuffer.unbind()
     }
 
     override suspend fun onEnd() {
-        super.onEnd()
         buffer.destroy()
         spatialGridTripleBuffer.update()
     }
 
-    override fun destroy() {
-        fence?.destroy()
-    }
+    override fun release() { }
 
 }

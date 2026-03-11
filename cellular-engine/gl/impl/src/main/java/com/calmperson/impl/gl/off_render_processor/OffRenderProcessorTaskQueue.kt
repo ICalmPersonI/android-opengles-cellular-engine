@@ -19,6 +19,11 @@ internal class OffRenderProcessorTaskQueue(
     private val deque = ArrayDeque<OffRenderProcessorTask>()
     private var current: OffRenderProcessorTask? = null
 
+    /**
+     * Push a [OffRenderProcessorTask] into the queue. [OffRenderProcessorRepeatableTask] tasks have lower priority and are added to the end of the queue.
+     * @see [OffRenderProcessorTask]
+     * @see [OffRenderProcessorRepeatableTask]
+     */
     fun push(task: OffRenderProcessorTask) {
         if (task is OffRenderProcessorRepeatableTask) {
             deque.addLast(task)
@@ -27,40 +32,76 @@ internal class OffRenderProcessorTaskQueue(
         }
     }
 
-    suspend fun compute() {
+    /**
+     * Execute the current [OffRenderProcessorTask].
+     * If there is no current task, take one from the queue. If the queue is empty, interrupt the function.
+     * [OffRenderProcessorRepeatableTask] tasks have the lowest priority. Each time a [OffRenderProcessorRepeatableTask] is completed and still active,
+     * it is pushed to the end of the queue to allow other tasks to execute first in their order in the queue.
+     * @see [OffRenderProcessorTask]
+     * @see [OffRenderProcessorRepeatableTask]
+     */
+    suspend fun execute() {
+        // Take the task at the top of the queue. If the queue is empty, interrupt compute.
         if (current == null) {
             if (deque.isEmpty()) return
             current = deque.removeFirst()
         }
 
         current?.let { task ->
+            // If the task is inactive or removed from active tasks, interrupt compute.
+            if (!(isTaskActive[task.id] ?: false)) {
+                task.release()
+                isTaskActive.remove(task.id)
+                // Set null to take a new task on the next iteration
+                current = null
+                return
+            }
+
             if (task.isComplete()) {
                 task.onEnd()
+                //Destroy fence to make task idle
+                task.destroyFence()
+                // Set null to take a new task on the next iteration
                 current = null
+                // If the task is repeatable, push it to the end of the queue; non-repeatable tasks have higher priority
                 if (task is OffRenderProcessorRepeatableTask) {
                     val isActive = isTaskActive[task.id] ?: false
+                    // Do not requeue the task if it is inactive or removed from active tasks.
                     if (isActive) {
                         deque.addLast(task)
                         return
                     }
                 }
+                // When the task ends, remove it from the active task map
                 isTaskActive.remove(task.id)
-                task.destroy()
-            } else if (task.isIdle()) {
-                task.begin(fbo, fullscreenQuad, gl3, fenceFactory)
+                // Release GL resources
+                task.release()
+            } else if (task.isIdle()) { // When the fence is null, the task is considered not started, meaning it is in an idle state.
+                task.begin(fbo, fullscreenQuad, gl3)
+                // After begin() creates fence to create a point where the GPU marks that
+                // all previously submitted commands for this task are finished,
+                // so the CPU can safely continue work without waiting for GPU results.
+                task.createFence(fenceFactory)
             }
         }
 
 
     }
 
+    /**
+     * Check if the queue is empty
+     */
     fun isEmpty(): Boolean {
         return current == null && deque.isEmpty()
     }
 
+    /**
+     * Destroy all [OffRenderProcessorTask]
+     * @see [OffRenderProcessorTask]
+     */
     fun release() {
         for (task in deque) {
-            task.destroy()
+            task.release()
         }
     }
 

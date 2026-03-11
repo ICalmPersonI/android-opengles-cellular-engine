@@ -54,8 +54,9 @@ internal class OffRenderProcessorImpl(
         queues[queueId]?.push(task)
         isTaskActive[task.id] = true
 
-        job?.cancel()
-        job = startLoop()
+        if (job == null || job!!.isCompleted) {
+            job = startLoop()
+        }
     }
 
     override suspend fun cancelTask(id: UUID): Unit = withContext(offRenderGlContextScope.coroutineContext) {
@@ -67,12 +68,16 @@ internal class OffRenderProcessorImpl(
     }
 
     override suspend fun release(): Unit = withContext(offRenderGlContextScope.coroutineContext) {
+        // Mark all tasks as inactive
         for (id in isTaskActive.keys) {
             isTaskActive[id] = false
         }
+        // Release all queues
         for ((_, queue) in queues) {
             queue.release()
         }
+        // After all queues are released, we can be sure that the compute loop,
+        // if active, is ready to be finished
         job?.cancelAndJoin()
 
         fullscreenQuad.destroy()
@@ -94,6 +99,14 @@ internal class OffRenderProcessorImpl(
         )
     }
 
+    /**
+     * The logic is simple: it works like a real processor. The `delayMs` parameter
+     * can be considered the tick rate, as the processor polls all current tasks
+     * in all queues during each tick.
+     *
+     * If all queues are empty, the compute loop terminates.
+     * The next time a task is pushed, `pushTask()` restarts the compute loop.
+     */
     private fun startLoop(): Job = offRenderGlContextScope.launch {
         fullscreenQuad.bind()
         fbo.bind()
@@ -109,7 +122,7 @@ internal class OffRenderProcessorImpl(
                     iterator.remove()
                     continue
                 }
-                queue.compute()
+                queue.execute()
                 breakLoop = false
 
             }
