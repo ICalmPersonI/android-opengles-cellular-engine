@@ -2,7 +2,7 @@ package com.calmperson.impl.gl.off_render_processor
 
 import android.util.Log
 import com.calmperson.api.gl.gl_object.Gl3
-import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import com.calmperson.api.gl.gl_object.fence.Fence
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
@@ -19,7 +19,7 @@ import java.util.UUID
 
 internal class OffRenderProcessorImpl(
     private val offRenderGlContextScope: OffRenderGlContextScope,
-    glObjectAllocator: GlObjectAllocator,
+    glObjectFactory: GlObjectFactory,
 ) : OffRenderProcessor {
 
     private companion object {
@@ -28,14 +28,14 @@ internal class OffRenderProcessorImpl(
         private val DELAY_SCALE_FACTOR_RANGE = 1f..10f
     }
 
-    private val fullscreenQuad: FullscreenQuad = glObjectAllocator.createFullScreenQuad()
-    private val fbo: FrameBufferObject = glObjectAllocator.createFrameBufferObject()
-    private val gl3: Gl3 = glObjectAllocator.getGl3Object()
-    private val fenceFactory: () -> Fence = { glObjectAllocator.createFence() }
+    private val fullscreenQuad: FullscreenQuad = glObjectFactory.createFullScreenQuad()
+    private val fbo: FrameBufferObject = glObjectFactory.createFrameBufferObject()
+    private val gl3: Gl3 = glObjectFactory.getGl3Object()
+    private val fenceFactory: () -> Fence = { glObjectFactory.createFence() }
 
     private val isTaskActive = HashMap<UUID, Boolean>()
     private val queues = HashMap<Long, OffRenderProcessorTaskQueue>()
-    private var job: Job? = null
+    private var loopJob: Job? = null
 
     private var delayMs: Long = BASE_DELAY
 
@@ -54,8 +54,8 @@ internal class OffRenderProcessorImpl(
         queues[queueId]?.push(task)
         isTaskActive[task.id] = true
 
-        if (job == null || job!!.isCompleted) {
-            job = startLoop()
+        if (loopJob == null || loopJob!!.isCompleted) {
+            loopJob = startLoop()
         }
     }
 
@@ -76,9 +76,8 @@ internal class OffRenderProcessorImpl(
         for ((_, queue) in queues) {
             queue.release()
         }
-        // After all queues are released, we can be sure that the compute loop,
-        // if active, is ready to be finished
-        job?.cancelAndJoin()
+
+        loopJob?.cancelAndJoin()
 
         fullscreenQuad.destroy()
         fbo.destroy()
@@ -100,12 +99,12 @@ internal class OffRenderProcessorImpl(
     }
 
     /**
-     * The logic is simple: it works like a real processor. The `delayMs` parameter
+     * The logic is simple: it works like a real processor. The [delayMs] parameter
      * can be considered the tick rate, as the processor polls all current tasks
      * in all queues during each tick.
      *
      * If all queues are empty, the compute loop terminates.
-     * The next time a task is pushed, `pushTask()` restarts the compute loop.
+     * The next time a task is pushed, [pushTask] restarts the compute loop.
      */
     private fun startLoop(): Job = offRenderGlContextScope.launch {
         fullscreenQuad.bind()

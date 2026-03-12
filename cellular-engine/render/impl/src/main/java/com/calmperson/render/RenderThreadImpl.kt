@@ -1,7 +1,7 @@
 package com.calmperson.render
 
 import com.calmperson.api.gl.gl_object.Gl3
-import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
@@ -30,7 +30,7 @@ import kotlin.system.measureTimeMillis
 internal class RenderThreadImpl(
     private val onRenderGlContext: OnRenderGlContext,
     private val onRenderGlContextScope: OnRenderGlContextScope,
-    private val glObjectAllocator: GlObjectAllocator,
+    private val glObjectFactory: GlObjectFactory,
     private val worldCamera: OrthographicCamera,
     private val debugCamera: OrthographicCamera,
 
@@ -51,7 +51,7 @@ internal class RenderThreadImpl(
         private const val DEBUG_INFO_SCALE = 2f
     }
 
-    private val gl3: Gl3 = glObjectAllocator.getGl3Object()
+    private val gl3: Gl3 = glObjectFactory.getGl3Object()
 
     private val isRunning = AtomicBoolean(false)
     private var job: Job? = null

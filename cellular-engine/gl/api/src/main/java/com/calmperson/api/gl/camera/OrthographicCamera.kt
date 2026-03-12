@@ -10,7 +10,7 @@ interface OrthographicCamera {
      *
      * @param screenX x coordinate in screen space
      * @param screenY y coordinate in screen space
-     * @return world coordinates as Pair(x, y)
+     * @return world coordinates as `Pair(x, y)`
      */
     fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float>
     /**

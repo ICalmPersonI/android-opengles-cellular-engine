@@ -96,10 +96,11 @@ internal class OffRenderProcessorTaskQueue(
     }
 
     /**
-     * Destroy all [OffRenderProcessorTask]
+     * Release all [OffRenderProcessorTask]
      * @see [OffRenderProcessorTask]
      */
     fun release() {
+        current = null
         for (task in deque) {
             task.release()
         }

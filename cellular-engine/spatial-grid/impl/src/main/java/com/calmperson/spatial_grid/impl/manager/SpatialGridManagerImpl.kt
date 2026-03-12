@@ -1,6 +1,6 @@
 package com.calmperson.spatial_grid.impl.manager
 
-import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.local_storage.api.repository.LocalRepository
 import com.calmperson.spatial_grid.api.InitialContent
@@ -22,7 +22,7 @@ import java.util.UUID
 
 internal class SpatialGridManagerImpl(
     private val offRenderProcessor: OffRenderProcessor,
-    private val glObjectAllocator: GlObjectAllocator,
+    private val glObjectFactory: GlObjectFactory,
     private val repository: LocalRepository<SpatialGridInstanceImpl>,
 ) : SpatialGridManager {
 
@@ -39,7 +39,7 @@ internal class SpatialGridManagerImpl(
             width = width,
             height = height,
             tileSize = tileSize,
-            glObjectAllocator = glObjectAllocator,
+            glObjectFactory = glObjectFactory,
         )
 
         repository.put(instance)
@@ -68,7 +68,7 @@ internal class SpatialGridManagerImpl(
         val taskId = UUID.randomUUID()
         val task = RepeatableComputeTask(
             id = taskId,
-            shaderProgram = glObjectAllocator.createShaderProgram(
+            shaderProgram = glObjectFactory.createShaderProgram(
                 vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
                 fragmentShader = fragmentShader
             ),
@@ -153,7 +153,7 @@ internal class SpatialGridManagerImpl(
 
         val task = ApplyInputBufferTask(
             id = UUID.randomUUID(),
-            shaderProgram = glObjectAllocator.createShaderProgram(
+            shaderProgram = glObjectFactory.createShaderProgram(
                 vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
                 fragmentShader = readResourceFile("/shaders/processor/copy_fragment.glsl")
             ),

@@ -1,6 +1,6 @@
-package com.calmperson.impl.gl.allocator
+package com.calmperson.impl.gl.fake_gl_object_factory
 
-import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.gl_object.fence.Fence
@@ -15,7 +15,7 @@ import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 import java.nio.ByteBuffer
 
-class FakeGlObjectAllocator(
+class FakeGlObjectFactory(
     private val createFence: () -> Fence = {
         object : Fence {
             override fun isComplete(timeout: Long): Boolean = true
@@ -31,9 +31,9 @@ class FakeGlObjectAllocator(
 
             override fun bind() {}
             override fun bind(index: Int) {}
-            override fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: Uint8Buffer) {}
-            override fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer) {}
-            override fun write(startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray) {}
+            override fun write(xOffset: Int, yOffset: Int, width: Int, height: Int, buffer: Uint8Buffer) {}
+            override fun write(xOffset: Int, yOffset: Int, width: Int, height: Int, buffer: ByteBuffer) {}
+            override fun write(xOffset: Int, yOffset: Int, width: Int, height: Int, arr: ByteArray) {}
             override fun destroy() {}
         }
     },
@@ -87,7 +87,7 @@ class FakeGlObjectAllocator(
         object : FrameBufferObject {
             override fun bind() {}
             override fun attachTexture(texture: Texture) {}
-            override fun copy(srcX: Int, srcY: Int, dstX: Int, dstY: Int, width: Int, height: Int) {}
+            override fun copy(srcOffsetX: Int, srcOffsetY: Int, dstOffsetX: Int, dstOffsetY: Int, width: Int, height: Int) {}
             override fun destroy() {}
         }
     },
@@ -116,12 +116,11 @@ class FakeGlObjectAllocator(
         object : Gl3 {
             override fun glViewport(x: Float, y: Float, width: Float, height: Float) {}
             override fun getMaxTextureSize(): Int = 1024
-            override fun checkCurrentContext() {}
             override fun glClear() {}
         }
     }
 
-) : GlObjectAllocator {
+) : GlObjectFactory {
 
     override fun createFence(): Fence = createFence.invoke()
 

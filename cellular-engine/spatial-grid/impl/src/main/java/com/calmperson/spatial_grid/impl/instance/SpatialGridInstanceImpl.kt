@@ -1,6 +1,6 @@
 package com.calmperson.spatial_grid.impl.instance
 
-import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.gl_object.texture.Texture
 import com.calmperson.api.gl.gl_object.texture.TextureReadBuffer
 import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
@@ -24,7 +24,7 @@ internal class SpatialGridInstanceImpl(
     companion object {
         fun create(
             id: Long, width: Int, height: Int, tileSize: TileSize,
-            glObjectAllocator: GlObjectAllocator,
+            glObjectFactory: GlObjectFactory,
             cellStateColorTableContent: ByteArray? = null
         ): SpatialGridInstanceImpl {
             val widthInTiles = tileSize.sizeInTiles(width)
@@ -33,14 +33,14 @@ internal class SpatialGridInstanceImpl(
             return SpatialGridInstanceImpl(
                 id = id,
                 tripleBuffer = SpatialGridTripleBuffer {
-                    SpatialGridImpl(width, height, tileSize, glObjectAllocator)
+                    SpatialGridImpl(width, height, tileSize, glObjectFactory)
                 },
                 inputTripleBuffer = SpatialGridInputTripleBuffer {
                     SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, widthInTiles * heightInTiles)
                 },
                 cellStateColorTable = cellStateColorTableContent?.let { CellStateColorTableImpl(it) } ?: CellStateColorTableImpl(),
-                writeBuffer = glObjectAllocator.createTextureWriteBuffer(width, height, Texture.Format.GL_RED_INTEGER),
-                readBuffer = glObjectAllocator.createTextureReadBuffer(width, height, Texture.Format.GL_RED_INTEGER)
+                writeBuffer = glObjectFactory.createTextureWriteBuffer(width, height, Texture.Format.GL_RED_INTEGER),
+                readBuffer = glObjectFactory.createTextureReadBuffer(width, height, Texture.Format.GL_RED_INTEGER)
             )
         }
     }

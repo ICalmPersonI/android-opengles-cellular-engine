@@ -33,17 +33,17 @@ internal class TextureImpl(
         bindIndex(getHandle(), index)
     }
 
-    override fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: Uint8Buffer) {
+    override fun write(xOffset: Int, yOffset: Int, width: Int, height: Int, buffer: Uint8Buffer) {
         assertType<Uint8BufferImpl>(buffer)
-        write(getHandle(), startX, startY, width, height, (buffer as Uint8BufferImpl).getHandle())
+        write(getHandle(), xOffset, yOffset, width, height, (buffer as Uint8BufferImpl).getHandle())
     }
 
-    override fun write(startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer) {
-        writeByteBuffer(getHandle(), startX, startY, width, height, buffer)
+    override fun write(xOffset: Int, yOffset: Int, width: Int, height: Int, buffer: ByteBuffer) {
+        writeByteBuffer(getHandle(), xOffset, yOffset, width, height, buffer)
     }
 
-    override fun write(startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray) {
-        writeJavaArray(getHandle(), startX, startY, width, height, arr)
+    override fun write(xOffset: Int, yOffset: Int, width: Int, height: Int, arr: ByteArray) {
+        writeJavaArray(getHandle(), xOffset, yOffset, width, height, arr)
     }
 
     override fun destroy() {
@@ -55,8 +55,8 @@ internal class TextureImpl(
     private external fun create(width: Int, height: Int, internalFormat: Int, format: Int): Long
     private external fun bind(handle: Long)
     private external fun bindIndex(handle: Long, index: Int)
-    private external fun write(handle: Long, startX: Int, startY: Int, width: Int, height: Int, bufferPtr: Long)
-    private external fun writeByteBuffer(handle: Long, startX: Int, startY: Int, width: Int, height: Int, buffer: ByteBuffer)
-    private external fun writeJavaArray(handle: Long, startX: Int, startY: Int, width: Int, height: Int, arr: ByteArray)
+    private external fun write(handle: Long, xOffset: Int, yOffset: Int, width: Int, height: Int, bufferPtr: Long)
+    private external fun writeByteBuffer(handle: Long, xOffset: Int, yOffset: Int, width: Int, height: Int, buffer: ByteBuffer)
+    private external fun writeJavaArray(handle: Long, xOffset: Int, yOffset: Int, width: Int, height: Int, arr: ByteArray)
     private external fun destroy(handle: Long)
 }

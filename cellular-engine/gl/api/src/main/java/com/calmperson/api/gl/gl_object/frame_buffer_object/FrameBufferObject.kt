@@ -1,11 +1,74 @@
 package com.calmperson.api.gl.gl_object.frame_buffer_object
 
+import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
+import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
+import com.calmperson.api.gl.gl_object.Bindable
 import com.calmperson.api.gl.gl_object.texture.Texture
 
-interface FrameBufferObject {
-
-    fun bind()
+/**
+ * Represents an OpenGL Framebuffer Object (FBO) used for offscreen rendering.
+ *
+ * FBOs allow rendering directly into textures instead of the default
+ * framebuffer (screen).
+ *
+ * **Usage notes:**
+ *  - Only one texture can be attached to an FBO attachment point at a time.
+ *  - The FBO must be bound before performing rendering or operations like `copy`.
+ *
+ * @see [Bindable]
+ */
+interface FrameBufferObject : Bindable {
+    /**
+     * Attaches the given [Texture] to this [FrameBufferObject].
+     *
+     * Note: Only one texture can be attached at a time. Attaching a new texture
+     * replaces any previously attached texture.
+     *
+     * This method must only be invoked within [OffRenderGlContextScope] or [OnRenderGlContextScope].
+     * Ensure that the [FrameBufferObject] is bound before invoking this method.
+     *
+     * @see [Texture]
+     * @see OnRenderGlContextScope
+     * @see OffRenderGlContextScope
+     */
     fun attachTexture(texture: Texture)
-    fun copy(srcX: Int, srcY: Int, dstX: Int, dstY: Int, width: Int, height: Int)
+    /**
+     * Schedules a copy of a rectangular region from a source texture into the texture currently attached to this [FrameBufferObject].
+     *
+     * Example:
+     * ```
+     * texture1.bind()
+     * fbo.attachTexture(texture1)
+     *
+     * texture2.bind()
+     * glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 0, 0, texture2.width, texture2.height)
+     * ```
+     * In this example, the GPU copies the specified region from the texture attached to the FBO (texture1) into the bound texture (texture2).
+     * The copy is performed entirely on the GPU, and texture2's contents are updated once the GPU processes the command, typically before the next time the texture2 is sampled in a draw call.
+     *
+     * **Warning:** Parameters that exceed the bounds of either texture may result in undefined behavior.
+     * The [FrameBufferObject] does not retain any information about the destination texture,
+     * so only the attached (source) texture can be checked for bounds; the destination texture is not verified.
+     *
+     * This method must only be invoked within [OffRenderGlContextScope] or [OnRenderGlContextScope].
+     * Ensure that the [FrameBufferObject] is bound before invoking this method.
+     *
+     * @param srcOffsetX X coordinate of the source texture region.
+     * @param srcOffsetY Y coordinate of the source texture region.
+     * @param dstOffsetX X coordinate of the destination region in the attached texture.
+     * @param dstOffsetY Y coordinate of the destination region in the attached texture.
+     * @param width Width of the region to copy.
+     * @param height Height of the region to copy.
+     *
+     * @see OnRenderGlContextScope
+     * @see OffRenderGlContextScope
+     */
+    fun copy(srcOffsetX: Int, srcOffsetY: Int, dstOffsetX: Int, dstOffsetY: Int, width: Int, height: Int)
+    /**
+     * This method must only be invoked within [OffRenderGlContextScope] or [OnRenderGlContextScope].
+     *
+     * @see OnRenderGlContextScope
+     * @see OffRenderGlContextScope
+     */
     fun destroy()
 }

@@ -9,7 +9,7 @@ import com.calmperson.api.gl.gl_object.texture.Texture
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
-import com.calmperson.impl.gl.allocator.FakeGlObjectAllocator
+import com.calmperson.impl.gl.fake_gl_object_factory.FakeGlObjectFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -55,7 +55,7 @@ class OffRenderProcessorTest {
 
         offRenderProcessor = OffRenderProcessorImpl(
             offRenderGlContextScope = offRenderGlContextScope,
-            glObjectAllocator = FakeGlObjectAllocator(
+            glObjectFactory = FakeGlObjectFactory(
                 createFence = {
                     object : Fence {
                         override fun isComplete(timeout: Long): Boolean = true
@@ -77,11 +77,7 @@ class OffRenderProcessorTest {
                     object : FrameBufferObject {
                         override fun bind() {}
                         override fun attachTexture(texture: Texture) {}
-                        override fun copy(
-                            srcX: Int, srcY: Int, dstX: Int, dstY: Int, width: Int, height: Int
-                        ) {
-                        }
-
+                        override fun copy(srcOffsetX: Int, srcOffsetY: Int, dstOffsetX: Int, dstOffsetY: Int, width: Int, height: Int) {}
                         override fun destroy() {
                             hasBeenFrameBufferObjectDestroyed = true
                         }

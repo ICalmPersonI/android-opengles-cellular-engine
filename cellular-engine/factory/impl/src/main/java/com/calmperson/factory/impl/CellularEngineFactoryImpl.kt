@@ -6,7 +6,7 @@ import com.calmperson.factory.api.CellularEngineFactory
 import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
-import com.calmperson.impl.gl.allocator.GlObjectAllocatorImpl
+import com.calmperson.impl.gl.gl_object.factory.GlObjectFactoryImpl
 import com.calmperson.impl.gl.camera.OrthographicCameraFactory
 import com.calmperson.impl.gl.coroutine_score.GlContextScopeFactory
 import com.calmperson.impl.gl.gl_object.context.GlContextFactory
@@ -58,7 +58,7 @@ object CellularEngineFactoryImpl : CellularEngineFactory {
         return RenderThreadFactory.create(
             onRenderGlContext = onRenderGlContext,
             onRenderGlContextScope = onRenderGlContextScope,
-            glObjectAllocator = GlObjectAllocatorImpl,
+            glObjectFactory = GlObjectFactoryImpl,
             worldCamera = OrthographicCameraFactory.create(),
             debugCamera = OrthographicCameraFactory.create(),
             textBuilder = TextBuilderImpl,
@@ -72,7 +72,7 @@ object CellularEngineFactoryImpl : CellularEngineFactory {
     ): SpatialGridManager {
         return SpatialGridManagerFactory.create(
             offRenderProcessor = offRenderProcessor,
-            glObjectAllocator = GlObjectAllocatorImpl,
+            glObjectFactory = GlObjectFactoryImpl,
             fileReader = FileReaderImpl,
             fileWriter = FileWriterImpl
         )

@@ -12,10 +12,9 @@ import java.util.UUID
  *
  * This processor functions as a GPU task scheduler:
  *
- * 1. Each task must create a fence. The processor executes `begin()` first, which performs
+ * 1. Each task must create a fence. The processor executes [OffRenderProcessorTask.begin] first, which performs
  *    the task logic, and then creates the fence.
- * 2. While the fence is null, the processor considers the task idle and attempts
- *    to call `begin()` and create the fence each time the task is encountered in the loop.
+ * 2. While the fence is null, the processor considers the task idle and attempts to call [OffRenderProcessorTask.begin] and create the fence each time the task is encountered in the loop.
  *    - If fence creation fails, the task remains in Idle indefinitely.
  *    - This is generally safe under processor control, but may occur if public methods
  *      of [OffRenderProcessorTask] are invoked manually. These methods are intended to be used only by processor.
@@ -27,8 +26,7 @@ import java.util.UUID
  * 4. The processor does not block or wait for tasks. It only polls tasks to check their
  *    status and perform the appropriate actions.
  * 5. If all tasks are complete and all queues are empty, the compute loop terminates.
- *    - Calling `pushTask(queueId: Long, task: Task)` creates a queue if none exists
- *      for the given `queueId` and starts the compute loop if it is inactive.
+ *    - Calling `pushTask(queueId: Long, task: Task)` creates a queue if none exists for the given `queueId` and starts the compute loop if it is inactive.
  *
  * @see [OffRenderGlContextScope]
  * @see [OffRenderProcessorTask]

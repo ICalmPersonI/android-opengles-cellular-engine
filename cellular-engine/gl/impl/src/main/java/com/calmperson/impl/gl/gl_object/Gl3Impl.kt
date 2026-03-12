@@ -10,6 +10,5 @@ internal object Gl3Impl : Gl3 {
 
     external override fun glViewport(x: Float, y: Float, width: Float, height: Float)
     external override fun getMaxTextureSize(): Int
-    external override fun checkCurrentContext()
     external override fun glClear()
 }

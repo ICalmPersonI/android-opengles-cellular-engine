@@ -8,9 +8,9 @@ import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
  * This is typically used for GPU-based compute, especially for [OffRenderProcessor].
  * [OffRenderGlContext] is a sub-context of [OnRenderGlContext] and shares resources with it.
  *
- * To initialize the context, call `initialize(onRenderGlContext: OnRenderGlContext)` in [OffRenderGlContextScope].
+ * To initialize the context, call [initialize] in [OffRenderGlContextScope].
  *
- * `initialize()` performs the full initialization pipeline:
+ * [initialize] performs the full initialization pipeline:
  * ```
  * fun initialize(onRenderGlContext: OnRenderGlContext) {
  *     initializeContext()
@@ -25,7 +25,7 @@ import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 interface OffRenderGlContext {
 
     /**
-     * To initialize the context, call `initialize(onRenderGlContext: OnRenderGlContext)` in [OffRenderGlContextScope].
+     * To initialize the context, call [initialize] in [OffRenderGlContextScope].
      * It should be called after [OnRenderGlContext] initialization.
      *
      * @see [OnRenderGlContext]

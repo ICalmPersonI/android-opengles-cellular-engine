@@ -10,27 +10,38 @@ namespace open_gl {
         inline static constexpr std::string_view TAG = "FrameBufferObject";
 
         GLuint handle = 0;
+        open_gl::Texture* attached_texture = nullptr;
+
+
+        void assert_texture_attached() const {
+            if (attached_texture == nullptr) {
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nFrameBufferObject: texture has not been attached!", __FILE__, __LINE__);
+                abort();
+            }
+        }
 
     public:
         FrameBufferObject() {
             glGenFramebuffers(1, &handle);
-            bind();
         }
 
         void bind() const {
             glBindFramebuffer(GL_FRAMEBUFFER, handle);
         }
 
-        void attachTexture(Texture* texture_ptr) const {
+        void attachTexture(open_gl::Texture* texture_ptr) {
             glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture_ptr->get_handle(), 0);
             if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nFrame Buffer Status is not GL_FRAMEBUFFER_COMPLETE!", __FILE__, __LINE__);
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nFrameBufferObject::attachTexture() failed: status is not GL_FRAMEBUFFER_COMPLETE!", __FILE__, __LINE__);
                 abort();
             }
+            this->attached_texture = texture_ptr;
         }
 
-        void copy(GLint src_x, GLint src_y, GLint dst_x, GLint dst_y, GLint width, GLint height) const {
-            glCopyTexSubImage2D(GL_TEXTURE_2D, 0, dst_x, dst_y, src_x, src_y, width, height);
+        void copy(GLint src_x_offset, GLint src_y_offset, GLint dst_x_offset, GLint dst_y_offset, GLint width, GLint height) const {
+            assert_texture_attached();
+            attached_texture->assert_bounds(src_x_offset, src_y_offset, width, height);
+            glCopyTexSubImage2D(GL_TEXTURE_2D, 0, dst_x_offset, dst_y_offset, src_x_offset, src_y_offset, width, height);
         }
 
         ~FrameBufferObject() {

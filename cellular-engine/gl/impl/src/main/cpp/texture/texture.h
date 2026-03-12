@@ -56,16 +56,12 @@ namespace open_gl {
             glBindTexture(GL_TEXTURE_2D, handle);
         }
 
-        void write(const uint8_t* src) const {
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, format, GL_UNSIGNED_BYTE, src);
-        }
-
-        void write(GLint x_offset, GLint y_offset, GLsizei w, GLsizei h, const uint8_t* src) const {
+        void assert_bounds(GLint x_offset, GLint y_offset, GLsizei w, GLsizei h) const {
             if (w > this->width || h > this->height) {
                 __android_log_print(
                         ANDROID_LOG_ERROR,
                         TAG.data(),
-                        "%s:%d\nTexture::write() failed: provided region size (%d×%d) is not in texture dimensions (%d×%d).",
+                        "%s:%d\nError: Provided region size (%d×%d) exceeds texture dimensions (%d×%d).",
                         __FILE__, __LINE__,
                         w, h, this->width, this->height
                 );
@@ -76,14 +72,22 @@ namespace open_gl {
                 __android_log_print(
                         ANDROID_LOG_ERROR,
                         TAG.data(),
-                        "%s:%d\nTexture::write() failed: region out of bounds\n texture size: [%d×%d]\nrequested area: [%d×%d] → [%d×%d]",
+                        "%s:%d\nError: Region out of bounds.\nTexture size: [%d×%d]\nRequested area: [%d,%d] → [%d,%d]",
                         __FILE__, __LINE__,
                         this->width, this->height,
                         x_offset, y_offset, x_offset + w, y_offset + h
                 );
                 abort();
             }
-            glTexSubImage2D(GL_TEXTURE_2D, 0, x_offset, y_offset, w, h, format, GL_UNSIGNED_BYTE, src);
+        }
+
+        void write(const uint8_t* src) const {
+            glTexSubImage2D(GL_TEXTURE_2D,0, 0, 0,this->width, this->height, this->format,GL_UNSIGNED_BYTE, src);
+        }
+
+        void write(GLint x_offset, GLint y_offset, GLsizei w, GLsizei h, const uint8_t* src) const {
+            assert_bounds(x_offset, y_offset, w, h);
+            glTexSubImage2D(GL_TEXTURE_2D, 0,x_offset, y_offset, w, h,this->format,GL_UNSIGNED_BYTE, src);
         }
 
         [[nodiscard]] GLuint get_handle() const {

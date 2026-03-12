@@ -1,7 +1,7 @@
 package com.calmperson.spatial_grid.impl.instance
 
 import com.calmperson.api.gl.gl_object.Gl3
-import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
@@ -15,7 +15,7 @@ internal class SpatialGridImpl(
     override val width: Int,
     override val height: Int,
     override val tileSize: TileSize,
-    glObjectAllocator: GlObjectAllocator,
+    glObjectFactory: GlObjectFactory,
 ) : SpatialGrid {
 
     companion object {
@@ -26,38 +26,38 @@ internal class SpatialGridImpl(
         private const val U_EMPTY_CELL_VALUE = "u_emptyCellValue"
     }
 
-    private val fbo: FrameBufferObject = glObjectAllocator.createFrameBufferObject()
-    private val fullscreenQuad: FullscreenQuad = glObjectAllocator.createFullScreenQuad()
-    private val gl3: Gl3 = glObjectAllocator.getGl3Object()
+    private val fbo: FrameBufferObject = glObjectFactory.createFrameBufferObject()
+    private val fullscreenQuad: FullscreenQuad = glObjectFactory.createFullScreenQuad()
+    private val gl3: Gl3 = glObjectFactory.getGl3Object()
 
 
-    private var texture: Texture = glObjectAllocator.createTexture(
+    private var texture: Texture = glObjectFactory.createTexture(
         width, height,
         Texture.InternalFormat.GL_R8UI, Texture.Format.GL_RED_INTEGER
     )
 
-    private val tile: Texture = glObjectAllocator.createTexture(
+    private val tile: Texture = glObjectFactory.createTexture(
         tileSize.size, tileSize.size,
         Texture.InternalFormat.GL_R8UI, Texture.Format.GL_RED_INTEGER
     )
 
-    private val filterMask: Texture =  glObjectAllocator.createTexture(
+    private val filterMask: Texture =  glObjectFactory.createTexture(
     tileSize.size, tileSize.size,
     Texture.InternalFormat.GL_R8UI, Texture.Format.GL_RED_INTEGER
     )
 
-    private val filteredTile: Texture =  glObjectAllocator.createTexture(
+    private val filteredTile: Texture =  glObjectFactory.createTexture(
         tileSize.size, tileSize.size,
         Texture.InternalFormat.GL_R8UI, Texture.Format.GL_RED_INTEGER
     )
 
 
-    private val filterTileShaderProgram: ShaderProgram = glObjectAllocator.createShaderProgram(
+    private val filterTileShaderProgram: ShaderProgram = glObjectFactory.createShaderProgram(
         vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
         fragmentShader = readResourceFile("/shaders/spatial_grid/filter_tile_fragment.glsl"),
     )
 
-    private val copyTileShaderProgram: ShaderProgram = glObjectAllocator.createShaderProgram(
+    private val copyTileShaderProgram: ShaderProgram = glObjectFactory.createShaderProgram(
         vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
         fragmentShader = readResourceFile("/shaders/spatial_grid/copy_tile_fragment.glsl"),
     )

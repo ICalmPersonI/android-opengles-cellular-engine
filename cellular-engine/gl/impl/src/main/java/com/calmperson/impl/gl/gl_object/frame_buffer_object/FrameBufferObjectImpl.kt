@@ -25,8 +25,8 @@ internal class FrameBufferObjectImpl : NativeObject(), FrameBufferObject {
         attachTexture(getHandle(), (texture as TextureImpl).getHandle())
     }
 
-    override fun copy(srcX: Int, srcY: Int, dstX: Int, dstY: Int, width: Int, height: Int) {
-        copy(getHandle(), srcX, srcY, dstX, dstY, width, height)
+    override fun copy(srcOffsetX: Int, srcOffsetY: Int, dstOffsetX: Int, dstOffsetY: Int, width: Int, height: Int) {
+        copy(getHandle(), srcOffsetX, srcOffsetY, dstOffsetX, dstOffsetY, width, height)
     }
 
     override fun destroy() {

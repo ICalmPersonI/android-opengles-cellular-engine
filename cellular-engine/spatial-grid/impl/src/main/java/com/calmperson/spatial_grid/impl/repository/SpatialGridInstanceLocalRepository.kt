@@ -1,6 +1,6 @@
 package com.calmperson.spatial_grid.impl.repository
 
-import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.local_storage.api.repository.LocalRepository
 import com.calmperson.spatial_grid.impl.instance.SpatialGridInstanceImpl
@@ -21,7 +21,7 @@ import java.util.UUID
 internal class SpatialGridInstanceLocalRepository(
     override val version: Int,
     private val offRenderProcessor: OffRenderProcessor,
-    private val glObjectAllocator: GlObjectAllocator,
+    private val glObjectFactory: GlObjectFactory,
     fileWriter: FileWriter,
     fileReader: FileReader
 ) : LocalRepository<SpatialGridInstanceImpl>(fileWriter, fileReader) {
@@ -94,7 +94,7 @@ internal class SpatialGridInstanceLocalRepository(
             width = width,
             height = height,
             tileSize = tileSize,
-            glObjectAllocator = glObjectAllocator,
+            glObjectFactory = glObjectFactory,
             cellStateColorTableContent = cellColorRegistryContent
         )
 

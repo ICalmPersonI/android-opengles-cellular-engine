@@ -29,12 +29,11 @@ extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_write(
         JNIEnv *env, jobject thiz, jlong handle,
-        jint start_x, jint start_y, jint width,
-        jint height, jlong buffer_ptr
+        jint x_offset, jint y_offset, jint width, jint height, jlong buffer_ptr
 ) {
     utils::reinterpret_handle<open_gl::Texture>(handle)->write(
-            static_cast<GLint>(start_x),
-            static_cast<GLint>(start_y),
+            static_cast<GLint>(x_offset),
+            static_cast<GLint>(y_offset),
             static_cast<GLsizei>(width),
             static_cast<GLsizei>(height),
             utils::reinterpret_handle<uint8_t>(buffer_ptr)
@@ -44,13 +43,13 @@ Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_write(
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_writeByteBuffer(
-        JNIEnv *env, jobject thiz,
-        jlong handle, jint start_x, jint start_y, jint width, jint height, jobject buffer
+        JNIEnv *env, jobject thiz, jlong handle,
+        jint x_offset, jint y_offset, jint width, jint height, jobject buffer
 ) {
     auto* buffer_ptr = (uint8_t*) env->GetDirectBufferAddress(buffer);
     utils::reinterpret_handle<open_gl::Texture>(handle)->write(
-            static_cast<GLint>(start_x),
-            static_cast<GLint>(start_y),
+            static_cast<GLint>(x_offset),
+            static_cast<GLint>(y_offset),
             static_cast<GLsizei>(width),
             static_cast<GLsizei>(height),
             buffer_ptr
@@ -60,14 +59,14 @@ Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_writeByteBuffer(
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_writeJavaArray(
-        JNIEnv *env, jobject thiz,
-        jlong handle, jint start_x, jint start_y, jint width, jint height, jbyteArray arr
+        JNIEnv *env, jobject thiz, jlong handle,
+        jint x_offset, jint y_offset, jint width, jint height, jbyteArray arr
 ) {
     jbyte* arr_ptr = env->GetByteArrayElements(arr, nullptr);
     auto uint8_prt = reinterpret_cast<uint8_t*>(arr_ptr);
     utils::reinterpret_handle<open_gl::Texture>(handle)->write(
-            static_cast<GLint>(start_x),
-            static_cast<GLint>(start_y),
+            static_cast<GLint>(x_offset),
+            static_cast<GLint>(y_offset),
             static_cast<GLsizei>(width),
             static_cast<GLsizei>(height),
             reinterpret_cast<uint8_t*>(arr_ptr)

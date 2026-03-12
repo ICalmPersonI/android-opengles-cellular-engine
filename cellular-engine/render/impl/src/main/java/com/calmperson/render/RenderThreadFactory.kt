@@ -1,6 +1,6 @@
 package com.calmperson.render
 
-import com.calmperson.api.gl.allocator.GlObjectAllocator
+import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
@@ -29,7 +29,7 @@ object RenderThreadFactory {
     fun create(
         onRenderGlContext: OnRenderGlContext,
         onRenderGlContextScope: OnRenderGlContextScope,
-        glObjectAllocator: GlObjectAllocator,
+        glObjectFactory: GlObjectFactory,
         worldCamera: OrthographicCamera,
         debugCamera: OrthographicCamera,
 
@@ -40,7 +40,7 @@ object RenderThreadFactory {
     ): RenderThread = RenderThreadImpl(
         onRenderGlContext = onRenderGlContext,
         onRenderGlContextScope = onRenderGlContextScope,
-        glObjectAllocator = glObjectAllocator,
+        glObjectFactory = glObjectFactory,
         worldCamera = worldCamera,
         debugCamera = debugCamera,
 
@@ -48,51 +48,51 @@ object RenderThreadFactory {
         spatialGridBoundsProvider = spatialGridBoundsProvider,
 
         lookupColorTexture = LookupColorTextureImpl(
-            texture = glObjectAllocator.createTexture(
+            texture = glObjectFactory.createTexture(
                 COLOR_LUT_TEXTURE_WIDTH, COLOR_LUT_TEXTURE_HEIGHT,
                 Texture.InternalFormat.GL_RGBA8UI, Texture.Format.GL_RGBA_INTEGER
             )
         ),
         proceduralGridRenderer = ProceduralGridRendererImpl(
-            fullScreenQuad = glObjectAllocator.createFullScreenQuad(),
-            shaderProgram = glObjectAllocator.loadShaderProgram(
+            fullScreenQuad = glObjectFactory.createFullScreenQuad(),
+            shaderProgram = glObjectFactory.loadShaderProgram(
                 vertexPath = "/shaders/procedural_grid_vertex.glsl",
                 fragmentPath = "/shaders/procedural_grid_fragment.glsl",
             )
         ),
         spatialGridRenderer = SpatialGridRendererImpl(
-            unitQuad = glObjectAllocator.createUnitQuad(),
-            shaderProgram = glObjectAllocator.loadShaderProgram(
+            unitQuad = glObjectFactory.createUnitQuad(),
+            shaderProgram = glObjectFactory.loadShaderProgram(
                 vertexPath = "/shaders/spatial_grid_region_vertex.glsl",
                 fragmentPath = "/shaders/spatial_grid_region_fragment.glsl"
             )
         ),
         spatialGridFrameRenderer = SpatialGridFrameRendererImpl(
-            rectFrame = glObjectAllocator.createRectFrame(),
-            shaderProgram = glObjectAllocator.loadShaderProgram(
+            rectFrame = glObjectFactory.createRectFrame(),
+            shaderProgram = glObjectFactory.loadShaderProgram(
                 vertexPath = "/shaders/spatial_grid_frame_vertex.glsl",
                 fragmentPath = "/shaders/spatial_grid_frame_fragment.glsl"
             )
         ),
         spatialGridInputBufferRenderer = SpatialGridInputBufferRendererImpl(
-            unitQuad = glObjectAllocator.createUnitQuad(),
-            shaderProgram = glObjectAllocator.loadShaderProgram(
+            unitQuad = glObjectFactory.createUnitQuad(),
+            shaderProgram = glObjectFactory.loadShaderProgram(
                 vertexPath = "/shaders/spatial_grid_region_vertex.glsl",
                 fragmentPath = "/shaders/spatial_grid_region_fragment.glsl"
             ),
-            texture = glObjectAllocator.createTexture(
+            texture = glObjectFactory.createTexture(
                 TILE_SIZE.size, TILE_SIZE.size,
                 Texture.InternalFormat.GL_R8UI, Texture.Format.GL_RED_INTEGER
             )
         ),
         textRenderer = TextRendererImpl(
-            unitQuad = glObjectAllocator.createUnitQuad(),
-            shaderProgram = glObjectAllocator.loadShaderProgram(
+            unitQuad = glObjectFactory.createUnitQuad(),
+            shaderProgram = glObjectFactory.loadShaderProgram(
                 vertexPath = "/shaders/text_vertex.glsl",
                 fragmentPath = "/shaders/text_fragment.glsl"
             ),
             textBuilder = textBuilder,
-            texture = glObjectAllocator.createTexture(
+            texture = glObjectFactory.createTexture(
                 width = MAX_TEXT_LENGTH,
                 height = TextBuilder.CHAR_HEIGHT,
                 internalFormat = Texture.InternalFormat.GL_R8UI,
@@ -102,7 +102,7 @@ object RenderThreadFactory {
         tileSize = TILE_SIZE
     )
 
-    private fun GlObjectAllocator.loadShaderProgram(
+    private fun GlObjectFactory.loadShaderProgram(
         vertexPath: String,
         fragmentPath: String
     ): ShaderProgram {

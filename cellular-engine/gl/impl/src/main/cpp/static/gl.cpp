@@ -31,14 +31,6 @@ Java_com_calmperson_impl_gl_gl_1object_Gl3Impl_glClear(JNIEnv *env, jobject thiz
 }
 
 extern "C"
-JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_gl_1object_Gl3Impl_checkCurrentContext(JNIEnv *env, jobject thiz) {
-    if (eglGetCurrentContext() == EGL_NO_CONTEXT) {
-        __android_log_print(ANDROID_LOG_ERROR, "Gl3", "CONTEXT LOST tid=%ld", syscall(SYS_gettid));
-    }
-}
-
-extern "C"
 JNIEXPORT jint JNICALL
 Java_com_calmperson_impl_gl_gl_1object_Gl3Impl_getMaxTextureSize(JNIEnv *env, jobject thiz) {
     GLint maxTextureSize = 0;
