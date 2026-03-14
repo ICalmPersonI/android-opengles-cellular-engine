@@ -4,6 +4,7 @@ import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.gl_object.Bindable
 import com.calmperson.api.gl.gl_object.texture.Texture
+import com.calmperson.api.gl.gl_object.fence.Fence
 
 /**
  * Represents an OpenGL Framebuffer Object (FBO) used for offscreen rendering.
@@ -62,10 +63,9 @@ interface FrameBufferObject : Bindable {
      * fbo.attachTexture(texture1)
      *
      * texture2.bind()
-     * glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 0, 0, texture2.width, texture2.height)
+     * copy(0, 0, 0, 0, texture2.width, texture2.height) // glCopyTexSubImage2D
      * ```
      * In this example, the GPU copies the specified region from the texture attached to the FBO (texture1) into the bound texture (texture2).
-     * The copy is performed entirely on the GPU, and texture2's contents are updated once the GPU processes the command, typically before the next time the texture2 is sampled in a draw call.
      *
      * **Warning:** Parameters that exceed the bounds of either texture may result in undefined behavior.
      * The [FrameBufferObject] does not retain any information about the destination texture,
@@ -73,6 +73,14 @@ interface FrameBufferObject : Bindable {
      *
      * This method must only be invoked within [OffRenderGlContextScope] or [OnRenderGlContextScope].
      * Ensure that the [FrameBufferObject] is bound before invoking this method.
+     *
+     * **glCopyTexSubImage2D and [Fence] Synchronization**:
+     * `glCopyTexSubImage2D` performs the copy entirely on the GPU. A [Fence] created
+     * immediately after the call will only become signaled
+     * (GL_SYNC_GPU_COMMANDS_COMPLETE) once the GPU has fully completed the copy
+     * and the destination texture is updated. This allows reliable tracking of
+     * the operation's completion and safe use of the texture in subsequent
+     * rendering or read operations.
      *
      * @param srcOffsetX X coordinate of the source texture region.
      * @param srcOffsetY Y coordinate of the source texture region.

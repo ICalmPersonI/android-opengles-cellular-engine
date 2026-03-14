@@ -29,7 +29,12 @@ internal class ApplyInputBufferTask(
         val back = spatialGridDoubleBufferView.getBackBuffer()
 
         inputBuffer.apply(write)
-        inputBuffer.apply(back)
+
+        write.bind()
+        write.attach(fbo)
+
+        back.bind()
+        fbo.copy(0, 0, 0, 0, back.width, back.height)
     }
 
     override suspend fun onEnd() {

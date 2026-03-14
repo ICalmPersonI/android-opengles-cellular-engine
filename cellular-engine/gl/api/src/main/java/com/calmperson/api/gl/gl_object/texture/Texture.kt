@@ -4,8 +4,9 @@ import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.gl_object.Bindable
 import com.calmperson.uint8_buffer.api.Uint8Buffer
-import java.nio.ByteBuffer
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
+import com.calmperson.api.gl.gl_object.fence.Fence
+import java.nio.ByteBuffer
 
 interface Texture : Bindable {
 
@@ -45,6 +46,10 @@ interface Texture : Bindable {
      * This method must only be called within [OffRenderGlContextScope] or [OnRenderGlContextScope].
      * Ensure that the [Texture] is bound before calling this method.
      *
+     * **Note:** glTexSubImage2D uploads data from CPU memory. A [Fence] created after
+     * glTexSubImage2D does not always guarantee that the GPU texture has been
+     * fully updated, as some drivers may stage or defer the upload internally.
+     *
      * @param xOffset X coordinate of the texture region.
      * @param yOffset Y coordinate of the texture region.
      * @param width Width of the region to write.
@@ -70,6 +75,10 @@ interface Texture : Bindable {
      * This method must only be called within [OffRenderGlContextScope] or [OnRenderGlContextScope].
      * Ensure that the [Texture] is bound before calling this method.
      *
+     * **Note:** glTexSubImage2D uploads data from CPU memory. A [Fence] created after
+     * glTexSubImage2D does not always guarantee that the GPU texture has been
+     * fully updated, as some drivers may stage or defer the upload internally.
+     *
      * @param xOffset X coordinate of the texture region.
      * @param yOffset Y coordinate of the texture region.
      * @param width Width of the region to write.
@@ -93,6 +102,10 @@ interface Texture : Bindable {
      *
      * This method must only be called within [OffRenderGlContextScope] or [OnRenderGlContextScope].
      * Ensure that the [Texture] is bound before calling this method.
+     *
+     * **Note:** glTexSubImage2D uploads data from CPU memory. A [Fence] created after
+     * glTexSubImage2D does not always guarantee that the GPU texture has been
+     * fully updated, as some drivers may stage or defer the upload internally.
      *
      * @param xOffset X coordinate of the texture region.
      * @param yOffset Y coordinate of the texture region.
