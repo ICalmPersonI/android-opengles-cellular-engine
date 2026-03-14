@@ -252,8 +252,9 @@ class CellularFieldController(
             id
         }
 
-        val id1 = simulationFactory(0, 0, 1000, 1000, InitialContent.RANDOM, rule)
+        val id1 = simulationFactory(0, 0, 2046, 2046, InitialContent.RANDOM, rule)
         val simulation = viewModel.getSimulation(id1)!!
+        /*
         simulation.statisticsBroadcast.subscribe { genNumber, currGenDur, avgGenDur ->
             Log.i(
                 TAG,
@@ -262,6 +263,8 @@ class CellularFieldController(
                         "Avg gen duration: $avgGenDur ms."
             )
         }
+
+         */
 
         val id2 = simulationFactory(0, 0, 2046, 2046, InitialContent.RANDOM, rule)
         val id3 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)

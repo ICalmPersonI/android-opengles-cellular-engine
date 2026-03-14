@@ -1,4 +1,4 @@
-package com.calmperson.spatial_grid.impl.instance
+package com.calmperson.spatial_grid.impl.instance.grid
 
 import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
@@ -74,6 +74,10 @@ internal class SpatialGridImpl(
         fbo.attachTexture(texture)
     }
 
+    override fun attach(fbo: FrameBufferObject, index: Int) {
+        fbo.attachTexture(texture, index)
+    }
+
     override fun release() {
         texture.destroy()
         filterMask.destroy()
@@ -91,12 +95,6 @@ internal class SpatialGridImpl(
         copyTile(xOffset, yOffset)
         filterTile()
         applyFilteredTile(xOffset, yOffset)
-    }
-
-    fun swap(with: SpatialGridImpl) {
-        val temp = texture
-        texture = with.texture
-        with.texture = temp
     }
 
     private fun copyTile(xOffset: Int, yOffset: Int) {

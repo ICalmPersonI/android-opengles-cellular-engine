@@ -1,9 +1,9 @@
-package com.calmperson.spatial_grid.impl.input_buffer
+package com.calmperson.spatial_grid.impl.instance.input_buffer
 
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.SpatialGridInputBuffer
 import com.calmperson.spatial_grid.api.tile.TileSize
-import com.calmperson.spatial_grid.impl.instance.SpatialGridImpl
+import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridImpl
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap
 
 internal class SpatialGridInputBufferImpl(

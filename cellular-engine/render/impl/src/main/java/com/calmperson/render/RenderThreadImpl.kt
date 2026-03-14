@@ -24,7 +24,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import org.tinylog.kotlin.Logger
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureTimeMillis
 
 internal class RenderThreadImpl(
@@ -53,7 +52,7 @@ internal class RenderThreadImpl(
 
     private val gl3: Gl3 = glObjectFactory.getGl3Object()
 
-    private val isRunning = AtomicBoolean(false)
+    private var isRunning = false
     private var job: Job? = null
 
     private var frameTimeMs: Long = 0
@@ -61,10 +60,9 @@ internal class RenderThreadImpl(
     private var isSpatialGridFramesEnabled = true
 
     override fun start() {
-        isRunning.set(true)
         job = onRenderGlContextScope.launch {
-
-            while (isRunning.get()) {
+            isRunning = true
+            while (isRunning) {
 
                 frameTimeMs = measureTimeMillis {
                     gl3.glClear()
@@ -91,8 +89,8 @@ internal class RenderThreadImpl(
         }
     }
 
-    override suspend fun release() {
-        isRunning.set(false)
+    override suspend fun release() = withContext(onRenderGlContextScope.coroutineContext) {
+        isRunning = false
         job?.cancelAndJoin()
 
         worldCamera.destroy()
@@ -154,9 +152,8 @@ internal class RenderThreadImpl(
             val colors = cellStateColorTable.getColors()
             lookupColorTexture.update(colors)
 
-            val tripleBuffer = spatialGridInstance.tripleBuffer
-            val active = tripleBuffer.getActiveBuffer()
-            spatialGridRenderer.draw(bounds, active, worldCamera, lookupColorTexture, tileSize.size)
+            val front = spatialGridInstance.spatialGridDoubleBufferView.getFrontBuffer()
+            spatialGridRenderer.draw(bounds, front, worldCamera, lookupColorTexture, tileSize.size)
         }
 
     }
@@ -169,9 +166,8 @@ internal class RenderThreadImpl(
             val colors = cellStateColorTable.getColors()
             lookupColorTexture.update(colors)
 
-            val tripleBuffer = spatialGridInstance.inputTripleBuffer
-            val active = tripleBuffer.getActiveBuffer()
-            spatialGridInputBufferRenderer.draw(visibleTileBounds, bounds, worldCamera, active, lookupColorTexture, tileSize)
+            val front = spatialGridInstance.inputDoubleBufferView.getFrontBuffer()
+            spatialGridInputBufferRenderer.draw(visibleTileBounds, bounds, worldCamera, front, lookupColorTexture, tileSize)
         }
 
     }
@@ -198,8 +194,8 @@ internal class RenderThreadImpl(
         for (bounds in visibleGrids) {
             val spatialGridInstance = spatialGridInstanceProvider.get(bounds.id) ?: continue
 
-            spatialGridInstance.tripleBuffer.swap()
-            spatialGridInstance.inputTripleBuffer.swap()
+            spatialGridInstance.spatialGridDoubleBufferView.swap()
+            spatialGridInstance.inputDoubleBufferView.swap()
         }
         onRenderGlContext.eglSwapBuffers()
     }

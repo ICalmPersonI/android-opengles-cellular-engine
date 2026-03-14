@@ -11,5 +11,6 @@ interface SpatialGrid {
     fun bind()
     fun bind(index: Int)
     fun attach(fbo: FrameBufferObject)
+    fun attach(fbo: FrameBufferObject, index: Int)
     fun release()
 }

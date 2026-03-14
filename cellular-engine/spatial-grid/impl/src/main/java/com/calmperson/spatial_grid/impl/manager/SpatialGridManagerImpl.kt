@@ -73,7 +73,8 @@ internal class SpatialGridManagerImpl(
                 fragmentShader = fragmentShader
             ),
             tileSize = tileSize.size,
-            spatialGridTripleBuffer = spatialGridInstance.tripleBuffer,
+            spatialGridDoubleBufferView = spatialGridInstance.spatialGridDoubleBufferView,
+            spatialGridDoubleBuffer = spatialGridInstance.spatialGridDoubleBuffer,
             afterEnd = onEnd
         )
 
@@ -93,11 +94,10 @@ internal class SpatialGridManagerImpl(
     override suspend fun applyInputBuffer(id: Long) {
         val spatialGridInstance = repository.get(id) ?: return
 
-        if (spatialGridInstance.inputTripleBuffer.back.isEmpty()) return
+        if (spatialGridInstance.inputBuffer.isEmpty()) return
 
         applyInputBuffer(
             instance = spatialGridInstance,
-            tileSize = spatialGridInstance.inputTripleBuffer.back.tileSize
         )
     }
 
@@ -113,7 +113,7 @@ internal class SpatialGridManagerImpl(
     ): Boolean {
         val spatialGridInstance = repository.get(id) ?: return false
 
-        val back = spatialGridInstance.inputTripleBuffer.back
+        val inputBuffer = spatialGridInstance.inputBuffer
 
         val startY = centerY - radius
         val startX = centerX - radius
@@ -124,13 +124,17 @@ internal class SpatialGridManagerImpl(
         while (y <= endY) {
             var x = startX
             while (x <= endX) {
-                back.put(x, y,cellStateId)
+                inputBuffer.put(x, y,cellStateId)
                 x++
             }
             y++
         }
 
-        spatialGridInstance.inputTripleBuffer.update()
+        spatialGridInstance.inputDoubleBufferView.lockBackBuffer()
+        val back = spatialGridInstance.inputDoubleBufferView.getBackBuffer()
+        inputBuffer.copy(back)
+        spatialGridInstance.inputDoubleBufferView.unlockBackBuffer()
+
         return true
     }
 
@@ -142,23 +146,23 @@ internal class SpatialGridManagerImpl(
         repository.save(id, dir)
     }
 
-    override fun release() {
+    override suspend fun release() {
         repository.getAll().forEach { it.release() }
         Logger.info { "Has been released." }
     }
 
-    private suspend fun applyInputBuffer(instance: SpatialGridInstanceImpl, tileSize: TileSize) {
-        val inputBuffer = instance.inputTripleBuffer.back.copy()
-        instance.inputTripleBuffer.clear()
+    private suspend fun applyInputBuffer(instance: SpatialGridInstanceImpl) {
+        val inputBuffer = instance.inputBuffer.copy()
+
+        instance.inputDoubleBufferView.lockBackBuffer()
+        instance.inputDoubleBufferView.getBackBuffer().clear()
+        instance.inputDoubleBufferView.unlockBackBuffer()
+        instance.inputBuffer.clear()
 
         val task = ApplyInputBufferTask(
             id = UUID.randomUUID(),
-            shaderProgram = glObjectFactory.createShaderProgram(
-                vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
-                fragmentShader = readResourceFile("/shaders/processor/copy_fragment.glsl")
-            ),
-            tileSize = tileSize.size,
-            spatialGridTripleBuffer = instance.tripleBuffer,
+            spatialGridDoubleBufferView = instance.spatialGridDoubleBufferView,
+            spatialGridDoubleBuffer = instance.spatialGridDoubleBuffer,
             inputBuffer = inputBuffer
         )
 
@@ -169,7 +173,8 @@ internal class SpatialGridManagerImpl(
     private suspend fun applyByteArray(instance: SpatialGridInstanceImpl, byteArray: ByteArray) {
         val task = ApplyByteArrayTask(
             id = UUID.randomUUID(),
-            spatialGridTripleBuffer = instance.tripleBuffer,
+            spatialGridDoubleBufferView = instance.spatialGridDoubleBufferView,
+            spatialGridDoubleBuffer = instance.spatialGridDoubleBuffer,
             spatialGridWriteBuffer = instance.writeBuffer,
             byteArray = byteArray
         )
@@ -184,7 +189,7 @@ internal class SpatialGridManagerImpl(
         val done = CompletableDeferred<T>()
         val task = RequestUint8BufferTask(
             id = UUID.randomUUID(),
-            spatialGridTripleBuffer = instance.tripleBuffer,
+            spatialGridDoubleBuffer = instance.spatialGridDoubleBuffer,
             spatialGridReadBuffer = instance.readBuffer,
             result = { buffer ->
                 done.complete(result.invoke(buffer))

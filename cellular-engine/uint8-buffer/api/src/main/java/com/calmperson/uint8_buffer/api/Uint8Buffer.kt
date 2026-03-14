@@ -1,5 +1,9 @@
 package com.calmperson.uint8_buffer.api
 
+/**
+ * Wrapper for sharing a native pointer to a `uint8_t buffer`
+ * (byte buffer allocated in native C/C++ code) between modules.
+ */
 interface Uint8Buffer {
 
     /**

@@ -9,6 +9,13 @@ import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.render.api.RenderThread
 import com.calmperson.spatial_grid.api.SpatialGridManager
 
+/**
+ * This factory is the sole and authoritative point for creating objects
+ * within the `cellular-engine` module.
+ * Instantiating classes or using implementation details directly,
+ * instead of going through this factory, may lead to undefined or
+ * unexpected behavior.
+ */
 interface CellularEngineFactory {
 
     fun createOnRenderGlContextScope(): OnRenderGlContextScope

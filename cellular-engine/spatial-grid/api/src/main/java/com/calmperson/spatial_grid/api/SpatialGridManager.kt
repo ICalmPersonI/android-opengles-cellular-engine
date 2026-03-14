@@ -28,7 +28,7 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
 
     suspend fun load(id: Long, dir: File)
     suspend fun save(id: Long, dir: File)
-    fun release()
+    suspend fun release()
 
 
 

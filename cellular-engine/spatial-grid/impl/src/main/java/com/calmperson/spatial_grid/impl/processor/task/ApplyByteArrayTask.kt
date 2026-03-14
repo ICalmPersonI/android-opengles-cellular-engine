@@ -5,15 +5,15 @@ import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
-import com.calmperson.spatial_grid.api.SpatialGrid
-import com.calmperson.spatial_grid.impl.instance.SpatialGridImpl
-import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
+import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBuffer
+import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBufferView
 import java.util.UUID
 
 internal class ApplyByteArrayTask(
     id: UUID,
 
-    private val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>,
+    private val spatialGridDoubleBufferView: SpatialGridDoubleBufferView,
+    private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
     private val spatialGridWriteBuffer: TextureWriteBuffer,
     private val byteArray: ByteArray
 ) : OffRenderProcessorTask(id) {
@@ -23,19 +23,24 @@ internal class ApplyByteArrayTask(
         fullscreenQuad: FullscreenQuad,
         gl3: Gl3
     ) {
-        val back = spatialGridTripleBuffer.back
+        val write = spatialGridDoubleBuffer.getWriteBuffer()
+        spatialGridDoubleBufferView.lockBackBuffer()
+        val back = spatialGridDoubleBufferView.getBackBuffer()
 
-        back.bind()
         spatialGridWriteBuffer.bind()
         spatialGridWriteBuffer.map(byteArray)
         spatialGridWriteBuffer.unmap()
+        write.bind()
+        spatialGridWriteBuffer.write()
+        back.bind()
         spatialGridWriteBuffer.write()
 
         spatialGridWriteBuffer.unbind()
     }
 
     override suspend fun onEnd() {
-        spatialGridTripleBuffer.update()
+        spatialGridDoubleBuffer.swap()
+        spatialGridDoubleBufferView.unlockBackBuffer()
     }
 
     override fun release() {

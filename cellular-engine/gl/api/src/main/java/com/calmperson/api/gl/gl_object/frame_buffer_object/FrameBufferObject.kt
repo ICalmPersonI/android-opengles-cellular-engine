@@ -33,6 +33,27 @@ interface FrameBufferObject : Bindable {
      */
     fun attachTexture(texture: Texture)
     /**
+     * Attaches the given [Texture] to this [FrameBufferObject] at the specific attachment [index].
+     *
+     * Note: Only one texture can be attached at a time. Attaching a new texture
+     * replaces any previously attached texture.
+     *
+     * This method must only be invoked within [OffRenderGlContextScope] or [OnRenderGlContextScope].
+     * Ensure that the [FrameBufferObject] is bound before invoking this method.
+     *
+     * @param index The attachment index to attach this texture to.
+     *
+     * @see [Texture]
+     * @see OnRenderGlContextScope
+     * @see OffRenderGlContextScope
+     */
+    fun attachTexture(texture: Texture, index: Int)
+    /**
+     * Sets the current number of active texture attachments for the fragment shader to render into.
+     * @param number The number of active texture attachments, in the range 0..number.
+     */
+    fun setActiveTextureAttachments(number: Int)
+    /**
      * Schedules a copy of a rectangular region from a source texture into the texture currently attached to this [FrameBufferObject].
      *
      * Example:

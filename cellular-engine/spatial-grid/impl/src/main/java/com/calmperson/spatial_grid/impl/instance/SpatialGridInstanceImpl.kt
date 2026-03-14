@@ -4,19 +4,22 @@ import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.gl_object.texture.Texture
 import com.calmperson.api.gl.gl_object.texture.TextureReadBuffer
 import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
-import com.calmperson.spatial_grid.api.SpatialGrid
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.spatial_grid.impl.cell_state_color_table.CellStateColorTableImpl
-import com.calmperson.spatial_grid.impl.input_buffer.SpatialGridInputBufferImpl
-import com.calmperson.spatial_grid.impl.input_buffer.SpatialGridInputTripleBuffer
-import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
+import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBuffer
+import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBufferView
+import com.calmperson.spatial_grid.impl.instance.input_buffer.SpatialGridInputBufferImpl
+import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridImpl
+import com.calmperson.spatial_grid.impl.instance.input_buffer.SpatialGridInputDoubleBufferView
 
 internal class SpatialGridInstanceImpl(
     override val id: Long,
-    override val tripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>,
-    override val inputTripleBuffer: SpatialGridInputTripleBuffer,
+    override val spatialGridDoubleBufferView: SpatialGridDoubleBufferView,
+    override val inputDoubleBufferView: SpatialGridInputDoubleBufferView,
     override val cellStateColorTable: CellStateColorTableImpl,
+    val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
+    val inputBuffer: SpatialGridInputBufferImpl,
     val writeBuffer: TextureWriteBuffer,
     val readBuffer: TextureReadBuffer,
 ) : SpatialGridInstance {
@@ -32,12 +35,19 @@ internal class SpatialGridInstanceImpl(
 
             return SpatialGridInstanceImpl(
                 id = id,
-                tripleBuffer = SpatialGridTripleBuffer {
-                    SpatialGridImpl(width, height, tileSize, glObjectFactory)
-                },
-                inputTripleBuffer = SpatialGridInputTripleBuffer {
-                    SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, widthInTiles * heightInTiles)
-                },
+                spatialGridDoubleBufferView = SpatialGridDoubleBufferView(
+                    front = SpatialGridImpl(width, height, tileSize, glObjectFactory),
+                    back = SpatialGridImpl(width, height, tileSize, glObjectFactory)
+                ),
+                spatialGridDoubleBuffer = SpatialGridDoubleBuffer(
+                    read = SpatialGridImpl(width, height, tileSize, glObjectFactory),
+                    write = SpatialGridImpl(width, height, tileSize, glObjectFactory)
+                ),
+                inputDoubleBufferView = SpatialGridInputDoubleBufferView(
+                    front = SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, 10),
+                    back = SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, 10),
+                ),
+                inputBuffer = SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, 10),
                 cellStateColorTable = cellStateColorTableContent?.let { CellStateColorTableImpl(it) } ?: CellStateColorTableImpl(),
                 writeBuffer = glObjectFactory.createTextureWriteBuffer(width, height, Texture.Format.GL_RED_INTEGER),
                 readBuffer = glObjectFactory.createTextureReadBuffer(width, height, Texture.Format.GL_RED_INTEGER)
@@ -45,9 +55,9 @@ internal class SpatialGridInstanceImpl(
         }
     }
 
-    override fun release() {
-        tripleBuffer.release()
-        inputTripleBuffer.release()
+    override suspend fun release() {
+        spatialGridDoubleBufferView.release()
+        spatialGridDoubleBuffer.release()
         writeBuffer.destroy()
         readBuffer.destroy()
     }

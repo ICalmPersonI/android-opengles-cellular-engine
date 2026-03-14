@@ -112,7 +112,7 @@ internal class SpatialGridInstanceLocalRepository(
     }
 
     private suspend fun SpatialGridInstanceImpl.saveMetaData(dir: File): Boolean = try {
-        val spatialGrid = this.tripleBuffer.back
+        val spatialGrid = this.spatialGridDoubleBuffer.getReadBuffer()
         val metaData = MetaData(
             version = version,
             width = spatialGrid.width,
@@ -175,7 +175,8 @@ internal class SpatialGridInstanceLocalRepository(
     private suspend fun applyUint8Buffer(instance: SpatialGridInstanceImpl, buffer: Uint8Buffer) {
         val task = ApplyUint8BufferTask(
             id = UUID.randomUUID(),
-            spatialGridTripleBuffer = instance.tripleBuffer,
+            spatialGridDoubleBufferView = instance.spatialGridDoubleBufferView,
+            spatialGridDoubleBuffer = instance.spatialGridDoubleBuffer,
             spatialGridWriteBuffer = instance.writeBuffer,
             buffer = buffer
         )
@@ -190,7 +191,7 @@ internal class SpatialGridInstanceLocalRepository(
         val done = CompletableDeferred<T>()
         val task = RequestUint8BufferTask(
             id = UUID.randomUUID(),
-            spatialGridTripleBuffer = instance.tripleBuffer,
+            spatialGridDoubleBuffer = instance.spatialGridDoubleBuffer,
             spatialGridReadBuffer = instance.readBuffer,
             result = { buffer ->
                 done.complete(result.invoke(buffer))

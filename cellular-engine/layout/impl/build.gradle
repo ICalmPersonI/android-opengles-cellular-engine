@@ -16,7 +16,6 @@ kotlin {
 dependencies {
     implementation project(':cellular-engine:layout:api')
     implementation project(':cellular-engine:layout:dynamic-tree:api')
-    implementation project(':cellular-engine:triple-buffer')
     implementation project(':cellular-engine:local-storage:api')
 
     implementation libs.tinylog.api.kotlin

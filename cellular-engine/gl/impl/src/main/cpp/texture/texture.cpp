@@ -22,7 +22,7 @@ Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_bind(JNIEnv *env, job
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_bindIndex(JNIEnv *env, jobject thiz, jlong handle, jint index) {
-    utils::reinterpret_handle<open_gl::Texture>(handle)->bind(static_cast<int32_t>(index));
+    utils::reinterpret_handle<open_gl::Texture>(handle)->bind(static_cast<GLint>(index));
 }
 
 extern "C"

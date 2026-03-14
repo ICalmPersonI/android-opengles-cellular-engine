@@ -51,7 +51,7 @@ namespace open_gl {
             glBindTexture(GL_TEXTURE_2D, handle);
         }
 
-        void bind(uint32_t index) const {
+        void bind(GLint index) const {
             glActiveTexture(GL_TEXTURE0 + index);
             glBindTexture(GL_TEXTURE_2D, handle);
         }

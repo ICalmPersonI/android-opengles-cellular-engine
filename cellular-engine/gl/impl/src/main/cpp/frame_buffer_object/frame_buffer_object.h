@@ -29,13 +29,28 @@ namespace open_gl {
             glBindFramebuffer(GL_FRAMEBUFFER, handle);
         }
 
-        void attachTexture(open_gl::Texture* texture_ptr) {
-            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture_ptr->get_handle(), 0);
+        void attachTexture(open_gl::Texture* texture_ptr, GLint index) {
+            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + index, GL_TEXTURE_2D, texture_ptr->get_handle(), 0);
             if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
                 __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nFrameBufferObject::attachTexture() failed: status is not GL_FRAMEBUFFER_COMPLETE!", __FILE__, __LINE__);
                 abort();
             }
             this->attached_texture = texture_ptr;
+        }
+
+        void set_active_texture_attachments(GLint number) const {
+            GLint maxAttachments = 0;
+            glGetIntegerv(GL_MAX_COLOR_ATTACHMENTS, &maxAttachments);
+            if (number > maxAttachments) {
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nFrameBufferObject::setActiveTextureAttachments() failed: desired number of active attachments is greater than available (%d)!", __FILE__, __LINE__, maxAttachments);
+                abort();
+            }
+
+            GLenum drawBuffers[number];
+            for (uint32_t i = 0; i < number; i++) {
+                drawBuffers[i] = GL_COLOR_ATTACHMENT0 + i;
+            }
+            glDrawBuffers(number, drawBuffers);
         }
 
         void copy(GLint src_x_offset, GLint src_y_offset, GLint dst_x_offset, GLint dst_y_offset, GLint width, GLint height) const {

@@ -18,7 +18,6 @@ dependencies {
     implementation project(":cellular-engine:gl:api")
     implementation project(":cellular-engine:local-storage:api")
     implementation project(":cellular-engine:uint8-buffer:api")
-    implementation project(':cellular-engine:triple-buffer')
 
     implementation libs.tinylog.api.kotlin
     implementation libs.tinylog.impl

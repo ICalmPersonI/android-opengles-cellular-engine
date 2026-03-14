@@ -5,9 +5,8 @@ import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
-import com.calmperson.spatial_grid.api.SpatialGrid
-import com.calmperson.spatial_grid.impl.instance.SpatialGridImpl
-import com.calmperson.triple_buffer.ThreadSafeTripleBuffer
+import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBuffer
+import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBufferView
 import java.util.UUID
 
 internal class RepeatableComputeTask(
@@ -16,7 +15,8 @@ internal class RepeatableComputeTask(
     private val shaderProgram: ShaderProgram,
     private val tileSize: Int,
 
-    private val spatialGridTripleBuffer: ThreadSafeTripleBuffer<SpatialGrid, SpatialGridImpl>,
+    private val spatialGridDoubleBufferView: SpatialGridDoubleBufferView,
+    private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
     private val afterEnd: (Long) -> Unit
 ) : OffRenderProcessorRepeatableTask(id) {
 
@@ -29,16 +29,22 @@ internal class RepeatableComputeTask(
         fullscreenQuad: FullscreenQuad,
         gl3: Gl3
     ) {
-        val front = spatialGridTripleBuffer.getCurrentReadBuffer()
-        val back = spatialGridTripleBuffer.back
+        val read = spatialGridDoubleBuffer.getReadBuffer()
+        val write = spatialGridDoubleBuffer.getWriteBuffer()
 
-        val width = front.width
-        val height = front.height
+        spatialGridDoubleBufferView.lockBackBuffer()
+        val back = spatialGridDoubleBufferView.getBackBuffer()
 
+        val width = read.width
+        val height = read.height
+
+        write.bind()
+        write.attach(fbo, 0)
         back.bind()
-        back.attach(fbo)
+        back.attach(fbo, 1)
+        fbo.setActiveTextureAttachments(2)
 
-        front.bind()
+        read.bind()
         shaderProgram.bind()
         shaderProgram.setUniform1i(U_VALUES, 0)
 
@@ -60,10 +66,12 @@ internal class RepeatableComputeTask(
             }
         }
 
+        fbo.setActiveTextureAttachments(1)
     }
 
     override suspend fun onEnd() {
-        spatialGridTripleBuffer.update()
+        spatialGridDoubleBuffer.swap()
+        spatialGridDoubleBufferView.unlockBackBuffer()
         startTimestamp?.let { timestamp ->
             val computeDuration = System.currentTimeMillis() - timestamp
             afterEnd.invoke(computeDuration)

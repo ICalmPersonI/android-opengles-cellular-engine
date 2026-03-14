@@ -19,11 +19,20 @@ Java_com_calmperson_impl_gl_gl_1object_frame_1buffer_1object_FrameBufferObjectIm
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_gl_1object_frame_1buffer_1object_FrameBufferObjectImpl_attachTexture(
-        JNIEnv *env, jobject thiz,
-        jlong handle, jlong texture_handle
+        JNIEnv *env, jobject thiz, jlong handle,
+        jlong texture_handle, jint index
 ) {
     auto texture = utils::reinterpret_handle<open_gl::Texture>(texture_handle);
-    utils::reinterpret_handle<open_gl::FrameBufferObject>(handle)->attachTexture(texture);
+    utils::reinterpret_handle<open_gl::FrameBufferObject>(handle)->attachTexture(texture, static_cast<GLint>(index));
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_gl_1object_frame_1buffer_1object_FrameBufferObjectImpl_setActiveTextureAttachments(
+        JNIEnv *env, jobject thiz, jlong handle,
+        jint number
+) {
+    utils::reinterpret_handle<open_gl::FrameBufferObject>(handle)->set_active_texture_attachments(static_cast<GLint>(number));
 }
 
 extern "C"

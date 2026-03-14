@@ -1,11 +1,6 @@
 package com.calmperson.api.gl.color
 
-class Color(
-    private var _r: Float,
-    private var _g: Float,
-    private var _b: Float,
-    private var _a: Float
-) {
+class Color {
 
     val r: Float
         get() = _r
@@ -15,6 +10,31 @@ class Color(
         get() = _b
     val a: Float
         get() = _a
+
+    private var _r: Float
+    private var _g: Float
+    private var _b: Float
+    private var _a: Float
+
+    /**
+     * Creates a Color using normalized RGBA components.
+     *
+     * Each parameter represents a color channel as a floating-point value
+     * in the range 0.0–1.0, where:
+     * 0.0 means no intensity and 1.0 means full intensity.
+     *
+     * @param _r red component (0.0–1.0)
+     * @param _g green component (0.0–1.0)
+     * @param _b blue component (0.0–1.0)
+     * @param _a alpha (opacity) component (0.0–1.0),
+     *           where 0.0 is fully transparent and 1.0 is fully opaque
+     */
+    constructor(r: Float, g: Float, b: Float, a: Float) {
+        this._r = r
+        this._g = g
+        this._b = b
+        this._a = a
+    }
 
     companion object {
         val TRANSPARENT = Color(0f, 0f, 0f, 0f)
@@ -59,6 +79,17 @@ class Color(
         val VIOLET = rgba8888ToColor(0xee82eeff.toInt())
         val MAROON = rgba8888ToColor(0xb03060ff.toInt())
 
+        /**
+         * Converts a 32-bit RGBA8888 integer into a Color object.
+         *
+         * The input integer is expected to store color channels in the
+         * following byte order: RRGGBBAA (from most significant to least significant).
+         * Each channel is extracted using bit masking and shifting,
+         * then normalized from the 0–255 range to 0.0–1.0.
+         *
+         * @param value 32-bit integer containing packed RGBA8888 color data
+         * @return Color instance with r, g, b, a components in the 0.0–1.0 range
+         */
         fun rgba8888ToColor(value: Int): Color {
             val r = ((value and 0xff000000.toInt()) ushr 24) / 255f
             val g = ((value and 0x00ff0000) ushr 16) / 255f
@@ -70,14 +101,32 @@ class Color(
 
     }
 
+    /**
+     * Packs the color components into a single 32-bit integer.
+     * Each channel (r, g, b, a) is assumed to be in the 0.0–1.0 range,
+     * converted to 0–255, and placed into ARGB bit positions.
+     *
+     * Layout of the resulting integer:
+     * AAAAAAAA BBBBBBBB GGGGGGGG RRRRRRRR
+     */
     fun toIntBits(): Int {
         return ((255 * a).toInt() shl 24) or ((255 * b).toInt() shl 16) or ((255 * g).toInt() shl 8) or (255 * r).toInt()
     }
 
+    /**
+     * Returns the color components as an integer array in RGBA order.
+     * Each component is scaled from the 0.0–1.0 float range to 0–255.
+     *
+     * Result format: [red, green, blue, alpha]
+     */
     fun rgba(): IntArray {
         return intArrayOf((255 * r).toInt(), (255 * g).toInt(), (255 * b).toInt(), (255 * a).toInt())
     }
 
+    /**
+     * Creates and returns a copy of this Color instance.
+     * The new object has the same r, g, b, and a values.
+     */
     fun cpy(): Color {
         return Color(r, g, b, a)
     }
