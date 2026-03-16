@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="cellBrushSize"
+            type="kotlinx.coroutines.flow.MutableStateFlow&lt;Integer>" />
+        <variable
+            name="cellBrushStateId"
+            type="kotlinx.coroutines.flow.MutableStateFlow&lt;Integer>" />
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/cell_brush_size_slider_text_view"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Cell Brush size:"
+            android:textSize="20sp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="@id/cell_brush_size_slider"
+            app:layout_constraintStart_toStartOf="@id/cell_brush_size_slider"
+            app:layout_constraintBottom_toTopOf="@id/cell_brush_size_slider"
+            app:layout_constraintVertical_chainStyle="packed"/>
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/cell_brush_size_slider"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:bindStateFlow="@{cellBrushSize}"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/cell_brush_size_slider_text_view"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/cell_state_id_slider_text_view"/>
+
+        <TextView
+            android:id="@+id/cell_state_id_slider_text_view"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Cell State Id:"
+            android:textSize="20sp"
+            app:layout_constraintTop_toBottomOf="@id/cell_brush_size_slider"
+            app:layout_constraintEnd_toEndOf="@id/cell_state_id_slider"
+            app:layout_constraintStart_toStartOf="@id/cell_state_id_slider"
+            app:layout_constraintBottom_toTopOf="@id/cell_state_id_slider"/>
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/cell_state_id_slider"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:bindStateFlow="@{cellBrushStateId}"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/cell_state_id_slider_text_view"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

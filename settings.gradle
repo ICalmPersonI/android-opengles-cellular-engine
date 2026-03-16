@@ -27,17 +27,11 @@ rootProject.name = "CellularAutomaton"
 
 include ':app'
 
-include ':cellular-field:arc-fab-menu'
-include ':cellular-field:reveal-layout'
-include ':cellular-field:directional-slider'
 include ':cellular-field:cellular-field-fragment'
 
 include ':cellular-field:simulation:impl'
 include ':cellular-field:simulation:api'
 
-project(':cellular-field:arc-fab-menu').projectDir = new File('cellular-field/arc-fab-menu')
-project(':cellular-field:reveal-layout').projectDir = new File('cellular-field/reveal-layout')
-project(':cellular-field:directional-slider').projectDir = new File('cellular-field/directional-slider')
 project(':cellular-field:cellular-field-fragment').projectDir = new File('cellular-field/cellular-field-fragment')
 project(':cellular-field:simulation:api').projectDir = new File('cellular-field/simulation/api')
 project(':cellular-field:simulation:impl').projectDir = new File('cellular-field/simulation/impl')

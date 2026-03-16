@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="generationNumber"
+            type="java.lang.String" />
+        <variable
+            name="lastGenerationTime"
+            type="java.lang.String" />
+        <variable
+            name="generationsPerSecond"
+            type="java.lang.String" />
+        <variable
+            name="averageGenerationTime"
+            type="java.lang.String" />
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/generation_number_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Gen №:"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/generation_number_value_text_view"/>
+        <TextView
+            android:id="@+id/generation_number_value_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@{generationNumber}"
+            app:layout_constraintStart_toEndOf="@id/generation_number_text_view"
+            app:layout_constraintTop_toTopOf="@id/generation_number_text_view"
+            app:layout_constraintBottom_toBottomOf="@id/generation_number_text_view"
+            app:layout_constraintEnd_toStartOf="@id/space0"/>
+        <Space
+            android:id="@+id/space0"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintStart_toEndOf="@id/generation_number_value_text_view"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/last_generation_time_text_view"
+            app:layout_constraintHorizontal_weight="0.05"/>
+
+        <TextView
+            android:id="@+id/last_generation_time_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Last gen time:"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/space0"
+            app:layout_constraintEnd_toStartOf="@id/last_generation_time_value_text_view"
+            />
+        <TextView
+            android:id="@+id/last_generation_time_value_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@{lastGenerationTime}"
+            app:layout_constraintStart_toEndOf="@id/last_generation_time_text_view"
+            app:layout_constraintTop_toTopOf="@id/last_generation_time_text_view"
+            app:layout_constraintBottom_toBottomOf="@id/last_generation_time_text_view"
+            app:layout_constraintEnd_toStartOf="@id/space1"/>
+        <Space
+            android:id="@+id/space1"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintStart_toEndOf="@id/last_generation_time_value_text_view"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/generations_per_second_text_view"
+            app:layout_constraintHorizontal_weight="0.05"/>
+
+        <TextView
+            android:id="@+id/generations_per_second_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="GPS:"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/space1"
+            app:layout_constraintEnd_toStartOf="@id/generations_per_second_value_text_view"
+            />
+        <TextView
+            android:id="@+id/generations_per_second_value_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@{generationsPerSecond}"
+            app:layout_constraintStart_toEndOf="@id/generations_per_second_text_view"
+            app:layout_constraintTop_toTopOf="@id/generations_per_second_text_view"
+            app:layout_constraintBottom_toBottomOf="@id/generations_per_second_text_view"
+            app:layout_constraintEnd_toStartOf="@id/space2"/>
+        <Space
+            android:id="@+id/space2"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintStart_toEndOf="@id/generations_per_second_value_text_view"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/avg_gen_time_text_view"
+            app:layout_constraintHorizontal_weight="0.05"/>
+
+        <TextView
+            android:id="@+id/avg_gen_time_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Avg gen time:"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/space2"
+            app:layout_constraintEnd_toStartOf="@id/avg_gen_time_value_text_view"
+            />
+        <TextView
+            android:id="@+id/avg_gen_time_value_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@{averageGenerationTime}"
+            app:layout_constraintStart_toEndOf="@id/avg_gen_time_text_view"
+            app:layout_constraintTop_toTopOf="@id/avg_gen_time_text_view"
+            app:layout_constraintBottom_toBottomOf="@id/avg_gen_time_text_view"
+            app:layout_constraintEnd_toEndOf="parent"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</layout>

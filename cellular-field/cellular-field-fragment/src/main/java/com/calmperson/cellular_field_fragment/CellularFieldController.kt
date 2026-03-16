@@ -175,8 +175,8 @@ class CellularFieldController(
     }
 
     suspend fun putCells(x: Int, y: Int) {
-        val cellStateId = viewModel.cellBrushState
-        val radius = viewModel.cellBrushSize
+        val cellStateId = viewModel.cellBrushStateId.value.toUByte()
+        val radius = viewModel.cellBrushSize.value
 
         val tileX: Int = x shr DEFAULT_TILE_SIZE.log2
         val tileY: Int = y shr DEFAULT_TILE_SIZE.log2

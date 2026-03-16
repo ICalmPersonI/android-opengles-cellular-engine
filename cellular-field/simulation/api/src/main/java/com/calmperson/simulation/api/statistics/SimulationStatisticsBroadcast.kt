@@ -1,9 +1,7 @@
 package com.calmperson.simulation.api.statistics
 
-import java.util.UUID
 
 interface SimulationStatisticsBroadcast {
-    fun subscribe(update: (Int, Int, Float) -> Unit): UUID
-    fun unsubscribe(id: UUID)
-    fun dispose()
+    fun subscribe(update: (genNumber: Int, lastGenDuration: Int, averageGenDuration: Float, generationsPerSecond: Int) -> Unit)
+    fun unsubscribe()
 }

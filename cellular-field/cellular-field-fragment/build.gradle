@@ -33,6 +33,7 @@ android {
     }
     buildFeatures {
         viewBinding true
+        dataBinding true
     }
 }
 
@@ -52,9 +53,6 @@ dependencies {
     implementation project(':cellular-engine:render:api')
     implementation project(':cellular-engine:spatial-grid:api')
 
-    implementation project(':cellular-field:arc-fab-menu')
-    implementation project(':cellular-field:reveal-layout')
-    implementation project(':cellular-field:directional-slider')
     implementation project(':cellular-field:simulation:api')
     implementation project(':cellular-field:simulation:impl')
 
