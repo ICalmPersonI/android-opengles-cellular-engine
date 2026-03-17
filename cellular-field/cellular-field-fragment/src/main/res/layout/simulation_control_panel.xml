@@ -7,50 +7,104 @@
         <variable
             name="simulationName"
             type="java.lang.String" />
+
+        <variable
+            name="simulationFrequencyScale"
+            type="kotlinx.coroutines.flow.MutableStateFlow&lt;Integer>" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
         android:background="@color/cardview_light_background"
         android:clickable="true"
         android:focusable="true">
+
+        <include
+            android:id="@+id/simulation_details_statistics_chart"
+            layout="@layout/simulation_detail_statistics_chart"
+            android:layout_width="match_parent"
+            android:layout_height="250dp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <include
             android:id="@+id/simulation_simple_statistics_panel"
             layout="@layout/simulation_simple_statistics"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toBottomOf="@id/simulation_details_statistics_chart" />
 
         <include
             android:id="@+id/simulation_control_panel_draw_sliders"
             layout="@layout/simulation_control_cell_draw_sliders"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/simulation_simple_statistics_panel" />
+
+        <TextView
+            android:id="@+id/simulation_frequency_scale_slider_text_view"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/jost_semi_bold"
+            android:text="Simulation frequency scale:"
+            android:textSize="20sp"
+            app:layout_constraintBottom_toTopOf="@id/simulation_frequency_scale_slider"
+            app:layout_constraintEnd_toEndOf="@id/simulation_frequency_scale_slider"
+            app:layout_constraintStart_toStartOf="@id/simulation_frequency_scale_slider"
+            app:layout_constraintTop_toBottomOf="@+id/simulation_control_panel_draw_sliders" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/simulation_frequency_scale_slider"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:bindStateFlow="@{simulationFrequencyScale}"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/simulation_frequency_scale_slider_text_view" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/simulation_name_text_view"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="15dp"
+            android:fontFamily="@font/jost_medium"
             android:gravity="start"
             android:text="@{simulationName}"
             android:textAlignment="gravity"
-            android:textSize="20sp"
+            android:textSize="16sp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/save_button"
+            app:layout_constraintEnd_toStartOf="@id/open_chart_button"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/simulation_control_panel_draw_sliders" />
+            app:layout_constraintTop_toBottomOf="@id/simulation_frequency_scale_slider" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/open_chart_button"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:icon="@drawable/chart"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:layout_constraintBottom_toBottomOf="@id/simulation_name_text_view"
+            app:layout_constraintEnd_toStartOf="@id/space2"
+            app:layout_constraintTop_toTopOf="@id/simulation_name_text_view" />
+
+        <Space
+            android:id="@+id/space2"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="@id/open_chart_button"
+            app:layout_constraintEnd_toStartOf="@id/save_button"
+            app:layout_constraintTop_toTopOf="@id/open_chart_button"
+            app:layout_constraintWidth_percent="0.01" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/save_button"

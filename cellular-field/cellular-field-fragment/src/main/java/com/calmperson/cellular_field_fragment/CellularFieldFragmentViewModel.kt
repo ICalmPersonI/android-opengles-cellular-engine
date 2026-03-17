@@ -21,6 +21,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     val cellBrushSize: MutableStateFlow<Int> = MutableStateFlow(1)
     var cellBrushStateId: MutableStateFlow<Int> = MutableStateFlow(1)
+    val simulationFrequencyScale: MutableStateFlow<Int> = MutableStateFlow(1)
 
     private val _selectedSimulationDrawMode: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val selectedSimulationDrawMode: StateFlow<Boolean>

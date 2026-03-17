@@ -56,6 +56,9 @@ dependencies {
     implementation project(':cellular-field:simulation:api')
     implementation project(':cellular-field:simulation:impl')
 
+    implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.2.0"
+    implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
+
     implementation libs.androidx.core.ktx
     implementation libs.androidx.fragment.ktx
     implementation libs.androidx.appcompat

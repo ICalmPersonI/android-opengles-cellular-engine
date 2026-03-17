@@ -198,16 +198,25 @@ class CellularFieldController(
         )
     }
 
-    suspend fun applyDirtySpatialGridInputBuffers() {
-        spatialGridManager?.applyDirtyInputBuffers()
+    suspend fun applyInputBuffer(id: Long) {
+        spatialGridManager?.get(id)?.let { bounds ->
+            spatialGridManager?.applyInputBuffer(bounds.id)
+        }
     }
 
-    private suspend fun applySpatialGridInputBufferAt(x: Int, y: Int) {
-        val tileX: Int = x shr DEFAULT_TILE_SIZE.log2
-        val tileY: Int = y shr DEFAULT_TILE_SIZE.log2
+    suspend fun requestByteBuffer(id: Long): ByteArray? {
+        return spatialGridManager?.toByteArray(id)
+    }
 
-        spatialGridBoundsManager?.get(tileX, tileY)?.let { bounds ->
-            spatialGridManager?.applyInputBuffer(bounds.id)
+    fun getCellStateColorTable(id: Long): List<android.graphics.Color>? {
+        return spatialGridManager?.get(id)?.cellStateColorTable?.getColors()?.map { color ->
+            android.graphics.Color.valueOf(color.r, color.g, color.b, color.a)
+        }
+    }
+
+    fun scaleOffRenderProcessorFrequency(scaleFactor: Float)  {
+        offRenderGlContextScope?.launch {
+            offRenderProcessor?.scaleDelay(scaleFactor)
         }
     }
 
