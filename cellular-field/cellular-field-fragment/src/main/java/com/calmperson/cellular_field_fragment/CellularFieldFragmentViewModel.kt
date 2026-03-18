@@ -23,9 +23,13 @@ class CellularFieldFragmentViewModel @Inject constructor(
     var cellBrushStateId: MutableStateFlow<Int> = MutableStateFlow(1)
     val simulationFrequencyScale: MutableStateFlow<Int> = MutableStateFlow(1)
 
-    private val _selectedSimulationDrawMode: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val selectedSimulationDrawMode: StateFlow<Boolean>
-        get() = _selectedSimulationDrawMode
+    private val _isDetailStatisticsPaneOpen: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val isDetailStatisticPaneOpen: StateFlow<Boolean>
+        get() = _isDetailStatisticsPaneOpen
+
+    private val _isDrawModeEnabled: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val isDrawModeEnabled: StateFlow<Boolean>
+        get() = _isDrawModeEnabled
 
     private val _selectedSimulation: MutableStateFlow<Simulation?> = MutableStateFlow(null)
     val selectedSimulation: StateFlow<Simulation?>
@@ -41,11 +45,19 @@ class CellularFieldFragmentViewModel @Inject constructor(
     }
 
     fun enableDrawMode() {
-        _selectedSimulationDrawMode.value = true
+        _isDrawModeEnabled.value = true
     }
 
     fun disableDrawMode() {
-        _selectedSimulationDrawMode.value = false
+        _isDrawModeEnabled.value = false
+    }
+
+    fun openDetailsStatisticsPane() {
+        _isDetailStatisticsPaneOpen.value = true
+    }
+
+    fun closeDetailsStatisticsPane() {
+        _isDetailStatisticsPaneOpen.value = false
     }
 
     suspend fun getSimulation(id: Long): Simulation? {

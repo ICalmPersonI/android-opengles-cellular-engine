@@ -15,7 +15,7 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
         id: Long,
         fragmentShader: String,
         tileSize: TileSize,
-        onEnd: (Long) -> Unit
+        onEnd: suspend (Long) -> Unit
     ): UUID?
     fun remove(id: Long)
     suspend fun toByteArray(id: Long): ByteArray?

@@ -38,7 +38,7 @@ internal class SimulationManagerImpl : SimulationManager {
         return aliveSimulations.get(id)
     }
 
-    override fun updateStatistic(id: Long, genDuration: Int, spatialGridBuffer: ByteArray?) {
+    override suspend fun updateStatistic(id: Long, genDuration: Int, spatialGridBuffer: ByteArray?) {
         aliveSimulations.get(id)?.let {
             it.statistics.update(genDuration, spatialGridBuffer)
             it.statisticsBroadcast.update(it.statistics)

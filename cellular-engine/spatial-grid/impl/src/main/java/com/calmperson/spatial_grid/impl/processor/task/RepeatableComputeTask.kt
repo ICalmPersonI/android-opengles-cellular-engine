@@ -17,7 +17,7 @@ internal class RepeatableComputeTask(
 
     private val spatialGridDoubleBufferView: SpatialGridDoubleBufferView,
     private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
-    private val afterEnd: (Long) -> Unit
+    private val afterEnd: suspend (Long) -> Unit
 ) : OffRenderProcessorRepeatableTask(id) {
 
     private companion object {

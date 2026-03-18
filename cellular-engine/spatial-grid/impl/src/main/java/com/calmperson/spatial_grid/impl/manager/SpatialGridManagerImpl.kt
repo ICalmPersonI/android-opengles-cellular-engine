@@ -62,7 +62,7 @@ internal class SpatialGridManagerImpl(
         id: Long,
         fragmentShader: String,
         tileSize: TileSize,
-        onEnd: (Long) -> Unit
+        onEnd: suspend (Long) -> Unit
     ): UUID? {
         val spatialGridInstance = repository.get(id) ?: return null
         val taskId = UUID.randomUUID()

@@ -1,47 +1,36 @@
 package com.calmperson.simulation.impl.statistics
 
 import com.calmperson.simulation.api.statistics.SimulationStatisticsBroadcast
-import java.lang.ref.WeakReference
-import java.util.concurrent.atomic.AtomicReference
+import com.calmperson.simulation.api.statistics.SimulationStatisticsData
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 internal class SimulationStatisticsBroadcastImpl : SimulationStatisticsBroadcast {
 
-    private class Subscriber(
-        val update: (genNumber: Int, lastGenDuration: Int, averageGenDuration: Float, generationsPerSecond: Int) -> Unit,
-    )
+    private val sharedFlow = MutableSharedFlow<SimulationStatisticsDataImpl>(replay = 1)
+    override val flow: SharedFlow<SimulationStatisticsData> = sharedFlow.asSharedFlow()
 
-    private val subscriber = AtomicReference<WeakReference<Subscriber>>(null)
-
-    private var genNumber = 0
-    private var lastGenDuration = 0
-    private var averageGenDuration = 0f
-    private var generationsPerSecond = 0
-
-    internal fun update(statistics: SimulationStatistics) {
-        this.genNumber = statistics.genNumber
-        this.lastGenDuration = statistics.lastGenDuration
-        this.averageGenDuration = statistics.averageGenDuration
-        this.generationsPerSecond = statistics.generationsPerSecond
-        subscriber.get()?.get()?.update(
-            genNumber,
-            lastGenDuration,
-            averageGenDuration,
-            generationsPerSecond
+    init {
+        sharedFlow.tryEmit(
+            SimulationStatisticsDataImpl(
+                genNumber = 0,
+                lastGenDuration = 0,
+                averageGenDuration = 0f,
+                generationsPerSecond = 0
+            )
         )
     }
 
-    override fun subscribe(update: (Int, Int, Float, Int) -> Unit) {
-        subscriber.set(WeakReference(Subscriber(update)))
-        subscriber.get()?.get()?.update(
-            genNumber,
-            lastGenDuration,
-            averageGenDuration,
-            generationsPerSecond
+    internal suspend fun update(statistics: SimulationStatistics) {
+        sharedFlow.emit(
+            SimulationStatisticsDataImpl(
+                genNumber = statistics.genNumber,
+                lastGenDuration = statistics.lastGenDuration,
+                averageGenDuration = statistics.averageGenDuration,
+                generationsPerSecond = statistics.generationsPerSecond
+            )
         )
-    }
-
-    override fun unsubscribe() {
-        subscriber.set(null)
     }
 
 }

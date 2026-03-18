@@ -1,7 +1,8 @@
 package com.calmperson.simulation.api.statistics
 
+import kotlinx.coroutines.flow.SharedFlow
+
 
 interface SimulationStatisticsBroadcast {
-    fun subscribe(update: (genNumber: Int, lastGenDuration: Int, averageGenDuration: Float, generationsPerSecond: Int) -> Unit)
-    fun unsubscribe()
+    val flow: SharedFlow<SimulationStatisticsData>
 }
