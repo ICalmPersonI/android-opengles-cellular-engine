@@ -13,26 +13,26 @@ internal class CellStateColorTableImpl() : CellStateColorTable {
 
 
     @Volatile
-    private var colors = Array(CELL_COLORS_NUMBER) { Color.BLACK }
+    private var table = Array(CELL_COLORS_NUMBER) { Color.BLACK }
 
     init {
-        colors[EMPTY_CELL_COLOR_ID.toInt()] = Color.TRANSPARENT
+        table[EMPTY_CELL_COLOR_ID.toInt()] = Color.TRANSPARENT
     }
 
     constructor(bytes: ByteArray) : this() {
         val intBuffer = ByteBuffer.wrap(bytes)
-        for (i in colors.indices) {
-            colors[i] = Color.rgba8888ToColor(intBuffer.int)
+        for (i in table.indices) {
+            table[i] = Color.rgba8888ToColor(intBuffer.int)
         }
     }
 
     override fun edit(cellStateId: UByte, color: Color) {
         if (cellStateId == EMPTY_CELL_COLOR_ID) return
 
-        val clone = Array(CELL_COLORS_NUMBER) { i -> colors[i].cpy() }
+        val clone = Array(CELL_COLORS_NUMBER) { i -> table[i].cpy() }
 
         clone[cellStateId.toInt()] = color
-        colors = clone
+        table = clone
     }
 
     override fun fillWithRandomColors() {
@@ -48,7 +48,7 @@ internal class CellStateColorTableImpl() : CellStateColorTable {
             b = b * (1 - desaturation) + 0.5f * desaturation
             val a = 1f
 
-            colors[i] = Color(r, g, b, a)
+            table[i] = Color(r, g, b, a)
         }
     }
 
@@ -56,18 +56,22 @@ internal class CellStateColorTableImpl() : CellStateColorTable {
 
     override fun getRawColors(): IntArray {
         for (i in 0 until CELL_COLORS_NUMBER) {
-            rawColorsArr[i] = colors[i].toIntBits()
+            rawColorsArr[i] = table[i].toIntBits()
         }
         return rawColorsArr
     }
 
     override fun getColors(): Array<Color> {
-        return colors
+        return table
+    }
+
+    override fun getColor(cellStateId: UByte): Color {
+        return table[cellStateId.toInt()]
     }
 
     fun serialize(): ByteArray {
-        val byteBuffer = ByteBuffer.allocate(colors.size * 4)
-        colors.forEach { byteBuffer.putInt(it.toIntBits()) }
+        val byteBuffer = ByteBuffer.allocate(table.size * 4)
+        table.forEach { byteBuffer.putInt(it.toIntBits()) }
         return byteBuffer.array()
     }
 

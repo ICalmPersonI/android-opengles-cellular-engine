@@ -35,5 +35,5 @@ class SimulationRuntimeController(
         tasks.remove(id)
     }
 
-    suspend fun isActive(id: Long): Boolean = tasks[id]?.let { id -> offRenderProcessor.isTaskActive(id) } ?: false
+    suspend fun isActive(id: Long): Boolean? = tasks[id]?.let { id -> offRenderProcessor.isTaskActive(id) } ?: false
 }

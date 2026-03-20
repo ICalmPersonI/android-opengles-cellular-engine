@@ -17,6 +17,9 @@ import com.calmperson.spatial_grid.api.InitialContent
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.tile.TileSize
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
@@ -25,6 +28,16 @@ class CellularFieldController(
     private val cellularEngineFactory: CellularEngineFactory,
 ) {
 
+    private class CellularFieldControllerCoroutineScope : CoroutineScope {
+        private val job = SupervisorJob()
+        override val coroutineContext = Dispatchers.Main + job
+
+        fun release() {
+            job.cancel()
+        }
+
+    }
+
     companion object {
         private val TAG = CellularFieldFragment::class.simpleName
         val DEFAULT_TILE_SIZE = TileSize(256)
@@ -32,6 +45,8 @@ class CellularFieldController(
 
     val simulationRuntimeController: SimulationRuntimeController?
         get() = _simulationRuntimeController
+    val coroutineScope: CoroutineScope?
+        get() = _coroutineScope
 
     private var onRenderGlContext: OnRenderGlContext? = null
     private var offRenderGlContext: OffRenderGlContext? = null
@@ -47,6 +62,8 @@ class CellularFieldController(
     private var renderThread: RenderThread? = null
 
     private var _simulationRuntimeController: SimulationRuntimeController? = null
+
+    private var _coroutineScope: CellularFieldControllerCoroutineScope? = null
 
 
     fun onSurfaceCreated(holder: SurfaceHolder) {
@@ -87,6 +104,8 @@ class CellularFieldController(
         offRenderGlContextScope!!.launch { load_test_data() }
 
         renderThread!!.start()
+
+        _coroutineScope = CellularFieldControllerCoroutineScope()
     }
 
     fun onSurfaceDestroyed() {
@@ -107,6 +126,19 @@ class CellularFieldController(
 
         offRenderGlContextScope?.release()
         onRenderGlContextScope?.release()
+
+        _coroutineScope?.release()
+
+        onRenderGlContext = null
+        offRenderGlContext = null
+        onRenderGlContextScope = null
+        offRenderGlContextScope = null
+        offRenderProcessor = null
+        spatialGridManager = null
+        spatialGridBoundsManager = null
+        renderThread = null
+        _simulationRuntimeController = null
+        _coroutineScope = null
     }
 
     fun onSurfaceChanged(width: Int, height: Int) {
@@ -174,8 +206,14 @@ class CellularFieldController(
         }
     }
 
+    suspend fun getSpatialGrid(id: Long): SpatialGridInstance? {
+        return spatialGridBoundsManager?.get(id)?.let { bounds ->
+            spatialGridManager?.get(bounds.id)
+        }
+    }
+
     suspend fun putCells(x: Int, y: Int) {
-        val cellStateId = viewModel.cellBrushStateId.value.toUByte()
+        val cellStateId = viewModel.selectedCellStateId.value.toUByte()
         val radius = viewModel.cellBrushSize.value
 
         val tileX: Int = x shr DEFAULT_TILE_SIZE.log2

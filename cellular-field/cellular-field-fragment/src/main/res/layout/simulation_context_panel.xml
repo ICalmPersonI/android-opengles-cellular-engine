@@ -3,45 +3,51 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
     android:background="@color/cardview_light_background"
     android:clickable="true"
     android:focusable="true">
 
     <include
-        android:id="@+id/details_statistics_pane"
-        layout="@layout/top_panel_detail_statistics_pane"
+        android:id="@+id/statistics_pane"
+        layout="@layout/simulation_context_panel_statistics_pane"
         android:layout_width="match_parent"
-        android:layout_height="250dp"
+        android:layout_height="400dp"
         android:visibility="gone"
+        android:layout_marginTop="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <include
-        android:id="@+id/simple_statistics_pane"
-        layout="@layout/top_panel_simple_statistics_pane"
+        android:id="@+id/draw_mode_pane"
+        layout="@layout/simulation_context_panel_draw_mode_pane"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/details_statistics_pane" />
+        app:layout_constraintTop_toBottomOf="@id/statistics_pane" />
 
     <include
-        android:id="@+id/draw_mode_sliders_pane"
-        layout="@layout/top_panel_draw_mode_sliders_pane"
-        android:layout_width="match_parent"
+        android:id="@+id/simulation_name_pane"
+        layout="@layout/simulation_context_panel_simulation_name_pane"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="10dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/simple_statistics_pane" />
+        app:layout_constraintEnd_toStartOf="@id/control_pane"
+        app:layout_constraintBottom_toBottomOf="parent"/>
 
     <include
-        android:id="@+id/simulation_control_pane"
-        layout="@layout/top_panel_simulation_control_pane"
-        android:layout_width="match_parent"
+        android:id="@+id/control_pane"
+        layout="@layout/simulation_context_panel_control_pane"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/draw_mode_sliders_pane" />
+        app:layout_constraintStart_toEndOf="@id/simulation_name_pane"
+        app:layout_constraintTop_toBottomOf="@id/draw_mode_pane" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

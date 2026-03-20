@@ -23,7 +23,7 @@
 
     <include
         android:id="@+id/top_panel"
-        layout="@layout/top_panel"
+        layout="@layout/simulation_context_panel"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:layout_constraintEnd_toEndOf="parent"

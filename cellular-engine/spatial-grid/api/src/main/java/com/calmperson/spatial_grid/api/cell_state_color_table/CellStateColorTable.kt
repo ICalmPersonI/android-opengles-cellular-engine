@@ -11,5 +11,6 @@ interface CellStateColorTable {
     fun edit(cellStateId: UByte, color: Color)
     fun fillWithRandomColors()
     fun getColors(): Array<Color>
+    fun getColor(cellStateId: UByte): Color
     fun getRawColors(): IntArray
 }

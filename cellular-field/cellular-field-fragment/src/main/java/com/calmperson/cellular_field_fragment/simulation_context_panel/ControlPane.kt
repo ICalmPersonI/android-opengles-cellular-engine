@@ -1,62 +1,32 @@
-package com.calmperson.cellular_field_fragment.top_panel
+package com.calmperson.cellular_field_fragment.simulation_context_panel
 
 import androidx.core.content.res.ResourcesCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.coroutineScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.calmperson.cellular_field_fragment.CellularFieldController
 import com.calmperson.cellular_field_fragment.CellularFieldFragmentViewModel
 import com.calmperson.cellular_field_fragment.R
-import com.calmperson.cellular_field_fragment.databinding.TopPanelSimulationControlPaneBinding
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelControlPaneBinding
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class SimulationControlPane(private val binding: TopPanelSimulationControlPaneBinding) {
-
-    fun setSimulationName(name: String) {
-        binding.simulationName = name
-    }
-
-    fun setupSimulationProcessorFrequencySlider(
-        cellularFieldFragmentViewModel: CellularFieldFragmentViewModel,
-        cellularFieldController: CellularFieldController,
-        cellularFieldFragmentLifecycle: Lifecycle
-    ) {
-        binding.simulationFrequencyScale = cellularFieldFragmentViewModel.simulationFrequencyScale
-
-        with(binding.simulationProcessorFrequencySlider) {
-            valueFrom = 1f
-            valueTo = 10f
-            stepSize = 1f
-        }
-
-        cellularFieldFragmentLifecycle.coroutineScope.launch {
-            cellularFieldFragmentLifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                cellularFieldFragmentViewModel.simulationFrequencyScale.onEach { scaleFactor ->
-                    cellularFieldController.scaleOffRenderProcessorFrequency(scaleFactor.toFloat())
-                }.launchIn(this)
-            }
-        }
-    }
+class ControlPane(private val binding: SimulationContextPanelControlPaneBinding) {
 
     fun setupPlayPauseButton(
         cellularFieldFragmentViewModel: CellularFieldFragmentViewModel,
-        cellularFieldController: CellularFieldController,
-        cellularFieldFragmentLifecycle: Lifecycle
+        cellularFieldController: CellularFieldController
     ) = with(binding.playPauseButton) {
         setOnClickListener {
             val simId = cellularFieldFragmentViewModel.selectedSimulation.value?.id
             val simulationRuntimeController = cellularFieldController.simulationRuntimeController
             if (simId == null || simulationRuntimeController == null) return@setOnClickListener
-            cellularFieldFragmentLifecycle.coroutineScope.launch {
-                val isActive = simulationRuntimeController.isActive(simId)
+            cellularFieldController.coroutineScope?.launch {
+                val isActive = simulationRuntimeController.isActive(simId) ?: return@launch
                 if (isActive) {
                     simulationRuntimeController.stop(simId)
-                    updatePlayPauseIcon(play = true)
+                    withContext(Dispatchers.Main) { updatePlayPauseIcon(play = true) }
                 } else {
                     simulationRuntimeController.start(simId, CellularFieldController.DEFAULT_TILE_SIZE)
-                    updatePlayPauseIcon(play = false)
+                    withContext(Dispatchers.Main) { updatePlayPauseIcon(play = false) }
                 }
             }
         }
@@ -86,10 +56,10 @@ class SimulationControlPane(private val binding: TopPanelSimulationControlPaneBi
         cellularFieldFragmentViewModel: CellularFieldFragmentViewModel,
     ) = with(binding.showDetailStatisticsPaneButton) {
         setOnClickListener {
-            if (cellularFieldFragmentViewModel.isDetailStatisticPaneOpen.value) {
+            if (cellularFieldFragmentViewModel.isStatisticPaneOpen.value) {
                 cellularFieldFragmentViewModel.closeDetailsStatisticsPane()
             } else {
-                cellularFieldFragmentViewModel.openDetailsStatisticsPane()
+                cellularFieldFragmentViewModel.openStatisticsPane()
             }
         }
     }

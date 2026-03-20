@@ -1,14 +1,13 @@
-package com.calmperson.cellular_field_fragment.top_panel
+package com.calmperson.cellular_field_fragment.simulation_context_panel
 
 import android.graphics.Color
 import android.util.TypedValue
 import androidx.core.content.res.ResourcesCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.coroutineScope
 import com.calmperson.cellular_field_fragment.CellularFieldController
 import com.calmperson.cellular_field_fragment.CellularFieldFragmentViewModel
 import com.calmperson.cellular_field_fragment.R
-import com.calmperson.cellular_field_fragment.databinding.TopPanelDetailStatisticsPaneBinding
+import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelStatisticsPaneBinding
+import com.calmperson.simulation.api.statistics.SimulationStatisticsData
 import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.components.YAxis
@@ -17,9 +16,18 @@ import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.interfaces.datasets.IBarDataSet
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class DetailStatisticPane(private val binding: TopPanelDetailStatisticsPaneBinding) {
+class StatisticPane(private val binding: SimulationContextPanelStatisticsPaneBinding) {
+
+    fun update(statistics: SimulationStatisticsData) {
+        binding.generationNumber = statistics.genNumber.toString()
+        binding.lastGenerationTime = "${statistics.lastGenDuration}ms"
+        binding.averageGenerationTime = "${statistics.averageGenDuration}ms"
+        binding.generationsPerSecond = statistics.generationsPerSecond.toString()
+    }
 
     fun updateChartData(data: List<Pair<Int, Color>>) = with(binding.barChart) {
         val labels = mutableListOf<String>()
@@ -40,11 +48,10 @@ class DetailStatisticPane(private val binding: TopPanelDetailStatisticsPaneBindi
 
     fun setup(
         cellularFieldFragmentViewModel: CellularFieldFragmentViewModel,
-        cellularFieldController: CellularFieldController,
-        cellularFieldFragmentLifecycle: Lifecycle
-    ) = with(binding.root) {
+        cellularFieldController: CellularFieldController
+    ) = with(binding.barChartContainer) {
         setOnRefreshListener {
-            cellularFieldFragmentLifecycle.coroutineScope.launch {
+            cellularFieldController.coroutineScope?.launch {
                 cellularFieldFragmentViewModel.selectedSimulation.value?.id?.let { id ->
                     val count = IntArray(256)
                     cellularFieldController.requestByteBuffer(id)?.forEach {
@@ -52,7 +59,7 @@ class DetailStatisticPane(private val binding: TopPanelDetailStatisticsPaneBindi
                     }
                     val colors = cellularFieldController.getCellStateColorTable(id) ?: return@launch
                     val data = count.mapIndexed { index, value -> Pair(value, colors[index]) }
-                    updateChartData(data)
+                    withContext(Dispatchers.Main) { updateChartData(data) }
                 }
                 isRefreshing = false
             }
