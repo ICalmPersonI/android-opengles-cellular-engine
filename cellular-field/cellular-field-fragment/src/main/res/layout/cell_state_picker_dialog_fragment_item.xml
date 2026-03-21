@@ -13,6 +13,6 @@
         android:fontFamily="@font/jost_medium"
         android:gravity="center"
         android:text=""
-        android:textSize="20sp" />
+        android:textSize="@dimen/text_headline_small" />
 
 </com.google.android.material.card.MaterialCardView>

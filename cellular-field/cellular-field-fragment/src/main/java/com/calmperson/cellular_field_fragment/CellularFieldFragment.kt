@@ -17,7 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
-import com.calmperson.cellular_field_fragment.simulation_context_panel.PanelController
+import com.calmperson.cellular_field_fragment.simulation_context_panel.SimulationContextPanelController
 import com.calmperson.factory.api.CellularEngineFactory
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +51,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     }
 
     private lateinit var binding: CellularFieldFragmentBinding
-    private lateinit var simulationContextPanelController: PanelController
+    private lateinit var simulationContextPanelController: SimulationContextPanelController
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun onCreateView(
@@ -62,8 +62,8 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         binding = CellularFieldFragmentBinding.inflate(inflater, container, false)
         binding.surfaceView.holder?.addCallback(this)
 
-        simulationContextPanelController = PanelController(
-            binding = binding.topPanel,
+        simulationContextPanelController = SimulationContextPanelController(
+            binding = binding,
             cellularFieldFragmentViewModel = viewModel,
             cellularFieldController = controller
         )
@@ -101,15 +101,14 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                 val cellStateId = viewModel.selectedCellStateId.value.toUByte()
                 val color = spatialGridInstance.cellStateColorTable.getColor(cellStateId)
                 withContext(Dispatchers.Main) {
-                    simulationContextPanelController.simulationNamePane.setSimulationId(simulation.id)
-                    simulationContextPanelController.simulationNamePane.setSimulationName(simulation.toString())
-                    simulationContextPanelController.controlPane.updatePlayPauseIcon(play = !isActive)
+                    simulationContextPanelController.simulationNamePanel.setSimulationName(simulation.toString())
+                    simulationContextPanelController.controlPanel.updatePlayPauseIcon(play = !isActive)
                     val androidColor = Color.valueOf(color.r, color.g, color.b, color.a).toArgb()
-                    simulationContextPanelController.drawModePane.setSelectedStateId(cellStateId.toInt(), androidColor)
+                    simulationContextPanelController.drawModePanel.setSelectedStateId(cellStateId.toInt(), androidColor)
                 }
             }.filterNotNull().flatMapLatest { simulation ->
                 simulation.statisticsBroadcast.flow.sample(100.milliseconds)
-            }.onEach(simulationContextPanelController.statisticPane::update).launchIn(this)
+            }.onEach(simulationContextPanelController.statisticPanel::update).launchIn(this)
         }
     }
 
@@ -120,7 +119,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                 val spatialGridInstance = controller.getSpatialGrid(simulation.id) ?: return@onEach
                 val color = spatialGridInstance.cellStateColorTable.getColor(cellStateId.toUByte())
                 val androidColor = Color.valueOf(color.r, color.g, color.b, color.a).toArgb()
-                simulationContextPanelController.drawModePane.setSelectedStateId(cellStateId, androidColor)
+                simulationContextPanelController.drawModePanel.setSelectedStateId(cellStateId, androidColor)
             }.launchIn(this)
         }
     }
@@ -131,9 +130,9 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.isSimulationContextPanelOpen.onEach { isOpen ->
                     if (isOpen) {
-                        simulationContextPanelController.openPanel(resources.configuration)
+                        simulationContextPanelController.openPanel()
                     } else {
-                        simulationContextPanelController.closePanel(resources.configuration)
+                        simulationContextPanelController.closePanel()
                     }
                 }.launchIn(this)
             }

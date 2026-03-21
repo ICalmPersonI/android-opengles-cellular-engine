@@ -14,7 +14,9 @@
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
-
+        android:background="@color/cardview_light_background"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
         android:layout_width="wrap_content"
         android:layout_height="match_parent">
 

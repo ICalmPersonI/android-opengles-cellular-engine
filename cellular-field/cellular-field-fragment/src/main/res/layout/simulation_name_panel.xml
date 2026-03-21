@@ -1,31 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:app="http://schemas.android.com/apk/res-auto">
+
     <data>
         <variable
             name="simulationName"
-            type="java.lang.String" />
-        <variable
-            name="simulationId"
             type="java.lang.String" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:background="@color/cardview_light_background">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/simulation_name_text_view"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:ellipsize="end"
             android:fontFamily="@font/jost_medium"
-            android:gravity="center_vertical"
-            android:text='@{"Id: " + simulationId}'
+            android:gravity="center|start"
+            android:maxEms="10"
+            android:maxLines="1"
+            android:text="@{simulationName}"
             android:textAlignment="gravity"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_title_medium"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

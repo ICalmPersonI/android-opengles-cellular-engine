@@ -1,12 +1,14 @@
 package com.calmperson.cellular_field_fragment.simulation_context_panel
 
+import android.content.res.Resources
 import android.graphics.Color
 import android.util.TypedValue
+import androidx.annotation.DimenRes
 import androidx.core.content.res.ResourcesCompat
 import com.calmperson.cellular_field_fragment.CellularFieldController
 import com.calmperson.cellular_field_fragment.CellularFieldFragmentViewModel
 import com.calmperson.cellular_field_fragment.R
-import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelStatisticsPaneBinding
+import com.calmperson.cellular_field_fragment.databinding.StatisticsPanelBinding
 import com.calmperson.simulation.api.statistics.SimulationStatisticsData
 import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.components.XAxis
@@ -20,7 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class StatisticPane(private val binding: SimulationContextPanelStatisticsPaneBinding) {
+class StatisticPanel(private val binding: StatisticsPanelBinding) {
 
     fun update(statistics: SimulationStatisticsData) {
         binding.generationNumber = statistics.genNumber.toString()
@@ -106,9 +108,9 @@ class StatisticPane(private val binding: SimulationContextPanelStatisticsPaneBin
 
     fun configBarChart() = with(binding.barChart) {
         val font = ResourcesCompat.getFont(context, R.font.jost_medium)
-        val fontSize = 20f//context.getDimenInDp(R.dimen.fragment_statistics_chart_font_size)
+        val fontSize = context.resources.asSp(R.dimen.text_label)
         val fontColor = TypedValue()
-        val gridLineWidth = 2f//resources.getDimension(R.dimen.fragment_chart_grid_line_width)
+        val gridLineWidth = 1f
         val gridLineColor = TypedValue()
 
         context.theme.resolveAttribute(
@@ -172,7 +174,7 @@ class StatisticPane(private val binding: SimulationContextPanelStatisticsPaneBin
             true,
         )
         set.barBorderColor = borderColor.data
-        set.barBorderWidth = 0.1f//resources.getDimension()
+        set.barBorderWidth = 0.1f
 
         val dataSets = ArrayList<IBarDataSet>()
         dataSets.add(set)
@@ -180,7 +182,7 @@ class StatisticPane(private val binding: SimulationContextPanelStatisticsPaneBin
         val data = BarData(dataSets)
 
         val font = ResourcesCompat.getFont(context, R.font.jost_regular)
-        val fontSize = 10f//context.getDimenInDp(R.dimen.)
+        val fontSize = context.resources.asSp(R.dimen.text_label)
         data.setValueTypeface(font)
         data.setValueTextSize(fontSize)
 
@@ -190,5 +192,12 @@ class StatisticPane(private val binding: SimulationContextPanelStatisticsPaneBin
         this.data.notifyDataChanged()
         this.notifyDataSetChanged()
     }
+
+    private fun Resources.asSp(@DimenRes id: Int): Float {
+        val px = getDimension(id)
+        val scaledDensity = displayMetrics.scaledDensity
+        return px / scaledDensity
+    }
+
 
 }

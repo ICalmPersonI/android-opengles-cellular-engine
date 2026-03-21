@@ -4,12 +4,12 @@ import androidx.core.content.res.ResourcesCompat
 import com.calmperson.cellular_field_fragment.CellularFieldController
 import com.calmperson.cellular_field_fragment.CellularFieldFragmentViewModel
 import com.calmperson.cellular_field_fragment.R
-import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelControlPaneBinding
+import com.calmperson.cellular_field_fragment.databinding.ControlPanelBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class ControlPane(private val binding: SimulationContextPanelControlPaneBinding) {
+class ControlPanel(private val binding: ControlPanelBinding) {
 
     fun setupPlayPauseButton(
         cellularFieldFragmentViewModel: CellularFieldFragmentViewModel,
@@ -52,9 +52,9 @@ class ControlPane(private val binding: SimulationContextPanelControlPaneBinding)
         }
     }
 
-    fun setupShowDetailStatisticsPaneButton(
+    fun setupShowStatisticsPaneButton(
         cellularFieldFragmentViewModel: CellularFieldFragmentViewModel,
-    ) = with(binding.showDetailStatisticsPaneButton) {
+    ) = with(binding.showStatisticsPaneButton) {
         setOnClickListener {
             if (cellularFieldFragmentViewModel.isStatisticPaneOpen.value) {
                 cellularFieldFragmentViewModel.closeDetailsStatisticsPane()

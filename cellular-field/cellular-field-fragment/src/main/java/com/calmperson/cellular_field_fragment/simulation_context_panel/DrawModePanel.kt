@@ -4,9 +4,9 @@ import androidx.fragment.app.findFragment
 import com.calmperson.cellular_field_fragment.CellularFieldFragment
 import com.calmperson.cellular_field_fragment.CellularFieldFragmentViewModel
 import com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePickerDialogFragment
-import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelDrawModePaneBinding
+import com.calmperson.cellular_field_fragment.databinding.DrawModePanelBinding
 
-class DrawModePane(private val binding: SimulationContextPanelDrawModePaneBinding) {
+class DrawModePanel(private val binding: DrawModePanelBinding) {
 
     fun setup(viewModel: CellularFieldFragmentViewModel) {
         binding.cellStateId.root.setOnClickListener { v ->
