@@ -25,47 +25,47 @@
     <include
         android:id="@+id/statistics_panel"
         layout="@layout/statistics_panel"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="0dp"
         android:clickable="true"
         android:focusable="true"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHeight_percent="0.6"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/simulation_name_panel" />
+        app:layout_constraintTop_toBottomOf="@id/control_panel" />
 
     <include
-        android:id="@+id/draw_mode_panel"
-        layout="@layout/draw_mode_panel"
-        android:layout_width="match_parent"
+        android:id="@+id/action_panel"
+        layout="@layout/action_panel"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:clickable="true"
         android:focusable="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/statistics_panel" />
+        app:layout_constraintTop_toBottomOf="@id/control_panel" />
 
     <include
         android:id="@+id/simulation_name_panel"
-        layout="@layout/simulation_name_panel"
-        android:layout_width="match_parent"
+        layout="@layout/name_panel"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:clickable="true"
         android:focusable="true"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent" />
 
     <include
         android:id="@+id/control_panel"
         layout="@layout/control_panel"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="@dimen/clickable_item_default_size"
         android:clickable="true"
         android:focusable="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/draw_mode_panel" />
+        app:layout_constraintTop_toBottomOf="@id/simulation_name_panel" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

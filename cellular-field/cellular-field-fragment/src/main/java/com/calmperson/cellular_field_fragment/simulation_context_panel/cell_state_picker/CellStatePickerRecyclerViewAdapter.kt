@@ -1,18 +1,18 @@
-package com.calmperson.cellular_field_fragment.cell_state_picker
+package com.calmperson.cellular_field_fragment.simulation_context_panel.cell_state_picker
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.calmperson.cellular_field_fragment.databinding.CellStatePickerDialogFragmentItemBinding
+import com.calmperson.cellular_field_fragment.databinding.CellStatePickerPanelItemBinding
 
 class CellStatePickerRecyclerViewAdapter(
     private val onItemClick: (CellStatePickerRecyclerViewItem) -> Unit
 ) : ListAdapter<CellStatePickerRecyclerViewItem, CellStatePickerRecyclerViewAdapter.ViewHolder>(DiffCallback()) {
 
     class ViewHolder(
-        private val binding: CellStatePickerDialogFragmentItemBinding,
+        private val binding: CellStatePickerPanelItemBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: CellStatePickerRecyclerViewItem, onItemClick: (CellStatePickerRecyclerViewItem) -> Unit) {
@@ -40,7 +40,7 @@ class CellStatePickerRecyclerViewAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val binding = CellStatePickerDialogFragmentItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        val binding = CellStatePickerPanelItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return ViewHolder(binding)
     }
 

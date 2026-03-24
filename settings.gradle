@@ -27,6 +27,8 @@ rootProject.name = "CellularAutomaton"
 
 include ':app'
 
+include ':typography'
+
 include ':cellular-field:cellular-field-fragment'
 
 include ':cellular-field:simulation:impl'

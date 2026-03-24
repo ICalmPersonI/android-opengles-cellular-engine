@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="cell_state_picker_recycler_view_item_width">60dp</dimen>
+
+    <dimen name="padding_10dp">10dp</dimen>
+    <dimen name="margin_10dp">10dp</dimen>
+    <dimen name="margin_5dp">5dp</dimen>
+
+    <dimen name="action_panel_icon_size">30dp</dimen>
+    <dimen name="clickable_item_default_size">60dp</dimen>
+
+    <dimen name="card_view_corner_radius">10dp</dimen>
+    <dimen name="card_view_stroke_width">2dp</dimen>
+
+    <dimen name="slider_thumb_radius">5dp</dimen>
+    <dimen name="slider_thumb_width">35dp</dimen>
+    <dimen name="slider_thumb_height">35dp</dimen>
 
     <!-- Font sizes -->
 

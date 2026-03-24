@@ -17,7 +17,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
-import com.calmperson.cellular_field_fragment.simulation_context_panel.SimulationContextPanelController
+import com.calmperson.cellular_field_fragment.simulation_context_panel.action_panel.ActionPanelController
+import com.calmperson.cellular_field_fragment.simulation_context_panel.control_panel.ControlPanelController
+import com.calmperson.cellular_field_fragment.simulation_context_panel.panels_controller.SimulationContextPanelPanelsMediator
+import com.calmperson.cellular_field_fragment.simulation_context_panel.panels_controller.SimulationContextPanelPanelsController
+import com.calmperson.cellular_field_fragment.simulation_context_panel.statistics_panel.StatisticsPanelController
 import com.calmperson.factory.api.CellularEngineFactory
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -45,13 +49,17 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     lateinit var cellularEngineFactory: CellularEngineFactory
 
     private val viewModel: CellularFieldFragmentViewModel by viewModels()
+    private val simulationContextPanelPanelsController: SimulationContextPanelPanelsController by viewModels()
 
     private val controller: CellularFieldController by lazy {
         CellularFieldController(viewModel, cellularEngineFactory)
     }
 
     private lateinit var binding: CellularFieldFragmentBinding
-    private lateinit var simulationContextPanelController: SimulationContextPanelController
+    private lateinit var simulationContextPanelPanelsMediator: SimulationContextPanelPanelsMediator
+    private lateinit var controlPanelController: ControlPanelController
+    private lateinit var actionPanelController: ActionPanelController
+    private lateinit var statisticsPanelController: StatisticsPanelController
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun onCreateView(
@@ -62,16 +70,31 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         binding = CellularFieldFragmentBinding.inflate(inflater, container, false)
         binding.surfaceView.holder?.addCallback(this)
 
-        simulationContextPanelController = SimulationContextPanelController(
+        simulationContextPanelPanelsMediator = SimulationContextPanelPanelsMediator(
             binding = binding,
+            fragment = this,
             cellularFieldFragmentViewModel = viewModel,
+        )
+
+        controlPanelController = ControlPanelController(
+            binding = binding.controlPanel,
+            simulationContextPanelPanelsController = simulationContextPanelPanelsController
+        )
+        actionPanelController = ActionPanelController(
+            binding = binding.actionPanel,
+            fragmentViewModel = viewModel,
+            simulationContextPanelPanelsController = simulationContextPanelPanelsController,
             cellularFieldController = controller
         )
-        simulationContextPanelController.setup()
+        statisticsPanelController = StatisticsPanelController(
+            binding = binding.statisticsPanel,
+            viewModel = viewModel,
+            controller = controller
+        )
 
-        observeIsSimulationContextPanelOpen()
-        observeIsEnabledDrawMode()
-        observeIsDetailStatisticsPaneOpen()
+        binding.actionPanel.drawModePanel.cellBrushSize = viewModel.cellBrushSize
+
+        observeCellBrushSize()
 
         return binding.root
     }
@@ -101,14 +124,14 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                 val cellStateId = viewModel.selectedCellStateId.value.toUByte()
                 val color = spatialGridInstance.cellStateColorTable.getColor(cellStateId)
                 withContext(Dispatchers.Main) {
-                    simulationContextPanelController.simulationNamePanel.setSimulationName(simulation.toString())
-                    simulationContextPanelController.controlPanel.updatePlayPauseIcon(play = !isActive)
+                    binding.simulationNamePanel.setSimulationName(simulation.toString())
+                    actionPanelController.updatePlayPauseIcon(play = !isActive)
                     val androidColor = Color.valueOf(color.r, color.g, color.b, color.a).toArgb()
-                    simulationContextPanelController.drawModePanel.setSelectedStateId(cellStateId.toInt(), androidColor)
+                    actionPanelController.setSelectedStateId(cellStateId.toInt(), androidColor)
                 }
             }.filterNotNull().flatMapLatest { simulation ->
                 simulation.statisticsBroadcast.flow.sample(100.milliseconds)
-            }.onEach(simulationContextPanelController.statisticPanel::update).launchIn(this)
+            }.onEach(statisticsPanelController::updateSimpleStatistics).launchIn(this)
         }
     }
 
@@ -119,49 +142,20 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                 val spatialGridInstance = controller.getSpatialGrid(simulation.id) ?: return@onEach
                 val color = spatialGridInstance.cellStateColorTable.getColor(cellStateId.toUByte())
                 val androidColor = Color.valueOf(color.r, color.g, color.b, color.a).toArgb()
-                simulationContextPanelController.drawModePanel.setSelectedStateId(cellStateId, androidColor)
+                actionPanelController.setSelectedStateId(cellStateId.toInt(), androidColor)
             }.launchIn(this)
         }
     }
 
-
-    private fun observeIsSimulationContextPanelOpen() {
+    private fun observeCellBrushSize() {
         viewLifecycleOwner.lifecycle.coroutineScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.isSimulationContextPanelOpen.onEach { isOpen ->
-                    if (isOpen) {
-                        simulationContextPanelController.openPanel()
-                    } else {
-                        simulationContextPanelController.closePanel()
-                    }
-                }.launchIn(this)
-            }
-        }
-    }
-
-    private fun observeIsEnabledDrawMode() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.isDrawModeEnabled.onEach { isEnabled ->
-                    if (isEnabled) {
-                        simulationContextPanelController.showDrawModeSlidersPane()
-                    } else {
-                        simulationContextPanelController.hideDrawModeSlidersPane()
-                    }
-                }.launchIn(this)
-            }
-        }
-    }
-
-    private fun observeIsDetailStatisticsPaneOpen() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.isStatisticPaneOpen.onEach { isOpen ->
-                    if (isOpen) {
-                        simulationContextPanelController.showStatisticsPane()
-                    } else {
-                        simulationContextPanelController.hideStatisticsPane()
-                    }
+                viewModel.cellBrushSize.onEach { value ->
+                    val min = binding.actionPanel.drawModePanel.cellBrushSizeSlider.valueFrom - 1
+                    val max = binding.actionPanel.drawModePanel.cellBrushSizeSlider.valueTo
+                    val scaleFactor = ((value - min) / (max - min))
+                    binding.actionPanel.drawModePanel.cellBrushSizeSliderView.scaleX = scaleFactor
+                    binding.actionPanel.drawModePanel.cellBrushSizeSliderView.scaleY = scaleFactor
                 }.launchIn(this)
             }
         }

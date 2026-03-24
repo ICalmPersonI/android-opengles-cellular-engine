@@ -13,6 +13,8 @@ import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.render.api.RenderThread
 import com.calmperson.rule.Rule
 import com.calmperson.rule.RuleBuilder
+import com.calmperson.simulation.api.SimulationRuntimeController
+import com.calmperson.simulation.impl.SimulationRuntimeControllerImpl
 import com.calmperson.spatial_grid.api.InitialContent
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.SpatialGridManager
@@ -61,7 +63,7 @@ class CellularFieldController(
 
     private var renderThread: RenderThread? = null
 
-    private var _simulationRuntimeController: SimulationRuntimeController? = null
+    private var _simulationRuntimeController: SimulationRuntimeControllerImpl? = null
 
     private var _coroutineScope: CellularFieldControllerCoroutineScope? = null
 
@@ -90,7 +92,7 @@ class CellularFieldController(
             spatialGridBoundsManager = spatialGridBoundsManager!!
         )
 
-        _simulationRuntimeController = SimulationRuntimeController(
+        _simulationRuntimeController = SimulationRuntimeControllerImpl(
             offRenderProcessor = offRenderProcessor!!,
             spatialGridManager = spatialGridManager!!,
             simulationManager = viewModel.simulationManager

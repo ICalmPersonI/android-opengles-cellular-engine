@@ -6,10 +6,8 @@ import com.calmperson.simulation.api.Simulation
 import com.calmperson.simulation.api.SimulationManager
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 @HiltViewModel
@@ -21,13 +19,8 @@ class CellularFieldFragmentViewModel @Inject constructor(
         private val TAG = CellularFieldFragmentViewModel::class.simpleName
     }
 
-
     val cellBrushSize: MutableStateFlow<Int> = MutableStateFlow(1)
     val simulationFrequencyScale: MutableStateFlow<Int> = MutableStateFlow(1)
-
-    private val _isStatisticsPaneOpen: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val isStatisticPaneOpen: StateFlow<Boolean>
-        get() = _isStatisticsPaneOpen
 
     private val _selectedCellStateId: MutableStateFlow<Int> = MutableStateFlow(1)
     val selectedCellStateId: StateFlow<Int>
@@ -36,8 +29,6 @@ class CellularFieldFragmentViewModel @Inject constructor(
     private val _isDrawModeEnabled: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isDrawModeEnabled: StateFlow<Boolean>
         get() = _isDrawModeEnabled
-    val isSimulationContextPanelOpen: Flow<Boolean>
-        get() = _selectedSimulation.map { it != null }
 
     private val _selectedSimulation: MutableStateFlow<Simulation?> = MutableStateFlow(null)
     val selectedSimulation: StateFlow<Simulation?>
@@ -68,18 +59,9 @@ class CellularFieldFragmentViewModel @Inject constructor(
         _isDrawModeEnabled.value = false
     }
 
-    fun openStatisticsPane() {
-        _isStatisticsPaneOpen.value = true
-    }
-
-    fun closeDetailsStatisticsPane() {
-        _isStatisticsPaneOpen.value = false
-    }
-
     fun selectCellStateId(cellStateId: Int) {
         _selectedCellStateId.value = cellStateId
     }
-
 
     suspend fun getSimulation(id: Long): Simulation? {
         return simulationManager.get(id)
