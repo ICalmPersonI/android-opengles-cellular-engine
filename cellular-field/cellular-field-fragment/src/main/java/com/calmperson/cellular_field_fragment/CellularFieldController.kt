@@ -26,7 +26,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 class CellularFieldController(
-    private val viewModel: CellularFieldFragmentViewModel,
+    private val fragmentViewModel: CellularFieldFragmentViewModel,
+    private val viewStateViewModel: ViewStateViewModel,
     private val cellularEngineFactory: CellularEngineFactory,
 ) {
 
@@ -95,7 +96,7 @@ class CellularFieldController(
         _simulationRuntimeController = SimulationRuntimeControllerImpl(
             offRenderProcessor = offRenderProcessor!!,
             spatialGridManager = spatialGridManager!!,
-            simulationManager = viewModel.simulationManager
+            simulationManager = fragmentViewModel.simulationManager
         )
 
         runBlocking {
@@ -215,8 +216,8 @@ class CellularFieldController(
     }
 
     suspend fun putCells(x: Int, y: Int) {
-        val cellStateId = viewModel.selectedCellStateId.value.toUByte()
-        val radius = viewModel.cellBrushSize.value
+        val cellStateId = 1u.toUByte()//viewModel.selectedCellStateId.value.toUByte()
+        val radius = viewStateViewModel.cellBrushSize.value
 
         val tileX: Int = x shr DEFAULT_TILE_SIZE.log2
         val tileY: Int = y shr DEFAULT_TILE_SIZE.log2
@@ -293,16 +294,20 @@ class CellularFieldController(
         ).build() // Vote
 
         val simulationFactory: suspend (Int, Int, Int, Int, InitialContent, Rule) -> (Long) = { x, y, w, h, initialContent, rule ->
-            val id = viewModel.createSimulation(rule)
+            val id = fragmentViewModel.createSimulation(rule)
             createSpatialGrid(id, x, y, w, h, initialContent)
             val spatialGridInstance = spatialGridManager!!.get(id)!!
-            spatialGridInstance.cellStateColorTable.fillWithRandomColors()
+            spatialGridInstance.cellStateColorTable.fillWith(
+                start = Color.rgba8888ToColor(0x00afb9ff.toInt()),
+                end = Color.rgba8888ToColor(0x03045eff.toInt())
+            )
             spatialGridInstance.cellStateColorTable.edit(1u, Color.WHITE)
+            //spatialGridInstance.cellStateColorTable.edit(255u, Color.TRANSPARENT)
             id
         }
 
         val id1 = simulationFactory(0, 0, 2046, 2046, InitialContent.RANDOM, rule)
-        val simulation = viewModel.getSimulation(id1)!!
+        val simulation = fragmentViewModel.getSimulation(id1)!!
         /*
         simulation.statisticsBroadcast.subscribe { genNumber, currGenDur, avgGenDur ->
             Log.i(
@@ -316,11 +321,11 @@ class CellularFieldController(
          */
 
         val id2 = simulationFactory(0, 0, 2046, 2046, InitialContent.RANDOM, rule)
-        val id3 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
-        val id4 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
-        val id5 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
-        val id7 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
-        val id8 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
+        //val id3 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
+        //val id4 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
+        //val id5 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
+        //val id7 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
+        //val id8 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
 
 
 

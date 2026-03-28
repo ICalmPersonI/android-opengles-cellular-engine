@@ -1,28 +1,29 @@
 package com.calmperson.cellular_field_fragment
 
 import android.annotation.SuppressLint
-import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.GestureDetector
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.SurfaceHolder
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.MenuHost
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
-import androidx.lifecycle.repeatOnLifecycle
+import com.calmperson.cellular_field_fragment.celluar_field_context_panel.CellularFieldContextPanelController
+import com.calmperson.cellular_field_fragment.create_simulation_dialog_framgnet.CreateSimulationDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
-import com.calmperson.cellular_field_fragment.simulation_context_panel.action_panel.ActionPanelController
-import com.calmperson.cellular_field_fragment.simulation_context_panel.control_panel.ControlPanelController
-import com.calmperson.cellular_field_fragment.simulation_context_panel.panels_controller.SimulationContextPanelPanelsMediator
-import com.calmperson.cellular_field_fragment.simulation_context_panel.panels_controller.SimulationContextPanelPanelsController
-import com.calmperson.cellular_field_fragment.simulation_context_panel.statistics_panel.StatisticsPanelController
+import com.calmperson.cellular_field_fragment.simulation_context_panel.SimulationContextPanelController
 import com.calmperson.factory.api.CellularEngineFactory
+import com.google.android.material.sidesheet.SideSheetDialog
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -49,17 +50,18 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     lateinit var cellularEngineFactory: CellularEngineFactory
 
     private val viewModel: CellularFieldFragmentViewModel by viewModels()
-    private val simulationContextPanelPanelsController: SimulationContextPanelPanelsController by viewModels()
+    private val viewStateViewModel: ViewStateViewModel by viewModels()
+
+    private lateinit var fieldNavigationSideSheetDialog: SideSheetDialog
 
     private val controller: CellularFieldController by lazy {
-        CellularFieldController(viewModel, cellularEngineFactory)
+        CellularFieldController(viewModel, viewStateViewModel, cellularEngineFactory)
     }
 
     private lateinit var binding: CellularFieldFragmentBinding
-    private lateinit var simulationContextPanelPanelsMediator: SimulationContextPanelPanelsMediator
-    private lateinit var controlPanelController: ControlPanelController
-    private lateinit var actionPanelController: ActionPanelController
-    private lateinit var statisticsPanelController: StatisticsPanelController
+    private lateinit var simulationContextPanelController: SimulationContextPanelController
+    private lateinit var cellularFieldContextPanelController: CellularFieldContextPanelController
+    private lateinit var actionBarController: ActionBarController
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun onCreateView(
@@ -70,31 +72,32 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         binding = CellularFieldFragmentBinding.inflate(inflater, container, false)
         binding.surfaceView.holder?.addCallback(this)
 
-        simulationContextPanelPanelsMediator = SimulationContextPanelPanelsMediator(
-            binding = binding,
+        simulationContextPanelController = SimulationContextPanelController(
             fragment = this,
-            cellularFieldFragmentViewModel = viewModel,
-        )
-
-        controlPanelController = ControlPanelController(
-            binding = binding.controlPanel,
-            simulationContextPanelPanelsController = simulationContextPanelPanelsController
-        )
-        actionPanelController = ActionPanelController(
-            binding = binding.actionPanel,
+            binding = binding.simulationContextPanel,
+            cellularFieldController = controller,
             fragmentViewModel = viewModel,
-            simulationContextPanelPanelsController = simulationContextPanelPanelsController,
-            cellularFieldController = controller
+            viewStateViewModel = viewStateViewModel
         )
-        statisticsPanelController = StatisticsPanelController(
-            binding = binding.statisticsPanel,
-            viewModel = viewModel,
-            controller = controller
+        cellularFieldContextPanelController = CellularFieldContextPanelController(
+            fragment = this,
+            binding = binding.cellularFieldContextPanel,
+            cellularFieldController = controller,
+            fragmentViewModel = viewModel,
+            viewStateViewModel = viewStateViewModel
+        )
+        actionBarController = ActionBarController(
+            fragment = this,
+            binding = binding.actionBar,
+            cellularFieldController = controller,
+            fragmentViewModel = viewModel,
+            viewStateViewModel = viewStateViewModel
         )
 
-        binding.actionPanel.drawModePanel.cellBrushSize = viewModel.cellBrushSize
+        fieldNavigationSideSheetDialog = SideSheetDialog(requireContext())
+        fieldNavigationSideSheetDialog.setContentView(R.layout.cellular_field_navigation_side_sheet_dialog)
 
-        observeCellBrushSize()
+        setupMenu()
 
         return binding.root
     }
@@ -104,7 +107,6 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         controller.onSurfaceCreated(holder)
         binding.surfaceView.setOnTouchListener(this)
         observeSelectedSimulation()
-        observeSelectedStateId()
     }
 
     override fun surfaceDestroyed(p0: SurfaceHolder) {
@@ -119,47 +121,64 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     private fun observeSelectedSimulation() {
         controller.coroutineScope?.launch {
             viewModel.selectedSimulation.filterNotNull().onEach { simulation ->
-                val spatialGridInstance = controller.getSpatialGrid(simulation.id) ?: return@onEach
                 val isActive = controller.simulationRuntimeController?.isActive(simulation.id) ?: false
-                val cellStateId = viewModel.selectedCellStateId.value.toUByte()
-                val color = spatialGridInstance.cellStateColorTable.getColor(cellStateId)
                 withContext(Dispatchers.Main) {
-                    binding.simulationNamePanel.setSimulationName(simulation.toString())
-                    actionPanelController.updatePlayPauseIcon(play = !isActive)
-                    val androidColor = Color.valueOf(color.r, color.g, color.b, color.a).toArgb()
-                    actionPanelController.setSelectedStateId(cellStateId.toInt(), androidColor)
+                    actionBarController.updatePlayPauseIcon(play = !isActive)
                 }
             }.filterNotNull().flatMapLatest { simulation ->
                 simulation.statisticsBroadcast.flow.sample(100.milliseconds)
-            }.onEach(statisticsPanelController::updateSimpleStatistics).launchIn(this)
+            }.onEach(simulationContextPanelController.statisticsPageController::updateSimpleStatistics).launchIn(this)
         }
     }
 
-    private fun observeSelectedStateId() {
-        controller.coroutineScope?.launch {
-            viewModel.selectedCellStateId.onEach { cellStateId ->
-                val simulation = viewModel.selectedSimulation.value ?: return@onEach
-                val spatialGridInstance = controller.getSpatialGrid(simulation.id) ?: return@onEach
-                val color = spatialGridInstance.cellStateColorTable.getColor(cellStateId.toUByte())
-                val androidColor = Color.valueOf(color.r, color.g, color.b, color.a).toArgb()
-                actionPanelController.setSelectedStateId(cellStateId.toInt(), androidColor)
-            }.launchIn(this)
-        }
-    }
+    private fun setupMenu() {
+        val menuHost: MenuHost = requireActivity()
+        menuHost.addMenuProvider(object : MenuProvider {
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                menu.clear()
 
-    private fun observeCellBrushSize() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.cellBrushSize.onEach { value ->
-                    val min = binding.actionPanel.drawModePanel.cellBrushSizeSlider.valueFrom - 1
-                    val max = binding.actionPanel.drawModePanel.cellBrushSizeSlider.valueTo
-                    val scaleFactor = ((value - min) / (max - min))
-                    binding.actionPanel.drawModePanel.cellBrushSizeSliderView.scaleX = scaleFactor
-                    binding.actionPanel.drawModePanel.cellBrushSizeSliderView.scaleY = scaleFactor
-                }.launchIn(this)
+                val drawItem = menu.add("Draw")
+                drawItem.setIcon(R.drawable.pencil_draw)
+                drawItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+                drawItem.setOnMenuItemClickListener {
+                    if (viewModel.isDrawModeEnabled.value) {
+                        viewModel.disableDrawMode()
+                    } else {
+                        viewModel.enableDrawMode()
+                    }
+                    true
+                }
+
+                val settingsItem = menu.add("Settings")
+                settingsItem.setIcon(R.drawable.settings)
+                settingsItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+                settingsItem.setOnMenuItemClickListener {
+                    if (viewStateViewModel.isSettingsPanelOpen.value) {
+                        viewStateViewModel.closeSettingsPanel()
+                    } else {
+                        viewStateViewModel.openSettingsPanel()
+                    }
+                    true
+                }
+
+                val navigationItem = menu.add("Navigation")
+                navigationItem.setIcon(R.drawable.compass)
+                navigationItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+                navigationItem.setOnMenuItemClickListener {
+                    if (fieldNavigationSideSheetDialog.isShowing) return@setOnMenuItemClickListener true
+                    fieldNavigationSideSheetDialog.show()
+                    true
+                }
             }
-        }
+
+            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                return true
+            }
+
+        })
     }
+
+
 
     private var draggedSimulationId: Long? = null
 
@@ -198,13 +217,14 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                 override fun onSingleTapUp(e: MotionEvent): Boolean {
                     controller.coroutineScope?.launch {
                         val (x, y) = controller.screenToWorld(e.x, e.y) ?: return@launch
-                        val sp = controller.getSpatialGridAt(x.toInt(), y.toInt()) ?: return@launch
+                        val sp = controller.getSpatialGridAt(x.toInt(), y.toInt()) ?: run {
+                            openCreateSimulationDialogFragment()
+                            return@launch
+                        }
                         if (viewModel.selectedSimulation.value == null || viewModel.selectedSimulation.value!!.id != sp.id) {
                             viewModel.selectSimulation(sp.id)
-                            viewModel.selectSpatialGrid(sp)
                         } else {
                             viewModel.selectSimulation(null)
-                            viewModel.selectSpatialGrid(null)
                         }
                     }
                     return true
@@ -279,6 +299,12 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         gestureDetector.onTouchEvent(event)
 
         return true
+    }
+
+
+    private fun openCreateSimulationDialogFragment() {
+        val dialog = CreateSimulationDialogFragment()
+        dialog.show(parentFragmentManager, CreateSimulationDialogFragment::class.simpleName)
     }
 
 }

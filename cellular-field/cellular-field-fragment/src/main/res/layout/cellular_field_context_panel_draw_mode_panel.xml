@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+
+        <variable
+            name="cellBrushSize"
+            type="kotlinx.coroutines.flow.MutableStateFlow&lt;Integer>" />
+
+        <variable
+            name="cellBrushStateId"
+            type="kotlinx.coroutines.flow.MutableStateFlow&lt;Integer>" />
+
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/padding_10dp"
+        android:paddingEnd="@dimen/padding_10dp"
+        android:paddingBottom="@dimen/padding_10dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="@color/cardview_light_background">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cell_brush_size_slider_view_container"
+            android:layout_width="@dimen/clickable_item_default_size"
+            android:layout_height="@dimen/clickable_item_default_size"
+            app:strokeWidth="@dimen/card_view_stroke_width"
+            app:cardCornerRadius="@dimen/card_view_corner_radius"
+            app:layout_constraintBottom_toBottomOf="@id/cell_brush_size_slider"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/cell_brush_size_slider">
+
+            <View
+                android:id="@+id/cell_brush_size_slider_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/black" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/cell_brush_size_slider"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/clickable_item_default_size"
+            android:layout_marginStart="@dimen/margin_5dp"
+            android:layout_marginEnd="@dimen/margin_10dp"
+            app:thumbRadius="@dimen/slider_thumb_radius"
+            app:thumbWidth="@dimen/slider_thumb_width"
+            app:thumbHeight="@dimen/slider_thumb_height"
+            app:bindStateFlow="@{cellBrushSize}"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/cell_state_id"
+            app:layout_constraintStart_toEndOf="@id/cell_brush_size_slider_view_container"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <include
+            android:id="@+id/cell_state_id"
+            layout="@layout/cell_state_picker_panel_item"
+            android:layout_width="@dimen/clickable_item_default_size"
+            android:layout_height="@dimen/clickable_item_default_size"
+            app:layout_constraintBottom_toBottomOf="@id/cell_brush_size_slider"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/cell_brush_size_slider"
+            app:layout_constraintTop_toTopOf="@id/cell_brush_size_slider" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

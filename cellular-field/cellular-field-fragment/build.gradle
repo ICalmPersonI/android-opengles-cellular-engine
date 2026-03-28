@@ -46,6 +46,7 @@ kotlin {
 
 dependencies {
     implementation project(':typography')
+    implementation project(':toolbar-provider')
     implementation project(':cellular-engine:factory:api')
     implementation project(':cellular-engine:factory:impl')
     implementation project(':cellular-engine:rule')

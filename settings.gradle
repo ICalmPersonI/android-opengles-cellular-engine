@@ -26,9 +26,7 @@ dependencyResolutionManagement {
 rootProject.name = "CellularAutomaton"
 
 include ':app'
-
 include ':typography'
-
 include ':cellular-field:cellular-field-fragment'
 
 include ':cellular-field:simulation:impl'
@@ -91,3 +89,4 @@ project(':cellular-engine:local-storage:impl').projectDir = new File('cellular-e
 
 project(':cellular-engine:uint8-buffer:api').projectDir = new File('cellular-engine/uint8-buffer/api')
 project(':cellular-engine:uint8-buffer:impl').projectDir = new File('cellular-engine/uint8-buffer/impl')
+include ':toolbar-provider'

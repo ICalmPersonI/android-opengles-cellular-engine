@@ -12,11 +12,12 @@ import androidx.navigation.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
+import com.calmperson.toolbar_provider.ToolbarProvider
 import com.google.android.material.navigation.NavigationBarView
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-public class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), ToolbarProvider {
 
     private lateinit var toolbar: Toolbar
 
@@ -26,7 +27,7 @@ public class MainActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_main)
 
-        toolbar = findViewById<Toolbar>(R.id.toolbar)
+        toolbar = findViewById(R.id.toolbar)
 
         setSupportActionBar(toolbar)
 
@@ -48,7 +49,7 @@ public class MainActivity : AppCompatActivity() {
 
         navController.addOnDestinationChangedListener { nc, dst, _ ->
             when (dst.id) {
-                R.id.CellularFieldFragment -> toolbar.visibility = View.GONE
+                R.id.CellularFieldFragment -> { }
                 else -> toolbar.visibility = View.VISIBLE
             }
         }
@@ -56,6 +57,10 @@ public class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+    }
+
+    override fun getToolbar(): Toolbar {
+        return toolbar
     }
 
 }

@@ -28,4 +28,6 @@
 
     <color name="secondaryContainer">#A8DADC</color> <!-- Frosted Blue -->
     <color name="onSecondaryContainer">#000000</color>
+
+    <color name="transparent">#00000000</color>
 </resources>

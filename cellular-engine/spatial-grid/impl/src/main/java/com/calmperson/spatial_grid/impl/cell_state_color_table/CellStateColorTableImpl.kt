@@ -35,6 +35,20 @@ internal class CellStateColorTableImpl() : CellStateColorTable {
         table = clone
     }
 
+    override fun fillWith(start: Color, end: Color) {
+        val clone = Array(CELL_COLORS_NUMBER) { i -> table[i].cpy() }
+
+        for (i in 0 until CELL_COLORS_NUMBER - 1) {
+            clone[i] = lerpColor(
+                c1 = start,
+                c2 = end,
+                t =  i.toFloat() / (CELL_COLORS_NUMBER - 1)
+            )
+        }
+
+        table = clone
+    }
+
     override fun fillWithRandomColors() {
         for (i in 0 until CELL_COLORS_NUMBER - 1) {
             val t: Float = i.toFloat() / (CELL_COLORS_NUMBER - 1)
@@ -73,6 +87,17 @@ internal class CellStateColorTableImpl() : CellStateColorTable {
         val byteBuffer = ByteBuffer.allocate(table.size * 4)
         table.forEach { byteBuffer.putInt(it.toIntBits()) }
         return byteBuffer.array()
+    }
+
+    private fun lerpColor(c1: Color, c2: Color, t: Float): Color {
+        val clampedT = t.coerceIn(0f, 1f)
+
+        return Color(
+            r = c1.r + (c2.r - c1.r) * clampedT,
+            g = c1.g + (c2.g - c1.g) * clampedT,
+            b = c1.b + (c2.b - c1.b) * clampedT,
+            a = c1.a + (c2.a - c1.a) * clampedT
+        )
     }
 
 }

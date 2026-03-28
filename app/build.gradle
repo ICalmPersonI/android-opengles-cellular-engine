@@ -48,6 +48,7 @@ kotlin {
 
 dependencies {
     implementation project(':typography')
+    implementation project(':toolbar-provider')
     implementation project(':cellular-field:cellular-field-fragment')
 
     implementation libs.androidx.core.ktx
