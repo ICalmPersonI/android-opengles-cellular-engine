@@ -213,15 +213,15 @@
                 android:id="@+id/cell_state_table_label_bottom_space"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
-                app:layout_constraintBottom_toTopOf="@id/cell_state_table"
+                app:layout_constraintBottom_toTopOf="@id/cell_state_picker"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHeight_percent="0.01"
                 app:layout_constraintStart_toStartOf="@id/right_guideline"
                 app:layout_constraintTop_toBottomOf="@id/gradient_slider_container" />
 
             <include
-                android:id="@+id/cell_state_table"
-                layout="@layout/cell_state_picker_panel"
+                android:id="@+id/cell_state_picker"
+                layout="@layout/cell_state_picker"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 app:layout_constraintBottom_toTopOf="@id/confirm_botton_top_space"

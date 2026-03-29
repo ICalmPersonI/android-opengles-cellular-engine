@@ -59,7 +59,7 @@
 
         <include
             android:id="@+id/cell_state_id"
-            layout="@layout/cell_state_picker_panel_item"
+            layout="@layout/cell_state_picker_item"
             android:layout_width="@dimen/clickable_item_default_size"
             android:layout_height="@dimen/clickable_item_default_size"
             app:layout_constraintBottom_toBottomOf="@id/cell_brush_size_slider"

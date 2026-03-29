@@ -18,6 +18,9 @@ class CellularFieldFragmentViewModel @Inject constructor(
         private val TAG = CellularFieldFragmentViewModel::class.simpleName
     }
 
+    val cellBrushSize: MutableStateFlow<Int> = MutableStateFlow(1)
+    val simulationFrequencyScale: MutableStateFlow<Int> = MutableStateFlow(1)
+
     private val _isDrawModeEnabled: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isDrawModeEnabled: StateFlow<Boolean>
         get() = _isDrawModeEnabled

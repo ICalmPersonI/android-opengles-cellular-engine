@@ -22,33 +22,33 @@
 
     </FrameLayout>
 
-    <include
-        android:id="@+id/simulation_context_panel"
-        layout="@layout/simulation_context_panel"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHeight_percent="0.6"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <include
-        android:id="@+id/cellular_field_context_panel"
-        layout="@layout/cellular_field_context_panel"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <include
-        android:id="@+id/action_bar"
-        layout="@layout/simulation_action_bar"
+    <com.calmperson.cellular_field_fragment.SimulationActionBar
+        android:id="@+id/simulation_action_bar"
         android:layout_width="wrap_content"
         android:layout_height="@dimen/clickable_item_default_size"
         android:layout_marginEnd="@dimen/margin_10dp"
         android:layout_marginBottom="@dimen/margin_10dp"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
+
+    <com.calmperson.cellular_field_fragment.simulation_context_panel.SimulationContextPanel
+        android:id="@+id/simulation_context_panel"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintHeight_percent="0.6"/>
+
+    <com.calmperson.cellular_field_fragment.celluar_field_context_panel.CellularFieldContextPanel
+        android:id="@+id/cellular_field_context_panel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

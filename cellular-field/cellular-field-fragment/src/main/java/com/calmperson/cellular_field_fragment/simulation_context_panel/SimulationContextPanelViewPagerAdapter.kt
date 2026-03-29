@@ -1,41 +1,26 @@
 package com.calmperson.cellular_field_fragment.simulation_context_panel
 
-import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import androidx.viewbinding.ViewBinding
-import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelEditPageBinding
-import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelInfoPageBinding
-import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelStatisticsPageBinding
-import com.calmperson.cellular_field_fragment.simulation_context_panel.edit_page.EditSimulationPageController
-import com.calmperson.cellular_field_fragment.simulation_context_panel.info_page.SimulationInfoPageController
-import com.calmperson.cellular_field_fragment.simulation_context_panel.statistics_page.SimulationStatisticsPageController
+import com.calmperson.cellular_field_fragment.simulation_context_panel.edit_page.EditSimulationPage
+import com.calmperson.cellular_field_fragment.simulation_context_panel.info_page.SimulationInfoPage
+import com.calmperson.cellular_field_fragment.simulation_context_panel.statistics_page.SimulationStatisticsPage
 
 class SimulationContextPanelViewPagerAdapter(
-    private val infoPageController: SimulationInfoPageController,
-    private val editPageController: EditSimulationPageController,
-    private val statisticsPageController: SimulationStatisticsPageController
+    private val infoPage: SimulationInfoPage,
+    private val editPage: EditSimulationPage,
+    private val statisticsPage: SimulationStatisticsPage
 ) : RecyclerView.Adapter<SimulationContextPanelViewPagerAdapter.PanelVH>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PanelVH {
-        val binding = when (viewType) {
-            0 -> SimulationContextPanelInfoPageBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            1 -> SimulationContextPanelEditPageBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            else -> SimulationContextPanelStatisticsPageBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        }
-        when (viewType) {
-            0 -> infoPageController.setup(
-                binding = binding as SimulationContextPanelInfoPageBinding
-            )
-            1 -> editPageController.setup(
-                binding = binding as SimulationContextPanelEditPageBinding
-            )
-            else -> statisticsPageController.setup(
-                binding = binding as SimulationContextPanelStatisticsPageBinding
-            )
+        val view = when (viewType) {
+            0 -> infoPage
+            1 -> editPage
+            else -> statisticsPage
         }
 
-        return PanelVH(binding)
+        return PanelVH(view)
     }
 
     override fun getItemCount() = 3
@@ -45,9 +30,5 @@ class SimulationContextPanelViewPagerAdapter(
     override fun onBindViewHolder(holder: PanelVH, position: Int) {
     }
 
-    class PanelVH(
-        private val binding: ViewBinding
-    ) : RecyclerView.ViewHolder(binding.root) {
-
-    }
+    class PanelVH(root: View) : RecyclerView.ViewHolder(root)
 }

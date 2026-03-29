@@ -27,7 +27,6 @@ import kotlinx.coroutines.runBlocking
 
 class CellularFieldController(
     private val fragmentViewModel: CellularFieldFragmentViewModel,
-    private val viewStateViewModel: ViewStateViewModel,
     private val cellularEngineFactory: CellularEngineFactory,
 ) {
 
@@ -217,7 +216,7 @@ class CellularFieldController(
 
     suspend fun putCells(x: Int, y: Int) {
         val cellStateId = 1u.toUByte()//viewModel.selectedCellStateId.value.toUByte()
-        val radius = viewStateViewModel.cellBrushSize.value
+        val radius = fragmentViewModel.cellBrushSize.value
 
         val tileX: Int = x shr DEFAULT_TILE_SIZE.log2
         val tileY: Int = y shr DEFAULT_TILE_SIZE.log2

@@ -5,6 +5,7 @@ import com.calmperson.api.gl.color.Color
 interface CellStateColorTable {
 
     companion object {
+        val STATES_NUMBER = UByte.MAX_VALUE.toInt() + 1
         const val EMPTY_CELL_COLOR_ID: UByte = 255u
     }
 
