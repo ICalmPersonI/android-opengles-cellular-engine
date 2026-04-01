@@ -1,20 +1,28 @@
-package com.calmperson.cellular_field_fragment.simulation_context_panel.edit_page
+package com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_framgnet
 
-import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.util.AttributeSet
+import android.os.Bundle
 import android.view.LayoutInflater
-import android.widget.FrameLayout
-import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelEditPageBinding
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.viewModels
+import com.calmperson.cellular_field_fragment.CellularFieldFragmentViewModel
+import com.calmperson.cellular_field_fragment.databinding.EditCreateSimulationDialogFragmentBinding
 import com.google.android.material.slider.RangeSlider
 
-class EditSimulationPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
+class EditCreateSimulationDialogFragment : DialogFragment() {
 
-    private val binding: SimulationContextPanelEditPageBinding = SimulationContextPanelEditPageBinding.inflate(LayoutInflater.from(context), this, true)
+    private val viewmodel: CellularFieldFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private lateinit var binding: EditCreateSimulationDialogFragmentBinding
 
-    init {
-        layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = EditCreateSimulationDialogFragmentBinding.inflate(inflater, container, false)
 
         with(binding) {
             gradientSlider.valueFrom = 0f
@@ -36,9 +44,18 @@ class EditSimulationPage @JvmOverloads constructor(context: Context, attrs: Attr
             }
 
         }
+
+        binding.confirmButton.setOnClickListener {
+
+        }
+        binding.cancelButton.setOnClickListener {
+            dismiss()
+        }
+
+        return binding.root
     }
 
-    private fun SimulationContextPanelEditPageBinding.applyBackgroundForGradientSlider(updateCellStatePicker: Boolean) {
+    private fun EditCreateSimulationDialogFragmentBinding.applyBackgroundForGradientSlider(updateCellStatePicker: Boolean) {
         val values = gradientSlider.values
         val startFraction = values[0]
         val endFraction   = values[1]

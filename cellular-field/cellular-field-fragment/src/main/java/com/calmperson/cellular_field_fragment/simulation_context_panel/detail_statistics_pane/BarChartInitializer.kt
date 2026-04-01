@@ -1,4 +1,4 @@
-package com.calmperson.cellular_field_fragment.simulation_context_panel.statistics_page
+package com.calmperson.cellular_field_fragment.simulation_context_panel.detail_statistics_pane
 
 import android.content.res.Resources
 import android.util.TypedValue

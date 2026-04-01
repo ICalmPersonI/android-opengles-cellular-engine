@@ -41,6 +41,19 @@
         app:iconPadding="0dp" />
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/draw_mode_button"
+        style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+        android:layout_width="@dimen/clickable_item_default_size"
+        android:layout_height="match_parent"
+        android:insetLeft="0dp"
+        android:insetTop="0dp"
+        android:insetRight="0dp"
+        android:insetBottom="0dp"
+        app:icon="@drawable/pencil_draw"
+        app:iconGravity="textStart"
+        app:iconPadding="0dp" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/step_forward_button"
         style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
         android:layout_width="@dimen/clickable_item_default_size"

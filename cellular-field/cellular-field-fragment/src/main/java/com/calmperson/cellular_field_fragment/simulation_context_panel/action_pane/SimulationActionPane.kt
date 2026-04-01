@@ -1,4 +1,4 @@
-package com.calmperson.cellular_field_fragment
+package com.calmperson.cellular_field_fragment.simulation_context_panel.action_pane
 
 import android.content.Context
 import android.util.AttributeSet
@@ -6,17 +6,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import androidx.core.content.res.ResourcesCompat
-import com.calmperson.cellular_field_fragment.databinding.SimulationActionBarBinding
+import com.calmperson.cellular_field_fragment.R
+import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelActionPaneBinding
 
-class SimulationActionBar @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
+class SimulationActionPane @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
 
-    private val binding = SimulationActionBarBinding.inflate(LayoutInflater.from(context), this, true)
-
-    init {
-    }
+    private val binding = SimulationContextPanelActionPaneBinding.inflate(LayoutInflater.from(context), this, true)
 
     fun setOnPausePlayButtonClickListener(listener: (View) -> Unit) {
         binding.playPauseButton.setOnClickListener(listener)
+    }
+
+    fun setOnDrawModeButtonClickListener(listener: (View) -> Unit) {
+        binding.drawModeButton.setOnClickListener(listener)
     }
 
     fun updatePlayPauseIcon(play: Boolean) = with(binding.playPauseButton) {

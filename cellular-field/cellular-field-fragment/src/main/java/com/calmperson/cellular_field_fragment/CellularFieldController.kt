@@ -215,8 +215,8 @@ class CellularFieldController(
     }
 
     suspend fun putCells(x: Int, y: Int) {
-        val cellStateId = 1u.toUByte()//viewModel.selectedCellStateId.value.toUByte()
-        val radius = fragmentViewModel.cellBrushSize.value
+        val cellStateId = fragmentViewModel.drawModeCellStatePickerValue.value.first.toUByte()
+        val radius = fragmentViewModel.drawModeCellBrushSize.value
 
         val tileX: Int = x shr DEFAULT_TILE_SIZE.log2
         val tileY: Int = y shr DEFAULT_TILE_SIZE.log2

@@ -1,9 +1,9 @@
 package com.calmperson.cellular_field_fragment.cell_state_picker
 
-import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.widget.RelativeLayout
 import androidx.recyclerview.widget.RecyclerView
-import com.calmperson.cellular_field_fragment.databinding.CellStatePickerItemBinding
+import com.calmperson.cellular_field_fragment.R
 
 class CellStatePickerRecyclerViewAdapter(
     private val items: List<CellStatePickerRecyclerViewItem>
@@ -11,13 +11,13 @@ class CellStatePickerRecyclerViewAdapter(
 
     private var onItemClick: (cellStateId: UByte) -> Unit = { }
     class ViewHolder(
-        private val binding: CellStatePickerItemBinding,
-    ) : RecyclerView.ViewHolder(binding.root) {
+        private val view: CellStatePickerItem,
+    ) : RecyclerView.ViewHolder(view) {
 
         fun bind(item: CellStatePickerRecyclerViewItem, onItemClick: (cellStateId: UByte) -> Unit) {
-            binding.cellStateIdTextView.text = item.stateId.toString()
-            binding.root.setCardBackgroundColor(item.color)
-            binding.root.setOnClickListener {
+            view.setValue(item.stateId.toInt())
+            view.setColor(item.color)
+            view.setOnClickListener {
                 onItemClick(item.stateId)
             }
         }
@@ -25,8 +25,15 @@ class CellStatePickerRecyclerViewAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val binding = CellStatePickerItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return ViewHolder(binding)
+        val view = CellStatePickerItem(parent.context).apply {
+            layoutParams = RelativeLayout.LayoutParams(
+                context.resources.getDimensionPixelSize(R.dimen.clickable_item_default_size),
+                context.resources.getDimensionPixelSize(R.dimen.clickable_item_default_size)
+            ).apply {
+                radius = context.resources.getDimension(R.dimen.card_view_corner_radius)
+            }
+        }
+        return ViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {

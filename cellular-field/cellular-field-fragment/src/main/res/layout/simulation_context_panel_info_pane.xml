@@ -17,14 +17,7 @@
             type="java.lang.String" />
     </data>
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/info_panel"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:padding="@dimen/padding_10dp"
-        android:background="@color/cardview_light_background"
-        android:clickable="true"
-        android:focusable="true">
+    <merge>
 
         <androidx.constraintlayout.widget.Guideline
             android:id="@+id/guideline"
@@ -46,5 +39,5 @@
             app:layout_constraintTop_toTopOf="parent" />
 
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </merge>
 </layout>
