@@ -1,29 +1,53 @@
 package com.calmperson.cellular_field_fragment.simulation_context_panel
 
 import android.content.Context
-import android.transition.AutoTransition
+import android.transition.ChangeBounds
+import android.transition.Fade
 import android.transition.TransitionManager
+import android.transition.TransitionSet
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.FrameLayout
-import androidx.core.transition.addListener
 import androidx.core.view.marginTop
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 
 class SimulationContextPanel @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
+
+    private val transitionSet = TransitionSet().apply {
+        addTransition(Fade())
+        addTransition(ChangeBounds())
+        ordering = TransitionSet.ORDERING_TOGETHER
+        duration = 600L
+    }
+
     private val binding = SimulationContextPanelBinding.inflate(LayoutInflater.from(context), this)
 
     val simpleStatisticsPane = binding.simpleStatisticsPane
     val detailStatisticsPane = binding.detailStatisticsPane
     val infoPane = binding.infoPane
-    val simulationActionBar = binding.simulationActionBar
+    val simulationActionPane = binding.simulationActionPane
     val drawModePane = binding.drawModePane
 
     init {
+        isClickable = true
+        isFocusable = true
+
         post {
             val behavior = BottomSheetBehavior.from(this)
             behavior.peekHeight = binding.peekPane.height + binding.peekPane.marginTop
+            binding.peekPane.addOnLayoutChangeListener { v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+                behavior.peekHeight = binding.peekPane.height + binding.peekPane.marginTop
+            }
+        }
+
+
+        drawModePane.setOnCellStateViewClickListener {
+            if (drawModePane.isCellStatePickerOpen) {
+                drawModePane.hideCellStatePicker(this)
+            } else {
+                drawModePane.showCellStatePicker(this)
+            }
         }
     }
 
@@ -39,31 +63,13 @@ class SimulationContextPanel @JvmOverloads constructor(context: Context, attrs: 
         behavior.state = BottomSheetBehavior.STATE_HIDDEN
     }
 
-    fun showDrawModePanel() {
-        val transition = AutoTransition().apply {
-            addListener(
-                onEnd = {
-                    TransitionManager.beginDelayedTransition(binding.peekPane)
-                    val behavior = BottomSheetBehavior.from(this@SimulationContextPanel)
-                    behavior.peekHeight = binding.peekPane.height + binding.peekPane.marginTop
-                }
-            )
-        }
-        TransitionManager.beginDelayedTransition(binding.peekPane, transition)
+    fun showDrawModePane() {
+        TransitionManager.beginDelayedTransition(this, transitionSet)
         binding.drawModePane.visibility = VISIBLE
     }
 
-    fun hideDrawModePanel() {
-        val transition = AutoTransition().apply {
-            addListener(
-                onEnd = {
-                    TransitionManager.beginDelayedTransition(binding.peekPane)
-                    val behavior = BottomSheetBehavior.from(this@SimulationContextPanel)
-                    behavior.peekHeight = binding.peekPane.height + binding.peekPane.marginTop
-                }
-            )
-        }
-        TransitionManager.beginDelayedTransition(binding.peekPane, transition)
+    fun hideDrawModePane() {
+        TransitionManager.beginDelayedTransition(this, transitionSet)
         binding.drawModePane.visibility = GONE
     }
 

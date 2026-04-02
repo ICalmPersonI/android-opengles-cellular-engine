@@ -22,6 +22,7 @@
         <!-- Surface -->
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/onSurface</item>
+        <item name="colorSurfaceContainerLow">@color/surface</item>
 
         <!-- Status bar -->
         <item name="android:statusBarColor">@color/primary</item>

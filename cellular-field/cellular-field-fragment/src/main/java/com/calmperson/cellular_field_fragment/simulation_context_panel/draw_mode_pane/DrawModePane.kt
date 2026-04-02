@@ -1,21 +1,32 @@
 package com.calmperson.cellular_field_fragment.simulation_context_panel.draw_mode_pane
 
 import android.content.Context
-import android.os.Parcel
-import android.os.Parcelable
+import android.transition.ChangeBounds
+import android.transition.Fade
 import android.transition.TransitionManager
+import android.transition.TransitionSet
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import android.view.ViewGroup
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.constraintlayout.widget.ConstraintSet
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelDrawModePaneBinding
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {
 
-    private val binding = SimulationContextPanelDrawModePaneBinding.inflate(LayoutInflater.from(context), this, true)
+    private val transitionSet = TransitionSet().apply {
+        addTransition(Fade())
+        addTransition(ChangeBounds())
+        ordering = TransitionSet.ORDERING_TOGETHER
+        duration = 300L
+    }
 
-    private var isCellStatePickerOpen = false
+    private val binding = SimulationContextPanelDrawModePaneBinding.inflate(LayoutInflater.from(context), this, true)
+    val cellStatePicker = binding.cellStatePicker
+
+    private var _isCellStatePickerOpen = false
+    val isCellStatePickerOpen: Boolean
+        get() = _isCellStatePickerOpen
 
     init {
         binding.cellBrushSizeSlider.valueFrom = 1f
@@ -23,45 +34,6 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
         binding.cellBrushSizeSlider.stepSize = 1f
         binding.cellBrushSizeSlider.value = 1f
         scaleCellBrushSliderView()
-
-        if (isCellStatePickerOpen) {
-            showCellStatePicker()
-        } else {
-            hideCellStatePicker()
-        }
-
-        binding.cellStateContainer.setOnClickListener {
-            if (isCellStatePickerOpen) {
-                hideCellStatePicker()
-            } else {
-                showCellStatePicker()
-            }
-        }
-    }
-
-    override fun onSaveInstanceState(): Parcelable {
-        val superState = super.onSaveInstanceState()
-        val savedState = SavedState(superState)
-        savedState.isCellStatePickerOpen = if (isCellStatePickerOpen) 1 else 0
-        return savedState
-    }
-
-    override fun onRestoreInstanceState(state: Parcelable?) {
-        if (state is SavedState) {
-            super.onRestoreInstanceState(state.superState)
-            isCellStatePickerOpen = state.isCellStatePickerOpen == 1
-            if (isCellStatePickerOpen) {
-                showCellStatePicker()
-            } else {
-                hideCellStatePicker()
-            }
-        } else {
-            super.onRestoreInstanceState(state)
-        }
-    }
-
-    fun isCellStatePickerPanelOpen(): Boolean {
-        return isCellStatePickerOpen
     }
 
     fun setStateFlowForCellBrushSideSlider(flow: MutableStateFlow<Int>) {
@@ -72,8 +44,12 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
         binding.cellStatePickerItemValue = flow
     }
 
-    fun setOnCellStatePickerItemListener(listener: (UByte) -> Unit) {
+    fun setOnCellStatePickerItemClickListener(listener: (UByte) -> Unit) {
         binding.cellStatePicker.setOnItemClickListener(listener)
+    }
+
+    fun setOnCellStateViewClickListener(listener: OnClickListener) {
+        binding.cellStateContainer.setOnClickListener(listener)
     }
 
     fun scaleCellBrushSliderView() {
@@ -85,57 +61,18 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
     }
 
 
-    private fun showCellStatePicker() {
-        val root = this
-        val panel = binding.cellStatePicker
-        TransitionManager.endTransitions(root)
+    fun showCellStatePicker(root: ViewGroup) {
+        TransitionManager.beginDelayedTransition(root, transitionSet)
+        binding.cellStatePicker.visibility = VISIBLE
 
-        val constraintSet = ConstraintSet()
-        constraintSet.clone(root)
-
-        constraintSet.setVisibility(panel.id, VISIBLE)
-        TransitionManager.beginDelayedTransition(root)
-        constraintSet.applyTo(root)
-        panel.visibility = VISIBLE
-        isCellStatePickerOpen = true
+        _isCellStatePickerOpen = true
     }
 
-    private fun hideCellStatePicker() {
-        val root = this
-        val panel = binding.cellStatePicker
-        TransitionManager.endTransitions(root)
+    fun hideCellStatePicker(root: ViewGroup) {
+        TransitionManager.beginDelayedTransition(root, transitionSet)
+        binding.cellStatePicker.visibility = GONE
 
-        val constraintSet = ConstraintSet()
-        constraintSet.clone(root)
-
-        constraintSet.setVisibility(panel.id, GONE)
-        TransitionManager.beginDelayedTransition(root)
-        constraintSet.applyTo(root)
-        panel.visibility = GONE
-        isCellStatePickerOpen = false
-    }
-
-    internal class SavedState : BaseSavedState {
-        var isCellStatePickerOpen: Int = 0
-
-        constructor(superState: Parcelable?) : super(superState)
-        private constructor(parcel: Parcel) : super(parcel) {
-            isCellStatePickerOpen = parcel.readInt()
-        }
-
-        override fun writeToParcel(out: Parcel, flags: Int) {
-            super.writeToParcel(out, flags)
-            out.writeInt(isCellStatePickerOpen)
-        }
-
-        companion object {
-            @JvmField
-            val CREATOR: Parcelable.Creator<SavedState> =
-                object : Parcelable.Creator<SavedState> {
-                    override fun createFromParcel(parcel: Parcel) = SavedState(parcel)
-                    override fun newArray(size: Int) = arrayOfNulls<SavedState?>(size)
-                }
-        }
+        _isCellStatePickerOpen = false
     }
 
 }

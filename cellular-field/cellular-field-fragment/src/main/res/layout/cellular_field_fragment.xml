@@ -23,7 +23,7 @@
     <com.calmperson.cellular_field_fragment.cellular_field_context_panel.CellularFieldContextPanel
         android:id="@+id/cellular_field_context_panel"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:layout_gravity="top" />
 
     <com.calmperson.cellular_field_fragment.simulation_context_panel.SimulationContextPanel
@@ -31,6 +31,8 @@
         style="@style/Widget.Material3.BottomSheet"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:paddingStart="@dimen/padding_10dp"
+        android:paddingEnd="@dimen/padding_10dp"
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

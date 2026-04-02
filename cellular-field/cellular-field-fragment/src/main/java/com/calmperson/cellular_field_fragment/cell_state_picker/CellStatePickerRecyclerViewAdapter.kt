@@ -7,10 +7,10 @@ import com.calmperson.cellular_field_fragment.R
 
 class CellStatePickerRecyclerViewAdapter(
     private val items: List<CellStatePickerRecyclerViewItem>
-) : RecyclerView.Adapter<CellStatePickerRecyclerViewAdapter.ViewHolder>() {
+) : RecyclerView.Adapter<CellStatePickerRecyclerViewAdapter.VH>() {
 
     private var onItemClick: (cellStateId: UByte) -> Unit = { }
-    class ViewHolder(
+    class VH(
         private val view: CellStatePickerItem,
     ) : RecyclerView.ViewHolder(view) {
 
@@ -24,19 +24,17 @@ class CellStatePickerRecyclerViewAdapter(
 
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val view = CellStatePickerItem(parent.context).apply {
             layoutParams = RelativeLayout.LayoutParams(
                 context.resources.getDimensionPixelSize(R.dimen.clickable_item_default_size),
                 context.resources.getDimensionPixelSize(R.dimen.clickable_item_default_size)
-            ).apply {
-                radius = context.resources.getDimension(R.dimen.card_view_corner_radius)
-            }
+            )
         }
-        return ViewHolder(view)
+        return VH(view)
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+    override fun onBindViewHolder(holder: VH, position: Int) {
         holder.bind(items[position], onItemClick)
     }
 

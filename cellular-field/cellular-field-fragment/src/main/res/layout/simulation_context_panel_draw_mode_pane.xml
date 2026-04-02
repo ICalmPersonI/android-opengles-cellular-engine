@@ -21,7 +21,7 @@
             android:layout_width="@dimen/clickable_item_default_size"
             android:layout_height="@dimen/clickable_item_default_size"
             app:strokeWidth="@dimen/card_view_stroke_width"
-            app:cardCornerRadius="@dimen/card_view_corner_radius"
+            app:cardCornerRadius="0dp"
             app:layout_constraintBottom_toBottomOf="@id/cell_brush_size_slider"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@id/cell_brush_size_slider">
@@ -57,13 +57,13 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/cell_brush_size_slider"
             app:layout_constraintTop_toTopOf="@id/cell_brush_size_slider"
-            app:bindStateFlow="@{cellStatePickerItemValue}"
-            app:cardCornerRadius="@dimen/card_view_corner_radius"/>
+            app:bindStateFlow="@{cellStatePickerItemValue}"/>
 
         <com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePicker
             android:id="@+id/cell_state_picker"
             android:layout_width="0dp"
-            android:layout_height="100dp"
+            android:layout_height="@dimen/draw_mode_pane_cell_state_picker_height"
+            android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/cell_brush_size_slider"
             app:layout_constraintEnd_toEndOf="parent"

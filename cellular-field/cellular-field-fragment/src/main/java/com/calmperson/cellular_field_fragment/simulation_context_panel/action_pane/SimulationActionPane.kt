@@ -21,6 +21,10 @@ class SimulationActionPane @JvmOverloads constructor(context: Context, attrs: At
         binding.drawModeButton.setOnClickListener(listener)
     }
 
+    fun setOnDrawModeButtonChecked(checked: Boolean) {
+        binding.drawModeButton.isChecked = !checked
+    }
+
     fun updatePlayPauseIcon(play: Boolean) = with(binding.playPauseButton) {
         icon = if (play) {
             ResourcesCompat.getDrawable(resources, R.drawable.play, null)

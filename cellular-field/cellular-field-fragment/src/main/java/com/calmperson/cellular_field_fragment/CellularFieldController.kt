@@ -248,10 +248,10 @@ class CellularFieldController(
         return spatialGridManager?.toByteArray(id)
     }
 
-    fun getCellStateColorTable(id: Long): List<android.graphics.Color>? {
+    fun getCellStateColorTable(id: Long): List<android.graphics.Color> {
         return spatialGridManager?.get(id)?.cellStateColorTable?.getColors()?.map { color ->
             android.graphics.Color.valueOf(color.r, color.g, color.b, color.a)
-        }
+        } ?: emptyList()
     }
 
     fun scaleOffRenderProcessorFrequency(scaleFactor: Float)  {

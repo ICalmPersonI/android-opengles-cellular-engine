@@ -67,7 +67,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         observeIsDrawModeEnabled()
         observeCellBrushSize()
 
-        binding.cellularFieldContextPanel.setStateFlow(viewModel.cellularFieldFrequencyScale)
+        binding.cellularFieldContextPanel.settingsPage.setStateFlow(viewModel.cellularFieldFrequencyScale)
 
         return binding.root
     }
@@ -99,8 +99,10 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     }
                 }.filterNotNull().onEach { simulation ->
                     val isActive = controller.simulationRuntimeController?.isActive(simulation.id) ?: false
+                    val colors = controller.getCellStateColorTable(simulation.id)
                     withContext(Dispatchers.Main) {
-                        binding.simulationContextPanel.simulationActionBar.updatePlayPauseIcon(play = !isActive)
+                        binding.simulationContextPanel.simulationActionPane.updatePlayPauseIcon(play = !isActive)
+                        binding.simulationContextPanel.drawModePane.cellStatePicker.setColors(colors)
                     }
                 }.flatMapLatest { simulation ->
                     simulation.statisticsBroadcast.flow.sample(100.milliseconds)
@@ -123,10 +125,11 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         viewLifecycleOwner.lifecycle.coroutineScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.isDrawModeEnabled.onEach { isEnabled ->
+                    binding.simulationContextPanel.simulationActionPane.setOnDrawModeButtonChecked(isEnabled)
                     if (isEnabled) {
-                        binding.simulationContextPanel.showDrawModePanel()
+                        binding.simulationContextPanel.showDrawModePane()
                     } else {
-                        binding.simulationContextPanel.hideDrawModePanel()
+                        binding.simulationContextPanel.hideDrawModePane()
                     }
                 }.launchIn(this)
             }
@@ -136,9 +139,9 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     private fun setupDrawModePanel() = with(binding.simulationContextPanel.drawModePane) {
         setStateFlowForCellBrushSideSlider(viewModel.drawModeCellBrushSize)
         setStateFlowForCellStatePickerValue(viewModel.drawModeCellStatePickerValue)
-        setOnCellStatePickerItemListener { cellState ->
-            val simId = viewModel.selectedSimulation.value?.id ?: return@setOnCellStatePickerItemListener
-            val colors = controller.getCellStateColorTable(simId) ?: return@setOnCellStatePickerItemListener
+        setOnCellStatePickerItemClickListener { cellState ->
+            val simId = viewModel.selectedSimulation.value?.id ?: return@setOnCellStatePickerItemClickListener
+            val colors = controller.getCellStateColorTable(simId)
             val color = colors[cellState.toInt()]
             viewModel.drawModeCellStatePickerValue.value = Pair(cellState.toInt(), color.toArgb())
         }
@@ -152,7 +155,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     controller.requestByteBuffer(id)?.forEach { cellStateId ->
                         count[cellStateId.toUByte().toInt()]++
                     }
-                    val colors = controller.getCellStateColorTable(id) ?: return@launch
+                    val colors = controller.getCellStateColorTable(id)
                     val data = count.mapIndexed { index, value -> Pair(value, colors[index]) }
                     withContext(Dispatchers.Main) { detailStatisticsPane.updateChartData(data) }
                 }
@@ -160,7 +163,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
     }
 
-    private fun setupSimulationActionBar() = with(binding.simulationContextPanel.simulationActionBar) {
+    private fun setupSimulationActionBar() = with(binding.simulationContextPanel.simulationActionPane) {
         setOnPausePlayButtonClickListener {
             val simId = viewModel.selectedSimulation.value?.id
             val simulationRuntimeController = controller.simulationRuntimeController

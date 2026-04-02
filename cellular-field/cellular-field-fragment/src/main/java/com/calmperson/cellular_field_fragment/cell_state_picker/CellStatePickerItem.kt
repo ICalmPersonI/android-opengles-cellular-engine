@@ -10,6 +10,10 @@ class CellStatePickerItem @JvmOverloads constructor(context: Context, attrs: Att
 
     private val binding = CellStatePickerItemBinding.inflate(LayoutInflater.from(context), this)
 
+    init {
+        radius = 0f
+    }
+
     fun setValue(value: Int) {
         binding.textView.text = value.toString()
     }

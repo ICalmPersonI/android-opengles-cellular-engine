@@ -27,12 +27,12 @@
                 android:fontFamily="@font/jost_medium"
                 android:text="Simulation name"
                 android:textSize="@dimen/text_title_large"
-                app:layout_constraintBottom_toBottomOf="@id/simulation_action_bar"
+                app:layout_constraintBottom_toBottomOf="@id/simulation_action_pane"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@id/simulation_action_bar" />
+                app:layout_constraintTop_toTopOf="@id/simulation_action_pane" />
 
             <com.calmperson.cellular_field_fragment.simulation_context_panel.action_pane.SimulationActionPane
-                android:id="@+id/simulation_action_bar"
+                android:id="@+id/simulation_action_pane"
                 android:layout_width="wrap_content"
                 android:layout_height="@dimen/clickable_item_default_size"
                 android:layout_marginEnd="@dimen/margin_10dp"
@@ -48,7 +48,7 @@
                 app:layout_constraintBottom_toTopOf="@id/simple_statistics_pane"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/simulation_action_bar" />
+                app:layout_constraintTop_toBottomOf="@id/simulation_action_pane" />
 
             <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPane
                 android:id="@+id/simple_statistics_pane"

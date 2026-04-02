@@ -49,6 +49,7 @@
         android:insetTop="0dp"
         android:insetRight="0dp"
         android:insetBottom="0dp"
+        android:checkable="true"
         app:icon="@drawable/pencil_draw"
         app:iconGravity="textStart"
         app:iconPadding="0dp" />

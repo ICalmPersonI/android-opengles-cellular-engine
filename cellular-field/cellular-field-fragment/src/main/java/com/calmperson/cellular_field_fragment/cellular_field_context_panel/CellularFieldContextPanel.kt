@@ -5,47 +5,56 @@ import android.graphics.Color
 import android.transition.TransitionManager
 import android.util.AttributeSet
 import android.view.LayoutInflater
-import android.view.View
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.constraintlayout.widget.ConstraintSet
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldContextPanelBinding
 import com.google.android.material.transition.platform.MaterialArcMotion
 import com.google.android.material.transition.platform.MaterialContainerTransform
-import kotlinx.coroutines.flow.MutableStateFlow
-import androidx.core.view.isVisible
+import com.calmperson.cellular_field_fragment.R
+import com.calmperson.cellular_field_fragment.cellular_field_context_panel.cellular_field_simulation_list_page.SimulationListPage
+import com.calmperson.cellular_field_fragment.cellular_field_context_panel.cellular_frequency_settings_page.CellularFieldSettingsPage
+import com.google.android.material.tabs.TabLayoutMediator
 
 class CellularFieldContextPanel @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {
 
     private val binding = CellularFieldContextPanelBinding.inflate(LayoutInflater.from(context), this)
 
+    val simulationListPage = SimulationListPage(context)
+    val settingsPage = CellularFieldSettingsPage(context)
+
     init {
+        val viewPagerAdapter = CellularFieldContextPanelViewPagerAdapter(
+            settingsPage = settingsPage,
+            simulationListPage = simulationListPage
+        )
+        binding.viewPager.adapter = viewPagerAdapter
+        binding.viewPager.offscreenPageLimit = viewPagerAdapter.itemCount
+
+        TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
+            when (position) {
+                0 -> {
+                    tab.setIcon(R.drawable.settings)
+                    tab.text = "Settings"
+                }
+
+                1 -> {
+                    tab.setIcon(R.drawable.compass)
+                    tab.text = "Simulation list"
+                }
+            }
+        }.attach()
+
         collapsePanel()
 
         binding.revealPanelFab.setOnClickListener {
+            binding.scrim.visibility = VISIBLE
             revealPanel()
         }
 
-        binding.collapsePanelButton.setOnClickListener {
+        binding.scrim.setOnClickListener {
+            binding.scrim.visibility = GONE
             collapsePanel()
         }
 
-        binding.showCellularFieldFrequencySliderPaneButton.setOnClickListener {
-            if (binding.cellularFieldNavigationPane.isVisible) {
-                hidePane(binding.cellularFieldNavigationPane)
-            }
-            showPane(binding.cellularFieldFrequencySliderPane)
-        }
-
-        binding.showNavigationPaneButton.setOnClickListener {
-            if (binding.cellularFieldFrequencySliderPane.isVisible) {
-                hidePane(binding.cellularFieldFrequencySliderPane)
-            }
-            showPane(binding.cellularFieldNavigationPane)
-        }
-    }
-
-    fun setStateFlow(flow: MutableStateFlow<Int>) {
-        binding.cellularFieldFrequencySliderPane.setStateFlow(flow)
     }
 
     private fun revealPanel() {
@@ -90,32 +99,6 @@ class CellularFieldContextPanel @JvmOverloads constructor(context: Context, attr
         TransitionManager.beginDelayedTransition(this, transform)
         binding.revealPanelFab.visibility = VISIBLE
         binding.content.visibility = GONE
-    }
-
-    private fun showPane(pane: View) {
-        val root = this
-        TransitionManager.endTransitions(root)
-
-        val constraintSet = ConstraintSet()
-        constraintSet.clone(root)
-
-        constraintSet.setVisibility(pane.id, VISIBLE)
-        TransitionManager.beginDelayedTransition(root)
-        constraintSet.applyTo(root)
-        pane.visibility = VISIBLE
-    }
-
-    private fun hidePane(pane: View) {
-        val root = this
-        TransitionManager.endTransitions(root)
-
-        val constraintSet = ConstraintSet()
-        constraintSet.clone(root)
-
-        constraintSet.setVisibility(pane.id, GONE)
-        TransitionManager.beginDelayedTransition(root)
-        constraintSet.applyTo(root)
-        pane.visibility = GONE
     }
 
 }
