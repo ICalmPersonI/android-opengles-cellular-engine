@@ -15,6 +15,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.calmperson.cellular_field_fragment.cellular_field_context_panel.cellular_field_simulation_list_page.SimulationListPageRecyclerViewItem
 import com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_framgnet.EditCreateSimulationDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
 import com.calmperson.factory.api.CellularEngineFactory
@@ -25,6 +26,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
@@ -61,11 +63,15 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         binding.surfaceView.holder?.addCallback(this)
 
         setupSimulationContextPanel()
-        setupSimulationActionBar()
+        setupSimulationActionPane()
         setupDrawModePanel()
+
+        setupSimulationList()
 
         observeIsDrawModeEnabled()
         observeCellBrushSize()
+
+        observeSimulationList()
 
         binding.cellularFieldContextPanel.settingsPage.setStateFlow(viewModel.cellularFieldFrequencyScale)
 
@@ -77,6 +83,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         controller.onSurfaceCreated(holder)
         binding.surfaceView.setOnTouchListener(this)
         observeSelectedSimulation()
+        observeCellularFieldFrequencyScale()
     }
 
     override fun surfaceDestroyed(p0: SurfaceHolder) {
@@ -103,11 +110,20 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     withContext(Dispatchers.Main) {
                         binding.simulationContextPanel.simulationActionPane.updatePlayPauseIcon(play = !isActive)
                         binding.simulationContextPanel.drawModePane.cellStatePicker.setColors(colors)
+                        viewModel.drawModeCellStatePickerValue.value = Pair(1, colors[1].toArgb())
                     }
                 }.flatMapLatest { simulation ->
                     simulation.statisticsBroadcast.flow.sample(100.milliseconds)
                 }.onEach(binding.simulationContextPanel.simpleStatisticsPane::updateSimpleStatistics).launchIn(this)
             }
+        }
+    }
+
+    private fun observeCellularFieldFrequencyScale() {
+        controller.coroutineScope?.launch {
+            viewModel.cellularFieldFrequencyScale.onEach { scaleFactor ->
+                controller.scaleOffRenderProcessorFrequency(scaleFactor)
+            }.launchIn(this)
         }
     }
 
@@ -131,6 +147,24 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     } else {
                         binding.simulationContextPanel.hideDrawModePane()
                     }
+                }.launchIn(this)
+            }
+        }
+    }
+
+    private fun observeSimulationList() {
+        viewLifecycleOwner.lifecycle.coroutineScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.simulationList.map { list ->
+                    list.map { simulation ->
+                        SimulationListPageRecyclerViewItem(
+                            simulationId = simulation.id,
+                            title = simulation.toString(),
+                            content = "Simulation Content"
+                        )
+                    }
+                }.onEach { list ->
+                    binding.cellularFieldContextPanel.simulationListPage.submitList(list)
                 }.launchIn(this)
             }
         }
@@ -163,7 +197,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
     }
 
-    private fun setupSimulationActionBar() = with(binding.simulationContextPanel.simulationActionPane) {
+    private fun setupSimulationActionPane() = with(binding.simulationContextPanel.simulationActionPane) {
         setOnPausePlayButtonClickListener {
             val simId = viewModel.selectedSimulation.value?.id
             val simulationRuntimeController = controller.simulationRuntimeController
@@ -189,7 +223,15 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
     }
 
-
+    private fun setupSimulationList() {
+        binding.cellularFieldContextPanel.simulationListPage.setOnItemClickListener { simulationId ->
+            controller.coroutineScope?.launch {
+                controller.getSpatialGridBounds(simulationId)?.let { bounds ->
+                    controller.moveCameraTo(bounds.centerX, bounds.centerY)
+                }
+            }
+        }
+    }
 
     private var draggedSimulationId: Long? = null
 

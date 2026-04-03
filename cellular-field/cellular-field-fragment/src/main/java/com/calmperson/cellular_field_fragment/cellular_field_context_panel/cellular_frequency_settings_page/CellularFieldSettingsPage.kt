@@ -21,7 +21,7 @@ class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attr
         binding.slider.value = 1f
     }
 
-    fun setStateFlow(flow: MutableStateFlow<Int>) {
+    fun setStateFlow(flow: MutableStateFlow<Float>) {
         binding.frequency = flow
     }
 

@@ -9,6 +9,7 @@ import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.factory.api.CellularEngineFactory
+import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.render.api.RenderThread
 import com.calmperson.rule.Rule
@@ -157,6 +158,12 @@ class CellularFieldController(
         renderThread?.move(deltaX, deltaY)
     }
 
+    suspend fun moveCameraTo(tileX: Int, tileY: Int) {
+        val x = DEFAULT_TILE_SIZE.sizeInUnits(tileX)
+        val y = DEFAULT_TILE_SIZE.sizeInUnits(tileY)
+        renderThread?.moveTo(x, y)
+    }
+
     suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float>? {
         return renderThread?.screenToWorld(screenX, screenY)
     }
@@ -214,9 +221,13 @@ class CellularFieldController(
         }
     }
 
+    suspend fun getSpatialGridBounds(id: Long): SpatialGridBounds? {
+        return spatialGridBoundsManager?.get(id)
+    }
+
     suspend fun putCells(x: Int, y: Int) {
         val cellStateId = fragmentViewModel.drawModeCellStatePickerValue.value.first.toUByte()
-        val radius = fragmentViewModel.drawModeCellBrushSize.value
+        val radius = fragmentViewModel.drawModeCellBrushSize.value.toInt()
 
         val tileX: Int = x shr DEFAULT_TILE_SIZE.log2
         val tileY: Int = y shr DEFAULT_TILE_SIZE.log2

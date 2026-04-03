@@ -6,7 +6,7 @@
 
         <variable
             name="cellBrushSize"
-            type="kotlinx.coroutines.flow.MutableStateFlow&lt;Integer>" />
+            type="kotlinx.coroutines.flow.MutableStateFlow&lt;Float>" />
 
         <variable
             name="cellStatePickerItemValue"

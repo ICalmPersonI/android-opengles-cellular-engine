@@ -14,19 +14,18 @@ import kotlinx.coroutines.flow.onEach
 object DataBindingAdapters {
 
     private val TAG = DataBindingAdapters::class.simpleName
-
     @JvmStatic
     @BindingAdapter("bindStateFlow")
-    fun bindStateFlow(slider: Slider, stateFlow: MutableStateFlow<Int>) {
+    fun bindStateFlow(slider: Slider, stateFlow: MutableStateFlow<Float>) {
         slider.addOnChangeListener { _: Slider?, value: Float, _: Boolean ->
-            stateFlow.value = value.toInt()
+            stateFlow.value = value
         }
 
         val viewLifecycleOwner = slider.findViewTreeLifecycleOwner()?.lifecycleScope
         viewLifecycleOwner?.let { owner ->
             stateFlow.onEach { value ->
-                if (slider.value.toInt() != value) {
-                    slider.value = value.toFloat()
+                if (slider.value != value) {
+                    slider.value = value
                 }
             }.catch {
                 Log.e(TAG, "", it)

@@ -1,25 +1,36 @@
 package com.calmperson.cellular_field_fragment.cellular_field_context_panel.cellular_field_simulation_list_page
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldContextPanelSimulationListPageItemBinding
 
-class SimulationListPageRecyclerViewAdapter : androidx.recyclerview.widget.ListAdapter<
-        SimulationListPageRecyclerViewItem,
-        SimulationListPageRecyclerViewAdapter.VH
-        >(diffUtil) {
+class SimulationListPageRecyclerViewAdapter(
+) : androidx.recyclerview.widget.ListAdapter<SimulationListPageRecyclerViewItem, SimulationListPageRecyclerViewAdapter.VH>(diffUtil) {
+
+
+    private var onItemClickListener: ((simulationId: Long) -> Unit)? = null
+
+
+    fun setOnItemClickListener(listener: (simulationId: Long) -> Unit) {
+        this.onItemClickListener = listener
+    }
+
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val binding = CellularFieldContextPanelSimulationListPageItemBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
-        return VH(binding.root)
+        return VH(binding)
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
+        val item = currentList[position]
+        holder.bind(item)
+        holder.binding.root.setOnClickListener {
+            onItemClickListener?.invoke(item.simulationId)
+        }
     }
 
     companion object {
@@ -38,5 +49,14 @@ class SimulationListPageRecyclerViewAdapter : androidx.recyclerview.widget.ListA
     }
 
 
-    class VH(view: View) : RecyclerView.ViewHolder(view)
+    class VH(
+        val binding: CellularFieldContextPanelSimulationListPageItemBinding
+    ) : RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(item: SimulationListPageRecyclerViewItem) {
+            binding.title = item.title
+            binding.content = item.content
+        }
+
+    }
 }

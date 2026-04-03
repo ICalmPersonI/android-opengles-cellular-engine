@@ -23,6 +23,7 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     private val binding = SimulationContextPanelDrawModePaneBinding.inflate(LayoutInflater.from(context), this, true)
     val cellStatePicker = binding.cellStatePicker
+    val cellStatePickerView = binding.cellStateContainer
 
     private var _isCellStatePickerOpen = false
     val isCellStatePickerOpen: Boolean
@@ -36,7 +37,7 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
         scaleCellBrushSliderView()
     }
 
-    fun setStateFlowForCellBrushSideSlider(flow: MutableStateFlow<Int>) {
+    fun setStateFlowForCellBrushSideSlider(flow: MutableStateFlow<Float>) {
         binding.cellBrushSize = flow
     }
 
@@ -46,10 +47,6 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     fun setOnCellStatePickerItemClickListener(listener: (UByte) -> Unit) {
         binding.cellStatePicker.setOnItemClickListener(listener)
-    }
-
-    fun setOnCellStateViewClickListener(listener: OnClickListener) {
-        binding.cellStateContainer.setOnClickListener(listener)
     }
 
     fun scaleCellBrushSliderView() {

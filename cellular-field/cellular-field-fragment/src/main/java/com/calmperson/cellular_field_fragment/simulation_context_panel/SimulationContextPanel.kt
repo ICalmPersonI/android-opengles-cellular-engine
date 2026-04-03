@@ -42,7 +42,7 @@ class SimulationContextPanel @JvmOverloads constructor(context: Context, attrs: 
         }
 
 
-        drawModePane.setOnCellStateViewClickListener {
+        drawModePane.cellStatePickerView.setOnClickListener {
             if (drawModePane.isCellStatePickerOpen) {
                 drawModePane.hideCellStatePicker(this)
             } else {

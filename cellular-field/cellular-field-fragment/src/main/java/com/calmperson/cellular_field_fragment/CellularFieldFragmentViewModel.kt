@@ -6,6 +6,7 @@ import com.calmperson.rule.Rule
 import com.calmperson.simulation.api.Simulation
 import com.calmperson.simulation.api.SimulationManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
@@ -19,10 +20,12 @@ class CellularFieldFragmentViewModel @Inject constructor(
         private val TAG = CellularFieldFragmentViewModel::class.simpleName
     }
 
-    val drawModeCellBrushSize: MutableStateFlow<Int> = MutableStateFlow(1)
+    val simulationList: Flow<List<Simulation>> = simulationManager.getAll()
+
+    val drawModeCellBrushSize: MutableStateFlow<Float> = MutableStateFlow(1f)
     val drawModeCellStatePickerValue: MutableStateFlow<Pair<Int, Int>> = MutableStateFlow(Pair(5, Color.RED))
 
-    val cellularFieldFrequencyScale: MutableStateFlow<Int> = MutableStateFlow(1)
+    val cellularFieldFrequencyScale: MutableStateFlow<Float> = MutableStateFlow(1f)
 
     private val _isDrawModeEnabled: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isDrawModeEnabled: StateFlow<Boolean>

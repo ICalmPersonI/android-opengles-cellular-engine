@@ -6,6 +6,8 @@ import com.calmperson.simulation.api.SimulationManager
 import com.calmperson.simulation.impl.long_id.LongId
 import com.calmperson.simulation.impl.statistics.SimulationStatisticsBroadcastImpl
 import com.calmperson.simulation.impl.statistics.SimulationStatisticsImpl
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
@@ -17,7 +19,8 @@ internal class SimulationManagerImpl : SimulationManager {
         private val TAG = SimulationManagerImpl::class.simpleName
     }
 
-    private val aliveSimulations = ConcurrentHashMap<Long, SimulationImpl>()
+    private val lookup = ConcurrentHashMap<Long, SimulationImpl>()
+    private val aliveSimulation = MutableStateFlow<List<SimulationImpl>>(emptyList())
 
     override suspend fun create(rule: Rule): Long {
         val id = LongId.generateId()
@@ -29,24 +32,27 @@ internal class SimulationManagerImpl : SimulationManager {
             _rule = rule
         )
 
-        aliveSimulations[id] = simulation
+        lookup[id] = simulation
+        aliveSimulation.emit(aliveSimulation.value + simulation)
 
         return id
     }
 
     override suspend fun get(id: Long): Simulation? {
-        return aliveSimulations.get(id)
+        return lookup.get(id)
     }
 
+    override fun getAll(): Flow<List<Simulation>> = aliveSimulation
+
     override suspend fun updateStatistic(id: Long, genDuration: Int, spatialGridBuffer: ByteArray?) {
-        aliveSimulations.get(id)?.let {
+        lookup.get(id)?.let {
             it.statistics.update(genDuration, spatialGridBuffer)
             it.statisticsBroadcast.update(it.statistics)
         }
     }
 
     override suspend fun remove(id: Long) {
-        aliveSimulations.remove(id)
+        lookup.remove(id)
     }
 
     override suspend fun save(id: Long, dir: File) {
