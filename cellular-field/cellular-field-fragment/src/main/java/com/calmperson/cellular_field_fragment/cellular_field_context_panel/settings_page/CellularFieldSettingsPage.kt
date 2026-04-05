@@ -1,0 +1,57 @@
+package com.calmperson.cellular_field_fragment.cellular_field_context_panel.settings_page
+
+import android.content.Context
+import android.util.AttributeSet
+import android.util.Log
+import android.view.LayoutInflater
+import android.widget.LinearLayout
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import com.calmperson.cellular_field_fragment.databinding.CellularFieldContextPanelSettingsPageBinding
+import com.google.android.material.slider.Slider
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+
+class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
+
+    companion object {
+        private val TAG = CellularFieldSettingsPage::class.simpleName
+    }
+
+    private val binding = CellularFieldContextPanelSettingsPageBinding.inflate(LayoutInflater.from(context), this)
+
+    init {
+        orientation = VERTICAL
+        layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+
+        binding.slider.valueFrom = 1f
+        binding.slider.valueTo = 10f
+        binding.slider.stepSize = 1f
+        binding.slider.value = 1f
+    }
+
+    fun bindCellularFieldProcessorFrequencyStateFlow(stateFlow: MutableStateFlow<Float>) {
+        val slider = binding.slider
+        slider.addOnChangeListener { _: Slider?, value: Float, _: Boolean ->
+            stateFlow.value = value
+        }
+
+        post {
+            val viewLifecycleOwner = slider.findViewTreeLifecycleOwner()?.lifecycleScope
+            viewLifecycleOwner?.let { owner ->
+                stateFlow.onEach { value ->
+                    if (slider.value != value) {
+                        slider.value = value
+                    }
+                }.catch {
+                    Log.e(TAG, "", it)
+                }.launchIn(owner)
+            } ?: run {
+                throw IllegalStateException("ViewLifecycleOwner is null")
+            }
+        }
+    }
+
+}

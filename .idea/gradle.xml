@@ -45,7 +45,6 @@
             <option value="$PROJECT_DIR$/cellular-field/simulation" />
             <option value="$PROJECT_DIR$/cellular-field/simulation/api" />
             <option value="$PROJECT_DIR$/cellular-field/simulation/impl" />
-            <option value="$PROJECT_DIR$/toolbar-provider" />
             <option value="$PROJECT_DIR$/typography" />
           </set>
         </option>

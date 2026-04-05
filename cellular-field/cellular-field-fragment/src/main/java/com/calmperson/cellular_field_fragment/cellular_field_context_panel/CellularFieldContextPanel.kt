@@ -10,8 +10,8 @@ import com.calmperson.cellular_field_fragment.databinding.CellularFieldContextPa
 import com.google.android.material.transition.platform.MaterialArcMotion
 import com.google.android.material.transition.platform.MaterialContainerTransform
 import com.calmperson.cellular_field_fragment.R
-import com.calmperson.cellular_field_fragment.cellular_field_context_panel.cellular_field_simulation_list_page.SimulationListPage
-import com.calmperson.cellular_field_fragment.cellular_field_context_panel.cellular_frequency_settings_page.CellularFieldSettingsPage
+import com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page.SimulationListPage
+import com.calmperson.cellular_field_fragment.cellular_field_context_panel.settings_page.CellularFieldSettingsPage
 import com.google.android.material.tabs.TabLayoutMediator
 
 class CellularFieldContextPanel @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {

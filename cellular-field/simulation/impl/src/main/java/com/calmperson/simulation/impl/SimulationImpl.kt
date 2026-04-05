@@ -7,6 +7,7 @@ import com.calmperson.simulation.impl.statistics.SimulationStatisticsBroadcastIm
 
 internal class SimulationImpl(
     override val id: Long,
+    override val name: String,
     override val statisticsBroadcast: SimulationStatisticsBroadcastImpl,
     val statistics: SimulationStatistics,
     private var _rule: Rule,

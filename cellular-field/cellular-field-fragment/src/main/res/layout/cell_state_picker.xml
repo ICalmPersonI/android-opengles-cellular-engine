@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="com.google.android.material.card.MaterialCardView">
 
     <com.google.android.material.card.MaterialCardView
-        android:layout_height="match_parent"
         android:layout_width="match_parent"
-        app:strokeWidth="@dimen/card_view_stroke_width"
-        app:cardCornerRadius="0dp">
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/cell_state_picker_height"
+        app:cardCornerRadius="0dp"
+        app:strokeWidth="@dimen/stroke_width_s">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_view"

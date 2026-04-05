@@ -9,12 +9,12 @@ import com.calmperson.simulation.api.statistics.SimulationStatisticsData
 
 class SimpleStatisticsPane @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {
 
-    private val binding = SimulationContextPanelSimpleStatisticsPaneBinding.inflate(LayoutInflater.from(context), this, true)
+    private val binding = SimulationContextPanelSimpleStatisticsPaneBinding.inflate(LayoutInflater.from(context), this)
 
     fun updateSimpleStatistics(statistics: SimulationStatisticsData) {
-        binding.generationNumber = statistics.genNumber.toString()
-        binding.lastGenerationTime = "${statistics.lastGenDuration}ms"
-        binding.averageGenerationTime = "${statistics.averageGenDuration}ms"
-        binding.generationsPerSecond = statistics.generationsPerSecond.toString()
+        binding.generationNumberContainer.setSimpleStatisticsPaneItem_content(statistics.genNumber.toString())
+        binding.lastGenerationDurationContainer.setSimpleStatisticsPaneItem_content("${statistics.lastGenDuration}ms")
+        binding.avgGenDurationContainer.setSimpleStatisticsPaneItem_content("${statistics.averageGenDuration}ms")
+        binding.generationsPerSecondContainer.setSimpleStatisticsPaneItem_content(statistics.generationsPerSecond.toString())
     }
 }

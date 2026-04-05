@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <dimen name="clickable_item_default_size">64dp</dimen>
+
+    <dimen name="slider_thumb_radius">4dp</dimen>
+    <dimen name="slider_thumb_width">34dp</dimen>
+    <dimen name="slider_thumb_height">34dp</dimen>
+
+    <dimen name="stroke_width_s">1dp</dimen>
+    <dimen name="stroke_width_m">2dp</dimen>
+    <dimen name="stroke_width_l">4dp</dimen>
+
+    <dimen name="radius_s">4dp</dimen>
+    <dimen name="radius_m">8dp</dimen>
+    <dimen name="radius_l">12dp</dimen>
+
+    <!-- ========================= -->
+    <!-- Not sure what spacing size to choose? Ask yourself 3 questions: -->
+
+    <!-- Is it a single component or multiple? -->
+    <!-- → single → 8–12 -->
+    <!-- → multiple → 16+ -->
+
+    <!-- Is it one group or different groups? -->
+    <!-- → one → 12–16 -->
+    <!-- → different → 24+ -->
+
+    <!-- Do you need to strengthen hierarchy? -->
+    <!-- → yes → increase the spacing -->
+    <!-- ========================= -->
+    <dimen name="spacing_2xs">4dp</dimen>
+    <dimen name="spacing_xs">8dp</dimen>
+    <dimen name="spacing_s">12dp</dimen>
+    <dimen name="spacing_m">16dp</dimen>
+    <dimen name="spacing_l">24dp</dimen>
+    <dimen name="spacing_xl">32dp</dimen>
+    <dimen name="spacing_2xl">40dp</dimen>
+    <dimen name="spacing_3xl">48dp</dimen>
+
+    <!-- ========================= -->
+    <!-- Typography Guidelines -->
+    <!-- Based on Material-like scale -->
+    <!-- ========================= -->
+
+    <!-- Display -->
+    <!-- Use for large hero text -->
+    <!-- Weight: Regular / Medium -->
+    <dimen name="text_display_large">57sp</dimen>
+    <dimen name="text_display_medium">45sp</dimen>
+    <dimen name="text_display_small">36sp</dimen>
+
+    <!-- Headline -->
+    <!-- Section headers -->
+    <!-- Weight: Regular (optionally Medium for emphasis) -->
+    <dimen name="text_headline_large">32sp</dimen>
+    <dimen name="text_headline_medium">28sp</dimen>
+    <dimen name="text_headline_small">24sp</dimen>
+
+    <!-- Title -->
+    <!-- Cards, dialogs, prominent UI blocks -->
+    <!-- Weight: Medium / SemiBold -->
+    <dimen name="text_title_large">18sp</dimen>
+    <dimen name="text_title_medium">16sp</dimen>
+
+    <!-- Body -->
+    <!-- Main readable content -->
+    <!-- Weight: Regular -->
+    <dimen name="text_body_large">16sp</dimen>
+    <dimen name="text_body_medium">14sp</dimen>
+    <dimen name="text_body_small">12sp</dimen>
+
+    <!-- Label / Caption -->
+    <!-- Buttons, chips, small annotations -->
+    <!-- Weight: Medium / SemiBold -->
+    <dimen name="text_label">11sp</dimen>
+
+</resources>

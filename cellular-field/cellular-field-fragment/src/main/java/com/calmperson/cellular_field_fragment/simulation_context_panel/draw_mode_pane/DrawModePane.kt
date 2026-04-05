@@ -6,13 +6,23 @@ import android.transition.Fade
 import android.transition.TransitionManager
 import android.transition.TransitionSet
 import android.util.AttributeSet
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelDrawModePaneBinding
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {
+
+    companion object {
+        private val TAG = DrawModePane::class.simpleName
+    }
 
     private val transitionSet = TransitionSet().apply {
         addTransition(Fade())
@@ -21,42 +31,38 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
         duration = 300L
     }
 
-    private val binding = SimulationContextPanelDrawModePaneBinding.inflate(LayoutInflater.from(context), this, true)
+    private val binding = SimulationContextPanelDrawModePaneBinding.inflate(LayoutInflater.from(context), this)
+
     val cellStatePicker = binding.cellStatePicker
-    val cellStatePickerView = binding.cellStateContainer
+    val cellBrushSizeSlider = binding.cellBrushSizeSlider
+    val cellBrushStateValueContainer = binding.cellBrushValueContainer
 
     private var _isCellStatePickerOpen = false
     val isCellStatePickerOpen: Boolean
         get() = _isCellStatePickerOpen
 
-    init {
-        binding.cellBrushSizeSlider.valueFrom = 1f
-        binding.cellBrushSizeSlider.valueTo = 10f
-        binding.cellBrushSizeSlider.stepSize = 1f
-        binding.cellBrushSizeSlider.value = 1f
-        scaleCellBrushSliderView()
-    }
+    fun bindCellBrushValueFlowStateFlow(stateFlow: MutableStateFlow<Pair<Int, Int>>) {
+        val view = binding.cellBrushValueContainer
 
-    fun setStateFlowForCellBrushSideSlider(flow: MutableStateFlow<Float>) {
-        binding.cellBrushSize = flow
-    }
-
-    fun setStateFlowForCellStatePickerValue(flow: MutableStateFlow<Pair<Int, Int>>) {
-        binding.cellStatePickerItemValue = flow
+        post {
+            val viewLifecycleOwner = view.findViewTreeLifecycleOwner()?.lifecycleScope
+            viewLifecycleOwner?.let { owner ->
+                stateFlow.onEach { value ->
+                    val (state, color) = value
+                    view.setValue(state)
+                    view.setColor(color)
+                }.catch {
+                    Log.e(TAG, "", it)
+                }.launchIn(owner)
+            } ?: run {
+                throw IllegalStateException("ViewLifecycleOwner is null")
+            }
+        }
     }
 
     fun setOnCellStatePickerItemClickListener(listener: (UByte) -> Unit) {
         binding.cellStatePicker.setOnItemClickListener(listener)
     }
-
-    fun scaleCellBrushSliderView() {
-        val min = binding.cellBrushSizeSlider.valueFrom - 1
-        val max = binding.cellBrushSizeSlider.valueTo
-        val scaleFactor = ((binding.cellBrushSizeSlider.value - min) / (max - min))
-        binding.cellBrushSizeSliderView.scaleX = scaleFactor
-        binding.cellBrushSizeSliderView.scaleY = scaleFactor
-    }
-
 
     fun showCellStatePicker(root: ViewGroup) {
         TransitionManager.beginDelayedTransition(root, transitionSet)

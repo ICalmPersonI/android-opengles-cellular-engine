@@ -1,43 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="androidx.constraintlayout.widget.ConstraintLayout">
 
-    <data>
-        <variable
-            name="name"
-            type="java.lang.String" />
-        <variable
-            name="rule"
-            type="java.lang.String" />
-        <variable
-            name="size"
-            type="java.lang.String" />
-        <variable
-            name="approximateBytesSize"
-            type="java.lang.String" />
-    </data>
+    <TextView
+        android:id="@+id/headline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_m"
+        android:layout_marginBottom="@dimen/spacing_m"
+        android:fontFamily="@font/jost_medium"
+        android:text="About"
+        android:textSize="@dimen/text_headline_medium"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-    <merge>
+    <com.calmperson.cellular_field_fragment.list.TwoLineListItem
+        android:id="@+id/simulation_name_container"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/clickable_item_default_size"
+        app:twoLineListItem_content="Some name"
+        app:twoLineListItem_title="Simulation name" />
 
-        <androidx.constraintlayout.widget.Guideline
-            android:id="@+id/guideline"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:orientation="vertical"
-            app:layout_constraintGuide_percent="0.2" />
+    <com.calmperson.cellular_field_fragment.list.TwoLineListItem
+        android:id="@+id/rule_name_container"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/clickable_item_default_size"
+        app:twoLineListItem_content="Some name"
+        app:twoLineListItem_title="Rule name" />
 
-        <androidx.constraintlayout.helper.widget.Flow
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            app:constraint_referenced_ids=""
-            app:flow_horizontalAlign="start"
-            app:flow_maxElementsWrap="1"
-            app:flow_verticalGap="10dp"
-            app:flow_verticalStyle="packed"
-            app:flow_wrapMode="chain"
-            app:layout_constraintStart_toStartOf="@id/guideline"
-            app:layout_constraintTop_toTopOf="parent" />
+    <com.calmperson.cellular_field_fragment.list.TwoLineListItem
+        android:id="@+id/size_container"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/clickable_item_default_size"
+        app:twoLineListItem_content="4096 X 4096"
+        app:twoLineListItem_title="Size" />
 
-
-    </merge>
-</layout>
+</merge>

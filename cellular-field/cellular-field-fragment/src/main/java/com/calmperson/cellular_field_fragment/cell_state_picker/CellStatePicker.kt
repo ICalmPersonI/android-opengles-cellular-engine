@@ -6,12 +6,12 @@ import android.content.Context
 import android.graphics.Color
 import android.util.AttributeSet
 import android.view.LayoutInflater
-import android.widget.FrameLayout
 import androidx.recyclerview.widget.GridLayoutManager
 import com.calmperson.cellular_field_fragment.databinding.CellStatePickerBinding
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable.Companion.STATES_NUMBER
+import com.google.android.material.card.MaterialCardView
 
-class CellStatePicker @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
+class CellStatePicker @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : MaterialCardView(context, attrs) {
 
     private val binding = CellStatePickerBinding.inflate(LayoutInflater.from(context), this)
 

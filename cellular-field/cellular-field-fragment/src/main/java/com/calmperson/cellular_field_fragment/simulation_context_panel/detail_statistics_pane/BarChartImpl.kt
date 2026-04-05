@@ -1,6 +1,8 @@
 package com.calmperson.cellular_field_fragment.simulation_context_panel.detail_statistics_pane
 
+import android.content.Context
 import android.content.res.Resources
+import android.util.AttributeSet
 import android.util.TypedValue
 import androidx.annotation.DimenRes
 import androidx.core.content.res.ResourcesCompat
@@ -13,9 +15,9 @@ import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.interfaces.datasets.IBarDataSet
 
-object BarChartInitializer {
+class BarChartImpl @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : BarChart(context, attrs)  {
 
-    fun BarChart.setup()  {
+    init {
         this.setDrawBarShadow(false)
         this.setDrawValueAboveBar(true)
 
@@ -52,7 +54,7 @@ object BarChartInitializer {
 
 
         val font = ResourcesCompat.getFont(context, R.font.jost_medium)
-        val fontSize = resources.asSp(com.calmperson.cellular_field_fragment.R.dimen.text_label)
+        val fontSize = resources.asSp(R.dimen.text_label)
         val fontColor = TypedValue()
         val gridLineWidth = 1f
         val gridLineColor = TypedValue()
@@ -99,10 +101,9 @@ object BarChartInitializer {
         setNoDataText("Drag to update.")
         setNoDataTextTypeface(resources.getFont(R.font.jost_medium))
         setNoDataTextColor(fontColor.data)
-
     }
 
-    fun BarChart.setDataSet(values: List<BarEntry>, colors: List<Int>) {
+    fun setDataSet(values: List<BarEntry>, colors: List<Int>) {
         val set = BarDataSet(values, null)
         set.setDrawIcons(false)
         set.colors = colors
@@ -125,7 +126,7 @@ object BarChartInitializer {
         val data = BarData(dataSets)
 
         val font = ResourcesCompat.getFont(context, R.font.jost_regular)
-        val fontSize = context.resources.asSp(com.calmperson.cellular_field_fragment.R.dimen.text_label)
+        val fontSize = context.resources.asSp(R.dimen.text_label)
         data.setValueTypeface(font)
         data.setValueTextSize(fontSize)
 

@@ -22,11 +22,12 @@ internal class SimulationManagerImpl : SimulationManager {
     private val lookup = ConcurrentHashMap<Long, SimulationImpl>()
     private val aliveSimulation = MutableStateFlow<List<SimulationImpl>>(emptyList())
 
-    override suspend fun create(rule: Rule): Long {
+    override suspend fun create(rule: Rule, name: String): Long {
         val id = LongId.generateId()
 
         val simulation = SimulationImpl(
             id = id,
+            name = name,
             statisticsBroadcast = SimulationStatisticsBroadcastImpl(),
             statistics = SimulationStatisticsImpl(),
             _rule = rule

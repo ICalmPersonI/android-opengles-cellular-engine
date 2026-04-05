@@ -87,6 +87,8 @@ class FakeGlObjectFactory(
         object : FrameBufferObject {
             override fun bind() {}
             override fun attachTexture(texture: Texture) {}
+            override fun attachTexture(texture: Texture, index: Int) { }
+            override fun setActiveTextureAttachments(number: Int) {}
             override fun copy(srcOffsetX: Int, srcOffsetY: Int, dstOffsetX: Int, dstOffsetY: Int, width: Int, height: Int) {}
             override fun destroy() {}
         }

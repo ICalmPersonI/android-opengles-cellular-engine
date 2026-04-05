@@ -1,10 +1,9 @@
-package com.calmperson.cellular_field_fragment.cellular_field_context_panel.cellular_field_simulation_list_page
+package com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page
 
-import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import com.calmperson.cellular_field_fragment.databinding.CellularFieldContextPanelSimulationListPageItemBinding
+import com.calmperson.cellular_field_fragment.list.TwoLineListItem
 
 class SimulationListPageRecyclerViewAdapter(
 ) : androidx.recyclerview.widget.ListAdapter<SimulationListPageRecyclerViewItem, SimulationListPageRecyclerViewAdapter.VH>(diffUtil) {
@@ -19,16 +18,13 @@ class SimulationListPageRecyclerViewAdapter(
 
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        val binding = CellularFieldContextPanelSimulationListPageItemBinding.inflate(
-            LayoutInflater.from(parent.context), parent, false
-        )
-        return VH(binding)
+        return VH(TwoLineListItem(parent.context))
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = currentList[position]
         holder.bind(item)
-        holder.binding.root.setOnClickListener {
+        holder.view.setOnClickListener {
             onItemClickListener?.invoke(item.simulationId)
         }
     }
@@ -50,12 +46,12 @@ class SimulationListPageRecyclerViewAdapter(
 
 
     class VH(
-        val binding: CellularFieldContextPanelSimulationListPageItemBinding
-    ) : RecyclerView.ViewHolder(binding.root) {
+        val view: TwoLineListItem
+    ) : RecyclerView.ViewHolder(view) {
 
         fun bind(item: SimulationListPageRecyclerViewItem) {
-            binding.title = item.title
-            binding.content = item.content
+            view.settwoLineListItem_title(item.title)
+            view.setTwoLineListItem_content(item.content)
         }
 
     }

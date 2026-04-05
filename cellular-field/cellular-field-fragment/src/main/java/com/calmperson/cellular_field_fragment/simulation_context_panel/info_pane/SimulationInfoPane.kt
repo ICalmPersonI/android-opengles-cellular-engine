@@ -3,14 +3,18 @@ package com.calmperson.cellular_field_fragment.simulation_context_panel.info_pan
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
-import androidx.constraintlayout.widget.ConstraintLayout
+import android.widget.LinearLayout
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelInfoPaneBinding
 
-class SimulationInfoPane @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {
+class SimulationInfoPane @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
 
-    private val binding = SimulationContextPanelInfoPaneBinding.inflate(LayoutInflater.from(context), this, true)
+    private val binding = SimulationContextPanelInfoPaneBinding.inflate(LayoutInflater.from(context), this)
 
     init {
+        isClickable = false
+        isFocusable = false
+
+        orientation = VERTICAL
     }
 
 }

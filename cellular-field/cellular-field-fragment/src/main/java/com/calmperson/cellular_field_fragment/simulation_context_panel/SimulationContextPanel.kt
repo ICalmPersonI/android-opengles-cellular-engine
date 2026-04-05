@@ -8,6 +8,7 @@ import android.transition.TransitionSet
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.FrameLayout
+import androidx.core.view.marginBottom
 import androidx.core.view.marginTop
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -35,20 +36,23 @@ class SimulationContextPanel @JvmOverloads constructor(context: Context, attrs: 
 
         post {
             val behavior = BottomSheetBehavior.from(this)
-            behavior.peekHeight = binding.peekPane.height + binding.peekPane.marginTop
+            behavior.peekHeight = binding.peekPane.height + binding.peekPane.marginTop + binding.peekPane.marginBottom
             binding.peekPane.addOnLayoutChangeListener { v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
-                behavior.peekHeight = binding.peekPane.height + binding.peekPane.marginTop
+                behavior.peekHeight = binding.peekPane.height + binding.peekPane.marginTop + binding.peekPane.marginBottom
             }
         }
 
-
-        drawModePane.cellStatePickerView.setOnClickListener {
+        drawModePane.cellBrushStateValueContainer.setOnClickListener {
             if (drawModePane.isCellStatePickerOpen) {
                 drawModePane.hideCellStatePicker(this)
             } else {
                 drawModePane.showCellStatePicker(this)
             }
         }
+    }
+
+    fun setSimulationName(name: String) {
+        binding.simulationName.text = name
     }
 
     fun show() {

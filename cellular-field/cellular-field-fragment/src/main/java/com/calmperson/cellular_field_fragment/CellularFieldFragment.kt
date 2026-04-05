@@ -15,7 +15,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.calmperson.cellular_field_fragment.cellular_field_context_panel.cellular_field_simulation_list_page.SimulationListPageRecyclerViewItem
+import com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page.SimulationListPageRecyclerViewItem
 import com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_framgnet.EditCreateSimulationDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
 import com.calmperson.factory.api.CellularEngineFactory
@@ -69,11 +69,10 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         setupSimulationList()
 
         observeIsDrawModeEnabled()
-        observeCellBrushSize()
 
         observeSimulationList()
 
-        binding.cellularFieldContextPanel.settingsPage.setStateFlow(viewModel.cellularFieldFrequencyScale)
+        binding.cellularFieldContextPanel.settingsPage.bindCellularFieldProcessorFrequencyStateFlow(viewModel.cellularFieldFrequencyScale)
 
         return binding.root
     }
@@ -108,6 +107,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     val isActive = controller.simulationRuntimeController?.isActive(simulation.id) ?: false
                     val colors = controller.getCellStateColorTable(simulation.id)
                     withContext(Dispatchers.Main) {
+                        binding.simulationContextPanel.setSimulationName(simulation.name)
                         binding.simulationContextPanel.simulationActionPane.updatePlayPauseIcon(play = !isActive)
                         binding.simulationContextPanel.drawModePane.cellStatePicker.setColors(colors)
                         viewModel.drawModeCellStatePickerValue.value = Pair(1, colors[1].toArgb())
@@ -124,16 +124,6 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             viewModel.cellularFieldFrequencyScale.onEach { scaleFactor ->
                 controller.scaleOffRenderProcessorFrequency(scaleFactor)
             }.launchIn(this)
-        }
-    }
-
-    private fun observeCellBrushSize() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.drawModeCellBrushSize.onEach {
-                    binding.simulationContextPanel.drawModePane.scaleCellBrushSliderView()
-                }.launchIn(this)
-            }
         }
     }
 
@@ -171,8 +161,8 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     }
 
     private fun setupDrawModePanel() = with(binding.simulationContextPanel.drawModePane) {
-        setStateFlowForCellBrushSideSlider(viewModel.drawModeCellBrushSize)
-        setStateFlowForCellStatePickerValue(viewModel.drawModeCellStatePickerValue)
+        cellBrushSizeSlider.bindCellBrushSizeStateFlow(viewModel.drawModeCellBrushSize)
+        bindCellBrushValueFlowStateFlow(viewModel.drawModeCellStatePickerValue)
         setOnCellStatePickerItemClickListener { cellState ->
             val simId = viewModel.selectedSimulation.value?.id ?: return@setOnCellStatePickerItemClickListener
             val colors = controller.getCellStateColorTable(simId)

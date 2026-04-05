@@ -1,4 +1,4 @@
-package com.calmperson.cellular_field_fragment.cellular_field_context_panel.cellular_field_simulation_list_page
+package com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page
 
 import android.content.Context
 import android.util.AttributeSet

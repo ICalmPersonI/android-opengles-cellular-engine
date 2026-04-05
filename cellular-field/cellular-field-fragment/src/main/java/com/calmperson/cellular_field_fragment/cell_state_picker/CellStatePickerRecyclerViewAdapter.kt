@@ -3,7 +3,6 @@ package com.calmperson.cellular_field_fragment.cell_state_picker
 import android.view.ViewGroup
 import android.widget.RelativeLayout
 import androidx.recyclerview.widget.RecyclerView
-import com.calmperson.cellular_field_fragment.R
 
 class CellStatePickerRecyclerViewAdapter(
     private val items: List<CellStatePickerRecyclerViewItem>
@@ -27,8 +26,8 @@ class CellStatePickerRecyclerViewAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val view = CellStatePickerItem(parent.context).apply {
             layoutParams = RelativeLayout.LayoutParams(
-                context.resources.getDimensionPixelSize(R.dimen.clickable_item_default_size),
-                context.resources.getDimensionPixelSize(R.dimen.clickable_item_default_size)
+                context.resources.getDimensionPixelSize(com.calmperson.resources.R.dimen.clickable_item_default_size),
+                context.resources.getDimensionPixelSize(com.calmperson.resources.R.dimen.clickable_item_default_size)
             )
         }
         return VH(view)

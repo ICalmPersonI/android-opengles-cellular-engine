@@ -303,8 +303,8 @@ class CellularFieldController(
             )
         ).build() // Vote
 
-        val simulationFactory: suspend (Int, Int, Int, Int, InitialContent, Rule) -> (Long) = { x, y, w, h, initialContent, rule ->
-            val id = fragmentViewModel.createSimulation(rule)
+        val simulationFactory: suspend (Int, Int, Int, Int, InitialContent, Rule, String) -> (Long) = { x, y, w, h, initialContent, rule, name ->
+            val id = fragmentViewModel.createSimulation(rule, name)
             createSpatialGrid(id, x, y, w, h, initialContent)
             val spatialGridInstance = spatialGridManager!!.get(id)!!
             spatialGridInstance.cellStateColorTable.fillWith(
@@ -316,7 +316,7 @@ class CellularFieldController(
             id
         }
 
-        val id1 = simulationFactory(0, 0, 2046, 2046, InitialContent.RANDOM, rule)
+        val id1 = simulationFactory(0, 0, 2046, 2046, InitialContent.RANDOM, rule, "Simulation №1")
         val simulation = fragmentViewModel.getSimulation(id1)!!
         /*
         simulation.statisticsBroadcast.subscribe { genNumber, currGenDur, avgGenDur ->
@@ -330,32 +330,32 @@ class CellularFieldController(
 
          */
 
-        val id2 = simulationFactory(0, 0, 2046, 2046, InitialContent.RANDOM, rule)
-        //val id3 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
-        //val id4 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
-        //val id5 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
-        //val id7 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
-        //val id8 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule)
+        val id2 = simulationFactory(0, 0, 2046, 2046, InitialContent.RANDOM, rule, "Simulation №2")
+        //val id3 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule, "Simulation №3")
+        //val id4 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule, "Simulation №4")
+        //val id5 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule, "Simulation №5")
+        //val id7 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule, "Simulation №6")
+        //val id8 = simulationFactory(200, 200, 2046, 2046, InitialContent.RANDOM, rule, "Simulation №7")
 
 
 
         /*
-        val id2 = simulationFactory(0, 0, 128, 128, InitialContent.RANDOM, rule)
-        val id3 = simulationFactory(200, 200, 128, 128, InitialContent.RANDOM, rule)
-        val id4 = simulationFactory(-200, -200, 128, 128, InitialContent.RANDOM, rule)
-        val id5 = simulationFactory(200, -200, 128 * 2, 128 * 2, InitialContent.RANDOM, rule)
-        val id6 = simulationFactory(400, 400, 128, 128, InitialContent.RANDOM, rule)
-        val id7 = simulationFactory(1, 0, 128, 128, InitialContent.RANDOM, rule)
-        val id8 = simulationFactory(1500, 1500, 1000, 1000, InitialContent.RANDOM, rule)
-        val id9 = simulationFactory(1500, 1500, 1000, 1000, InitialContent.RANDOM, rule)
-        val id10 = simulationFactory(1500, 1500, 1128, 1128, InitialContent.RANDOM, rule)
-        val id11 = simulationFactory(1500, 1500, 128 * 2, 128 * 2, InitialContent.RANDOM, rule)
-        val id12 = simulationFactory(-1500, 1500, 700, 700, InitialContent.RANDOM, rule)
-        val id13 = simulationFactory(-1128, 1128, 1128, 1128, InitialContent.RANDOM, rule)
-        val id14 = simulationFactory(5, 0, 1128, 1128, InitialContent.RANDOM, rule)
-        val id15 = simulationFactory(-1128, 0, 1128, 1128, InitialContent.RANDOM, rule)
-        val id16 = simulationFactory(1, 1, 128 * 2, 128 * 2, InitialContent.RANDOM, rule)
-        val id17 = simulationFactory(0, 0, 128, 128, InitialContent.RANDOM, rule)
+        val id2 = simulationFactory(0, 0, 128, 128, InitialContent.RANDOM, rule, "Simulation №8")
+        val id3 = simulationFactory(200, 200, 128, 128, InitialContent.RANDOM, rule, "Simulation №9")
+        val id4 = simulationFactory(-200, -200, 128, 128, InitialContent.RANDOM, rule, "Simulation №10")
+        val id5 = simulationFactory(200, -200, 128 * 2, 128 * 2, InitialContent.RANDOM, rule, "Simulation №11")
+        val id6 = simulationFactory(400, 400, 128, 128, InitialContent.RANDOM, rule, "Simulation №12")
+        val id7 = simulationFactory(1, 0, 128, 128, InitialContent.RANDOM, rule, "Simulation №13")
+        val id8 = simulationFactory(1500, 1500, 1000, 1000, InitialContent.RANDOM, rule, "Simulation №14")
+        val id9 = simulationFactory(1500, 1500, 1000, 1000, InitialContent.RANDOM, rule, "Simulation №15")
+        val id10 = simulationFactory(1500, 1500, 1128, 1128, InitialContent.RANDOM, rule, "Simulation №16")
+        val id11 = simulationFactory(1500, 1500, 128 * 2, 128 * 2, InitialContent.RANDOM, rule, "Simulation №17")
+        val id12 = simulationFactory(-1500, 1500, 700, 700, InitialContent.RANDOM, rule, "Simulation №18")
+        val id13 = simulationFactory(-1128, 1128, 1128, 1128, InitialContent.RANDOM, rule, "Simulation №19")
+        val id14 = simulationFactory(5, 0, 1128, 1128, InitialContent.RANDOM, rule, "Simulation №20")
+        val id15 = simulationFactory(-1128, 0, 1128, 1128, InitialContent.RANDOM, rule, "Simulation №21")
+        val id16 = simulationFactory(1, 1, 128 * 2, 128 * 2, InitialContent.RANDOM, rule, "Simulation №22")
+        val id17 = simulationFactory(0, 0, 128, 128, InitialContent.RANDOM, rule, "Simulation №23")
 
          */
 

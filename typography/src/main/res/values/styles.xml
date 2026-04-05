@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Widget.Slider" parent="Widget.Material3.Slider">
+        <item name="thumbHeight">@dimen/slider_thumb_height</item>
+        <item name="thumbRadius">@dimen/slider_thumb_radius</item>
+        <item name="thumbWidth">@dimen/slider_thumb_width</item>
+    </style>
+</resources>

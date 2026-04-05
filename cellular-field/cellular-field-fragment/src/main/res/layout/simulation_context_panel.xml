@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<merge
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.FrameLayout">
 
     <com.google.android.material.bottomsheet.BottomSheetDragHandleView
         android:id="@+id/drag_handle"
@@ -13,67 +13,52 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <LinearLayout
             android:id="@+id/peek_pane"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp">
-
-            <androidx.constraintlayout.helper.widget.Flow
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                app:constraint_referenced_ids="simulation_name, simulation_action_pane"
-                app:flow_wrapMode="chain"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toTopOf="@id/draw_mode_pane"/>
+            android:orientation="vertical"
+            android:layout_marginTop="@dimen/spacing_l"
+            android:layout_marginBottom="@dimen/spacing_l">
 
             <TextView
                 android:id="@+id/simulation_name"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margin_10dp"
-                android:fontFamily="@font/jost_medium"
+                android:ellipsize="end"
+                android:maxEms="4"
+                android:maxLines="1"
+                android:layout_marginBottom="@dimen/spacing_s"
+                android:layout_marginStart="@dimen/spacing_xs"
+                android:fontFamily="@font/jost_regular"
                 android:text="Simulation name"
-                android:textSize="@dimen/text_title_large"
-                app:layout_constraintStart_toStartOf="parent"/>
+                android:textSize="@dimen/text_headline_medium" />
 
             <com.calmperson.cellular_field_fragment.simulation_context_panel.action_pane.SimulationActionPane
                 android:id="@+id/simulation_action_pane"
                 android:layout_width="wrap_content"
                 android:layout_height="@dimen/clickable_item_default_size"
-                android:layout_marginEnd="@dimen/margin_10dp"
-                android:layout_marginBottom="@dimen/margin_10dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"/>
+                android:layout_gravity="end"
+                android:layout_marginBottom="@dimen/spacing_s" />
 
             <com.calmperson.cellular_field_fragment.simulation_context_panel.draw_mode_pane.DrawModePane
                 android:id="@+id/draw_mode_pane"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_constraintBottom_toTopOf="@id/simple_statistics_pane"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/simulation_action_pane" />
+                android:layout_marginBottom="@dimen/spacing_s" />
 
             <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPane
                 android:id="@+id/simple_statistics_pane"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/draw_mode_pane"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"/>
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+        </LinearLayout>
 
         <androidx.core.widget.NestedScrollView
             android:id="@+id/expanded_pane_scroll_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:scrollbars="vertical"
             android:fillViewport="true">
 
             <LinearLayout
@@ -82,15 +67,26 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/stroke_width_s"
+                    android:layout_marginBottom="@dimen/spacing_m" />
+
                 <com.calmperson.cellular_field_fragment.simulation_context_panel.detail_statistics_pane.DetailSimulationStatisticsPane
                     android:id="@+id/detail_statistics_pane"
                     android:layout_width="match_parent"
-                    android:layout_height="400dp" />
+                    android:layout_height="wrap_content" />
+
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/stroke_width_s"
+                    android:layout_marginTop="@dimen/spacing_m"
+                    android:layout_marginBottom="@dimen/spacing_m" />
 
                 <com.calmperson.cellular_field_fragment.simulation_context_panel.info_pane.SimulationInfoPane
                     android:id="@+id/info_pane"
                     android:layout_width="match_parent"
-                    android:layout_height="400dp" />
+                    android:layout_height="wrap_content" />
 
             </LinearLayout>
 

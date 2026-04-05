@@ -1,38 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.LinearLayout">
 
-    <data>
+    <TextView
+        android:id="@+id/slider_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/jost_semi_bold"
+        android:layout_marginTop="@dimen/spacing_s"
+        android:layout_marginBottom="@dimen/spacing_xs"
+        android:text="Cellular field processor frequency"
+        android:textSize="@dimen/text_title_large" />
 
-        <variable
-            name="frequency"
-            type="kotlinx.coroutines.flow.MutableStateFlow&lt;Float>" />
-    </data>
+    <com.google.android.material.slider.Slider
+        android:id="@+id/slider"
+        style="@style/Widget.Slider"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/clickable_item_default_size" />
 
-    <merge>
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/stroke_width_s"
+        android:layout_marginTop="@dimen/spacing_l"
+        android:layout_marginBottom="@dimen/spacing_l"/>
 
-        <TextView
-            android:id="@+id/label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/jost_medium"
-            android:text="Cellular field processor frequency"
-            android:textSize="@dimen/text_title_medium" />
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/show_grid_switch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/jost_medium"
+        android:text="Show grid"
+        android:textSize="@dimen/text_title_large" />
 
-        <com.google.android.material.slider.Slider
-            android:id="@+id/slider"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/clickable_item_default_size"
-            android:layout_marginStart="@dimen/margin_5dp"
-            android:layout_marginEnd="@dimen/margin_10dp"
-            app:bindStateFlow="@{frequency}"
-            app:thumbHeight="@dimen/slider_thumb_height"
-            app:thumbRadius="@dimen/slider_thumb_radius"
-            app:thumbWidth="@dimen/slider_thumb_width" />
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/show_frames_switch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/jost_medium"
+        android:text="Show frames"
+        android:textSize="@dimen/text_title_large" />
 
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/clickable_item_default_size"/>
-
-    </merge>
-</layout>
+</merge>

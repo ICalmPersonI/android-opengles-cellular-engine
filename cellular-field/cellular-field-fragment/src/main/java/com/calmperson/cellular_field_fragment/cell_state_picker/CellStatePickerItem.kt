@@ -1,8 +1,10 @@
 package com.calmperson.cellular_field_fragment.cell_state_picker
 
 import android.content.Context
+import android.graphics.Color
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import androidx.core.graphics.ColorUtils
 import com.calmperson.cellular_field_fragment.databinding.CellStatePickerItemBinding
 import com.google.android.material.card.MaterialCardView
 
@@ -19,7 +21,9 @@ class CellStatePickerItem @JvmOverloads constructor(context: Context, attrs: Att
     }
 
     fun setColor(color: Int) {
-        this.setCardBackgroundColor(color)
+        setCardBackgroundColor(color)
+        val isDark = ColorUtils.calculateLuminance(color) < 0.5
+        val textColor = if (!isDark || color == Color.TRANSPARENT) Color.BLACK else Color.WHITE
+        binding.textView.setTextColor(textColor)
     }
-
 }

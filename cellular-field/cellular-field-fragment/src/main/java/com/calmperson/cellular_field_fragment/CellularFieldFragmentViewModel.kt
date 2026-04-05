@@ -56,8 +56,8 @@ class CellularFieldFragmentViewModel @Inject constructor(
         return simulationManager.get(id)
     }
 
-    suspend fun createSimulation(rule: Rule): Long {
-        return simulationManager.create(rule = rule)
+    suspend fun createSimulation(rule: Rule, name: String): Long {
+        return simulationManager.create(rule = rule, name = name)
     }
 
 }

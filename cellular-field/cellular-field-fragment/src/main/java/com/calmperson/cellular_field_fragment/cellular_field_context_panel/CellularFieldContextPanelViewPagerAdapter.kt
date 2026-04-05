@@ -3,8 +3,8 @@ package com.calmperson.cellular_field_fragment.cellular_field_context_panel
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.calmperson.cellular_field_fragment.cellular_field_context_panel.cellular_field_simulation_list_page.SimulationListPage
-import com.calmperson.cellular_field_fragment.cellular_field_context_panel.cellular_frequency_settings_page.CellularFieldSettingsPage
+import com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page.SimulationListPage
+import com.calmperson.cellular_field_fragment.cellular_field_context_panel.settings_page.CellularFieldSettingsPage
 
 class CellularFieldContextPanelViewPagerAdapter(
     private val settingsPage: CellularFieldSettingsPage,

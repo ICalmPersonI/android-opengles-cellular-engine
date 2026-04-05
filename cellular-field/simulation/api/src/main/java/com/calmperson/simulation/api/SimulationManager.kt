@@ -6,7 +6,7 @@ import java.io.File
 
 interface SimulationManager {
 
-    suspend fun create(rule: Rule): Long
+    suspend fun create(rule: Rule, name: String): Long
     suspend fun get(id: Long): Simulation?
     fun getAll(): Flow<List<Simulation>>
 

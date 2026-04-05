@@ -11,20 +11,27 @@ class SimpleStatisticsPaneItem @JvmOverloads constructor(context: Context, attrs
     private val binding = SimulationContextPanelSimpleStatisticsPaneItemBinding.inflate(LayoutInflater.from(context), this)
 
     init {
+
         val typedArray = context.obtainStyledAttributes(attrs, R.styleable.SimpleStatisticsPaneItem)
         try {
-            binding.label.text = typedArray.getString(R.styleable.SimpleStatisticsPaneItem_label)
-            binding.value.text = typedArray.getString(R.styleable.SimpleStatisticsPaneItem_value)
+            binding.titleTextView.text = typedArray.getString(R.styleable.SimpleStatisticsPaneItem_simpleStatisticsPaneItem_title)
+            binding.contentTextView.text = typedArray.getString(R.styleable.SimpleStatisticsPaneItem_simpleStatisticsPaneItem_content)
         } finally {
             typedArray.recycle()
         }
+
+        val top = context.resources.getDimensionPixelSize(com.calmperson.resources.R.dimen.spacing_2xs)
+        val bottom = context.resources.getDimensionPixelSize(com.calmperson.resources.R.dimen.spacing_2xs)
+        val start = context.resources.getDimensionPixelSize(com.calmperson.resources.R.dimen.spacing_m)
+        val end = context.resources.getDimensionPixelSize(com.calmperson.resources.R.dimen.spacing_m)
+        setPadding(start, top, end, bottom)
     }
 
-    fun setLabel(label: String?) {
-        binding.label.text = label
+    fun setSimpleStatisticsPaneItem_title(label: String?) {
+        binding.titleTextView.text = label
     }
 
-    fun setValue(value: String?) {
-        binding.value.text = value
+    fun setSimpleStatisticsPaneItem_content(value: String?) {
+        binding.contentTextView.text = value
     }
 }
