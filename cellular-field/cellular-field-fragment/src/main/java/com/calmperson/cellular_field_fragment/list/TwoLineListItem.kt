@@ -6,10 +6,10 @@ import android.util.TypedValue
 import android.view.LayoutInflater
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
-import com.calmperson.cellular_field_fragment.databinding.TwoLineListItemLayoutBinding
+import com.calmperson.cellular_field_fragment.databinding.TwoLineListItemBinding
 
 class TwoLineListItem @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {
-    private val binding = TwoLineListItemLayoutBinding.inflate(LayoutInflater.from(context), this)
+    private val binding = TwoLineListItemBinding.inflate(LayoutInflater.from(context), this)
 
     init {
         val typedValue = TypedValue()

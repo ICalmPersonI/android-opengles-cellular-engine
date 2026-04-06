@@ -10,6 +10,7 @@
     <dimen name="stroke_width_s">1dp</dimen>
     <dimen name="stroke_width_m">2dp</dimen>
     <dimen name="stroke_width_l">4dp</dimen>
+    <dimen name="stroke_width_xl">6dp</dimen>
 
     <dimen name="radius_s">4dp</dimen>
     <dimen name="radius_m">8dp</dimen>

@@ -11,7 +11,7 @@
         android:layout_marginStart="@dimen/spacing_m"
         android:layout_marginBottom="@dimen/spacing_m"
         android:fontFamily="@font/jost_medium"
-        android:text="About"
+        android:text="@string/about"
         android:textSize="@dimen/text_headline_medium"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

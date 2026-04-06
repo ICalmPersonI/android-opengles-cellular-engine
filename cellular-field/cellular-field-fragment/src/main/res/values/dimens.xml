@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <dimen name="colorful_slider_track_height">28dp</dimen>
+
     <dimen name="simple_statistics_item_pane_item_height">30dp</dimen>
     <dimen name="cell_state_picker_height">180dp</dimen>
     <dimen name="simulation_context_panel_details_statistics_pane_chart_height">400dp</dimen>

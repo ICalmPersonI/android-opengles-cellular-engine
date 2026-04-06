@@ -5,4 +5,32 @@
     <string name="last_generation_duration">Last gen time</string>
     <string name="generations_per_second">GPS</string>
     <string name="average_generation_duration">Avg gen dur</string>
+
+    <string name="confirm">Confirm</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="refresh_chart_data">Refresh chart data</string>
+    <string name="detail_statistics">Details statistics</string>
+    <string name="about">About</string>
+
+    <string name="create">Create</string>
+    <string name="edit">Edit</string>
+    <string name="cell_state_table">Cell state table</string>
+    <string name="show_grid">Show grid</string>
+    <string name="show_frames">Show frames</string>
+    <string name="cellular_field_processor_frequency">Cellular field processor frequency</string>
+
+    <string name="color_picker">Color picker</string>
+
+    <string name="red">Red</string>
+    <string name="green">Green</string>
+    <string name="blue">Blue</string>
+    <string name="alpha">Alpha</string>
+
+    <string name="simulation_name">Simulation name</string>
+    <string name="height">Height</string>
+    <string name="width">Width</string>
+    <string name="rule">Rule</string>
+    <string name="initial_field_state">Initial field state</string>
+
 </resources>
