@@ -3,21 +3,21 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="@dimen/spacing_xs">
+    android:background="@color/surface"
+    android:clickable="true"
+    android:focusable="true"
+    android:padding="@dimen/spacing_surface">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/white"
-        android:paddingStart="@dimen/spacing_xs"
-        android:paddingEnd="@dimen/spacing_xs">
+        android:layout_height="wrap_content">
 
         <com.google.android.material.divider.MaterialDivider
             android:id="@+id/divider"
             android:layout_width="@dimen/stroke_width_m"
             android:layout_height="0dp"
-            android:layout_marginStart="@dimen/spacing_l"
-            android:layout_marginEnd="@dimen/spacing_l"
+            android:layout_marginStart="@dimen/spacing_section"
+            android:layout_marginEnd="@dimen/spacing_section"
             android:orientation="vertical"
             app:layout_constraintBottom_toTopOf="@id/bottom_buttons_barrier"
             app:layout_constraintEnd_toStartOf="@id/right_part"
@@ -28,8 +28,6 @@
             android:id="@+id/headline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xs"
-            android:layout_marginBottom="@dimen/spacing_l"
             android:fontFamily="@font/jost_medium"
             android:text="@string/create"
             android:textSize="@dimen/text_headline_medium"
@@ -41,8 +39,8 @@
             android:id="@+id/left_part"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/spacing_xs"
-            android:layout_marginBottom="@dimen/spacing_l"
+            android:layout_marginTop="@dimen/spacing_section"
+            android:layout_marginBottom="@dimen/spacing_section"
             android:fillViewport="true"
             app:layout_constraintBottom_toTopOf="@id/left_bottom_space"
             app:layout_constraintEnd_toStartOf="@id/divider"
@@ -54,11 +52,11 @@
                 android:layout_height="match_parent">
 
                 <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/input_name_text_input_layout"
+                    android:id="@+id/simulation_name_text_input_layout"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/spacing_xs"
+                    android:layout_marginBottom="@dimen/spacing_content"
                     android:hint="@string/simulation_name"
                     app:layout_constraintBottom_toTopOf="@id/height_text_input_layout"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -72,19 +70,21 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/height_text_input_layout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/spacing_xs"
+                    android:layout_marginBottom="@dimen/spacing_content"
                     android:hint="@string/height"
                     app:layout_constraintBottom_toTopOf="@id/rule_selector"
                     app:layout_constraintEnd_toStartOf="@id/cross_image_view"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/input_name_text_input_layout">
+                    app:layout_constraintTop_toBottomOf="@id/simulation_name_text_input_layout">
 
-                    <com.google.android.material.textfield.TextInputEditText
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/height_auto_complete_text_view"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent" />
+                        android:layout_height="match_parent"
+                        android:inputType="none" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <ImageView
@@ -100,7 +100,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/width_text_input_layout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:hint="@string/width"
@@ -109,9 +109,11 @@
                     app:layout_constraintStart_toEndOf="@id/cross_image_view"
                     app:layout_constraintTop_toTopOf="@id/cross_image_view">
 
-                    <com.google.android.material.textfield.TextInputEditText
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/width_auto_complete_text_view"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent" />
+                        android:layout_height="match_parent"
+                        android:inputType="none" />
                 </com.google.android.material.textfield.TextInputLayout>
 
 
@@ -120,14 +122,15 @@
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/spacing_xs"
+                    android:layout_marginBottom="@dimen/spacing_content"
                     android:hint="@string/rule"
                     app:layout_constraintBottom_toTopOf="@id/initial_field_state_selector"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/height_text_input_layout">
 
-                    <AutoCompleteTextView
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/rule_selector_auto_complete_text_view"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="none" />
@@ -145,7 +148,8 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/rule_selector">
 
-                    <AutoCompleteTextView
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/initial_field_state_selector_auto_complete_text_view"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="none" />
@@ -172,7 +176,8 @@
             android:id="@+id/right_part"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_l"
+            android:layout_marginTop="@dimen/spacing_section"
+            android:layout_marginBottom="@dimen/spacing_section"
             android:fillViewport="true"
             app:layout_constraintBottom_toTopOf="@id/right_bottom_space"
             app:layout_constraintEnd_toEndOf="parent"
@@ -187,7 +192,7 @@
                     android:id="@+id/cell_state_table_label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/spacing_xs"
+                    android:layout_marginBottom="@dimen/spacing_content"
                     android:fontFamily="@font/jost_medium"
                     android:text="@string/cell_state_table"
                     android:textSize="@dimen/text_headline_small"
@@ -200,12 +205,12 @@
                     android:id="@+id/colorful_range_slider"
                     android:layout_width="0dp"
                     android:layout_height="@dimen/clickable_item_default_size"
-                    android:layout_marginBottom="@dimen/spacing_xs"
+                    android:layout_marginBottom="@dimen/spacing_content"
                     app:cardCornerRadius="@dimen/radius_s"
                     app:layout_constraintBottom_toTopOf="@id/cell_state_picker"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/cell_state_table_label"/>
+                    app:layout_constraintTop_toBottomOf="@id/cell_state_table_label" />
 
                 <com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePicker
                     android:id="@+id/cell_state_picker"

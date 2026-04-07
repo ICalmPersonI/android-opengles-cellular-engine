@@ -29,6 +29,7 @@ class CellStatePickerRecyclerViewAdapter(
                 context.resources.getDimensionPixelSize(com.calmperson.resources.R.dimen.clickable_item_default_size),
                 context.resources.getDimensionPixelSize(com.calmperson.resources.R.dimen.clickable_item_default_size)
             )
+            radius = 0f
         }
         return VH(view)
     }

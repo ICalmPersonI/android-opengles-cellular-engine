@@ -5,7 +5,8 @@
     tools:parentTag="androidx.constraintlayout.widget.ConstraintLayout">
 
     <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cell_brush_size_view"
+        android:id="@+id/cell_brush_size_view_container"
+        style="@style/Widget.Material3.CardView.Filled"
         android:layout_width="@dimen/clickable_item_default_size"
         android:layout_height="@dimen/clickable_item_default_size"
         app:cardCornerRadius="0dp"
@@ -14,11 +15,13 @@
         app:layout_constraintTop_toTopOf="@id/cell_brush_size_slider"
         app:strokeWidth="@dimen/stroke_width_s">
 
-        <View
-            android:id="@+id/cell_brush_size_slider_view"
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cell_brush_size_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/black" />
+            android:background="@color/black"
+            app:cardCornerRadius="0dp"
+            app:strokeWidth="@dimen/stroke_width_s" />
 
     </com.google.android.material.card.MaterialCardView>
 
@@ -27,10 +30,10 @@
         style="@style/Widget.Slider"
         android:layout_width="0dp"
         android:layout_height="@dimen/clickable_item_default_size"
-        android:layout_marginStart="@dimen/spacing_2xs"
+        android:layout_marginStart="@dimen/spacing_internal"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/cell_brush_size_view"
+        app:layout_constraintStart_toEndOf="@id/cell_brush_size_view_container"
         app:layout_constraintTop_toTopOf="parent" />
 
 </merge>

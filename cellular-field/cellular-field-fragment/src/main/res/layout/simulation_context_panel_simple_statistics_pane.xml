@@ -4,40 +4,51 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:parentTag="androidx.constraintlayout.widget.ConstraintLayout">
 
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/first_column_guideline"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.10" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/second_column_guideline"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.55" />
+
+
     <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPaneItem
         android:id="@+id/generation_number_container"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="@dimen/simple_statistics_item_pane_item_height"
         app:layout_constraintBottom_toTopOf="@id/last_generation_duration_container"
-        app:layout_constraintEnd_toStartOf="@id/generations_per_second_container"
         app:layout_constraintHorizontal_weight="1.0"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toEndOf="@id/first_column_guideline"
         app:layout_constraintTop_toTopOf="parent"
-        app:simpleStatisticsPaneItem_content="@{generationNumber}"
+        app:layout_constraintVertical_chainStyle="packed"
         app:simpleStatisticsPaneItem_title="@string/generation_number" />
 
     <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPaneItem
         android:id="@+id/last_generation_duration_container"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="@dimen/simple_statistics_item_pane_item_height"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/avg_gen_duration_container"
         app:layout_constraintHorizontal_weight="1.0"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toEndOf="@id/first_column_guideline"
         app:layout_constraintTop_toBottomOf="@id/generation_number_container"
-        app:simpleStatisticsPaneItem_content="@{lastGenerationTime}"
         app:simpleStatisticsPaneItem_title="@string/last_generation_duration" />
 
     <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPaneItem
         android:id="@+id/generations_per_second_container"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="@dimen/simple_statistics_item_pane_item_height"
         app:layout_constraintBottom_toTopOf="@id/avg_gen_duration_container"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_weight="1.0"
-        app:layout_constraintStart_toEndOf="@id/generation_number_container"
+        app:layout_constraintStart_toEndOf="@id/second_column_guideline"
         app:layout_constraintTop_toTopOf="parent"
-        app:simpleStatisticsPaneItem_content="@{generationsPerSecond}"
+        app:layout_constraintVertical_chainStyle="packed"
         app:simpleStatisticsPaneItem_title="@string/generations_per_second" />
 
     <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPaneItem
@@ -45,11 +56,9 @@
         android:layout_width="0dp"
         android:layout_height="@dimen/simple_statistics_item_pane_item_height"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_weight="1.0"
-        app:layout_constraintStart_toEndOf="@id/last_generation_duration_container"
+        app:layout_constraintStart_toEndOf="@id/second_column_guideline"
         app:layout_constraintTop_toBottomOf="@id/generations_per_second_container"
-        app:simpleStatisticsPaneItem_content="@{averageGenerationTime}"
         app:simpleStatisticsPaneItem_title="@string/average_generation_duration" />
 
 </merge>

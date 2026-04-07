@@ -8,14 +8,13 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
-import com.calmperson.cellular_field_fragment.CellularFieldFragmentViewModel
 import com.calmperson.cellular_field_fragment.color_picker_dialog_fragment.ColorPickerDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.EditCreateSimulationDialogFragmentBinding
 import com.google.android.material.slider.RangeSlider
 
 class EditCreateSimulationDialogFragment : DialogFragment() {
 
-    private val viewmodel: CellularFieldFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private val viewmodel: EditCreateSimulationDialogFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private lateinit var binding: EditCreateSimulationDialogFragmentBinding
 
     override fun onCreateView(
@@ -57,6 +56,10 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
             val dialog = ColorPickerDialogFragment()
             dialog.show(parentFragmentManager, ColorPickerDialogFragment::class.simpleName)
         }
+
+        val items = intArrayOf(16, 32, 64, 128, 256, 512, 1024, 2046, 4096, 8192).map { it.toString() }.toTypedArray()
+        binding.heightAutoCompleteTextView.setSimpleItems(items)
+        binding.widthAutoCompleteTextView.setSimpleItems(items)
 
         return binding.root
     }

@@ -2,19 +2,18 @@
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:parentTag="androidx.constraintlayout.widget.ConstraintLayout">
+    android:orientation="vertical"
+    tools:parentTag="android.widget.LinearLayout">
 
     <TextView
         android:id="@+id/headline"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/spacing_m"
-        android:layout_marginBottom="@dimen/spacing_m"
+        android:layout_marginBottom="@dimen/spacing_content"
         android:fontFamily="@font/jost_medium"
         android:text="@string/about"
-        android:textSize="@dimen/text_headline_medium"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:textSize="@dimen/text_headline_medium" />
 
     <com.calmperson.cellular_field_fragment.list.TwoLineListItem
         android:id="@+id/simulation_name_container"

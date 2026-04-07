@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/surface"
+    android:clickable="true"
+    android:focusable="true"
+    android:padding="@dimen/spacing_surface">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/headline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/jost_medium"
+            android:text="@string/color_picker"
+            android:textSize="@dimen/text_headline_medium"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/color_view"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/spacing_section"
+            android:layout_marginBottom="@dimen/spacing_section"
+            android:layout_marginEnd="@dimen/spacing_content"
+            app:cardCornerRadius="@dimen/radius_m"
+            app:layout_constraintBottom_toTopOf="@id/bottom_buttons_barrier"
+            app:layout_constraintEnd_toEndOf="@id/sliders_barrier"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/headline"
+            app:layout_constraintWidth_percent="0.25" />
+
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/sliders_barrier"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:barrierDirection="left"
+            app:constraint_referenced_ids="red_title, red_slider, green_title, green_slider, blue_title, blue_slider, alpha_title, alpha_slider" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/red_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_m"
+            android:layout_marginTop="@dimen/spacing_section"
+            android:fontFamily="@font/jost_semi_bold"
+            android:text="@string/red"
+            android:textSize="@dimen/text_title_medium"
+            app:layout_constraintBottom_toTopOf="@id/red_slider"
+            app:layout_constraintStart_toEndOf="@id/sliders_barrier"
+            app:layout_constraintTop_toBottomOf="@id/headline" />
+
+        <com.calmperson.cellular_field_fragment.colorful_slider.ColorfulSlider
+            android:id="@+id/red_slider"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_content"
+            app:layout_constraintBottom_toTopOf="@id/green_title"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/sliders_barrier"
+            app:layout_constraintTop_toBottomOf="@id/red_title" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/green_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_m"
+            android:fontFamily="@font/jost_semi_bold"
+            android:text="@string/green"
+            android:textSize="@dimen/text_title_medium"
+            app:layout_constraintBottom_toTopOf="@id/green_slider"
+            app:layout_constraintStart_toEndOf="@id/sliders_barrier"
+            app:layout_constraintTop_toBottomOf="@id/red_slider" />
+
+        <com.calmperson.cellular_field_fragment.colorful_slider.ColorfulSlider
+            android:id="@+id/green_slider"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_content"
+            app:layout_constraintBottom_toTopOf="@id/blue_title"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/sliders_barrier"
+            app:layout_constraintTop_toBottomOf="@id/green_title" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/blue_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_m"
+            android:fontFamily="@font/jost_semi_bold"
+            android:text="@string/blue"
+            android:textSize="@dimen/text_title_medium"
+            app:layout_constraintBottom_toTopOf="@id/blue_slider"
+            app:layout_constraintStart_toEndOf="@id/sliders_barrier"
+            app:layout_constraintTop_toBottomOf="@id/green_slider" />
+
+        <com.calmperson.cellular_field_fragment.colorful_slider.ColorfulSlider
+            android:id="@+id/blue_slider"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_content"
+            app:layout_constraintBottom_toTopOf="@id/alpha_title"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/sliders_barrier"
+            app:layout_constraintTop_toBottomOf="@id/blue_title" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/alpha_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_m"
+            android:fontFamily="@font/jost_semi_bold"
+            android:text="@string/alpha"
+            android:textSize="@dimen/text_title_medium"
+            app:layout_constraintBottom_toTopOf="@id/alpha_slider"
+            app:layout_constraintStart_toEndOf="@id/sliders_barrier"
+            app:layout_constraintTop_toBottomOf="@id/blue_slider" />
+
+        <com.calmperson.cellular_field_fragment.colorful_slider.ColorfulSlider
+            android:id="@+id/alpha_slider"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_section"
+            app:layout_constraintBottom_toTopOf="@id/bottom_buttons_barrier"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/sliders_barrier"
+            app:layout_constraintTop_toBottomOf="@id/alpha_title" />
+
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/bottom_buttons_barrier"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:barrierDirection="top"
+            app:constraint_referenced_ids="cancel_button, space_between_cancel_and_confirm, confirm_button" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/cancel_button"
+            style="@style/Widget.Material3.Button.TextButton.Dialog"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/clickable_item_default_size"
+            android:fontFamily="@font/jost_semi_bold"
+            android:text="@string/cancel"
+            android:textSize="@dimen/text_title_large"
+            app:cornerRadius="@dimen/radius_m"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/space_between_cancel_and_confirm"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <Space
+            android:id="@+id/space_between_cancel_and_confirm"
+            android:layout_width="@dimen/spacing_internal"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/confirm_button"
+            app:layout_constraintStart_toEndOf="@id/cancel_button" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/confirm_button"
+            style="@style/Widget.Material3.Button.TextButton.Dialog"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/clickable_item_default_size"
+            android:fontFamily="@font/jost_semi_bold"
+            android:text="@string/confirm"
+            android:textSize="@dimen/text_title_large"
+            app:cornerRadius="@dimen/radius_m"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/space_between_cancel_and_confirm" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</RelativeLayout>

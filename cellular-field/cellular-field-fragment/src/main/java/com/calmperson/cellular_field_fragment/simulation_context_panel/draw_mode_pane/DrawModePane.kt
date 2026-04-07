@@ -51,6 +51,7 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
                     val (state, color) = value
                     view.setValue(state)
                     view.setColor(color)
+                    binding.cellBrushSizeSlider.cellBrushSizeViewColor(color)
                 }.catch {
                     Log.e(TAG, "", it)
                 }.launchIn(owner)

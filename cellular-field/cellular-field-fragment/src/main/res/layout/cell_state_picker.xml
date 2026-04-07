@@ -8,7 +8,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/cell_state_picker_height"
-        app:cardCornerRadius="0dp"
+        app:cardCornerRadius="@dimen/radius_m"
         app:strokeWidth="@dimen/stroke_width_s">
 
         <androidx.recyclerview.widget.RecyclerView

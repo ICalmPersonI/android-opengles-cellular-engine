@@ -11,7 +11,6 @@ class SimpleStatisticsPaneItem @JvmOverloads constructor(context: Context, attrs
     private val binding = SimulationContextPanelSimpleStatisticsPaneItemBinding.inflate(LayoutInflater.from(context), this)
 
     init {
-
         val typedArray = context.obtainStyledAttributes(attrs, R.styleable.SimpleStatisticsPaneItem)
         try {
             binding.titleTextView.text = typedArray.getString(R.styleable.SimpleStatisticsPaneItem_simpleStatisticsPaneItem_title)

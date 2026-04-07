@@ -8,8 +8,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fontFamily="@font/jost_semi_bold"
-        android:layout_marginTop="@dimen/spacing_s"
-        android:layout_marginBottom="@dimen/spacing_xs"
+        android:layout_marginBottom="@dimen/spacing_internal"
+        android:layout_marginStart="@dimen/spacing_m"
         android:text="@string/cellular_field_processor_frequency"
         android:textSize="@dimen/text_title_large" />
 
@@ -22,8 +22,8 @@
     <com.google.android.material.divider.MaterialDivider
         android:layout_width="match_parent"
         android:layout_height="@dimen/stroke_width_s"
-        android:layout_marginTop="@dimen/spacing_l"
-        android:layout_marginBottom="@dimen/spacing_l"/>
+        android:layout_marginTop="@dimen/spacing_section"
+        android:layout_marginBottom="@dimen/spacing_section"/>
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/show_grid_switch"
@@ -39,6 +39,14 @@
         android:layout_height="wrap_content"
         android:fontFamily="@font/jost_medium"
         android:text="@string/show_frames"
+        android:textSize="@dimen/text_title_large" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/show_debug_info_switch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/jost_medium"
+        android:text="@string/show_debug_info"
         android:textSize="@dimen/text_title_large" />
 
 </merge>

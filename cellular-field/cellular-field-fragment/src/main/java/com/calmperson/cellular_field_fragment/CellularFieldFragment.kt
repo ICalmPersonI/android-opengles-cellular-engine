@@ -18,6 +18,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page.SimulationListPageRecyclerViewItem
 import com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_framgnet.EditCreateSimulationDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
+import com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_framgnet.EditCreateSimulationDialogFragmentViewModel
 import com.calmperson.factory.api.CellularEngineFactory
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +47,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     lateinit var cellularEngineFactory: CellularEngineFactory
 
     private val viewModel: CellularFieldFragmentViewModel by viewModels()
+    private val editCreateSimulationDialogFragmentViewModel: EditCreateSimulationDialogFragmentViewModel by viewModels()
 
     private val controller: CellularFieldController by lazy {
         CellularFieldController(viewModel, cellularEngineFactory)

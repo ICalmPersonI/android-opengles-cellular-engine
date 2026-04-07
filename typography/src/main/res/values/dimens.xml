@@ -5,7 +5,7 @@
 
     <dimen name="slider_thumb_radius">4dp</dimen>
     <dimen name="slider_thumb_width">34dp</dimen>
-    <dimen name="slider_thumb_height">34dp</dimen>
+    <dimen name="slider_thumb_height">44dp</dimen>
 
     <dimen name="stroke_width_s">1dp</dimen>
     <dimen name="stroke_width_m">2dp</dimen>
@@ -17,18 +17,24 @@
     <dimen name="radius_l">12dp</dimen>
 
     <!-- ========================= -->
-    <!-- Not sure what spacing size to choose? Ask yourself 3 questions: -->
+    <!-- SPACING HIERARCHY -->
 
-    <!-- Is it a single component or multiple? -->
-    <!-- → single → 8–12 -->
-    <!-- → multiple → 16+ -->
+    <!-- Level 1: inside component -->
+    <!-- icon-text, label-input -->
+    <!-- → 8–12dp -->
 
-    <!-- Is it one group or different groups? -->
-    <!-- → one → 12–16 -->
-    <!-- → different → 24+ -->
+    <!-- Level 2: between components in same group -->
+    <!-- inputs, list items (custom), buttons -->
+    <!-- → 16dp -->
 
-    <!-- Do you need to strengthen hierarchy? -->
-    <!-- → yes → increase the spacing -->
+    <!-- Level 3: between groups / sections -->
+    <!-- different blocks -->
+    <!-- → 24dp+ -->
+
+    <!-- ROOT LAYOUTS -->
+    <!-- Screen → 16dp -->
+    <!-- Surface (Dialog/Card) → 24dp -->
+
     <!-- ========================= -->
     <dimen name="spacing_2xs">4dp</dimen>
     <dimen name="spacing_xs">8dp</dimen>
@@ -38,6 +44,28 @@
     <dimen name="spacing_xl">32dp</dimen>
     <dimen name="spacing_2xl">40dp</dimen>
     <dimen name="spacing_3xl">48dp</dimen>
+
+    <!-- ========================= -->
+    <!-- COMMON USE CASES -->
+
+    <!-- Use these first: -->
+
+    <!-- spacing_internal  → inside components (icon-text, label-input) -->
+    <!-- spacing_content   → between elements in same block -->
+    <!-- spacing_section   → between different blocks -->
+
+    <!-- ROOT -->
+    <!-- spacing_screen_horizontal → screen padding -->
+    <!-- spacing_surface           → dialog/card padding -->
+
+    <!-- If unsure → use spacing_content (16dp) -->
+    <!-- ========================= -->
+    <dimen name="spacing_internal">@dimen/spacing_xs</dimen>
+    <dimen name="spacing_content">@dimen/spacing_m</dimen>
+    <dimen name="spacing_section">@dimen/spacing_l</dimen>
+    <dimen name="spacing_screen_horizontal">@dimen/spacing_m</dimen>>
+    <dimen name="spacing_surface">@dimen/spacing_l</dimen>
+
 
     <!-- ========================= -->
     <!-- Typography Guidelines -->

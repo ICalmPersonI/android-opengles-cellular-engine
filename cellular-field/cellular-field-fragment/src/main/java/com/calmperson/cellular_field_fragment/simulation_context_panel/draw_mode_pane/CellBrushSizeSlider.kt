@@ -59,16 +59,12 @@ class CellBrushSizeSlider @JvmOverloads constructor(context: Context, attrs: Att
         val min = binding.cellBrushSizeSlider.valueFrom - 1
         val max = binding.cellBrushSizeSlider.valueTo
         val scaleFactor = ((binding.cellBrushSizeSlider.value - min) / (max - min))
-        binding.cellBrushSizeSliderView.scaleX = scaleFactor
-        binding.cellBrushSizeSliderView.scaleY = scaleFactor
-    }
-
-    fun setValue(value: Float) {
-        binding.cellBrushSizeSlider.value = value
+        binding.cellBrushSizeView.scaleX = scaleFactor
+        binding.cellBrushSizeView.scaleY = scaleFactor
     }
 
     fun cellBrushSizeViewColor(color: Int) {
-        binding.cellBrushSizeSliderView.setBackgroundColor(color)
+        binding.cellBrushSizeView.setCardBackgroundColor(color)
     }
 
 }

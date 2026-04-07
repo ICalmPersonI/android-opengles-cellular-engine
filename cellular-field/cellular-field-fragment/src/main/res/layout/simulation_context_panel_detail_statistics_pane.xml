@@ -34,7 +34,6 @@
             style="@style/Widget.Material3.Chip.Filter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checked="true"
             android:fontFamily="@font/jost_medium"
             android:text="chip_1"
             android:textSize="@dimen/text_title_medium" />
@@ -54,7 +53,6 @@
             style="@style/Widget.Material3.Chip.Filter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checked="true"
             android:fontFamily="@font/jost_medium"
             android:text="chip_3"
             android:textSize="@dimen/text_title_medium" />
@@ -64,7 +62,6 @@
             style="@style/Widget.Material3.Chip.Filter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checked="true"
             android:fontFamily="@font/jost_medium"
             android:text="chip_4"
             android:textSize="@dimen/text_title_medium" />
@@ -74,7 +71,6 @@
             style="@style/Widget.Material3.Chip.Filter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checked="true"
             android:fontFamily="@font/jost_medium"
             android:text="chip_5"
             android:textSize="@dimen/text_title_medium" />
@@ -84,7 +80,6 @@
             style="@style/Widget.Material3.Chip.Filter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checked="true"
             android:fontFamily="@font/jost_medium"
             android:text="chip_6"
             android:textSize="@dimen/text_title_medium" />
@@ -94,7 +89,6 @@
             style="@style/Widget.Material3.Chip.Filter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checked="true"
             android:fontFamily="@font/jost_medium"
             android:text="chip_7"
             android:textSize="@dimen/text_title_medium" />
@@ -104,7 +98,6 @@
             style="@style/Widget.Material3.Chip.Filter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checked="true"
             android:fontFamily="@font/jost_medium"
             android:text="chip_8"
             android:textSize="@dimen/text_title_medium" />
