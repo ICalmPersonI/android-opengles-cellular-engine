@@ -22,16 +22,15 @@
             android:layout_marginTop="@dimen/spacing_section"
             android:orientation="vertical">
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/simulation_name"
+                style="@style/Widget.App.TextView.Headline.Medium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:fontFamily="@font/jost_medium"
                 android:maxEms="4"
                 android:maxLines="1"
-                android:text="@string/simulation_name"
-                android:textSize="@dimen/text_headline_large" />
+                android:text="@string/simulation_name" />
 
             <com.google.android.material.divider.MaterialDivider
                 android:layout_width="match_parent"

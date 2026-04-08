@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Resources
 import android.util.AttributeSet
 import android.util.TypedValue
+import android.util.TypedValue.COMPLEX_UNIT_SP
 import androidx.annotation.DimenRes
 import androidx.core.content.res.ResourcesCompat
 import com.calmperson.resources.R
@@ -54,7 +55,7 @@ class BarChartImpl @JvmOverloads constructor(context: Context, attrs: AttributeS
 
 
         val font = ResourcesCompat.getFont(context, R.font.jost_medium)
-        val fontSize = resources.asSp(R.dimen.text_label)
+        val fontSize = resources.asSp(R.dimen.text_label_small)
         val fontColor = TypedValue()
         val gridLineWidth = 1f
         val gridLineColor = TypedValue()
@@ -126,7 +127,7 @@ class BarChartImpl @JvmOverloads constructor(context: Context, attrs: AttributeS
         val data = BarData(dataSets)
 
         val font = ResourcesCompat.getFont(context, R.font.jost_regular)
-        val fontSize = context.resources.asSp(R.dimen.text_label)
+        val fontSize = context.resources.asSp(R.dimen.text_label_small)
         data.setValueTypeface(font)
         data.setValueTextSize(fontSize)
 
@@ -139,7 +140,6 @@ class BarChartImpl @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     private fun Resources.asSp(@DimenRes id: Int): Float {
         val px = getDimension(id)
-        val scaledDensity = displayMetrics.scaledDensity
-        return px / scaledDensity
+        return px / resources.displayMetrics.scaledDensity
     }
 }

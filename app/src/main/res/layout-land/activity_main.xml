@@ -14,8 +14,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginStart="78dp"
-        app:layout_anchor="@id/nav_view"
         app:defaultNavHost="true"
+        app:layout_anchor="@id/nav_view"
         app:navGraph="@navigation/nav_graph" />
 
     <com.google.android.material.navigationrail.NavigationRailView
@@ -23,6 +23,8 @@
         style="@style/Widget.MaterialComponents.BottomNavigationView"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
+        app:itemTextAppearanceActive="@style/Widget.App.Tab"
+        app:itemTextAppearanceInactive="@style/Widget.App.Tab"
         app:menu="@menu/navigation_menu_items" />
 
 

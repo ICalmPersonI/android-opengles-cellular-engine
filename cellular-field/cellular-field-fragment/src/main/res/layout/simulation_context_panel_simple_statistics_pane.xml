@@ -21,9 +21,10 @@
 
     <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPaneItem
         android:id="@+id/generation_number_container"
-        android:layout_width="wrap_content"
-        android:layout_height="@dimen/simple_statistics_item_pane_item_height"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
         app:layout_constraintBottom_toTopOf="@id/last_generation_duration_container"
+        app:layout_constraintEnd_toStartOf="@id/generations_per_second_container"
         app:layout_constraintHorizontal_weight="1.0"
         app:layout_constraintStart_toEndOf="@id/first_column_guideline"
         app:layout_constraintTop_toTopOf="parent"
@@ -32,9 +33,10 @@
 
     <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPaneItem
         android:id="@+id/last_generation_duration_container"
-        android:layout_width="wrap_content"
-        android:layout_height="@dimen/simple_statistics_item_pane_item_height"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/avg_gen_duration_container"
         app:layout_constraintHorizontal_weight="1.0"
         app:layout_constraintStart_toEndOf="@id/first_column_guideline"
         app:layout_constraintTop_toBottomOf="@id/generation_number_container"
@@ -42,9 +44,10 @@
 
     <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPaneItem
         android:id="@+id/generations_per_second_container"
-        android:layout_width="wrap_content"
-        android:layout_height="@dimen/simple_statistics_item_pane_item_height"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
         app:layout_constraintBottom_toTopOf="@id/avg_gen_duration_container"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_weight="1.0"
         app:layout_constraintStart_toEndOf="@id/second_column_guideline"
         app:layout_constraintTop_toTopOf="parent"
@@ -54,8 +57,9 @@
     <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPaneItem
         android:id="@+id/avg_gen_duration_container"
         android:layout_width="0dp"
-        android:layout_height="@dimen/simple_statistics_item_pane_item_height"
+        android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_weight="1.0"
         app:layout_constraintStart_toEndOf="@id/second_column_guideline"
         app:layout_constraintTop_toBottomOf="@id/generations_per_second_container"

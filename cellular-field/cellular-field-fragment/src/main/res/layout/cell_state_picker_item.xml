@@ -5,11 +5,10 @@
 
     <TextView
         android:id="@+id/text_view"
+        style="@style/Widget.App.TextView.Title.Medium"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fontFamily="@font/jost_medium"
         android:gravity="center"
-        android:text="null"
-        android:textSize="@dimen/text_headline_small" />
+        android:text="null" />
 
 </merge>

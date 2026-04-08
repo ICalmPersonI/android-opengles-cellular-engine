@@ -13,12 +13,11 @@
         android:layout_height="wrap_content">
 
         <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/headline"
+            android:id="@+id/dialog_title"
+            style="@style/Widget.App.TextView.Title.Large"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/jost_medium"
             android:text="@string/color_picker"
-            android:textSize="@dimen/text_headline_medium"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -28,13 +27,13 @@
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_marginTop="@dimen/spacing_section"
-            android:layout_marginBottom="@dimen/spacing_section"
             android:layout_marginEnd="@dimen/spacing_content"
+            android:layout_marginBottom="@dimen/spacing_section"
             app:cardCornerRadius="@dimen/radius_m"
             app:layout_constraintBottom_toTopOf="@id/bottom_buttons_barrier"
             app:layout_constraintEnd_toEndOf="@id/sliders_barrier"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/headline"
+            app:layout_constraintTop_toBottomOf="@id/dialog_title"
             app:layout_constraintWidth_percent="0.25" />
 
         <androidx.constraintlayout.widget.Barrier
@@ -46,16 +45,15 @@
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/red_title"
+            style="@style/Widget.App.TextView.Title.Medium"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/spacing_m"
             android:layout_marginTop="@dimen/spacing_section"
-            android:fontFamily="@font/jost_semi_bold"
             android:text="@string/red"
-            android:textSize="@dimen/text_title_medium"
             app:layout_constraintBottom_toTopOf="@id/red_slider"
             app:layout_constraintStart_toEndOf="@id/sliders_barrier"
-            app:layout_constraintTop_toBottomOf="@id/headline" />
+            app:layout_constraintTop_toBottomOf="@id/dialog_title" />
 
         <com.calmperson.cellular_field_fragment.colorful_slider.ColorfulSlider
             android:id="@+id/red_slider"
@@ -69,12 +67,11 @@
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/green_title"
+            style="@style/Widget.App.TextView.Title.Medium"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/spacing_m"
-            android:fontFamily="@font/jost_semi_bold"
             android:text="@string/green"
-            android:textSize="@dimen/text_title_medium"
             app:layout_constraintBottom_toTopOf="@id/green_slider"
             app:layout_constraintStart_toEndOf="@id/sliders_barrier"
             app:layout_constraintTop_toBottomOf="@id/red_slider" />
@@ -91,12 +88,11 @@
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/blue_title"
+            style="@style/Widget.App.TextView.Title.Medium"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/spacing_m"
-            android:fontFamily="@font/jost_semi_bold"
             android:text="@string/blue"
-            android:textSize="@dimen/text_title_medium"
             app:layout_constraintBottom_toTopOf="@id/blue_slider"
             app:layout_constraintStart_toEndOf="@id/sliders_barrier"
             app:layout_constraintTop_toBottomOf="@id/green_slider" />
@@ -113,12 +109,11 @@
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/alpha_title"
+            style="@style/Widget.App.TextView.Title.Medium"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/spacing_m"
-            android:fontFamily="@font/jost_semi_bold"
             android:text="@string/alpha"
-            android:textSize="@dimen/text_title_medium"
             app:layout_constraintBottom_toTopOf="@id/alpha_slider"
             app:layout_constraintStart_toEndOf="@id/sliders_barrier"
             app:layout_constraintTop_toBottomOf="@id/blue_slider" />
@@ -142,12 +137,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/cancel_button"
-            style="@style/Widget.Material3.Button.TextButton.Dialog"
+            style="@style/Widget.App.Button.TextButton.Dialog"
             android:layout_width="0dp"
             android:layout_height="@dimen/clickable_item_default_size"
-            android:fontFamily="@font/jost_semi_bold"
             android:text="@string/cancel"
-            android:textSize="@dimen/text_title_large"
             app:cornerRadius="@dimen/radius_m"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/space_between_cancel_and_confirm"
@@ -163,12 +156,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/confirm_button"
-            style="@style/Widget.Material3.Button.TextButton.Dialog"
+            style="@style/Widget.App.Button.TextButton.Dialog"
             android:layout_width="0dp"
             android:layout_height="@dimen/clickable_item_default_size"
-            android:fontFamily="@font/jost_semi_bold"
             android:text="@string/confirm"
-            android:textSize="@dimen/text_title_large"
             app:cornerRadius="@dimen/radius_m"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

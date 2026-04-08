@@ -8,81 +8,47 @@
     android:clickable="true"
     android:focusable="true"
     android:orientation="horizontal"
-    android:spacing="@dimen/spacing_xs"
-    app:layout_constraintBottom_toBottomOf="parent"
-    app:layout_constraintEnd_toEndOf="parent"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toTopOf="parent">
+    android:spacing="@dimen/spacing_2xs">
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/save_button"
-        style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+        style="@style/Widget.App.IconButton.IconButton.Filled.Tonal"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="0.5"
-        android:insetLeft="0dp"
-        android:insetTop="0dp"
-        android:insetRight="0dp"
-        android:insetBottom="0dp"
-        app:icon="@drawable/save"
-        app:iconGravity="textStart"
-        app:iconPadding="0dp" />
+        app:icon="@drawable/save" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/reset_button"
-        style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+        style="@style/Widget.App.IconButton.IconButton.Filled.Tonal"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="0.5"
-        android:insetLeft="0dp"
-        android:insetTop="0dp"
-        android:insetRight="0dp"
-        android:insetBottom="0dp"
-        app:icon="@drawable/reset"
-        app:iconGravity="textStart"
-        app:iconPadding="0dp" />
+        app:icon="@drawable/reset" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/draw_mode_button"
-        style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+        style="@style/Widget.App.IconButton.IconButton.Filled.Tonal"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="0.5"
         android:checkable="true"
-        android:insetLeft="0dp"
-        android:insetTop="0dp"
-        android:insetRight="0dp"
-        android:insetBottom="0dp"
-        app:icon="@drawable/pencil_draw"
-        app:iconGravity="textStart"
-        app:iconPadding="0dp" />
+        app:icon="@drawable/pencil_draw" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/step_forward_button"
-        style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+        style="@style/Widget.App.IconButton.IconButton.Filled.Tonal"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:insetLeft="0dp"
-        android:insetTop="0dp"
-        android:insetRight="0dp"
-        android:insetBottom="0dp"
-        app:icon="@drawable/step_forward"
-        app:iconGravity="textStart"
-        app:iconPadding="0dp" />
+        app:icon="@drawable/step_forward" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/play_pause_button"
-        style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+        style="@style/Widget.App.IconButton.IconButton.Filled.Tonal"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:insetLeft="0dp"
-        android:insetTop="0dp"
-        android:insetRight="0dp"
-        android:insetBottom="0dp"
-        app:icon="@drawable/play"
-        app:iconGravity="textStart"
-        app:iconPadding="0dp" />
+        app:icon="@drawable/play" />
 
 </com.google.android.material.button.MaterialButtonGroup>

@@ -6,10 +6,10 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/title_text_view"
+        style="@style/Widget.App.TextView.Body.Large"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="@font/jost_semi_bold"
-        android:textSize="@dimen/text_title_medium"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/content_text_view"
         app:layout_constraintHorizontal_chainStyle="packed"
@@ -18,14 +18,13 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/content_text_view"
+        style="@style/Widget.App.TextView.Body.Medium"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/spacing_xs"
         android:ellipsize="end"
-        android:fontFamily="@font/jost_regular"
         android:maxEms="3"
         android:maxLines="1"
-        android:textSize="@dimen/text_body_medium"
         app:layout_constraintBaseline_toBaselineOf="@id/title_text_view"
         app:layout_constraintBottom_toBottomOf="@id/title_text_view"
         app:layout_constraintStart_toEndOf="@id/title_text_view"

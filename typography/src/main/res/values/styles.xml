@@ -1,8 +1,134 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Widget.Slider" parent="Widget.Material3.Slider">
+    <style name="Widget.App.Slider" parent="Widget.Material3.Slider">
         <item name="thumbHeight">@dimen/slider_thumb_height</item>
         <item name="thumbRadius">@dimen/slider_thumb_radius</item>
         <item name="thumbWidth">@dimen/slider_thumb_width</item>
     </style>
+
+    <style name="Widget"/>
+    <style name="Widget.App" parent="Widget"/>
+    <style name="Widget.App.TextView.Body" parent="Widget.App"/>
+    <style name="Widget.App.TextView.Display" parent="Widget.App.TextView.Display.Medium"/>
+    <style name="Widget.App.TextView.Headline" parent="Widget.App.TextView.Headline.Medium"/>
+    <style name="Widget.App.TextView.Title" parent="Widget.App.TextView.Title.Medium"/>
+    <style name="Widget.App.TextView.Label" parent="Widget.App.TextView.Label.Medium"/>
+
+    <style name="Widget.App.TextView.Display.Large">
+        <item name="android:textSize">@dimen/text_display_large</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+    <style name="Widget.App.TextView.Display.Medium">
+        <item name="android:textSize">@dimen/text_display_medium</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+    <style name="Widget.App.TextView.Display.Small">
+        <item name="android:textSize">@dimen/text_display_small</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+
+    <style name="Widget.App.TextView.Headline.Large">
+        <item name="android:textSize">@dimen/text_headline_large</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+    <style name="Widget.App.TextView.Headline.Medium">
+        <item name="android:textSize">@dimen/text_headline_medium</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+    <style name="Widget.App.TextView.Headline.Small">
+        <item name="android:textSize">@dimen/text_headline_small</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+
+    <style name="Widget.App.TextView.Title.Large">
+        <item name="android:textSize">@dimen/text_title_large</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+    <style name="Widget.App.TextView.Title.Medium">
+        <item name="android:textSize">@dimen/text_title_medium</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+    <style name="Widget.App.TextView.Title.Small">
+        <item name="android:textSize">@dimen/text_title_small</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+
+    <style name="Widget.App.TextView.Body.Large">
+        <item name="android:textSize">@dimen/text_body_large</item>
+        <item name="android:fontFamily">@font/jost_regular</item>
+    </style>
+    <style name="Widget.App.TextView.Body.Medium">
+        <item name="android:textSize">@dimen/text_body_medium</item>
+        <item name="android:fontFamily">@font/jost_regular</item>
+    </style>
+    <style name="Widget.App.TextView.Body.Small">
+        <item name="android:textSize">@dimen/text_body_small</item>
+        <item name="android:fontFamily">@font/jost_regular</item>
+    </style>
+
+    <style name="Widget.App.TextView.Label.Large">
+        <item name="android:textSize">@dimen/text_label_large</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+    <style name="Widget.App.TextView.Label.Medium">
+        <item name="android:textSize">@dimen/text_label_medium</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+    <style name="Widget.App.TextView.Label.Small">
+        <item name="android:textSize">@dimen/text_label_small</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+
+
+    <style name="Widget.App.Button.TextButton" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:textSize">@dimen/text_label_large</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+
+    <style name="Widget.App.Button.TextButton.Dialog" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textSize">@dimen/text_label_large</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+
+    <style name="Widget.App.IconButton.IconButton.Filled.Tonal" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+        <item name="android:inset">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+    </style>
+
+    <style name="Widget.App.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textSize">@dimen/text_label_medium</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+
+    <style name="Widget.App.Tab">
+        <item name="android:textSize">@dimen/text_label_medium</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+    </style>
+
+    <style name="Widget.App.Caption" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:textSize">@dimen/text_label_small</item>
+    </style>
+
+    <style name="Widget.App.TextInputLayout.OutlinedBox" parent="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+    </style>
+
+    <style name="Widget.App.TextInputEditText.OutlinedBox" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+        <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:textSize">@dimen/text_body_large</item>
+    </style>
+
+    <style name="Widget.App.TextInputLayout.OutlinedBox.ExposedDropdownMenu" parent="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+    </style>
+
+    <style name="Widget.App.AutoCompleteTextView.OutlinedBox" parent="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox">
+        <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:textSize">@dimen/text_body_large</item>
+    </style>
+
+    <style name="Widget.App.TabLayout" parent="Widget.Material3.TabLayout">
+    </style>
+
+
 </resources>

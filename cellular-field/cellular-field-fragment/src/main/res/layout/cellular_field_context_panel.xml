@@ -8,38 +8,41 @@
         android:id="@+id/scrim"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="#80000000"
         android:clickable="true"
         android:focusable="true"
-        android:background="#80000000"
         android:visibility="gone" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/content"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:background="@color/surface"
         android:clickable="true"
         android:focusable="true"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHeight_percent="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tab_layout"
+            style="@style/Widget.App.TabLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:tabTextAppearance="@style/Widget.App.Tab" />
 
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/view_pager"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_section"
-            android:layout_marginBottom="@dimen/spacing_section"
+            android:layout_height="0dp"
             android:layout_marginStart="@dimen/spacing_screen_horizontal"
+            android:layout_marginTop="@dimen/spacing_section"
             android:layout_marginEnd="@dimen/spacing_screen_horizontal"
+            android:layout_marginBottom="@dimen/spacing_section"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -54,6 +57,7 @@
         android:layout_height="@dimen/clickable_item_default_size"
         android:layout_marginTop="@dimen/spacing_l"
         android:layout_marginEnd="@dimen/spacing_l"
+        android:contentDescription="TODO"
         app:fabCustomSize="@dimen/clickable_item_default_size"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"

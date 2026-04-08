@@ -72,36 +72,52 @@
     <!-- Based on Material-like scale -->
     <!-- ========================= -->
 
+    <!-- ========================= -->
     <!-- Display -->
-    <!-- Use for large hero text -->
+    <!-- Large hero / marketing text -->
     <!-- Weight: Regular / Medium -->
-    <dimen name="text_display_large">57sp</dimen>
-    <dimen name="text_display_medium">45sp</dimen>
-    <dimen name="text_display_small">36sp</dimen>
+    <!-- ========================= -->
+    <dimen name="text_display_large">57sp</dimen>   <!-- splash screen, onboarding hero, marketing banners -->
+    <dimen name="text_display_medium">45sp</dimen>  <!-- large headers on empty states / promo screens -->
+    <dimen name="text_display_small">36sp</dimen>   <!-- prominent page headers (rare in apps) -->
 
+
+    <!-- ========================= -->
     <!-- Headline -->
     <!-- Section headers -->
     <!-- Weight: Regular (optionally Medium for emphasis) -->
-    <dimen name="text_headline_large">32sp</dimen>
-    <dimen name="text_headline_medium">28sp</dimen>
-    <dimen name="text_headline_small">24sp</dimen>
+    <!-- ========================= -->
+    <dimen name="text_headline_large">32sp</dimen>  <!-- main screen title (top-level screens) -->
+    <dimen name="text_headline_medium">28sp</dimen> <!-- major section headers -->
+    <dimen name="text_headline_small">24sp</dimen>  <!-- subsections, grouped content headers -->
 
+
+    <!-- ========================= -->
     <!-- Title -->
     <!-- Cards, dialogs, prominent UI blocks -->
     <!-- Weight: Medium / SemiBold -->
-    <dimen name="text_title_large">18sp</dimen>
-    <dimen name="text_title_medium">16sp</dimen>
+    <!-- ========================= -->
+    <dimen name="text_title_large">22sp</dimen>     <!-- dialog titles, large cards, bottom sheets -->
+    <dimen name="text_title_medium">16sp</dimen>    <!-- card titles, list item titles, item titles -->
+    <dimen name="text_title_small">14sp</dimen>     <!-- compact cards, dense list titles -->
 
+
+    <!-- ========================= -->
     <!-- Body -->
     <!-- Main readable content -->
     <!-- Weight: Regular -->
-    <dimen name="text_body_large">16sp</dimen>
-    <dimen name="text_body_medium">14sp</dimen>
-    <dimen name="text_body_small">12sp</dimen>
+    <!-- ========================= -->
+    <dimen name="text_body_large">16sp</dimen>      <!-- primary text (articles, main descriptions) -->
+    <dimen name="text_body_medium">14sp</dimen>     <!-- secondary text, list subtitles -->
+    <dimen name="text_body_small">12sp</dimen>      <!-- metadata, helper text (use sparingly) -->
 
+    <!-- ========================= -->
     <!-- Label / Caption -->
     <!-- Buttons, chips, small annotations -->
     <!-- Weight: Medium / SemiBold -->
-    <dimen name="text_label">11sp</dimen>
+    <!-- ========================= -->
+    <dimen name="text_label_large">14sp</dimen>   <!-- buttons (primary, secondary, text buttons) -->
+    <dimen name="text_label_medium">12sp</dimen>  <!-- chips, tabs, compact controls -->
+    <dimen name="text_label_small">11sp</dimen>   <!-- captions, badges, overline, tiny UI text -->
 
 </resources>

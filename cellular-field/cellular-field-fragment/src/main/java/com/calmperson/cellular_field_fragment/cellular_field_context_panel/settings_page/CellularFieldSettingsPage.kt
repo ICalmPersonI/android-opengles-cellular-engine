@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.util.Log
 import android.view.LayoutInflater
-import android.widget.LinearLayout
+import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldContextPanelSettingsPageBinding
@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
-class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
+class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : NestedScrollView(context, attrs) {
 
     companion object {
         private val TAG = CellularFieldSettingsPage::class.simpleName
@@ -23,7 +23,8 @@ class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attr
     private val binding = CellularFieldContextPanelSettingsPageBinding.inflate(LayoutInflater.from(context), this)
 
     init {
-        orientation = VERTICAL
+        isFillViewport = true
+        isVerticalScrollBarEnabled = true
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
 
         binding.slider.valueFrom = 1f
