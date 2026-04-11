@@ -107,7 +107,10 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     }
                 }.filterNotNull().onEach { simulation ->
                     val isActive = controller.simulationRuntimeController?.isActive(simulation.id) ?: false
-                    val colors = controller.getCellStateColorTable(simulation.id)
+                    val grid = controller.getSpatialGrid(simulation.id) ?: return@onEach
+                    val colors = grid.cellStateColorTable.getColors().map { color ->
+                        android.graphics.Color.valueOf(color.toArgb())
+                    }
                     withContext(Dispatchers.Main) {
                         binding.simulationContextPanel.setSimulationName(simulation.name)
                         binding.simulationContextPanel.simulationActionPane.updatePlayPauseIcon(play = !isActive)
@@ -167,7 +170,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         bindCellBrushValueFlowStateFlow(viewModel.drawModeCellStatePickerValue)
         setOnCellStatePickerItemClickListener { cellState ->
             val simId = viewModel.selectedSimulation.value?.id ?: return@setOnCellStatePickerItemClickListener
-            val colors = controller.getCellStateColorTable(simId)
+            val colors = controller.getSpatialGrid(simId)?.cellStateColorTable?.getColors() ?: return@setOnCellStatePickerItemClickListener
             val color = colors[cellState.toInt()]
             viewModel.drawModeCellStatePickerValue.value = Pair(cellState.toInt(), color.toArgb())
         }
@@ -181,8 +184,11 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     controller.requestByteBuffer(id)?.forEach { cellStateId ->
                         count[cellStateId.toUByte().toInt()]++
                     }
-                    val colors = controller.getCellStateColorTable(id)
-                    val data = count.mapIndexed { index, value -> Pair(value, colors[index]) }
+                    val colors = controller.getSpatialGrid(id)?.cellStateColorTable?.getColors() ?: return@launch
+                    val data = count.mapIndexed { index, value ->
+                        val color = android.graphics.Color.valueOf(colors[index].toArgb())
+                        Pair(value, color)
+                    }
                     withContext(Dispatchers.Main) { detailStatisticsPane.updateChartData(data) }
                 }
             }

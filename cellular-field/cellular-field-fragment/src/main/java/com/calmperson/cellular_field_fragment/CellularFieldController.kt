@@ -215,10 +215,8 @@ class CellularFieldController(
         }
     }
 
-    suspend fun getSpatialGrid(id: Long): SpatialGridInstance? {
-        return spatialGridBoundsManager?.get(id)?.let { bounds ->
-            spatialGridManager?.get(bounds.id)
-        }
+    fun getSpatialGrid(id: Long): SpatialGridInstance? {
+        return spatialGridManager?.get(id)
     }
 
     suspend fun getSpatialGridBounds(id: Long): SpatialGridBounds? {
@@ -257,12 +255,6 @@ class CellularFieldController(
 
     suspend fun requestByteBuffer(id: Long): ByteArray? {
         return spatialGridManager?.toByteArray(id)
-    }
-
-    fun getCellStateColorTable(id: Long): List<android.graphics.Color> {
-        return spatialGridManager?.get(id)?.cellStateColorTable?.getColors()?.map { color ->
-            android.graphics.Color.valueOf(color.r, color.g, color.b, color.a)
-        } ?: emptyList()
     }
 
     fun scaleOffRenderProcessorFrequency(scaleFactor: Float)  {

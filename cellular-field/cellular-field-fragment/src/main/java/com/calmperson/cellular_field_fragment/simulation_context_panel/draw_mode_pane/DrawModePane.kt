@@ -42,15 +42,15 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
         get() = _isCellStatePickerOpen
 
     fun bindCellBrushValueFlowStateFlow(stateFlow: MutableStateFlow<Pair<Int, Int>>) {
-        val view = binding.cellBrushValueContainer
-
+        val container = binding.cellBrushValueContainer
+        val textView = binding.cellBrushSizeValue
         post {
-            val viewLifecycleOwner = view.findViewTreeLifecycleOwner()?.lifecycleScope
+            val viewLifecycleOwner = container.findViewTreeLifecycleOwner()?.lifecycleScope
             viewLifecycleOwner?.let { owner ->
                 stateFlow.onEach { value ->
                     val (state, color) = value
-                    view.setValue(state)
-                    view.setColor(color)
+                    container.setCardBackgroundColor(color)
+                    textView.text = state.toString()
                     binding.cellBrushSizeSlider.cellBrushSizeViewColor(color)
                 }.catch {
                     Log.e(TAG, "", it)
@@ -67,14 +67,14 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     fun showCellStatePicker(root: ViewGroup) {
         TransitionManager.beginDelayedTransition(root, transitionSet)
-        binding.cellStatePicker.visibility = VISIBLE
+        binding.cellStatePickerContainer.visibility = VISIBLE
 
         _isCellStatePickerOpen = true
     }
 
     fun hideCellStatePicker(root: ViewGroup) {
         TransitionManager.beginDelayedTransition(root, transitionSet)
-        binding.cellStatePicker.visibility = GONE
+        binding.cellStatePickerContainer.visibility = GONE
 
         _isCellStatePickerOpen = false
     }

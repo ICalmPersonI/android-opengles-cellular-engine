@@ -4,9 +4,4 @@
         <attr name="twoLineListItem_title" format="string" />
         <attr name="twoLineListItem_content" format="string" />
     </declare-styleable>
-
-    <declare-styleable name="SimpleStatisticsPaneItem">
-        <attr name="simpleStatisticsPaneItem_title" format="string" />
-        <attr name="simpleStatisticsPaneItem_content" format="string" />
-    </declare-styleable>
 </resources>

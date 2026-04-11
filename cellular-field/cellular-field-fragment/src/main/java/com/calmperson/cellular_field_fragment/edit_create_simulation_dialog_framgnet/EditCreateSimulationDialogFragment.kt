@@ -10,7 +10,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import com.calmperson.cellular_field_fragment.color_picker_dialog_fragment.ColorPickerDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.EditCreateSimulationDialogFragmentBinding
-import com.google.android.material.slider.RangeSlider
+
 
 class EditCreateSimulationDialogFragment : DialogFragment() {
 
@@ -30,19 +30,10 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
             colorfulRangeSlider.slider.stepSize = 0.01f
             colorfulRangeSlider.slider.values = listOf(0f, 1f)
 
-            applyBackgroundForGradientSlider(true)
-
-            colorfulRangeSlider.slider.addOnSliderTouchListener(object : RangeSlider.OnSliderTouchListener {
-                override fun onStartTrackingTouch(slider: RangeSlider) {}
-                override fun onStopTrackingTouch(slider: RangeSlider) {
-                    applyBackgroundForGradientSlider(true)
-                }
-            })
-
             colorfulRangeSlider.slider.addOnChangeListener { _, _, _ ->
-                applyBackgroundForGradientSlider(false)
+                applyBackgroundForGradientSlider()
             }
-
+            applyBackgroundForGradientSlider()
         }
 
         binding.confirmButton.setOnClickListener {
@@ -66,13 +57,10 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
-        dialog?.window?.setLayout(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+        dialog?.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
-    private fun EditCreateSimulationDialogFragmentBinding.applyBackgroundForGradientSlider(updateCellStatePicker: Boolean) {
+    private fun EditCreateSimulationDialogFragmentBinding.applyBackgroundForGradientSlider() {
         val values = colorfulRangeSlider.slider.values
         val startFraction = values[0]
         val endFraction   = values[1]
@@ -83,9 +71,7 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
             intArrayOf(startColor, endColor)
         ))
 
-        if (updateCellStatePicker) {
-            cellStatePicker.setColors(startColor, endColor)
-        }
+        cellStatePicker.setColors(startColor, endColor)
     }
 
     private fun lerp(startFraction: Float, endFraction: Float): Pair<Int, Int> {

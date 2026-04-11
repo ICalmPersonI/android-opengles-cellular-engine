@@ -7,14 +7,22 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="@dimen/cell_state_picker_height"
         app:cardCornerRadius="@dimen/radius_m"
         app:strokeWidth="@dimen/stroke_width_s">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_view"
+        <HorizontalScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <GridLayout
+                android:id="@+id/grid"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:columnCount="85"
+                android:rowCount="4" />
+
+        </HorizontalScrollView>
 
     </com.google.android.material.card.MaterialCardView>
 

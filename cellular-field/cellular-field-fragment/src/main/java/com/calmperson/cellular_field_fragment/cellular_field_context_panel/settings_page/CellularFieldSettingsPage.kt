@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.calmperson.resources.R
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldContextPanelSettingsPageBinding
 import com.google.android.material.slider.Slider
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +26,14 @@ class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attr
     init {
         isFillViewport = true
         isVerticalScrollBarEnabled = true
+        clipToPadding = false
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+
+        val top = context.resources.getDimensionPixelSize(R.dimen.spacing_section)
+        val start = context.resources.getDimensionPixelSize(R.dimen.spacing_screen_horizontal)
+        val end = context.resources.getDimensionPixelSize(R.dimen.spacing_screen_horizontal)
+        val bottom = context.resources.getDimensionPixelSize(R.dimen.spacing_section)
+        setPadding(start, top, end, bottom)
 
         binding.slider.valueFrom = 1f
         binding.slider.valueTo = 10f

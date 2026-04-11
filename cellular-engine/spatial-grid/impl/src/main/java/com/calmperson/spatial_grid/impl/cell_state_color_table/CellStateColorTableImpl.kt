@@ -67,7 +67,7 @@ internal class CellStateColorTableImpl() : CellStateColorTable {
 
     override fun getRawColors(): IntArray {
         for (i in 0 until STATES_NUMBER) {
-            rawColorsArr[i] = table[i].toIntBits()
+            rawColorsArr[i] = table[i].toArgb()
         }
         return rawColorsArr
     }
@@ -82,7 +82,7 @@ internal class CellStateColorTableImpl() : CellStateColorTable {
 
     fun serialize(): ByteArray {
         val byteBuffer = ByteBuffer.allocate(table.size * 4)
-        table.forEach { byteBuffer.putInt(it.toIntBits()) }
+        table.forEach { byteBuffer.putInt(it.toArgb()) }
         return byteBuffer.array()
     }
 

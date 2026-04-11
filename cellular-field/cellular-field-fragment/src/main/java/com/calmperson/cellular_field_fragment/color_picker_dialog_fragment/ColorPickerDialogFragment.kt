@@ -69,6 +69,11 @@ class ColorPickerDialogFragment : DialogFragment() {
         return binding.root
     }
 
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
     private fun Slider.setup() {
         valueFrom = 0f
         valueTo = 1f

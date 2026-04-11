@@ -107,10 +107,10 @@ class Color {
      * converted to 0–255, and placed into ARGB bit positions.
      *
      * Layout of the resulting integer:
-     * AAAAAAAA BBBBBBBB GGGGGGGG RRRRRRRR
+     * AAAAAAAA RRRRRRRR GGGGGGGG BBBBBBBB
      */
-    fun toIntBits(): Int {
-        return ((255 * a).toInt() shl 24) or ((255 * b).toInt() shl 16) or ((255 * g).toInt() shl 8) or (255 * r).toInt()
+    fun toArgb(): Int {
+        return ((255 * a).toInt() shl 24) or ((255 * r).toInt() shl 16) or ((255 * g).toInt() shl 8) or (255 * b).toInt()
     }
 
     /**

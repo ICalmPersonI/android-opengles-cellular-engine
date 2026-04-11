@@ -4,65 +4,68 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:parentTag="androidx.constraintlayout.widget.ConstraintLayout">
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/first_column_guideline"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.10" />
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/second_column_guideline"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.55" />
-
-
-    <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPaneItem
-        android:id="@+id/generation_number_container"
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/generation_number"
+        style="@style/Widget.App.TextView.Body.Small"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintBottom_toTopOf="@id/last_generation_duration_container"
-        app:layout_constraintEnd_toStartOf="@id/generations_per_second_container"
+        android:ellipsize="end"
+        android:fontFamily="@font/jost_semi_bold"
+        android:maxLines="1"
+        android:text="@string/generation_number"
+        app:layout_constraintBottom_toTopOf="@id/last_generation_duration"
+        app:layout_constraintEnd_toStartOf="@id/generations_per_second"
         app:layout_constraintHorizontal_weight="1.0"
-        app:layout_constraintStart_toEndOf="@id/first_column_guideline"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed"
-        app:simpleStatisticsPaneItem_title="@string/generation_number" />
+        app:layout_constraintVertical_chainStyle="packed" />
 
-    <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPaneItem
-        android:id="@+id/last_generation_duration_container"
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/last_generation_duration"
+        style="@style/Widget.App.TextView.Body.Small"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="@font/jost_semi_bold"
+        android:maxLines="1"
+        android:text="@string/last_generation_duration"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/avg_gen_duration_container"
+        app:layout_constraintEnd_toStartOf="@id/avg_gen_duration"
         app:layout_constraintHorizontal_weight="1.0"
-        app:layout_constraintStart_toEndOf="@id/first_column_guideline"
-        app:layout_constraintTop_toBottomOf="@id/generation_number_container"
-        app:simpleStatisticsPaneItem_title="@string/last_generation_duration" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/generation_number" />
 
-    <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPaneItem
-        android:id="@+id/generations_per_second_container"
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/generations_per_second"
+        style="@style/Widget.App.TextView.Body.Small"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintBottom_toTopOf="@id/avg_gen_duration_container"
+        android:ellipsize="end"
+        android:fontFamily="@font/jost_semi_bold"
+        android:maxLines="1"
+        android:text="@string/generations_per_second"
+        app:layout_constraintBottom_toTopOf="@id/avg_gen_duration"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_weight="1.0"
-        app:layout_constraintStart_toEndOf="@id/second_column_guideline"
+        app:layout_constraintStart_toEndOf="@id/generation_number"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed"
-        app:simpleStatisticsPaneItem_title="@string/generations_per_second" />
+        app:layout_constraintVertical_chainStyle="packed" />
 
-    <com.calmperson.cellular_field_fragment.simulation_context_panel.simple_statistics_pane.SimpleStatisticsPaneItem
-        android:id="@+id/avg_gen_duration_container"
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/avg_gen_duration"
+        style="@style/Widget.App.TextView.Body.Small"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="@font/jost_semi_bold"
+        android:maxLines="1"
+        android:text="@string/average_generation_duration"
+        app:autoSizeTextType="uniform"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_weight="1.0"
-        app:layout_constraintStart_toEndOf="@id/second_column_guideline"
-        app:layout_constraintTop_toBottomOf="@id/generations_per_second_container"
-        app:simpleStatisticsPaneItem_title="@string/average_generation_duration" />
+        app:layout_constraintStart_toEndOf="@id/last_generation_duration"
+        app:layout_constraintTop_toBottomOf="@id/generations_per_second" />
 
 </merge>

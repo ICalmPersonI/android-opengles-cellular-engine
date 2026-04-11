@@ -6,9 +6,9 @@
 
     <TextView
         android:id="@+id/title_text_view"
+        style="@style/Widget.App.TextView.Title.Medium"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        style="@style/Widget.App.TextView.Title.Medium"
         app:layout_constraintBottom_toTopOf="@id/content_text_view"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHeight_percent="0.5"
@@ -18,9 +18,9 @@
 
     <TextView
         android:id="@+id/content_text_view"
+        style="@style/Widget.App.TextView.Body.Large"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        style="@style/Widget.App.TextView.Body.Large"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHeight_percent="0.5"

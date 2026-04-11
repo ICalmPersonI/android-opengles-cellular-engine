@@ -1,10 +1,10 @@
 <resources>
     <string name="app_name">CellularAutomaton</string>
 
-    <string name="generation_number">Gen number:</string>
-    <string name="last_generation_duration">Last gen time:</string>
-    <string name="generations_per_second">GPS:</string>
-    <string name="average_generation_duration">Avg gen dur:</string>
+    <string name="generation_number">Gen number: %1$d</string>
+    <string name="last_generation_duration">Last gen time: %1$d ms</string>
+    <string name="generations_per_second">GPS: %1$d</string>
+    <string name="average_generation_duration">Avg gen dur: %1$d ms</string>
 
     <string name="confirm">Confirm</string>
     <string name="cancel">Cancel</string>

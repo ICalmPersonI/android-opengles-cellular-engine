@@ -7,6 +7,7 @@ import android.transition.TransitionManager
 import android.transition.TransitionSet
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.FrameLayout
 import androidx.core.view.marginBottom
 import androidx.core.view.marginTop
@@ -36,9 +37,21 @@ class SimulationContextPanel @JvmOverloads constructor(context: Context, attrs: 
 
         post {
             val behavior = BottomSheetBehavior.from(this)
-            behavior.peekHeight = binding.peekPane.height + binding.peekPane.marginTop + binding.peekPane.marginBottom
-            binding.peekPane.addOnLayoutChangeListener { v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
-                behavior.peekHeight = binding.peekPane.height + binding.peekPane.marginTop + binding.peekPane.marginBottom
+            behavior.isFitToContents = false
+
+            val peekPaneFullHeight = binding.peekPane.height + binding.peekPane.marginTop + binding.peekPane.marginBottom
+            behavior.peekHeight = peekPaneFullHeight
+
+            val peekAndHalfExpandedPanesDividerFullHeight = binding.peekAndHalfExpandedPanesDivider.height + binding.peekAndHalfExpandedPanesDivider.marginTop + binding.peekAndHalfExpandedPanesDivider.marginBottom
+
+            binding.halfExpandedPane.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+                val expectedHeight = peekPaneFullHeight + peekAndHalfExpandedPanesDividerFullHeight + view.height
+
+                val parent = binding.root.parent as? View
+                val totalHeight = parent?.height?.toFloat() ?: 0f
+
+                val ratio = (expectedHeight / totalHeight).coerceIn(0.1f..0.9f)
+                behavior.halfExpandedRatio = ratio
             }
         }
 

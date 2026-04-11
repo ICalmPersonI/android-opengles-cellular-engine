@@ -8,12 +8,12 @@
         android:id="@+id/cell_brush_size_slider"
         android:layout_width="0dp"
         android:layout_height="@dimen/clickable_item_default_size"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/cell_state_picker_container"
         app:layout_constraintEnd_toStartOf="@id/cell_brush_value_container"
-        app:layout_constraintBottom_toTopOf="@id/cell_state_picker"/>
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-    <com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePickerItem
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/cell_brush_value_container"
         android:layout_width="@dimen/clickable_item_default_size"
         android:layout_height="@dimen/clickable_item_default_size"
@@ -22,17 +22,42 @@
         app:layout_constraintBottom_toBottomOf="@id/cell_brush_size_slider"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/cell_brush_size_slider"
-        app:layout_constraintTop_toTopOf="@id/cell_brush_size_slider" />
+        app:layout_constraintTop_toTopOf="@id/cell_brush_size_slider">
 
-    <com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePicker
-        android:id="@+id/cell_state_picker"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/cell_state_picker_height"
-        android:visibility="gone"
+        <TextView
+            android:id="@+id/cell_Brush_size_value"
+            style="@style/Widget.App.TextView.Title.Medium"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="null" />
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cell_state_picker_container"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
         android:layout_marginTop="@dimen/spacing_content"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/cell_brush_size_slider"
+        android:visibility="gone"
+        app:cardCornerRadius="@dimen/radius_m"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/cell_brush_size_slider">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePicker
+                android:id="@+id/cell_state_picker"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                app:cardCornerRadius="@dimen/radius_m" />
+
+        </HorizontalScrollView>
+    </com.google.android.material.card.MaterialCardView>
 
 </merge>

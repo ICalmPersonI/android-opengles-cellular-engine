@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import androidx.constraintlayout.widget.ConstraintLayout
+import com.calmperson.resources.R
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelSimpleStatisticsPaneBinding
 import com.calmperson.simulation.api.statistics.SimulationStatisticsData
 
@@ -12,9 +13,9 @@ class SimpleStatisticsPane @JvmOverloads constructor(context: Context, attrs: At
     private val binding = SimulationContextPanelSimpleStatisticsPaneBinding.inflate(LayoutInflater.from(context), this)
 
     fun updateSimpleStatistics(statistics: SimulationStatisticsData) {
-        binding.generationNumberContainer.setSimpleStatisticsPaneItem_content(statistics.genNumber.toString())
-        binding.lastGenerationDurationContainer.setSimpleStatisticsPaneItem_content("${statistics.lastGenDuration}ms")
-        binding.avgGenDurationContainer.setSimpleStatisticsPaneItem_content("${statistics.averageGenDuration}ms")
-        binding.generationsPerSecondContainer.setSimpleStatisticsPaneItem_content(statistics.generationsPerSecond.toString())
+        binding.generationNumber.text = context.resources.getString(R.string.generation_number, statistics.genNumber)
+        binding.lastGenerationDuration.text = context.resources.getString(R.string.last_generation_duration, statistics.lastGenDuration)
+        binding.avgGenDuration.text = context.resources.getString(R.string.average_generation_duration, statistics.averageGenDuration.toInt())
+        binding.generationsPerSecond.text = context.resources.getString(R.string.generations_per_second, statistics.generationsPerSecond)
     }
 }

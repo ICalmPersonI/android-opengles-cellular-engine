@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <dimen name="clickable_item_default_size">64dp</dimen>
+    <dimen name="clickable_item_default_size">54dp</dimen>
 
     <dimen name="slider_thumb_radius">4dp</dimen>
     <dimen name="slider_thumb_width">34dp</dimen>
@@ -64,7 +64,7 @@
     <dimen name="spacing_content">@dimen/spacing_m</dimen>
     <dimen name="spacing_section">@dimen/spacing_l</dimen>
     <dimen name="spacing_screen_horizontal">@dimen/spacing_m</dimen>>
-    <dimen name="spacing_surface">@dimen/spacing_l</dimen>
+    <dimen name="spacing_surface">@dimen/spacing_m</dimen>
 
 
     <!-- ========================= -->

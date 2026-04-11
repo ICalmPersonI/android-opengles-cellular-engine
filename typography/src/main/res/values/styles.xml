@@ -7,74 +7,78 @@
     </style>
 
     <style name="Widget"/>
-    <style name="Widget.App" parent="Widget"/>
-    <style name="Widget.App.TextView.Body" parent="Widget.App"/>
-    <style name="Widget.App.TextView.Display" parent="Widget.App.TextView.Display.Medium"/>
-    <style name="Widget.App.TextView.Headline" parent="Widget.App.TextView.Headline.Medium"/>
-    <style name="Widget.App.TextView.Title" parent="Widget.App.TextView.Title.Medium"/>
-    <style name="Widget.App.TextView.Label" parent="Widget.App.TextView.Label.Medium"/>
 
-    <style name="Widget.App.TextView.Display.Large">
+    <style name="Widget.App" parent="Widget"/>
+
+    <style name="Widget.AppCompat.TextView.OneLine">
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="Widget.AppCompat.TextView.MultiLine">
+    </style>
+
+    <style name="Widget.App.TextView.Display.Large" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_display_large</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
-    <style name="Widget.App.TextView.Display.Medium">
+    <style name="Widget.App.TextView.Display.Medium" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_display_medium</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
-    <style name="Widget.App.TextView.Display.Small">
+    <style name="Widget.App.TextView.Display.Small" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_display_small</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
 
-    <style name="Widget.App.TextView.Headline.Large">
+    <style name="Widget.App.TextView.Headline.Large" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_headline_large</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
-    <style name="Widget.App.TextView.Headline.Medium">
+    <style name="Widget.App.TextView.Headline.Medium" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_headline_medium</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
-    <style name="Widget.App.TextView.Headline.Small">
+    <style name="Widget.App.TextView.Headline.Small" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_headline_small</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
 
-    <style name="Widget.App.TextView.Title.Large">
+    <style name="Widget.App.TextView.Title.Large" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_title_large</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
-    <style name="Widget.App.TextView.Title.Medium">
+    <style name="Widget.App.TextView.Title.Medium" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_title_medium</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
-    <style name="Widget.App.TextView.Title.Small">
+    <style name="Widget.App.TextView.Title.Small" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_title_small</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
 
-    <style name="Widget.App.TextView.Body.Large">
+    <style name="Widget.App.TextView.Body.Large" parent="Widget.AppCompat.TextView.MultiLine">
         <item name="android:textSize">@dimen/text_body_large</item>
         <item name="android:fontFamily">@font/jost_regular</item>
     </style>
-    <style name="Widget.App.TextView.Body.Medium">
+    <style name="Widget.App.TextView.Body.Medium" parent="Widget.AppCompat.TextView.MultiLine">
         <item name="android:textSize">@dimen/text_body_medium</item>
         <item name="android:fontFamily">@font/jost_regular</item>
     </style>
-    <style name="Widget.App.TextView.Body.Small">
+    <style name="Widget.App.TextView.Body.Small" parent="Widget.AppCompat.TextView.MultiLine">
         <item name="android:textSize">@dimen/text_body_small</item>
         <item name="android:fontFamily">@font/jost_regular</item>
     </style>
 
-    <style name="Widget.App.TextView.Label.Large">
+    <style name="Widget.App.TextView.Label.Large" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_label_large</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
-    <style name="Widget.App.TextView.Label.Medium">
+    <style name="Widget.App.TextView.Label.Medium" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_label_medium</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
-    <style name="Widget.App.TextView.Label.Small">
+    <style name="Widget.App.TextView.Label.Small" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_label_small</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
@@ -83,15 +87,22 @@
     <style name="Widget.App.Button.TextButton" parent="Widget.MaterialComponents.Button.TextButton">
         <item name="android:textSize">@dimen/text_label_large</item>
         <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Widget.App.Button.TextButton.Dialog" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
         <item name="android:textSize">@dimen/text_label_large</item>
         <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Widget.App.IconButton.IconButton.Filled.Tonal" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
-        <item name="android:inset">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetBottom">0dp</item>
         <item name="iconGravity">textStart</item>
         <item name="iconPadding">0dp</item>
     </style>
@@ -99,35 +110,53 @@
     <style name="Widget.App.Chip" parent="Widget.Material3.Chip.Filter">
         <item name="android:textSize">@dimen/text_label_medium</item>
         <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Widget.App.Tab">
         <item name="android:textSize">@dimen/text_label_medium</item>
         <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Widget.App.Caption" parent="TextAppearance.MaterialComponents.Caption">
         <item name="android:fontFamily">@font/jost_medium</item>
         <item name="android:textSize">@dimen/text_label_small</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Widget.App.TextInputLayout.OutlinedBox" parent="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="android:textSize">@dimen/text_label_medium</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Widget.App.TextInputEditText.OutlinedBox" parent="Widget.Material3.TextInputEditText.OutlinedBox">
         <item name="android:fontFamily">@font/jost_medium</item>
         <item name="android:textSize">@dimen/text_body_large</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Widget.App.TextInputLayout.OutlinedBox.ExposedDropdownMenu" parent="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="hintTextAppearance">@style/Widget.App.TextView.Label.Medium</item>
     </style>
 
     <style name="Widget.App.AutoCompleteTextView.OutlinedBox" parent="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox">
         <item name="android:fontFamily">@font/jost_medium</item>
         <item name="android:textSize">@dimen/text_body_large</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Widget.App.TabLayout" parent="Widget.Material3.TabLayout">
+        <item name="tabMode">fixed</item>
+        <item name="tabGravity">fill</item>
+        <item name="tabMaxWidth">0dp</item>
     </style>
 
 
