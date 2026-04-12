@@ -32,6 +32,12 @@
     <string name="height">Height</string>
     <string name="width">Width</string>
     <string name="rule">Rule</string>
-    <string name="initial_field_state">Initial field state</string>
+    <string name="field_initial_content">Initial field content</string>
+
+    <string name="empty_simulation_name_field_error">Empty field</string>
+    <string name="empty_height_field">Empty field</string>
+    <string name="empty_width_field">Empty field</string>
+    <string name="empty_rule_selector_field">Empty field</string>
+    <string name="empty_field_initial_content_field">Empty field</string>
 
 </resources>

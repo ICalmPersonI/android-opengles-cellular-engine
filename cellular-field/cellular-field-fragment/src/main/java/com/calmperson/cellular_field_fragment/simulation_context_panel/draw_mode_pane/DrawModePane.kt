@@ -1,6 +1,7 @@
 package com.calmperson.cellular_field_fragment.simulation_context_panel.draw_mode_pane
 
 import android.content.Context
+import android.graphics.Color
 import android.transition.ChangeBounds
 import android.transition.Fade
 import android.transition.TransitionManager
@@ -10,6 +11,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelDrawModePaneBinding
@@ -50,7 +52,13 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
                 stateFlow.onEach { value ->
                     val (state, color) = value
                     container.setCardBackgroundColor(color)
+
                     textView.text = state.toString()
+
+                    val isDark = ColorUtils.calculateLuminance(color) < 0.5
+                    val textColor = if (!isDark || color == Color.TRANSPARENT) Color.BLACK else Color.WHITE
+                    textView.setTextColor(textColor)
+
                     binding.cellBrushSizeSlider.cellBrushSizeViewColor(color)
                 }.catch {
                     Log.e(TAG, "", it)

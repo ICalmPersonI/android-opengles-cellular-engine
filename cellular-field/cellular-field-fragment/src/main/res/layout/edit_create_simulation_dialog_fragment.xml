@@ -23,14 +23,15 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_section"
         android:fillViewport="false"
-        app:layout_constrainedHeight="true"
         android:paddingBottom="@dimen/clickable_item_default_size"
+        app:layout_constrainedHeight="true"
         app:layout_constraintBottom_toTopOf="@id/bottom_buttons_barrier"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/dialog_title">
 
         <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/scroll_view_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
@@ -39,31 +40,40 @@
                 style="@style/Widget.App.TextInputLayout.OutlinedBox"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_content"
                 android:hint="@string/simulation_name"
-                app:layout_constraintBottom_toTopOf="@id/height_text_input_layout"
+                android:layout_marginBottom="@dimen/spacing_content"
+                app:layout_constraintBottom_toTopOf="@id/simulation_dimensions_fields_top_barrier"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintVertical_chainStyle="packed">
 
                 <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/simulation_name_text_input_edit_text"
                     style="@style/Widget.App.TextInputEditText.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />
+
             </com.google.android.material.textfield.TextInputLayout>
+
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/simulation_dimensions_fields_top_barrier"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:barrierDirection="top"
+                app:constraint_referenced_ids="height_text_input_layout, width_text_input_layout" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/height_text_input_layout"
                 style="@style/Widget.App.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_content"
+                android:layout_marginEnd="@dimen/spacing_internal"
                 android:hint="@string/height"
-                app:layout_constraintBottom_toTopOf="@id/rule_selector"
-                app:layout_constraintEnd_toStartOf="@id/cross_image_view"
+                app:layout_constraintBottom_toTopOf="@id/simulation_dimensions_fields_bottom_barrier"
+                app:layout_constraintEnd_toStartOf="@id/width_text_input_layout"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/simulation_name_text_input_layout">
+                app:layout_constraintTop_toBottomOf="@id/simulation_dimensions_fields_top_barrier">
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/height_auto_complete_text_view"
@@ -71,18 +81,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="none" />
-            </com.google.android.material.textfield.TextInputLayout>
 
-            <ImageView
-                android:id="@+id/cross_image_view"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:src="@drawable/cross"
-                app:layout_constraintBottom_toBottomOf="@id/height_text_input_layout"
-                app:layout_constraintEnd_toEndOf="@id/width_text_input_layout"
-                app:layout_constraintStart_toEndOf="@id/height_text_input_layout"
-                app:layout_constraintTop_toTopOf="@id/height_text_input_layout"
-                app:layout_constraintWidth_percent="0.15" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/width_text_input_layout"
@@ -90,10 +90,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:hint="@string/width"
-                app:layout_constraintBottom_toBottomOf="@id/cross_image_view"
+                app:layout_constraintBottom_toTopOf="@id/simulation_dimensions_fields_bottom_barrier"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/cross_image_view"
-                app:layout_constraintTop_toTopOf="@id/cross_image_view">
+                app:layout_constraintStart_toEndOf="@id/height_text_input_layout"
+                app:layout_constraintTop_toBottomOf="@id/simulation_dimensions_fields_top_barrier">
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/width_auto_complete_text_view"
@@ -103,18 +103,26 @@
                     android:inputType="none" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/simulation_dimensions_fields_bottom_barrier"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:barrierDirection="bottom"
+                app:constraint_referenced_ids="height_text_input_layout, width_text_input_layout" />
+
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/rule_selector"
+                android:id="@+id/rule_selector_text_input_layout"
                 style="@style/Widget.App.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_content"
                 android:layout_marginBottom="@dimen/spacing_content"
                 android:hint="@string/rule"
-                app:layout_constraintBottom_toTopOf="@id/initial_field_state_selector"
+                app:layout_constraintBottom_toTopOf="@id/field_initial_content_selector_text_input_layout"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/height_text_input_layout">
+                app:layout_constraintTop_toBottomOf="@id/simulation_dimensions_fields_bottom_barrier">
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/rule_selector_auto_complete_text_view"
@@ -126,18 +134,18 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/initial_field_state_selector"
+                android:id="@+id/field_initial_content_selector_text_input_layout"
                 style="@style/Widget.App.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:hint="@string/initial_field_state"
+                android:hint="@string/field_initial_content"
                 app:layout_constraintBottom_toTopOf="@id/divider"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/rule_selector">
+                app:layout_constraintTop_toBottomOf="@id/rule_selector_text_input_layout">
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/initial_field_state_selector_auto_complete_text_view"
+                    android:id="@+id/field_initial_content_selector_auto_complete_text_view"
                     style="@style/Widget.App.AutoCompleteTextView.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -154,7 +162,7 @@
                 app:layout_constraintBottom_toTopOf="@id/cell_state_table_label"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/initial_field_state_selector" />
+                app:layout_constraintTop_toBottomOf="@id/field_initial_content_selector_text_input_layout" />
 
 
             <com.google.android.material.textview.MaterialTextView

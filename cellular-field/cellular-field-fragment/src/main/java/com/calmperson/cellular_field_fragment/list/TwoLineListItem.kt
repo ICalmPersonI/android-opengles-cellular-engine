@@ -23,9 +23,6 @@ class TwoLineListItem @JvmOverloads constructor(context: Context, attrs: Attribu
         isClickable = true
         isFocusable = true
 
-        val height = context.resources.getDimensionPixelSize(com.calmperson.resources.R.dimen.clickable_item_default_size)
-        layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, height)
-
         val typedArray = context.obtainStyledAttributes(attrs, com.calmperson.cellular_field_fragment.R.styleable.TwoLineListItem)
         try {
             binding.titleTextView.text = typedArray.getString(com.calmperson.cellular_field_fragment.R.styleable.TwoLineListItem_twoLineListItem_title)

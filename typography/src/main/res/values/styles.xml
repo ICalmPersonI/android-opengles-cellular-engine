@@ -1,31 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <style name="Widget.App.Slider" parent="Widget.Material3.Slider">
         <item name="thumbHeight">@dimen/slider_thumb_height</item>
         <item name="thumbRadius">@dimen/slider_thumb_radius</item>
         <item name="thumbWidth">@dimen/slider_thumb_width</item>
     </style>
 
-    <style name="Widget"/>
+    <style name="Widget" />
 
-    <style name="Widget.App" parent="Widget"/>
+    <style name="Widget.App" parent="Widget" />
 
     <style name="Widget.AppCompat.TextView.OneLine">
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
     </style>
 
-    <style name="Widget.AppCompat.TextView.MultiLine">
-    </style>
+    <style name="Widget.AppCompat.TextView.MultiLine"/>
 
     <style name="Widget.App.TextView.Display.Large" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_display_large</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
+
     <style name="Widget.App.TextView.Display.Medium" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_display_medium</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
+
     <style name="Widget.App.TextView.Display.Small" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_display_small</item>
         <item name="android:fontFamily">@font/jost_medium</item>
@@ -35,10 +37,12 @@
         <item name="android:textSize">@dimen/text_headline_large</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
+
     <style name="Widget.App.TextView.Headline.Medium" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_headline_medium</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
+
     <style name="Widget.App.TextView.Headline.Small" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_headline_small</item>
         <item name="android:fontFamily">@font/jost_medium</item>
@@ -48,10 +52,12 @@
         <item name="android:textSize">@dimen/text_title_large</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
+
     <style name="Widget.App.TextView.Title.Medium" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_title_medium</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
+
     <style name="Widget.App.TextView.Title.Small" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_title_small</item>
         <item name="android:fontFamily">@font/jost_medium</item>
@@ -61,10 +67,12 @@
         <item name="android:textSize">@dimen/text_body_large</item>
         <item name="android:fontFamily">@font/jost_regular</item>
     </style>
+
     <style name="Widget.App.TextView.Body.Medium" parent="Widget.AppCompat.TextView.MultiLine">
         <item name="android:textSize">@dimen/text_body_medium</item>
         <item name="android:fontFamily">@font/jost_regular</item>
     </style>
+
     <style name="Widget.App.TextView.Body.Small" parent="Widget.AppCompat.TextView.MultiLine">
         <item name="android:textSize">@dimen/text_body_small</item>
         <item name="android:fontFamily">@font/jost_regular</item>
@@ -74,10 +82,12 @@
         <item name="android:textSize">@dimen/text_label_large</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
+
     <style name="Widget.App.TextView.Label.Medium" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_label_medium</item>
         <item name="android:fontFamily">@font/jost_medium</item>
     </style>
+
     <style name="Widget.App.TextView.Label.Small" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_label_small</item>
         <item name="android:fontFamily">@font/jost_medium</item>

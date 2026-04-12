@@ -15,6 +15,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.calmperson.api.gl.color.Color
 import com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page.SimulationListPageRecyclerViewItem
 import com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_framgnet.EditCreateSimulationDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
@@ -24,6 +25,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
@@ -69,6 +71,9 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         setupDrawModePanel()
 
         setupSimulationList()
+
+        observeCreateSimulationEvent()
+        observeOpenEditCreateSimulationDialog()
 
         observeIsDrawModeEnabled()
 
@@ -119,8 +124,41 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     }
                 }.flatMapLatest { simulation ->
                     simulation.statisticsBroadcast.flow.sample(100.milliseconds)
-                }.onEach(binding.simulationContextPanel.simpleStatisticsPane::updateSimpleStatistics).launchIn(this)
+                }.onEach(binding.simulationContextPanel.simpleStatisticsPane::updateSimpleStatistics).catch {
+                    Log.e(TAG, "", it)
+                }.launchIn(this)
             }
+        }
+    }
+
+    private fun observeCreateSimulationEvent() {
+        viewLifecycleOwner.lifecycle.coroutineScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                editCreateSimulationDialogFragmentViewModel.createSimulationEventMutableSharedFlow.onEach { event ->
+                    val (x, y) = event.position
+                    controller.coroutineScope?.coroutineContext?.let {
+                        withContext(it) {
+                            val id = viewModel.createSimulation(event.name, event.width, event.height, event.rule)
+                            controller.createSpatialGrid(id, x, y, event.width, event.height, event.fieldInitialContent)
+                            val spatialGridInstance = controller.getSpatialGrid(id)!!
+                            spatialGridInstance.cellStateColorTable.fillWith(
+                                start = Color.rgba8888ToColor(0x00afb9ff.toInt()),
+                                end = Color.rgba8888ToColor(0x03045eff.toInt())
+                            )
+                            spatialGridInstance.cellStateColorTable.edit(1u, Color.WHITE)
+                        }
+                    }
+                }.catch { Log.e(TAG, "", it) }.launchIn(this)
+            }
+        }
+    }
+
+    private fun observeOpenEditCreateSimulationDialog() {
+        viewLifecycleOwner.lifecycle.coroutineScope.launch {
+            editCreateSimulationDialogFragmentViewModel.openEditCreateSimulationDialogEventSharedFlow.filterNotNull().onEach { event ->
+                val dialog = EditCreateSimulationDialogFragment()
+                dialog.show(childFragmentManager, EditCreateSimulationDialogFragment::class.simpleName)
+            }.catch { Log.e(TAG, "", it) }.launchIn(this)
         }
     }
 
@@ -128,7 +166,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         controller.coroutineScope?.launch {
             viewModel.cellularFieldFrequencyScale.onEach { scaleFactor ->
                 controller.scaleOffRenderProcessorFrequency(scaleFactor)
-            }.launchIn(this)
+            }.catch { Log.e(TAG, "", it) }.launchIn(this)
         }
     }
 
@@ -142,7 +180,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     } else {
                         binding.simulationContextPanel.hideDrawModePane()
                     }
-                }.launchIn(this)
+                }.catch { Log.e(TAG, "", it) }.launchIn(this)
             }
         }
     }
@@ -154,13 +192,13 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     list.map { simulation ->
                         SimulationListPageRecyclerViewItem(
                             simulationId = simulation.id,
-                            title = simulation.toString(),
-                            content = "Simulation Content"
+                            title = simulation.name,
+                            content = "${simulation.width} x ${simulation.height}"
                         )
                     }
                 }.onEach { list ->
                     binding.cellularFieldContextPanel.simulationListPage.submitList(list)
-                }.launchIn(this)
+                }.catch { Log.e(TAG, "", it) }.launchIn(this)
             }
         }
     }
@@ -269,7 +307,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     controller.coroutineScope?.launch {
                         val (x, y) = controller.screenToWorld(e.x, e.y) ?: return@launch
                         val sp = controller.getSpatialGridAt(x.toInt(), y.toInt()) ?: run {
-                            openCreateSimulationDialogFragment()
+                            editCreateSimulationDialogFragmentViewModel.openDialog(x.toInt(), y.toInt())
                             return@launch
                         }
                         if (viewModel.selectedSimulation.value == null || viewModel.selectedSimulation.value!!.id != sp.id) {
@@ -350,11 +388,6 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         gestureDetector.onTouchEvent(event)
 
         return true
-    }
-
-    private fun openCreateSimulationDialogFragment() {
-        val dialog = EditCreateSimulationDialogFragment()
-        dialog.show(parentFragmentManager, EditCreateSimulationDialogFragment::class.simpleName)
     }
 
 }

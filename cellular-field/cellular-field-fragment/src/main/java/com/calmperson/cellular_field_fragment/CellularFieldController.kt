@@ -296,7 +296,7 @@ class CellularFieldController(
         ).build() // Vote
 
         val simulationFactory: suspend (Int, Int, Int, Int, InitialContent, Rule, String) -> (Long) = { x, y, w, h, initialContent, rule, name ->
-            val id = fragmentViewModel.createSimulation(rule, name)
+            val id = fragmentViewModel.createSimulation(name, w, h, rule)
             createSpatialGrid(id, x, y, w, h, initialContent)
             val spatialGridInstance = spatialGridManager!!.get(id)!!
             spatialGridInstance.cellStateColorTable.fillWith(

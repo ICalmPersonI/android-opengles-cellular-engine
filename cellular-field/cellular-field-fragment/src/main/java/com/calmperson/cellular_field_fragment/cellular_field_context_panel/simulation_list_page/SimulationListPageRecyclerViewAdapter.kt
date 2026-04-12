@@ -1,6 +1,7 @@
 package com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page
 
 import android.view.ViewGroup
+import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.calmperson.cellular_field_fragment.list.TwoLineListItem
@@ -16,9 +17,11 @@ class SimulationListPageRecyclerViewAdapter(
         this.onItemClickListener = listener
     }
 
-
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        return VH(TwoLineListItem(parent.context))
+        val view = TwoLineListItem(parent.context).apply {
+            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+        }
+        return VH(view)
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
