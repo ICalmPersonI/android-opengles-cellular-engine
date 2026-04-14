@@ -69,10 +69,6 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
         }
     }
 
-    fun setOnCellStatePickerItemClickListener(listener: (UByte) -> Unit) {
-        binding.cellStatePicker.setOnItemClickListener(listener)
-    }
-
     fun showCellStatePicker(root: ViewGroup) {
         TransitionManager.beginDelayedTransition(root, transitionSet)
         binding.cellStatePickerContainer.visibility = VISIBLE

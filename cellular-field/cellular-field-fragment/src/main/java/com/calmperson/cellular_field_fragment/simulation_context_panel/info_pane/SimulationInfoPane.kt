@@ -17,4 +17,14 @@ class SimulationInfoPane @JvmOverloads constructor(context: Context, attrs: Attr
         orientation = VERTICAL
     }
 
+    fun update(
+        name: String,
+        width: String, height: String,
+        ruleName: String
+    ) {
+        binding.simulationNameContainer.setTwoLineListItem_content(name)
+        binding.sizeContainer.setTwoLineListItem_content("$width x $height")
+        binding.ruleNameContainer.setTwoLineListItem_content(ruleName)
+    }
+
 }

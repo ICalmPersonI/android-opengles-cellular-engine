@@ -55,6 +55,8 @@ dependencies {
 
     implementation project(':cellular-field:simulation:api')
     implementation project(':cellular-field:simulation:impl')
+    implementation project(":cellular-field:rule:api")
+    implementation project(":cellular-field:rule:impl")
 
     implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.2.0"
     implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'

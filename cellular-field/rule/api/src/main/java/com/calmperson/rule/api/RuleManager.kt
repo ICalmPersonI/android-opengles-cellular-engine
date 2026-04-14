@@ -1,0 +1,10 @@
+package com.calmperson.rule.api
+
+import com.calmperson.rule.Rule
+import kotlinx.coroutines.flow.Flow
+
+interface RuleManager {
+    fun add(rule: Rule)
+    fun findByName(name: String): Rule?
+    fun getAll(): Flow<List<Rule>>
+}

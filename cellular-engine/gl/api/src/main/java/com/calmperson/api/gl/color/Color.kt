@@ -91,13 +91,18 @@ class Color {
          * @return Color instance with r, g, b, a components in the 0.0–1.0 range
          */
         fun rgba8888ToColor(value: Int): Color {
-            val r = ((value and 0xff000000.toInt()) ushr 24) / 255f
-            val g = ((value and 0x00ff0000) ushr 16) / 255f
-            val b = ((value and 0x0000ff00) ushr 8) / 255f
-            val a = ((value and 0x000000ff)) / 255f
+            val r = red(value)
+            val g = green(value)
+            val b = blue(value)
+            val a = alpha(value)
 
             return Color(r, g, b, a)
         }
+
+        fun red(value: Int): Float = ((value and 0xff000000.toInt()) ushr 24) / 255f
+        fun green(value: Int): Float = ((value and 0x00ff0000) ushr 16) / 255f
+        fun blue(value: Int): Float = ((value and 0x0000ff00) ushr 8) / 255f
+        fun alpha(value: Int): Float = ((value and 0x000000ff)) / 255f
 
     }
 

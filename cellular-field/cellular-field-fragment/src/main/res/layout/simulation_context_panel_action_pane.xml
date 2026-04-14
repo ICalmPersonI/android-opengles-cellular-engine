@@ -11,11 +11,19 @@
     android:spacing="@dimen/spacing_2xs">
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/delete_button"
+        style="@style/Widget.App.IconButton.IconButton.Filled.Tonal"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.6"
+        app:icon="@drawable/trash" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/save_button"
         style="@style/Widget.App.IconButton.IconButton.Filled.Tonal"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="0.5"
+        android:layout_weight="0.6"
         app:icon="@drawable/save" />
 
     <com.google.android.material.button.MaterialButton
@@ -23,7 +31,7 @@
         style="@style/Widget.App.IconButton.IconButton.Filled.Tonal"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="0.5"
+        android:layout_weight="0.6"
         app:icon="@drawable/reset" />
 
     <com.google.android.material.button.MaterialButton
@@ -31,8 +39,7 @@
         style="@style/Widget.App.IconButton.IconButton.Filled.Tonal"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="0.5"
-
+        android:layout_weight="0.7"
         android:checkable="true"
         app:icon="@drawable/pencil_draw" />
 

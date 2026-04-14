@@ -1,6 +1,5 @@
 package com.calmperson.cellular_field_fragment.cell_state_picker
 
-import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -37,7 +36,7 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
         val x = column * itemWidth
 
         CellStatePickerItem(
-            stateId = index.toUByte(),
+            id = index,
             color = Color.TRANSPARENT,
             bounds = CellStatePickerItemBounds(
                 left = x,
@@ -55,7 +54,7 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
     private val font = context.resources.getFont(R.font.jost_medium)
     private val fontSize = context.resources.getDimension(R.dimen.text_title_large)
 
-    private var onItemClickListener: (cellStateId: UByte) -> Unit = { }
+    private var onItemClickListener: (id: Int, color: Int) -> Unit = { _, _ -> }
     private var pressedItemIndex: Int? = null
     private var rippleAnimator: ValueAnimator? = null
 
@@ -137,7 +136,7 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
         paint.typeface = font
         paint.textSize = fontSize
 
-        val text = item.stateId.toString()
+        val text = item.id.toString()
         val centerX = rect.left + rect.width() / 2f
         val centerY = rect.top + rect.height() / 2f
 
@@ -171,8 +170,9 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
 
             MotionEvent.ACTION_UP -> {
                 if (currentIndex != null && currentIndex == pressedItemIndex) {
-                    onItemClickListener.invoke(items[currentIndex].stateId)
-                    finishRippleAnimation(items[currentIndex])
+                    val item = items[currentIndex]
+                    onItemClickListener.invoke(item.id, item.color)
+                    finishRippleAnimation(item)
                 }
                 pressedItemIndex = null
                 return true
@@ -239,24 +239,15 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
         return index
     }
 
-    fun setOnItemClickListener(listener: (cellStateId: UByte) -> Unit) {
+    fun setOnItemClickListener(listener: (id: Int, color: Int) -> Unit) {
         onItemClickListener = listener
     }
 
-    fun setColors(colors: List<Color>) {
-        if (colors.size != STATES_NUMBER) return
-        colors.mapIndexed { index, color ->
-            items[index] = items[index].copy(color = color.toArgb())
-        }
-        invalidate()
-    }
-
-    fun setColors(startColor: Int, endColor: Int) {
-        val eval = ArgbEvaluator()
-        for (i in 0 until STATES_NUMBER) {
-            val fraction = i.toFloat() / (STATES_NUMBER)
-            val color = eval.evaluate(fraction, startColor, endColor) as Int
-            items[i] = items[i].copy(color = color)
+    fun update(items: List<Pair<Int, Int>>) {
+        if (this.items.size != items.size) return
+        for (i in 0 until this.items.size) {
+            val (id, color) = items[i]
+            this.items[i] = this.items[i].copy(id = id, color = color)
         }
         invalidate()
     }

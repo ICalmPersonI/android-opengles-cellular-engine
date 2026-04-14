@@ -18,21 +18,18 @@
         android:id="@+id/simulation_name_container"
         android:layout_width="match_parent"
         android:layout_height="@dimen/clickable_item_default_size"
-        app:twoLineListItem_content="Some name"
-        app:twoLineListItem_title="Simulation name" />
+        app:twoLineListItem_title="@string/name" />
 
     <com.calmperson.cellular_field_fragment.list.TwoLineListItem
         android:id="@+id/rule_name_container"
         android:layout_width="match_parent"
         android:layout_height="@dimen/clickable_item_default_size"
-        app:twoLineListItem_content="Some name"
-        app:twoLineListItem_title="Rule name" />
+        app:twoLineListItem_title="@string/rule" />
 
     <com.calmperson.cellular_field_fragment.list.TwoLineListItem
         android:id="@+id/size_container"
         android:layout_width="match_parent"
         android:layout_height="@dimen/clickable_item_default_size"
-        app:twoLineListItem_content="4096 X 4096"
-        app:twoLineListItem_title="Size" />
+        app:twoLineListItem_title="@string/size" />
 
 </merge>

@@ -32,9 +32,16 @@ include ':cellular-field:cellular-field-fragment'
 include ':cellular-field:simulation:impl'
 include ':cellular-field:simulation:api'
 
+include ':cellular-field:rule:api'
+include ':cellular-field:rule:impl'
+
 project(':cellular-field:cellular-field-fragment').projectDir = new File('cellular-field/cellular-field-fragment')
+
 project(':cellular-field:simulation:api').projectDir = new File('cellular-field/simulation/api')
 project(':cellular-field:simulation:impl').projectDir = new File('cellular-field/simulation/impl')
+
+project(':cellular-field:rule:api').projectDir = new File('cellular-field/rule/api')
+project(':cellular-field:rule:impl').projectDir = new File('cellular-field/rule/impl')
 
 include ':cellular-engine:factory:api'
 include ':cellular-engine:factory:impl'

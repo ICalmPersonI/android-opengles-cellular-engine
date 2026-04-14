@@ -2,7 +2,6 @@ package com.calmperson.cellular_field_fragment
 
 import android.util.Log
 import android.view.SurfaceHolder
-import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
@@ -12,8 +11,6 @@ import com.calmperson.factory.api.CellularEngineFactory
 import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.render.api.RenderThread
-import com.calmperson.rule.Rule
-import com.calmperson.rule.RuleBuilder
 import com.calmperson.simulation.api.SimulationRuntimeController
 import com.calmperson.simulation.impl.SimulationRuntimeControllerImpl
 import com.calmperson.spatial_grid.api.InitialContent
@@ -265,26 +262,6 @@ class CellularFieldController(
 
     private suspend fun load_test_data() {
         /*
-        val rule = RuleBuilder.withSelf().and(1).isEquals(
-            arg = 1,
-            thenBranch = RuleBuilder.countNeighbors().isIn(
-                array = byteArrayOf(2, 3),
-                thenBranch = RuleBuilder.returns(1),
-                elseBranch = RuleBuilder.returns(0)
-            ),
-            elseBranch = RuleBuilder.withSelf().and(1).isEquals(
-                arg = 0,
-                thenBranch = RuleBuilder.countNeighbors().isEquals(
-                    arg = 3,
-                    thenBranch = RuleBuilder.returns(1),
-                    elseBranch = RuleBuilder.returns(0)
-                ),
-                elseBranch = RuleBuilder.returns(0)
-            )
-        ).build() // Game of Life
-
-         */
-
         val rule = RuleBuilder.countNeighbors().plusSelf().isIn(
             array = byteArrayOf(0, 1, 2, 3, 5),
             thenBranch = RuleBuilder.withSelf().shl(1).or(0),
@@ -293,7 +270,7 @@ class CellularFieldController(
                 thenBranch = RuleBuilder.withSelf().shl(1).or(1),
                 elseBranch = RuleBuilder.returns(1)
             )
-        ).build() // Vote
+        ).build(name = "Vote") // Vote
 
         val simulationFactory: suspend (Int, Int, Int, Int, InitialContent, Rule, String) -> (Long) = { x, y, w, h, initialContent, rule, name ->
             val id = fragmentViewModel.createSimulation(name, w, h, rule)
@@ -352,6 +329,8 @@ class CellularFieldController(
          */
 
 
+
+         */
 
     }
 }

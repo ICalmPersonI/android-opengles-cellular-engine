@@ -140,9 +140,11 @@ class RuleBuilder {
         return this
     }
 
-    fun build(): Rule {
+    fun build(name: String): Rule {
         val shader = FRAGMENT_SHADER_BODY.replace("//rule_block", composeNodes(root))
         return object : Rule {
+            override val id: Long = System.currentTimeMillis()
+            override val name: String = name
             override val fragmentShader: String = shader
         }
     }

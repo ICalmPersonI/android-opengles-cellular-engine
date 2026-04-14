@@ -150,6 +150,7 @@
         <item name="android:textSize">@dimen/text_body_large</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
+        <item name="dropDownBackgroundTint">?attr/colorSurface</item>
     </style>
 
     <style name="Widget.App.TextInputLayout.OutlinedBox.ExposedDropdownMenu" parent="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
@@ -161,6 +162,7 @@
         <item name="android:textSize">@dimen/text_body_large</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
+        <item name="dropDownBackgroundTint">?attr/colorSurface</item>
     </style>
 
     <style name="Widget.App.TabLayout" parent="Widget.Material3.TabLayout">

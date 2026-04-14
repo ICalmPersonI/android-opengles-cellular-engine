@@ -34,6 +34,9 @@
     <string name="rule">Rule</string>
     <string name="field_initial_content">Initial field content</string>
 
+    <string name="name">Name</string>
+    <string name="size">Size</string>
+
     <string name="empty_simulation_name_field_error">Empty field</string>
     <string name="empty_height_field">Empty field</string>
     <string name="empty_width_field">Empty field</string>
