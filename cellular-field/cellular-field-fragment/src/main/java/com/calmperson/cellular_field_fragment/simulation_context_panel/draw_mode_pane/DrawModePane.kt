@@ -43,7 +43,7 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
     val isCellStatePickerOpen: Boolean
         get() = _isCellStatePickerOpen
 
-    fun bindCellBrushValueFlowStateFlow(stateFlow: MutableStateFlow<Pair<Int, Int>>) {
+    fun bindCellBrushValue(stateFlow: MutableStateFlow<Pair<Int, Int>>) {
         val container = binding.cellBrushValueContainer
         val textView = binding.cellBrushSizeValue
         post {

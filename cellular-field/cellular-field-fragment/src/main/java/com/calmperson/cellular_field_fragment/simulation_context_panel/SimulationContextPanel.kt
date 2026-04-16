@@ -70,14 +70,24 @@ class SimulationContextPanel @JvmOverloads constructor(context: Context, attrs: 
 
     fun show() {
         val behavior = BottomSheetBehavior.from(this)
-        behavior.isHideable = false
         behavior.state = BottomSheetBehavior.STATE_COLLAPSED
+        behavior.isHideable = false
     }
 
     fun hide() {
         val behavior = BottomSheetBehavior.from(this)
         behavior.isHideable = true
         behavior.state = BottomSheetBehavior.STATE_HIDDEN
+    }
+
+    fun isHidden(): Boolean {
+        val behavior = BottomSheetBehavior.from(this)
+        return behavior.state == BottomSheetBehavior.STATE_HIDDEN
+    }
+
+    fun isVisible(): Boolean {
+        val behavior = BottomSheetBehavior.from(this)
+        return behavior.state != BottomSheetBehavior.STATE_HIDDEN
     }
 
     fun showDrawModePane() {

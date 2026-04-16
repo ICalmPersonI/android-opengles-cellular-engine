@@ -1,5 +1,6 @@
 package com.calmperson.simulation.impl
 
+import android.util.Log
 import com.calmperson.rule.Rule
 import com.calmperson.simulation.api.Simulation
 import com.calmperson.simulation.api.SimulationManager
@@ -25,6 +26,7 @@ internal class SimulationManagerImpl : SimulationManager {
 
     override suspend fun create(name: String, width: Int, height: Int, rule: Rule, initialContent: InitialContent, initPosition: Pair<Int, Int>): Long {
         val id = LongId.generateId()
+        Log.e(TAG, id.toString())
 
         val simulation = SimulationImpl(
             id = id,

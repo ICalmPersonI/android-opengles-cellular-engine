@@ -56,10 +56,10 @@ include ':cellular-engine:layout:dynamic-tree:impl'
 include ':cellular-engine:spatial-grid:api'
 include ':cellular-engine:spatial-grid:impl'
 
-include ':cellular-engine:render:api'
-include ':cellular-engine:render:impl'
-include ':cellular-engine:render:native-ops:api'
-include ':cellular-engine:render:native-ops:impl'
+include ':cellular-engine:renderer:api'
+include ':cellular-engine:renderer:impl'
+include ':cellular-engine:renderer:native-ops:api'
+include ':cellular-engine:renderer:native-ops:impl'
 
 include ':cellular-engine:gl:api'
 include ':cellular-engine:gl:impl'
@@ -83,10 +83,10 @@ project(':cellular-engine:layout:dynamic-tree:impl').projectDir = new File('cell
 project(':cellular-engine:spatial-grid:api').projectDir = new File('cellular-engine/spatial-grid/api')
 project(':cellular-engine:spatial-grid:impl').projectDir = new File('cellular-engine/spatial-grid/impl')
 
-project(':cellular-engine:render:api').projectDir = new File('cellular-engine/render/api')
-project(':cellular-engine:render:impl').projectDir = new File('cellular-engine/render/impl')
-project(':cellular-engine:render:native-ops:api').projectDir = new File('cellular-engine/render/native-ops/api')
-project(':cellular-engine:render:native-ops:impl').projectDir = new File('cellular-engine/render/native-ops/impl')
+project(':cellular-engine:renderer:api').projectDir = new File('cellular-engine/renderer/api')
+project(':cellular-engine:renderer:impl').projectDir = new File('cellular-engine/renderer/impl')
+project(':cellular-engine:renderer:native-ops:api').projectDir = new File('cellular-engine/renderer/native-ops/api')
+project(':cellular-engine:renderer:native-ops:impl').projectDir = new File('cellular-engine/renderer/native-ops/impl')
 
 project(':cellular-engine:gl:api').projectDir = new File('cellular-engine/gl/api')
 project(':cellular-engine:gl:impl').projectDir = new File('cellular-engine/gl/impl')

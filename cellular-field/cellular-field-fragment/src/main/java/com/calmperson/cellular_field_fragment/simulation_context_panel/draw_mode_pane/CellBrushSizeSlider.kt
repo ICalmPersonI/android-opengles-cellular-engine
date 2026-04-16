@@ -32,7 +32,7 @@ class CellBrushSizeSlider @JvmOverloads constructor(context: Context, attrs: Att
         binding.cellBrushSizeSlider.value = 1f
     }
 
-    fun bindCellBrushSizeStateFlow(stateFlow: MutableStateFlow<Float>) {
+    fun bindCellBrushSize(stateFlow: MutableStateFlow<Float>) {
         val slider = binding.cellBrushSizeSlider
         slider.addOnChangeListener { _: Slider?, value: Float, _: Boolean ->
             stateFlow.value = value

@@ -1,7 +1,8 @@
 package com.calmperson.cellular_field_fragment.di
 
-import com.calmperson.factory.api.CellularEngineFactory
+import com.calmperson.cellular_field_fragment.CellularFieldGlSession
 import com.calmperson.factory.impl.CellularEngineFactoryImpl
+import com.calmperson.simulation.api.SimulationManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -14,8 +15,13 @@ class CellularFieldFragmentModule {
 
     @Singleton
     @Provides
-    fun provideCellularEngineFactory(): CellularEngineFactory {
-        return CellularEngineFactoryImpl
-    }
+    fun provideCellularFieldGlSession(simulationManager: SimulationManager): CellularFieldGlSession = CellularFieldGlSession(
+        glContextFactory = CellularEngineFactoryImpl.glContextFactory,
+        glContextScopeFactory = CellularEngineFactoryImpl.glContextScopeFactory,
+        offRenderProcessorFactory = CellularEngineFactoryImpl.offRenderProcessorFactory,
+        cellularEngineFactory = CellularEngineFactoryImpl,
+        simulationManager = simulationManager
+    )
+
 
 }

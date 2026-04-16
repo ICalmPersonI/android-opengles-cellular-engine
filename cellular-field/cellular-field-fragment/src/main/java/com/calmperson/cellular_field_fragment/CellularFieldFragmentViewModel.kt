@@ -3,7 +3,6 @@ package com.calmperson.cellular_field_fragment
 import android.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmperson.rule.RuleBuilder
 import com.calmperson.rule.api.RuleManager
 import com.calmperson.simulation.api.Simulation
 import com.calmperson.simulation.api.SimulationManager
@@ -17,7 +16,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CellularFieldFragmentViewModel @Inject constructor(
-    val simulationManager: SimulationManager,
+    private val simulationManager: SimulationManager,
     private val ruleManager: RuleManager,
 ) : ViewModel() {
 
@@ -30,15 +29,15 @@ class CellularFieldFragmentViewModel @Inject constructor(
             simulationManager.create(
                 name = "Simulation №1",
                 width = 2046, height = 2046,
-                rule = RuleBuilder.countNeighbors().plusSelf().isIn(
-                    array = byteArrayOf(0, 1, 2, 3, 5),
-                    thenBranch = RuleBuilder.withSelf().shl(1).or(0),
-                    elseBranch = RuleBuilder.countNeighbors().plusSelf().isIn(
-                        array = byteArrayOf(4, 6, 7, 8, 9),
-                        thenBranch = RuleBuilder.withSelf().shl(1).or(1),
-                        elseBranch = RuleBuilder.returns(1)
-                    )
-                ).build(name = "Vote"),
+                rule = ruleManager.findByName("Vote")!!,
+                initialContent = InitialContent.RANDOM,
+                initPosition = Pair(0, 0)
+            )
+
+            simulationManager.create(
+                name = "Simulation №2",
+                width = 2046, height = 2046,
+                rule = ruleManager.findByName("Vote")!!,
                 initialContent = InitialContent.RANDOM,
                 initPosition = Pair(0, 0)
             )
@@ -50,7 +49,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
     val drawModeCellBrushSize: MutableStateFlow<Float> = MutableStateFlow(1f)
     val drawModeCellStatePickerValue: MutableStateFlow<Pair<Int, Int>> = MutableStateFlow(Pair(5, Color.RED))
 
-    val cellularFieldFrequencyScale: MutableStateFlow<Float> = MutableStateFlow(1f)
+    val cellularFieldFrequencyScaleFactor: MutableStateFlow<Float> = MutableStateFlow(1f)
 
     private val _isDrawModeEnabled: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isDrawModeEnabled: StateFlow<Boolean>

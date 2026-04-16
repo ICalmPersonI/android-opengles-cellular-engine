@@ -42,7 +42,7 @@ android {
 
 dependencies {
     implementation project(':cellular-engine:gl:api')
-    implementation project(':cellular-engine:render:native-ops:api')
+    implementation project(':cellular-engine:renderer:native-ops:api')
     implementation project(":cellular-engine:uint8-buffer:api")
     implementation project(":cellular-engine:uint8-buffer:impl")
 
