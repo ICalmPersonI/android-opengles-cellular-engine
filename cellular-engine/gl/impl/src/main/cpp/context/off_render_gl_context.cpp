@@ -25,11 +25,3 @@ Java_com_calmperson_impl_gl_gl_1object_context_OffRenderGlContextImpl_initialize
     auto* on = utils::reinterpret_handle<open_gl::OnRenderGlContext>(on_render_gl_context_handle);
     off->initialize(on->get_display(), on->get_context(), on->get_config());
 }
-
-extern "C"
-JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_gl_1object_context_OffRenderGlContextImpl_makeContextCurrent(
-        JNIEnv *env, jobject thiz, jlong handle
-) {
-    utils::reinterpret_handle<open_gl::OffRenderGlContext>(handle)->make_context_current();
-}

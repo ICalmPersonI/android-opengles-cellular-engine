@@ -10,12 +10,19 @@ Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_initializeC
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_setSurface(
-        JNIEnv *env, jobject thiz,
-        jlong handle, jobject surface
+Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_attachSurface(
+        JNIEnv *env, jobject thiz, jlong handle, jobject surface
 ) {
     ANativeWindow* window = ANativeWindow_fromSurface(env, surface);
-    utils::reinterpret_handle<open_gl::OnRenderGlContext>(handle)->set_surface(window);
+    utils::reinterpret_handle<open_gl::OnRenderGlContext>(handle)->attach_surface(window);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_detachSurface(
+        JNIEnv *env, jobject thiz, jlong handle
+) {
+    utils::reinterpret_handle<open_gl::OnRenderGlContext>(handle)->detach_surface();
 }
 
 extern "C"
@@ -25,14 +32,6 @@ Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_eglSwapBuff
         jlong handle
 ) {
     utils::reinterpret_handle<open_gl::OnRenderGlContext>(handle)->egl_swap_buffers();
-}
-
-extern "C"
-JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_makeContextCurrent(
-        JNIEnv *env, jobject thiz, jlong handle
-) {
-    utils::reinterpret_handle<open_gl::OnRenderGlContext>(handle)->make_context_current();
 }
 
 extern "C"

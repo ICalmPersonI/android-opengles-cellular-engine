@@ -8,28 +8,36 @@ import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
  *
  * To initialize the context, call [initialize] in [OnRenderGlContextScope].
  *
- * [initialize] performs the full initialization pipeline:
- * ```
- * fun initialize(surface: Any) {
- *     initializeContext()
- *     setSurface(surface)
- *     makeContextCurrent()
- * }
- * ```
- *
  * @see [OffRenderGlContext]
  * @see [OnRenderGlContextScope]
  */
 interface OnRenderGlContext {
 
     /**
-     * To initialize the context, call [initialize] in [OnRenderGlContextScope].
-     * @param surface the render surface. The instance depends on the platform.
-     * For example, on Android it is `SurfaceView.surface`.
+     * Initializes the context and makes the calling thread current for this context.
      *
-     * @see [OnRenderGlContextScope]
+     * This context has a restricted scope: it must be initialized within [OnRenderGlContextScope].
+     *
+     * @see OnRenderGlContextScope
      */
-    fun initialize(surface: Any)
+    fun initialize()
+
+    /**
+     * Attaches the given surface.
+     *
+     * If the provided surface is the same as the currently attached one, this method is a no-op.
+     * If a different surface is currently attached, it will be detached before the new one is attached.
+     *
+     * @param surface the surface to attach
+     */
+    fun attachSurface(surface: Any)
+
+    /**
+     * Detaches the currently attached surface.
+     *
+     * The surface is temporarily replaced with a PBuffer until a new surface is attached.
+     */
+    fun detachSurface()
 
     /**
      * Swaps the front and back buffers, presenting the rendered frame on the surface.
@@ -41,7 +49,7 @@ interface OnRenderGlContext {
     fun eglSwapBuffers()
 
     /**
-     * Should be called before [OffRenderGlContext] destruction.
+     * Should be called after [OffRenderGlContext] destruction.
      *
      * @see [OffRenderGlContext]
      */

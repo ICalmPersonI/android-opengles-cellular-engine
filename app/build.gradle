@@ -48,6 +48,9 @@ kotlin {
 dependencies {
     implementation project(':typography')
     implementation project(':cellular-field:cellular-field-fragment')
+    implementation project(':cellular-engine:factory:api')
+    implementation project(':cellular-engine:factory:impl')
+    implementation project(':cellular-engine:gl:api')
 
     implementation libs.androidx.core.ktx
     implementation libs.androidx.appcompat
@@ -64,5 +67,7 @@ dependencies {
 
     androidTestImplementation libs.androidx.junit
     androidTestImplementation libs.androidx.espresso.core
+
+    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 }
 

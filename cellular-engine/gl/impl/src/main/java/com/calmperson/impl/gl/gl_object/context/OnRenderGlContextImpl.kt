@@ -11,11 +11,17 @@ internal class OnRenderGlContextImpl : NativeObject(), OnRenderGlContext {
         }
     }
 
-    override fun initialize(surface: Any) {
+    override fun initialize() {
         super.initialize(create())
         initializeContext(getHandle())
-        setSurface(getHandle(), surface)
-        makeContextCurrent(getHandle())
+    }
+
+    override fun attachSurface(surface: Any) {
+        attachSurface(getHandle(), surface)
+    }
+
+    override fun detachSurface() {
+        detachSurface(getHandle())
     }
 
     override fun eglSwapBuffers() {
@@ -29,9 +35,9 @@ internal class OnRenderGlContextImpl : NativeObject(), OnRenderGlContext {
     }
 
     private external fun initializeContext(handle: Long)
-    private external fun setSurface(handle: Long, surface: Any)
+    private external fun attachSurface(handle: Long, surface: Any)
+    private external fun detachSurface(handle: Long)
     private external fun eglSwapBuffers(handle: Long)
-    private external fun makeContextCurrent(handle: Long)
     private external fun create(): Long
     private external fun destroy(handle: Long)
 }

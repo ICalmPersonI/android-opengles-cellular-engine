@@ -8,162 +8,134 @@ import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessorFactory
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import java.lang.IllegalStateException
 
 /**
- * Provides a session with resources for GL operations.
+ * Provides a GL session with managed resources for GL operations.
  *
- * Lifecycle:
- * - Resources are created in [onCreate] and must be released in [onDestroy].
- * - Objects should be created after calling [onCreate] and destroyed before calling [onDestroy].
+ * To extend functionality, implement [GlSessionModule] and register it
+ * in [GlSession].
  *
- * Accessing session-bound resources (e.g., [coroutineScope]) is only valid
- * between [onCreate] and [onDestroy].
+ * Resource lifecycle is handled automatically by the session.
  *
- * The provided [coroutineScope] is bound to the session lifecycle and is the
- * recommended way to launch coroutines tied to this session. However, depending
- * on the use case, other scopes may also be used if lifecycle constraints are
- * properly respected.
+ * [GlSession] is responsible only for lifecycle management.
  *
- * Access outside of the valid lifecycle range will result in an [GlSessionNotActiveException].
+ * @see GlSessionModule
  */
-abstract class GlSession(
+class GlSession(
     private val glContextFactory: GlContextFactory,
     private val glContextScopeFactory: GlContextScopeFactory,
-    private val offRenderProcessorFactory: OffRenderProcessorFactory
+    private val offRenderProcessorFactory: OffRenderProcessorFactory,
+    private val modules: List<GlSessionModule>
 ) {
 
-    class GlSessionNotActiveException(
-        className: String
-    ) : IllegalStateException("$className is only available between onCreate and onDestroy")
+    private var onRenderGlContext: OnRenderGlContext? = null
+    private var offRenderGlContext: OffRenderGlContext? = null
+    private var onRenderGlContextScope: OnRenderGlContextScope? = null
+    private var offRenderGlContextScope: OffRenderGlContextScope? = null
+    private var offRenderProcessor: OffRenderProcessor? = null
 
-    private class GlSessionCoroutineScope : CoroutineScope {
-        private val job = SupervisorJob()
-        override val coroutineContext = Dispatchers.Main + job
 
-        fun release() {
-            job.invokeOnCompletion { throwable ->
-                throwable?.printStackTrace()
-            }
-            job.cancel()
+    fun attachSurface(surface: Any) = runBlocking {
+        withContext(onRenderGlContextScope!!.coroutineContext) {
+            onRenderGlContext!!.attachSurface(surface)
         }
     }
 
-    private var _onRenderGlContext: OnRenderGlContext? = null
-    private var _offRenderGlContext: OffRenderGlContext? = null
-    private var _onRenderGlContextScope: OnRenderGlContextScope? = null
-    private var _offRenderGlContextScope: OffRenderGlContextScope? = null
-    private var _offRenderProcessor: OffRenderProcessor? = null
-    private var _coroutineScope: GlSessionCoroutineScope? = null
-
-
-    /**
-     * @throws GlSessionNotActiveException if accessed outside of the valid lifecycle range
-     * (before initialization or after destruction).
-     */
-    protected val onRenderGlContext: OnRenderGlContext
-        get() = _onRenderGlContext ?: throw GlSessionNotActiveException(OnRenderGlContext::class.simpleName!!)
-
-    /**
-     * @throws GlSessionNotActiveException if accessed outside of the valid lifecycle range
-     * (before initialization or after destruction).
-     */
-    protected val offRenderGlContext: OffRenderGlContext
-        get() = _offRenderGlContext ?: throw GlSessionNotActiveException(OffRenderGlContext::class.simpleName!!)
-
-    /**
-     * @throws GlSessionNotActiveException if accessed outside of the valid lifecycle range
-     * (before initialization or after destruction).
-     */
-    protected val onRenderGlContextScope: OnRenderGlContextScope
-        get() = _onRenderGlContextScope ?: throw GlSessionNotActiveException(OnRenderGlContextScope::class.simpleName!!)
-
-    /**
-     * @throws GlSessionNotActiveException if accessed outside of the valid lifecycle range
-     * (before initialization or after destruction).
-     */
-    protected val offRenderGlContextScope: OffRenderGlContextScope
-        get() = _offRenderGlContextScope ?: throw GlSessionNotActiveException(OffRenderGlContextScope::class.simpleName!!)
-
-    /**
-     * @throws GlSessionNotActiveException if accessed outside of the valid lifecycle range
-     * (before initialization or after destruction).
-     */
-    protected val offRenderProcessor: OffRenderProcessor
-        get() = _offRenderProcessor ?: throw GlSessionNotActiveException(OffRenderProcessor::class.simpleName!!)
-
-    /**
-     * The GLSession scope. You can safely use it to launch coroutines.
-     *
-     * This scope is bound to the session lifecycle and is only available after [onCreate]
-     * and before [onDestroy].
-     *
-     * @throws GlSessionNotActiveException if accessed outside of the valid lifecycle range
-     * (before initialization or after destruction).
-     */
-    val coroutineScope: CoroutineScope
-        get() = _coroutineScope ?: throw GlSessionNotActiveException(GlSessionCoroutineScope::class.simpleName!!)
-
+    fun detachSurface() = runBlocking {
+        withContext(onRenderGlContextScope!!.coroutineContext) {
+            onRenderGlContext!!.detachSurface()
+        }
+    }
 
     /**
      * GL session with a defined lifecycle.
-     * Resources are valid only between [onCreate] and [onDestroy].
+     *
+     * Resources are valid only within the lifecycle window:
+     * from [onCreate] to [onDestroy].
+     *
+     * This method executes in a blocking manner using [runBlocking].
      */
-    open fun onCreate(surface: Any) {
-        _onRenderGlContextScope = glContextScopeFactory.createOnRenderGlContextScope()
-        _offRenderGlContextScope = glContextScopeFactory.createOffRenderGlContextScope()
+    fun onCreate() = runBlocking {
+        val _onRenderGlContextScope = glContextScopeFactory.createOnRenderGlContextScope()
+        val _offRenderGlContextScope = glContextScopeFactory.createOffRenderGlContextScope()
 
-        _onRenderGlContext = glContextFactory.createOnRenderGlContext()
-        _offRenderGlContext = glContextFactory.createOffRenderGlContext()
+        val _onRenderGlContext = glContextFactory.createOnRenderGlContext()
+        val _offRenderGlContext = glContextFactory.createOffRenderGlContext()
 
-        _offRenderProcessor = offRenderProcessorFactory.create(
-            offRenderGlContextScope = _offRenderGlContextScope!!
+        val _offRenderProcessor = offRenderProcessorFactory.create(
+            offRenderGlContextScope = _offRenderGlContextScope
         )
 
-        runBlocking {
-            _onRenderGlContextScope!!.launch { _onRenderGlContext!!.initialize(surface) }.join()
-            _offRenderGlContextScope!!.launch { _offRenderGlContext!!.initialize(_onRenderGlContext!!) }.join()
+
+        withContext(_onRenderGlContextScope.coroutineContext) { _onRenderGlContext.initialize() }
+        withContext(_offRenderGlContextScope.coroutineContext) {
+            _offRenderGlContext.initialize(
+                _onRenderGlContext
+            )
         }
 
-        _coroutineScope = GlSessionCoroutineScope()
+        for (module in modules) {
+            module.create(
+                _onRenderGlContext,
+                _offRenderGlContext,
+                _onRenderGlContextScope,
+                _offRenderGlContextScope,
+                _offRenderProcessor
+            )
+        }
+
+
+        onRenderGlContextScope = _onRenderGlContextScope
+        offRenderGlContextScope = _offRenderGlContextScope
+
+        onRenderGlContext = _onRenderGlContext
+        offRenderGlContext = _offRenderGlContext
+
+        offRenderProcessor = _offRenderProcessor
     }
 
 
     /**
      * GL session with a defined lifecycle.
-     * Resources are valid only between [onCreate] and [onDestroy].
      *
-     * [releaseOffRenderProcessor] must be called before [onDestroy] is called.
+     * Resources are valid only within the lifecycle window:
+     * from [onCreate] to [onDestroy].
+     *
+     * This method executes in a blocking manner using [runBlocking].
      */
-    open fun onDestroy() {
-        _coroutineScope?.release()
+    fun onDestroy() = runBlocking {
+        val _onRenderGlContextScope = onRenderGlContextScope ?: throw IllegalStateException()
+        val _offRenderGlContextScope = offRenderGlContextScope ?: throw IllegalStateException()
 
-        runBlocking {
-            _offRenderGlContextScope?.launch { _offRenderGlContext?.destroy() }?.join()
-            _onRenderGlContextScope?.launch { _onRenderGlContext?.destroy() }?.join()
+        val _onRenderGlContext = onRenderGlContext ?: throw IllegalStateException()
+        val _offRenderGlContext = offRenderGlContext ?: throw IllegalStateException()
+
+        val _offRenderProcessor = offRenderProcessor ?: throw IllegalStateException()
+
+        withContext(_offRenderGlContextScope.coroutineContext) { _offRenderProcessor.release() }
+
+        for (module in modules) {
+            module.destroy(_onRenderGlContextScope, _offRenderGlContextScope)
         }
 
-        _offRenderGlContextScope?.release()
-        _onRenderGlContextScope?.release()
+        withContext(_offRenderGlContextScope.coroutineContext) { _offRenderGlContext.destroy() }
+        withContext(_onRenderGlContextScope.coroutineContext) { _onRenderGlContext.destroy() }
 
-        _onRenderGlContext = null
-        _offRenderGlContext = null
-        _onRenderGlContextScope = null
-        _offRenderGlContextScope = null
+        _offRenderGlContextScope.release()
+        _onRenderGlContextScope.release()
+
+        onRenderGlContext = null
+        offRenderGlContext = null
+        onRenderGlContextScope = null
+        offRenderGlContextScope = null
+        offRenderProcessor = null
     }
 
-    /**
-     * [OffRenderProcessor] should be released first in order to release all tasks and the processor itself.
-     *
-     * @see [OffRenderProcessor]
-     */
-    protected suspend fun releaseOffRenderProcessor() = _offRenderGlContextScope?.launch {
-        _offRenderProcessor?.release()
-        _offRenderProcessor = null
-    }?.join()
+    suspend fun scaleOffRenderProcessorFrequency(factorFactor: Float) {
+        offRenderProcessor?.scaleDelay(factorFactor)
+    }
 
 }

@@ -89,6 +89,11 @@ internal class CellularFieldRendererImpl(
         }
     }
 
+    override suspend fun stop(): Unit = withContext(onRenderGlContextScope.coroutineContext) {
+        isRunning = false
+        job?.cancelAndJoin()
+    }
+
     override suspend fun release() = withContext(onRenderGlContextScope.coroutineContext) {
         isRunning = false
         job?.cancelAndJoin()

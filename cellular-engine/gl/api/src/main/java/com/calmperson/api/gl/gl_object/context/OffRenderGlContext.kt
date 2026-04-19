@@ -10,14 +10,6 @@ import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
  *
  * To initialize the context, call [initialize] in [OffRenderGlContextScope].
  *
- * [initialize] performs the full initialization pipeline:
- * ```
- * fun initialize(onRenderGlContext: OnRenderGlContext) {
- *     initializeContext()
- *     makeContextCurrent()
- * }
- * ```
- *
  * @see [OnRenderGlContext]
  * @see [OffRenderGlContextScope]
  * @see [OffRenderProcessor]
@@ -25,7 +17,10 @@ import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 interface OffRenderGlContext {
 
     /**
-     * To initialize the context, call [initialize] in [OffRenderGlContextScope].
+     * Initializes the context and makes the calling thread current for this context.
+     *
+     * This context has a restricted scope: it must be initialized within [OffRenderGlContextScope].
+     *
      * It should be called after [OnRenderGlContext] initialization.
      *
      * @see [OnRenderGlContext]
@@ -34,7 +29,7 @@ interface OffRenderGlContext {
     fun initialize(onRenderGlContext: OnRenderGlContext)
 
     /**
-     * Should be called after [OnRenderGlContext] destruction.
+     * Should be called before [OnRenderGlContext] destruction.
      *
      * @see [OnRenderGlContext]
      */

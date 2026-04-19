@@ -26,7 +26,7 @@ interface CellularEngineFactory {
     val offRenderProcessorFactory: OffRenderProcessorFactory
 
     fun createOffRenderProcessor(offRenderGlContextScope: OffRenderGlContextScope): OffRenderProcessor
-    fun createRenderThread(
+    fun createRenderer(
         onRenderGlContext: OnRenderGlContext,
         onRenderGlContextScope: OnRenderGlContextScope,
         spatialGridManager: SpatialGridManager,

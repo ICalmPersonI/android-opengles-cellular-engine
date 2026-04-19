@@ -16,17 +16,15 @@ internal class OffRenderGlContextImpl : NativeObject(), OffRenderGlContext {
         assertType<OnRenderGlContextImpl>(onRenderGlContext)
         super.initialize(create())
         initializeContext(getHandle(), (onRenderGlContext as OnRenderGlContextImpl).getHandle())
-        makeContextCurrent(getHandle())
     }
 
-    override  fun destroy() {
+    override fun destroy() {
         onDestroy { handle ->
             destroy(handle)
         }
     }
 
     private external fun initializeContext(handle: Long, onRenderGlContextHandle: Long)
-    private external fun makeContextCurrent(handle: Long)
     private external fun create(): Long
     private external fun destroy(handle: Long)
 }

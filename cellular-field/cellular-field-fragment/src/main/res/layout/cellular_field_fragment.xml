@@ -8,14 +8,14 @@
         android:id="@+id/surface_view_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_gravity="center">
+        android:layout_gravity="center"
+        android:clickable="true"
+        android:focusable="true">
 
-        <SurfaceView
+        <com.calmperson.cellular_field_fragment.CellularFieldSurfaceView
             android:id="@+id/surface_view"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clickable="true"
-            android:focusable="true" />
+            android:layout_height="match_parent"/>
 
     </FrameLayout>
 

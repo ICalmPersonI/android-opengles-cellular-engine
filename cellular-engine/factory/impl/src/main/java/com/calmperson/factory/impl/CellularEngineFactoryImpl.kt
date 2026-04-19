@@ -40,7 +40,7 @@ object CellularEngineFactoryImpl : CellularEngineFactory {
         )
     }
 
-    override fun createRenderThread(
+    override fun createRenderer(
         onRenderGlContext: OnRenderGlContext,
         onRenderGlContextScope: OnRenderGlContextScope,
         spatialGridManager: SpatialGridManager,
