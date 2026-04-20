@@ -21,6 +21,7 @@ import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentB
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.session.GlSession
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule.Companion.DEFAULT_TILE_SIZE
+import com.calmperson.cellular_field_fragment.reset_simulation_dialog_fragment.ResetSimulationDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -232,7 +233,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                 viewModel.isDrawModeEnabled.onEach { isEnabled ->
                     val contextPanel = binding!!.simulationContextPanel
 
-                    contextPanel.simulationActionPane.setOnDrawModeButtonChecked(isEnabled)
+                    contextPanel.simulationActionPane.isDrawModeChecked(isEnabled)
                     if (isEnabled) {
                         contextPanel.showDrawModePane()
                     } else {
@@ -304,6 +305,10 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             } else {
                 viewModel.enableDrawMode()
             }
+        }
+
+        pane.setOnResetSimulationButtonClickListener {
+            openResetSimulationDialogFragment()
         }
     }
 
@@ -453,6 +458,11 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             putInt(EditCreateSimulationDialogFragment.Args.TOUCH_Y, touchY)
         }
         dialog.show(childFragmentManager, EditCreateSimulationDialogFragment.TAG)
+    }
+
+    private fun openResetSimulationDialogFragment() {
+        val dialog = ResetSimulationDialogFragment()
+        dialog.show(childFragmentManager, ResetSimulationDialogFragment.TAG)
     }
 
 }

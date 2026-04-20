@@ -17,12 +17,24 @@ class SimulationActionPane @JvmOverloads constructor(context: Context, attrs: At
         binding.playPauseButton.setOnClickListener(listener)
     }
 
+    fun setOnStepForwardButtonClickListener(listener: (View) -> Unit) {
+        binding.stepForwardButton.setOnClickListener(listener)
+    }
+
     fun setOnDrawModeButtonClickListener(listener: (View) -> Unit) {
         binding.drawModeButton.setOnClickListener(listener)
     }
 
-    fun setOnDrawModeButtonChecked(checked: Boolean) {
-        binding.drawModeButton.isChecked = !checked
+    fun setOnResetSimulationButtonClickListener(listener: (View) -> Unit) {
+        binding.resetButton.setOnClickListener(listener)
+    }
+
+    fun setOnSaveSimulationButtonClickListener(listener: (View) -> Unit) {
+        binding.saveButton.setOnClickListener(listener)
+    }
+
+    fun setOnDeleteButtonClickListener(listener: (View) -> Unit) {
+        binding.deleteButton.setOnClickListener(listener)
     }
 
     fun updatePlayPauseIcon(play: Boolean) = with(binding.playPauseButton) {
@@ -31,6 +43,10 @@ class SimulationActionPane @JvmOverloads constructor(context: Context, attrs: At
         } else {
             ResourcesCompat.getDrawable(resources, R.drawable.pause, null)
         }
+    }
+
+    fun isDrawModeChecked(checked: Boolean) {
+        binding.drawModeButton.isChecked = !checked
     }
 
 

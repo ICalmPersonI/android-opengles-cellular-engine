@@ -38,9 +38,8 @@
     <string name="size">Size</string>
 
     <string name="empty_simulation_name_field_error">Empty field</string>
-    <string name="empty_height_field">Empty field</string>
-    <string name="empty_width_field">Empty field</string>
-    <string name="empty_rule_selector_field">Empty field</string>
-    <string name="empty_field_initial_content_field">Empty field</string>
+
+    <string name="reset_simulation">Reset Simulation</string>
+    <string name="rest_simulation_with">Reset simulation with</string>
 
 </resources>
