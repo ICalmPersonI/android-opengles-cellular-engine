@@ -42,4 +42,9 @@
     <string name="reset_simulation">Reset Simulation</string>
     <string name="rest_simulation_with">Reset simulation with</string>
 
+    <string name="delete_simulation">Delete Simulation</string>
+    <string name="delete_simulation_message">
+    Are you sure you want to delete %s? This action is irreversible.
+</string>
+
 </resources>

@@ -1,4 +1,4 @@
-package com.calmperson.cellular_field_fragment.color_picker_dialog_fragment
+package com.calmperson.cellular_field_fragment.dialog_fragment.color_picker
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

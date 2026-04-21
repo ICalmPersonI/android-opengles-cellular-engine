@@ -44,7 +44,8 @@ class CellularFieldGlSessionModule(
         offRenderProcessor: OffRenderProcessor
     ) {
         spatialGridManager = cellularEngineFactory.createSpatialGridManager(
-            offRenderProcessor = offRenderProcessor
+            offRenderProcessor = offRenderProcessor,
+            offRenderGlContextScope = offRenderGlContextScope
         )
 
         spatialGridBoundsManager = cellularEngineFactory.createSpatialGridBoundsManager()

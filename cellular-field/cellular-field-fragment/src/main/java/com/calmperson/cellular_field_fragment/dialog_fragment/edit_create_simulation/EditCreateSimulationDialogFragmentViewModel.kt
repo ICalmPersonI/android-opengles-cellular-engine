@@ -1,11 +1,11 @@
-package com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_fragment
+package com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation
 
 import android.animation.ArgbEvaluator
 import android.graphics.Color
 import androidx.lifecycle.ViewModel
 import com.calmperson.rule.api.RuleManager
 import com.calmperson.simulation.api.SimulationManager
-import com.calmperson.spatial_grid.api.InitialContent
+import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable.Companion.STATES_NUMBER
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
@@ -41,9 +41,9 @@ class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
     val height: StateFlow<Int>
         get() = _height
 
-    private val _fieldInitialContent: MutableStateFlow<InitialContent> = MutableStateFlow(InitialContent.RANDOM)
-    val fieldInitialContent: StateFlow<InitialContent>
-        get() = _fieldInitialContent
+    private val _fieldSpatialGridContent: MutableStateFlow<SpatialGridContent> = MutableStateFlow(SpatialGridContent.RANDOM)
+    val fieldSpatialGridContent: StateFlow<SpatialGridContent>
+        get() = _fieldSpatialGridContent
 
     private val _rule: MutableStateFlow<String> = MutableStateFlow("Game of Life")
     val rule: StateFlow<String>
@@ -87,8 +87,8 @@ class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
         _height.value = height
     }
 
-    fun setInitialContent(initialContent: InitialContent) {
-        _fieldInitialContent.value = initialContent
+    fun setInitialContent(spatialGridContent: SpatialGridContent) {
+        _fieldSpatialGridContent.value = spatialGridContent
     }
 
     fun setRule(rule: String) {
@@ -131,7 +131,7 @@ class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
         simulationManager.create(
             name = _name.value,
             width = _width.value, height = _height.value,
-            initialContent = _fieldInitialContent.value,
+            spatialGridContent = _fieldSpatialGridContent.value,
             rule = ruleManager.findByName(_rule.value)!!,
             initPosition = Pair(x, y)
         )

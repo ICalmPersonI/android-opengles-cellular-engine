@@ -1,12 +1,14 @@
 package com.calmperson.simulation.impl
 
 import android.util.Log
+import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.layout.api.SpatialGridBoundsManager
+import com.calmperson.simulation.api.Simulation
 import com.calmperson.simulation.api.SimulationManager
 import com.calmperson.simulation.api.SimulationRuntimeController
-import com.calmperson.spatial_grid.api.InitialContent
+import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
@@ -28,8 +30,8 @@ class SimulationRuntimeControllerImpl(
 
     private val tasks = ConcurrentHashMap<Long, UUID>()
 
-    override suspend fun start(simId: Long, tileSize: TileSize) {
-        val simulation = simulationManager.get(simId) ?: return
+    override suspend fun start(id: Long, tileSize: TileSize) {
+        val simulation = simulationManager.get(id) ?: return
 
         spatialGridManager.submitRepeatableTask(
             id = simulation.id,
@@ -44,37 +46,77 @@ class SimulationRuntimeControllerImpl(
         }?.let { taskId -> tasks[simulation.id] = taskId }
     }
 
-    override suspend fun stop(simId: Long) {
-        tasks[simId]?.let { taskId -> offRenderProcessor.cancelTask(taskId) }
-        tasks.remove(simId)
+    override suspend fun stop(id: Long) {
+        tasks[id]?.let { taskId -> offRenderProcessor.cancelTask(taskId) }
+        tasks.remove(id)
     }
 
-    override suspend fun isActive(simId: Long): Boolean = tasks[simId]?.let { id -> offRenderProcessor.isTaskActive(id) } ?: false
+    override suspend fun isActive(id: Long): Boolean =
+        tasks[id]?.let { id -> offRenderProcessor.isTaskActive(id) } ?: false
 
-    override suspend fun create(
-        id: Long,
-        x: Int, y: Int,
-        w: Int, h: Int,
-        initialContent: InitialContent
-    ) {
-        val widthInTiles = tileSize.sizeInTiles(w)
-        val heightInTiles = tileSize.sizeInTiles(h)
+    override suspend fun sync(simulations: List<Simulation>) {
+        syncGrids(simulations, spatialGridManager.getAll())
+        syncBounds(simulations, spatialGridBoundsManager.getAll())
+    }
 
-        spatialGridManager.create(
-            id = id,
-            tileSize = tileSize,
-            widthInTiles = widthInTiles,
-            heightInTiles = heightInTiles,
-            initialContent = initialContent
-        )
+    private suspend fun syncGrids(expected: List<Simulation>, actual: List<SpatialGridInstance>) {
+        val expectedIds = expected.mapTo(HashSet()) { it.id }
+        val actualIds = actual.mapTo(HashSet()) { it.id }
 
-        spatialGridBoundsManager.create(
-            id = id,
-            x = x shr tileSize.log2,
-            y = y shr tileSize.log2,
-            height = widthInTiles,
-            width = heightInTiles
-        )
+        for (grid in actual) {
+            if (grid.id in expectedIds) continue
+
+            spatialGridManager.delete(grid.id)
+        }
+
+        for (simulation in expected) {
+            if (simulation.id in actualIds) continue
+
+            val widthInTiles = tileSize.sizeInTiles(simulation.width)
+            val heightInTiles = tileSize.sizeInTiles(simulation.height)
+
+            val instance = spatialGridManager.create(
+                id = simulation.id,
+                tileSize = tileSize,
+                widthInTiles = widthInTiles,
+                heightInTiles = heightInTiles,
+                spatialGridContent = simulation.initFieldContent
+            )
+
+            instance.cellStateColorTable.fillWith(
+                start = Color.rgba8888ToColor(0x00afb9ff),
+                end = Color.rgba8888ToColor(0x03045eff)
+            )
+            instance.cellStateColorTable.edit(1u, Color.WHITE)
+        }
+    }
+
+    private suspend fun syncBounds(expected: List<Simulation>, actual: List<SpatialGridBounds>) {
+        val expectedIds = expected.mapTo(HashSet()) { it.id }
+        val actualIds = actual.mapTo(HashSet()) { it.id }
+
+        for (bounds in actual) {
+            if (bounds.id in expectedIds) continue
+
+            spatialGridBoundsManager.delete(bounds.id)
+        }
+
+        for (simulation in expected) {
+            if (simulation.id in actualIds) continue
+
+            val (x, y) = simulation.initPositions
+
+            val widthInTiles = tileSize.sizeInTiles(simulation.width)
+            val heightInTiles = tileSize.sizeInTiles(simulation.height)
+
+            spatialGridBoundsManager.create(
+                id = simulation.id,
+                x = x shr tileSize.log2,
+                y = y shr tileSize.log2,
+                width = widthInTiles,
+                height = heightInTiles
+            )
+        }
     }
 
     override suspend fun move(id: Long, x: Int, y: Int) {
@@ -140,6 +182,10 @@ class SimulationRuntimeControllerImpl(
             return null
         }
         return bounds
+    }
+
+    override suspend fun fillWith(id: Long, spatialGridContent: SpatialGridContent) {
+        spatialGridManager.fillWith(id, spatialGridContent)
     }
 
     override fun getCellStateColorTable(id: Long): CellStateColorTable? {

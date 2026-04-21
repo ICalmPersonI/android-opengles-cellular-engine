@@ -62,9 +62,11 @@ object CellularEngineFactoryImpl : CellularEngineFactory {
 
     override fun createSpatialGridManager(
         offRenderProcessor: OffRenderProcessor,
+        offRenderGlContextScope: OffRenderGlContextScope,
     ): SpatialGridManager {
         return SpatialGridManagerFactory.create(
             offRenderProcessor = offRenderProcessor,
+            offRenderGlContextScope = offRenderGlContextScope,
             glObjectFactory = GlObjectFactoryImpl,
             fileReader = FileReaderImpl,
             fileWriter = FileWriterImpl

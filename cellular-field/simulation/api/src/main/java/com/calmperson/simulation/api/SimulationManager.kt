@@ -1,13 +1,13 @@
 package com.calmperson.simulation.api
 
 import com.calmperson.rule.Rule
-import com.calmperson.spatial_grid.api.InitialContent
+import com.calmperson.spatial_grid.api.SpatialGridContent
 import kotlinx.coroutines.flow.Flow
 import java.io.File
 
 interface SimulationManager {
 
-    suspend fun create(name: String, width: Int, height: Int, rule: Rule, initialContent: InitialContent, initPosition: Pair<Int, Int>): Long
+    suspend fun create(name: String, width: Int, height: Int, rule: Rule, spatialGridContent: SpatialGridContent, initPosition: Pair<Int, Int>): Long
     suspend fun get(id: Long): Simulation?
     fun getAll(): Flow<List<Simulation>>
 

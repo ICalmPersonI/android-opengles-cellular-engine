@@ -33,6 +33,9 @@ interface CellularEngineFactory {
         spatialGridBoundsManager: SpatialGridBoundsManager,
         tileSize: TileSize
     ): CellularFieldRenderer
-    fun createSpatialGridManager(offRenderProcessor: OffRenderProcessor): SpatialGridManager
+    fun createSpatialGridManager(
+        offRenderProcessor: OffRenderProcessor,
+        offRenderGlContextScope: OffRenderGlContextScope,
+    ): SpatialGridManager
     fun createSpatialGridBoundsManager(): SpatialGridBoundsManager
 }

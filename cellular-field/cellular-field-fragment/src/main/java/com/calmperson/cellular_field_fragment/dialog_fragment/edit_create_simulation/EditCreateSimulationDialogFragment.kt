@@ -1,4 +1,4 @@
-package com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_fragment
+package com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation
 
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -13,15 +13,15 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.calmperson.cellular_field_fragment.color_picker_dialog_fragment.ColorPickerDialogFragment
+import com.calmperson.cellular_field_fragment.dialog_fragment.color_picker.ColorPickerDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.EditCreateSimulationDialogFragmentBinding
-import com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_fragment.EditCreateSimulationDialogFragmentViewModel.Companion.AVAILABLE_SIMULATION_HEIGHTS
-import com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_fragment.EditCreateSimulationDialogFragmentViewModel.Companion.AVAILABLE_SIMULATION_WIDTHS
-import com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_fragment.EditCreateSimulationDialogFragmentViewModel.Companion.LINEAR_GRADIENT_VALUE_FROM
-import com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_fragment.EditCreateSimulationDialogFragmentViewModel.Companion.LINEAR_GRADIENT_VALUE_STEP_SIZE
-import com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_fragment.EditCreateSimulationDialogFragmentViewModel.Companion.LINEAR_GRADIENT_VALUE_TO
+import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.AVAILABLE_SIMULATION_HEIGHTS
+import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.AVAILABLE_SIMULATION_WIDTHS
+import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.LINEAR_GRADIENT_VALUE_FROM
+import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.LINEAR_GRADIENT_VALUE_STEP_SIZE
+import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.LINEAR_GRADIENT_VALUE_TO
 import com.calmperson.resources.R
-import com.calmperson.spatial_grid.api.InitialContent
+import com.calmperson.spatial_grid.api.SpatialGridContent
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
@@ -58,7 +58,7 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
     ): View {
         binding = EditCreateSimulationDialogFragmentBinding.inflate(inflater, container, false)
 
-        childFragmentManager.setFragmentResultListener(TAG, viewLifecycleOwner) { _, bundle ->
+        childFragmentManager.setFragmentResultListener(ColorPickerDialogFragment.TAG, viewLifecycleOwner) { _, bundle ->
             val colorId = bundle.getInt(ColorPickerDialogFragment.Args.COLOR_ID)
             val color = bundle.getInt(ColorPickerDialogFragment.Args.COLOR)
             viewmodel.updateCellStateTableAt(colorId, color)
@@ -133,9 +133,9 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
     private fun observeFieldInitialContent() {
         viewLifecycleOwner.lifecycle.coroutineScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.fieldInitialContent.onEach { content ->
+                viewmodel.fieldSpatialGridContent.onEach { content ->
                     val curr =
-                        InitialContent.findOrNull(binding.fieldInitialContentSelectorAutoCompleteTextView.toString())
+                        SpatialGridContent.findOrNull(binding.fieldInitialContentSelectorAutoCompleteTextView.toString())
                     if (curr == null || curr != content) {
                         binding.fieldInitialContentSelectorAutoCompleteTextView.setText(
                             content.toString(),
@@ -259,12 +259,12 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
 
     private fun setupFieldInitialContentSelector() {
         binding.fieldInitialContentSelectorAutoCompleteTextView.doOnTextChanged { text, _, _, _ ->
-            val value = InitialContent.valueOf(text.toString())
+            val value = SpatialGridContent.valueOf(text.toString())
             viewmodel.setInitialContent(value)
 
         }
 
-        val items = InitialContent.entries.map(InitialContent::toString)
+        val items = SpatialGridContent.entries.map(SpatialGridContent::toString)
         val adapter = NoFilterArrayAdapter(
             requireContext(),
             com.calmperson.cellular_field_fragment.R.layout.drop_down_menu_item,

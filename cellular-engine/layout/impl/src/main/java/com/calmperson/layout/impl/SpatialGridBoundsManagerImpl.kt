@@ -95,6 +95,10 @@ internal class SpatialGridBoundsManagerImpl(
         return repository.get(id)
     }
 
+    override suspend fun getAll(): List<SpatialGridBounds> {
+        return repository.getAll()
+    }
+
     override suspend fun get(x: Int, y: Int): SpatialGridBounds? = mutex.withLock {
         val retrieved = dynamicTree.get(x, y, x, y)
         if (retrieved.isEmpty()) return null
@@ -129,7 +133,7 @@ internal class SpatialGridBoundsManagerImpl(
 
     override fun release() {
         dynamicTree.destroy()
-        Logger.info { "Has been released." }
+        Logger.info { "All instances have been released." }
     }
 
 }

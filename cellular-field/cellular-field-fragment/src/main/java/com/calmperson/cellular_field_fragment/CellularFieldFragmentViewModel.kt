@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.calmperson.rule.api.RuleManager
 import com.calmperson.simulation.api.Simulation
 import com.calmperson.simulation.api.SimulationManager
-import com.calmperson.spatial_grid.api.InitialContent
+import com.calmperson.spatial_grid.api.SpatialGridContent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +30,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
                 name = "Simulation №1",
                 width = 2046, height = 2046,
                 rule = ruleManager.findByName("Vote")!!,
-                initialContent = InitialContent.RANDOM,
+                spatialGridContent = SpatialGridContent.RANDOM,
                 initPosition = Pair(0, 0)
             )
 
@@ -38,7 +38,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
                 name = "Simulation №2",
                 width = 2046, height = 2046,
                 rule = ruleManager.findByName("Vote")!!,
-                initialContent = InitialContent.RANDOM,
+                spatialGridContent = SpatialGridContent.RANDOM,
                 initPosition = Pair(0, 0)
             )
         }

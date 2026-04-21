@@ -13,6 +13,11 @@ import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
  */
 interface GlSessionModule {
 
+    /**
+     * This function is intended for use by [GlSession]. It must only be implemented and never called directly.
+     *
+     * @see [GlSession]
+     */
     suspend fun create(
         onRenderGlContext: OnRenderGlContext,
         offRenderGlContext: OffRenderGlContext,
@@ -21,6 +26,11 @@ interface GlSessionModule {
         offRenderProcessor: OffRenderProcessor
     )
 
+    /**
+     * This function is intended for use by [GlSession]. It must only be implemented and never called directly.
+     *
+     * @see [GlSession]
+     */
     suspend fun destroy(
         onRenderGlContextScope: OnRenderGlContextScope,
         offRenderGlContextScope: OffRenderGlContextScope,

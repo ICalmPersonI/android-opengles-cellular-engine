@@ -21,6 +21,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        glSession.onCreate()
+
         enableEdgeToEdge()
 
         setContentView(R.layout.activity_main)
@@ -32,8 +34,6 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-
-        glSession.onCreate()
     }
 
     override fun onDestroy() {

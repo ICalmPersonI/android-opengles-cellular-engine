@@ -1,22 +1,22 @@
 package com.calmperson.spatial_grid.impl.instance
 
-import com.calmperson.spatial_grid.api.InitialContent
+import com.calmperson.spatial_grid.api.SpatialGridContent
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
 
-internal object InitialContentImpl {
+internal object SpatialGridContentHelper {
 
-    fun createBuffer(initialContent: InitialContent, width: Int, height: Int): ByteArray {
+    fun createBuffer(spatialGridContent: SpatialGridContent, width: Int, height: Int): ByteArray {
         val buffer = ByteArray(width * height)
 
         val centerX = width / 2.0
         val centerY = height / 2.0
 
-        when (initialContent) {
-            InitialContent.RADIAL_WAVE -> {
+        when (spatialGridContent) {
+            SpatialGridContent.RADIAL_WAVE -> {
                 for (x in 0 until width) {
                     for (y in 0 until height) {
                         val shiftedX = x - centerX
@@ -29,13 +29,12 @@ internal object InitialContentImpl {
                         if (value > 0.9) {
                             val index = y * width + x
                             buffer[index] = 1
-                            //this.put(x, y, 1)
                         }
                     }
                 }
             }
 
-            InitialContent.RANDOM -> {
+            SpatialGridContent.RANDOM -> {
                 Random.nextBytes(buffer)
             }
         }

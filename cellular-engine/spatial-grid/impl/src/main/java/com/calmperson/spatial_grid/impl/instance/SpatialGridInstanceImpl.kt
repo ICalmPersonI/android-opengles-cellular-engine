@@ -25,6 +25,9 @@ internal class SpatialGridInstanceImpl(
 ) : SpatialGridInstance {
 
     companion object {
+
+        private const val INPUT_BUFFER_CAPACITY = 10
+
         fun create(
             id: Long, width: Int, height: Int, tileSize: TileSize,
             glObjectFactory: GlObjectFactory,
@@ -44,10 +47,10 @@ internal class SpatialGridInstanceImpl(
                     write = SpatialGridImpl(width, height, tileSize, glObjectFactory)
                 ),
                 inputDoubleBufferView = SpatialGridInputDoubleBufferView(
-                    front = SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, 10),
-                    back = SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, 10),
+                    front = SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, INPUT_BUFFER_CAPACITY),
+                    back = SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, INPUT_BUFFER_CAPACITY),
                 ),
-                inputBuffer = SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, 10),
+                inputBuffer = SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, INPUT_BUFFER_CAPACITY),
                 cellStateColorTable = cellStateColorTableContent?.let { CellStateColorTableImpl(it) } ?: CellStateColorTableImpl(),
                 writeBuffer = glObjectFactory.createTextureWriteBuffer(width, height, Texture.Format.GL_RED_INTEGER),
                 readBuffer = glObjectFactory.createTextureReadBuffer(width, height, Texture.Format.GL_RED_INTEGER)

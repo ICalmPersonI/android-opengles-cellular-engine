@@ -8,7 +8,7 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
     suspend fun create(
         id: Long,
         tileSize: TileSize, widthInTiles: Int, heightInTiles: Int,
-        initialContent: InitialContent
+        spatialGridContent: SpatialGridContent
     ): SpatialGridInstance
 
     suspend fun submitRepeatableTask(
@@ -17,7 +17,8 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
         tileSize: TileSize,
         onEnd: suspend (Long) -> Unit
     ): UUID?
-    fun remove(id: Long)
+    suspend fun delete(id: Long)
+    suspend fun fillWith(id: Long, spatialGridContent: SpatialGridContent)
     suspend fun toByteArray(id: Long): ByteArray?
     suspend fun applyInputBuffer(id: Long)
     suspend fun applyDirtyInputBuffers()

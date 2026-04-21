@@ -2,7 +2,7 @@ package com.calmperson.simulation.api
 
 import com.calmperson.rule.Rule
 import com.calmperson.simulation.api.statistics.SimulationStatisticsBroadcast
-import com.calmperson.spatial_grid.api.InitialContent
+import com.calmperson.spatial_grid.api.SpatialGridContent
 
 interface Simulation {
     val id: Long
@@ -12,7 +12,7 @@ interface Simulation {
     val statisticsBroadcast: SimulationStatisticsBroadcast
     val rule: Rule
 
-    val initFieldContent: InitialContent
+    val initFieldContent: SpatialGridContent
     val initPositions: Pair<Int, Int>
 
 }

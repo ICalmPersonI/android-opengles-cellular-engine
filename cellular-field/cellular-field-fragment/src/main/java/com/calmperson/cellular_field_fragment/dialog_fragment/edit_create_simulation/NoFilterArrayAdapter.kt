@@ -1,4 +1,4 @@
-package com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_fragment
+package com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation
 
 import android.content.Context
 import android.widget.ArrayAdapter

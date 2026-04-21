@@ -1,13 +1,14 @@
 package com.calmperson.spatial_grid.impl.manager
 
+import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.local_storage.api.repository.LocalRepository
-import com.calmperson.spatial_grid.api.InitialContent
+import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.tile.TileSize
-import com.calmperson.spatial_grid.impl.instance.InitialContentImpl.createBuffer
+import com.calmperson.spatial_grid.impl.instance.SpatialGridContentHelper.createBuffer
 import com.calmperson.spatial_grid.impl.instance.SpatialGridInstanceImpl
 import com.calmperson.spatial_grid.impl.processor.task.ApplyByteArrayTask
 import com.calmperson.spatial_grid.impl.processor.task.ApplyInputBufferTask
@@ -16,12 +17,14 @@ import com.calmperson.spatial_grid.impl.processor.task.RequestUint8BufferTask
 import com.calmperson.spatial_grid.impl.utils.Utils.readResourceFile
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withContext
 import org.tinylog.kotlin.Logger
 import java.io.File
 import java.util.UUID
 
 internal class SpatialGridManagerImpl(
     private val offRenderProcessor: OffRenderProcessor,
+    private val offRenderGlContextScope: OffRenderGlContextScope,
     private val glObjectFactory: GlObjectFactory,
     private val repository: LocalRepository<SpatialGridInstanceImpl>,
 ) : SpatialGridManager {
@@ -29,7 +32,7 @@ internal class SpatialGridManagerImpl(
     override suspend fun create(
         id: Long,
         tileSize: TileSize, widthInTiles: Int, heightInTiles: Int,
-        initialContent: InitialContent
+        spatialGridContent: SpatialGridContent
     ): SpatialGridInstance {
         val width = tileSize.sizeInUnits(widthInTiles)
         val height = tileSize.sizeInUnits(heightInTiles)
@@ -44,7 +47,7 @@ internal class SpatialGridManagerImpl(
 
         repository.put(instance)
 
-        val initialBuffer = createBuffer(initialContent, width, height)
+        val initialBuffer = createBuffer(spatialGridContent, width, height)
         applyByteArray(instance, initialBuffer)
 
         return instance
@@ -54,8 +57,24 @@ internal class SpatialGridManagerImpl(
         return repository.get(id)
     }
 
-    override fun remove(id: Long) {
-        repository.remove(id)
+    override fun getAll(): List<SpatialGridInstance> {
+        return repository.getAll()
+    }
+
+    override suspend fun delete(id: Long) = withContext(offRenderGlContextScope.coroutineContext) {
+        val instance = repository.remove(id)
+        instance?.release()
+        Unit
+    }
+
+    override suspend fun fillWith(id: Long, spatialGridContent: SpatialGridContent) {
+        val instance = repository.get(id) ?: return
+
+        val width = instance.writeBuffer.width
+        val height = instance.writeBuffer.height
+
+        val buffer = createBuffer(spatialGridContent, width, height)
+        applyByteArray(instance, buffer)
     }
 
     override suspend fun submitRepeatableTask(
@@ -146,9 +165,9 @@ internal class SpatialGridManagerImpl(
         repository.save(id, dir)
     }
 
-    override suspend fun release() {
+    override suspend fun release() = withContext(offRenderGlContextScope.coroutineContext) {
         repository.getAll().forEach { it.release() }
-        Logger.info { "Has been released." }
+        Logger.info { "All instances have been released." }
     }
 
     private suspend fun applyInputBuffer(instance: SpatialGridInstanceImpl) {

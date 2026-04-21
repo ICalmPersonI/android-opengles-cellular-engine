@@ -1,4 +1,4 @@
-package com.calmperson.cellular_field_fragment.color_picker_dialog_fragment
+package com.calmperson.cellular_field_fragment.dialog_fragment.color_picker
 
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -14,7 +14,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.calmperson.cellular_field_fragment.databinding.ColorPickerDialogFragmentBinding
-import com.calmperson.cellular_field_fragment.edit_create_simulation_dialog_fragment.EditCreateSimulationDialogFragment
 import com.google.android.material.slider.Slider
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filterNotNull
@@ -122,7 +121,7 @@ class ColorPickerDialogFragment : DialogFragment() {
                 putInt(Args.COLOR_ID, colorId)
                 putInt(Args.COLOR, color)
             }
-            setFragmentResult(EditCreateSimulationDialogFragment.TAG, bundle)
+            setFragmentResult(TAG, bundle)
 
             dismiss()
         }
