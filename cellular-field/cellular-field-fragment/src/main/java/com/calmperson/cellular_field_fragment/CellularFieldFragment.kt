@@ -72,7 +72,9 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         setupDetailStatisticsPane()
         setupSimulationActionPane()
         setupDrawModePane()
+        setupSimulationEditPane()
         setupSimulationList()
+        setupCellularFieldSettingsPage()
 
         syncSimulationContextPanelVisibility()
         syncSimulationListPage()
@@ -83,8 +85,9 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         observeSelectedSimulationStatistics()
         observeCellularFieldFrequencyScale()
         observeResetSimulationDialogResponse()
-
-        binding?.cellularFieldContextPanel?.settingsPage?.bindCellularFieldProcessorFrequencyStateFlow(viewModel.cellularFieldFrequencyScaleFactor)
+        observeIsSimulationFramesEnabled()
+        observeIsGridEnabled()
+        observeIsDebugInformationEnabled()
 
         return binding?.root
     }
@@ -248,6 +251,36 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
     }
 
+    private fun observeIsSimulationFramesEnabled() {
+        viewLifecycleOwner.lifecycle.coroutineScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.isSimulationFramesEnabled
+                    .onEach(cellularFieldGlSessionModule.cellularFieldRenderer::enableSpatialGridFrames)
+                    .launchIn(this)
+            }
+        }
+    }
+
+    private fun observeIsGridEnabled() {
+        viewLifecycleOwner.lifecycle.coroutineScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.isGridEnabled
+                    .onEach(cellularFieldGlSessionModule.cellularFieldRenderer::enableGrid)
+                    .launchIn(this)
+            }
+        }
+    }
+
+    private fun observeIsDebugInformationEnabled() {
+        viewLifecycleOwner.lifecycle.coroutineScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.isDebugInformationEnabled
+                    .onEach(cellularFieldGlSessionModule.cellularFieldRenderer::enableDebugInformation)
+                    .launchIn(this)
+            }
+        }
+    }
+
     private fun setupDetailStatisticsPane() {
         val pane = binding!!.simulationContextPanel.detailStatisticsPane
         pane.setOnRefreshChartButton {
@@ -311,6 +344,19 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             }
         }
 
+        pane.setOnStepForwardButtonClickListener {
+            val simId = viewModel.selectedSimulation.value?.id ?: return@setOnStepForwardButtonClickListener
+            val controller = cellularFieldGlSessionModule.simulationRuntimeController
+            viewLifecycleOwner.lifecycle.coroutineScope.launch {
+                controller.stepForward(simId, DEFAULT_TILE_SIZE)
+            }
+        }
+
+    }
+
+    private fun setupSimulationEditPane() {
+        val pane = binding!!.simulationContextPanel.editPane
+
         pane.setOnResetSimulationButtonClickListener {
             val id = viewModel.selectedSimulation.value?.id ?: return@setOnResetSimulationButtonClickListener
             openResetSimulationDialogFragment(id)
@@ -324,6 +370,13 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             )
         }
 
+        pane.setOnSaveSimulationButtonClickListener {
+
+        }
+
+        pane.setOnEditButtonClickListener {
+
+        }
     }
 
     private fun setupSimulationList() {
@@ -337,6 +390,14 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                 cellularFieldGlSessionModule.cellularFieldRenderer.moveTo(x, y)
             }
         }
+    }
+
+    private fun setupCellularFieldSettingsPage() {
+        val page = binding?.cellularFieldContextPanel?.settingsPage
+        page?.bindCellularFieldProcessorFrequencyStateFlow(viewModel.cellularFieldFrequencyScaleFactor)
+        page?.bindShowFramesSwitch(viewModel.isSimulationFramesEnabled)
+        page?.bindShowGridSwitch(viewModel.isGridEnabled)
+        page?.bindShowDebugInfoSwitch(viewModel.isDebugInformationEnabled)
     }
 
     private var draggedSimulationId: Long? = null

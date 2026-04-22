@@ -58,6 +58,8 @@ internal class CellularFieldRendererImpl(
     private var frameTimeMs: Long = 0
 
     private var isSpatialGridFramesEnabled = true
+    private var isGridEnabled = true
+    private var isDebugInformationEnabled = true
 
     override fun start() {
         job = onRenderGlContextScope.launch {
@@ -70,13 +72,17 @@ internal class CellularFieldRendererImpl(
                     val visibleTilesBounds = worldCamera.getVisibleTiles(tileSize.size)
                     val visibleGrids = spatialGridBoundsProvider.get(visibleTilesBounds)
 
-                    drawSpatialGrid(visibleGrids)
+                    drawSpatialGrids(visibleGrids)
                     drawSpatialGridInputBuffers(visibleTilesBounds, visibleGrids)
                     if (isSpatialGridFramesEnabled) {
                         drawSpatialGridFrames(visibleGrids, Color.WHITE)
                     }
-                    proceduralGridRenderer.draw(worldCamera, Color.WHITE, tileSize.size)
-                    drawDebugInfo(Color.WHITE)
+                    if (isGridEnabled) {
+                        proceduralGridRenderer.draw(worldCamera, Color.WHITE, tileSize.size)
+                    }
+                    if (isDebugInformationEnabled) {
+                        drawDebugInfo(Color.WHITE)
+                    }
 
                     swapBuffers(visibleGrids)
 
@@ -133,23 +139,27 @@ internal class CellularFieldRendererImpl(
         worldCamera.setPosition(x.toFloat(), y.toFloat())
     }
 
-    override suspend fun disableSpatialGridFrames() = withContext(onRenderGlContextScope.coroutineContext) {
-        isSpatialGridFramesEnabled = false
-    }
-
-    override suspend fun enableSpatialGridFrames() = withContext(onRenderGlContextScope.coroutineContext) {
-        isSpatialGridFramesEnabled = true
-    }
-
     override suspend fun zoom(scaleFactor: Float): Unit = withContext(onRenderGlContextScope.coroutineContext) {
         worldCamera.zoom(scaleFactor)
+    }
+
+    override suspend fun enableSpatialGridFrames(enabled: Boolean) = withContext(onRenderGlContextScope.coroutineContext) {
+        isSpatialGridFramesEnabled = enabled
+    }
+
+    override suspend fun enableGrid(enabled: Boolean) = withContext(onRenderGlContextScope.coroutineContext) {
+        isGridEnabled = enabled
+    }
+
+    override suspend fun enableDebugInformation(enabled: Boolean) = withContext(onRenderGlContextScope.coroutineContext) {
+        isDebugInformationEnabled = enabled
     }
 
     override suspend fun getZoom(): Float = withContext(onRenderGlContextScope.coroutineContext) {
         return@withContext worldCamera.getZoom()
     }
 
-    private fun drawSpatialGrid(visibleGrids: List<SpatialGridBounds>) {
+    private fun drawSpatialGrids(visibleGrids: List<SpatialGridBounds>) {
         for (bounds in visibleGrids) {
             val spatialGridInstance = spatialGridInstanceProvider.get(bounds.id) ?: continue
 

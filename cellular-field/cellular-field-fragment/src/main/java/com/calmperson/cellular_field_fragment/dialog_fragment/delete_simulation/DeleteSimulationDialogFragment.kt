@@ -1,6 +1,10 @@
 package com.calmperson.cellular_field_fragment.dialog_fragment.delete_simulation
 
+import android.graphics.Typeface
 import android.os.Bundle
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.StyleSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -35,9 +39,20 @@ class DeleteSimulationDialogFragment : DialogFragment() {
 
         val args = requireArguments()
         val id = args.getLong(Args.SIMULATION_ID)
-        val name = args.getString(Args.SIMULATION_NAME)
+        val name = args.getString(Args.SIMULATION_NAME).toString()
 
-        binding?.messageTextView?.text = resources.getString(R.string.delete_simulation_message, name)
+        val text = resources.getString(R.string.delete_simulation_message, name)
+        val builder = SpannableStringBuilder(text)
+        val start = text.indexOf(name)
+        val end = start + name.length
+
+        builder.setSpan(
+            StyleSpan(Typeface.BOLD),
+            start, end,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+
+        binding?.messageTextView?.text = builder
 
         binding?.confirmButton?.setOnClickListener {
             viewModel.deleteSimulation(id)

@@ -1,0 +1,84 @@
+package com.calmperson.spatial_grid.impl.processor.task
+
+import com.calmperson.api.gl.gl_object.Gl3
+import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
+import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
+import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
+import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
+import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBuffer
+import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBufferView
+import java.util.UUID
+
+internal class ComputeTask(
+    id: UUID,
+
+    private val shaderProgram: ShaderProgram,
+    private val tileSize: Int,
+
+    private val spatialGridDoubleBufferView: SpatialGridDoubleBufferView,
+    private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
+    private val afterEnd: suspend (Long) -> Unit
+) : OffRenderProcessorTask(id) {
+
+    private companion object {
+        private const val U_VALUES = "u_values"
+    }
+
+    override suspend fun begin(
+        fbo: FrameBufferObject,
+        fullscreenQuad: FullscreenQuad,
+        gl3: Gl3
+    ) {
+        val read = spatialGridDoubleBuffer.getReadBuffer()
+        val write = spatialGridDoubleBuffer.getWriteBuffer()
+
+        spatialGridDoubleBufferView.lockBackBuffer()
+        val back = spatialGridDoubleBufferView.getBackBuffer()
+
+        val width = read.width
+        val height = read.height
+
+        write.bind()
+        write.attach(fbo, 0)
+        back.bind()
+        back.attach(fbo, 1)
+        fbo.setActiveTextureAttachments(2)
+
+        read.bind()
+        shaderProgram.bind()
+        shaderProgram.setUniform1i(U_VALUES, 0)
+
+        val tileSize = tileSize
+        val tilesWidth = (width + tileSize - 1) / tileSize
+        val tilesHeight = (height + tileSize - 1) / tileSize
+        for (tileX in 0 until tilesWidth) {
+            for (tileY in 0 until tilesHeight) {
+                val x = tileX * tileSize
+                val y = tileY * tileSize
+                val tileWidth = Integer.min(tileSize, width - x)
+                val tileHeight = Integer.min(tileSize, height - y)
+
+                gl3.glViewport(
+                    x.toFloat(), y.toFloat(),
+                    tileWidth.toFloat(), tileHeight.toFloat()
+                )
+                fullscreenQuad.draw()
+            }
+        }
+
+        fbo.setActiveTextureAttachments(1)
+    }
+
+    override suspend fun onEnd() {
+        spatialGridDoubleBuffer.swap()
+        spatialGridDoubleBufferView.unlockBackBuffer()
+        startTimestamp?.let { timestamp ->
+            val computeDuration = System.currentTimeMillis() - timestamp
+            afterEnd.invoke(computeDuration)
+        }
+    }
+
+    override fun release() {
+        shaderProgram.destroy()
+    }
+}

@@ -48,12 +48,70 @@ class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attr
         }
 
         post {
-            val viewLifecycleOwner = slider.findViewTreeLifecycleOwner()?.lifecycleScope
-            viewLifecycleOwner?.let { owner ->
+            slider.findViewTreeLifecycleOwner()?.lifecycleScope?.let { owner ->
                 stateFlow.onEach { value ->
-                    if (slider.value != value) {
-                        slider.value = value
-                    }
+                    if (slider.value == value) return@onEach
+                    slider.value = value
+                }.catch {
+                    Log.e(TAG, "", it)
+                }.launchIn(owner)
+            } ?: run {
+                throw IllegalStateException("ViewLifecycleOwner is null")
+            }
+        }
+    }
+
+    fun bindShowFramesSwitch(stateFlow: MutableStateFlow<Boolean>) {
+        val switch = binding.showFramesSwitch
+        switch.setOnCheckedChangeListener { _, isChecked ->
+            stateFlow.value = isChecked
+        }
+
+        post {
+            switch.findViewTreeLifecycleOwner()?.lifecycleScope?.let { owner ->
+                stateFlow.onEach { value ->
+                    if (switch.isChecked == value) return@onEach
+                    switch.isChecked = value
+                }.catch {
+                    Log.e(TAG, "", it)
+                }.launchIn(owner)
+            } ?: run {
+                throw IllegalStateException("ViewLifecycleOwner is null")
+            }
+        }
+    }
+
+    fun bindShowGridSwitch(stateFlow: MutableStateFlow<Boolean>) {
+        val switch = binding.showGridSwitch
+        switch.setOnCheckedChangeListener { _, isChecked ->
+            stateFlow.value = isChecked
+        }
+
+        post {
+            switch.findViewTreeLifecycleOwner()?.lifecycleScope?.let { owner ->
+                stateFlow.onEach { value ->
+                    if (switch.isChecked == value) return@onEach
+                    switch.isChecked = value
+                }.catch {
+                    Log.e(TAG, "", it)
+                }.launchIn(owner)
+            } ?: run {
+                throw IllegalStateException("ViewLifecycleOwner is null")
+            }
+        }
+    }
+
+    fun bindShowDebugInfoSwitch(stateFlow: MutableStateFlow<Boolean>) {
+        val switch = binding.showDebugInfoSwitch
+        switch.setOnCheckedChangeListener { _, isChecked ->
+            stateFlow.value = isChecked
+        }
+
+        post {
+            switch.findViewTreeLifecycleOwner()?.lifecycleScope?.let { owner ->
+                stateFlow.onEach { value ->
+                    if (switch.isChecked == value) return@onEach
+                    switch.isChecked = value
                 }.catch {
                     Log.e(TAG, "", it)
                 }.launchIn(owner)

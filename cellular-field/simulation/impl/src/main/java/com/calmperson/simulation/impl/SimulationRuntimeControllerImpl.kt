@@ -30,6 +30,22 @@ class SimulationRuntimeControllerImpl(
 
     private val tasks = ConcurrentHashMap<Long, UUID>()
 
+    override suspend fun stepForward(id: Long, tileSize: TileSize) {
+        val simulation = simulationManager.get(id) ?: return
+
+        spatialGridManager.submitTask(
+            id = simulation.id,
+            fragmentShader = simulation.rule.fragmentShader,
+            tileSize = tileSize
+        ) { executionDuration ->
+            simulationManager.updateStatistic(
+                id = simulation.id,
+                genDuration = executionDuration.toInt(),
+                spatialGridBuffer = null
+            )
+        }
+    }
+
     override suspend fun start(id: Long, tileSize: TileSize) {
         val simulation = simulationManager.get(id) ?: return
 

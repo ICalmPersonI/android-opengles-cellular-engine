@@ -12,6 +12,7 @@ import com.calmperson.spatial_grid.impl.instance.SpatialGridContentHelper.create
 import com.calmperson.spatial_grid.impl.instance.SpatialGridInstanceImpl
 import com.calmperson.spatial_grid.impl.processor.task.ApplyByteArrayTask
 import com.calmperson.spatial_grid.impl.processor.task.ApplyInputBufferTask
+import com.calmperson.spatial_grid.impl.processor.task.ComputeTask
 import com.calmperson.spatial_grid.impl.processor.task.RepeatableComputeTask
 import com.calmperson.spatial_grid.impl.processor.task.RequestUint8BufferTask
 import com.calmperson.spatial_grid.impl.utils.Utils.readResourceFile
@@ -75,6 +76,32 @@ internal class SpatialGridManagerImpl(
 
         val buffer = createBuffer(spatialGridContent, width, height)
         applyByteArray(instance, buffer)
+    }
+
+    override suspend fun submitTask(
+        id: Long,
+        fragmentShader: String,
+        tileSize: TileSize,
+        onEnd: suspend (Long) -> Unit
+    ): UUID? {
+        val spatialGridInstance = repository.get(id) ?: return null
+        val taskId = UUID.randomUUID()
+        val task = ComputeTask(
+            id = taskId,
+            shaderProgram = glObjectFactory.createShaderProgram(
+                vertexShader = readResourceFile("/shaders/base_vertex.glsl"),
+                fragmentShader = fragmentShader
+            ),
+            tileSize = tileSize.size,
+            spatialGridDoubleBufferView = spatialGridInstance.spatialGridDoubleBufferView,
+            spatialGridDoubleBuffer = spatialGridInstance.spatialGridDoubleBuffer,
+            afterEnd = onEnd
+        )
+
+        val queueId = spatialGridInstance.id
+        offRenderProcessor.pushTask(queueId, task)
+
+        return taskId
     }
 
     override suspend fun submitRepeatableTask(

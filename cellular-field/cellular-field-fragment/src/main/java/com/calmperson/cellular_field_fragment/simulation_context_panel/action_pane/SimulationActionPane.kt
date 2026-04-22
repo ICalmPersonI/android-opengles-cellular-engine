@@ -25,18 +25,6 @@ class SimulationActionPane @JvmOverloads constructor(context: Context, attrs: At
         binding.drawModeButton.setOnClickListener(listener)
     }
 
-    fun setOnResetSimulationButtonClickListener(listener: (View) -> Unit) {
-        binding.resetButton.setOnClickListener(listener)
-    }
-
-    fun setOnSaveSimulationButtonClickListener(listener: (View) -> Unit) {
-        binding.saveButton.setOnClickListener(listener)
-    }
-
-    fun setOnDeleteButtonClickListener(listener: (View) -> Unit) {
-        binding.deleteButton.setOnClickListener(listener)
-    }
-
     fun updatePlayPauseIcon(play: Boolean) = with(binding.playPauseButton) {
         icon = if (play) {
             ResourcesCompat.getDrawable(resources, R.drawable.play, null)

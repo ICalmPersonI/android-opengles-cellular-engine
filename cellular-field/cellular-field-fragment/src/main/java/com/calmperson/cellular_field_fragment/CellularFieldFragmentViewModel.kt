@@ -44,6 +44,11 @@ class CellularFieldFragmentViewModel @Inject constructor(
         }
     }
 
+
+    val isSimulationFramesEnabled: MutableStateFlow<Boolean> = MutableStateFlow(true)
+    val isGridEnabled: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val isDebugInformationEnabled: MutableStateFlow<Boolean> = MutableStateFlow(true)
+
     val simulationList: Flow<List<Simulation>> = simulationManager.getAll()
 
     val drawModeCellBrushSize: MutableStateFlow<Float> = MutableStateFlow(1f)
@@ -74,10 +79,6 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     fun disableDrawMode() {
         _isDrawModeEnabled.value = false
-    }
-
-    suspend fun getSimulation(id: Long): Simulation? {
-        return simulationManager.get(id)
     }
 
 }

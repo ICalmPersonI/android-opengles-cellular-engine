@@ -10,7 +10,12 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
         tileSize: TileSize, widthInTiles: Int, heightInTiles: Int,
         spatialGridContent: SpatialGridContent
     ): SpatialGridInstance
-
+    suspend fun submitTask(
+        id: Long,
+        fragmentShader: String,
+        tileSize: TileSize,
+        onEnd: suspend (Long) -> Unit
+    ): UUID?
     suspend fun submitRepeatableTask(
         id: Long,
         fragmentShader: String,

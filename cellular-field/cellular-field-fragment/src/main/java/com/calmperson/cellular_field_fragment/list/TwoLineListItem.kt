@@ -20,9 +20,6 @@ class TwoLineListItem @JvmOverloads constructor(context: Context, attrs: Attribu
         )
         foreground = ContextCompat.getDrawable(context, typedValue.resourceId)
 
-        isClickable = true
-        isFocusable = true
-
         val typedArray = context.obtainStyledAttributes(attrs, com.calmperson.cellular_field_fragment.R.styleable.TwoLineListItem)
         try {
             binding.titleTextView.text = typedArray.getString(com.calmperson.cellular_field_fragment.R.styleable.TwoLineListItem_twoLineListItem_title)

@@ -31,6 +31,8 @@ class SimulationContextPanel @JvmOverloads constructor(context: Context, attrs: 
     val simulationActionPane = binding.simulationActionPane
     val drawModePane = binding.drawModePane
 
+    val editPane = binding.editPane
+
     init {
         isClickable = true
         isFocusable = true

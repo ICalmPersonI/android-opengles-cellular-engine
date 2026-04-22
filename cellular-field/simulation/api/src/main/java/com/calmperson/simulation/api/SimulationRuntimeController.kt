@@ -7,6 +7,7 @@ import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTabl
 import com.calmperson.spatial_grid.api.tile.TileSize
 
 interface SimulationRuntimeController {
+    suspend fun stepForward(id: Long, tileSize: TileSize)
     suspend fun start(id: Long, tileSize: TileSize)
     suspend fun stop(id: Long)
     suspend fun isActive(id: Long): Boolean
