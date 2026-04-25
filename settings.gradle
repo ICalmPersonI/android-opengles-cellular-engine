@@ -96,3 +96,4 @@ project(':cellular-engine:local-storage:impl').projectDir = new File('cellular-e
 
 project(':cellular-engine:uint8-buffer:api').projectDir = new File('cellular-engine/uint8-buffer/api')
 project(':cellular-engine:uint8-buffer:impl').projectDir = new File('cellular-engine/uint8-buffer/impl')
+include ':rule-builder-fragment'

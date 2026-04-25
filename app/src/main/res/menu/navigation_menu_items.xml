@@ -6,6 +6,12 @@
         android:title="Field"
         android:contentDescription="none"/>
 
+    <item
+        android:id="@+id/RuleBuilderFragment"
+        android:icon="@drawable/code"
+        android:title="Rule Builder"
+        android:contentDescription="none"/>
+
 
 
 </menu>

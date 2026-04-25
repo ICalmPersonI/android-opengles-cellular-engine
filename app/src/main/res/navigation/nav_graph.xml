@@ -9,7 +9,12 @@
         android:label="Cellular Field"
         android:id="@+id/CellularFieldFragment"
         android:name="com.calmperson.cellular_field_fragment.CellularFieldFragment"
-        tools:layout="@layout/cellular_field_fragment">
-    </fragment>
+        tools:layout="@layout/cellular_field_fragment"/>
+
+    <fragment
+        android:label="Rule Builder"
+        android:id="@+id/RuleBuilderFragment"
+        android:name="com.calmperson.rule_builder_fragment.RuleBuilderFragment"
+        tools:layout="@layout/rule_builder_fragment"/>
 
 </navigation>
