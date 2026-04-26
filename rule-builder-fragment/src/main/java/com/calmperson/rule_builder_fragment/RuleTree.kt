@@ -1,100 +1,120 @@
 package com.calmperson.rule_builder_fragment
 
+import DebugTree
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.CornerPathEffect
+import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withMatrix
+import kotlin.math.exp
+import androidx.core.graphics.withClip
 
 sealed class RuleTreeNode(
     val text: String,
     var x: Float = 0f,
     var y: Float = 0f,
-    val left: RuleTreeNode? = null,
-    val right: RuleTreeNode? = null,
-    val path: Path,
-    val color: Int
+    var width: Float = 0f,
+    var height: Float = 0f,
+    val color: Int,
+    var depth: Int
 ) {
 
 }
 
 class RuleTreeConditionNode(
     text: String,
-    val thenBranch: RuleTreeNode,
-    val elseBranch: RuleTreeNode? = null,
-    color: Int = Color.BLACK
+    val thenBranch: ThanRoot,
+    var elseBranches: Array<ElseRoot>,
+    color: Int = Color.BLACK,
 ) : RuleTreeNode(
     text = text,
-    path = Path().apply {
-        moveTo(0f, 3f)
-
-        cubicTo(0f, 0f, 2f, 0f, 4f, 0f)
-        lineTo(36f, 0f)
-
-        cubicTo(38f, 0f, 40f, 0f, 40f, 3f)
-        lineTo(40f, 8f)
-
-        cubicTo(40f, 10f, 38f, 10f, 36f, 10f)
-        lineTo(4f, 10f)
-
-        cubicTo(2f, 10f, 0f, 10f, 0f, 10f)
-        lineTo(0f, 8f)
-
-        cubicTo(0f, 10f, 0f, 10f, 0f, 8f)
-        lineTo(0f, 3f)
-
-        close()
-    },
     color = color,
-    left = thenBranch,
-    right = elseBranch
+    depth = 0
 ) {
 }
 
+class If(
+    val next: RuleTreeNode? = null
+) : RuleTreeNode(
+    text = "if",
+    color = Color.BLACK,
+    depth = 0
+)
+
+class ThanRoot(
+    val next: RuleTreeNode? = null
+) : RuleTreeNode(
+    text = "than",
+    color = Color.BLACK,
+    depth = 0
+)
+
+class ElseRoot(
+    val next: RuleTreeNode? = null
+) : RuleTreeNode(
+    text = "else",
+    color = Color.BLACK,
+    depth = 0
+)
+
 class SimpleNode(
     text: String, val next: RuleTreeNode? = null,
-    color: Int = Color.BLACK
+    color: Int = Color.BLACK,
 ) : RuleTreeNode(
     text = text,
-    path = Path().apply {
-        moveTo(0f, 3f)
-
-        cubicTo(0f, 0f, 2f, 0f, 4f, 0f)
-        lineTo(36f, 0f)
-
-        cubicTo(38f, 0f, 40f, 0f, 40f, 3f)
-        lineTo(40f, 8f)
-
-        cubicTo(40f, 10f, 38f, 10f, 36f, 10f)
-        lineTo(4f, 10f)
-
-        cubicTo(2f, 10f, 0f, 10f, 0f, 10f)
-        lineTo(0f, 8f)
-
-        cubicTo(0f, 10f, 0f, 10f, 0f, 8f)
-        lineTo(0f, 3f)
-
-        close()
-    },
     color = color,
-    left = next
+    depth = 0
 )
 
 class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
-    private val cornerPathEffect = CornerPathEffect(5f)
+    companion object {
+        private const val VERTICAL_GAP = 64f
+        private const val NODE_PADDING = 14f
+    }
+
+    private val cornerPathEffect = CornerPathEffect(8f)
     private val path = Path()
 
+    private val pathPaint = Paint().apply {
+        isAntiAlias = true
+        pathEffect = cornerPathEffect
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
+
+        setShader(
+            LinearGradient(
+                0f,
+                0f,
+                0f,
+                400f,
+                Color.CYAN,
+                Color.RED,
+                Shader.TileMode.CLAMP
+            )
+        )
+    }
     private val drawMatrix = Matrix()
+
+    private val rectF = RectF()
+    private val rectPaint = Paint().apply {
+        isAntiAlias = true
+    }
 
     private val gestureListener = object : GestureDetector.SimpleOnGestureListener() {
         override fun onScroll(
@@ -136,10 +156,6 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         return true
     }
 
-    private val paint = Paint().apply {
-        isAntiAlias = true
-    }
-
     private val bounds = RectF()
 
     private var root: RuleTreeNode? = DebugTree.root
@@ -176,58 +192,87 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        paint.color = Color.BLACK
-
         occupiedRows.clear()
         firstWalk(root, 0f, 0f, 0)
 
         path.rewind()
-        secondWalk(root, null, path)
+        secondWalk(root, null, null, path)
         path.close()
 
-        paint.color = Color.BLACK
-        paint.pathEffect = cornerPathEffect
-        paint.strokeJoin = Paint.Join.ROUND
-        paint.strokeCap = Paint.Cap.ROUND
 
         canvas.withMatrix(drawMatrix) {
-            drawPath(path, paint)
+            drawPath(path, pathPaint)
+
+            drawColors(root, canvas)
+
+            drawText(root, canvas)
         }
     }
 
 
-    private fun secondWalk(node: RuleTreeNode?, than: Boolean?, path: Path) {
+    private fun secondWalk(node: RuleTreeNode?, prev: RuleTreeNode?, isLastBranch: Boolean?, path: Path) {
         if (node == null) {
             return
         }
 
-        path.lineTo(node.x, node.y)
-        path.lineTo(node.x + 40f, node.y)
-        paint.color = node.color
-
-        if (node.left == null && node.right == null) {
-            path.lineTo(node.x + 40f, node.y + 10f)
-        }
-
         when (node) {
+
+            is If -> {
+                path.lineTo(node.x, node.y)
+                path.lineTo(node.x + node.width, node.y)
+                secondWalk(node.next, node, null, path)
+                path.lineTo(node.x, node.y + node.height)
+            }
+
             is SimpleNode -> {
-                secondWalk(node.next, null, path)
+                path.lineTo(node.x, node.y)
+                path.lineTo(node.x + node.width, node.y)
+                secondWalk(node.next, node, null, path)
+                if (node.next == null) {
+                    path.lineTo(node.x + node.width, node.y + node.height)
+                }
+                path.lineTo(node.x, node.y + node.height)
             }
 
             is RuleTreeConditionNode -> {
-                secondWalk(node.thenBranch, true, path)
-                secondWalk(node.elseBranch, false, path)
+                path.lineTo(node.x + node.width, node.y)
+                secondWalk(node.thenBranch, node, null, path)
+                val size = node.elseBranches.size
+                for (i in 0 until size) {
+                    val elseBranch = node.elseBranches[i]
+                    secondWalk(elseBranch, node, i == size - 1, path)
+                }
+                path.lineTo(node.x, node.y + node.height)
             }
-        }
 
-        than?.let {
-            if (it) {
-                path.lineTo(node.x - 30f, node.y + 10f)
-            } else {
-                path.lineTo(node.x - 10f, node.y + 10f)
+            is ThanRoot -> {
+                path.lineTo(node.x + node.width, node.y)
+                secondWalk(node.next, node, null, path)
+                path.lineTo(node.x, node.y + node.height)
             }
-        } ?: run {
-            path.lineTo(node.x, node.y + 10f)
+
+            is ElseRoot -> {
+                val MAX_OFFSET = node.width
+                val SENSITIVITY = 0.5f
+                val scaleValue = MAX_OFFSET * (1 - exp(-5 * SENSITIVITY))
+
+
+                path.lineTo(node.x, node.y)
+                path.lineTo(node.x + node.width, node.y)
+                secondWalk(node.next, node, isLastBranch, path)
+                if (isLastBranch ?: false) {
+                    prev?.let { parent ->
+
+                        val d = node.depth - parent.depth
+                        val k = 0.1f
+                        val scaleFactor = exp(-k * d)
+                        path.lineTo(parent.x + parent.width * (scaleFactor), node.y + node.height)
+                    }
+                } else {
+                    path.lineTo(node.x, node.y + node.height)
+                }
+            }
+
         }
 
     }
@@ -240,62 +285,145 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         node.x = xOffset
         node.y = yOffset
 
-        node.path.computeBounds(bounds, true)
+        rectPaint.textSize = 14f
+        rectPaint.typeface = Typeface.DEFAULT
+
+        val width = rectPaint.measureText(node.text) + NODE_PADDING * 2
+
+        val fm = rectPaint.getFontMetrics()
+        val height = fm.descent - fm.ascent + NODE_PADDING * 2
+
+        node.width = width
+        node.height = height
+        node.depth = row
 
         when (node) {
-            is SimpleNode -> {
-                firstWalk(node.next, xOffset + bounds.width(), yOffset, row)
+            is If -> {
+                firstWalk(node.next, xOffset + width, yOffset, row)
             }
 
-            else -> {
-                if (node.left != null) {
-                    var nextRow = row
+            is SimpleNode -> {
+                firstWalk(node.next, xOffset + width, yOffset, row)
+            }
 
-                    firstWalk(
-                        node.left,
-                        xOffset + bounds.width(),
-                        (20 + bounds.height()) * nextRow,
-                        nextRow
-                    )
-                }
+            is RuleTreeConditionNode -> {
+                firstWalk(node.thenBranch, xOffset + width, yOffset, row)
 
-                if (node.right != null) {
+                for (elseBranch in node.elseBranches) {
                     var nextRow = row
                     while (occupiedRows.contains(nextRow)) {
                         nextRow++
                     }
-                    firstWalk(node.right, xOffset + 10f, (20 + bounds.height()) * nextRow, nextRow)
+                    firstWalk(elseBranch, xOffset + width, (VERTICAL_GAP + bounds.height()) * nextRow, nextRow)
                 }
+
+            }
+
+            is ThanRoot -> {
+                firstWalk(node.next, xOffset + width, yOffset, row)
+            }
+
+            is ElseRoot -> {
+                firstWalk(node.next, xOffset + width, yOffset, row)
             }
         }
 
     }
 
+    private fun drawText(node: RuleTreeNode?, canvas: Canvas) {
+        if (node == null) {
+            return
+        }
 
-    private fun Canvas.drawText(node: RuleTreeNode) {
-        /*
-        val isDark = ColorUtils.calculateLuminance(item.color) < 0.5
-        val textColor = if (!isDark || item.color == Color.TRANSPARENT) Color.BLACK else Color.WHITE
-        paint.color = textColor
-        paint.typeface = font
-        paint.textSize = fontSize
+        val isDark = ColorUtils.calculateLuminance(node.color) < 0.5
+        val textColor = if (!isDark || node.color == Color.TRANSPARENT) Color.BLACK else Color.WHITE
+        rectPaint.color = textColor
 
+        val centerX = node.x + node.width / 2f
+        val centerY = node.y + node.height / 2f
 
-        val text = node.text
-        this@RuleTree.simpleNode.computeBounds(bounds, true)
-        val centerX = bounds.left + bounds.width() / 2f
-        val centerY = bounds.top + bounds.height() / 2f
+        val textWidth = rectPaint.measureText(node.text)
 
-        val textWidth = paint.measureText(text)
-
-        val fm = paint.fontMetrics
+        val fm = rectPaint.fontMetrics
 
         val x = centerX - textWidth / 2f
         val y = centerY - (fm.ascent + fm.descent) / 2f
+        canvas.drawText(node.text, x, y, rectPaint)
 
-        drawText(text, x, y, paint)
+        when (node) {
+            is If -> {
+                drawText(node.next, canvas)
+            }
 
-         */
+            is SimpleNode -> {
+                drawText(node.next, canvas)
+            }
+
+            is ElseRoot -> {
+                drawText(node.next, canvas)
+            }
+
+            is ThanRoot -> {
+                drawText(node.next, canvas)
+            }
+
+            is RuleTreeConditionNode -> {
+                drawText(node.thenBranch, canvas)
+                for (elseBranch in node.elseBranches) {
+                    drawText(elseBranch, canvas)
+                }
+            }
+        }
+    }
+
+    private fun drawColors(node: RuleTreeNode?, canvas: Canvas) {
+        if (node == null) {
+            return
+        }
+
+        if (node !is If && node !is RuleTreeConditionNode && node !is ThanRoot && node !is ElseRoot) {
+            rectF.set(node.x, node.y, node.x + node.width + 10f, node.y + node.height + 10f)
+
+            canvas.withClip(rectF) {
+                val saveCount = canvas.saveLayer(rectF, null)
+
+                canvas.drawPath(path, pathPaint)
+
+                rectPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
+                rectPaint.color = node.color
+
+                canvas.drawRect(rectF, rectPaint)
+
+                rectPaint.xfermode = null
+                canvas.restoreToCount(saveCount)
+            }
+
+        }
+
+        when (node) {
+            is If -> {
+                drawColors(node.next, canvas)
+            }
+
+            is SimpleNode -> {
+                drawColors(node.next, canvas)
+            }
+
+            is ElseRoot -> {
+                drawColors(node.next, canvas)
+            }
+
+            is ThanRoot -> {
+                drawColors(node.next, canvas)
+            }
+
+            is RuleTreeConditionNode -> {
+                drawColors(node.thenBranch, canvas)
+                for (elseBranch in node.elseBranches) {
+                    drawColors(elseBranch, canvas)
+                }
+            }
+        }
     }
 
 }
