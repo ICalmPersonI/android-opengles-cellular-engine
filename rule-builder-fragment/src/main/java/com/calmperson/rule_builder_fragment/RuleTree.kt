@@ -2,15 +2,16 @@ package com.calmperson.rule_builder_fragment
 
 import DebugTree
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.CornerPathEffect
-import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
+import android.graphics.PorterDuffColorFilter
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -22,7 +23,7 @@ import android.view.View
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withMatrix
 import kotlin.math.exp
-import androidx.core.graphics.withClip
+import androidx.core.graphics.createBitmap
 
 sealed class RuleTreeNode(
     val text: String,
@@ -88,31 +89,21 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         private const val NODE_PADDING = 14f
     }
 
-    private val cornerPathEffect = CornerPathEffect(8f)
     private val path = Path()
+    private val drawMatrix = Matrix()
+    private val rectF = RectF()
 
+    private val cornerPathEffect = CornerPathEffect(8f)
     private val pathPaint = Paint().apply {
         isAntiAlias = true
         pathEffect = cornerPathEffect
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
-
-        setShader(
-            LinearGradient(
-                0f,
-                0f,
-                0f,
-                400f,
-                Color.CYAN,
-                Color.RED,
-                Shader.TileMode.CLAMP
-            )
-        )
     }
-    private val drawMatrix = Matrix()
-
-    private val rectF = RectF()
     private val rectPaint = Paint().apply {
+    }
+
+    private val textPaint = Paint().apply {
         isAntiAlias = true
     }
 
@@ -164,7 +155,7 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         val widthMode = MeasureSpec.getMode(widthMeasureSpec)
         val widthSize = MeasureSpec.getSize(widthMeasureSpec)
 
-        val desiredWidth = 400//itemWidth * COLUMNS
+        val desiredWidth = 400
         val finalWidth = when (widthMode) {
             MeasureSpec.EXACTLY -> widthSize
             MeasureSpec.AT_MOST -> minOf(desiredWidth, widthSize)
@@ -176,7 +167,7 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         val heightMode = MeasureSpec.getMode(heightMeasureSpec)
         val heightSize = MeasureSpec.getSize(heightMeasureSpec)
 
-        val desiredHeight = 400//itemHeight * ROWS
+        val desiredHeight = 400
         val finalHeight = when (heightMode) {
             MeasureSpec.EXACTLY -> heightSize
             MeasureSpec.AT_MOST -> minOf(desiredHeight, heightSize)
@@ -187,7 +178,27 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         setMeasuredDimension(finalWidth, finalHeight)
     }
 
+    private var colorMask: Bitmap? = null
+    private var colorMaskCanvas: Canvas? = null
+    private var colorMaskShader: BitmapShader? = null
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+
+        if (w > 0 && h > 0) {
+            colorMask?.recycle()
+
+            val bitmap = createBitmap(w, h)
+            colorMask = bitmap
+            colorMaskCanvas = Canvas(bitmap)
+
+            colorMaskShader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+        }
+    }
+
     private val occupiedRows = hashSetOf<Int>()
+
+    private val inverseMatrix = Matrix()
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
@@ -199,16 +210,23 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         secondWalk(root, null, null, path)
         path.close()
 
+        colorMaskCanvas?.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+        colorMaskCanvas?.drawColor(Color.DKGRAY)
+
+        colorMaskCanvas?.withMatrix(drawMatrix) {
+            drawColors(root, this)
+        }
+        drawMatrix.invert(inverseMatrix)
+        colorMaskShader?.setLocalMatrix(inverseMatrix)
 
         canvas.withMatrix(drawMatrix) {
+            pathPaint.setShader(colorMaskShader)
             drawPath(path, pathPaint)
-
-            drawColors(root, canvas)
 
             drawText(root, canvas)
         }
-    }
 
+    }
 
     private fun secondWalk(node: RuleTreeNode?, prev: RuleTreeNode?, isLastBranch: Boolean?, path: Path) {
         if (node == null) {
@@ -252,11 +270,6 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             }
 
             is ElseRoot -> {
-                val MAX_OFFSET = node.width
-                val SENSITIVITY = 0.5f
-                val scaleValue = MAX_OFFSET * (1 - exp(-5 * SENSITIVITY))
-
-
                 path.lineTo(node.x, node.y)
                 path.lineTo(node.x + node.width, node.y)
                 secondWalk(node.next, node, isLastBranch, path)
@@ -285,12 +298,12 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         node.x = xOffset
         node.y = yOffset
 
-        rectPaint.textSize = 14f
-        rectPaint.typeface = Typeface.DEFAULT
+        textPaint.textSize = 14f
+        textPaint.typeface = Typeface.DEFAULT
 
-        val width = rectPaint.measureText(node.text) + NODE_PADDING * 2
+        val width = textPaint.measureText(node.text) + NODE_PADDING * 2
 
-        val fm = rectPaint.getFontMetrics()
+        val fm = textPaint.getFontMetrics()
         val height = fm.descent - fm.ascent + NODE_PADDING * 2
 
         node.width = width
@@ -337,18 +350,18 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
 
         val isDark = ColorUtils.calculateLuminance(node.color) < 0.5
         val textColor = if (!isDark || node.color == Color.TRANSPARENT) Color.BLACK else Color.WHITE
-        rectPaint.color = textColor
+        textPaint.color = textColor
 
         val centerX = node.x + node.width / 2f
         val centerY = node.y + node.height / 2f
 
-        val textWidth = rectPaint.measureText(node.text)
+        val textWidth = textPaint.measureText(node.text)
 
-        val fm = rectPaint.fontMetrics
+        val fm = textPaint.fontMetrics
 
         val x = centerX - textWidth / 2f
         val y = centerY - (fm.ascent + fm.descent) / 2f
-        canvas.drawText(node.text, x, y, rectPaint)
+        canvas.drawText(node.text, x, y, textPaint)
 
         when (node) {
             is If -> {
@@ -382,21 +395,10 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         }
 
         if (node !is If && node !is RuleTreeConditionNode && node !is ThanRoot && node !is ElseRoot) {
-            rectF.set(node.x, node.y, node.x + node.width + 10f, node.y + node.height + 10f)
+            rectPaint.colorFilter = PorterDuffColorFilter(node.color, PorterDuff.Mode.SRC)
 
-            canvas.withClip(rectF) {
-                val saveCount = canvas.saveLayer(rectF, null)
-
-                canvas.drawPath(path, pathPaint)
-
-                rectPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
-                rectPaint.color = node.color
-
-                canvas.drawRect(rectF, rectPaint)
-
-                rectPaint.xfermode = null
-                canvas.restoreToCount(saveCount)
-            }
+            rectF.set(node.x - 0.5f, node.y - 0.5f, node.x + node.width + 0.5f, node.y + node.height + 0.5f)
+            canvas.drawRect(rectF, rectPaint)
 
         }
 
