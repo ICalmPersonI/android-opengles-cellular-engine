@@ -24,6 +24,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withMatrix
 import kotlin.math.exp
 import androidx.core.graphics.createBitmap
+import kotlin.math.roundToInt
 
 sealed class RuleTreeNode(
     val text: String,
@@ -85,22 +86,23 @@ class SimpleNode(
 class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
     companion object {
-        private const val VERTICAL_GAP = 64f
+        private const val VERTICAL_GAP = 24f
         private const val NODE_PADDING = 14f
     }
 
-    private val path = Path()
-    private val drawMatrix = Matrix()
-    private val rectF = RectF()
+    private val treeBounds = RectF()
+    private val treePath = Path()
+    private val projMat = Matrix()
+    private val nodeRectF = RectF()
 
-    private val cornerPathEffect = CornerPathEffect(8f)
-    private val pathPaint = Paint().apply {
+    private val cornerTreePathEffect = CornerPathEffect(8f)
+    private val treePathPaint = Paint().apply {
         isAntiAlias = true
-        pathEffect = cornerPathEffect
+        pathEffect = cornerTreePathEffect
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
     }
-    private val rectPaint = Paint().apply {
+    private val nodeRectFPaint = Paint().apply {
     }
 
     private val textPaint = Paint().apply {
@@ -114,7 +116,7 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             distanceX: Float,
             distanceY: Float
         ): Boolean {
-            drawMatrix.postTranslate(-distanceX, -distanceY)
+            projMat.postTranslate(-distanceX, -distanceY)
             invalidate()
             return true
         }
@@ -129,7 +131,7 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScale(detector: ScaleGestureDetector): Boolean {
                 val scale = detector.scaleFactor
-                drawMatrix.postScale(
+                projMat.postScale(
                     scale,
                     scale,
                     detector.focusX,
@@ -147,15 +149,15 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         return true
     }
 
-    private val bounds = RectF()
-
     private var root: RuleTreeNode? = DebugTree.root
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        treePath.computeBounds(treeBounds, true)
+
         val widthMode = MeasureSpec.getMode(widthMeasureSpec)
         val widthSize = MeasureSpec.getSize(widthMeasureSpec)
 
-        val desiredWidth = 400
+        val desiredWidth = treeBounds.width().roundToInt()
         val finalWidth = when (widthMode) {
             MeasureSpec.EXACTLY -> widthSize
             MeasureSpec.AT_MOST -> minOf(desiredWidth, widthSize)
@@ -167,7 +169,7 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         val heightMode = MeasureSpec.getMode(heightMeasureSpec)
         val heightSize = MeasureSpec.getSize(heightMeasureSpec)
 
-        val desiredHeight = 400
+        val desiredHeight = treeBounds.height().roundToInt()
         val finalHeight = when (heightMode) {
             MeasureSpec.EXACTLY -> heightSize
             MeasureSpec.AT_MOST -> minOf(desiredHeight, heightSize)
@@ -178,6 +180,7 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         setMeasuredDimension(finalWidth, finalHeight)
     }
 
+    private val colorMaskProjMat = Matrix()
     private var colorMask: Bitmap? = null
     private var colorMaskCanvas: Canvas? = null
     private var colorMaskShader: BitmapShader? = null
@@ -196,101 +199,86 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         }
     }
 
-    private val occupiedRows = hashSetOf<Int>()
-
-    private val inverseMatrix = Matrix()
-
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        occupiedRows.clear()
-        firstWalk(root, 0f, 0f, 0)
-
-        path.rewind()
-        secondWalk(root, null, null, path)
-        path.close()
-
-        colorMaskCanvas?.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
-        colorMaskCanvas?.drawColor(Color.DKGRAY)
-
-        colorMaskCanvas?.withMatrix(drawMatrix) {
-            drawColors(root, this)
-        }
-        drawMatrix.invert(inverseMatrix)
-        colorMaskShader?.setLocalMatrix(inverseMatrix)
-
-        canvas.withMatrix(drawMatrix) {
-            pathPaint.setShader(colorMaskShader)
-            drawPath(path, pathPaint)
-
-            drawText(root, canvas)
-        }
-
+        prepareTree()
+        colorMaskCanvas?.applyColorBitmask()
+        canvas.drawTree()
     }
 
-    private fun secondWalk(node: RuleTreeNode?, prev: RuleTreeNode?, isLastBranch: Boolean?, path: Path) {
+    private val occupiedRows = hashSetOf<Int>()
+
+    private fun prepareTree() {
+        occupiedRows.clear()
+        measureTree(root, 0f, 0f, 0)
+
+        treePath.rewind()
+        buildTreePath(root, null, null, treePath)
+        treePath.close()
+    }
+
+    private fun Canvas.applyColorBitmask() {
+        drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+        drawColor(Color.DKGRAY)
+
+        withMatrix(projMat) {
+            buildColorBitmask(root, this)
+        }
+
+        projMat.invert(colorMaskProjMat)
+        colorMaskShader?.setLocalMatrix(colorMaskProjMat)
+    }
+
+    private fun Canvas.drawTree() {
+        withMatrix(projMat) {
+            treePathPaint.setShader(colorMaskShader)
+            drawPath(treePath, treePathPaint)
+
+            drawNodeLabels(root, this)
+        }
+    }
+
+    private fun buildColorBitmask(node: RuleTreeNode?, canvas: Canvas) {
         if (node == null) {
             return
         }
 
-        when (node) {
+        if (node !is If && node !is RuleTreeConditionNode && node !is ThanRoot && node !is ElseRoot) {
+            nodeRectFPaint.colorFilter = PorterDuffColorFilter(node.color, PorterDuff.Mode.SRC)
 
-            is If -> {
-                path.lineTo(node.x, node.y)
-                path.lineTo(node.x + node.width, node.y)
-                secondWalk(node.next, node, null, path)
-                path.lineTo(node.x, node.y + node.height)
-            }
-
-            is SimpleNode -> {
-                path.lineTo(node.x, node.y)
-                path.lineTo(node.x + node.width, node.y)
-                secondWalk(node.next, node, null, path)
-                if (node.next == null) {
-                    path.lineTo(node.x + node.width, node.y + node.height)
-                }
-                path.lineTo(node.x, node.y + node.height)
-            }
-
-            is RuleTreeConditionNode -> {
-                path.lineTo(node.x + node.width, node.y)
-                secondWalk(node.thenBranch, node, null, path)
-                val size = node.elseBranches.size
-                for (i in 0 until size) {
-                    val elseBranch = node.elseBranches[i]
-                    secondWalk(elseBranch, node, i == size - 1, path)
-                }
-                path.lineTo(node.x, node.y + node.height)
-            }
-
-            is ThanRoot -> {
-                path.lineTo(node.x + node.width, node.y)
-                secondWalk(node.next, node, null, path)
-                path.lineTo(node.x, node.y + node.height)
-            }
-
-            is ElseRoot -> {
-                path.lineTo(node.x, node.y)
-                path.lineTo(node.x + node.width, node.y)
-                secondWalk(node.next, node, isLastBranch, path)
-                if (isLastBranch ?: false) {
-                    prev?.let { parent ->
-
-                        val d = node.depth - parent.depth
-                        val k = 0.1f
-                        val scaleFactor = exp(-k * d)
-                        path.lineTo(parent.x + parent.width * (scaleFactor), node.y + node.height)
-                    }
-                } else {
-                    path.lineTo(node.x, node.y + node.height)
-                }
-            }
+            nodeRectF.set(node.x - 0.5f, node.y - 0.5f, node.x + node.width + 0.5f, node.y + node.height + 0.5f)
+            canvas.drawRect(nodeRectF, nodeRectFPaint)
 
         }
 
+        when (node) {
+            is If -> {
+                buildColorBitmask(node.next, canvas)
+            }
+
+            is SimpleNode -> {
+                buildColorBitmask(node.next, canvas)
+            }
+
+            is ElseRoot -> {
+                buildColorBitmask(node.next, canvas)
+            }
+
+            is ThanRoot -> {
+                buildColorBitmask(node.next, canvas)
+            }
+
+            is RuleTreeConditionNode -> {
+                buildColorBitmask(node.thenBranch, canvas)
+                for (elseBranch in node.elseBranches) {
+                    buildColorBitmask(elseBranch, canvas)
+                }
+            }
+        }
     }
 
-    private fun firstWalk(node: RuleTreeNode?, xOffset: Float, yOffset: Float, row: Int) {
+    private fun measureTree(node: RuleTreeNode?, xOffset: Float, yOffset: Float, row: Int) {
         occupiedRows.add(row)
 
         if (node == null) return
@@ -312,38 +300,98 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
 
         when (node) {
             is If -> {
-                firstWalk(node.next, xOffset + width, yOffset, row)
+                measureTree(node.next, xOffset + width, yOffset, row)
             }
 
             is SimpleNode -> {
-                firstWalk(node.next, xOffset + width, yOffset, row)
+                measureTree(node.next, xOffset + width, yOffset, row)
             }
 
             is RuleTreeConditionNode -> {
-                firstWalk(node.thenBranch, xOffset + width, yOffset, row)
+                measureTree(node.thenBranch, xOffset + width, yOffset, row)
 
                 for (elseBranch in node.elseBranches) {
                     var nextRow = row
                     while (occupiedRows.contains(nextRow)) {
                         nextRow++
                     }
-                    firstWalk(elseBranch, xOffset + width, (VERTICAL_GAP + bounds.height()) * nextRow, nextRow)
+                    measureTree(elseBranch, xOffset + width, (VERTICAL_GAP + height) * nextRow, nextRow)
                 }
 
             }
 
             is ThanRoot -> {
-                firstWalk(node.next, xOffset + width, yOffset, row)
+                measureTree(node.next, xOffset + width, yOffset, row)
             }
 
             is ElseRoot -> {
-                firstWalk(node.next, xOffset + width, yOffset, row)
+                measureTree(node.next, xOffset + width, yOffset, row)
             }
         }
 
     }
 
-    private fun drawText(node: RuleTreeNode?, canvas: Canvas) {
+    private fun buildTreePath(node: RuleTreeNode?, prev: RuleTreeNode?, isLastBranch: Boolean?, path: Path) {
+        if (node == null) return
+
+        when (node) {
+
+            is If -> {
+                path.lineTo(node.x, node.y)
+                path.lineTo(node.x + node.width, node.y)
+                buildTreePath(node.next, node, null, path)
+                path.lineTo(node.x, node.y + node.height)
+            }
+
+            is SimpleNode -> {
+                path.lineTo(node.x, node.y)
+                path.lineTo(node.x + node.width, node.y)
+                buildTreePath(node.next, node, null, path)
+                if (node.next == null) {
+                    path.lineTo(node.x + node.width, node.y + node.height)
+                }
+                path.lineTo(node.x, node.y + node.height)
+            }
+
+            is RuleTreeConditionNode -> {
+                path.lineTo(node.x + node.width, node.y)
+                buildTreePath(node.thenBranch, node, null, path)
+                val size = node.elseBranches.size
+                for (i in 0 until size) {
+                    val elseBranch = node.elseBranches[i]
+                    buildTreePath(elseBranch, node, i == size - 1, path)
+                }
+                path.lineTo(node.x, node.y + node.height)
+            }
+
+            is ThanRoot -> {
+                path.lineTo(node.x + node.width, node.y)
+                buildTreePath(node.next, node, null, path)
+                path.lineTo(node.x, node.y + node.height)
+            }
+
+            is ElseRoot -> {
+                path.lineTo(node.x, node.y)
+                path.lineTo(node.x + node.width, node.y)
+                buildTreePath(node.next, node, isLastBranch, path)
+                if (isLastBranch ?: false) {
+                    prev?.let { parent ->
+
+                        val d = node.depth - parent.depth
+                        val k = 0.1f
+                        val scaleFactor = exp(-k * d)
+                        path.lineTo(parent.x + parent.width * (scaleFactor), node.y + node.height)
+                    }
+                } else {
+                    path.lineTo(node.x, node.y + node.height)
+                }
+            }
+
+        }
+
+    }
+
+    private fun drawNodeLabels(node: RuleTreeNode?, canvas: Canvas) {
         if (node == null) {
             return
         }
@@ -365,64 +413,25 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
 
         when (node) {
             is If -> {
-                drawText(node.next, canvas)
+                drawNodeLabels(node.next, canvas)
             }
 
             is SimpleNode -> {
-                drawText(node.next, canvas)
+                drawNodeLabels(node.next, canvas)
             }
 
             is ElseRoot -> {
-                drawText(node.next, canvas)
+                drawNodeLabels(node.next, canvas)
             }
 
             is ThanRoot -> {
-                drawText(node.next, canvas)
+                drawNodeLabels(node.next, canvas)
             }
 
             is RuleTreeConditionNode -> {
-                drawText(node.thenBranch, canvas)
+                drawNodeLabels(node.thenBranch, canvas)
                 for (elseBranch in node.elseBranches) {
-                    drawText(elseBranch, canvas)
-                }
-            }
-        }
-    }
-
-    private fun drawColors(node: RuleTreeNode?, canvas: Canvas) {
-        if (node == null) {
-            return
-        }
-
-        if (node !is If && node !is RuleTreeConditionNode && node !is ThanRoot && node !is ElseRoot) {
-            rectPaint.colorFilter = PorterDuffColorFilter(node.color, PorterDuff.Mode.SRC)
-
-            rectF.set(node.x - 0.5f, node.y - 0.5f, node.x + node.width + 0.5f, node.y + node.height + 0.5f)
-            canvas.drawRect(rectF, rectPaint)
-
-        }
-
-        when (node) {
-            is If -> {
-                drawColors(node.next, canvas)
-            }
-
-            is SimpleNode -> {
-                drawColors(node.next, canvas)
-            }
-
-            is ElseRoot -> {
-                drawColors(node.next, canvas)
-            }
-
-            is ThanRoot -> {
-                drawColors(node.next, canvas)
-            }
-
-            is RuleTreeConditionNode -> {
-                drawColors(node.thenBranch, canvas)
-                for (elseBranch in node.elseBranches) {
-                    drawColors(elseBranch, canvas)
+                    drawNodeLabels(elseBranch, canvas)
                 }
             }
         }
