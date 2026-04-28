@@ -23,7 +23,7 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
         private val COLUMNS: Int = STATES_NUMBER / ROWS
     }
 
-    private var rippleColor: Int = Color.WHITE
+    private var rippleColor: Int = Color.DKGRAY
     private val gap = context.resources.getDimensionPixelSize(com.calmperson.cellular_field_fragment.R.dimen.cell_state_picker_item_gap)
     private val itemHeight = context.resources.getDimensionPixelSize(R.dimen.clickable_item_default_size)
     private val itemWidth = context.resources.getDimensionPixelSize(R.dimen.clickable_item_default_size)
@@ -152,7 +152,6 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-
         val currentIndex = findItemAt(event.x, event.y)
         if (currentIndex != pressedItemIndex || currentIndex == null) {
             resetRippleState()
@@ -161,9 +160,10 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
 
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
-                pressedItemIndex = findItemAt(event.x, event.y)
-                if (pressedItemIndex != null) {
-                    startRippleAnimation(items[pressedItemIndex!!])
+                pressedItemIndex = currentIndex
+                if (currentIndex != null) {
+                    val item = items[currentIndex]
+                    startRippleAnimation(item)
                 }
                 return true
             }
