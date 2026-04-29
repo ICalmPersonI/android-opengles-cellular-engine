@@ -1,6 +1,5 @@
 package com.calmperson.rule_builder_fragment
 
-import DebugTree
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -12,11 +11,11 @@ import android.graphics.CornerPathEffect
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PointF
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.Typeface
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.GestureDetector
@@ -27,118 +26,23 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withMatrix
-import java.util.UUID
-import kotlin.math.exp
+import com.calmperson.rule.Rule
+import com.calmperson.rule.RuleBuilder
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
+import com.calmperson.rule_builder_fragment.RuleTreeUtils.screenToWorld
+import com.calmperson.rule_builder_fragment.RuleTreeUtils.getDistanceScaling
+import com.calmperson.rule_builder_fragment.RuleTreeUtils.findNodeAt
 
-sealed class RuleTreeNode(
-    val id: String = UUID.randomUUID().toString(),
-    val next: RuleTreeNode? = null,
-    val text: String,
-    val textSize: Float = 14f,
-    val typeface: Typeface = Typeface.DEFAULT,
-    var x: Float = 0f,
-    var y: Float = 0f,
-    var centerX: Float = 0f,
-    var centerY: Float = 0f,
-    var paddingStart: Float = 14f,
-    var paddingEnd: Float = 14f,
-    var paddingTop: Float = 14f,
-    var paddingBottom: Float = 14f,
-    var width: Float = 0f,
-    var height: Float = 0f,
-    val color: Int,
-    var depth: Int,
-    var rippleProgress: Float = 0f,
-    var bounds: FloatArray = floatArrayOf()
-) {
+class RuleTree @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : View(context, attrs) {
 
-    override fun equals(other: Any?): Boolean {
-        if (other !is RuleTreeNode) return false
-        return other.id == this.id
-    }
-
-    override fun hashCode(): Int {
-        var result = textSize.hashCode()
-        result = 31 * result + x.hashCode()
-        result = 31 * result + y.hashCode()
-        result = 31 * result + centerX.hashCode()
-        result = 31 * result + centerY.hashCode()
-        result = 31 * result + paddingStart.hashCode()
-        result = 31 * result + paddingEnd.hashCode()
-        result = 31 * result + paddingTop.hashCode()
-        result = 31 * result + paddingBottom.hashCode()
-        result = 31 * result + width.hashCode()
-        result = 31 * result + height.hashCode()
-        result = 31 * result + color
-        result = 31 * result + depth
-        result = 31 * result + rippleProgress.hashCode()
-        result = 31 * result + id.hashCode()
-        result = 31 * result + (next?.hashCode() ?: 0)
-        result = 31 * result + text.hashCode()
-        result = 31 * result + typeface.hashCode()
-        return result
-    }
-
-}
-
-class RuleTreeConditionNode(
-    text: String,
-    val thenBranch: ThanRoot,
-    var elseBranches: Array<ElseRoot>,
-    color: Int = Color.BLACK,
-) : RuleTreeNode(
-    text = text,
-    color = color,
-    depth = 0
-) {
-}
-
-class If(
-    next: RuleTreeNode? = null
-) : RuleTreeNode(
-    text = "if",
-    color = Color.BLACK,
-    depth = 0,
-    next = next
-)
-
-class ThanRoot(
-    next: RuleTreeNode? = null
-) : RuleTreeNode(
-    text = "than",
-    color = Color.BLACK,
-    depth = 0,
-    next = next
-)
-
-class ElseRoot(
-    next: RuleTreeNode? = null
-) : RuleTreeNode(
-    text = "else",
-    color = Color.BLACK,
-    depth = 0,
-    next = next
-)
-
-class SimpleNode(
-    text: String, next: RuleTreeNode? = null,
-    color: Int = Color.BLACK,
-) : RuleTreeNode(
-    text = text,
-    color = color,
-    depth = 0,
-    next = next
-)
-
-class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
-
-    companion object {
-        private const val VERTICAL_GAP = 24f
-    }
+    private var verticalGap = 24f
 
     private var rippleColor: Int = Color.DKGRAY
+    private var backgroundColor: Int = Color.GRAY
 
     private val treeBounds = RectF()
     private val treePath = Path()
@@ -158,7 +62,42 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     private val textPaint = Paint().apply {
         isAntiAlias = true
     }
-    private var root: RuleTreeNode? = DebugTree.root
+
+    private var root: RuleTreeNode? = RuleBuilder.countNeighbors().plusSelf().isIn(
+        array = byteArrayOf(0, 1, 2, 3, 5),
+        thenBranch = RuleBuilder.withSelf().shl(1).or(0),
+        elseBranch = RuleBuilder.countNeighbors().plusSelf().isIn(
+            array = byteArrayOf(4, 6, 7, 8, 9),
+            thenBranch = RuleBuilder.withSelf().shl(1).or(1),
+            elseBranch = RuleBuilder.returns(1)
+        )
+    ).build(name = "Vote").parse(context)
+
+    /*
+    private var root: RuleTreeNode? = RuleBuilder.withSelf().and(1).isEquals(
+        arg = 1,
+        thenBranch = RuleBuilder.countNeighbors().isIn(
+            array = byteArrayOf(2, 3),
+            thenBranch = RuleBuilder.returns(1),
+            elseBranch = RuleBuilder.returns(0)
+        ),
+        elseBranch = RuleBuilder.withSelf().and(1).isEquals(
+            arg = 0,
+            thenBranch = RuleBuilder.countNeighbors().isEquals(
+                arg = 3,
+                thenBranch = RuleBuilder.returns(1),
+                elseBranch = RuleBuilder.returns(0)
+            ),
+            elseBranch = RuleBuilder.returns(0)
+        )
+    ).build(name = "GameOfLife").parse(context)
+
+     */
+
+    fun parse(rule: Rule) {
+        this.root = rule.parse(context)
+        invalidate()
+    }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -237,7 +176,7 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
 
     private fun Canvas.applyColorBitmask() {
         drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
-        drawColor(Color.CYAN)
+        drawColor(backgroundColor)
 
         // Apply projection matrix to the Canvas.
         // screen = projMat * local
@@ -290,10 +229,10 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
                 nodeRectFPaint.colorFilter = null
                 nodeRectFPaint.color = rippleColor
 
-                val radius = node.width * node.rippleProgress
+                val radius = max(nodeRectF.width(), nodeRectF.height()) * node.rippleProgress
                 canvas.drawCircle(
-                    node.centerX,
-                    node.centerY,
+                    pressedPoint?.x ?: nodeRectF.centerX(),
+                    pressedPoint?.y ?: nodeRectF.centerY(),
                     radius,
                     nodeRectFPaint
                 )
@@ -301,15 +240,24 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         }
 
 
-        if (node is RuleTreeConditionNode) {
+        if (node is If) {
             val bounds = node.bounds
 
-            val left = bounds[0] - 0.5f
-            val top = bounds[1] - 0.5f
-            val right = bounds[bounds.size - 8] + 0.5f
-            val bottom = bounds[bounds.size - 7] + 0.5f
-            nodeRectF.set(left, top, right, bottom)
+            var left = Float.MAX_VALUE
+            var top = Float.MAX_VALUE
+            var right = Float.MIN_VALUE
+            var bottom = Float.MIN_VALUE
 
+            for (i in 0 until bounds.size - 1 step 2) {
+                val x = bounds[i]
+                val y = bounds[i + 1]
+                left = min(left, x)
+                top = min(top, y)
+                right = max(right, x)
+                bottom = max(bottom, y)
+            }
+
+            nodeRectF.set(left - 0.5f, top - 0.5f, right + 0.5f, bottom + 0.5f)
 
             canvas.withClip(nodeRectF) {
                 nodeRectFPaint.colorFilter = null
@@ -317,8 +265,8 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
 
                 val radius = max(nodeRectF.width(), nodeRectF.height()) * node.rippleProgress
                 canvas.drawCircle(
-                    nodeRectF.centerX(),
-                    nodeRectF.centerY(),
+                    pressedPoint?.x ?: nodeRectF.centerX(),
+                    pressedPoint?.y ?: nodeRectF.centerY(),
                     radius,
                     nodeRectFPaint
                 )
@@ -340,7 +288,13 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         }
     }
 
-    private fun measureTree(node: RuleTreeNode?, xOffset: Float, yOffset: Float, row: Int, occupiedRows: HashSet<Int>) {
+    private fun measureTree(
+        node: RuleTreeNode?,
+        xOffset: Float,
+        yOffset: Float,
+        row: Int,
+        occupiedRows: HashSet<Int>
+    ) {
         occupiedRows.add(row)
 
         if (node == null) return
@@ -355,8 +309,8 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         val textWidth = textPaint.measureText(node.text)
         val textHeight = fm.descent - fm.ascent
 
-        node.width  = node.paddingStart + node.paddingEnd    + textWidth
-        node.height = node.paddingTop   + node.paddingBottom + textHeight
+        node.width = node.paddingStart + node.paddingEnd + textWidth
+        node.height = node.paddingTop + node.paddingBottom + textHeight
 
         node.centerX = node.x + node.width / 2f
         node.centerY = node.y + node.height / 2f
@@ -373,7 +327,14 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
                     while (occupiedRows.contains(nextRow)) {
                         nextRow++
                     }
-                    measureTree(elseBranch, xOffset + node.width, (VERTICAL_GAP + node.height) * nextRow, nextRow, occupiedRows)
+
+                    measureTree(
+                        node = elseBranch,
+                        xOffset = xOffset + node.width,
+                        yOffset = (verticalGap + node.height) * nextRow,
+                        row = nextRow,
+                        occupiedRows = occupiedRows
+                    )
                 }
 
             }
@@ -383,77 +344,74 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             }
         }
 
-        node.bounds = node.computeBounds()
+        node.computeBounds()
     }
 
-    private fun RuleTreeNode.computeBounds(): FloatArray {
-        val node = this
-        if (node is RuleTreeConditionNode) {
-            val elseBranchesCount = node.elseBranches.size
+    private fun RuleTreeNode.computeBounds() = if (this is If) {
+        val thenBranch = condition.thenBranch
+        val elseBranches = condition.elseBranches
+        val elseBranchesCount = elseBranches.size
 
-            val bounds = FloatArray(8 + 8 * elseBranchesCount + 6)
+        bounds[0] = x
+        bounds[1] = y
 
-            bounds[0] = node.x
-            bounds[1] = node.y
+        bounds[2] = thenBranch.x + thenBranch.width
+        bounds[3] = thenBranch.y
 
-            bounds[2] = node.thenBranch.x + node.thenBranch.width
-            bounds[3] = node.thenBranch.y
+        bounds[4] = thenBranch.x + thenBranch.width
+        bounds[5] = thenBranch.y + thenBranch.height
 
-            bounds[4] = node.thenBranch.x + node.thenBranch.width
-            bounds[5] = node.thenBranch.y + node.thenBranch.height
+        bounds[6] = thenBranch.x
+        bounds[7] = thenBranch.y + thenBranch.height
 
-            bounds[6] = node.thenBranch.x
-            bounds[7] = node.thenBranch.y + node.thenBranch.height
+        for (i in 0 until elseBranchesCount) {
+            val elseBranch = elseBranches[i]
+            val base = 8 + i * 8
 
-            for (i in 0 until elseBranchesCount) {
-                val elseBranch = node.elseBranches[i]
-                val base = 8 + i * 8
+            bounds[base] = elseBranch.x
+            bounds[base + 1] = elseBranch.y
 
-                bounds[base]     = elseBranch.x
-                bounds[base + 1] = elseBranch.y
+            bounds[base + 2] = elseBranch.x + elseBranch.width
+            bounds[base + 3] = elseBranch.y
 
-                bounds[base + 2] = elseBranch.x + elseBranch.width
-                bounds[base + 3] = elseBranch.y
+            bounds[base + 4] = elseBranch.x + elseBranch.width
+            bounds[base + 5] = elseBranch.y + elseBranch.height
 
-                bounds[base + 4] = elseBranch.x + elseBranch.width
-                bounds[base + 5] = elseBranch.y + elseBranch.height
-
-                bounds[base + 6] = elseBranch.x
-                bounds[base + 7] = elseBranch.y + elseBranch.height
-            }
-
-            val lastBranch = node.elseBranches.last()
-            val scaleFactor = getDistanceScaling(node, lastBranch)
-
-            val base = 8 + elseBranchesCount * 8
-            bounds[base] = node.x + node.width * (scaleFactor)
-            bounds[base + 1] = lastBranch.y + lastBranch.height
-
-            bounds[base + 2] = node.x
-            bounds[base + 3] = node.y + node.height
-
-            bounds[base + 4] = node.x
-            bounds[base + 5] = node.y
-
-            return bounds
+            bounds[base + 6] = elseBranch.x
+            bounds[base + 7] = elseBranch.y + elseBranch.height
         }
 
-        val bounds  = FloatArray(8)
+        val lastBranch = elseBranches.last()
+        val scaleFactor = condition.getDistanceScaling(to = lastBranch)
 
-        bounds[0] = node.x
-        bounds[1] = node.y
+        val base = 8 + elseBranchesCount * 8
+        bounds[base] = condition.x + condition.width * (scaleFactor)
+        bounds[base + 1] = lastBranch.y + lastBranch.height
 
-        bounds[2] = node.x + node.width
-        bounds[3] = node.y
+        bounds[base + 2] = condition.x
+        bounds[base + 3] = condition.y + condition.height
 
-        bounds[4] = node.x + node.width
-        bounds[5] = node.y + node.height
+        bounds[base + 4] = x
+        bounds[base + 5] = y + height
 
-        bounds[6] = node.x
-        bounds[7] = node.y + node.height
+        bounds[base + 6] = x
+        bounds[base + 7] = y
 
-        return bounds
+    } else {
+
+        bounds[0] = x
+        bounds[1] = y
+
+        bounds[2] = x + width
+        bounds[3] = y
+
+        bounds[4] = x + width
+        bounds[5] = y + height
+
+        bounds[6] = x
+        bounds[7] = y + height
     }
+
 
     private fun buildTreePath(node: RuleTreeNode?, path: Path) {
         if (node == null) return
@@ -462,44 +420,40 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
 
         when (node) {
 
-            is RuleTreeConditionNode -> {
-                buildTreePath(node.thenBranch, path)
+            is If -> {
+                val condition = node.condition
+                buildTreePath(condition.thenBranch, path)
 
-                val size = node.elseBranches.size
+                val size = condition.elseBranches.size
                 for (i in 0 until size) {
-                    val elseBranch = node.elseBranches[i]
+                    val elseBranch = condition.elseBranches[i]
 
                     buildTreePath(elseBranch, path)
                 }
 
-                val lastBranch = node.elseBranches.last()
-                val scaleFactor = getDistanceScaling(node, lastBranch)
-                path.lineTo(node.x + node.width * (scaleFactor), lastBranch.y + lastBranch.height)
+                val lastBranch = condition.elseBranches.last()
+                val scaleFactor = condition.getDistanceScaling(to = lastBranch)
+                path.lineTo(condition.x + condition.width * (scaleFactor), lastBranch.y + lastBranch.height)
             }
 
             else -> {
                 path.lineTo(node.x + node.width, node.y)
 
                 buildTreePath(node.next, path)
-
-                path.lineTo(node.x + node.width, node.y + node.height)
-                path.lineTo(node.x, node.y + node.height)
             }
 
         }
-    }
 
-    private fun getDistanceScaling(parent: RuleTreeNode, node: RuleTreeNode): Float {
-        val d = node.depth - parent.depth
-        val k = 0.1f
-        return exp(-k * d)
+        path.lineTo(node.x + node.width, node.y + node.height)
+        path.lineTo(node.x, node.y + node.height)
     }
 
     private fun drawNodeLabels(node: RuleTreeNode?, canvas: Canvas) {
         if (node == null) return
 
         val isDark = ColorUtils.calculateLuminance(node.color) < 0.5
-        textPaint.color = if (!isDark || node.color == Color.TRANSPARENT) Color.BLACK else Color.WHITE
+        textPaint.color =
+            if (!isDark || node.color == Color.TRANSPARENT) Color.BLACK else Color.WHITE
 
         textPaint.textSize = node.textSize
         textPaint.typeface = node.typeface
@@ -561,6 +515,7 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     )
 
     private var pressedNode: RuleTreeNode? = null
+    private var pressedPoint: PointF? = null
     private var rippleAnimator: ValueAnimator? = null
 
     @SuppressLint("ClickableViewAccessibility")
@@ -568,15 +523,10 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         scaleDetector.onTouchEvent(event)
         gestureDetector.onTouchEvent(event)
 
-        val pts = floatArrayOf(event.x, event.y)
-
-        val inverse = Matrix()
-        val currentNode = if (projMat.invert(inverse)) {
-            inverse.mapPoints(pts)
-            val worldX = pts[0]
-            val worldY = pts[1]
-            findNodeAt(root, worldX, worldY)
-        } else null
+        pressedPoint = projMat.screenToWorld(event.x, event.y)
+        val currentNode = pressedPoint?.let { point ->
+            findNodeAt(root, point.x, point.y)
+        }
 
         if (currentNode != pressedNode || currentNode == null) {
             resetRippleState()
@@ -667,47 +617,5 @@ class RuleTree @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         invalidate()
     }
 
-    private fun findNodeAt(node: RuleTreeNode?, x: Float, y: Float): RuleTreeNode? {
-        if (node == null) return null
-
-        if (isPointInPolygon(x, y, node.bounds)) return node
-
-        if (node is RuleTreeConditionNode) {
-            val then = findNodeAt(node.thenBranch, x, y)
-            if (then != null) return then
-            for (branch in node.elseBranches) {
-                val `else` = findNodeAt(branch.next, x, y)
-                if (`else`!= null) return `else`
-            }
-        }
-
-        return findNodeAt(node.next, x, y)
-    }
-
-    /**
-     * Determines if a point (x, y) is inside a polygon using the Ray Casting algorithm.
-     *
-     * It counts the number of times a horizontal ray starting from the point
-     * intersects the polygon's edges. An odd number of intersections indicates
-     * the point is inside the polygon (Jordan Curve Theorem).
-     *
-     * @param vertices Flat array of coordinates in [x0, y0, x1, y1, ...] format.
-     * @return True if the point is contained within the polygon.
-     */
-    private fun isPointInPolygon(x: Float, y: Float, vertices: FloatArray): Boolean {
-        var intersectCount = 0
-        val count = vertices.size / 2
-        for (i in 0 until count) {
-            val x1 = vertices[i * 2]
-            val y1 = vertices[i * 2 + 1]
-            val x2 = vertices[((i + 1) % count) * 2]
-            val y2 = vertices[((i + 1) % count) * 2 + 1]
-
-            if ((y1 > y) != (y2 > y) && (x < (x2 - x1) * (y - y1) / (y2 - y1) + x1)) {
-                intersectCount++
-            }
-        }
-        return intersectCount % 2 != 0
-    }
 
 }

@@ -45,6 +45,31 @@
     <string name="delete_simulation">Delete Simulation</string>
     <string name="delete_simulation_message">
     Are you sure you want to delete %s? This action is irreversible.
-</string>
+    </string>
+
+    <string name="begin_condition_node">if</string>
+    <string name="then_branch">then</string>
+    <string name="else_branch">else</string>
+
+    <string name="cond_is_in">is in %1$s</string>
+    <string name="cond_equals">equals %1$d</string>
+
+    <string name="op_with_self">with self</string>
+    <string name="op_count_neighbors">count neighbors</string>
+    <string name="op_sum_neighbors">sum neighbors</string>
+    <string name="op_plus_self">add self</string>
+
+    <string name="op_returns">return %1$d</string>
+
+    <string name="op_and">and with %1$d</string>
+    <string name="op_or">or with %1$d</string>
+    <string name="op_xor">xor with %1$d</string>
+
+    <string name="op_shr">shift right by %1$d</string>
+    <string name="op_shl">shift left by %1$d</string>
+
+    <string name="op_not">invert bits</string>
+
+    <string name="op_unknown">null</string>
 
 </resources>
