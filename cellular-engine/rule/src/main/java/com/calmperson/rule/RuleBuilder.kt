@@ -44,12 +44,12 @@ class RuleBuilder {
     fun isIn(
         array: ByteArray,
         thenBranch: RuleBuilder,
-        elseBranch: RuleBuilder?,
+        elseBranch: RuleBuilder,
     ): RuleBuilder {
         curr.next = IsIn(
             arr = array,
             thenBranch = thenBranch.root,
-            elseBranch = elseBranch?.root
+            elseBranch = elseBranch.root
         )
         curr = curr.next!!
         return this
@@ -58,12 +58,12 @@ class RuleBuilder {
     fun isEquals(
         arg: Byte,
         thenBranch: RuleBuilder,
-        elseBranch: RuleBuilder?
+        elseBranch: RuleBuilder
     ): RuleBuilder {
         curr.next = Equals(
             arg = arg,
             thenBranch = thenBranch.root,
-            elseBranch = elseBranch?.root
+            elseBranch = elseBranch.root
         )
         curr = curr.next!!
         return this

@@ -31,10 +31,8 @@ internal object RuleTreeUtils {
         if (node is RuleTreeConditionNode) {
             val then = findNodeAt(node.body.thenBranch, x, y)
             if (then != null) return then
-            for (branch in node.body.elseBranches) {
-                val `else` = findNodeAt(branch.next, x, y)
-                if (`else` != null) return `else`
-            }
+            val `else` = findNodeAt(node.body.elseBranch, x, y)
+            if (`else` != null) return `else`
         }
 
         return findNodeAt(node.next, x, y)

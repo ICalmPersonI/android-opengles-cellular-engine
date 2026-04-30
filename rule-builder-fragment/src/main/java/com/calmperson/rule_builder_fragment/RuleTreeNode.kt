@@ -3,6 +3,7 @@ package com.calmperson.rule_builder_fragment
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import com.calmperson.rule.And
 import com.calmperson.rule.ConditionNode
 import com.calmperson.rule.CountNeighbors
@@ -29,6 +30,7 @@ sealed class RuleTreeNode(
     val text: String,
     val textSize: Float = 14f,
     val typeface: Typeface = Typeface.DEFAULT,
+    var drawable: Drawable? = null,
     var x: Float = 0f,
     var y: Float = 0f,
     var centerX: Float = 0f,
@@ -86,13 +88,13 @@ class RuleTreeConditionNode(
     next = body
 ) {
 
-    override val bounds: FloatArray = FloatArray(10 + 8 * body.elseBranches.size + 6)
+    override val bounds: FloatArray = FloatArray(10 + 8 + 6)
 
     class Body(
         id: UUID,
         text: String,
         val thenBranch: ThanBranchRoot,
-        var elseBranches: Array<ElseBranchRoot>,
+        val elseBranch: ElseBranchRoot
     ) : RuleTreeNode(
         id = id,
         text = text
@@ -109,7 +111,7 @@ class RuleTreeConditionNode(
     class ElseBranchRoot(
         id: UUID,
         text: String,
-        next: RuleTreeNode
+        next: RuleTreeNode?
     ) : RuleTreeNode(
         id = id,
         text = text,
@@ -130,10 +132,15 @@ class RuleTreeActionNode(
     next = next
 )
 
+class RuleTreeTail() : RuleTreeNode(
+    id = UUID.randomUUID(),
+    text = "+"
+)
+
 fun Rule.parse(context: Context): RuleTreeNode? {
 
     fun Node?.parse(context: Context): RuleTreeNode? {
-        if (this == null) return null
+        if (this == null) return RuleTreeTail()
 
         if (this is ConditionNode) {
             return when (this) {
@@ -148,15 +155,11 @@ fun Rule.parse(context: Context): RuleTreeNode? {
                             next = thenBranch.parse(context),
                             text = context.resources.getString(R.string.then_branch)
                         ),
-                        elseBranches = elseBranch?.parse(context)?.let {
-                            arrayOf(
-                                RuleTreeConditionNode.ElseBranchRoot(
-                                    id = this.id,
-                                    next = it,
-                                    text = context.resources.getString(R.string.else_branch)
-                                )
-                            )
-                        } ?: emptyArray()
+                        elseBranch = RuleTreeConditionNode.ElseBranchRoot(
+                            id = this.id,
+                            next = elseBranch.parse(context),
+                            text = context.resources.getString(R.string.else_branch)
+                        )
                     )
                 )
 
@@ -171,15 +174,11 @@ fun Rule.parse(context: Context): RuleTreeNode? {
                             next = thenBranch.parse(context),
                             text = context.resources.getString(R.string.then_branch)
                         ),
-                        elseBranches = elseBranch?.parse(context)?.let {
-                            arrayOf(
-                                RuleTreeConditionNode.ElseBranchRoot(
-                                    id = this.id,
-                                    next = it,
-                                    text = context.resources.getString(R.string.else_branch)
-                                )
-                            )
-                        } ?: emptyArray()
+                        elseBranch = RuleTreeConditionNode.ElseBranchRoot(
+                            id = this.id,
+                            next = elseBranch.parse(context),
+                            text = context.resources.getString(R.string.else_branch)
+                        )
                     )
                 )
 
