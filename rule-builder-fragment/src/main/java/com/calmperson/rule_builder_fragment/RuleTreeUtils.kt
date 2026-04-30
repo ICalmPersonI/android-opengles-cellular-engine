@@ -29,9 +29,9 @@ internal object RuleTreeUtils {
         if (isPointInPolygon(x, y, node.bounds)) return node
 
         if (node is RuleTreeConditionNode) {
-            val then = findNodeAt(node.thenBranch, x, y)
+            val then = findNodeAt(node.body.thenBranch, x, y)
             if (then != null) return then
-            for (branch in node.elseBranches) {
+            for (branch in node.body.elseBranches) {
                 val `else` = findNodeAt(branch.next, x, y)
                 if (`else` != null) return `else`
             }

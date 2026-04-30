@@ -24,7 +24,7 @@ import kotlin.random.Random
 import com.calmperson.resources.R
 
 sealed class RuleTreeNode(
-    val id: String = UUID.randomUUID().toString(),
+    val id: UUID,
     val next: RuleTreeNode? = null,
     val text: String,
     val textSize: Float = 14f,
@@ -75,54 +75,58 @@ sealed class RuleTreeNode(
 
 }
 
-class RuleTreeConditionNode(
-    text: String,
-    val thenBranch: Than,
-    var elseBranches: Array<Else>,
-) : RuleTreeNode(
-    text = text,
-    depth = 0
-)
 
-class If(
-    val condition: RuleTreeConditionNode,
-    text: String,
+class RuleTreeConditionNode(
+    id: UUID,
+    prefix: String,
+    val body: Body,
 ) : RuleTreeNode(
-    text = text,
-    color = Color.BLACK,
-    depth = 0,
-    next = condition
+    id = id,
+    text = prefix,
+    next = body
 ) {
-    override val bounds: FloatArray = FloatArray(10 + 8 * condition.elseBranches.size + 6)
+
+    override val bounds: FloatArray = FloatArray(10 + 8 * body.elseBranches.size + 6)
+
+    class Body(
+        id: UUID,
+        text: String,
+        val thenBranch: ThanBranchRoot,
+        var elseBranches: Array<ElseBranchRoot>,
+    ) : RuleTreeNode(
+        id = id,
+        text = text
+    )
+    class ThanBranchRoot(
+        id: UUID,
+        text: String,
+        next: RuleTreeNode?
+    ) : RuleTreeNode(
+        id = id,
+        text = text,
+        next = next
+    )
+    class ElseBranchRoot(
+        id: UUID,
+        text: String,
+        next: RuleTreeNode
+    ) : RuleTreeNode(
+        id = id,
+        text = text,
+        next = next
+    )
+
 }
 
-class Than(
-    next: RuleTreeNode? = null,
+class RuleTreeActionNode(
+    id: UUID,
     text: String,
+    color: Int,
+    next: RuleTreeNode?
 ) : RuleTreeNode(
-    text = text,
-    color = Color.BLACK,
-    depth = 0,
-    next = next
-)
-
-class Else(
-    next: RuleTreeNode? = null,
-    text: String
-) : RuleTreeNode(
-    text = text,
-    color = Color.BLACK,
-    depth = 0,
-    next = next
-)
-
-class SimpleNode(
-    text: String, next: RuleTreeNode? = null,
-    color: Int = Color.BLACK,
-) : RuleTreeNode(
+    id = id,
     text = text,
     color = color,
-    depth = 0,
     next = next
 )
 
@@ -133,29 +137,59 @@ fun Rule.parse(context: Context): RuleTreeNode? {
 
         if (this is ConditionNode) {
             return when (this) {
-                is IsIn -> If(
-                    condition = RuleTreeConditionNode(
+                is IsIn -> RuleTreeConditionNode(
+                    id = this.id,
+                    prefix = context.resources.getString(R.string.begin_condition_node),
+                    body = RuleTreeConditionNode.Body(
+                        id = this.id,
                         text = context.resources.getString(R.string.cond_is_in, arr.joinToString()),
-                        thenBranch = Than(next = thenBranch.parse(context), text = context.resources.getString(R.string.then_branch)),
-                        elseBranches = arrayOf(Else(next = elseBranch?.parse(context), text = context.resources.getString(R.string.else_branch)))
-                    ),
-                    text = context.resources.getString(R.string.begin_condition_node)
+                        thenBranch = RuleTreeConditionNode.ThanBranchRoot(
+                            id = this.id,
+                            next = thenBranch.parse(context),
+                            text = context.resources.getString(R.string.then_branch)
+                        ),
+                        elseBranches = elseBranch?.parse(context)?.let {
+                            arrayOf(
+                                RuleTreeConditionNode.ElseBranchRoot(
+                                    id = this.id,
+                                    next = it,
+                                    text = context.resources.getString(R.string.else_branch)
+                                )
+                            )
+                        } ?: emptyArray()
+                    )
                 )
 
-                is Equals -> If(
-                    condition = RuleTreeConditionNode(
+                is Equals -> RuleTreeConditionNode(
+                    id = this.id,
+                    prefix = context.resources.getString(R.string.begin_condition_node),
+                    body = RuleTreeConditionNode.Body(
+                        id = this.id,
                         text = context.resources.getString(R.string.cond_equals, arg),
-                        thenBranch = Than(next = thenBranch.parse(context), text = context.resources.getString(R.string.then_branch)),
-                        elseBranches = arrayOf(Else(next = elseBranch?.parse(context), text = context.resources.getString(R.string.else_branch)))
-                    ),
-                    text = context.resources.getString(R.string.begin_condition_node)
+                        thenBranch = RuleTreeConditionNode.ThanBranchRoot(
+                            id = this.id,
+                            next = thenBranch.parse(context),
+                            text = context.resources.getString(R.string.then_branch)
+                        ),
+                        elseBranches = elseBranch?.parse(context)?.let {
+                            arrayOf(
+                                RuleTreeConditionNode.ElseBranchRoot(
+                                    id = this.id,
+                                    next = it,
+                                    text = context.resources.getString(R.string.else_branch)
+                                )
+                            )
+                        } ?: emptyArray()
+                    )
                 )
 
                 else -> null
             }
         }
 
-        return SimpleNode(
+
+        return RuleTreeActionNode(
+            id = this.id,
             text = when (this) {
                 is WithSelf -> context.resources.getString(R.string.op_with_self)
                 is CountNeighbors -> context.resources.getString(R.string.op_count_neighbors)

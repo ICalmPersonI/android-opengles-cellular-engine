@@ -216,7 +216,7 @@ class RuleTree @JvmOverloads constructor(
     private fun buildColorBitmask(node: RuleTreeNode?, canvas: Canvas) {
         if (node == null) return
 
-        if (node is SimpleNode) {
+        if (node is RuleTreeActionNode) {
             nodeRectFPaint.colorFilter = PorterDuffColorFilter(node.color, PorterDuff.Mode.SRC)
 
             nodeRectF.set(
@@ -240,7 +240,7 @@ class RuleTree @JvmOverloads constructor(
         }
 
 
-        if (node is If) {
+        if (node is RuleTreeConditionNode) {
             val bounds = node.bounds
 
             var left = Float.MAX_VALUE
@@ -276,9 +276,9 @@ class RuleTree @JvmOverloads constructor(
 
         when (node) {
             is RuleTreeConditionNode -> {
-                buildColorBitmask(node.thenBranch, canvas)
-                for (elseBranch in node.elseBranches) {
-                    buildColorBitmask(elseBranch, canvas)
+                buildColorBitmask(node.body.thenBranch, canvas)
+                for (branch in node.body.elseBranches) {
+                    buildColorBitmask(branch.next, canvas)
                 }
             }
 
@@ -319,17 +319,17 @@ class RuleTree @JvmOverloads constructor(
 
 
         when (node) {
-            is RuleTreeConditionNode -> {
+            is RuleTreeConditionNode.Body -> {
                 measureTree(node.thenBranch, xOffset + node.width, yOffset, row, occupiedRows)
 
-                for (elseBranch in node.elseBranches) {
+                for (branch in node.elseBranches) {
                     var nextRow = row
                     while (occupiedRows.contains(nextRow)) {
                         nextRow++
                     }
 
                     measureTree(
-                        node = elseBranch,
+                        node = branch,
                         xOffset = xOffset + node.width,
                         yOffset = (verticalGap + node.height) * nextRow,
                         row = nextRow,
@@ -347,49 +347,47 @@ class RuleTree @JvmOverloads constructor(
         node.computeBounds()
     }
 
-    private fun RuleTreeNode.computeBounds() = if (this is If) {
-        val thenBranch = condition.thenBranch
-        val elseBranches = condition.elseBranches
-        val elseBranchesCount = elseBranches.size
+    private fun RuleTreeNode.computeBounds() = if (this is RuleTreeConditionNode) {
+        val elseBranchesCount = body.elseBranches.size
 
         bounds[0] = x
         bounds[1] = y
 
-        bounds[2] = thenBranch.x + thenBranch.width
-        bounds[3] = thenBranch.y
+        bounds[2] = body.thenBranch.x + body.thenBranch.width
+        bounds[3] = body.thenBranch.y
 
-        bounds[4] = thenBranch.x + thenBranch.width
-        bounds[5] = thenBranch.y + thenBranch.height
+        bounds[4] = body.thenBranch.x + body.thenBranch.width
+        bounds[5] = body.thenBranch.y + body.thenBranch.height
 
-        bounds[6] = thenBranch.x
-        bounds[7] = thenBranch.y + thenBranch.height
+        bounds[6] = body.thenBranch.x
+        bounds[7] = body.thenBranch.y + body.thenBranch.height
 
         for (i in 0 until elseBranchesCount) {
-            val elseBranch = elseBranches[i]
+            val branch = body.elseBranches[i]
             val base = 8 + i * 8
 
-            bounds[base] = elseBranch.x
-            bounds[base + 1] = elseBranch.y
+            bounds[base] = branch.x
+            bounds[base + 1] = branch.y
 
-            bounds[base + 2] = elseBranch.x + elseBranch.width
-            bounds[base + 3] = elseBranch.y
+            bounds[base + 2] = branch.x + branch.width
+            bounds[base + 3] = branch.y
 
-            bounds[base + 4] = elseBranch.x + elseBranch.width
-            bounds[base + 5] = elseBranch.y + elseBranch.height
+            bounds[base + 4] = branch.x + branch.width
+            bounds[base + 5] = branch.y + branch.height
 
-            bounds[base + 6] = elseBranch.x
-            bounds[base + 7] = elseBranch.y + elseBranch.height
+            bounds[base + 6] = branch.x
+            bounds[base + 7] = branch.y + branch.height
         }
 
-        val lastBranch = elseBranches.last()
-        val scaleFactor = condition.getDistanceScaling(to = lastBranch)
+        val lastBranch = body.elseBranches.last()
+        val scaleFactor = body.getDistanceScaling(to = lastBranch)
 
         val base = 8 + elseBranchesCount * 8
-        bounds[base] = condition.x + condition.width * (scaleFactor)
+        bounds[base] = body.x + body.width * (scaleFactor)
         bounds[base + 1] = lastBranch.y + lastBranch.height
 
-        bounds[base + 2] = condition.x
-        bounds[base + 3] = condition.y + condition.height
+        bounds[base + 2] = body.x
+        bounds[base + 3] = body.y + height
 
         bounds[base + 4] = x
         bounds[base + 5] = y + height
@@ -420,32 +418,34 @@ class RuleTree @JvmOverloads constructor(
 
         when (node) {
 
-            is If -> {
-                val condition = node.condition
-                buildTreePath(condition.thenBranch, path)
+            is RuleTreeConditionNode.Body -> {
+                buildTreePath(node.thenBranch, path)
 
-                val size = condition.elseBranches.size
+                val size = node.elseBranches.size
                 for (i in 0 until size) {
-                    val elseBranch = condition.elseBranches[i]
+                    val branch = node.elseBranches[i]
 
-                    buildTreePath(elseBranch, path)
+                    buildTreePath(branch, path)
                 }
 
-                val lastBranch = condition.elseBranches.last()
-                val scaleFactor = condition.getDistanceScaling(to = lastBranch)
-                path.lineTo(condition.x + condition.width * (scaleFactor), lastBranch.y + lastBranch.height)
+                val lastBranch = node.elseBranches.last()
+                val scaleFactor = node.getDistanceScaling(to = lastBranch)
+                path.lineTo(node.x + node.width * (scaleFactor), lastBranch.y + lastBranch.height)
             }
 
             else -> {
                 path.lineTo(node.x + node.width, node.y)
-
                 buildTreePath(node.next, path)
             }
 
         }
 
-        path.lineTo(node.x + node.width, node.y + node.height)
-        path.lineTo(node.x, node.y + node.height)
+        // Skip this part if the node is RuleTreeConditionNode.Body to avoid breaking the transition to the else branches.
+        if (node !is RuleTreeConditionNode.Body) {
+            path.lineTo(node.x + node.width, node.y + node.height)
+            path.lineTo(node.x, node.y + node.height)
+        }
+
     }
 
     private fun drawNodeLabels(node: RuleTreeNode?, canvas: Canvas) {
@@ -466,10 +466,10 @@ class RuleTree @JvmOverloads constructor(
 
         when (node) {
 
-            is RuleTreeConditionNode -> {
+            is RuleTreeConditionNode.Body -> {
                 drawNodeLabels(node.thenBranch, canvas)
-                for (elseBranch in node.elseBranches) {
-                    drawNodeLabels(elseBranch, canvas)
+                for (branch in node.elseBranches) {
+                    drawNodeLabels(branch, canvas)
                 }
             }
 
@@ -597,22 +597,22 @@ class RuleTree @JvmOverloads constructor(
         }
         rippleAnimator = null
 
-        fun helder(node: RuleTreeNode?) {
+        fun helper(node: RuleTreeNode?) {
             if (node == null) return
 
             node.rippleProgress = 0f
 
-            if (node is RuleTreeConditionNode) {
-                helder(node.thenBranch)
+            if (node is RuleTreeConditionNode.Body) {
+                helper(node.thenBranch)
                 for (branch in node.elseBranches) {
-                    helder(branch.next)
+                    helper(branch.next)
                 }
             }
 
-            helder(node.next)
+            helper(node.next)
         }
 
-        helder(root)
+        helper(root)
 
         invalidate()
     }
