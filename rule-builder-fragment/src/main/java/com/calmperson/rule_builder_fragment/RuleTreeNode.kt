@@ -22,6 +22,7 @@ import com.calmperson.rule.Xor
 import java.util.UUID
 import kotlin.random.Random
 import com.calmperson.resources.R
+import com.calmperson.rule_builder_fragment.RuleTreeUtils.getDistanceScaling
 
 class RuleTreeNodeMetrics(
     val paddingStart: Float,
@@ -36,8 +37,6 @@ sealed class RuleTreeNode(
     val id: UUID,
     val next: RuleTreeNode? = null,
     var depth: Int = 0,
-    val text: String = "",
-    @get:DrawableRes val drawableResId: Int? = null,
     val color: Int = Color.TRANSPARENT,
     var x: Float = 0f,
     var y: Float = 0f,
@@ -45,8 +44,10 @@ sealed class RuleTreeNode(
     var centerY: Float = 0f,
     var width: Float = 0f,
     var height: Float = 0f,
+    var scaleX: Float = 0f,
+    var scaleY: Float = 0f,
+    var isVisible: Boolean = true,
     var rippleProgress: Float = 0f,
-    var expandProgress: Float = 0f
 ) {
 
     open val bounds: FloatArray = FloatArray(8)
@@ -59,7 +60,6 @@ sealed class RuleTreeNode(
     override fun hashCode(): Int {
         var result = id.hashCode()
         result = 31 * result + depth
-        result = 31 * result + (drawableResId ?: 0)
         result = 31 * result + color
         result = 31 * result + x.hashCode()
         result = 31 * result + y.hashCode()
@@ -67,9 +67,9 @@ sealed class RuleTreeNode(
         result = 31 * result + centerY.hashCode()
         result = 31 * result + width.hashCode()
         result = 31 * result + rippleProgress.hashCode()
-        result = 31 * result + expandProgress.hashCode()
+        result = 31 * result + scaleX.hashCode()
+        result = 31 * result + scaleY.hashCode()
         result = 31 * result + id.hashCode()
-        result = 31 * result + text.hashCode()
         result = 31 * result + bounds.contentHashCode()
         return result
     }
@@ -84,17 +84,29 @@ sealed class RuleTreeNodeGroup(
     id = id
 )
 
-sealed class RuleTreeIconButtonNode(
+sealed class RuleTreeIconNode(
     id: UUID,
-    @get:DrawableRes drawableResId: Int?,
+    @get:DrawableRes val drawableResId: Int?,
     next: RuleTreeNode?,
-    color: Int
+    color: Int = Color.TRANSPARENT
 ) : RuleTreeNode(
     id = id,
-    drawableResId = drawableResId,
+    next = next,
+    color = color,
+    isVisible = false
+)
+
+sealed class RuleTreeTextNode(
+    id: UUID,
+    val text: String,
+    next: RuleTreeNode?,
+    color: Int = Color.TRANSPARENT
+): RuleTreeNode(
+    id = id,
     next = next,
     color = color
 )
+
 
 
 class RuleTreeCondition private constructor(
@@ -161,7 +173,7 @@ class RuleTreeCondition private constructor(
         id: UUID,
         text: String,
         val condition: Condition,
-    ) : RuleTreeNode(
+    ) : RuleTreeTextNode(
         id = id,
         text = text,
         next = condition,
@@ -209,13 +221,13 @@ class RuleTreeCondition private constructor(
             text: String,
             val thenBranch: ThenBranchRoot,
             val elseBranch: ElseBranchRoot,
-        ) : RuleTreeNode(id, text = text)
+        ) : RuleTreeTextNode(id, text = text, next = null)
 
         class ThenBranchRoot(
             id: UUID,
             text: String,
             next: RuleTreeNode?
-        ) : RuleTreeNode(
+        ) : RuleTreeTextNode(
             id = id,
             text = text,
             next = next
@@ -225,7 +237,7 @@ class RuleTreeCondition private constructor(
             id: UUID,
             text: String,
             next: RuleTreeNode?
-        ) : RuleTreeNode(
+        ) : RuleTreeTextNode(
             id = id,
             text = text,
             next = next
@@ -286,35 +298,35 @@ class RuleTreeAction private constructor(
         text: String,
         next: RuleTreeNode?,
         color: Int
-    ) : RuleTreeNode(id, text = text, next = next, color = color)
+    ) : RuleTreeTextNode(id, text = text, next = next, color = color)
 }
 
-class AddLeft(id: UUID, next: RuleTreeNode?) : RuleTreeIconButtonNode(
+class AddLeft(id: UUID, next: RuleTreeNode?) : RuleTreeIconNode(
     id = id,
     drawableResId = com.calmperson.rule_builder_fragment.R.drawable.plus,
     next = next,
     color = Color.GRAY
 )
-class AddRight(id: UUID, next: RuleTreeNode?) : RuleTreeIconButtonNode(
+class AddRight(id: UUID, next: RuleTreeNode?) : RuleTreeIconNode(
     id = id,
     drawableResId = com.calmperson.rule_builder_fragment.R.drawable.plus,
     next = next,
     color = Color.GRAY
 )
-class Edit(id: UUID, next: RuleTreeNode?) : RuleTreeIconButtonNode(
+class Edit(id: UUID, next: RuleTreeNode?) : RuleTreeIconNode(
     id = id,
     drawableResId = com.calmperson.rule_builder_fragment.R.drawable.edit,
     next = next,
     color = Color.GRAY
 )
-class Delete(id: UUID, next: RuleTreeNode?) : RuleTreeIconButtonNode(
+class Delete(id: UUID, next: RuleTreeNode?) : RuleTreeIconNode(
     id = id,
     drawableResId = com.calmperson.rule_builder_fragment.R.drawable.trash,
     next = next,
     color = Color.GRAY
 )
 
-class Space(id: UUID, next: RuleTreeNode?) : RuleTreeNode(id, next = next)
+class Space(id: UUID, next: RuleTreeNode?) : RuleTreeNode(id, next = next, isVisible = false)
 
 fun Rule.parse(context: Context): RuleTreeNode? {
 
@@ -375,6 +387,59 @@ fun Rule.parse(context: Context): RuleTreeNode? {
     }
 
     return root.parse(context)
+}
+
+fun RuleTreeNode.measureBounds() = if (this is RuleTreeCondition.Body) {
+    bounds[0] = x
+    bounds[1] = y
+
+    bounds[2] = condition.thenBranch.x + condition.thenBranch.width
+    bounds[3] = condition.thenBranch.y
+
+    bounds[4] = condition.thenBranch.x + condition.thenBranch.width
+    bounds[5] = condition.thenBranch.y + condition.thenBranch.height
+
+    bounds[6] = condition.thenBranch.x
+    bounds[7] = condition.thenBranch.y + condition.thenBranch.height
+
+    bounds[8] = condition.elseBranch.x
+    bounds[9] = condition.elseBranch.y
+
+    bounds[10] = condition.elseBranch.x + condition.elseBranch.width
+    bounds[11] = condition.elseBranch.y
+
+    bounds[12] = condition.elseBranch.x + condition.elseBranch.width
+    bounds[13] = condition.elseBranch.y + condition.elseBranch.height
+
+    bounds[14] = condition.elseBranch.x
+    bounds[15] = condition.elseBranch.y + condition.elseBranch.height
+
+    val scaleFactor = getDistanceScaling(to = condition.elseBranch)
+    bounds[16] = condition.x + condition.width * (scaleFactor)
+    bounds[17] = condition.elseBranch.y + condition.elseBranch.height
+
+    bounds[18] = condition.x
+    bounds[19] = condition.y + height
+
+    bounds[20] = x
+    bounds[21] = y + height
+
+    bounds[22] = x
+    bounds[23] = y
+
+} else {
+
+    bounds[0] = x
+    bounds[1] = y
+
+    bounds[2] = x + width
+    bounds[3] = y
+
+    bounds[4] = x + width
+    bounds[5] = y + height
+
+    bounds[6] = x
+    bounds[7] = y + height
 }
 
 
