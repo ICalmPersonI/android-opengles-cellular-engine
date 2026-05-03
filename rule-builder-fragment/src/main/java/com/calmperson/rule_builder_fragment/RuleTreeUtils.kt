@@ -23,20 +23,6 @@ internal object RuleTreeUtils {
         } else null
     }
 
-    fun findNodeAt(node: RuleTreeNode?, x: Float, y: Float): RuleTreeNode? {
-        if (node == null) return null
-
-        if (isPointInPolygon(x, y, node.bounds)) return node
-
-        if (node is RuleTreeConditionNode) {
-            val then = findNodeAt(node.body.thenBranch, x, y)
-            if (then != null) return then
-            val `else` = findNodeAt(node.body.elseBranch, x, y)
-            if (`else` != null) return `else`
-        }
-
-        return findNodeAt(node.next, x, y)
-    }
 
     /**
      * Determines if a point (x, y) is inside a polygon using the Ray Casting algorithm.
@@ -48,7 +34,7 @@ internal object RuleTreeUtils {
      * @param vertices Flat array of coordinates in [x0, y0, x1, y1, ...] format.
      * @return True if the point is contained within the polygon.
      */
-    private fun isPointInPolygon(x: Float, y: Float, vertices: FloatArray): Boolean {
+    fun isPointInPolygon(x: Float, y: Float, vertices: FloatArray): Boolean {
         var intersectCount = 0
         val count = vertices.size / 2
         for (i in 0 until count) {
