@@ -1,4 +1,4 @@
-package com.calmperson.rule_builder_fragment
+package com.calmperson.rule_builder_fragment.rule_tree_view
 
 import android.content.Context
 import android.graphics.Color
@@ -22,7 +22,7 @@ import com.calmperson.rule.Xor
 import java.util.UUID
 import kotlin.random.Random
 import com.calmperson.resources.R
-import com.calmperson.rule_builder_fragment.RuleTreeUtils.getDistanceScaling
+import com.calmperson.rule_builder_fragment.rule_tree_view.RuleTreeUtils.getDistanceScaling
 
 class RuleTreeNodeMetrics(
     val paddingStart: Float,
@@ -37,16 +37,19 @@ sealed class RuleTreeNode(
     val id: UUID,
     val next: RuleTreeNode? = null,
     var depth: Int = 0,
-    val color: Int = Color.TRANSPARENT,
+    val backgroundColor: Int = Color.TRANSPARENT,
     var x: Float = 0f,
     var y: Float = 0f,
     var centerX: Float = 0f,
     var centerY: Float = 0f,
     var width: Float = 0f,
     var height: Float = 0f,
-    var scaleX: Float = 0f,
-    var scaleY: Float = 0f,
+    var scaleX: Float = 1f,
+    var scaleY: Float = 1f,
+    var pressedX: Float? = null,
+    var pressedY: Float? = null,
     var isVisible: Boolean = true,
+    var isPressed: Boolean = false,
     var rippleProgress: Float = 0f,
 ) {
 
@@ -60,7 +63,7 @@ sealed class RuleTreeNode(
     override fun hashCode(): Int {
         var result = id.hashCode()
         result = 31 * result + depth
-        result = 31 * result + color
+        result = 31 * result + backgroundColor
         result = 31 * result + x.hashCode()
         result = 31 * result + y.hashCode()
         result = 31 * result + centerX.hashCode()
@@ -82,36 +85,67 @@ sealed class RuleTreeNodeGroup(
     val subTree: RuleTreeNode
 ) : RuleTreeNode(
     id = id
-)
+) {
+
+    fun toList(): MutableList<RuleTreeNode> {
+        val list = mutableListOf<RuleTreeNode>()
+
+        fun helper(node: RuleTreeNode?) {
+            if (node == null || node.id != id) return
+
+            list.add(node)
+
+            if (node is RuleTreeConditionNodeGroup.Body) {
+                helper(node.condition.thenBranch)
+                helper(node.condition.elseBranch)
+                return
+            }
+
+            helper(node.next)
+        }
+
+        helper(subTree)
+
+        return list
+    }
+
+}
 
 sealed class RuleTreeIconNode(
     id: UUID,
     @get:DrawableRes val drawableResId: Int?,
     next: RuleTreeNode?,
-    color: Int = Color.TRANSPARENT
+    backgroundColor: Int = Color.TRANSPARENT,
+    scaleX: Float,
+    scaleY: Float,
+    isVisible: Boolean
 ) : RuleTreeNode(
     id = id,
     next = next,
-    color = color,
-    isVisible = false
+    backgroundColor = backgroundColor,
+    width = 0f,
+    height = 0f,
+    scaleX = scaleX,
+    scaleY = scaleY,
+    isVisible = isVisible
 )
 
 sealed class RuleTreeTextNode(
     id: UUID,
     val text: String,
     next: RuleTreeNode?,
-    color: Int = Color.TRANSPARENT
+    backgroundColor: Int = Color.TRANSPARENT
 ): RuleTreeNode(
     id = id,
     next = next,
-    color = color
+    backgroundColor = backgroundColor
 )
 
 
 
-class RuleTreeCondition private constructor(
+class RuleTreeConditionNodeGroup private constructor(
     id: UUID,
-    subTree: RuleTreeNode
+    subTree: RuleTreeNode,
 ) : RuleTreeNodeGroup(
     id = id,
     subTree = subTree
@@ -127,8 +161,9 @@ class RuleTreeCondition private constructor(
             thanBranchText: String,
             elseBranch: RuleTreeNode?,
             elseBranchText: String
-        ): RuleTreeCondition {
-            val subTree = Space(
+        ): RuleTreeConditionNodeGroup = RuleTreeConditionNodeGroup(
+            id = id,
+            subTree =  Space(
                 id = id,
                 next = AddLeft(
                     id = id,
@@ -161,12 +196,7 @@ class RuleTreeCondition private constructor(
                     )
                 )
             )
-
-            return RuleTreeCondition(
-                id = id,
-                subTree = subTree
-            )
-        }
+        )
     }
 
     class Body(
@@ -177,7 +207,7 @@ class RuleTreeCondition private constructor(
         id = id,
         text = text,
         next = condition,
-        color = Color.rgb(
+        backgroundColor = Color.rgb(
             Random.nextInt(170, 220),
             Random.nextInt(190, 240),
             Random.nextInt(210, 255),
@@ -246,7 +276,7 @@ class RuleTreeCondition private constructor(
 
 }
 
-class RuleTreeAction private constructor(
+class RuleTreeActionNodeGroup private constructor(
     id: UUID,
     subTree: RuleTreeNode,
 ) : RuleTreeNodeGroup(
@@ -257,10 +287,11 @@ class RuleTreeAction private constructor(
         fun create(
             id: UUID,
             text: String,
-            color: Int,
+            backgroundColor: Int,
             next: RuleTreeNode?
-        ): RuleTreeAction {
-            val subTree = Space(
+        ): RuleTreeActionNodeGroup = RuleTreeActionNodeGroup(
+            id = id,
+            subTree = Space(
                 id = id,
                 next = AddLeft(
                     id = id,
@@ -271,7 +302,7 @@ class RuleTreeAction private constructor(
                             next = Body(
                                 id = id,
                                 text = text,
-                                color = color,
+                                backgroundColor = backgroundColor,
                                 next = AddRight(
                                     id = id,
                                     next = Space(
@@ -285,48 +316,61 @@ class RuleTreeAction private constructor(
                     )
                 )
             )
-
-            return RuleTreeAction(
-                id = id,
-                subTree = subTree
-            )
-        }
+        )
     }
 
     class Body(
         id: UUID,
         text: String,
         next: RuleTreeNode?,
-        color: Int
-    ) : RuleTreeTextNode(id, text = text, next = next, color = color)
+        backgroundColor: Int
+    ) : RuleTreeTextNode(id, text = text, next = next, backgroundColor = backgroundColor)
 }
 
 class AddLeft(id: UUID, next: RuleTreeNode?) : RuleTreeIconNode(
     id = id,
     drawableResId = com.calmperson.rule_builder_fragment.R.drawable.plus,
     next = next,
-    color = Color.GRAY
+    backgroundColor = Color.GRAY,
+    scaleX = 0f,
+    scaleY = 1f,
+    isVisible = false
 )
 class AddRight(id: UUID, next: RuleTreeNode?) : RuleTreeIconNode(
     id = id,
     drawableResId = com.calmperson.rule_builder_fragment.R.drawable.plus,
     next = next,
-    color = Color.GRAY
+    backgroundColor = Color.GRAY,
+    scaleX = 0f,
+    scaleY = 1f,
+    isVisible = false
 )
 class Edit(id: UUID, next: RuleTreeNode?) : RuleTreeIconNode(
     id = id,
     drawableResId = com.calmperson.rule_builder_fragment.R.drawable.edit,
     next = next,
-    color = Color.GRAY
+    backgroundColor = Color.GRAY,
+    scaleX = 0f,
+    scaleY = 1f,
+    isVisible = false
 )
 class Delete(id: UUID, next: RuleTreeNode?) : RuleTreeIconNode(
     id = id,
     drawableResId = com.calmperson.rule_builder_fragment.R.drawable.trash,
     next = next,
-    color = Color.GRAY
+    backgroundColor = Color.GRAY,
+    scaleX = 0f,
+    scaleY = 1f,
+    isVisible = false
 )
 
-class Space(id: UUID, next: RuleTreeNode?) : RuleTreeNode(id, next = next, isVisible = false)
+class Space(id: UUID, next: RuleTreeNode?) : RuleTreeNode(
+    id = id,
+    next = next,
+    scaleX = 0f,
+    scaleY = 1f,
+    isVisible = false
+)
 
 fun Rule.parse(context: Context): RuleTreeNode? {
 
@@ -336,7 +380,7 @@ fun Rule.parse(context: Context): RuleTreeNode? {
         if (this is ConditionNode) {
             return when (this) {
 
-                is IsIn -> RuleTreeCondition.create(
+                is IsIn -> RuleTreeConditionNodeGroup.create(
                     id = this.id,
                     prefixText = context.resources.getString(R.string.begin_condition_node),
                     bodyText = context.resources.getString(R.string.cond_is_in, arr.joinToString()),
@@ -346,7 +390,7 @@ fun Rule.parse(context: Context): RuleTreeNode? {
                     elseBranch = elseBranch.parse(context)
                 )
 
-                is Equals -> RuleTreeCondition.create(
+                is Equals -> RuleTreeConditionNodeGroup.create(
                     id = this.id,
                     prefixText = context.resources.getString(R.string.begin_condition_node),
                     bodyText = context.resources.getString(R.string.cond_equals, arg),
@@ -361,7 +405,7 @@ fun Rule.parse(context: Context): RuleTreeNode? {
         }
 
 
-        return RuleTreeAction.create(
+        return RuleTreeActionNodeGroup.create(
             id = this.id,
             text = when (this) {
                 is WithSelf -> context.resources.getString(R.string.op_with_self)
@@ -377,7 +421,7 @@ fun Rule.parse(context: Context): RuleTreeNode? {
                 is Not -> context.resources.getString(R.string.op_not)
                 else -> context.resources.getString(R.string.op_unknown)
             },
-            color = Color.rgb(
+            backgroundColor = Color.rgb(
                 Random.nextInt(170, 220),
                 Random.nextInt(190, 240),
                 Random.nextInt(210, 255),
@@ -389,7 +433,7 @@ fun Rule.parse(context: Context): RuleTreeNode? {
     return root.parse(context)
 }
 
-fun RuleTreeNode.measureBounds() = if (this is RuleTreeCondition.Body) {
+fun RuleTreeNode.measureBounds() = if (this is RuleTreeConditionNodeGroup.Body) {
     bounds[0] = x
     bounds[1] = y
 
