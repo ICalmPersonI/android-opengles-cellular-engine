@@ -1,9 +1,12 @@
-package com.calmperson.rule_builder_fragment.rule_tree_view
+package com.calmperson.rule_builder_fragment.rule_tree_view.animation
 
 import android.animation.ValueAnimator
 import android.graphics.PointF
 import android.view.MotionEvent
 import androidx.core.animation.addListener
+import com.calmperson.rule_builder_fragment.rule_tree_view.RuleTreeNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.RuleTreeUtils
+import com.calmperson.rule_builder_fragment.rule_tree_view.RuleTreeView
 import java.util.UUID
 
 class RuleTreeNodePressAnimationController(private val view: RuleTreeView) {
@@ -49,7 +52,6 @@ class RuleTreeNodePressAnimationController(private val view: RuleTreeView) {
 
     private fun startRippleAnimation(node: RuleTreeNode) {
         val animator = animators[node.id]
-        animator?.removeAllUpdateListeners()
         animator?.cancel()
 
         node.isPressed = true
@@ -61,13 +63,17 @@ class RuleTreeNodePressAnimationController(private val view: RuleTreeView) {
                 view.invalidate()
             }
 
+            addListener(
+                onStart = { node.isPressed = true },
+                onEnd = { animators.remove(node.id) }
+            )
+
             start()
         }
     }
 
     private fun finishRippleAnimation(node: RuleTreeNode) {
         val animator = animators[node.id]
-        animator?.removeAllUpdateListeners()
         animator?.cancel()
 
         animators[node.id] = ValueAnimator.ofFloat(1f, 0f).apply {
@@ -77,7 +83,13 @@ class RuleTreeNodePressAnimationController(private val view: RuleTreeView) {
                 view.invalidate()
             }
 
-            addListener(onCancel = { node.isPressed = false }, onEnd = { node.isPressed = false })
+            addListener(
+                onCancel = { node.isPressed = false },
+                onEnd = {
+                    node.isPressed = false
+                    animators.remove(node.id)
+                }
+            )
 
             start()
         }

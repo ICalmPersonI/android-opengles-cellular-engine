@@ -1,9 +1,14 @@
-package com.calmperson.rule_builder_fragment.rule_tree_view
+package com.calmperson.rule_builder_fragment.rule_tree_view.animation
 
 import android.animation.ValueAnimator
 import android.graphics.PointF
 import android.view.MotionEvent
 import androidx.core.animation.addListener
+import com.calmperson.rule_builder_fragment.rule_tree_view.RuleTreeIconNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.RuleTreeNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.RuleTreeUtils
+import com.calmperson.rule_builder_fragment.rule_tree_view.RuleTreeView
+import com.calmperson.rule_builder_fragment.rule_tree_view.Space
 import java.util.UUID
 
 class RuleTreeNodeGroupExpandAnimationController(private val view: RuleTreeView) {
@@ -21,13 +26,15 @@ class RuleTreeNodeGroupExpandAnimationController(private val view: RuleTreeView)
 
         val curr = RuleTreeUtils.findNodeAt(root, world.x, world.y)?.id
 
-        if (curr == null || (curr == prev)) return
+        if (curr == prev) return
 
         prev?.let { prevId ->
             animateNodeGroup(root, prevId, expand = false)
         }
 
-        animateNodeGroup(root, curr, expand = true)
+        curr?.let { currId ->
+            animateNodeGroup(root, currId, expand = true)
+        }
 
         prev = curr
     }
@@ -67,9 +74,7 @@ class RuleTreeNodeGroupExpandAnimationController(private val view: RuleTreeView)
                         node.isVisible = true
                     }
                 },
-                onEnd = {
-                    animators.remove(uuid)
-                }
+                onEnd = { animators.remove(uuid) }
             )
 
             start()
@@ -96,9 +101,8 @@ class RuleTreeNodeGroupExpandAnimationController(private val view: RuleTreeView)
                     for (node in nodes) {
                         node.isVisible = false
                     }
+
                     animators.remove(uuid)
-                },
-                onCancel = {
                 }
             )
 

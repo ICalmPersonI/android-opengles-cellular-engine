@@ -47,6 +47,8 @@
     Are you sure you want to delete %s? This action is irreversible.
     </string>
 
+    <string name="begin_root">Begin</string>
+
     <string name="begin_condition_node">if</string>
     <string name="then_branch">then</string>
     <string name="else_branch">else</string>

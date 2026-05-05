@@ -5,8 +5,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.CornerPathEffect
 import android.graphics.Matrix
+import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.GestureDetector
@@ -14,61 +17,75 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import com.calmperson.rule.Rule
-import com.calmperson.rule.RuleBuilder
 import kotlin.math.roundToInt
 import com.calmperson.rule_builder_fragment.rule_tree_view.RuleTreeUtils.screenToWorld
+import com.calmperson.rule_builder_fragment.rule_tree_view.animation.RuleTreeNodeGroupExpandAnimationController
+import com.calmperson.rule_builder_fragment.rule_tree_view.animation.RuleTreeNodePressAnimationController
 
 class RuleTreeView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : View(context, attrs) {
 
-    private var backgroundColor: Int = Color.WHITE
-
     private val treeNodeGroupExpandAnimationController = RuleTreeNodeGroupExpandAnimationController(this)
     private val treeNodePressAnimationController = RuleTreeNodePressAnimationController(this)
 
-    private val treeBounds = RectF()
-    private val treeProjMat = Matrix()
-    private val treeColorMask = RuleTreeColorMask(rippleColor = Color.GRAY, defaultColor = Color.WHITE)
-    private val treeRenderer = RuleTreeRenderer(context = context, colorMask = treeColorMask, projMat = treeProjMat)
-
-    init {
-        setBackgroundColor(Color.WHITE)
+    private val treePaint = Paint().apply {
+        isAntiAlias = true
+        pathEffect = CornerPathEffect(8f)
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
     }
 
-    /*
-    private var root: RuleTreeNode? = RuleBuilder.countNeighbors().plusSelf().isIn(
-        array = byteArrayOf(0, 1, 2, 3, 5),
-        thenBranch = RuleBuilder.withSelf().shl(1).or(0),
-        elseBranch = RuleBuilder.countNeighbors().plusSelf().isIn(
-            array = byteArrayOf(4, 6, 7, 8, 9),
-            thenBranch = RuleBuilder.withSelf().shl(1).or(1),
-            elseBranch = RuleBuilder.returns(1)
-        )
-    ).build(name = "Vote").parse(context)
+    private val textPaint = Paint().apply {
+        isAntiAlias = true
+        textSize = 14f
+        typeface = Typeface.DEFAULT
+    }
 
-     */
-
-    private var root: RuleTreeNode? = RuleBuilder.withSelf().and(1).isEquals(
-        arg = 1,
-        thenBranch = RuleBuilder.countNeighbors().isIn(
-            array = byteArrayOf(2, 3),
-            thenBranch = RuleBuilder.returns(1),
-            elseBranch = RuleBuilder.returns(0)
+    private val treeMetrics = RuleTreeMetrics(
+        nodeMetrics = RuleTreeMetrics.NodeMetrics(
+            paddingStart = 12f,
+            paddingTop = 12f,
+            paddingEnd = 12f,
+            paddingBottom = 12f,
+            defaultHeight = run {
+                val fm = textPaint.getFontMetrics()
+                fm.descent - fm.ascent
+            },
+            defaultWidth = 14f
         ),
-        elseBranch = RuleBuilder.withSelf().and(1).isEquals(
-            arg = 0,
-            thenBranch = RuleBuilder.countNeighbors().isEquals(
-                arg = 3,
-                thenBranch = RuleBuilder.returns(1),
-                elseBranch = RuleBuilder.returns(0)
-            ),
-            elseBranch = RuleBuilder.returns(0)
-        )
-    ).build(name = "GameOfLife").parse(context)
+        verticalGap = 24f
+    )
 
-    fun parse(rule: Rule) {
-        this.root = rule.parse(context)
+    private val treeBounds = RectF()
+
+    private val treeProjMat = Matrix()
+
+    private val treeColorMask = RuleTreeColorMask(rippleColor = Color.GRAY)
+
+    private val treeLayoutManager = RuleTreeLayoutManager(
+        object : RuleTreeLayoutManager.TextMeasurer {
+            override fun measureWidth(text: String): Float = textPaint.measureText(text)
+        }
+    )
+    private val treeRenderer = RuleTreeRenderer(
+        context = context,
+        colorMask = treeColorMask,
+        projMat = treeProjMat,
+        treeLayoutManager = treeLayoutManager,
+        treeMetrics = treeMetrics,
+        treePaint = treePaint,
+        textPaint = textPaint
+    )
+
+    private var root: RuleTreeNode? = null
+
+    fun update(rule: Rule?) {
+        if (rule == null) {
+            this.root == null
+        } else {
+            this.root = rule.parse(context)
+        }
         invalidate()
     }
 
@@ -120,7 +137,7 @@ class RuleTreeView @JvmOverloads constructor(
         super.onSizeChanged(w, h, oldw, oldh)
 
         if (w > 0 && h > 0) {
-            treeColorMask.onSizeChanged(w, h)
+            treeColorMask.resize(w, h)
         }
     }
 
@@ -176,13 +193,5 @@ class RuleTreeView @JvmOverloads constructor(
 
         return true
     }
-
-
-    override fun setBackgroundColor(color: Int) {
-        this.backgroundColor = color
-        treeColorMask.defaultColor = color
-        super.setBackgroundColor(color)
-    }
-
 
 }

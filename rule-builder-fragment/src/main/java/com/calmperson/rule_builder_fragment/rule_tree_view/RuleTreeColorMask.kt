@@ -19,18 +19,19 @@ import kotlin.math.max
 import kotlin.math.min
 
 class RuleTreeColorMask(
-    @field:ColorInt var rippleColor: Int,
-    @field:ColorInt var defaultColor: Int,
+    @field:ColorInt var rippleColor: Int
 ) {
 
     private val projMat = Matrix()
-    private val nodeRectF = RectF()
-    private val nodeRectFPaint = Paint().apply {
+
+    private val rectF = RectF()
+    private val rectFPaint = Paint().apply {
     }
-    private var iconNodePaint = Paint().apply {
+
+    private val path = Path()
+    private val pathPaint = Paint().apply {
         isAntiAlias = true
     }
-    private val iconNodePath = Path()
 
     private var mask: Bitmap? = null
     private var canvas: Canvas? = null
@@ -38,7 +39,7 @@ class RuleTreeColorMask(
     val shader: BitmapShader?
         get() = _shader
 
-    fun onSizeChanged(w: Int, h: Int) {
+    fun resize(w: Int, h: Int) {
         mask?.recycle()
 
         val bitmap = createBitmap(w, h)
@@ -49,8 +50,8 @@ class RuleTreeColorMask(
     }
 
     fun buildMask(root: RuleTreeNode, treeProjMat: Matrix) {
+        // Clear the canvas
         canvas?.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
-        canvas?.drawColor(defaultColor)
 
         // Apply projection matrix to the Canvas.
         // screen = projMat * local
@@ -86,91 +87,59 @@ class RuleTreeColorMask(
             return
         }
 
+        if (node is Space) {
+            buildColorBitmask(node.next, canvas)
+            return
+        }
+
         if (!node.isVisible) {
             buildColorBitmask(node.next, canvas)
             return
         }
 
-        val bounds = node.bounds
-
-        var left = Float.MAX_VALUE
-        var top = Float.MAX_VALUE
-        var right = Float.MIN_VALUE
-        var bottom = Float.MIN_VALUE
-
-        for (i in 0 until bounds.size - 1 step 2) {
-            val x = bounds[i]
-            val y = bounds[i + 1]
-            left = min(left, x)
-            top = min(top, y)
-            right = max(right, x)
-            bottom = max(bottom, y)
-        }
-
-        nodeRectF.set(left - 0.5f, top - 0.5f, right + 0.5f, bottom + 0.5f)
-
-        nodeRectFPaint.colorFilter = PorterDuffColorFilter(node.backgroundColor, PorterDuff.Mode.SRC)
-
-
-        fun drawRippleEffect() {
-            nodeRectFPaint.colorFilter = null
-            nodeRectFPaint.color = rippleColor
-
-            val radius = max(nodeRectF.width(), nodeRectF.height()) * node.rippleProgress
-            canvas.drawCircle(
-                node.pressedX ?: nodeRectF.centerX(),
-                node.pressedY ?: nodeRectF.centerY(),
-                radius,
-                nodeRectFPaint
-            )
-        }
+        rectF.set(node.bounds)
 
         when (node) {
             is RuleTreeIconNode -> {
                 val r = node.height / 2f
                 val radii = floatArrayOf(
-                    0f, 0f,
-                    0f, 0f,
-                    0f, 0f,
-                    0f, 0f
+                    0f, 0f, // Top-left corner (x-radius, y-radius)
+                    0f, 0f, // Top-right corner (x-radius, y-radius)
+                    0f, 0f, // Bottom-right corner (x-radius, y-radius)
+                    0f, 0f  // Bottom-left corner (x-radius, y-radius)
                 )
 
-                iconNodePaint.color = node.backgroundColor
-                iconNodePath.reset()
+                path.reset()
                 when (node) {
                     is AddRight -> {
                         radii[2] = r; radii[3] = r; radii[4] = r; radii[5] = r
-                        iconNodePath.addRoundRect(nodeRectF, radii, Path.Direction.CW)
                     }
-
                     is AddLeft -> {
-                        iconNodePath.reset()
                         radii[0] = r; radii[1] = r; radii[6] = r; radii[7] = r
-                        iconNodePath.addRoundRect(nodeRectF, radii, Path.Direction.CW)
                     }
-
-                    else -> {
-                        iconNodePath.addRect(nodeRectF, Path.Direction.CW)
-                    }
-
+                    else -> { }
                 }
-                iconNodePath.close()
-                canvas.drawPath(iconNodePath, iconNodePaint)
+                path.addRoundRect(rectF, radii, Path.Direction.CW)
+                path.close()
+
+                pathPaint.colorFilter = PorterDuffColorFilter(node.backgroundColor, PorterDuff.Mode.SRC)
+                canvas.drawPath(path, pathPaint)
 
                 if (node.isPressed) {
-                    canvas.withClip(iconNodePath) {
-                        drawRippleEffect()
+                    canvas.withClip(path) {
+                        drawRippleEffect(node)
                     }
                 }
 
             }
 
             else -> {
-                canvas.drawRect(nodeRectF, nodeRectFPaint)
+                rectFPaint.colorFilter = PorterDuffColorFilter(node.backgroundColor, PorterDuff.Mode.SRC)
+                canvas.drawRect(rectF, rectFPaint)
 
                 if (node.isPressed) {
-                    canvas.withClip(nodeRectF) {
-                        drawRippleEffect()
+                    canvas.withClip(rectF) {
+                        drawRippleEffect(node)
                     }
                 }
             }
@@ -183,6 +152,38 @@ class RuleTreeColorMask(
         }
 
         buildColorBitmask(node.next, canvas)
+    }
+
+    private fun drawRippleEffect(node: RuleTreeNode) {
+        rectFPaint.colorFilter = null
+        rectFPaint.color = rippleColor
+
+        val radius = max(rectF.width(), rectF.height()) * node.rippleProgress
+        canvas?.drawCircle(
+            node.pressedX ?: rectF.centerX(),
+            node.pressedY ?: rectF.centerY(),
+            radius,
+            rectFPaint
+        )
+    }
+
+    private fun RectF.set(bounds: FloatArray) {
+        var left = Float.MAX_VALUE
+        var top = Float.MAX_VALUE
+        var right = Float.MIN_VALUE
+        var bottom = Float.MIN_VALUE
+
+        val size = bounds.size
+        for (i in 0 until size - 1 step 2) {
+            val x = bounds[i]
+            val y = bounds[i + 1]
+            left = min(left, x)
+            top = min(top, y)
+            right = max(right, x)
+            bottom = max(bottom, y)
+        }
+
+        set(left - 0.5f, top - 0.5f, right + 0.5f, bottom + 0.5f)
     }
 
 }
