@@ -1,12 +1,20 @@
-package com.calmperson.rule
+package com.calmperson.rule.builder
+
+import com.calmperson.rule.And
+import com.calmperson.rule.CountNeighbors
+import com.calmperson.rule.Equals
+import com.calmperson.rule.IsIn
+import com.calmperson.rule.Node
+import com.calmperson.rule.Or
+import com.calmperson.rule.PlusSelf
+import com.calmperson.rule.Returns
+import com.calmperson.rule.Rule
+import com.calmperson.rule.Shl
+import com.calmperson.rule.SumNeighbors
+import com.calmperson.rule.Utils
+import com.calmperson.rule.WithSelf
 
 class RuleBuilder {
-
-    private val fragmentShaderBody = run {
-        val path = "/rule_fragment.glsl"
-        val resource = object {}.javaClass.getResource(path) ?: throw IllegalArgumentException("Resource not found: $path")
-        resource.readText()
-    }
 
     private val root: Node
     private var curr: Node
@@ -15,7 +23,7 @@ class RuleBuilder {
         this.root = root
         this.curr = root
     }
-    
+
     companion object {
 
         fun withSelf(): RuleBuilder {
@@ -92,17 +100,10 @@ class RuleBuilder {
         override val id: Long = System.currentTimeMillis()
         override val name: String = name
         override val root: Node = this@RuleBuilder.root
-        override val fragmentShader: String = fragmentShaderBody.replace("//rule_block", composeNodes(root))
-
-        private fun composeNodes(node: Node?): String {
-            if (node == null) return ""
-            if (node is ConditionNode) {
-                val thenBranch: String = composeNodes(node.thenBranch)
-                val elseBranch: String = composeNodes(node.elseBranch)
-                return String.format(node.template, thenBranch, elseBranch)
-            }
-            return node.template + composeNodes(node.next)
-        }
+        override val fragmentShader: String = Utils.fragmentShaderBody.replace(
+            "//rule_block", Utils.assembleTree(root)
+        )
 
     }
+
 }

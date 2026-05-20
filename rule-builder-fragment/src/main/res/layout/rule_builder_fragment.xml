@@ -7,11 +7,21 @@
     <com.calmperson.rule_builder_fragment.rule_tree_view.RuleTreeView
         android:id="@+id/rule_tree_view"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/change_tree_button"
         app:layout_constraintEnd_toEndOf="parent"/>
+
+    <Button
+        android:id="@+id/change_tree_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Change tree"
+        app:layout_constraintTop_toBottomOf="@id/rule_tree_view"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"/>
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

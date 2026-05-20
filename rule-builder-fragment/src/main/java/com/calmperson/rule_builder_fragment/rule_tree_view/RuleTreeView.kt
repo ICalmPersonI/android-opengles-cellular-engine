@@ -10,6 +10,7 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.text.TextPaint
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.GestureDetector
@@ -18,16 +19,42 @@ import android.view.ScaleGestureDetector
 import android.view.View
 import com.calmperson.rule.Rule
 import kotlin.math.roundToInt
-import com.calmperson.rule_builder_fragment.rule_tree_view.RuleTreeUtils.screenToWorld
-import com.calmperson.rule_builder_fragment.rule_tree_view.animation.RuleTreeNodeGroupExpandAnimationController
-import com.calmperson.rule_builder_fragment.rule_tree_view.animation.RuleTreeNodePressAnimationController
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeUtils.screenToWorld
+import com.calmperson.rule_builder_fragment.rule_tree_view.transition.RuleTreeTransitionExecutor
+import com.calmperson.rule_builder_fragment.rule_tree_view.transition.buildTransition
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddLeftButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddRightButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DeleteButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.EditButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTree
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeColorMask
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeLayoutManager
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeMetrics
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeRenderer
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeUtils
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DomainId
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeIconNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
+
+import java.util.UUID
+import kotlin.collections.forEach
 
 class RuleTreeView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : View(context, attrs) {
 
-    private val treeNodeGroupExpandAnimationController = RuleTreeNodeGroupExpandAnimationController(this)
-    private val treeNodePressAnimationController = RuleTreeNodePressAnimationController(this)
+    companion object {
+        private val TAG = RuleTreeView::class.simpleName!!
+    }
+
+    private var onAddNodeLeftClickListener: ((nodeId: UUID) -> Unit)? = null
+    private var onAddNodeRightClickListener: ((nodeId: UUID) -> Unit)? = null
+    private var onEditNodeClickListener: ((nodeId: UUID) -> Unit)? = null
+    private var onDeleteNodeClickListener: ((nodeId: UUID) -> Unit)? = null
+
+    private val transitionExecutor = RuleTreeTransitionExecutor(this)
 
     private val treePaint = Paint().apply {
         isAntiAlias = true
@@ -36,8 +63,7 @@ class RuleTreeView @JvmOverloads constructor(
         strokeCap = Paint.Cap.ROUND
     }
 
-    private val textPaint = Paint().apply {
-        isAntiAlias = true
+    private val textPaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
         textSize = 14f
         typeface = Typeface.DEFAULT
     }
@@ -78,15 +104,80 @@ class RuleTreeView @JvmOverloads constructor(
         textPaint = textPaint
     )
 
-    private var root: RuleTreeNode? = null
+    private var tree: RuleTree? = null
 
     fun update(rule: Rule?) {
         if (rule == null) {
-            this.root == null
-        } else {
-            this.root = rule.parse(context)
+            tree = null
+            invalidate()
+            return
         }
-        invalidate()
+
+        val old = tree
+        val new = rule?.let { RuleTree(it, context) }
+        val transition = buildTransition {
+            val oldCopy = old?.copy()
+            val newCopy = new?.copy()
+
+            val diff = RuleTreeUtils.computeDiff(
+                old = oldCopy?.nodes?.filterNotNull()?.map { it.domainId },
+                new = newCopy?.nodes?.filterNotNull()?.map { it.domainId }
+            )
+
+            if (diff.removed.isNotEmpty()) {
+                setSnapshot(oldCopy)
+                parallel {
+                    animate(
+                        nodes = diff.removed.asSequence()
+                            .map { domainId -> oldCopy?.groups[domainId] }
+                            .filterNotNull()
+                            .flatMap { list -> list }
+                            .filter { node -> node is RuleTreeTextNode }
+                            .toList(),
+                        range = { node -> Pair(node.scaleX, 0f) },
+                        onUpdate = { node, value ->
+                            node.alpha = value
+                            node.scaleX = value
+                        },
+                        onEnd = { node -> node.isVisible = false }
+                    )
+                }
+            }
+
+            if (diff.added.isNotEmpty()) {
+
+                for (id in diff.added) {
+                    newCopy?.groups[id]
+                        ?.forEach { node ->
+                        node.scaleX = 0f
+                        node.alpha = 0f
+                        node.isVisible = false
+                    }
+                }
+
+                setSnapshot(newCopy)
+                parallel {
+                    animate(
+                        nodes = diff.added.asSequence()
+                            .map { domainId -> newCopy?.groups[domainId] }
+                            .filterNotNull()
+                            .flatMap { list -> list }
+                            .filter { node -> node is RuleTreeTextNode }
+                            .toList(),
+                        range = { node -> Pair(node.scaleX, 1f) },
+                        onStart = { node -> node.isVisible = true },
+                        onUpdate = { node, value ->
+                            node.alpha = value
+                            node.scaleX = value
+                        }
+                    )
+                }
+            }
+
+        }
+        transitionExecutor.execute(transition)
+
+        tree = new
     }
 
     override fun onAttachedToWindow() {
@@ -100,8 +191,7 @@ class RuleTreeView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
 
-        treeNodeGroupExpandAnimationController.cancelAll()
-        treeNodePressAnimationController.cancelAll()
+        transitionExecutor.cancelAll()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -143,7 +233,10 @@ class RuleTreeView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        root?.let { treeRenderer.draw(canvas, it) }
+
+        (transitionExecutor.snapshot ?: tree)?.let {
+            treeRenderer.draw(canvas, it)
+        }
     }
 
     private val gestureListener = object : GestureDetector.SimpleOnGestureListener() {
@@ -180,18 +273,159 @@ class RuleTreeView @JvmOverloads constructor(
         }
     )
 
+    private var pressedNode: RuleTreeNode? = null
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         scaleDetector.onTouchEvent(event)
         gestureDetector.onTouchEvent(event)
 
-        val world = treeProjMat.screenToWorld(event.x, event.y)
-        if (world != null && root != null) {
-            treeNodeGroupExpandAnimationController.handleEvent(event, world, root!!)
-            treeNodePressAnimationController.handleEvent(event, world, root!!)
+        val tree = tree ?: return false
+
+        val world = treeProjMat.screenToWorld(event.x, event.y) ?: return false
+        val curr = tree.findNodeAt(world.x, world.y)
+
+        //curr?.let { it.pressedX = world.x; it.pressedY = world.y }
+
+        when (event.action) {
+            MotionEvent.ACTION_DOWN -> curr?.let { node ->
+                val transition = buildTransition {
+                    val treeCopy = tree.copy()
+
+                    setSnapshot(treeCopy)
+                    parallel {
+                        animate(
+                            nodes = treeCopy.lookup[node.instanceId]?.let { listOf(it) } ?: emptyList(),
+                            range = { node -> Pair(node.rippleProgress, 1f) },
+                            onStart = { node -> node.isPressed = true },
+                            onUpdate = { node, value -> node.rippleProgress = value }
+                        )
+                    }
+                }
+                transitionExecutor.execute(transition)
+
+                node.isPressed = true; node.rippleProgress = 1f
+                invalidate()
+
+                pressedNode = curr
+            }
+
+            MotionEvent.ACTION_UP -> pressedNode?.let { node ->
+                showControlButtons(node)
+
+                when (node) {
+                    is AddLeftButton -> onAddNodeLeftClickListener?.invoke(node.domainId.value)
+                    is AddRightButton -> onAddNodeRightClickListener?.invoke(node.domainId.value)
+                    is EditButton -> onEditNodeClickListener?.invoke(node.domainId.value)
+                    is DeleteButton -> onDeleteNodeClickListener?.invoke(node.domainId.value)
+                    else -> {}
+                }
+            }
+
+            else -> pressedNode?.let { node ->
+                if (RuleTreeUtils.isPointInPolygon(world.x, world.y, node.getBounds(tree.lookup))) return@let
+
+                val transition = buildTransition {
+                    val treeCopy = tree.copy()
+
+                    setSnapshot(treeCopy)
+                    parallel {
+                        animate(
+                            nodes = treeCopy.nodes.filterNotNull().filter { node -> node.isPressed },
+                            range = { node -> Pair(node.rippleProgress, 0f) },
+                            onUpdate = { node, value -> node.rippleProgress = value },
+                            onEnd = { node -> node.isPressed = false }
+                        )
+                    }
+                }
+                transitionExecutor.execute(transition)
+
+                tree.nodes.filterNotNull().forEach { node ->
+                    node.isPressed = false; node.rippleProgress = 0f
+                }
+
+                pressedNode = null
+            }
         }
 
         return true
+    }
+
+    private fun showControlButtons(node: RuleTreeNode) {
+        val tree = tree ?: return
+        val domainId = node.domainId
+        val instanceId = node.instanceId
+
+        val transition = buildTransition {
+            val treeCopy = tree.copy()
+
+            setSnapshot(treeCopy)
+            parallel {
+                animate(
+                    nodes = treeCopy.nodes.filterNotNull().filter { node -> node.isPressed },
+                    range = { node -> Pair(node.rippleProgress, 0f) },
+                    onUpdate = { node, value -> node.rippleProgress = value },
+                    onEnd = { node -> node.isPressed = false }
+                )
+
+                animate(
+                    nodes = treeCopy.nodes.filterNotNull().filter { node -> (node is Space || node is RuleTreeIconNode) && node.domainId != domainId },
+                    range = { node -> Pair(node.scaleX, 0f) },
+                    onUpdate = { node, value ->
+                        node.alpha = value
+                        node.scaleX = value
+                    },
+                    onEnd = { node -> node.isVisible = false }
+                )
+
+                animate(
+                    nodes = treeCopy.groups[domainId]?.filter { node -> node is Space || node is RuleTreeIconNode } ?: emptyList(),
+                    range = { node -> Pair(node.scaleX, 1f) },
+                    onStart = { node -> node.isVisible = true },
+                    onUpdate = { node, value ->
+                        node.alpha = value
+                        node.scaleX = value
+                    }
+                )
+            }
+        }
+        transitionExecutor.execute(transition)
+
+        tree.nodes.filterNotNull().filter { node -> node.isPressed }.forEach { node ->
+            node.isPressed = false
+            node.rippleProgress = 0f
+        }
+
+        tree.nodes.filterNotNull().filter { node -> (node is Space || node is RuleTreeIconNode) }.forEach { node ->
+            node.alpha = 0f
+            node.scaleX = 0f
+            node.isVisible = false
+        }
+        tree.groups[domainId]
+            ?.filter { node -> node is Space || node is RuleTreeIconNode }
+            ?.forEach { node ->
+                node.alpha = 1f
+                node.scaleX = 1f
+                node.isVisible = true
+            }
+
+        invalidate()
+    }
+
+    fun setOnAddNodeLeftClickListener(listener: (nodeId: UUID) -> Unit) {
+        this.onAddNodeLeftClickListener = listener
+    }
+
+    fun setOnAddNodeRightClickListener(listener: (nodeId: UUID) -> Unit) {
+        this.onAddNodeRightClickListener = listener
+    }
+
+    fun setOnEditNodeClickListener(listener: (nodeId: UUID) -> Unit) {
+        this.onEditNodeClickListener = listener
+    }
+
+    fun setOnDeleteNodeClickListener(listener: (nodeId: UUID) -> Unit) {
+        this.onDeleteNodeClickListener = listener
     }
 
 }

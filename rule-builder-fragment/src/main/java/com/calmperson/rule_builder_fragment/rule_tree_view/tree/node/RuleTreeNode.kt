@@ -1,0 +1,395 @@
+package com.calmperson.rule_builder_fragment.rule_tree_view.tree.node
+
+import android.graphics.Color
+import androidx.annotation.DrawableRes
+import com.calmperson.rule_builder_fragment.R
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeUtils.getDistanceScaling
+import java.util.UUID
+
+@JvmInline
+value class DomainId(val value: UUID)
+
+@JvmInline
+value class InstanceId(val value: UUID)
+
+sealed class RuleTreeNode(
+    val domainId: DomainId,
+    val instanceId: InstanceId,
+    val depth: Int,
+    val isClickable: Boolean = true,
+    var x: Float = 0f,
+    var y: Float = 0f,
+    var centerX: Float = 0f,
+    var centerY: Float = 0f,
+    var width: Float = 0f,
+    var height: Float = 0f,
+    var scaleX: Float = 1f,
+    var scaleY: Float = 1f,
+    var backgroundColor: Int = Color.TRANSPARENT,
+    var alpha: Float = 1f,
+    var pressedX: Float? = null,
+    var pressedY: Float? = null,
+    var isVisible: Boolean = true,
+    var isPressed: Boolean = false,
+    var rippleProgress: Float = 0f,
+) {
+
+    open val bounds = FloatArray(8)
+
+    override fun equals(other: Any?): Boolean {
+        if (other !is RuleTreeNode) return false
+        return other.domainId == this.domainId
+    }
+
+    override fun hashCode(): Int {
+        var result = depth
+        result = 31 * result + domainId.hashCode()
+        return result
+    }
+
+    abstract fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray
+    abstract fun copy(): RuleTreeNode
+
+}
+
+abstract class RuleTreeIconNode(
+    domainId: DomainId,
+    instanceId: InstanceId,
+    depth: Int,
+    backgroundColor: Int,
+    @get:DrawableRes val drawableResId: Int?,
+    scaleX: Float,
+    scaleY: Float,
+    isVisible: Boolean
+) : RuleTreeNode(
+    domainId = domainId,
+    instanceId = instanceId,
+    depth = depth,
+    width = 0f,
+    height = 0f,
+    scaleX = scaleX,
+    scaleY = scaleY,
+    isVisible = isVisible,
+    backgroundColor = backgroundColor
+)
+
+open class RuleTreeTextNode(
+    domainId: DomainId,
+    instanceId: InstanceId,
+    depth: Int,
+    backgroundColor: Int,
+    isClickable: Boolean,
+    val text: String,
+) : RuleTreeNode(
+    domainId = domainId,
+    instanceId = instanceId,
+    depth = depth,
+    backgroundColor = backgroundColor,
+    isClickable = isClickable,
+) {
+    override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray = bounds
+
+    override fun copy(): RuleTreeNode = RuleTreeTextNode(domainId, instanceId, depth, backgroundColor, isClickable,text).apply {
+        this.x = this@RuleTreeTextNode.x
+        this.y = this@RuleTreeTextNode.y
+        this.centerX = this@RuleTreeTextNode.centerX
+        this.centerY = this@RuleTreeTextNode.centerY
+        this.width = this@RuleTreeTextNode.width
+        this.height = this@RuleTreeTextNode.height
+        this.scaleX = this@RuleTreeTextNode.scaleX
+        this.scaleY = this@RuleTreeTextNode.scaleY
+        this.backgroundColor = this@RuleTreeTextNode.backgroundColor
+        this.alpha = this@RuleTreeTextNode.alpha
+        this.pressedX = this@RuleTreeTextNode.pressedX
+        this.pressedY = this@RuleTreeTextNode.pressedY
+        this.isPressed = this@RuleTreeTextNode.isPressed
+        this.rippleProgress = this@RuleTreeTextNode.rippleProgress
+        this.isVisible = this@RuleTreeTextNode.isVisible
+    }
+}
+
+class AddLeftButton(
+    domainId: DomainId,
+    instanceId: InstanceId,
+    depth: Int,
+    backgroundColor: Int,
+) : RuleTreeIconNode(
+    domainId = domainId,
+    instanceId = instanceId,
+    depth = depth,
+    drawableResId = R.drawable.plus,
+    scaleX = 1f,
+    scaleY = 1f,
+    isVisible = false,
+    backgroundColor = backgroundColor
+) {
+
+    override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
+
+    override fun copy(): RuleTreeNode = AddLeftButton(domainId, instanceId, depth, backgroundColor).apply {
+        this.x = this@AddLeftButton.x
+        this.y = this@AddLeftButton.y
+        this.centerX = this@AddLeftButton.centerX
+        this.centerY = this@AddLeftButton.centerY
+        this.width = this@AddLeftButton.width
+        this.height = this@AddLeftButton.height
+        this.scaleX = this@AddLeftButton.scaleX
+        this.scaleY = this@AddLeftButton.scaleY
+        this.backgroundColor = this@AddLeftButton.backgroundColor
+        this.alpha = this@AddLeftButton.alpha
+        this.pressedX = this@AddLeftButton.pressedX
+        this.pressedY = this@AddLeftButton.pressedY
+        this.isPressed = this@AddLeftButton.isPressed
+        this.rippleProgress = this@AddLeftButton.rippleProgress
+        this.isVisible = this@AddLeftButton.isVisible
+    }
+
+}
+
+class AddRightButton(
+    domainId: DomainId,
+    instanceId: InstanceId,
+    depth: Int,
+    backgroundColor: Int,
+) : RuleTreeIconNode(
+    domainId = domainId,
+    instanceId = instanceId,
+    depth = depth,
+    drawableResId = R.drawable.plus,
+    scaleX = 1f,
+    scaleY = 1f,
+    isVisible = false,
+    backgroundColor = backgroundColor
+) {
+
+    override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
+
+    override fun copy(): RuleTreeNode = AddRightButton(domainId, instanceId, depth, backgroundColor).apply {
+        this.x = this@AddRightButton.x
+        this.y = this@AddRightButton.y
+        this.centerX = this@AddRightButton.centerX
+        this.centerY = this@AddRightButton.centerY
+        this.width = this@AddRightButton.width
+        this.height = this@AddRightButton.height
+        this.scaleX = this@AddRightButton.scaleX
+        this.scaleY = this@AddRightButton.scaleY
+        this.backgroundColor = this@AddRightButton.backgroundColor
+        this.alpha = this@AddRightButton.alpha
+        this.pressedX = this@AddRightButton.pressedX
+        this.pressedY = this@AddRightButton.pressedY
+        this.isPressed = this@AddRightButton.isPressed
+        this.rippleProgress = this@AddRightButton.rippleProgress
+        this.isVisible = this@AddRightButton.isVisible
+    }
+
+}
+
+class EditButton(
+    domainId: DomainId,
+    instanceId: InstanceId,
+    depth: Int,
+    backgroundColor: Int,
+) : RuleTreeIconNode(
+    domainId = domainId,
+    instanceId = instanceId,
+    depth = depth,
+    drawableResId = R.drawable.edit,
+    scaleX = 1f,
+    scaleY = 1f,
+    isVisible = false,
+    backgroundColor = backgroundColor
+) {
+
+    override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
+
+    override fun copy(): RuleTreeNode = EditButton(domainId, instanceId, depth, backgroundColor).apply {
+        this.x = this@EditButton.x
+        this.y = this@EditButton.y
+        this.centerX = this@EditButton.centerX
+        this.centerY = this@EditButton.centerY
+        this.width = this@EditButton.width
+        this.height = this@EditButton.height
+        this.scaleX = this@EditButton.scaleX
+        this.scaleY = this@EditButton.scaleY
+        this.backgroundColor = this@EditButton.backgroundColor
+        this.alpha = this@EditButton.alpha
+        this.pressedX = this@EditButton.pressedX
+        this.pressedY = this@EditButton.pressedY
+        this.isPressed = this@EditButton.isPressed
+        this.rippleProgress = this@EditButton.rippleProgress
+        this.isVisible = this@EditButton.isVisible
+    }
+
+}
+
+class DeleteButton(
+    domainId: DomainId,
+    instanceId: InstanceId,
+    depth: Int,
+    backgroundColor: Int,
+) : RuleTreeIconNode(
+    domainId = domainId,
+    instanceId = instanceId,
+    depth = depth,
+    drawableResId = R.drawable.trash,
+    scaleX = 1f,
+    scaleY = 1f,
+    isVisible = false,
+    backgroundColor = backgroundColor
+) {
+
+    override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
+
+    override fun copy(): RuleTreeNode = DeleteButton(domainId, instanceId, depth, backgroundColor).apply {
+        this.x = this@DeleteButton.x
+        this.y = this@DeleteButton.y
+        this.centerX = this@DeleteButton.centerX
+        this.centerY = this@DeleteButton.centerY
+        this.width = this@DeleteButton.width
+        this.height = this@DeleteButton.height
+        this.scaleX = this@DeleteButton.scaleX
+        this.scaleY = this@DeleteButton.scaleY
+        this.backgroundColor = this@DeleteButton.backgroundColor
+        this.alpha = this@DeleteButton.alpha
+        this.pressedX = this@DeleteButton.pressedX
+        this.pressedY = this@DeleteButton.pressedY
+        this.isPressed = this@DeleteButton.isPressed
+        this.rippleProgress = this@DeleteButton.rippleProgress
+        this.isVisible = this@DeleteButton.isVisible
+    }
+
+}
+
+class Space(
+    domainId: DomainId,
+    instanceId: InstanceId,
+    depth: Int
+) : RuleTreeNode(
+    domainId = domainId,
+    instanceId = instanceId,
+    depth = depth,
+    scaleX = 1f,
+    scaleY = 1f,
+    isVisible = false,
+    isClickable = false,
+) {
+
+    override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
+
+    override fun copy(): RuleTreeNode = Space(domainId, instanceId, depth).apply {
+        this.x = this@Space.x
+        this.y = this@Space.y
+        this.centerX = this@Space.centerX
+        this.centerY = this@Space.centerY
+        this.width = this@Space.width
+        this.height = this@Space.height
+        this.scaleX = this@Space.scaleX
+        this.scaleY = this@Space.scaleY
+        this.backgroundColor = this@Space.backgroundColor
+        this.alpha = this@Space.alpha
+        this.pressedX = this@Space.pressedX
+        this.pressedY = this@Space.pressedY
+        this.isPressed = this@Space.isPressed
+        this.rippleProgress = this@Space.rippleProgress
+        this.isVisible = this@Space.isVisible
+    }
+
+}
+
+
+class Condition(
+    domainId: DomainId,
+    instanceId: InstanceId,
+    depth: Int,
+    text: String,
+    backgroundColor: Int,
+    isClickable: Boolean = true,
+
+    private val prefixId: InstanceId,
+    private val thenBranchRootId: InstanceId,
+    private val elseBranchRootId: InstanceId
+) : RuleTreeTextNode(
+    domainId = domainId,
+    instanceId = instanceId,
+    depth = depth,
+    text = text,
+    backgroundColor = backgroundColor,
+    isClickable = isClickable
+) {
+
+    override val bounds = FloatArray(24)
+
+    override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray {
+        val prefix = nodes[prefixId]!!
+        val condition = nodes[this.instanceId]!!
+        val thenBranchRoot = nodes[thenBranchRootId]!!
+        val elseBranchRoot = nodes[elseBranchRootId]!!
+
+        bounds[0] = prefix.x
+        bounds[1] = prefix.y
+
+        bounds[2] = thenBranchRoot.x + thenBranchRoot.width
+        bounds[3] = thenBranchRoot.y
+
+        bounds[4] = thenBranchRoot.x + thenBranchRoot.width
+        bounds[5] = thenBranchRoot.y + thenBranchRoot.height
+
+        bounds[6] = thenBranchRoot.x
+        bounds[7] = thenBranchRoot.y + thenBranchRoot.height
+
+        bounds[8] = elseBranchRoot.x
+        bounds[9] = elseBranchRoot.y
+
+        bounds[10] = elseBranchRoot.x + elseBranchRoot.width
+        bounds[11] = elseBranchRoot.y
+
+        bounds[12] = elseBranchRoot.x + elseBranchRoot.width
+        bounds[13] = elseBranchRoot.y + elseBranchRoot.height
+
+        bounds[14] = elseBranchRoot.x
+        bounds[15] = elseBranchRoot.y + elseBranchRoot.height
+
+        val scaleFactor = condition.getDistanceScaling(to = elseBranchRoot)
+        bounds[16] = condition.x + condition.width * (scaleFactor)
+        bounds[17] = elseBranchRoot.y + elseBranchRoot.height
+
+        bounds[18] = condition.x
+        bounds[19] = condition.y + condition.height
+
+        bounds[20] = prefix.x
+        bounds[21] = prefix.y + prefix.height
+
+        bounds[22] = prefix.x
+        bounds[23] = prefix.y
+
+        return bounds
+    }
+
+    override fun copy(): RuleTreeNode = Condition(
+        domainId = domainId,
+        instanceId = instanceId,
+        depth = depth,
+        text = text,
+        backgroundColor = backgroundColor,
+
+        prefixId = prefixId,
+        thenBranchRootId = thenBranchRootId,
+        elseBranchRootId = elseBranchRootId
+    ).apply {
+        this.x = this@Condition.x
+        this.y = this@Condition.y
+        this.centerX = this@Condition.centerX
+        this.centerY = this@Condition.centerY
+        this.width = this@Condition.width
+        this.height = this@Condition.height
+        this.scaleX = this@Condition.scaleX
+        this.scaleY = this@Condition.scaleY
+        this.backgroundColor = this@Condition.backgroundColor
+        this.alpha = this@Condition.alpha
+        this.pressedX = this@Condition.pressedX
+        this.pressedY = this@Condition.pressedY
+        this.isPressed = this@Condition.isPressed
+        this.rippleProgress = this@Condition.rippleProgress
+        this.isVisible = this@Condition.isVisible
+    }
+}

@@ -1,4 +1,4 @@
-package com.calmperson.rule_builder_fragment.rule_tree_view
+package com.calmperson.rule_builder_fragment.rule_tree_view.tree
 
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
@@ -9,12 +9,21 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Shader
 import androidx.annotation.ColorInt
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withMatrix
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddLeftButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddRightButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Condition
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeIconNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
 import kotlin.math.max
 import kotlin.math.min
 
@@ -49,14 +58,14 @@ class RuleTreeColorMask(
         _shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
     }
 
-    fun buildMask(root: RuleTreeNode, treeProjMat: Matrix) {
+    fun buildMask(tree: RuleTree, treeProjMat: Matrix) {
         // Clear the canvas
-        canvas?.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+        canvas?.drawColor(Color.WHITE, PorterDuff.Mode.CLEAR)
 
         // Apply projection matrix to the Canvas.
         // screen = projMat * local
         canvas?.withMatrix(treeProjMat) {
-            buildColorBitmask(root, this)
+            buildColorBitmask(tree.nodes.iterator(), tree.lookup, this)
         }
 
         // IMPORTANT:
@@ -79,25 +88,21 @@ class RuleTreeColorMask(
         shader?.setLocalMatrix(projMat)
     }
 
-    private fun buildColorBitmask(node: RuleTreeNode?, canvas: Canvas) {
-        if (node == null) return
-
-        if (node is RuleTreeNodeGroup) {
-            buildColorBitmask(node.subTree, canvas)
-            return
-        }
+    private fun buildColorBitmask(tree: Iterator<RuleTreeNode?>, nodes: Map<InstanceId, RuleTreeNode>, canvas: Canvas) {
+        if (!tree.hasNext()) return
+        val node = tree.next() ?: return
 
         if (node is Space) {
-            buildColorBitmask(node.next, canvas)
+            buildColorBitmask(tree, nodes, canvas)
             return
         }
 
-        if (!node.isVisible) {
-            buildColorBitmask(node.next, canvas)
+        if (!node.isVisible || node.backgroundColor == Color.TRANSPARENT) {
+            buildColorBitmask(tree, nodes, canvas)
             return
         }
 
-        rectF.set(node.bounds)
+        rectF.set(node.getBounds(nodes))
 
         when (node) {
             is RuleTreeIconNode -> {
@@ -111,57 +116,70 @@ class RuleTreeColorMask(
 
                 path.reset()
                 when (node) {
-                    is AddRight -> {
+                    is AddRightButton -> {
                         radii[2] = r; radii[3] = r; radii[4] = r; radii[5] = r
                     }
-                    is AddLeft -> {
+
+                    is AddLeftButton -> {
                         radii[0] = r; radii[1] = r; radii[6] = r; radii[7] = r
                     }
-                    else -> { }
+
+                    else -> {}
                 }
                 path.addRoundRect(rectF, radii, Path.Direction.CW)
                 path.close()
 
-                pathPaint.colorFilter = PorterDuffColorFilter(node.backgroundColor, PorterDuff.Mode.SRC)
+                val disableBlend = PorterDuffXfermode(PorterDuff.Mode.SRC)
+                pathPaint.xfermode = disableBlend
+                val color = ColorUtils.setAlphaComponent(node.backgroundColor, (node.alpha * 255).toInt())
+                pathPaint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC)
                 canvas.drawPath(path, pathPaint)
+                pathPaint.xfermode = null
 
                 if (node.isPressed) {
                     canvas.withClip(path) {
-                        drawRippleEffect(node)
+                        node.drawRippleEffect()
                     }
                 }
+
 
             }
 
             else -> {
-                rectFPaint.colorFilter = PorterDuffColorFilter(node.backgroundColor, PorterDuff.Mode.SRC)
+                val disableBlend = PorterDuffXfermode(PorterDuff.Mode.SRC)
+                rectFPaint.xfermode = disableBlend
+                val color = ColorUtils.setAlphaComponent(node.backgroundColor, (node.alpha * 255).toInt())
+                rectFPaint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC)
                 canvas.drawRect(rectF, rectFPaint)
+                rectFPaint.xfermode = null
 
                 if (node.isPressed) {
                     canvas.withClip(rectF) {
-                        drawRippleEffect(node)
+                        node.drawRippleEffect()
                     }
                 }
             }
+
         }
 
-        if (node is RuleTreeConditionNodeGroup.Body.Condition) {
-            buildColorBitmask(node.thenBranch, canvas)
-            buildColorBitmask(node.elseBranch, canvas)
+
+        if (node is Condition) {
+            buildColorBitmask(tree, nodes, canvas)
+            buildColorBitmask(tree, nodes, canvas)
             return
         }
 
-        buildColorBitmask(node.next, canvas)
+        buildColorBitmask(tree, nodes, canvas)
     }
 
-    private fun drawRippleEffect(node: RuleTreeNode) {
+    private fun RuleTreeNode.drawRippleEffect() {
         rectFPaint.colorFilter = null
         rectFPaint.color = rippleColor
 
-        val radius = max(rectF.width(), rectF.height()) * node.rippleProgress
+        val radius = max(rectF.width(), rectF.height()) * rippleProgress
         canvas?.drawCircle(
-            node.pressedX ?: rectF.centerX(),
-            node.pressedY ?: rectF.centerY(),
+            pressedX ?: rectF.centerX(),
+            pressedY ?: rectF.centerY(),
             radius,
             rectFPaint
         )

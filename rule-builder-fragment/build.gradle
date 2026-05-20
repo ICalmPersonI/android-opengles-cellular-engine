@@ -45,6 +45,7 @@ dependencies {
 
 
     implementation libs.androidx.core.ktx
+    implementation libs.androidx.fragment.ktx
     implementation libs.androidx.appcompat
     implementation libs.material
 
@@ -55,5 +56,5 @@ dependencies {
     androidTestImplementation libs.androidx.junit
     androidTestImplementation libs.androidx.espresso.core
 
-    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
+    debugImplementation libs.leakcanary.android
 }

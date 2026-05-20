@@ -1,4 +1,4 @@
-package com.calmperson.rule_builder_fragment.rule_tree_view
+package com.calmperson.rule_builder_fragment.rule_tree_view.tree
 
 class RuleTreeMetrics(
     var verticalGap: Float,

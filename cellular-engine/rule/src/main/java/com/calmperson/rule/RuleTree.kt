@@ -9,8 +9,8 @@ sealed class Node(
 )
 open class ConditionNode(
     condition: String,
-    val thenBranch: Node,
-    val elseBranch: Node
+    var thenBranch: Node?,
+    var elseBranch: Node?
 ) : Node(template = "if ($condition) { %s } else { %s }")
 
 class Returns(val arg: Byte) : Node(template = "result = ${arg}u;")
@@ -21,8 +21,8 @@ class SumNeighbors() : Node(template = "result = nw + n + ne + w + e + sw + s + 
 
 class IsIn(
     val arr: ByteArray,
-    thenBranch: Node,
-    elseBranch: Node
+    thenBranch: Node? = null,
+    elseBranch: Node? = null
 ) : ConditionNode(buildCondition(arr), thenBranch, elseBranch) {
     companion object {
         fun buildCondition(arr: ByteArray): String {
@@ -37,8 +37,8 @@ class IsIn(
 }
 class Equals(
     val arg: Byte,
-    thenBranch: Node,
-    elseBranch: Node
+    thenBranch: Node? = null,
+    elseBranch: Node? = null
 ) : ConditionNode("result == ${arg}u", thenBranch, elseBranch)
 
 class PlusSelf() : Node(template = "result += self & 1u;")

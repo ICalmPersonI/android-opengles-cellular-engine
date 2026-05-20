@@ -1,4 +1,4 @@
-package com.calmperson.rule_builder_fragment.rule_tree_view
+package com.calmperson.rule_builder_fragment.rule_tree_view.tree
 
 import android.content.Context
 import android.graphics.BlendMode
@@ -11,9 +11,15 @@ import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.RectF
 import android.os.Build
+import android.text.TextPaint
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.withClip
 import androidx.core.graphics.withMatrix
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Condition
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeIconNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
 
 class RuleTreeRenderer(
     private val context: Context,
@@ -22,31 +28,33 @@ class RuleTreeRenderer(
     private val treeLayoutManager: RuleTreeLayoutManager,
     private val treeMetrics: RuleTreeMetrics,
     private val treePaint: Paint,
-    private val textPaint: Paint,
+    private val textPaint: TextPaint
 ) {
 
     private val treePath = Path()
     private val points = mutableListOf<Float>()
 
-    fun draw(canvas: Canvas, root: RuleTreeNode) {
-        treeLayoutManager.layoutTree(root, treeMetrics.verticalGap, treeMetrics.nodeMetrics)
+    fun draw(canvas: Canvas, ruleTree: RuleTree) {
+        treeLayoutManager.layoutTree(ruleTree.nodes, treeMetrics.verticalGap, treeMetrics.nodeMetrics)
 
         treePath.rewind()
         points.clear()
-        treeLayoutManager.traceTree(root, points)
+        treeLayoutManager.traceTree(ruleTree.nodes.iterator(), points)
         val size = points.size
+        if (size < 2) return
+
         treePath.moveTo(points[0], points[1])
         for (i in 2 until size - 1 step 2) {
             treePath.lineTo(points[i], points[i + 1])
         }
         treePath.close()
 
-        colorMask.buildMask(root, projMat)
+        colorMask.buildMask(ruleTree, projMat)
         treePaint.setShader(colorMask.shader)
 
         canvas.withMatrix(projMat) {
             drawPath(treePath, treePaint)
-            drawNodeContent(root, this)
+            drawNodeContent(ruleTree.nodes.iterator(), this)
         }
     }
 
@@ -54,16 +62,12 @@ class RuleTreeRenderer(
         treePath.computeBounds(rectF, true)
     }
 
-    private fun drawNodeContent(node: RuleTreeNode?, canvas: Canvas) {
-        if (node == null) return
-
-        if (node is RuleTreeNodeGroup) {
-            drawNodeContent(node.subTree, canvas)
-            return
-        }
+    private fun drawNodeContent(tree: Iterator<RuleTreeNode?>, canvas: Canvas) {
+        if (!tree.hasNext()) return
+        val node = tree.next() ?: return
 
         if (!node.isVisible) {
-            drawNodeContent(node.next, canvas)
+            drawNodeContent(tree, canvas)
             return
         }
 
@@ -74,12 +78,15 @@ class RuleTreeRenderer(
 
             is RuleTreeTextNode -> {
                 textPaint.color = color
+                textPaint.alpha = (node.alpha * 255).toInt()
 
                 val fm = textPaint.fontMetrics
                 val x = node.centerX - textPaint.measureText(node.text) / 2f
                 val y = node.centerY - (fm.ascent + fm.descent) / 2f
 
-                canvas.drawText(node.text, x, y, textPaint)
+                canvas.withClip(node.x, node.y, node.x + node.width, node.y + node.height) {
+                    canvas.drawText(node.text, x, y, textPaint)
+                }
             }
 
             is RuleTreeIconNode -> node.drawableResId?.let { id ->
@@ -97,6 +104,7 @@ class RuleTreeRenderer(
                 } else {
                     d.setColorFilter(color, PorterDuff.Mode.SRC_IN)
                 }
+                d.alpha = (node.alpha * 255).toInt()
 
                 d.draw(canvas)
             }
@@ -104,13 +112,13 @@ class RuleTreeRenderer(
             else -> {}
         }
 
-        if (node is RuleTreeConditionNodeGroup.Body.Condition) {
-            drawNodeContent(node.thenBranch, canvas)
-            drawNodeContent(node.elseBranch, canvas)
+        if (node is Condition) {
+            drawNodeContent(tree, canvas)
+            drawNodeContent(tree, canvas)
             return
         }
 
-        drawNodeContent(node.next, canvas)
+        drawNodeContent(tree, canvas)
     }
 
 }

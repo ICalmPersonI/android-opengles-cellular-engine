@@ -5,11 +5,32 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import com.calmperson.rule.RuleBuilder
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.calmperson.rule.And
+import com.calmperson.rule.ConditionNode
+import com.calmperson.rule.CountNeighbors
+import com.calmperson.rule.Equals
+import com.calmperson.rule.Not
+import com.calmperson.rule.Or
+import com.calmperson.rule.PlusSelf
+import com.calmperson.rule.Returns
+import com.calmperson.rule.SumNeighbors
+import com.calmperson.rule.WithSelf
+import com.calmperson.rule.Xor
+import com.calmperson.rule.assembler.RuleAssembler
 import com.calmperson.rule_builder_fragment.databinding.RuleBuilderFragmentBinding
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
+@AndroidEntryPoint
 class RuleBuilderFragment : Fragment() {
 
+    private val viewmodel: RuleBuilderFragmentViewModel by viewModels()
 
     private var binding: RuleBuilderFragmentBinding? = null
 
@@ -20,40 +41,43 @@ class RuleBuilderFragment : Fragment() {
     ): View? {
         binding = RuleBuilderFragmentBinding.inflate(inflater, container, false)
 
-        /*
-        binding?.ruleTreeView?.update(
-            rule = RuleBuilder.withSelf().and(1).isEquals(
-                arg = 1,
-                thenBranch = RuleBuilder.countNeighbors().isIn(
-                    array = byteArrayOf(2, 3),
-                    thenBranch = RuleBuilder.returns(1),
-                    elseBranch = RuleBuilder.returns(0)
-                ),
-                elseBranch = RuleBuilder.withSelf().and(1).isEquals(
-                    arg = 0,
-                    thenBranch = RuleBuilder.countNeighbors().isEquals(
-                        arg = 3,
-                        thenBranch = RuleBuilder.returns(1),
-                        elseBranch = RuleBuilder.returns(0)
-                    ),
-                    elseBranch = RuleBuilder.returns(0)
-                )
-            ).build(name = "GameOfLife")
-        )
+        binding?.ruleTreeView?.setOnAddNodeLeftClickListener { nodeId -> viewmodel.addBefore(nodeId, Returns(0)) }
+        binding?.ruleTreeView?.setOnAddNodeRightClickListener { nodeId -> viewmodel.addAfter(nodeId, SumNeighbors()) }
+        binding?.ruleTreeView?.setOnEditNodeClickListener { nodeId -> viewmodel.replaceWith(nodeId, WithSelf()) }
+        binding?.ruleTreeView?.setOnDeleteNodeClickListener { nodeId -> viewmodel.remove(nodeId) }
 
-         */
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewmodel.rule.onEach { rule ->
+                    binding?.ruleTreeView?.update(rule)
+                }.launchIn(this)
+            }
+        }
 
-        binding?.ruleTreeView?.update(
-            rule = RuleBuilder.countNeighbors().plusSelf().isIn(
-                array = byteArrayOf(0, 1, 2, 3, 5),
-                thenBranch = RuleBuilder.withSelf().shl(1).or(0),
-                elseBranch = RuleBuilder.countNeighbors().plusSelf().isIn(
-                    array = byteArrayOf(4, 6, 7, 8, 9),
-                    thenBranch = RuleBuilder.withSelf().shl(1).or(1),
-                    elseBranch = RuleBuilder.returns(1)
+        var counter = 0
+        val assembler = RuleAssembler()
+        val nodes = arrayOf(And(2), Or(10), Equals(2.toByte()), Not(), And(2), Xor(2), PlusSelf())
+        binding?.changeTreeButton?.setOnClickListener {
+            if (counter++ % 2 == 0) {
+                assembler.reset()
+                for (node in nodes.slice(0..<nodes.size - 1)) {
+                    assembler.add(node)
+                    if (node is ConditionNode) {
+                        assembler.addToElseBranch(node.id, CountNeighbors())
+                    }
+                }
+                binding?.ruleTreeView?.update(
+                    assembler.assemble("Name")
                 )
-            ).build(name = "Vote")
-        )
+            } else {
+                assembler.add(nodes[nodes.size - 1])
+                assembler.removeConditionNode(nodes[2].id, true)
+                assembler.remove(nodes[4].id)
+                binding?.ruleTreeView?.update(
+                    assembler.assemble("Name")
+                )
+            }
+        }
 
         return binding?.root
     }

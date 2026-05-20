@@ -1,7 +1,7 @@
 package com.calmperson.rule.impl
 
 import com.calmperson.rule.Rule
-import com.calmperson.rule.RuleBuilder
+import com.calmperson.rule.builder.RuleBuilder
 import com.calmperson.rule.api.RuleManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
