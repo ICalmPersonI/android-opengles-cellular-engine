@@ -24,9 +24,15 @@ import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.creators.RuleTreeActionNodeGroupCreator
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.creators.RuleTreeConditionNodeGroupCreator
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.creators.RuleTreeRootNodeGroupCreator
+import java.util.UUID
 import kotlin.random.Random
 
 class RuleTree private constructor() {
+
+    companion object {
+        private val ROOT_DOMAIN_ID = DomainId(UUID.randomUUID())
+    }
 
     private val _nodes = mutableListOf<RuleTreeNode?>()
     val nodes: List<RuleTreeNode?>
@@ -41,6 +47,24 @@ class RuleTree private constructor() {
         get() = _groups
 
     constructor(rule: Rule, context: Context) : this() {
+        val result = RuleTreeRootNodeGroupCreator.create(
+            domainId = ROOT_DOMAIN_ID,
+            text = context.resources.getString(R.string.begin_root),
+            backgroundColor = Color.rgb(
+                Random.nextInt(170, 220),
+                Random.nextInt(190, 240),
+                Random.nextInt(210, 255),
+            )
+        )
+
+        result.nodes.forEach { node ->
+            _nodes.add(node)
+            _lookup[node.instanceId] = node
+
+            _groups.computeIfAbsent(node.domainId) { _ -> mutableListOf() }
+            _groups[node.domainId]?.add(node)
+        }
+
         rule.root.parse(context, 0)
     }
 

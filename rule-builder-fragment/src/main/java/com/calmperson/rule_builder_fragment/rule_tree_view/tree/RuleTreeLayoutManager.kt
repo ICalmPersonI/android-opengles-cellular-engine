@@ -1,6 +1,8 @@
 package com.calmperson.rule_builder_fragment.rule_tree_view.tree
 
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeUtils.getDistanceScaling
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Condition
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
 
@@ -14,42 +16,37 @@ class RuleTreeLayoutManager(
 
     private val occupiedRows = hashSetOf<Int>()
 
-    fun layoutTree(
-        nodes: List<RuleTreeNode?>,
-        verticalGap: Float, nodeMetrics: RuleTreeMetrics.NodeMetrics
-    ) {
+    fun layoutTree(nodes: List<RuleTreeNode?>, verticalGap: Float, nodeMetrics: RuleTreeMetrics.NodeMetrics) {
         occupiedRows.clear()
         measureTree(nodes.iterator(), 0f, 0f, 0, verticalGap, nodeMetrics)
     }
 
-    fun traceTree(tree: Iterator<RuleTreeNode?>, points: MutableList<Float>) {
+    fun traceTree(tree: Iterator<RuleTreeNode?>, points: MutableList<Float>, lookup: Map<InstanceId, RuleTreeNode>) {
         if (!tree.hasNext()) return
         val node = tree.next() ?: return
 
         if (!node.isVisible) {
-            traceTree(tree, points)
+            traceTree(tree, points, lookup)
             return
         }
 
         points.add(node.x); points.add(node.y)
 
         if (node is Condition) {
-            traceTree(tree, points)
-            traceTree(tree, points)
+            traceTree(tree, points, lookup)
+            traceTree(tree, points, lookup)
 
-            /*
-            val scaleFactor = node.getDistanceScaling(to = node.elseBranch)
+            val elseBranch = lookup[node.elseBranchRootId]!!
+            val scaleFactor = node.getDistanceScaling(to = elseBranch)
             points.add(node.x + node.width * (scaleFactor))
-            points.add(node.elseBranch.y + node.elseBranch.height)
+            points.add(elseBranch.y + elseBranch.height)
 
-             */
-            //points.add(node.x); points.add(node.y + node.height)
             return
         }
 
         points.add(node.x + node.width); points.add(node.y)
 
-        traceTree(tree, points)
+        traceTree(tree, points, lookup)
 
         points.add(node.x + node.width); points.add(node.y + node.height)
         points.add(node.x); points.add(node.y + node.height)
@@ -71,6 +68,8 @@ class RuleTreeLayoutManager(
             measureTree(tree, xOffset, yOffset, row, verticalGap, nodeMetrics)
             return
         }
+
+        node.depth = row
 
         node.x = xOffset
         node.y = yOffset

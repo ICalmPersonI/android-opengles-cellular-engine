@@ -23,13 +23,17 @@ object RuleTreeRootNodeGroupCreator {
         val addRightButtonMarginEnd = Space(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
-            depth = 0
+            depth = 0,
+            isVisible = false,
+            scaleX = 0f
         )
         val addRightButton = AddRightButton(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = 0,
-            backgroundColor = backgroundColor
+            backgroundColor = backgroundColor,
+            isVisible = false,
+            scaleX = 0f
         )
         val body = RuleTreeTextNode(
             domainId = domainId,

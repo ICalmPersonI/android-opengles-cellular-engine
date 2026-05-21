@@ -39,7 +39,7 @@ class RuleTreeRenderer(
 
         treePath.rewind()
         points.clear()
-        treeLayoutManager.traceTree(ruleTree.nodes.iterator(), points)
+        treeLayoutManager.traceTree(ruleTree.nodes.iterator(), points, ruleTree.lookup)
         val size = points.size
         if (size < 2) return
 

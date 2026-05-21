@@ -33,12 +33,16 @@ object RuleTreeConditionNodeGroupCreator  {
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = depth,
+            isVisible = false,
+            scaleX = 0f
         )
         val thenBranchAddRightButtonButton = AddRightButton(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = depth,
-            backgroundColor = backgroundColor
+            backgroundColor = backgroundColor,
+            isVisible = false,
+            scaleX = 0f
         )
         val thenBranchRoot = RuleTreeTextNode(
             domainId = domainId,
@@ -52,13 +56,17 @@ object RuleTreeConditionNodeGroupCreator  {
         val elseBranchAddRightButtonMarginEnd = Space(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
-            depth = depth
+            depth = depth,
+            isVisible = false,
+            scaleX = 0f
         )
         val elseBranchAddRightButtonButton = AddRightButton(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = depth,
-            backgroundColor = backgroundColor
+            backgroundColor = backgroundColor,
+            isVisible = false,
+            scaleX = 0f
         )
         val elseBranchRoot = RuleTreeTextNode(
             domainId = domainId,
@@ -82,25 +90,33 @@ object RuleTreeConditionNodeGroupCreator  {
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = depth,
-            backgroundColor = backgroundColor
+            backgroundColor = backgroundColor,
+            isVisible = false,
+            scaleX = 0f
         )
         val editButton = EditButton(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = depth,
-            backgroundColor = backgroundColor
+            backgroundColor = backgroundColor,
+            isVisible = false,
+            scaleX = 0f
         )
 
         val addLeftButton = AddLeftButton(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = depth,
-            backgroundColor = backgroundColor
+            backgroundColor = backgroundColor,
+            isVisible = false,
+            scaleX = 0f
         )
         val addLeftButtonMarginStart = Space(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
-            depth = depth
+            depth = depth,
+            isVisible = false,
+            scaleX = 0f
         )
 
         val condition = Condition(

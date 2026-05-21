@@ -26,13 +26,17 @@ object RuleTreeActionNodeGroupCreator {
         val addRightButtonMarginEnd = Space(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
-            depth = depth
+            depth = depth,
+            isVisible = false,
+            scaleX = 0f
         )
         val addRightButton = AddRightButton(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = depth,
-            backgroundColor = backgroundColor
+            backgroundColor = backgroundColor,
+            isVisible = false,
+            scaleX = 0f
         )
 
         val body = RuleTreeTextNode(
@@ -48,25 +52,33 @@ object RuleTreeActionNodeGroupCreator {
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = depth,
-            backgroundColor = backgroundColor
+            backgroundColor = backgroundColor,
+            isVisible = false,
+            scaleX = 0f
         )
         val editButton = EditButton(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = depth,
-            backgroundColor = backgroundColor
+            backgroundColor = backgroundColor,
+            isVisible = false,
+            scaleX = 0f
         )
 
         val addLeftButton = AddLeftButton(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = depth,
-            backgroundColor = backgroundColor
+            backgroundColor = backgroundColor,
+            isVisible = false,
+            scaleX = 0f
         )
         val addLeftButtonMarginStart = Space(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
-            depth = depth
+            depth = depth,
+            isVisible = false,
+            scaleX = 0f
         )
 
         return CreationResult(

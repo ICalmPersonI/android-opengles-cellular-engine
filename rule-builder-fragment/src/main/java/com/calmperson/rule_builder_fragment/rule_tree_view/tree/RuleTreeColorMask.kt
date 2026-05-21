@@ -178,8 +178,8 @@ class RuleTreeColorMask(
 
         val radius = max(rectF.width(), rectF.height()) * rippleProgress
         canvas?.drawCircle(
-            pressedX ?: rectF.centerX(),
-            pressedY ?: rectF.centerY(),
+            localPressedX?.let { x + it } ?: rectF.centerX(),
+            localPressedY?.let { y + it } ?: rectF.centerY(),
             radius,
             rectFPaint
         )
