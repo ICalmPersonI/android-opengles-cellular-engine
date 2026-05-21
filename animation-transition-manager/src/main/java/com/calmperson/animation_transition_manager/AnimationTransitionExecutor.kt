@@ -1,4 +1,4 @@
-package com.calmperson.rule_builder_fragment.rule_tree_view.transition
+package com.calmperson.animation_transition_manager
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
@@ -6,19 +6,16 @@ import android.animation.AnimatorSet
 import android.animation.ValueAnimator
 import android.view.View
 import androidx.core.animation.addListener
-import com.calmperson.rule_builder_fragment.rule_tree_view.RuleTreeView
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTree
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 
-class RuleTreeTransitionExecutor(private val view: RuleTreeView) {
+class AnimationTransitionExecutor<E, T>(private val view: View) {
 
     private var animatorSet: AnimatorSet? = null
 
-    private var _snapshot: RuleTree? = null
-    val snapshot: RuleTree?
+    private var _snapshot: E? = null
+    val snapshot: E?
         get() = _snapshot
 
-    fun execute(actions: List<RuleTreeTransitionAction>) {
+    fun execute(actions: List<Action<T, E>>) {
         animatorSet?.removeAllListeners()
         animatorSet?.cancel()
         _snapshot = null
@@ -32,9 +29,8 @@ class RuleTreeTransitionExecutor(private val view: RuleTreeView) {
                 is AnimateSequence -> {
                     for (anim in action.animators) {
                         val animators = mutableListOf<Animator>()
-
-                        for (node in anim.nodes) {
-                            animators += node.createAnimator(anim, view)
+                        for (item in anim.items) {
+                            animators += item.createAnimator(anim, view)
                         }
 
                         animatorSequence += AnimatorSet().apply {
@@ -46,8 +42,8 @@ class RuleTreeTransitionExecutor(private val view: RuleTreeView) {
                 is AnimateParallel -> {
                     val animators = mutableListOf<Animator>()
                     for (anim in action.animators) {
-                        for (node in anim.nodes) {
-                            animators += node.createAnimator(anim, view)
+                        for (item in anim.items) {
+                            animators += item.createAnimator(anim, view)
                         }
                     }
 
@@ -67,10 +63,6 @@ class RuleTreeTransitionExecutor(private val view: RuleTreeView) {
                     animatorSequence += animator
                 }
 
-                is CancelAll -> {
-
-                }
-
             }
 
         }
@@ -88,7 +80,8 @@ class RuleTreeTransitionExecutor(private val view: RuleTreeView) {
         _snapshot = null
     }
 
-    private fun RuleTreeNode.createAnimator(anim: Animate, view: View): Animator {
+
+    private fun T.createAnimator(anim: Animate<T>, view: View): Animator {
         val node = this
         val (valueFrom, valueTo) = anim.range.invoke(node)
         return ValueAnimator.ofFloat(valueFrom, valueTo).apply {

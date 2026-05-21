@@ -36,6 +36,7 @@ android {
 }
 
 dependencies {
+    implementation project(':animation-transition-manager')
     implementation project(':typography')
 
     implementation project(':cellular-engine:rule')

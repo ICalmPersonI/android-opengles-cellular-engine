@@ -17,11 +17,11 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import com.calmperson.animation_transition_manager.AnimationTransitionExecutor
+import com.calmperson.animation_transition_manager.buildTransition
 import com.calmperson.rule.Rule
 import kotlin.math.roundToInt
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeUtils.screenToWorld
-import com.calmperson.rule_builder_fragment.rule_tree_view.transition.RuleTreeTransitionExecutor
-import com.calmperson.rule_builder_fragment.rule_tree_view.transition.buildTransition
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddLeftButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddRightButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DeleteButton
@@ -33,7 +33,6 @@ import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeMetrics
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeRenderer
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeUtils
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DomainId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeIconNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
@@ -54,7 +53,7 @@ class RuleTreeView @JvmOverloads constructor(
     private var onEditNodeClickListener: ((nodeId: UUID) -> Unit)? = null
     private var onDeleteNodeClickListener: ((nodeId: UUID) -> Unit)? = null
 
-    private val transitionExecutor = RuleTreeTransitionExecutor(this)
+    private val transitionExecutor = AnimationTransitionExecutor<RuleTree, RuleTreeNode>(this)
 
     private val treePaint = Paint().apply {
         isAntiAlias = true
@@ -128,7 +127,7 @@ class RuleTreeView @JvmOverloads constructor(
                 setSnapshot(oldCopy)
                 parallel {
                     animate(
-                        nodes = diff.removed.asSequence()
+                        items = diff.removed.asSequence()
                             .map { domainId -> oldCopy?.groups[domainId] }
                             .filterNotNull()
                             .flatMap { list -> list }
@@ -158,7 +157,7 @@ class RuleTreeView @JvmOverloads constructor(
                 setSnapshot(newCopy)
                 parallel {
                     animate(
-                        nodes = diff.added.asSequence()
+                        items = diff.added.asSequence()
                             .map { domainId -> newCopy?.groups[domainId] }
                             .filterNotNull()
                             .flatMap { list -> list }
@@ -295,7 +294,7 @@ class RuleTreeView @JvmOverloads constructor(
                     setSnapshot(treeCopy)
                     parallel {
                         animate(
-                            nodes = treeCopy.lookup[node.instanceId]?.let { listOf(it) } ?: emptyList(),
+                            items = treeCopy.lookup[node.instanceId]?.let { listOf(it) } ?: emptyList(),
                             range = { node -> Pair(node.rippleProgress, 1f) },
                             onStart = { node -> node.isPressed = true },
                             onUpdate = { node, value -> node.rippleProgress = value }
@@ -325,13 +324,13 @@ class RuleTreeView @JvmOverloads constructor(
             else -> pressedNode?.let { node ->
                 if (RuleTreeUtils.isPointInPolygon(world.x, world.y, node.getBounds(tree.lookup))) return@let
 
-                val transition = buildTransition {
+                val transition = buildTransition{
                     val treeCopy = tree.copy()
 
                     setSnapshot(treeCopy)
                     parallel {
                         animate(
-                            nodes = treeCopy.nodes.filterNotNull().filter { node -> node.isPressed },
+                            items = treeCopy.nodes.filterNotNull().filter { node -> node.isPressed },
                             range = { node -> Pair(node.rippleProgress, 0f) },
                             onUpdate = { node, value -> node.rippleProgress = value },
                             onEnd = { node -> node.isPressed = false }
@@ -362,14 +361,14 @@ class RuleTreeView @JvmOverloads constructor(
             setSnapshot(treeCopy)
             parallel {
                 animate(
-                    nodes = treeCopy.nodes.filterNotNull().filter { node -> node.isPressed },
+                    items = treeCopy.nodes.filterNotNull().filter { node -> node.isPressed },
                     range = { node -> Pair(node.rippleProgress, 0f) },
                     onUpdate = { node, value -> node.rippleProgress = value },
                     onEnd = { node -> node.isPressed = false }
                 )
 
                 animate(
-                    nodes = treeCopy.nodes.filterNotNull().filter { node -> (node is Space || node is RuleTreeIconNode) && node.domainId != domainId },
+                    items = treeCopy.nodes.filterNotNull().filter { node -> (node is Space || node is RuleTreeIconNode) && node.domainId != domainId },
                     range = { node -> Pair(node.scaleX, 0f) },
                     onUpdate = { node, value ->
                         node.alpha = value
@@ -379,7 +378,7 @@ class RuleTreeView @JvmOverloads constructor(
                 )
 
                 animate(
-                    nodes = treeCopy.groups[domainId]?.filter { node -> node is Space || node is RuleTreeIconNode } ?: emptyList(),
+                    items = treeCopy.groups[domainId]?.filter { node -> node is Space || node is RuleTreeIconNode } ?: emptyList(),
                     range = { node -> Pair(node.scaleX, 1f) },
                     onStart = { node -> node.isVisible = true },
                     onUpdate = { node, value ->

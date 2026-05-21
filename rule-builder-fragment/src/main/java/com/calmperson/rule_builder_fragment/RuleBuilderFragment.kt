@@ -41,10 +41,13 @@ class RuleBuilderFragment : Fragment() {
     ): View? {
         binding = RuleBuilderFragmentBinding.inflate(inflater, container, false)
 
+        /*
         binding?.ruleTreeView?.setOnAddNodeLeftClickListener { nodeId -> viewmodel.addBefore(nodeId, Returns(0)) }
         binding?.ruleTreeView?.setOnAddNodeRightClickListener { nodeId -> viewmodel.addAfter(nodeId, SumNeighbors()) }
         binding?.ruleTreeView?.setOnEditNodeClickListener { nodeId -> viewmodel.replaceWith(nodeId, WithSelf()) }
         binding?.ruleTreeView?.setOnDeleteNodeClickListener { nodeId -> viewmodel.remove(nodeId) }
+
+         */
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
