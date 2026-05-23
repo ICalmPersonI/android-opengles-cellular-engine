@@ -46,7 +46,7 @@ class RuleTree private constructor() {
     val groups: Map<DomainId, List<RuleTreeNode>>
         get() = _groups
 
-    constructor(rule: Rule, context: Context) : this() {
+    constructor(rule: Rule?, context: Context) : this() {
         val result = RuleTreeRootNodeGroupCreator.create(
             domainId = ROOT_DOMAIN_ID,
             text = context.resources.getString(R.string.begin_root),
@@ -65,7 +65,7 @@ class RuleTree private constructor() {
             _groups[node.domainId]?.add(node)
         }
 
-        rule.root.parse(context, 0)
+        rule?.root.parse(context, 0)
     }
 
     fun copy(): RuleTree {

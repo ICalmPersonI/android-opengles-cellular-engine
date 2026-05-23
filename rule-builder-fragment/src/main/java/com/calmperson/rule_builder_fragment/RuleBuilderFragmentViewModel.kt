@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import com.calmperson.rule.Node
 import com.calmperson.rule.Rule
 import com.calmperson.rule.assembler.RuleAssembler
-import com.calmperson.rule.builder.RuleBuilder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,34 +16,18 @@ class RuleBuilderFragmentViewModel @Inject constructor() : ViewModel() {
 
     private val ruleAssembler = RuleAssembler()
 
-    private val _rule: MutableStateFlow<Rule?> = MutableStateFlow(RuleBuilder.withSelf().and(1).isEquals(
-        arg = 1,
-        thenBranch = RuleBuilder.countNeighbors().isIn(
-            array = byteArrayOf(2, 3),
-            thenBranch = RuleBuilder.returns(1),
-            elseBranch = RuleBuilder.returns(0)
-        ),
-        elseBranch = RuleBuilder.withSelf().and(1).isEquals(
-            arg = 0,
-            thenBranch = RuleBuilder.countNeighbors().isEquals(
-                arg = 3,
-                thenBranch = RuleBuilder.returns(1),
-                elseBranch = RuleBuilder.returns(0)
-            ),
-            elseBranch = RuleBuilder.returns(0)
-        )
-    ).build(name = "GameOfLife"))
+    private val _rule: MutableStateFlow<Rule?> = MutableStateFlow(null)
     val rule: StateFlow<Rule?>
         get() = _rule
 
 
     fun addBefore(targetId: UUID, node: Node) {
-        ruleAssembler.addBefore(targetId, node)
+        ruleAssembler.insertFrontOf(targetId, node)
         _rule.value = ruleAssembler.assemble("")
     }
 
     fun addAfter(targetId: UUID, node: Node) {
-        ruleAssembler.addAfter(targetId, node)
+        ruleAssembler.insertLeftOf(targetId, node)
         _rule.value = ruleAssembler.assemble("")
     }
 

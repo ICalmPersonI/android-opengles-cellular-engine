@@ -98,3 +98,4 @@ project(':cellular-engine:uint8-buffer:api').projectDir = new File('cellular-eng
 project(':cellular-engine:uint8-buffer:impl').projectDir = new File('cellular-engine/uint8-buffer/impl')
 include ':rule-builder-fragment'
 include ':animation-transition-manager'
+include ':doubly-linked-binary-tree'

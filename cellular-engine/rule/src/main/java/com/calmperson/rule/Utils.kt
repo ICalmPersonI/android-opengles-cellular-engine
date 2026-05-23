@@ -11,7 +11,7 @@ internal object Utils {
 
     fun assembleTree(node: Node?): String {
         if (node == null) return ""
-        if (node is ConditionNode) {
+        if (node is Node.Condition) {
             val thenBranch: String = assembleTree(node.thenBranch)
             val elseBranch: String = assembleTree(node.elseBranch)
             return String.format(node.template, thenBranch, elseBranch)
