@@ -1,7 +1,7 @@
 package com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.creators
 
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ActionNodeAddRightButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddLeftButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddRightButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DeleteButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DomainId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.EditButton
@@ -30,7 +30,7 @@ object RuleTreeActionNodeGroupCreator {
             isVisible = false,
             scaleX = 0f
         )
-        val addRightButton = AddRightButton(
+        val addRightButton = ActionNodeAddRightButton(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = depth,

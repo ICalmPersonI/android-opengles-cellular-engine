@@ -2,15 +2,16 @@ package com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.creators
 
 import android.graphics.Color
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddLeftButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddRightButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Condition
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DeleteButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DomainId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.EditButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ElseBranchAddRightButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ThenBranchAddRightButton
 import java.util.UUID
 
 object RuleTreeConditionNodeGroupCreator  {
@@ -36,7 +37,7 @@ object RuleTreeConditionNodeGroupCreator  {
             isVisible = false,
             scaleX = 0f
         )
-        val thenBranchAddRightButtonButton = AddRightButton(
+        val thenBranchAddRightButtonButton = ThenBranchAddRightButton(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = depth,
@@ -60,7 +61,7 @@ object RuleTreeConditionNodeGroupCreator  {
             isVisible = false,
             scaleX = 0f
         )
-        val elseBranchAddRightButtonButton = AddRightButton(
+        val elseBranchAddRightButtonButton = ElseBranchAddRightButton(
             domainId = domainId,
             instanceId = InstanceId(UUID.randomUUID()),
             depth = depth,

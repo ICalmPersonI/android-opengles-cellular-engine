@@ -23,7 +23,6 @@ import com.calmperson.rule.Rule
 import kotlin.math.roundToInt
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeUtils.screenToWorld
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddLeftButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddRightButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DeleteButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.EditButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTree
@@ -33,11 +32,14 @@ import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeMetrics
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeRenderer
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeUtils
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ActionNodeAddRightButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ElseBranchAddRightButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RootAddRightButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeIconNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ThenBranchAddRightButton
 
-import java.util.UUID
 import kotlin.collections.forEach
 
 class RuleTreeView @JvmOverloads constructor(
@@ -48,10 +50,7 @@ class RuleTreeView @JvmOverloads constructor(
         private val TAG = RuleTreeView::class.simpleName!!
     }
 
-    private var onAddNodeLeftClickListener: ((nodeId: UUID) -> Unit)? = null
-    private var onAddNodeRightClickListener: ((nodeId: UUID) -> Unit)? = null
-    private var onEditNodeClickListener: ((nodeId: UUID) -> Unit)? = null
-    private var onDeleteNodeClickListener: ((nodeId: UUID) -> Unit)? = null
+    private var onClickListener: ((event: RuleTreeViewClickEvent) -> Unit)? = null
 
     private val transitionExecutor = AnimationTransitionExecutor<RuleTree, RuleTreeNode>(this)
 
@@ -312,13 +311,17 @@ class RuleTreeView @JvmOverloads constructor(
                     showControlButtons(node)
                 } else {
                     resetAllRipples()
+
                     when (node) {
-                        is AddLeftButton -> onAddNodeLeftClickListener?.invoke(node.domainId.value)
-                        is AddRightButton -> onAddNodeRightClickListener?.invoke(node.domainId.value)
-                        is EditButton -> onEditNodeClickListener?.invoke(node.domainId.value)
-                        is DeleteButton -> onDeleteNodeClickListener?.invoke(node.domainId.value)
-                        else -> { }
-                    }
+                        is AddLeftButton -> RuleTreeViewClickEvent.AddLeft(node.domainId)
+                        is RootAddRightButton -> RuleTreeViewClickEvent.RootAddRight(node.domainId)
+                        is ActionNodeAddRightButton -> RuleTreeViewClickEvent.ActionNodeAddRight(node.domainId)
+                        is ThenBranchAddRightButton -> RuleTreeViewClickEvent.ConditionNodeThenBranchAddRight(node.domainId)
+                        is ElseBranchAddRightButton -> RuleTreeViewClickEvent.ConditionNodeElseBranchAddRight(node.domainId)
+                        is EditButton -> RuleTreeViewClickEvent.Edit(node.domainId)
+                        is DeleteButton -> RuleTreeViewClickEvent.Delete(node.domainId)
+                        else -> null
+                    }?.let { event -> onClickListener?.invoke(event) }
                 }
             }
 
@@ -332,20 +335,8 @@ class RuleTreeView @JvmOverloads constructor(
         return true
     }
 
-    fun setOnAddNodeLeftClickListener(listener: (nodeId: UUID) -> Unit) {
-        this.onAddNodeLeftClickListener = listener
-    }
-
-    fun setOnAddNodeRightClickListener(listener: (nodeId: UUID) -> Unit) {
-        this.onAddNodeRightClickListener = listener
-    }
-
-    fun setOnEditNodeClickListener(listener: (nodeId: UUID) -> Unit) {
-        this.onEditNodeClickListener = listener
-    }
-
-    fun setOnDeleteNodeClickListener(listener: (nodeId: UUID) -> Unit) {
-        this.onDeleteNodeClickListener = listener
+    fun setOnClickListener(listener: (event: RuleTreeViewClickEvent) -> Unit) {
+        this.onClickListener = listener
     }
 
     private fun showRipple(node: RuleTreeNode) {

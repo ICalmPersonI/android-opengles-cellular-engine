@@ -147,7 +147,7 @@ class AddLeftButton(
 
 }
 
-class AddRightButton(
+open class AddRightButton(
     domainId: DomainId,
     instanceId: InstanceId,
     depth: Int,
@@ -185,6 +185,70 @@ class AddRightButton(
     }
 
 }
+
+class RootAddRightButton(
+    domainId: DomainId,
+    instanceId: InstanceId,
+    depth: Int,
+    backgroundColor: Int,
+    isVisible: Boolean,
+    scaleX: Float
+) : AddRightButton(
+    domainId = domainId,
+    instanceId = instanceId,
+    depth = depth,
+    backgroundColor = backgroundColor,
+    isVisible = isVisible,
+    scaleX = scaleX
+)
+
+class ActionNodeAddRightButton(
+    domainId: DomainId,
+    instanceId: InstanceId,
+    depth: Int,
+    backgroundColor: Int,
+    isVisible: Boolean,
+    scaleX: Float
+) : AddRightButton(
+    domainId = domainId,
+    instanceId = instanceId,
+    depth = depth,
+    backgroundColor = backgroundColor,
+    isVisible = isVisible,
+    scaleX = scaleX
+)
+
+class ThenBranchAddRightButton(
+    domainId: DomainId,
+    instanceId: InstanceId,
+    depth: Int,
+    backgroundColor: Int,
+    isVisible: Boolean,
+    scaleX: Float
+) : AddRightButton(
+    domainId = domainId,
+    instanceId = instanceId,
+    depth = depth,
+    backgroundColor = backgroundColor,
+    isVisible = isVisible,
+    scaleX = scaleX
+)
+
+class ElseBranchAddRightButton(
+    domainId: DomainId,
+    instanceId: InstanceId,
+    depth: Int,
+    backgroundColor: Int,
+    isVisible: Boolean,
+    scaleX: Float
+) : AddRightButton(
+    domainId = domainId,
+    instanceId = instanceId,
+    depth = depth,
+    backgroundColor = backgroundColor,
+    isVisible = isVisible,
+    scaleX = scaleX
+)
 
 class EditButton(
     domainId: DomainId,

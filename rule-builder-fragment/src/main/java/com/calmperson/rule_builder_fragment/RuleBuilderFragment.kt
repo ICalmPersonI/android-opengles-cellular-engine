@@ -9,10 +9,13 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.calmperson.rule.And
+import com.calmperson.rule.CountNeighbors
+import com.calmperson.rule.IsIn
 import com.calmperson.rule.Returns
 import com.calmperson.rule.WithSelf
+import com.calmperson.rule.Xor
 import com.calmperson.rule_builder_fragment.databinding.RuleBuilderFragmentBinding
+import com.calmperson.rule_builder_fragment.rule_tree_view.RuleTreeViewClickEvent
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -33,10 +36,39 @@ class RuleBuilderFragment : Fragment() {
     ): View? {
         binding = RuleBuilderFragmentBinding.inflate(inflater, container, false)
 
-        binding?.ruleTreeView?.setOnAddNodeLeftClickListener { nodeId -> viewmodel.addBefore(nodeId, Returns(Random.nextInt(0, 255).toByte())) }
-        binding?.ruleTreeView?.setOnAddNodeRightClickListener { nodeId -> viewmodel.addAfter(nodeId, And(Random.nextInt(0, 255).toByte())) }
-        binding?.ruleTreeView?.setOnEditNodeClickListener { nodeId -> viewmodel.replaceWith(nodeId, WithSelf()) }
-        binding?.ruleTreeView?.setOnDeleteNodeClickListener { nodeId -> viewmodel.remove(nodeId) }
+        binding?.ruleTreeView?.setOnClickListener { event ->
+            when (event) {
+
+                is RuleTreeViewClickEvent.AddLeft -> {
+                    viewmodel.insertFront(event.domainId.value, Returns(Random.nextInt(0, 255).toByte()))
+                }
+
+                is RuleTreeViewClickEvent.RootAddRight -> {
+                    viewmodel.setRoot(Xor(Random.nextInt(0, 255).toByte()))
+                }
+
+                is RuleTreeViewClickEvent.ActionNodeAddRight -> {
+                    viewmodel.insertLeft(event.domainId.value, IsIn(byteArrayOf(1, 2, 3, 4)))
+                }
+
+                is RuleTreeViewClickEvent.ConditionNodeThenBranchAddRight -> {
+                    viewmodel.insertLeft(event.domainId.value, CountNeighbors())
+                }
+
+                is RuleTreeViewClickEvent.ConditionNodeElseBranchAddRight -> {
+                    viewmodel.insertRight(event.domainId.value, IsIn(byteArrayOf(1, 2, 3, 4)))
+                }
+
+                is RuleTreeViewClickEvent.Delete -> {
+                    viewmodel.remove(event.domainId.value)
+                }
+
+                is RuleTreeViewClickEvent.Edit -> {
+                    viewmodel.replaceWith(event.domainId.value, WithSelf())
+                }
+
+            }
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {

@@ -13,5 +13,4 @@ kotlin {
 }
 
 dependencies {
-    implementation project(":doubly-linked-binary-tree")
 }

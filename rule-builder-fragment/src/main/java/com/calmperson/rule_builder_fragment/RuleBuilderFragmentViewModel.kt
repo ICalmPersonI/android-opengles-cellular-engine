@@ -20,14 +20,23 @@ class RuleBuilderFragmentViewModel @Inject constructor() : ViewModel() {
     val rule: StateFlow<Rule?>
         get() = _rule
 
-
-    fun addBefore(targetId: UUID, node: Node) {
-        ruleAssembler.insertFrontOf(targetId, node)
+    fun setRoot(node: Node) {
+        ruleAssembler.setRoot(node)
         _rule.value = ruleAssembler.assemble("")
     }
 
-    fun addAfter(targetId: UUID, node: Node) {
-        ruleAssembler.insertLeftOf(targetId, node)
+    fun insertFront(targetId: UUID, node: Node) {
+        ruleAssembler.insertFront(targetId, node)
+        _rule.value = ruleAssembler.assemble("")
+    }
+
+    fun insertLeft(targetId: UUID, node: Node) {
+        ruleAssembler.insertLeft(targetId, node)
+        _rule.value = ruleAssembler.assemble("")
+    }
+
+    fun insertRight(targetId: UUID, node: Node) {
+        ruleAssembler.insertRight(targetId, node)
         _rule.value = ruleAssembler.assemble("")
     }
 

@@ -1,26 +1,33 @@
-package com.calmperson.doubly_linked_binary_tree
+package com.calmperson.rule.assembler
 
 import java.util.UUID
 
 class DoublyLinkedBinaryTree<T> {
 
-    private class LinkedNode<E>(
+    private class Node<E>(
         val value: E,
-        var parent: LinkedNode<E>? = null,
-        var left: LinkedNode<E>? = null,
-        var right: LinkedNode<E>? = null
+        var parent: Node<E>? = null,
+        var left: Node<E>? = null,
+        var right: Node<E>? = null
     )
 
-    private var root: LinkedNode<T>? = null
-    private val lookup = hashMapOf<UUID, LinkedNode<T>>()
+    private var root: Node<T>? = null
+    private val lookup = hashMapOf<UUID, Node<T>>()
 
-    fun insertFrontOf(targetId: UUID, valueId: UUID, value: T, mergeToLeft: Boolean): Boolean {
-        if (lookup.isEmpty()) {
-            val newNode = LinkedNode(value)
-            root = newNode
-            lookup[valueId] = newNode
-            return true
+    fun setRoot(valueId: UUID, value: T, mergeToLeft: Boolean) {
+        val newNode = Node(value)
+        lookup[valueId] = newNode
+
+        if (mergeToLeft) {
+            newNode.left = root
+        } else {
+            newNode.right = root
         }
+
+        root = newNode
+    }
+
+    fun insertFront(targetId: UUID, valueId: UUID, value: T, mergeToLeft: Boolean): Boolean {
         val linkedNode = lookup[targetId] ?: return false
 
         linkedNode.insertFront(valueId, value, mergeToLeft)
@@ -28,30 +35,18 @@ class DoublyLinkedBinaryTree<T> {
         return true
     }
 
-    fun insertLeftOf(targetId: UUID, valueId: UUID, value: T, mergeToLeft: Boolean): Boolean {
-        if (lookup.isEmpty()) {
-            val newNode = LinkedNode(value)
-            root = newNode
-            lookup[valueId] = newNode
-            return true
-        }
+    fun insertLeft(targetId: UUID, valueId: UUID, value: T): Boolean {
         val linkedNode = lookup[targetId] ?: return false
 
-        linkedNode.insertLeft(valueId, value, mergeToLeft)
+        linkedNode.insertLeft(valueId, value)
 
         return true
     }
 
-    fun insertRightOf(targetId: UUID, valueId: UUID, value: T, mergeToLeft: Boolean): Boolean {
-        if (lookup.isEmpty()) {
-            val newNode = LinkedNode(value)
-            root = newNode
-            lookup[valueId] = newNode
-            return true
-        }
+    fun insertRight(targetId: UUID, valueId: UUID, value: T): Boolean {
         val linkedNode = lookup[targetId] ?: return false
 
-        linkedNode.insertRight(valueId, value, mergeToLeft)
+        linkedNode.insertRight(valueId, value)
 
         return true
     }
@@ -72,7 +67,7 @@ class DoublyLinkedBinaryTree<T> {
     fun toList(): List<T?> {
         val list = mutableListOf<T?>()
 
-        fun helper(node: LinkedNode<T>?) {
+        fun helper(node: Node<T>?) {
             if (node == null) {
                 list.add(null)
                 return
@@ -89,23 +84,14 @@ class DoublyLinkedBinaryTree<T> {
         return list
     }
 
-    private fun LinkedNode<T>.insertFront(valueId: UUID, value: T, mergeToLeft: Boolean) {
-        val newNode = LinkedNode(value)
+    private fun Node<T>.insertFront(valueId: UUID, value: T, mergeToLeft: Boolean) {
+        val newNode = Node(value)
         lookup[valueId] = newNode
 
         val parent = this.parent
 
         if (parent == null) {
-            newNode.parent = null
-
-            if (mergeToLeft) {
-                newNode.left = this
-            } else {
-                newNode.right = this
-            }
-
-            this.parent = newNode
-            root = newNode
+            setRoot(valueId, value, mergeToLeft)
             return
         }
 
@@ -126,45 +112,33 @@ class DoublyLinkedBinaryTree<T> {
         this.parent = newNode
     }
 
-    private fun LinkedNode<T>.insertLeft(valueId: UUID, value: T, mergeToLeft: Boolean) {
-        val newNode = LinkedNode(value)
+    private fun Node<T>.insertLeft(valueId: UUID, value: T) {
+        val newNode = Node(value)
         lookup[valueId] = newNode
 
         val oldLeft = this.left
 
         newNode.parent = this
-
-        if (mergeToLeft) {
-            newNode.left = oldLeft
-            oldLeft?.parent = newNode
-        } else {
-            newNode.right = oldLeft
-            oldLeft?.parent = newNode
-        }
-
+        newNode.left = oldLeft
         this.left = newNode
+
+        oldLeft?.parent = newNode
     }
 
-    private fun LinkedNode<T>.insertRight(valueId: UUID, value: T, mergeToLeft: Boolean) {
-        val newNode = LinkedNode(value)
+    private fun Node<T>.insertRight(valueId: UUID, value: T) {
+        val newNode = Node(value)
         lookup[valueId] = newNode
 
         val oldRight = this.right
 
         newNode.parent = this
-
-        if (mergeToLeft) {
-            newNode.left = oldRight
-            oldRight?.parent = newNode
-        } else {
-            newNode.right = oldRight
-            oldRight?.parent = newNode
-        }
-
+        newNode.right = oldRight
         this.right = newNode
+
+        oldRight?.parent = newNode
     }
 
-    private fun LinkedNode<T>.remove(saveLeftBranch: Boolean) {
+    private fun Node<T>.remove(saveLeftBranch: Boolean) {
         val parent = this.parent
 
         if (parent == null) {
