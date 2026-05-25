@@ -18,13 +18,17 @@ class DoublyLinkedBinaryTree<T> {
         val newNode = Node(value)
         lookup[valueId] = newNode
 
+        val oldRoot = root
+
         if (mergeToLeft) {
-            newNode.left = root
+            newNode.left = oldRoot
         } else {
-            newNode.right = root
+            newNode.right = oldRoot
         }
 
         root = newNode
+
+        oldRoot?.parent = newNode
     }
 
     fun insertFront(targetId: UUID, valueId: UUID, value: T, mergeToLeft: Boolean): Boolean {
@@ -88,19 +92,19 @@ class DoublyLinkedBinaryTree<T> {
         val newNode = Node(value)
         lookup[valueId] = newNode
 
-        val parent = this.parent
+        val oldParent = this.parent
 
-        if (parent == null) {
+        if (oldParent == null) {
             setRoot(valueId, value, mergeToLeft)
             return
         }
 
-        newNode.parent = parent
+        newNode.parent = oldParent
 
-        if (parent.left === this) {
-            parent.left = newNode
-        } else if (parent.right === this) {
-            parent.right = newNode
+        if (oldParent.left === this) {
+            oldParent.left = newNode
+        } else if (oldParent.right === this) {
+            oldParent.right = newNode
         }
 
         if (mergeToLeft) {

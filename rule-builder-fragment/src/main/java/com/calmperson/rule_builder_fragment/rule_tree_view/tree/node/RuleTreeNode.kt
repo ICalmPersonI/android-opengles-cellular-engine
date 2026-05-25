@@ -3,8 +3,8 @@ package com.calmperson.rule_builder_fragment.rule_tree_view.tree.node
 import android.graphics.Color
 import androidx.annotation.DrawableRes
 import com.calmperson.rule_builder_fragment.R
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeUtils.getDistanceScaling
 import java.util.UUID
+import kotlin.math.exp
 
 @JvmInline
 value class DomainId(val value: UUID)
@@ -15,7 +15,7 @@ value class InstanceId(val value: UUID)
 sealed class RuleTreeNode(
     val domainId: DomainId,
     val instanceId: InstanceId,
-    var depth: Int,
+    var depth: Int = 0,
     val isClickable: Boolean = true,
     var x: Float = 0f,
     var y: Float = 0f,
@@ -50,12 +50,35 @@ sealed class RuleTreeNode(
     abstract fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray
     abstract fun copy(): RuleTreeNode
 
+    fun getDistanceScaling(to: RuleTreeNode): Float {
+        val d = to.depth - this.depth
+        val k = 0.1f
+        return exp(-k * d)
+    }
+
+    fun applyTo(node: RuleTreeNode) {
+        node.x = this.x
+        node.y = this.y
+        node.centerX = this.centerX
+        node.centerY = this.centerY
+        node.width = this.width
+        node.height = this.height
+        node.scaleX = this.scaleX
+        node.scaleY = this.scaleY
+        node.backgroundColor = this.backgroundColor
+        node.alpha = this.alpha
+        node.localPressedX = this.localPressedX
+        node.localPressedY = this.localPressedY
+        node.isPressed = this.isPressed
+        node.rippleProgress = this.rippleProgress
+        node.isVisible = this.isVisible
+    }
+
 }
 
 abstract class RuleTreeIconNode(
     domainId: DomainId,
     instanceId: InstanceId,
-    depth: Int,
     backgroundColor: Int,
     @get:DrawableRes val drawableResId: Int?,
     scaleX: Float = 1f,
@@ -64,7 +87,6 @@ abstract class RuleTreeIconNode(
 ) : RuleTreeNode(
     domainId = domainId,
     instanceId = instanceId,
-    depth = depth,
     width = 0f,
     height = 0f,
     scaleX = scaleX,
@@ -76,20 +98,18 @@ abstract class RuleTreeIconNode(
 open class RuleTreeTextNode(
     domainId: DomainId,
     instanceId: InstanceId,
-    depth: Int,
     backgroundColor: Int,
     isClickable: Boolean,
     val text: String,
 ) : RuleTreeNode(
     domainId = domainId,
     instanceId = instanceId,
-    depth = depth,
     backgroundColor = backgroundColor,
     isClickable = isClickable,
 ) {
     override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray = bounds
 
-    override fun copy(): RuleTreeNode = RuleTreeTextNode(domainId, instanceId, depth, backgroundColor, isClickable, text).apply {
+    override fun copy(): RuleTreeNode = RuleTreeTextNode(domainId, instanceId, backgroundColor, isClickable, text).apply {
         this.x = this@RuleTreeTextNode.x
         this.y = this@RuleTreeTextNode.y
         this.centerX = this@RuleTreeTextNode.centerX
@@ -111,14 +131,12 @@ open class RuleTreeTextNode(
 class AddLeftButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    depth: Int,
     backgroundColor: Int,
     isVisible: Boolean,
     scaleX: Float
 ) : RuleTreeIconNode(
     domainId = domainId,
     instanceId = instanceId,
-    depth = depth,
     drawableResId = R.drawable.plus,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
@@ -127,7 +145,7 @@ class AddLeftButton(
 
     override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
 
-    override fun copy(): RuleTreeNode = AddLeftButton(domainId, instanceId, depth, backgroundColor, isVisible, scaleX).apply {
+    override fun copy(): RuleTreeNode = AddLeftButton(domainId, instanceId, backgroundColor, isVisible, scaleX).apply {
         this.x = this@AddLeftButton.x
         this.y = this@AddLeftButton.y
         this.centerX = this@AddLeftButton.centerX
@@ -150,14 +168,12 @@ class AddLeftButton(
 open class AddRightButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    depth: Int,
     backgroundColor: Int,
     isVisible: Boolean,
     scaleX: Float
 ) : RuleTreeIconNode(
     domainId = domainId,
     instanceId = instanceId,
-    depth = depth,
     drawableResId = R.drawable.plus,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
@@ -166,7 +182,7 @@ open class AddRightButton(
 
     override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
 
-    override fun copy(): RuleTreeNode = AddRightButton(domainId, instanceId, depth, backgroundColor, isVisible, scaleX).apply {
+    override fun copy(): RuleTreeNode = AddRightButton(domainId, instanceId, backgroundColor, isVisible, scaleX).apply {
         this.x = this@AddRightButton.x
         this.y = this@AddRightButton.y
         this.centerX = this@AddRightButton.centerX
@@ -189,14 +205,12 @@ open class AddRightButton(
 class RootAddRightButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    depth: Int,
     backgroundColor: Int,
     isVisible: Boolean,
     scaleX: Float
 ) : AddRightButton(
     domainId = domainId,
     instanceId = instanceId,
-    depth = depth,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
     scaleX = scaleX
@@ -205,14 +219,12 @@ class RootAddRightButton(
 class ActionNodeAddRightButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    depth: Int,
     backgroundColor: Int,
     isVisible: Boolean,
     scaleX: Float
 ) : AddRightButton(
     domainId = domainId,
     instanceId = instanceId,
-    depth = depth,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
     scaleX = scaleX
@@ -221,14 +233,12 @@ class ActionNodeAddRightButton(
 class ThenBranchAddRightButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    depth: Int,
     backgroundColor: Int,
     isVisible: Boolean,
     scaleX: Float
 ) : AddRightButton(
     domainId = domainId,
     instanceId = instanceId,
-    depth = depth,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
     scaleX = scaleX
@@ -237,14 +247,12 @@ class ThenBranchAddRightButton(
 class ElseBranchAddRightButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    depth: Int,
     backgroundColor: Int,
     isVisible: Boolean,
     scaleX: Float
 ) : AddRightButton(
     domainId = domainId,
     instanceId = instanceId,
-    depth = depth,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
     scaleX = scaleX
@@ -253,14 +261,12 @@ class ElseBranchAddRightButton(
 class EditButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    depth: Int,
     backgroundColor: Int,
     isVisible: Boolean,
     scaleX: Float
 ) : RuleTreeIconNode(
     domainId = domainId,
     instanceId = instanceId,
-    depth = depth,
     drawableResId = R.drawable.edit,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
@@ -269,7 +275,7 @@ class EditButton(
 
     override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
 
-    override fun copy(): RuleTreeNode = EditButton(domainId, instanceId, depth, backgroundColor, isVisible, scaleX).apply {
+    override fun copy(): RuleTreeNode = EditButton(domainId, instanceId, backgroundColor, isVisible, scaleX).apply {
         this.x = this@EditButton.x
         this.y = this@EditButton.y
         this.centerX = this@EditButton.centerX
@@ -292,14 +298,12 @@ class EditButton(
 class DeleteButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    depth: Int,
     backgroundColor: Int,
     isVisible: Boolean,
     scaleX: Float
 ) : RuleTreeIconNode(
     domainId = domainId,
     instanceId = instanceId,
-    depth = depth,
     drawableResId = R.drawable.trash,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
@@ -308,7 +312,7 @@ class DeleteButton(
 
     override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
 
-    override fun copy(): RuleTreeNode = DeleteButton(domainId, instanceId, depth, backgroundColor, isVisible, scaleX).apply {
+    override fun copy(): RuleTreeNode = DeleteButton(domainId, instanceId, backgroundColor, isVisible, scaleX).apply {
         this.x = this@DeleteButton.x
         this.y = this@DeleteButton.y
         this.centerX = this@DeleteButton.centerX
@@ -331,13 +335,11 @@ class DeleteButton(
 class Space(
     domainId: DomainId,
     instanceId: InstanceId,
-    depth: Int,
     isVisible: Boolean,
     scaleX: Float
 ) : RuleTreeNode(
     domainId = domainId,
     instanceId = instanceId,
-    depth = depth,
     isClickable = false,
     isVisible = isVisible,
     scaleX = scaleX
@@ -345,7 +347,7 @@ class Space(
 
     override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
 
-    override fun copy(): RuleTreeNode = Space(domainId, instanceId, depth, isVisible, scaleX).apply {
+    override fun copy(): RuleTreeNode = Space(domainId, instanceId, isVisible, scaleX).apply {
         this.x = this@Space.x
         this.y = this@Space.y
         this.centerX = this@Space.centerX
@@ -369,7 +371,6 @@ class Space(
 class Condition(
     domainId: DomainId,
     instanceId: InstanceId,
-    depth: Int,
     text: String,
     backgroundColor: Int,
     isClickable: Boolean = true,
@@ -380,7 +381,6 @@ class Condition(
 ) : RuleTreeTextNode(
     domainId = domainId,
     instanceId = instanceId,
-    depth = depth,
     text = text,
     backgroundColor = backgroundColor,
     isClickable = isClickable
@@ -437,7 +437,6 @@ class Condition(
     override fun copy(): RuleTreeNode = Condition(
         domainId = domainId,
         instanceId = instanceId,
-        depth = depth,
         text = text,
         backgroundColor = backgroundColor,
 

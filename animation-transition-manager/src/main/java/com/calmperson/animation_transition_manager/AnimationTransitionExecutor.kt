@@ -27,6 +27,8 @@ class AnimationTransitionExecutor<E, T>(private val view: View) {
             when (action) {
 
                 is AnimateSequence -> {
+                    if (action.animators.isEmpty()) continue
+
                     for (anim in action.animators) {
                         val animators = mutableListOf<Animator>()
                         for (item in anim.items) {
@@ -40,6 +42,8 @@ class AnimationTransitionExecutor<E, T>(private val view: View) {
                 }
 
                 is AnimateParallel -> {
+                    if (action.animators.isEmpty()) continue
+
                     val animators = mutableListOf<Animator>()
                     for (anim in action.animators) {
                         for (item in anim.items) {

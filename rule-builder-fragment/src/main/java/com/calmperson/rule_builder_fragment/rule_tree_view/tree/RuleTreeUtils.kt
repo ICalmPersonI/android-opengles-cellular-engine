@@ -8,12 +8,6 @@ import kotlin.math.exp
 
 internal object RuleTreeUtils {
 
-    fun RuleTreeNode.getDistanceScaling(to: RuleTreeNode): Float {
-        val d = to.depth - this.depth
-        val k = 0.1f
-        return exp(-k * d)
-    }
-
     fun Matrix.screenToWorld(x: Float, y: Float): PointF? {
         val pts = floatArrayOf(x, y)
         val inverse = Matrix()
@@ -26,19 +20,16 @@ internal object RuleTreeUtils {
     }
 
     data class DiffResult(
-        val added: List<DomainId>,
-        val removed: List<DomainId>
+        val added: Set<DomainId>,
+        val removed: Set<DomainId>,
+        val unchanged: Set<DomainId>
     )
 
-    fun computeDiff(old: List<DomainId>?, new: List<DomainId>?): DiffResult {
-        val oldSet = old?.toSet() ?: emptySet()
-        val newSet = new?.toSet() ?: emptySet()
-
-        return DiffResult(
-            added = (newSet - oldSet).toList(),
-            removed = (oldSet - newSet).toList()
-        )
-    }
+    fun computeDiff(old: Set<DomainId>, new: Set<DomainId>): DiffResult = DiffResult(
+        added = new - old,
+        removed = old - new,
+        unchanged = old.intersect(new)
+    )
 
     /**
      * Determines if a point (x, y) is inside a polygon using the Ray Casting algorithm.

@@ -102,90 +102,73 @@ class RuleTreeView @JvmOverloads constructor(
         textPaint = textPaint
     )
 
-    private var tree: RuleTree = RuleTree(null, context)
+    private var ruleTree: RuleTree = RuleTree(null, context)
 
     fun update(rule: Rule?) {
-        val old = tree
+        val old = ruleTree
         val new =  RuleTree(rule, context)
+
+        val diff = RuleTreeUtils.computeDiff(
+            old = old.groups.keys,
+            new = new.groups.keys
+        )
+
         val transition = buildTransition {
             val oldCopy = old.copy()
             val newCopy = new.copy()
 
-            val diff = RuleTreeUtils.computeDiff(
-                old = oldCopy.nodes.filterNotNull().map { it.domainId },
-                new = newCopy.nodes.filterNotNull().map { it.domainId }
-            )
+            setSnapshot(oldCopy)
+            parallel {
+                animate(
+                    items = diff.removed.asSequence()
+                        .map { domainId -> oldCopy.groups[domainId]?.members }
+                        .filterNotNull()
+                        .flatten()
+                        .toList(),
+                    range = { node -> Pair(node.scaleX, 0f) },
+                    onUpdate = { node, value -> node.alpha = value; node.scaleX = value },
+                    onEnd = { node -> node.isVisible = false }
+                )
 
-            if (diff.removed.isNotEmpty()) {
-                setSnapshot(oldCopy)
-                parallel {
-                    /*
-                    // close all expanded nodes
-                    animate(
-                        items = oldCopy.nodes.filterNotNull().filter { node -> (node is Space || node is RuleTreeIconNode)},
-                        range = { node -> Pair(node.scaleX, 0f) },
-                        onUpdate = { node, value ->
-                            node.alpha = value
-                            node.scaleX = value
-                        },
-                        onEnd = { node -> node.isVisible = false }
-                    )
+            }
 
-                     */
-
-                    animate(
-                        items = diff.removed.asSequence()
-                            .map { domainId -> oldCopy.groups[domainId] }
-                            .filterNotNull()
-                            .flatMap { list -> list }
-                            .filter { node -> node is RuleTreeTextNode }
-                            .toList(),
-                        range = { node -> Pair(node.scaleX, 0f) },
-                        onUpdate = { node, value ->
-                            node.alpha = value
-                            node.scaleX = value
-                        },
-                        onEnd = { node -> node.isVisible = false }
-                    )
-
+            for (id in diff.added) {
+                newCopy.groups[id]?.members?.forEach { node ->
+                    node.scaleX = 0f
+                    node.alpha = 0f
+                    node.isVisible = false
                 }
             }
 
-            if (diff.added.isNotEmpty()) {
+            for (id in diff.unchanged) {
+                newCopy.groups[id]!!.copyState(oldCopy.groups[id]!!)
+            }
 
-                for (id in diff.added) {
-                    newCopy.groups[id]?.forEach { node ->
-                        node.scaleX = 0f
-                        node.alpha = 0f
-                        node.isVisible = false
-                    }
-                }
-
-                setSnapshot(newCopy)
-                parallel {
-
-                    animate(
-                        items = diff.added.asSequence()
-                            .map { domainId -> newCopy.groups[domainId] }
-                            .filterNotNull()
-                            .flatMap { list -> list }
-                            .filter { node -> node is RuleTreeTextNode }
-                            .toList(),
-                        range = { node -> Pair(node.scaleX, 1f) },
-                        onStart = { node -> node.isVisible = true },
-                        onUpdate = { node, value ->
-                            node.alpha = value
-                            node.scaleX = value
-                        }
-                    )
-
-                }
+            setSnapshot(newCopy)
+            parallel {
+                animate(
+                    items = diff.added.asSequence()
+                        .map { domainId -> newCopy.groups[domainId]?.members }
+                        .filterNotNull()
+                        .flatten()
+                        .filter { node -> node is RuleTreeTextNode }
+                        .toList(),
+                    range = { node -> Pair(node.scaleX, 1f) },
+                    onStart = { node -> node.isVisible = true },
+                    onUpdate = { node, value -> node.alpha = value; node.scaleX = value }
+                )
             }
 
         }
         transitionExecutor.execute(transition)
 
-        tree = new
+        // commit changes
+
+        for (id in diff.unchanged) {
+            new.groups[id]!!.copyState(old.groups[id]!!)
+        }
+
+        ruleTree = new
 
         invalidate()
     }
@@ -244,7 +227,7 @@ class RuleTreeView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        (transitionExecutor.snapshot ?: tree).let {
+        (transitionExecutor.snapshot ?: ruleTree).let {
             treeRenderer.draw(canvas, it)
         }
     }
@@ -290,7 +273,7 @@ class RuleTreeView @JvmOverloads constructor(
         scaleDetector.onTouchEvent(event)
         gestureDetector.onTouchEvent(event)
 
-        val tree = tree
+        val tree = ruleTree
 
         val world = treeProjMat.screenToWorld(event.x, event.y) ?: return false
         val curr = tree.findNodeAt(world.x, world.y)
@@ -340,7 +323,7 @@ class RuleTreeView @JvmOverloads constructor(
     }
 
     private fun showRipple(node: RuleTreeNode) {
-        val tree = tree
+        val tree = ruleTree
         val transition = buildTransition {
             val treeCopy = tree.copy()
 
@@ -356,20 +339,24 @@ class RuleTreeView @JvmOverloads constructor(
         }
         transitionExecutor.execute(transition)
 
-        node.isPressed = true; node.rippleProgress = 1f
+        // commit changes
+
+        node.isPressed = true
+        node.rippleProgress = 1f
+
         invalidate()
     }
 
 
     private fun resetAllRipples() {
-        val tree = tree
+        val ruleTree = ruleTree
         val transition = buildTransition {
-            val treeCopy = tree.copy()
+            val treeCopy = ruleTree.copy()
 
             setSnapshot(treeCopy)
             parallel {
                 animate(
-                    items = treeCopy.nodes.filterNotNull().filter { node -> node.isPressed },
+                    items = treeCopy.lookup.values.filter { node -> node.isPressed },
                     range = { node -> Pair(node.rippleProgress, 0f) },
                     onUpdate = { node, value -> node.rippleProgress = value },
                     onEnd = { node -> node.isPressed = false }
@@ -379,16 +366,20 @@ class RuleTreeView @JvmOverloads constructor(
 
         transitionExecutor.execute(transition)
 
-        tree.nodes.filterNotNull().filter { node -> node.isPressed }.forEach { node ->
-            node.isPressed = false
-            node.rippleProgress = 0f
-        }
+        // commit changes
+
+        ruleTree.lookup.values
+            .filter { node -> node.isPressed }
+            .forEach { node ->
+                node.isPressed = false
+                node.rippleProgress = 0f
+            }
 
         invalidate()
     }
 
     private fun showControlButtons(node: RuleTreeNode) {
-        val tree = tree
+        val tree = ruleTree
         val domainId = node.domainId
 
         val transition = buildTransition {
@@ -398,7 +389,7 @@ class RuleTreeView @JvmOverloads constructor(
             parallel {
                 // clear all ripples
                 animate(
-                    items = treeCopy.nodes.filterNotNull().filter { node -> node.isPressed },
+                    items = treeCopy.lookup.values.filter { node -> node.isPressed },
                     range = { node -> Pair(node.rippleProgress, 0f) },
                     onUpdate = { node, value -> node.rippleProgress = value },
                     onEnd = { node -> node.isPressed = false }
@@ -406,24 +397,18 @@ class RuleTreeView @JvmOverloads constructor(
 
                 // collapse other Spaces and RuleTreeIconNodes
                 animate(
-                    items = treeCopy.nodes.filterNotNull().filter { node -> (node is Space || node is RuleTreeIconNode) && node.domainId != domainId },
+                    items = treeCopy.lookup.values.filter { node -> (node is Space || node is RuleTreeIconNode) && node.domainId != domainId },
                     range = { node -> Pair(node.scaleX, 0f) },
-                    onUpdate = { node, value ->
-                        node.alpha = value
-                        node.scaleX = value
-                    },
+                    onUpdate = { node, value -> node.alpha = value; node.scaleX = value },
                     onEnd = { node -> node.isVisible = false }
                 )
 
                 // expand Spaces and RuleTreeIconNodes for the current domainId
                 animate(
-                    items = treeCopy.groups[domainId]?.filter { node -> node is Space || node is RuleTreeIconNode } ?: emptyList(),
+                    items = treeCopy.groups[domainId]?.members?.filter { node -> node is Space || node is RuleTreeIconNode } ?: emptyList(),
                     range = { node -> Pair(node.scaleX, 1f) },
                     onStart = { node -> node.isVisible = true },
-                    onUpdate = { node, value ->
-                        node.alpha = value
-                        node.scaleX = value
-                    }
+                    onUpdate = { node, value -> node.alpha = value; node.scaleX = value }
                 )
             }
         }
@@ -432,21 +417,24 @@ class RuleTreeView @JvmOverloads constructor(
         // commit changes
 
         // clear all ripples
-        tree.nodes.filterNotNull().filter { node -> node.isPressed }.forEach { node ->
+        tree.lookup.values
+            .filter { node -> node.isPressed }
+            .forEach { node ->
             node.isPressed = false
             node.rippleProgress = 0f
         }
 
         // collapse other Spaces and RuleTreeIconNodes
-        tree.nodes.filterNotNull()
-            .filter { node -> (node is Space || node is RuleTreeIconNode) && node.isVisible }.forEach { node ->
+        tree.lookup.values
+            .filter { node -> (node is Space || node is RuleTreeIconNode) && node.isVisible }
+            .forEach { node ->
             node.alpha = 0f
             node.scaleX = 0f
             node.isVisible = false
         }
 
         // expand Spaces and RuleTreeIconNodes for the current domainId
-        tree.groups[domainId]
+        tree.groups[domainId]?.members
             ?.filter { node -> node is Space || node is RuleTreeIconNode }
             ?.forEach { node ->
                 node.alpha = 1f

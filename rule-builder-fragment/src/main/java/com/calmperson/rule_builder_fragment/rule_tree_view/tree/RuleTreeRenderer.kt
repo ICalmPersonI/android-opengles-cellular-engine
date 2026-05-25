@@ -35,11 +35,11 @@ class RuleTreeRenderer(
     private val points = mutableListOf<Float>()
 
     fun draw(canvas: Canvas, ruleTree: RuleTree) {
-        treeLayoutManager.layoutTree(ruleTree.nodes, treeMetrics.verticalGap, treeMetrics.nodeMetrics)
+        treeLayoutManager.layoutTree(ruleTree.tree, treeMetrics.verticalGap, treeMetrics.nodeMetrics)
 
         treePath.rewind()
         points.clear()
-        treeLayoutManager.traceTree(ruleTree.nodes.iterator(), points, ruleTree.lookup)
+        treeLayoutManager.traceTree(ruleTree.tree.iterator(), points, ruleTree.lookup)
         val size = points.size
         if (size < 2) return
 
@@ -54,7 +54,7 @@ class RuleTreeRenderer(
 
         canvas.withMatrix(projMat) {
             drawPath(treePath, treePaint)
-            drawNodeContent(ruleTree.nodes.iterator(), this)
+            drawNodeContent(ruleTree.tree.iterator(), this)
         }
     }
 

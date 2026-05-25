@@ -1,10 +1,10 @@
 package com.calmperson.rule_builder_fragment.rule_tree_view.tree
 
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeUtils.getDistanceScaling
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Condition
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
+import kotlin.math.exp
 
 class RuleTreeLayoutManager(
     private val textMeasurer: TextMeasurer

@@ -21,10 +21,11 @@ import com.calmperson.rule.Xor
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeUtils.isPointInPolygon
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DomainId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.creators.RuleTreeActionNodeGroupCreator
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.creators.RuleTreeConditionNodeGroupCreator
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.creators.RuleTreeActionNodeGroup
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.creators.RuleTreeConditionNodeGroup
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.creators.RuleTreeRootNodeGroupCreator
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.creators.RuleTreeNodeGroup
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.creators.RuleTreeRootNodeGroup
 import java.util.UUID
 import kotlin.random.Random
 
@@ -34,20 +35,20 @@ class RuleTree private constructor() {
         private val ROOT_DOMAIN_ID = DomainId(UUID.randomUUID())
     }
 
-    private val _nodes = mutableListOf<RuleTreeNode?>()
-    val nodes: List<RuleTreeNode?>
-        get() = _nodes
+    private val _tree = mutableListOf<RuleTreeNode?>()
+    val tree: List<RuleTreeNode?>
+        get() = _tree
 
     private val _lookup = hashMapOf<InstanceId, RuleTreeNode>()
     val lookup: Map<InstanceId, RuleTreeNode>
         get() = _lookup
 
-    private val _groups = hashMapOf<DomainId, MutableList<RuleTreeNode>>()
-    val groups: Map<DomainId, List<RuleTreeNode>>
+    private val _groups = linkedMapOf<DomainId, RuleTreeNodeGroup>()
+    val groups: Map<DomainId, RuleTreeNodeGroup>
         get() = _groups
 
     constructor(rule: Rule?, context: Context) : this() {
-        val result = RuleTreeRootNodeGroupCreator.create(
+        val result = RuleTreeRootNodeGroup.create(
             domainId = ROOT_DOMAIN_ID,
             text = context.resources.getString(R.string.begin_root),
             backgroundColor = Color.rgb(
@@ -58,45 +59,44 @@ class RuleTree private constructor() {
         )
 
         result.nodes.forEach { node ->
-            _nodes.add(node)
+            _tree.add(node)
             _lookup[node.instanceId] = node
-
-            _groups.computeIfAbsent(node.domainId) { _ -> mutableListOf() }
-            _groups[node.domainId]?.add(node)
         }
+        _groups[ROOT_DOMAIN_ID] = result.group
 
-        rule?.root.parse(context, 0)
+        rule?.root.parse(context)
     }
 
     fun copy(): RuleTree {
         val rt = RuleTree()
 
-        for (node in nodes) {
+        for (node in tree) {
             val cpy = node?.copy()
-            rt._nodes.add(cpy)
+            rt._tree.add(cpy)
 
             if (cpy != null) {
                 rt._lookup[cpy.instanceId] = cpy
-
-                rt._groups.computeIfAbsent(cpy.domainId) { _ -> mutableListOf() }
-                rt._groups[cpy.domainId]?.add(cpy)
             }
+        }
+
+        for ((key, value) in _groups) {
+            rt._groups[key] = value.copy(rt._lookup)
         }
 
         return rt
     }
 
     fun findNodeAt(x: Float, y: Float): RuleTreeNode? {
-        for (node in _nodes) {
+        for (node in _tree) {
             if (node == null || !node.isVisible || !node.isClickable) continue
             if (isPointInPolygon(x, y, node.bounds)) return node
         }
         return null
     }
 
-    private fun Node?.parse(context: Context, depth: Int) {
+    private fun Node?.parse(context: Context) {
         if (this == null) {
-            _nodes.add(null)
+            _tree.add(null)
             return
         }
 
@@ -105,13 +105,12 @@ class RuleTree private constructor() {
         when (this) {
 
             is IsIn -> {
-                val result = RuleTreeConditionNodeGroupCreator.create(
+                val result = RuleTreeConditionNodeGroup.create(
                     domainId = domainId,
                     prefixText = context.resources.getString(R.string.begin_condition_node),
                     condition = context.resources.getString(R.string.cond_is_in, arr.joinToString()),
                     thenBranchText = context.resources.getString(R.string.then_branch),
                     elseBranchText = context.resources.getString(R.string.else_branch),
-                    depth = depth,
                     backgroundColor = Color.rgb(
                         Random.nextInt(170, 220),
                         Random.nextInt(190, 240),
@@ -119,33 +118,28 @@ class RuleTree private constructor() {
                     )
                 )
 
-                result.then.forEach { node ->
-                    _nodes.add(node)
-                    _lookup[node.instanceId] = node
+                _groups[domainId] = result.group
 
-                    _groups.computeIfAbsent(node.domainId) { _ -> mutableListOf() }
-                    _groups[node.domainId]?.add(node)
+                result.then.forEach { node ->
+                    _tree.add(node)
+                    _lookup[node.instanceId] = node
                 }
-                thenBranch.parse(context, depth)
+                thenBranch.parse(context)
 
                 result.`else`.forEach { node ->
-                    _nodes.add(node)
+                    _tree.add(node)
                     _lookup[node.instanceId] = node
-
-                    _groups.computeIfAbsent(node.domainId) { _ -> mutableListOf() }
-                    _groups[node.domainId]?.add(node)
                 }
-                elseBranch.parse(context, depth)
+                elseBranch.parse(context)
             }
 
             is Equals -> {
-                val result = RuleTreeConditionNodeGroupCreator.create(
+                val result = RuleTreeConditionNodeGroup.create(
                     domainId = domainId,
                     prefixText = context.resources.getString(R.string.begin_condition_node),
                     condition = context.resources.getString(R.string.cond_equals, arg),
                     thenBranchText = context.resources.getString(R.string.then_branch),
                     elseBranchText = context.resources.getString(R.string.else_branch),
-                    depth = depth,
                     backgroundColor = Color.rgb(
                         Random.nextInt(170, 220),
                         Random.nextInt(190, 240),
@@ -153,27 +147,23 @@ class RuleTree private constructor() {
                     )
                 )
 
-                result.then.forEach { node ->
-                    _nodes.add(node)
-                    _lookup[node.instanceId] = node
+                _groups[domainId] = result.group
 
-                    _groups.computeIfAbsent(node.domainId) { _ -> mutableListOf() }
-                    _groups[node.domainId]?.add(node)
+                result.then.forEach { node ->
+                    _tree.add(node)
+                    _lookup[node.instanceId] = node
                 }
-                thenBranch.parse(context, depth)
+                thenBranch.parse(context)
 
                 result.`else`.forEach { node ->
-                    _nodes.add(node)
+                    _tree.add(node)
                     _lookup[node.instanceId] = node
-
-                    _groups.computeIfAbsent(node.domainId) { _ -> mutableListOf() }
-                    _groups[node.domainId]?.add(node)
                 }
-                elseBranch.parse(context, depth)
+                elseBranch.parse(context)
             }
 
             else -> {
-                val result = RuleTreeActionNodeGroupCreator.create(
+                val result = RuleTreeActionNodeGroup.create(
                     domainId = domainId,
                     text = when (this) {
                         is WithSelf -> context.resources.getString(R.string.op_with_self)
@@ -193,18 +183,16 @@ class RuleTree private constructor() {
                         Random.nextInt(170, 220),
                         Random.nextInt(190, 240),
                         Random.nextInt(210, 255),
-                    ),
-                    depth = depth
+                    )
                 )
 
-                result.nodes.forEach { node ->
-                    _nodes.add(node)
-                    _lookup[node.instanceId] = node
+                _groups[domainId] = result.group
 
-                    _groups.computeIfAbsent(node.domainId) { _ -> mutableListOf() }
-                    _groups[node.domainId]?.add(node)
+                result.nodes.forEach { node ->
+                    _tree.add(node)
+                    _lookup[node.instanceId] = node
                 }
-                this.next.parse(context, depth)
+                this.next.parse(context)
             }
         }
 

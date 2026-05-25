@@ -65,7 +65,7 @@ class RuleTreeColorMask(
         // Apply projection matrix to the Canvas.
         // screen = projMat * local
         canvas?.withMatrix(treeProjMat) {
-            buildColorBitmask(tree.nodes.iterator(), tree.lookup, this)
+            buildColorBitmask(tree.tree.iterator(), tree.lookup, this)
         }
 
         // IMPORTANT:
