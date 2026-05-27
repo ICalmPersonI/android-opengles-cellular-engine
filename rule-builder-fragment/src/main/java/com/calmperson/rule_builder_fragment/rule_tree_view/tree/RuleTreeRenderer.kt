@@ -39,7 +39,7 @@ class RuleTreeRenderer(
 
         treePath.rewind()
         points.clear()
-        treeLayoutManager.traceTree(ruleTree.tree.iterator(), points, ruleTree.lookup)
+        treeLayoutManager.traceTree(ruleTree.tree, points, ruleTree.lookup)
         val size = points.size
         if (size < 2) return
 
@@ -84,7 +84,7 @@ class RuleTreeRenderer(
                 val x = node.centerX - textPaint.measureText(node.text) / 2f
                 val y = node.centerY - (fm.ascent + fm.descent) / 2f
 
-                canvas.withClip(node.x, node.y, node.x + node.width, node.y + node.height) {
+                canvas.withClip(node.x, node.y, node.x + node.getWidth(), node.y + node.getHeight()) {
                     canvas.drawText(node.text, x, y, textPaint)
                 }
             }
@@ -94,8 +94,8 @@ class RuleTreeRenderer(
                 d.setBounds(
                     (node.x + treeMetrics.nodeMetrics.paddingStart).toInt(),
                     (node.y + treeMetrics.nodeMetrics.paddingTop).toInt(),
-                    (node.x + node.width - treeMetrics.nodeMetrics.paddingEnd).toInt(),
-                    (node.y + node.height - treeMetrics.nodeMetrics.paddingBottom).toInt()
+                    (node.x + node.getWidth() - treeMetrics.nodeMetrics.paddingEnd).toInt(),
+                    (node.y + node.getHeight() - treeMetrics.nodeMetrics.paddingBottom).toInt()
                 )
 
                 d.mutate()

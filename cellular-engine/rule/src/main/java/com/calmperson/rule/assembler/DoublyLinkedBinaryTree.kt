@@ -14,6 +14,26 @@ class DoublyLinkedBinaryTree<T> {
     private var root: Node<T>? = null
     private val lookup = hashMapOf<UUID, Node<T>>()
 
+    fun set(list: List<Pair<UUID, T>?>) {
+
+        fun helper(iterator: Iterator<Pair<UUID, T>?>, prev: Node<T>?): Node<T>? {
+            if (!iterator.hasNext()) return null
+            val (id, value) = iterator.next() ?: return null
+
+            val node = Node(value)
+            lookup[id] = node
+
+            node.parent = prev
+            node.left = helper(iterator, node)
+            node.right = helper(iterator, node)
+
+            return node
+
+        }
+
+        root = helper(list.iterator(), null)
+    }
+
     fun setRoot(valueId: UUID, value: T, mergeToLeft: Boolean) {
         val newNode = Node(value)
         lookup[valueId] = newNode

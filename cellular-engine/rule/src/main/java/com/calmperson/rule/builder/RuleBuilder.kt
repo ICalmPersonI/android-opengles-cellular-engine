@@ -44,8 +44,8 @@ class RuleBuilder {
     }
 
     fun plusSelf(): RuleBuilder {
-        curr.next = PlusSelf()
-        curr = curr.next!!
+        curr.left = PlusSelf()
+        curr = curr.left!!
         return this
     }
 
@@ -54,12 +54,12 @@ class RuleBuilder {
         thenBranch: RuleBuilder,
         elseBranch: RuleBuilder,
     ): RuleBuilder {
-        curr.next = IsIn(
+        curr.left = IsIn(
             arr = array,
             thenBranch = thenBranch.root,
             elseBranch = elseBranch.root
         )
-        curr = curr.next!!
+        curr = curr.left!!
         return this
     }
 
@@ -68,30 +68,30 @@ class RuleBuilder {
         thenBranch: RuleBuilder,
         elseBranch: RuleBuilder
     ): RuleBuilder {
-        curr.next = Equals(
+        curr.left = Equals(
             arg = arg,
             thenBranch = thenBranch.root,
             elseBranch = elseBranch.root
         )
-        curr = curr.next!!
+        curr = curr.left!!
         return this
     }
 
     fun shl(arg: Byte): RuleBuilder {
-        curr.next = Shl(arg)
-        curr = curr.next!!
+        curr.left = Shl(arg)
+        curr = curr.left!!
         return this
     }
 
     fun or(arg: Byte): RuleBuilder {
-        curr.next = Or(arg)
-        curr = curr.next!!
+        curr.left = Or(arg)
+        curr = curr.left!!
         return this
     }
 
     fun and(arg: Byte): RuleBuilder {
-        curr.next = And(arg)
-        curr = curr.next!!
+        curr.left = And(arg)
+        curr = curr.left!!
         return this
     }
 

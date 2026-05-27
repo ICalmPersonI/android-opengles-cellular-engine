@@ -9,14 +9,19 @@ internal object Utils {
         resource.readText()
     }
 
-    fun assembleTree(node: Node?): String {
-        if (node == null) return ""
-        if (node is Node.Condition) {
+    fun assembleTree(node: Node?): String = when (node) {
+
+        is Node.Condition -> {
             val thenBranch: String = assembleTree(node.thenBranch)
             val elseBranch: String = assembleTree(node.elseBranch)
-            return String.format(node.template, thenBranch, elseBranch)
+            String.format(node.template, thenBranch, elseBranch)
         }
-        return node.template + assembleTree(node.next)
+
+        is Node.Action -> {
+            node.template + assembleTree(node.next)
+        }
+
+        else -> ""
     }
 
 }

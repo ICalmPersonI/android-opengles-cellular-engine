@@ -106,7 +106,7 @@ class RuleTreeColorMask(
 
         when (node) {
             is RuleTreeIconNode -> {
-                val r = node.height / 2f
+                val r = node.getHeight() / 2f
                 val radii = floatArrayOf(
                     0f, 0f, // Top-left corner (x-radius, y-radius)
                     0f, 0f, // Top-right corner (x-radius, y-radius)

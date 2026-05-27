@@ -5,19 +5,33 @@ import java.util.UUID
 sealed class Node(
     val id: UUID = UUID.randomUUID(),
     val template: String,
-    var next: Node? = null
+    var left: Node? = null,
+    var right: Node? = null
 ) {
 
     open class Action(
         template: String,
         next: Node? = null
-    ) : Node(template = template, next = next)
+    ) : Node(template = template, left = next) {
+        var next: Node?
+            get() = left
+            set(value) { left = value }
+    }
 
     open class Condition(
         condition: String,
-        var thenBranch: Node?,
+        thenBranch: Node? = null,
+        elseBranch: Node? = null,
+    ) : Node(template = "if ($condition) { %s } else { %s }", left = thenBranch, right = elseBranch) {
+
+        var thenBranch: Node?
+            get() = left
+            set(value) { left = value }
+
         var elseBranch: Node?
-    ) : Node(template = "if ($condition) { %s } else { %s }")
+            get() = right
+            set(value) { right = value }
+    }
 
 }
 

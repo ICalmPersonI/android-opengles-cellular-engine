@@ -3,111 +3,91 @@ package com.calmperson.rule_builder_fragment.rule_tree_view.tree
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Condition
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
-import kotlin.math.exp
 
-class RuleTreeLayoutManager(
-    private val textMeasurer: TextMeasurer
-) {
-
-    interface TextMeasurer {
-        fun measureWidth(text: String): Float
-    }
-
-    private val occupiedRows = hashSetOf<Int>()
+class RuleTreeLayoutManager() {
 
     fun layoutTree(nodes: List<RuleTreeNode?>, verticalGap: Float, nodeMetrics: RuleTreeMetrics.NodeMetrics) {
-        occupiedRows.clear()
-        measureTree(nodes.iterator(), 0f, 0f, 0, verticalGap, nodeMetrics)
+        nodes.iterator().layoutTree(0f, verticalGap, nodeMetrics)
     }
 
-    fun traceTree(tree: Iterator<RuleTreeNode?>, points: MutableList<Float>, lookup: Map<InstanceId, RuleTreeNode>) {
-        if (!tree.hasNext()) return
-        val node = tree.next() ?: return
+    fun traceTree(nodes: List<RuleTreeNode?>, points: MutableList<Float>, lookup: Map<InstanceId, RuleTreeNode>) {
+        nodes.iterator().traceTree(points, lookup)
+    }
+
+    private fun Iterator<RuleTreeNode?>.traceTree(points: MutableList<Float>, lookup: Map<InstanceId, RuleTreeNode>) {
+        if (!hasNext()) return
+        val node = next() ?: return
 
         if (!node.isVisible) {
-            traceTree(tree, points, lookup)
+            traceTree(points, lookup)
             return
         }
 
         points.add(node.x); points.add(node.y)
 
         if (node is Condition) {
-            traceTree(tree, points, lookup)
-            traceTree(tree, points, lookup)
+            traceTree(points, lookup)
+            traceTree(points, lookup)
 
-            val elseBranch = lookup[node.elseBranchRootId]!!
+            val elseBranch = lookup.getValue(node.elseBranchRootId)
             val scaleFactor = node.getDistanceScaling(to = elseBranch)
-            points.add(node.x + node.width * (scaleFactor))
-            points.add(elseBranch.y + elseBranch.height)
+            points.add(node.x + node.getWidth() * (scaleFactor))
+            points.add(elseBranch.y + elseBranch.getHeight())
 
             return
         }
 
-        points.add(node.x + node.width); points.add(node.y)
+        points.add(node.x + node.getWidth()); points.add(node.y)
 
-        traceTree(tree, points, lookup)
+        traceTree(points, lookup)
 
-        points.add(node.x + node.width); points.add(node.y + node.height)
-        points.add(node.x); points.add(node.y + node.height)
+        points.add(node.x + node.getWidth()); points.add(node.y + node.getHeight())
+        points.add(node.x); points.add(node.y + node.getHeight())
     }
 
-    private fun measureTree(
-        tree: Iterator<RuleTreeNode?>,
+    private fun Iterator<RuleTreeNode?>.layoutTree(
         xOffset: Float,
-        yOffset: Float,
-        row: Int,
         verticalGap: Float,
-        nodeMetrics: RuleTreeMetrics.NodeMetrics,
+        nodeMetrics: RuleTreeMetrics.NodeMetrics
     ) {
-        occupiedRows.add(row)
-        if (!tree.hasNext()) return
-        val node = tree.next() ?: return
+        if (!hasNext()) return
+        val node = next() ?: return
 
         if (!node.isVisible) {
-            measureTree(tree, xOffset, yOffset, row, verticalGap, nodeMetrics)
-            return
-        }
-
-        node.depth = row
-
-        node.x = xOffset
-        node.y = yOffset
-
-        node.width = nodeMetrics.paddingStart + nodeMetrics.paddingEnd + when (node) {
-            is RuleTreeTextNode -> textMeasurer.measureWidth(node.text)
-            else -> nodeMetrics.defaultWidth
-        }
-        node.height = nodeMetrics.paddingTop + nodeMetrics.paddingBottom + nodeMetrics.defaultHeight
-
-        node.width *= node.scaleX
-        node.height *= node.scaleY
-
-        node.centerX = node.x + node.width / 2f
-        node.centerY = node.y + node.height / 2f
-
-
-
-        if (node is Condition) {
-            measureTree(tree, xOffset + node.width, yOffset, row, verticalGap, nodeMetrics)
-
-            var nextRow = row + 1
-            while (occupiedRows.contains(nextRow)) {
-                nextRow++
-            }
-
-            measureTree(
-                tree = tree,
-                xOffset = xOffset + node.width,
-                yOffset = (verticalGap + node.height) * (nextRow),
-                row = nextRow,
+            layoutTree(
+                xOffset = xOffset,
                 verticalGap = verticalGap,
                 nodeMetrics = nodeMetrics
             )
             return
         }
 
-        measureTree(tree, xOffset + node.width, yOffset, row, verticalGap, nodeMetrics)
+        node.x = xOffset
+        node.y = (verticalGap + node.getHeight()) * node.level
+
+        node.x *= node.scaleOffsetX
+        node.y *= node.scaleOffsetY
+
+        if (node is Condition) {
+            layoutTree(
+                xOffset = xOffset + node.getWidth(),
+                verticalGap = verticalGap,
+                nodeMetrics = nodeMetrics
+            )
+
+            layoutTree(
+                xOffset = xOffset + node.getWidth(),
+                verticalGap = verticalGap,
+                nodeMetrics = nodeMetrics,
+            )
+            return
+        }
+
+        layoutTree(
+            xOffset = xOffset + node.getWidth(),
+            verticalGap = verticalGap,
+            nodeMetrics = nodeMetrics
+        )
 
         node.measureBounds()
     }
@@ -116,14 +96,14 @@ class RuleTreeLayoutManager(
         bounds[0] = x
         bounds[1] = y
 
-        bounds[2] = x + width
+        bounds[2] = x + getWidth()
         bounds[3] = y
 
-        bounds[4] = x + width
-        bounds[5] = y + height
+        bounds[4] = x + getWidth()
+        bounds[5] = y + getHeight()
 
         bounds[6] = x
-        bounds[7] = y + height
+        bounds[7] = y + getHeight()
     }
 
 }

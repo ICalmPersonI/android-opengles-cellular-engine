@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.calmperson.rule.Node
 import com.calmperson.rule.Rule
 import com.calmperson.rule.assembler.RuleAssembler
+import com.calmperson.rule.builder.RuleBuilder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,9 +15,31 @@ import javax.inject.Inject
 class RuleBuilderFragmentViewModel @Inject constructor() : ViewModel() {
 
 
-    private val ruleAssembler = RuleAssembler()
+    private val ruleAssembler = RuleAssembler(
+        RuleBuilder.withSelf().and(1).isEquals(
+            arg = 1,
+            thenBranch = RuleBuilder.countNeighbors().isIn(
+                array = byteArrayOf(2, 3),
+                thenBranch = RuleBuilder.countNeighbors().isEquals(
+                    arg = 3,
+                    thenBranch = RuleBuilder.returns(1),
+                    elseBranch = RuleBuilder.returns(0)
+                ),
+                elseBranch = RuleBuilder.countNeighbors().isEquals(
+                    arg = 3,
+                    thenBranch = RuleBuilder.returns(1),
+                    elseBranch = RuleBuilder.returns(0)
+                )
+            ),
+            elseBranch = RuleBuilder.countNeighbors().isEquals(
+                arg = 3,
+                thenBranch = RuleBuilder.returns(1),
+                elseBranch = RuleBuilder.returns(0)
+            )
+        ).build(name = "GameOfLife")
+    )
 
-    private val _rule: MutableStateFlow<Rule?> = MutableStateFlow(null)
+    private val _rule: MutableStateFlow<Rule?> = MutableStateFlow(ruleAssembler.assemble(""))
     val rule: StateFlow<Rule?>
         get() = _rule
 
