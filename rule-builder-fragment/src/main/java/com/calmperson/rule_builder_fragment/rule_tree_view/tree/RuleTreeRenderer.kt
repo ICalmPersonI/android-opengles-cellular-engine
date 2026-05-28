@@ -35,7 +35,7 @@ class RuleTreeRenderer(
     private val points = mutableListOf<Float>()
 
     fun draw(canvas: Canvas, ruleTree: RuleTree) {
-        treeLayoutManager.layoutTree(ruleTree.tree, treeMetrics.verticalGap, treeMetrics.nodeMetrics)
+        treeLayoutManager.layoutTree(ruleTree.tree, treeMetrics.verticalGap)
 
         treePath.rewind()
         points.clear()
@@ -84,7 +84,7 @@ class RuleTreeRenderer(
                 val x = node.centerX - textPaint.measureText(node.text) / 2f
                 val y = node.centerY - (fm.ascent + fm.descent) / 2f
 
-                canvas.withClip(node.x, node.y, node.x + node.getWidth(), node.y + node.getHeight()) {
+                canvas.withClip(node.x, node.y, node.x + node.scaledWidth, node.y + node.scaledHeight) {
                     canvas.drawText(node.text, x, y, textPaint)
                 }
             }
@@ -94,8 +94,8 @@ class RuleTreeRenderer(
                 d.setBounds(
                     (node.x + treeMetrics.nodeMetrics.paddingStart).toInt(),
                     (node.y + treeMetrics.nodeMetrics.paddingTop).toInt(),
-                    (node.x + node.getWidth() - treeMetrics.nodeMetrics.paddingEnd).toInt(),
-                    (node.y + node.getHeight() - treeMetrics.nodeMetrics.paddingBottom).toInt()
+                    (node.x + node.scaledWidth - treeMetrics.nodeMetrics.paddingEnd).toInt(),
+                    (node.y + node.scaledHeight - treeMetrics.nodeMetrics.paddingBottom).toInt()
                 )
 
                 d.mutate()

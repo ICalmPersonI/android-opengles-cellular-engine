@@ -32,24 +32,20 @@ import kotlin.random.Random
 
 class RuleTree private constructor() {
 
-    interface TextMeasurer {
-        fun measureWidth(text: String): Float
+
+    interface NodeMeasurer {
+        fun measureWidth(text: String? = null): Float
+        fun measureHeight(text: String? = null): Float
     }
 
     fun interface NodeFactory {
-        fun create(
-            level: Int,
-            width: Float, height: Float
-        ): RuleTreeNode
+        fun create(width: Float, height: Float, level: Float): RuleTreeNode
     }
 
-    class NodeDummy(
-        val text: String? = null,
-        val factory: NodeFactory
-    )
+    class NodeDummy(val text: String? = null, val factory: NodeFactory)
 
     companion object {
-        private val ROOT_DOMAIN_ID = DomainId(UUID.randomUUID())
+       private val ROOT_DOMAIN_ID = DomainId(UUID.randomUUID())
     }
 
     private val treeDummy = mutableListOf<NodeDummy?>()
@@ -69,11 +65,7 @@ class RuleTree private constructor() {
 
     private val occupiedLevels = hashSetOf<Int>()
 
-    constructor(
-        rule: Rule?, context: Context,
-        treeMetrics: RuleTreeMetrics,
-        textMeasurer: TextMeasurer
-    ) : this() {
+    constructor(rule: Rule?, context: Context, nodeMeasurer: NodeMeasurer) : this() {
         val result = RuleTreeRootNodeGroup.create(
             domainId = ROOT_DOMAIN_ID,
             text = context.resources.getString(R.string.begin_root),
@@ -90,7 +82,7 @@ class RuleTree private constructor() {
         rule?.root.parse(context)
 
         occupiedLevels.clear()
-        treeDummy.iterator().buildTree(0, treeMetrics.nodeMetrics, textMeasurer)
+        treeDummy.iterator().buildTree(0, nodeMeasurer)
     }
 
     fun copy(): RuleTree {
@@ -211,11 +203,7 @@ class RuleTree private constructor() {
 
     }
 
-    private fun Iterator<NodeDummy?>.buildTree(
-        level: Int,
-        nodeMetrics: RuleTreeMetrics.NodeMetrics,
-        textMeasurer: TextMeasurer
-    ) {
+    private fun Iterator<NodeDummy?>.buildTree(level: Int, nodeMeasurer: NodeMeasurer) {
         occupiedLevels.add(level)
 
         if (!hasNext()) {
@@ -230,31 +218,28 @@ class RuleTree private constructor() {
             return
         }
 
-        val width = nodeMetrics.paddingStart + nodeMetrics.paddingEnd + (dummy.text?.let { textMeasurer.measureWidth(it) } ?: nodeMetrics.defaultWidth)
-        val height = nodeMetrics.paddingTop + nodeMetrics.paddingBottom + nodeMetrics.defaultHeight
-
         val node = dummy.factory.create(
-            level = level,
-            width = width,
-            height = height
+            width = nodeMeasurer.measureWidth(dummy.text),
+            height = nodeMeasurer.measureHeight(dummy.text),
+            level = level.toFloat()
         )
 
         _tree.add(node)
         _lookup[node.instanceId] = node
 
         if (node is Condition) {
-            buildTree(level, nodeMetrics, textMeasurer)
+            buildTree(level, nodeMeasurer)
 
             var nextLevel = level + 1
             while (occupiedLevels.contains(nextLevel)) {
                 nextLevel++
             }
 
-            buildTree(nextLevel, nodeMetrics, textMeasurer)
+            buildTree(nextLevel, nodeMeasurer)
             return
         }
 
-        buildTree(level, nodeMetrics, textMeasurer)
+        buildTree(level, nodeMeasurer)
     }
 
 }

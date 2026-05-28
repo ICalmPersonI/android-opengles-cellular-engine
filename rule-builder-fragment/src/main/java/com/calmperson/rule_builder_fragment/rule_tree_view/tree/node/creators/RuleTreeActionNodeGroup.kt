@@ -29,39 +29,39 @@ class RuleTreeActionNodeGroup private constructor(
             backgroundColor: Int
         ): CreationResult {
             val addRightButtonMarginEndInstanceId = InstanceId(UUID.randomUUID())
-            val addRightButtonMarginEnd = RuleTree.NodeDummy { level, width, height ->
+            val addRightButtonMarginEnd = RuleTree.NodeDummy { width, height, level ->
                 Space(
                     domainId = domainId,
                     instanceId = addRightButtonMarginEndInstanceId,
-                    isVisible = false,
-                    level = level,
                     width = width,
                     height = height,
-                    scaleX = 0f,
+                    level = level,
+                    isVisible = false,
+                    scaleWidth = 0f,
                 )
             }
             val addRightButtonInstanceId = InstanceId(UUID.randomUUID())
-            val addRightButton = RuleTree.NodeDummy { level, width, height ->
+            val addRightButton = RuleTree.NodeDummy { width, height, level ->
                 ActionNodeAddRightButton(
                     domainId = domainId,
                     instanceId = addRightButtonInstanceId,
-                    isVisible = false,
-                    level = level,
                     width = width,
                     height = height,
-                    scaleX = 0f,
+                    level = level,
+                    isVisible = false,
+                    scaleWidth = 0f,
                     backgroundColor = backgroundColor
                 )
             }
 
             val bodyInstanceId = InstanceId(UUID.randomUUID())
-            val body = RuleTree.NodeDummy(text = text) { level, width, height ->
-                RuleTreeTextNode(
+            val body = RuleTree.NodeDummy(text = text) { width, height, level ->
+            RuleTreeTextNode(
                     domainId = domainId,
                     instanceId = bodyInstanceId,
-                    level = level,
                     width = width,
                     height = height,
+                    level = level,
                     backgroundColor = backgroundColor,
                     isClickable = true,
                     text = text
@@ -69,55 +69,55 @@ class RuleTreeActionNodeGroup private constructor(
             }
 
             val deleteButtonInstanceId = InstanceId(UUID.randomUUID())
-            val deleteButton = RuleTree.NodeDummy { level, width, height ->
+            val deleteButton = RuleTree.NodeDummy { width, height, level ->
                 DeleteButton(
                     domainId = domainId,
                     instanceId = deleteButtonInstanceId,
-                    isVisible = false,
-                    level = level,
                     width = width,
                     height = height,
-                    scaleX = 0f,
+                    level = level,
+                    isVisible = false,
+                    scaleWidth = 0f,
                     backgroundColor = backgroundColor
                 )
             }
             val editButtonInstanceId = InstanceId(UUID.randomUUID())
-            val editButton = RuleTree.NodeDummy { level, width, height ->
+            val editButton = RuleTree.NodeDummy { width, height, level ->
                 EditButton(
                     domainId = domainId,
                     instanceId = editButtonInstanceId,
-                    isVisible = false,
-                    level = level,
                     width = width,
                     height = height,
-                    scaleX = 0f,
+                    level = level,
+                    isVisible = false,
+                    scaleWidth = 0f,
                     backgroundColor = backgroundColor
                 )
             }
 
             val addLeftButtonInstanceId = InstanceId(UUID.randomUUID())
-            val addLeftButton = RuleTree.NodeDummy { level, width, height ->
+            val addLeftButton = RuleTree.NodeDummy { width, height, level ->
                 AddLeftButton(
                     domainId = domainId,
                     instanceId = addLeftButtonInstanceId,
-                    isVisible = false,
-                    level = level,
                     width = width,
                     height = height,
-                    scaleX = 0f,
+                    level = level,
+                    isVisible = false,
+                    scaleWidth = 0f,
                     backgroundColor = backgroundColor
                 )
             }
             val addLeftButtonMarginStartInstanceId = InstanceId(UUID.randomUUID())
-            val addLeftButtonMarginStart = RuleTree.NodeDummy { level, width, height ->
+            val addLeftButtonMarginStart = RuleTree.NodeDummy { width, height, level ->
                 Space(
                     domainId = domainId,
                     instanceId = addLeftButtonMarginStartInstanceId,
-                    isVisible = false,
-                    level = level,
                     width = width,
                     height = height,
-                    scaleX = 0f,
+                    level = level,
+                    isVisible = false,
+                    scaleWidth = 0f,
                 )
             }
 

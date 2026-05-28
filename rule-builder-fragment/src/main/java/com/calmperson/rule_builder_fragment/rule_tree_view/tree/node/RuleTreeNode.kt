@@ -15,60 +15,57 @@ value class InstanceId(val value: UUID)
 sealed class RuleTreeNode(
     val domainId: DomainId,
     val instanceId: InstanceId,
-    var level: Int,
-    protected val baseWidth: Float,
-    protected val baseHeight: Float,
-    val isClickable: Boolean = true,
+
+    val width: Float,
+    val height: Float,
+    val level: Float,
+
     var x: Float = 0f,
     var y: Float = 0f,
+
     var scaleWidth: Float = 1f,
     var scaleHeight: Float = 1f,
-    var scaleOffsetX: Float = 1f,
-    var scaleOffsetY: Float = 1f,
-    var backgroundColor: Int = Color.TRANSPARENT,
+    var scaleLevel: Float = 1f,
+
     var alpha: Float = 1f,
+    var backgroundColor: Int = Color.TRANSPARENT,
+    var isVisible: Boolean = true,
+
+    val isClickable: Boolean = true,
+    var isPressed: Boolean = false,
     var localPressedX: Float? = null,
     var localPressedY: Float? = null,
-    var isVisible: Boolean = true,
-    var isPressed: Boolean = false,
     var rippleProgress: Float = 0f,
 ) {
 
     val centerX: Float
-        get() = x + baseWidth / 2f
-
+        get() = x + width / 2f
     val centerY: Float
-        get() = y + baseHeight / 2f
+        get() = y + height / 2f
 
-    fun getWidth(): Float = baseWidth * scaleWidth
-    fun getHeight(): Float = baseHeight * scaleHeight
+    val scaledWidth: Float
+        get() = width * scaleWidth
+    val scaledHeight: Float
+        get() = height * scaleHeight
 
+    val scaledLevel: Float
+        get() = level * scaleLevel
 
     open val bounds = FloatArray(8)
-
-
-    override fun hashCode(): Int {
-        var result = level
-        result = 31 * result + domainId.hashCode()
-        return result
-    }
 
     abstract fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray
     abstract fun copy(): RuleTreeNode
 
     fun getDistanceScaling(to: RuleTreeNode): Float {
-        val d = to.level - this.level
+        val d = to.scaledLevel - this.scaledLevel
         val k = 0.1f
         return exp(-k * d)
     }
 
     fun applyTo(node: RuleTreeNode) {
-        //node.x = this.x
-        //node.y = this.y
         node.scaleWidth = this.scaleWidth
         node.scaleHeight = this.scaleHeight
-        node.scaleOffsetX = this.scaleOffsetX
-        node.scaleOffsetY = this.scaleOffsetY
+        node.scaleLevel = this.scaleLevel
         node.backgroundColor = this.backgroundColor
         node.alpha = this.alpha
         node.localPressedX = this.localPressedX
@@ -85,15 +82,9 @@ sealed class RuleTreeNode(
         other as RuleTreeNode
 
         if (level != other.level) return false
-        if (baseWidth != other.baseWidth) return false
-        if (baseHeight != other.baseHeight) return false
         if (isClickable != other.isClickable) return false
         if (x != other.x) return false
         if (y != other.y) return false
-        if (scaleWidth != other.scaleWidth) return false
-        if (scaleHeight != other.scaleHeight) return false
-        if (scaleOffsetX != other.scaleOffsetX) return false
-        if (scaleOffsetY != other.scaleOffsetY) return false
         if (backgroundColor != other.backgroundColor) return false
         if (alpha != other.alpha) return false
         if (localPressedX != other.localPressedX) return false
@@ -110,46 +101,70 @@ sealed class RuleTreeNode(
         return true
     }
 
+    override fun hashCode(): Int {
+        var result = x.hashCode()
+        result = 31 * result + y.hashCode()
+        result = 31 * result + level.hashCode()
+        result = 31 * result + width.hashCode()
+        result = 31 * result + height.hashCode()
+        result = 31 * result + isClickable.hashCode()
+        result = 31 * result + backgroundColor
+        result = 31 * result + alpha.hashCode()
+        result = 31 * result + (localPressedX?.hashCode() ?: 0)
+        result = 31 * result + (localPressedY?.hashCode() ?: 0)
+        result = 31 * result + isVisible.hashCode()
+        result = 31 * result + isPressed.hashCode()
+        result = 31 * result + rippleProgress.hashCode()
+        result = 31 * result + domainId.hashCode()
+        result = 31 * result + instanceId.hashCode()
+        result = 31 * result + bounds.contentHashCode()
+        result = 31 * result + centerX.hashCode()
+        result = 31 * result + centerY.hashCode()
+        return result
+    }
+
+    override fun toString(): String {
+        return "RuleTreeNode(domainId=$domainId, instanceId=$instanceId, x=$x, y=$y, level=$level, scaleWidth=$scaleWidth, scaleHeight=$scaleHeight, isClickable=$isClickable, backgroundColor=$backgroundColor, alpha=$alpha, localPressedX=$localPressedX, localPressedY=$localPressedY, isVisible=$isVisible, isPressed=$isPressed, rippleProgress=$rippleProgress, width=$width, height=$height, centerX=$centerX, centerY=$centerY, bounds=${bounds.contentToString()})"
+    }
+
 }
 
 abstract class RuleTreeIconNode(
     domainId: DomainId,
     instanceId: InstanceId,
-    level: Int,
     width: Float,
     height: Float,
+    level: Float,
     backgroundColor: Int,
     @get:DrawableRes val drawableResId: Int?,
-    scaleX: Float = 1f,
-    scaleY: Float = 1f,
-    isVisible: Boolean = true
+    isVisible: Boolean = true,
+    scaleWidth: Float,
 ) : RuleTreeNode(
     domainId = domainId,
     instanceId = instanceId,
+    width = width,
+    height = height,
     level = level,
-    baseWidth = width,
-    baseHeight = height,
-    scaleWidth = scaleX,
-    scaleHeight = scaleY,
     isVisible = isVisible,
-    backgroundColor = backgroundColor
+    backgroundColor = backgroundColor,
+    scaleWidth = scaleWidth
 )
 
 open class RuleTreeTextNode(
     domainId: DomainId,
     instanceId: InstanceId,
-    level: Int,
     width: Float,
     height: Float,
+    level: Float,
     backgroundColor: Int,
     isClickable: Boolean,
     val text: String,
 ) : RuleTreeNode(
     domainId = domainId,
     instanceId = instanceId,
+    width = width,
+    height = height,
     level = level,
-    baseWidth = width,
-    baseHeight = height,
     backgroundColor = backgroundColor,
     isClickable = isClickable,
 ) {
@@ -158,9 +173,9 @@ open class RuleTreeTextNode(
     override fun copy(): RuleTreeNode = RuleTreeTextNode(
         domainId = domainId,
         instanceId = instanceId,
+        width = width,
+        height = height,
         level = level,
-        width = baseWidth,
-        height = baseHeight,
         backgroundColor = backgroundColor,
         isClickable = isClickable,
         text = text
@@ -169,8 +184,7 @@ open class RuleTreeTextNode(
         this.y = this@RuleTreeTextNode.y
         this.scaleWidth = this@RuleTreeTextNode.scaleWidth
         this.scaleHeight = this@RuleTreeTextNode.scaleHeight
-        this.scaleOffsetY = this@RuleTreeTextNode.scaleOffsetY
-        this.scaleOffsetX = this@RuleTreeTextNode.scaleOffsetX
+        this.scaleLevel = this@RuleTreeTextNode.scaleLevel
         this.backgroundColor = this@RuleTreeTextNode.backgroundColor
         this.alpha = this@RuleTreeTextNode.alpha
         this.localPressedX = this@RuleTreeTextNode.localPressedX
@@ -184,22 +198,22 @@ open class RuleTreeTextNode(
 class AddLeftButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    level: Int,
     width: Float,
     height: Float,
+    level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
-    scaleX: Float
+    scaleWidth: Float,
 ) : RuleTreeIconNode(
     domainId = domainId,
     instanceId = instanceId,
-    level = level,
     width = width,
     height = height,
+    level = level,
     drawableResId = R.drawable.plus,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
-    scaleX = scaleX
+    scaleWidth = scaleWidth
 ) {
 
     override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
@@ -207,19 +221,18 @@ class AddLeftButton(
     override fun copy(): RuleTreeNode = AddLeftButton(
         domainId = domainId,
         instanceId = instanceId,
+        width = width,
+        height = height,
         level = level,
-        width = baseWidth,
-        height = baseHeight,
         backgroundColor = backgroundColor,
         isVisible = isVisible,
-        scaleX = scaleWidth
+        scaleWidth = scaleWidth
     ).apply {
         this.x = this@AddLeftButton.x
         this.y = this@AddLeftButton.y
         this.scaleWidth = this@AddLeftButton.scaleWidth
         this.scaleHeight = this@AddLeftButton.scaleHeight
-        this.scaleOffsetY = this@AddLeftButton.scaleOffsetY
-        this.scaleOffsetX = this@AddLeftButton.scaleOffsetX
+        this.scaleLevel = this@AddLeftButton.scaleLevel
         this.backgroundColor = this@AddLeftButton.backgroundColor
         this.alpha = this@AddLeftButton.alpha
         this.localPressedX = this@AddLeftButton.localPressedX
@@ -234,22 +247,22 @@ class AddLeftButton(
 open class AddRightButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    level: Int,
     width: Float,
     height: Float,
+    level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
-    scaleX: Float
+    scaleWidth: Float
 ) : RuleTreeIconNode(
     domainId = domainId,
     instanceId = instanceId,
-    level = level,
     width = width,
     height = height,
+    level = level,
     drawableResId = R.drawable.plus,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
-    scaleX = scaleX
+    scaleWidth = scaleWidth
 ) {
 
     override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
@@ -257,19 +270,18 @@ open class AddRightButton(
     override fun copy(): RuleTreeNode = AddRightButton(
         domainId = domainId,
         instanceId = instanceId,
+        width = width,
+        height = height,
         level = level,
-        width = baseWidth,
-        height = baseHeight,
         backgroundColor = backgroundColor,
         isVisible = isVisible,
-        scaleX = scaleWidth
+        scaleWidth = scaleWidth
     ).apply {
         this.x = this@AddRightButton.x
         this.y = this@AddRightButton.y
         this.scaleWidth = this@AddRightButton.scaleWidth
         this.scaleHeight = this@AddRightButton.scaleHeight
-        this.scaleOffsetY = this@AddRightButton.scaleOffsetY
-        this.scaleOffsetX = this@AddRightButton.scaleOffsetX
+        this.scaleLevel = this@AddRightButton.scaleLevel
         this.backgroundColor = this@AddRightButton.backgroundColor
         this.alpha = this@AddRightButton.alpha
         this.localPressedX = this@AddRightButton.localPressedX
@@ -284,102 +296,102 @@ open class AddRightButton(
 class RootAddRightButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    level: Int,
     width: Float,
     height: Float,
+    level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
-    scaleX: Float
+    scaleWidth: Float
 ) : AddRightButton(
     domainId = domainId,
     instanceId = instanceId,
-    level = level,
     width = width,
     height = height,
+    level = level,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
-    scaleX = scaleX
+    scaleWidth = scaleWidth
 )
 
 class ActionNodeAddRightButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    level: Int,
     width: Float,
     height: Float,
+    level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
-    scaleX: Float
+    scaleWidth: Float
 ) : AddRightButton(
     domainId = domainId,
     instanceId = instanceId,
-    level = level,
     width = width,
     height = height,
+    level = level,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
-    scaleX = scaleX
+    scaleWidth = scaleWidth
 )
 
 class ThenBranchAddRightButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    level: Int,
     width: Float,
     height: Float,
+    level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
-    scaleX: Float
+    scaleWidth: Float
 ) : AddRightButton(
     domainId = domainId,
     instanceId = instanceId,
-    level = level,
     width = width,
     height = height,
+    level = level,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
-    scaleX = scaleX
+    scaleWidth = scaleWidth
 )
 
 class ElseBranchAddRightButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    level: Int,
     width: Float,
     height: Float,
+    level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
-    scaleX: Float
+    scaleWidth: Float
 ) : AddRightButton(
     domainId = domainId,
     instanceId = instanceId,
-    level = level,
     width = width,
     height = height,
+    level = level,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
-    scaleX = scaleX
+    scaleWidth = scaleWidth
 )
 
 class EditButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    level: Int,
     width: Float,
     height: Float,
+    level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
-    scaleX: Float
+    scaleWidth: Float
 ) : RuleTreeIconNode(
     domainId = domainId,
     instanceId = instanceId,
-    level = level,
     width = width,
     height = height,
+    level = level,
     drawableResId = R.drawable.edit,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
-    scaleX = scaleX
+    scaleWidth = scaleWidth
 ) {
 
     override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
@@ -387,19 +399,18 @@ class EditButton(
     override fun copy(): RuleTreeNode = EditButton(
         domainId = domainId,
         instanceId = instanceId,
+        width = width,
+        height = height,
         level = level,
-        width = baseWidth,
-        height = baseHeight,
         backgroundColor = backgroundColor,
         isVisible = isVisible,
-        scaleX = scaleWidth
+        scaleWidth = scaleWidth
     ).apply {
         this.x = this@EditButton.x
         this.y = this@EditButton.y
         this.scaleWidth = this@EditButton.scaleWidth
         this.scaleHeight = this@EditButton.scaleHeight
-        this.scaleOffsetY = this@EditButton.scaleOffsetY
-        this.scaleOffsetX = this@EditButton.scaleOffsetX
+        this.scaleLevel = this@EditButton.scaleLevel
         this.backgroundColor = this@EditButton.backgroundColor
         this.alpha = this@EditButton.alpha
         this.localPressedX = this@EditButton.localPressedX
@@ -414,22 +425,22 @@ class EditButton(
 class DeleteButton(
     domainId: DomainId,
     instanceId: InstanceId,
-    level: Int,
     width: Float,
     height: Float,
+    level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
-    scaleX: Float
+    scaleWidth: Float
 ) : RuleTreeIconNode(
     domainId = domainId,
     instanceId = instanceId,
-    level = level,
     width = width,
     height = height,
+    level = level,
     drawableResId = R.drawable.trash,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
-    scaleX = scaleX
+    scaleWidth = scaleWidth
 ) {
 
     override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray  = bounds
@@ -437,19 +448,18 @@ class DeleteButton(
     override fun copy(): RuleTreeNode = DeleteButton(
         domainId = domainId,
         instanceId = instanceId,
+        width = width,
+        height = height,
         level = level,
-        width = baseWidth,
-        height = baseHeight,
         backgroundColor = backgroundColor,
         isVisible = isVisible,
-        scaleX = scaleWidth
+        scaleWidth = scaleWidth
     ).apply {
         this.x = this@DeleteButton.x
         this.y = this@DeleteButton.y
         this.scaleWidth = this@DeleteButton.scaleWidth
         this.scaleHeight = this@DeleteButton.scaleHeight
-        this.scaleOffsetY = this@DeleteButton.scaleOffsetY
-        this.scaleOffsetX = this@DeleteButton.scaleOffsetX
+        this.scaleLevel = this@DeleteButton.scaleLevel
         this.backgroundColor = this@DeleteButton.backgroundColor
         this.alpha = this@DeleteButton.alpha
         this.localPressedX = this@DeleteButton.localPressedX
@@ -464,20 +474,20 @@ class DeleteButton(
 class Space(
     domainId: DomainId,
     instanceId: InstanceId,
-    level: Int,
     width: Float,
     height: Float,
+    level: Float,
     isVisible: Boolean,
-    scaleX: Float
+    scaleWidth: Float,
 ) : RuleTreeNode(
     domainId = domainId,
     instanceId = instanceId,
+    width = width,
+    height = height,
     level = level,
-    baseWidth = width,
-    baseHeight = height,
     isClickable = false,
     isVisible = isVisible,
-    scaleWidth = scaleX
+    scaleWidth = scaleWidth
 ) {
 
     override fun getBounds(nodes: Map<InstanceId, RuleTreeNode>): FloatArray = bounds
@@ -485,18 +495,17 @@ class Space(
     override fun copy(): RuleTreeNode = Space(
         domainId = domainId,
         instanceId = instanceId,
+        width = width,
+        height = height,
         level = level,
-        width = baseWidth,
-        height = baseHeight,
         isVisible = isVisible,
-        scaleX = scaleWidth
+        scaleWidth = scaleWidth
     ).apply {
         this.x = this@Space.x
         this.y = this@Space.y
         this.scaleWidth = this@Space.scaleWidth
         this.scaleHeight = this@Space.scaleHeight
-        this.scaleOffsetY = this@Space.scaleOffsetY
-        this.scaleOffsetX = this@Space.scaleOffsetX
+        this.scaleLevel = this@Space.scaleLevel
         this.backgroundColor = this@Space.backgroundColor
         this.alpha = this@Space.alpha
         this.localPressedX = this@Space.localPressedX
@@ -512,9 +521,9 @@ class Space(
 class Condition(
     domainId: DomainId,
     instanceId: InstanceId,
-    level: Int,
     width: Float,
     height: Float,
+    level: Float,
     text: String,
     backgroundColor: Int,
     isClickable: Boolean = true,
@@ -525,9 +534,9 @@ class Condition(
 ) : RuleTreeTextNode(
     domainId = domainId,
     instanceId = instanceId,
-    level = level,
     width = width,
     height = height,
+    level = level,
     text = text,
     backgroundColor = backgroundColor,
     isClickable = isClickable
@@ -544,36 +553,36 @@ class Condition(
         bounds[0] = prefix.x
         bounds[1] = prefix.y
 
-        bounds[2] = thenBranchRoot.x + thenBranchRoot.getWidth()
+        bounds[2] = thenBranchRoot.x + thenBranchRoot.width
         bounds[3] = thenBranchRoot.y
 
-        bounds[4] = thenBranchRoot.x + thenBranchRoot.getWidth()
-        bounds[5] = thenBranchRoot.y + thenBranchRoot.getHeight()
+        bounds[4] = thenBranchRoot.x + thenBranchRoot.width
+        bounds[5] = thenBranchRoot.y + thenBranchRoot.height
 
         bounds[6] = thenBranchRoot.x
-        bounds[7] = thenBranchRoot.y + thenBranchRoot.getHeight()
+        bounds[7] = thenBranchRoot.y + thenBranchRoot.height
 
         bounds[8] = elseBranchRoot.x
         bounds[9] = elseBranchRoot.y
 
-        bounds[10] = elseBranchRoot.x + elseBranchRoot.getWidth()
+        bounds[10] = elseBranchRoot.x + elseBranchRoot.width
         bounds[11] = elseBranchRoot.y
 
-        bounds[12] = elseBranchRoot.x + elseBranchRoot.getWidth()
-        bounds[13] = elseBranchRoot.y + elseBranchRoot.getHeight()
+        bounds[12] = elseBranchRoot.x + elseBranchRoot.width
+        bounds[13] = elseBranchRoot.y + elseBranchRoot.height
 
         bounds[14] = elseBranchRoot.x
-        bounds[15] = elseBranchRoot.y + elseBranchRoot.getHeight()
+        bounds[15] = elseBranchRoot.y + elseBranchRoot.height
 
         val scaleFactor = condition.getDistanceScaling(to = elseBranchRoot)
-        bounds[16] = condition.x + condition.getWidth() * (scaleFactor)
-        bounds[17] = elseBranchRoot.y + elseBranchRoot.getHeight()
+        bounds[16] = condition.x + condition.width * (scaleFactor)
+        bounds[17] = elseBranchRoot.y + elseBranchRoot.height
 
         bounds[18] = condition.x
-        bounds[19] = condition.y + condition.getHeight()
+        bounds[19] = condition.y + condition.height
 
         bounds[20] = prefix.x
-        bounds[21] = prefix.y + prefix.getHeight()
+        bounds[21] = prefix.y + prefix.height
 
         bounds[22] = prefix.x
         bounds[23] = prefix.y
@@ -584,9 +593,9 @@ class Condition(
     override fun copy(): RuleTreeNode = Condition(
         domainId = domainId,
         instanceId = instanceId,
+        width = width,
+        height = height,
         level = level,
-        width = baseWidth,
-        height = baseHeight,
 
         text = text,
         backgroundColor = backgroundColor,
@@ -599,8 +608,7 @@ class Condition(
         this.y = this@Condition.y
         this.scaleWidth = this@Condition.scaleWidth
         this.scaleHeight = this@Condition.scaleHeight
-        this.scaleOffsetY = this@Condition.scaleOffsetY
-        this.scaleOffsetX = this@Condition.scaleOffsetX
+        this.scaleLevel = this@Condition.scaleLevel
         this.backgroundColor = this@Condition.backgroundColor
         this.alpha = this@Condition.alpha
         this.localPressedX = this@Condition.localPressedX
