@@ -16,7 +16,10 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withMatrix
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeLayout.layoutTree
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeLayout.traceTree
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Condition
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeIconNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
@@ -25,8 +28,7 @@ class RuleTreeRenderer(
     private val context: Context,
     private val colorMask: RuleTreeColorMask,
     private val projMat: Matrix,
-    private val treeLayoutManager: RuleTreeLayoutManager,
-    private val treeMetrics: RuleTreeMetrics,
+    private val verticalGap: Float,
     private val treePaint: Paint,
     private val textPaint: TextPaint
 ) {
@@ -35,11 +37,12 @@ class RuleTreeRenderer(
     private val points = mutableListOf<Float>()
 
     fun draw(canvas: Canvas, ruleTree: RuleTree) {
-        treeLayoutManager.layoutTree(ruleTree.tree, treeMetrics.verticalGap)
+        ruleTree.tree.iterator().layoutTree(0f, verticalGap)
 
         treePath.rewind()
         points.clear()
-        treeLayoutManager.traceTree(ruleTree.tree, points, ruleTree.lookup)
+        ruleTree.tree.iterator().traceTree(points, ruleTree.lookup)
+
         val size = points.size
         if (size < 2) return
 
@@ -54,7 +57,7 @@ class RuleTreeRenderer(
 
         canvas.withMatrix(projMat) {
             drawPath(treePath, treePaint)
-            drawNodeContent(ruleTree.tree.iterator(), this)
+            ruleTree.tree.iterator().drawContent(this, ruleTree.lookup)
         }
     }
 
@@ -62,29 +65,31 @@ class RuleTreeRenderer(
         treePath.computeBounds(rectF, true)
     }
 
-    private fun drawNodeContent(tree: Iterator<RuleTreeNode?>, canvas: Canvas) {
-        if (!tree.hasNext()) return
-        val node = tree.next() ?: return
+    private fun Iterator<RuleTreeNode?>.drawContent(canvas: Canvas, nodes: Map<InstanceId, RuleTreeNode>) {
+        if (!hasNext()) return
+        val node = next() ?: return
 
         if (!node.isVisible) {
-            drawNodeContent(tree, canvas)
+            drawContent(canvas, nodes)
             return
         }
 
         val isDark = ColorUtils.calculateLuminance(node.backgroundColor) < 0.5
         val color = if (!isDark || node.backgroundColor == Color.TRANSPARENT) Color.BLACK else Color.WHITE
 
+        val points = node.getPoints(nodes)
+        val bounds = node.computeBounds(points)
         when (node) {
 
             is RuleTreeTextNode -> {
                 textPaint.color = color
-                textPaint.alpha = (node.alpha * 255).toInt()
+                textPaint.alpha = node.getAlpha()
 
                 val fm = textPaint.fontMetrics
                 val x = node.centerX - textPaint.measureText(node.text) / 2f
                 val y = node.centerY - (fm.ascent + fm.descent) / 2f
 
-                canvas.withClip(node.x, node.y, node.x + node.scaledWidth, node.y + node.scaledHeight) {
+                canvas.withClip(bounds.left, bounds.top, bounds.right, bounds.bottom) {
                     canvas.drawText(node.text, x, y, textPaint)
                 }
             }
@@ -92,19 +97,16 @@ class RuleTreeRenderer(
             is RuleTreeIconNode -> node.drawableResId?.let { id ->
                 val d = ResourcesCompat.getDrawable(context.resources, id, null)!!
                 d.setBounds(
-                    (node.x + treeMetrics.nodeMetrics.paddingStart).toInt(),
-                    (node.y + treeMetrics.nodeMetrics.paddingTop).toInt(),
-                    (node.x + node.scaledWidth - treeMetrics.nodeMetrics.paddingEnd).toInt(),
-                    (node.y + node.scaledHeight - treeMetrics.nodeMetrics.paddingBottom).toInt()
+                    bounds.left.toInt() + node.padding.toInt(), bounds.top.toInt() + node.padding.toInt(),
+                    bounds.right.toInt() - node.padding.toInt(), bounds.bottom.toInt() - node.padding.toInt()
                 )
-
                 d.mutate()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     d.colorFilter = BlendModeColorFilter(color, BlendMode.SRC_IN)
                 } else {
                     d.setColorFilter(color, PorterDuff.Mode.SRC_IN)
                 }
-                d.alpha = (node.alpha * 255).toInt()
+                d.alpha = node.getAlpha()
 
                 d.draw(canvas)
             }
@@ -113,12 +115,12 @@ class RuleTreeRenderer(
         }
 
         if (node is Condition) {
-            drawNodeContent(tree, canvas)
-            drawNodeContent(tree, canvas)
+            drawContent(canvas, nodes)
+            drawContent(canvas, nodes)
             return
         }
 
-        drawNodeContent(tree, canvas)
+        drawContent( canvas, nodes)
     }
 
 }

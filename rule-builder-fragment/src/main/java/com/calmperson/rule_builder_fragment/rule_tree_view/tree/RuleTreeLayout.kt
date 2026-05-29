@@ -4,17 +4,9 @@ import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Condition
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 
-class RuleTreeLayoutManager() {
+object RuleTreeLayout {
 
-    fun layoutTree(nodes: List<RuleTreeNode?>, verticalGap: Float) {
-        nodes.iterator().layoutTree(0f, verticalGap)
-    }
-
-    fun traceTree(nodes: List<RuleTreeNode?>, points: MutableList<Float>, lookup: Map<InstanceId, RuleTreeNode>) {
-        nodes.iterator().traceTree(points, lookup)
-    }
-
-    private fun Iterator<RuleTreeNode?>.traceTree(points: MutableList<Float>, lookup: Map<InstanceId, RuleTreeNode>) {
+    fun Iterator<RuleTreeNode?>.traceTree(points: MutableList<Float>, lookup: Map<InstanceId, RuleTreeNode>) {
         if (!hasNext()) return
         val node = next() ?: return
 
@@ -31,7 +23,7 @@ class RuleTreeLayoutManager() {
 
             val elseBranch = lookup.getValue(node.elseBranchRootId)
             val scaleFactor = node.getDistanceScaling(to = elseBranch)
-            points.add(node.x + node.scaledWidth * (scaleFactor))
+            points.add(node.x + node.scaledWidth * scaleFactor)
             points.add(elseBranch.y + elseBranch.scaledHeight)
 
             return
@@ -45,7 +37,7 @@ class RuleTreeLayoutManager() {
         points.add(node.x); points.add(node.y + node.scaledHeight)
     }
 
-    private fun Iterator<RuleTreeNode?>.layoutTree(xOffset: Float, verticalGap: Float) {
+    fun Iterator<RuleTreeNode?>.layoutTree(xOffset: Float, verticalGap: Float) {
         if (!hasNext()) return
         val node = next() ?: return
 
@@ -69,17 +61,17 @@ class RuleTreeLayoutManager() {
     }
 
     private fun RuleTreeNode.measureBounds() {
-        bounds[0] = x
-        bounds[1] = y
+        points[0] = x
+        points[1] = y
 
-        bounds[2] = x + scaledWidth
-        bounds[3] = y
+        points[2] = x + scaledWidth
+        points[3] = y
 
-        bounds[4] = x + scaledWidth
-        bounds[5] = y + scaledHeight
+        points[4] = x + scaledWidth
+        points[5] = y + scaledHeight
 
-        bounds[6] = x
-        bounds[7] = y + scaledHeight
+        points[6] = x
+        points[7] = y + scaledHeight
     }
 
 }

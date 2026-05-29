@@ -27,7 +27,6 @@ import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DeleteButto
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.EditButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTree
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeColorMask
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeLayoutManager
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeMetrics
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeRenderer
@@ -41,7 +40,6 @@ import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ThenBranchAddRightButton
 
 import kotlin.collections.forEach
-import kotlin.collections.map
 
 class RuleTreeView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
@@ -69,10 +67,7 @@ class RuleTreeView @JvmOverloads constructor(
 
     private val treeMetrics = RuleTreeMetrics(
         nodeMetrics = RuleTreeMetrics.NodeMetrics(
-            paddingStart = 12f,
-            paddingTop = 12f,
-            paddingEnd = 12f,
-            paddingBottom = 12f,
+            padding = 12f,
             defaultHeight = run {
                 val fm = textPaint.getFontMetrics()
                 fm.descent - fm.ascent
@@ -88,14 +83,11 @@ class RuleTreeView @JvmOverloads constructor(
 
     private val treeColorMask = RuleTreeColorMask(rippleColor = Color.GRAY)
 
-    private val treeLayoutManager = RuleTreeLayoutManager()
-
     private val treeRenderer = RuleTreeRenderer(
         context = context,
         colorMask = treeColorMask,
         projMat = treeProjMat,
-        treeLayoutManager = treeLayoutManager,
-        treeMetrics = treeMetrics,
+        verticalGap = treeMetrics.verticalGap,
         treePaint = treePaint,
         textPaint = textPaint
     )
@@ -105,31 +97,45 @@ class RuleTreeView @JvmOverloads constructor(
         override fun measureWidth(text: String?): Float {
             val nodeMetrics = treeMetrics.nodeMetrics
             return text?.let {
-                nodeMetrics.paddingStart + nodeMetrics.paddingEnd + textPaint.measureText(it)
+                textPaint.measureText(it)
             } ?: run {
-                nodeMetrics.paddingStart + nodeMetrics.paddingEnd + nodeMetrics.defaultWidth
+                nodeMetrics.defaultWidth
             }
         }
 
         override fun measureHeight(text: String?): Float {
             val nodeMetrics = treeMetrics.nodeMetrics
-            return nodeMetrics.paddingTop + nodeMetrics.paddingBottom + nodeMetrics.defaultHeight
+            return nodeMetrics.defaultHeight
+        }
+
+    }
+
+    private val stringResProvider = object : RuleTree.StringResProvider {
+
+        override fun getString(resId: Int): String {
+            return resources.getString(resId)
+        }
+
+        override fun getString(resId: Int, vararg formatArgs: Any): String {
+            return resources.getString(resId, *formatArgs)
         }
 
     }
 
     private var ruleTree: RuleTree = RuleTree(
         rule = null,
-        context = context,
+        stringResProvider = stringResProvider,
         nodeMeasurer = nodeMeasurer,
+        nodePadding = treeMetrics.nodeMetrics.padding
     )
 
     fun update(rule: Rule?) {
         val old = ruleTree
         val new = RuleTree(
             rule = rule,
-            context = context,
-            nodeMeasurer = nodeMeasurer
+            stringResProvider = stringResProvider,
+            nodeMeasurer = nodeMeasurer,
+            nodePadding = treeMetrics.nodeMetrics.padding
         )
 
         val diff = RuleTreeUtils.computeDiff(
@@ -137,103 +143,53 @@ class RuleTreeView @JvmOverloads constructor(
             new = new.groups.keys
         )
 
+        new.applyStateFrom(old, diff.unchanged)
+
         val oldCopy = old.copy()
         val newCopy = new.copy()
-
-        treeLayoutManager.layoutTree(oldCopy.tree, treeMetrics.verticalGap)
-        treeLayoutManager.layoutTree(newCopy.tree, treeMetrics.verticalGap)
-
 
         val transition = buildTransition {
 
             setSnapshot(oldCopy)
+            val oldCopyRemoved = oldCopy.getNodesByDomainIds(diff.removed)
+            val oldCopyUnchanged = oldCopy.getNodesByDomainIds(diff.unchanged)
+
             parallel {
                 animate(
-                    items = diff.removed.asSequence()
-                        .map { domainId -> oldCopy.groups[domainId]?.members }
-                        .filterNotNull()
-                        .flatMap { group -> group.map { oldCopy.lookup[it] } }
-                        .filterNotNull()
-                        .toList(),
+                    items = oldCopyRemoved,
                     range = { node -> node.scaleWidth to 0f },
-                    onUpdate = { node, value ->
-                        node.alpha = value
-                        node.scaleWidth = value
-                    },
+                    onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value },
                     onEnd = { node -> node.isVisible = false }
                 )
 
             }
 
-            for (id in diff.added) {
-                newCopy.groups[id]?.members?.forEach { id ->
-                    val node = newCopy.lookup[id] ?: return@forEach
-                    node.scaleWidth = 0f
-                    node.alpha = 0f
-                    node.isVisible = false
-                }
-            }
-
-            for (id in diff.unchanged) {
-                val newGroup = newCopy.groups[id]?.members?.map(newCopy.lookup::getValue)
-                val oldGroup = oldCopy.groups[id]?.members?.map(oldCopy.lookup::getValue)
-
-                if (newGroup == null || oldGroup == null || newGroup.size != oldGroup.size) {
-                    throw IllegalStateException()
-                }
-
-                val size = oldGroup.size
-                for (i in 0 until size) {
-                    oldGroup[i].applyTo(newGroup[i])
-                }
-            }
 
             setSnapshot(newCopy)
+            val newCopyAdded = newCopy.getNodesByDomainIds(diff.added)
+            val newCopyUnchanged = newCopy.getNodesByDomainIds(diff.unchanged)
+
+            newCopyAdded.forEach { node ->
+                node.scaleWidth = 0f; node.alpha = 0f; node.isVisible = false
+            }
+
             parallel {
                 animate(
-                    items = diff.added.asSequence()
-                        .map { domainId -> newCopy.groups[domainId]?.members }
-                        .filterNotNull()
-                        .flatMap { group -> group.map { newCopy.lookup[it] } }
-                        .filterNotNull()
-                        .filter { node -> node is RuleTreeTextNode }
-                        .toList(),
+                    items = newCopyAdded.filter { node -> node is RuleTreeTextNode  },
                     range = { node -> node.scaleWidth to 1f },
                     onStart = { node -> node.isVisible = true },
-                    onUpdate = { node, value ->
-                        node.alpha = value
-                        node.scaleWidth = value
-                    }
+                    onUpdate = { node, value -> node.alpha = value;node.scaleWidth = value }
                 )
 
-                val newNodes = diff.unchanged
-                    .mapNotNull { domainId -> newCopy.groups[domainId]?.members }
-                    .flatMap { group -> group.map { newCopy.lookup[it] } }
-                    .filterNotNull()
-
-                val oldNodes = diff.unchanged
-                    .mapNotNull { domainId -> oldCopy.groups[domainId]?.members }
-                    .flatMap { group -> group.map { oldCopy.lookup[it] } }
-                    .filterNotNull()
-
-                val newToOld = newNodes.zip(oldNodes)
-                    .associate { (new, old) -> new.instanceId to old.instanceId }
-
+                val oldLevels = newCopyUnchanged
+                    .zip(oldCopyUnchanged)
+                    .associate { (new, old) -> new.instanceId to old.level }
                 animate(
-                    items = diff.unchanged.asSequence()
-                        .map { domainId -> newCopy.groups[domainId]?.members }
-                        .filterNotNull()
-                        .flatMap { group -> group.map { newCopy.lookup[it] } }
-                        .filterNotNull()
-                        .toList(),
+                    items = newCopyUnchanged,
                     range = { node ->
-                        val old = oldCopy.lookup.getValue(newToOld.getValue(node.instanceId)).level
-                        val new = node.level
-
-                        val endScale = 1f
-                        val startScale = if (new != 0f) old / new else 0f
-
-                        startScale to endScale
+                        val oldLevel = oldLevels.getValue(node.instanceId)
+                        val startScale = node.calculateLevelScale(oldLevel)
+                        startScale to 1f
                     },
                     onUpdate = { node, value -> node.scaleLevel = value }
                 )
@@ -243,20 +199,6 @@ class RuleTreeView @JvmOverloads constructor(
         transitionExecutor.execute(transition)
 
         // commit changes
-
-        for (id in diff.unchanged) {
-            val newGroup = new.groups[id]?.members?.map(new.lookup::getValue)
-            val oldGroup = old.groups[id]?.members?.map(old.lookup::getValue)
-
-            if (newGroup == null || oldGroup == null || newGroup.size != oldGroup.size) {
-                throw IllegalStateException()
-            }
-
-            val size = oldGroup.size
-            for (i in 0 until size) {
-                oldGroup[i].applyTo(newGroup[i])
-            }
-        }
 
         ruleTree = new
 
@@ -368,10 +310,7 @@ class RuleTreeView @JvmOverloads constructor(
         val world = treeProjMat.screenToWorld(event.x, event.y) ?: return false
         val curr = tree.findNodeAt(world.x, world.y)
 
-        curr?.let {
-            it.localPressedX = world.x - curr.x
-            it.localPressedY = world.y - curr.y
-        }
+        curr?.setPressPoint(world.x, world.y)
 
         when (event.action) {
             MotionEvent.ACTION_DOWN -> curr?.let { node ->
@@ -399,7 +338,7 @@ class RuleTreeView @JvmOverloads constructor(
             }
 
             else -> pressedNode?.let { node ->
-                if (RuleTreeUtils.isPointInPolygon(world.x, world.y, node.getBounds(tree.lookup))) return@let
+                if (RuleTreeUtils.isPointInPolygon(world.x, world.y, node.getPoints(tree.lookup))) return@let
                 resetAllRipples()
                 pressedNode = null
             }
@@ -414,13 +353,14 @@ class RuleTreeView @JvmOverloads constructor(
 
     private fun showRipple(node: RuleTreeNode) {
         val tree = ruleTree
+
         val transition = buildTransition {
             val treeCopy = tree.copy()
 
             setSnapshot(treeCopy)
             parallel {
                 animate(
-                    items = treeCopy.lookup[node.instanceId]?.let { listOf(it) } ?: emptyList(),
+                    items = listOf(treeCopy.lookup.getValue(node.instanceId)),
                     range = { node -> node.rippleProgress to 1f },
                     onStart = { node -> node.isPressed = true },
                     onUpdate = { node, value -> node.rippleProgress = value }
@@ -440,6 +380,7 @@ class RuleTreeView @JvmOverloads constructor(
 
     private fun resetAllRipples() {
         val ruleTree = ruleTree
+
         val transition = buildTransition {
             val treeCopy = ruleTree.copy()
 
@@ -488,7 +429,9 @@ class RuleTreeView @JvmOverloads constructor(
 
                 // collapse other Spaces and RuleTreeIconNodes
                 animate(
-                    items = treeCopy.lookup.values.filter { node -> (node is Space || node is RuleTreeIconNode) && node.domainId != domainId },
+                    items = treeCopy.lookup.values.filter { node ->
+                        (node is Space || node is RuleTreeIconNode) && node.domainId != domainId
+                    },
                     range = { node -> node.scaleWidth to 0f },
                     onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value },
                     onEnd = { node -> node.isVisible = false }
@@ -496,10 +439,9 @@ class RuleTreeView @JvmOverloads constructor(
 
                 // expand Spaces and RuleTreeIconNodes for the current domainId
                 animate(
-                    items = treeCopy.groups[domainId]?.members
-                        ?.mapNotNull { instanceId -> treeCopy.lookup[instanceId] }
-                        ?.filter { node -> node is Space || node is RuleTreeIconNode }
-                        ?: throw IllegalStateException(),
+                    items = treeCopy.groups.getValue(domainId)
+                        .members(treeCopy)
+                        .filter { node -> node is Space || node is RuleTreeIconNode },
                     range = { node -> node.scaleWidth to 1f },
                     onStart = { node -> node.isVisible = true },
                     onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value }
@@ -520,7 +462,7 @@ class RuleTreeView @JvmOverloads constructor(
 
         // collapse other Spaces and RuleTreeIconNodes
         tree.lookup.values
-            .filter { node -> (node is Space || node is RuleTreeIconNode) && node.isVisible }
+            .filter { node -> node is Space || node is RuleTreeIconNode }
             .forEach { node ->
                 node.alpha = 0f
                 node.scaleWidth = 0f
@@ -528,10 +470,9 @@ class RuleTreeView @JvmOverloads constructor(
             }
 
         // expand Spaces and RuleTreeIconNodes for the current domainId
-        tree.groups[domainId]?.members
-            ?.mapNotNull { instanceId -> tree.lookup[instanceId] }
-            ?.filter { node -> node is Space || node is RuleTreeIconNode }
-            ?.forEach { node ->
+        tree.groups.getValue(domainId).members(tree)
+            .filter { node -> node is Space || node is RuleTreeIconNode }
+            .forEach { node ->
                 node.alpha = 1f
                 node.scaleWidth = 1f
                 node.isVisible = true

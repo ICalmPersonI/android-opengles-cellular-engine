@@ -36,24 +36,26 @@ class RuleTreeConditionNodeGroup private constructor(
             backgroundColor: Int,
         ): CreationResult {
             val thenBranchAddRightButtonMarginEndInstanceId = InstanceId(UUID.randomUUID())
-            val thenBranchAddRightButtonMarginEnd = RuleTree.NodeDummy { width, height, level ->
+            val thenBranchAddRightButtonMarginEnd = RuleTree.NodeDummy { width, height, padding, level ->
                 Space(
                     domainId = domainId,
                     instanceId = thenBranchAddRightButtonMarginEndInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     isVisible = false,
                     scaleWidth = 0f,
                 )
             }
             val thenBranchAddRightButtonInstanceId = InstanceId(UUID.randomUUID())
-            val thenBranchAddRightButton = RuleTree.NodeDummy { width, height, level ->
+            val thenBranchAddRightButton = RuleTree.NodeDummy { width, height, padding, level ->
                 ThenBranchAddRightButton(
                     domainId = domainId,
                     instanceId = thenBranchAddRightButtonInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     isVisible = false,
                     scaleWidth = 0f,
@@ -62,12 +64,13 @@ class RuleTreeConditionNodeGroup private constructor(
             }
 
             val thenBranchRootInstanceId = InstanceId(UUID.randomUUID())
-            val thenBranchRoot = RuleTree.NodeDummy(text = thenBranchText) { width, height, level ->
+            val thenBranchRoot = RuleTree.NodeDummy(text = thenBranchText) { width, height, padding, level ->
                 RuleTreeTextNode(
                     domainId = domainId,
                     instanceId = thenBranchRootInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     isClickable = false,
                     backgroundColor = Color.TRANSPARENT,
@@ -76,24 +79,26 @@ class RuleTreeConditionNodeGroup private constructor(
             }
 
             val elseBranchAddRightButtonMarginEndInstanceId = InstanceId(UUID.randomUUID())
-            val elseBranchAddRightButtonMarginEnd = RuleTree.NodeDummy { width, height, level ->
+            val elseBranchAddRightButtonMarginEnd = RuleTree.NodeDummy { width, height, padding, level ->
                 Space(
                     domainId = domainId,
                     instanceId = elseBranchAddRightButtonMarginEndInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     isVisible = false,
                     scaleWidth = 0f,
                 )
             }
             val elseBranchAddRightButtonInstanceId = InstanceId(UUID.randomUUID())
-            val elseBranchAddRightButton = RuleTree.NodeDummy { width, height, level ->
+            val elseBranchAddRightButton = RuleTree.NodeDummy { width, height, padding, level ->
                 ElseBranchAddRightButton(
                     domainId = domainId,
                     instanceId = elseBranchAddRightButtonInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     isVisible = false,
                     scaleWidth = 0f,
@@ -102,12 +107,13 @@ class RuleTreeConditionNodeGroup private constructor(
             }
 
             val elseBranchRootInstanceId = InstanceId(UUID.randomUUID())
-            val elseBranchRoot = RuleTree.NodeDummy(text = elseBranchText) { width, height, level ->
+            val elseBranchRoot = RuleTree.NodeDummy(text = elseBranchText) { width, height, padding, level ->
                 RuleTreeTextNode(
                     domainId = domainId,
                     instanceId = elseBranchRootInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     isClickable = false,
                     backgroundColor = Color.TRANSPARENT,
@@ -116,12 +122,13 @@ class RuleTreeConditionNodeGroup private constructor(
             }
 
             val prefixInstanceId = InstanceId(UUID.randomUUID())
-            val prefix = RuleTree.NodeDummy(text = prefixText) { width, height, level ->
+            val prefix = RuleTree.NodeDummy(text = prefixText) { width, height, padding, level ->
                 RuleTreeTextNode(
                     domainId = domainId,
                     instanceId = prefixInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     isClickable = false,
                     backgroundColor = Color.TRANSPARENT,
@@ -130,12 +137,13 @@ class RuleTreeConditionNodeGroup private constructor(
             }
 
             val deleteButtonInstanceId = InstanceId(UUID.randomUUID())
-            val deleteButton = RuleTree.NodeDummy { width, height, level ->
+            val deleteButton = RuleTree.NodeDummy { width, height, padding, level ->
                 DeleteButton(
                     domainId = domainId,
                     instanceId = deleteButtonInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     isVisible = false,
                     scaleWidth = 0f,
@@ -143,12 +151,13 @@ class RuleTreeConditionNodeGroup private constructor(
                 )
             }
             val editButtonInstanceId = InstanceId(UUID.randomUUID())
-            val editButton = RuleTree.NodeDummy { width, height, level ->
+            val editButton = RuleTree.NodeDummy { width, height, padding, level ->
                 EditButton(
                     domainId = domainId,
                     instanceId = editButtonInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     isVisible = false,
                     scaleWidth = 0f,
@@ -157,12 +166,13 @@ class RuleTreeConditionNodeGroup private constructor(
             }
 
             val addLeftButtonInstanceId = InstanceId(UUID.randomUUID())
-            val addLeftButton = RuleTree.NodeDummy { width, height, level ->
+            val addLeftButton = RuleTree.NodeDummy { width, height, padding, level ->
                 AddLeftButton(
                     domainId = domainId,
                     instanceId = addLeftButtonInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     isVisible = false,
                     scaleWidth = 0f,
@@ -170,12 +180,13 @@ class RuleTreeConditionNodeGroup private constructor(
                 )
             }
             val addLeftButtonMarginStartInstanceId = InstanceId(UUID.randomUUID())
-            val addLeftButtonMarginStart = RuleTree.NodeDummy { width, height, level ->
+            val addLeftButtonMarginStart = RuleTree.NodeDummy { width, height, padding, level ->
                 Space(
                     domainId = domainId,
                     instanceId = addLeftButtonMarginStartInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     isVisible = false,
                     scaleWidth = 0f,
@@ -183,12 +194,13 @@ class RuleTreeConditionNodeGroup private constructor(
             }
 
             val conditionInstanceId = InstanceId(UUID.randomUUID())
-            val condition = RuleTree.NodeDummy(text = conditionText) { width, height, level ->
+            val condition = RuleTree.NodeDummy(text = conditionText) { width, height, padding, level ->
                 Condition(
                     domainId = domainId,
                     instanceId = conditionInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     text = conditionText,
                     backgroundColor = backgroundColor,

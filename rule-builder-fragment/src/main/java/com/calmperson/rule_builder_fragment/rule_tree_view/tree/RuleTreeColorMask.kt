@@ -25,7 +25,6 @@ import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeIco
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
 import kotlin.math.max
-import kotlin.math.min
 
 class RuleTreeColorMask(
     @field:ColorInt var rippleColor: Int
@@ -65,7 +64,7 @@ class RuleTreeColorMask(
         // Apply projection matrix to the Canvas.
         // screen = projMat * local
         canvas?.withMatrix(treeProjMat) {
-            buildColorBitmask(tree.tree.iterator(), tree.lookup, this)
+            tree.tree.iterator().buildColorBitmask(tree.lookup, this)
         }
 
         // IMPORTANT:
@@ -88,21 +87,26 @@ class RuleTreeColorMask(
         shader?.setLocalMatrix(projMat)
     }
 
-    private fun buildColorBitmask(tree: Iterator<RuleTreeNode?>, nodes: Map<InstanceId, RuleTreeNode>, canvas: Canvas) {
-        if (!tree.hasNext()) return
-        val node = tree.next() ?: return
+    private fun Iterator<RuleTreeNode?>.buildColorBitmask(nodes: Map<InstanceId, RuleTreeNode>, canvas: Canvas) {
+        if (!hasNext()) return
+        val node = next() ?: return
 
         if (node is Space) {
-            buildColorBitmask(tree, nodes, canvas)
+            buildColorBitmask(nodes, canvas)
             return
         }
 
         if (!node.isVisible || node.backgroundColor == Color.TRANSPARENT) {
-            buildColorBitmask(tree, nodes, canvas)
+            buildColorBitmask(nodes, canvas)
             return
         }
 
-        rectF.set(node.getBounds(nodes))
+        val points = node.getPoints(nodes)
+        val bounds = node.computeBounds(points)
+        rectF.set(
+            bounds.left - 0.5f, bounds.top - 0.5f,
+            bounds.right + 0.5f, bounds.bottom + 0.5f
+        )
 
         when (node) {
             is RuleTreeIconNode -> {
@@ -131,7 +135,7 @@ class RuleTreeColorMask(
 
                 val disableBlend = PorterDuffXfermode(PorterDuff.Mode.SRC)
                 pathPaint.xfermode = disableBlend
-                val color = ColorUtils.setAlphaComponent(node.backgroundColor, (node.alpha * 255).toInt())
+                val color = ColorUtils.setAlphaComponent(node.backgroundColor, node.getAlpha())
                 pathPaint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC)
                 canvas.drawPath(path, pathPaint)
                 pathPaint.xfermode = null
@@ -148,7 +152,7 @@ class RuleTreeColorMask(
             else -> {
                 val disableBlend = PorterDuffXfermode(PorterDuff.Mode.SRC)
                 rectFPaint.xfermode = disableBlend
-                val color = ColorUtils.setAlphaComponent(node.backgroundColor, (node.alpha * 255).toInt())
+                val color = ColorUtils.setAlphaComponent(node.backgroundColor, node.getAlpha())
                 rectFPaint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC)
                 canvas.drawRect(rectF, rectFPaint)
                 rectFPaint.xfermode = null
@@ -164,12 +168,12 @@ class RuleTreeColorMask(
 
 
         if (node is Condition) {
-            buildColorBitmask(tree, nodes, canvas)
-            buildColorBitmask(tree, nodes, canvas)
+            buildColorBitmask(nodes, canvas)
+            buildColorBitmask(nodes, canvas)
             return
         }
 
-        buildColorBitmask(tree, nodes, canvas)
+        buildColorBitmask(nodes, canvas)
     }
 
     private fun RuleTreeNode.drawRippleEffect() {
@@ -178,30 +182,11 @@ class RuleTreeColorMask(
 
         val radius = max(rectF.width(), rectF.height()) * rippleProgress
         canvas?.drawCircle(
-            localPressedX?.let { x + it } ?: rectF.centerX(),
-            localPressedY?.let { y + it } ?: rectF.centerY(),
+            if (localPressedX != 0f) x + localPressedX else rectF.centerX(),
+            if (localPressedX != 0f) y + localPressedY else rectF.centerY(),
             radius,
             rectFPaint
         )
-    }
-
-    private fun RectF.set(bounds: FloatArray) {
-        var left = Float.MAX_VALUE
-        var top = Float.MAX_VALUE
-        var right = Float.MIN_VALUE
-        var bottom = Float.MIN_VALUE
-
-        val size = bounds.size
-        for (i in 0 until size - 1 step 2) {
-            val x = bounds[i]
-            val y = bounds[i + 1]
-            left = min(left, x)
-            top = min(top, y)
-            right = max(right, x)
-            bottom = max(bottom, y)
-        }
-
-        set(left - 0.5f, top - 0.5f, right + 0.5f, bottom + 0.5f)
     }
 
 }

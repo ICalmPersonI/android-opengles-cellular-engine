@@ -5,10 +5,7 @@ class RuleTreeMetrics(
     val nodeMetrics: NodeMetrics,
 ) {
     class NodeMetrics(
-        var paddingStart: Float,
-        var paddingEnd: Float,
-        var paddingTop: Float,
-        var paddingBottom: Float,
+        var padding: Float,
         val defaultHeight: Float,
         val defaultWidth: Float
     )

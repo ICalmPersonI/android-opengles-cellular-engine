@@ -27,24 +27,26 @@ class RuleTreeRootNodeGroup private constructor(
             backgroundColor: Int
         ): CreationResult {
             val addRightButtonMarginEndInstanceId = InstanceId(UUID.randomUUID())
-            val addRightButtonMarginEnd = RuleTree.NodeDummy { width, height, level ->
+            val addRightButtonMarginEnd = RuleTree.NodeDummy { width, height, padding, level ->
                 Space(
                     domainId = domainId,
                     instanceId = addRightButtonMarginEndInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     isVisible = false,
                     scaleWidth = 0f,
                 )
             }
             val addRightButtonInstanceId = InstanceId(UUID.randomUUID())
-            val addRightButton = RuleTree.NodeDummy { width, height, level ->
+            val addRightButton = RuleTree.NodeDummy { width, height, padding, level ->
                 RootAddRightButton(
                     domainId = domainId,
                     instanceId = addRightButtonInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     isVisible = false,
                     scaleWidth = 0f,
@@ -52,12 +54,13 @@ class RuleTreeRootNodeGroup private constructor(
                 )
             }
             val bodyInstanceId = InstanceId(UUID.randomUUID())
-            val body = RuleTree.NodeDummy(text = text) { width, height, level ->
+            val body = RuleTree.NodeDummy(text = text) { width, height, padding, level ->
                 RuleTreeTextNode(
                     domainId = domainId,
                     instanceId = bodyInstanceId,
                     width = width,
                     height = height,
+                    padding = padding,
                     level = level,
                     backgroundColor = backgroundColor,
                     isClickable = true,
