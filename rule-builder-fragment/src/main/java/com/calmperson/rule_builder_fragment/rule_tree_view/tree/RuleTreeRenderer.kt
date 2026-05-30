@@ -28,7 +28,6 @@ class RuleTreeRenderer(
     private val context: Context,
     private val colorMask: RuleTreeColorMask,
     private val projMat: Matrix,
-    private val verticalGap: Float,
     private val treePaint: Paint,
     private val textPaint: TextPaint
 ) {
@@ -36,8 +35,13 @@ class RuleTreeRenderer(
     private val treePath = Path()
     private val points = mutableListOf<Float>()
 
-    fun draw(canvas: Canvas, ruleTree: RuleTree) {
-        ruleTree.tree.iterator().layoutTree(0f, verticalGap)
+    fun draw(
+        canvas: Canvas,
+        ruleTree: RuleTree,
+        verticalGap: Float,
+        nodePadding: Float,
+    ) {
+        ruleTree.tree.iterator().layoutTree(0f, verticalGap, nodePadding)
 
         treePath.rewind()
         points.clear()

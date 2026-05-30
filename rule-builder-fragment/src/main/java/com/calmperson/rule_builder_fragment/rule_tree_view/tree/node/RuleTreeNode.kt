@@ -19,11 +19,12 @@ sealed class RuleTreeNode(
 
     val width: Float,
     val height: Float,
-    val padding: Float,
     val level: Float,
 
     var x: Float = 0f,
     var y: Float = 0f,
+
+    var padding: Float = 0f,
 
     var scaleWidth: Float = 1f,
     var scaleHeight: Float = 1f,
@@ -109,6 +110,7 @@ sealed class RuleTreeNode(
     }
 
     fun applyTo(node: RuleTreeNode) {
+        node.padding = this.padding
         node.scaleWidth = this.scaleWidth
         node.scaleHeight = this.scaleHeight
         node.scaleLevel = this.scaleLevel
@@ -128,10 +130,10 @@ abstract class RuleTreeIconNode(
     instanceId: InstanceId,
     width: Float,
     height: Float,
-    padding: Float,
     level: Float,
     backgroundColor: Int,
     @get:DrawableRes val drawableResId: Int?,
+    isClickable: Boolean = true,
     isVisible: Boolean = true,
     scaleWidth: Float,
 ) : RuleTreeNode(
@@ -139,8 +141,8 @@ abstract class RuleTreeIconNode(
     instanceId = instanceId,
     width = width,
     height = height,
-    padding = padding,
     level = level,
+    isClickable = isClickable,
     isVisible = isVisible,
     backgroundColor = backgroundColor,
     scaleWidth = scaleWidth
@@ -151,7 +153,6 @@ open class RuleTreeTextNode(
     instanceId: InstanceId,
     width: Float,
     height: Float,
-    padding: Float,
     level: Float,
     backgroundColor: Int,
     isClickable: Boolean,
@@ -161,7 +162,6 @@ open class RuleTreeTextNode(
     instanceId = instanceId,
     width = width,
     height = height,
-    padding = padding,
     level = level,
     backgroundColor = backgroundColor,
     isClickable = isClickable,
@@ -173,7 +173,6 @@ open class RuleTreeTextNode(
         instanceId = instanceId,
         width = width,
         height = height,
-        padding = padding,
         level = level,
         backgroundColor = backgroundColor,
         isClickable = isClickable,
@@ -181,6 +180,7 @@ open class RuleTreeTextNode(
     ).apply {
         this.x = this@RuleTreeTextNode.x
         this.y = this@RuleTreeTextNode.y
+        this.padding = this@RuleTreeTextNode.padding
         this.scaleWidth = this@RuleTreeTextNode.scaleWidth
         this.scaleHeight = this@RuleTreeTextNode.scaleHeight
         this.scaleLevel = this@RuleTreeTextNode.scaleLevel
@@ -199,7 +199,6 @@ class AddLeftButton(
     instanceId: InstanceId,
     width: Float,
     height: Float,
-    padding: Float,
     level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
@@ -209,7 +208,6 @@ class AddLeftButton(
     instanceId = instanceId,
     width = width,
     height = height,
-    padding = padding,
     level = level,
     drawableResId = R.drawable.plus,
     backgroundColor = backgroundColor,
@@ -224,7 +222,6 @@ class AddLeftButton(
         instanceId = instanceId,
         width = width,
         height = height,
-        padding = padding,
         level = level,
         backgroundColor = backgroundColor,
         isVisible = isVisible,
@@ -232,6 +229,7 @@ class AddLeftButton(
     ).apply {
         this.x = this@AddLeftButton.x
         this.y = this@AddLeftButton.y
+        this.padding = this@AddLeftButton.padding
         this.scaleWidth = this@AddLeftButton.scaleWidth
         this.scaleHeight = this@AddLeftButton.scaleHeight
         this.scaleLevel = this@AddLeftButton.scaleLevel
@@ -251,7 +249,6 @@ open class AddRightButton(
     instanceId: InstanceId,
     width: Float,
     height: Float,
-    padding: Float,
     level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
@@ -261,7 +258,6 @@ open class AddRightButton(
     instanceId = instanceId,
     width = width,
     height = height,
-    padding = padding,
     level = level,
     drawableResId = R.drawable.plus,
     backgroundColor = backgroundColor,
@@ -276,7 +272,6 @@ open class AddRightButton(
         instanceId = instanceId,
         width = width,
         height = height,
-        padding = padding,
         level = level,
         backgroundColor = backgroundColor,
         isVisible = isVisible,
@@ -284,6 +279,7 @@ open class AddRightButton(
     ).apply {
         this.x = this@AddRightButton.x
         this.y = this@AddRightButton.y
+        this.padding = this@AddRightButton.padding
         this.scaleWidth = this@AddRightButton.scaleWidth
         this.scaleHeight = this@AddRightButton.scaleHeight
         this.scaleLevel = this@AddRightButton.scaleLevel
@@ -303,7 +299,6 @@ class RootAddRightButton(
     instanceId: InstanceId,
     width: Float,
     height: Float,
-    padding: Float,
     level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
@@ -313,7 +308,6 @@ class RootAddRightButton(
     instanceId = instanceId,
     width = width,
     height = height,
-    padding = padding,
     level = level,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
@@ -325,7 +319,6 @@ class ActionNodeAddRightButton(
     instanceId: InstanceId,
     width: Float,
     height: Float,
-    padding: Float,
     level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
@@ -335,7 +328,6 @@ class ActionNodeAddRightButton(
     instanceId = instanceId,
     width = width,
     height = height,
-    padding = padding,
     level = level,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
@@ -347,7 +339,6 @@ class ThenBranchAddRightButton(
     instanceId: InstanceId,
     width: Float,
     height: Float,
-    padding: Float,
     level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
@@ -357,7 +348,6 @@ class ThenBranchAddRightButton(
     instanceId = instanceId,
     width = width,
     height = height,
-    padding = padding,
     level = level,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
@@ -369,7 +359,6 @@ class ElseBranchAddRightButton(
     instanceId: InstanceId,
     width: Float,
     height: Float,
-    padding: Float,
     level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
@@ -379,7 +368,6 @@ class ElseBranchAddRightButton(
     instanceId = instanceId,
     width = width,
     height = height,
-    padding = padding,
     level = level,
     backgroundColor = backgroundColor,
     isVisible = isVisible,
@@ -391,7 +379,6 @@ class EditButton(
     instanceId: InstanceId,
     width: Float,
     height: Float,
-    padding: Float,
     level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
@@ -401,7 +388,6 @@ class EditButton(
     instanceId = instanceId,
     width = width,
     height = height,
-    padding = padding,
     level = level,
     drawableResId = R.drawable.edit,
     backgroundColor = backgroundColor,
@@ -416,7 +402,6 @@ class EditButton(
         instanceId = instanceId,
         width = width,
         height = height,
-        padding = padding,
         level = level,
         backgroundColor = backgroundColor,
         isVisible = isVisible,
@@ -424,6 +409,7 @@ class EditButton(
     ).apply {
         this.x = this@EditButton.x
         this.y = this@EditButton.y
+        this.padding = this@EditButton.padding
         this.scaleWidth = this@EditButton.scaleWidth
         this.scaleHeight = this@EditButton.scaleHeight
         this.scaleLevel = this@EditButton.scaleLevel
@@ -443,7 +429,6 @@ class DeleteButton(
     instanceId: InstanceId,
     width: Float,
     height: Float,
-    padding: Float,
     level: Float,
     backgroundColor: Int,
     isVisible: Boolean,
@@ -453,7 +438,6 @@ class DeleteButton(
     instanceId = instanceId,
     width = width,
     height = height,
-    padding = padding,
     level = level,
     drawableResId = R.drawable.trash,
     backgroundColor = backgroundColor,
@@ -468,7 +452,6 @@ class DeleteButton(
         instanceId = instanceId,
         width = width,
         height = height,
-        padding = padding,
         level = level,
         backgroundColor = backgroundColor,
         isVisible = isVisible,
@@ -476,6 +459,7 @@ class DeleteButton(
     ).apply {
         this.x = this@DeleteButton.x
         this.y = this@DeleteButton.y
+        this.padding = this@DeleteButton.padding
         this.scaleWidth = this@DeleteButton.scaleWidth
         this.scaleHeight = this@DeleteButton.scaleHeight
         this.scaleLevel = this@DeleteButton.scaleLevel
@@ -495,20 +479,20 @@ class Space(
     instanceId: InstanceId,
     width: Float,
     height: Float,
-    padding: Float,
     level: Float,
     isVisible: Boolean,
     scaleWidth: Float,
-) : RuleTreeNode(
+) : RuleTreeIconNode(
     domainId = domainId,
     instanceId = instanceId,
     width = width,
     height = height,
-    padding = padding,
     level = level,
     isClickable = false,
     isVisible = isVisible,
-    scaleWidth = scaleWidth
+    scaleWidth = scaleWidth,
+    backgroundColor = Color.TRANSPARENT,
+    drawableResId = null
 ) {
 
     override fun getPoints(nodes: Map<InstanceId, RuleTreeNode>): FloatArray = points
@@ -518,13 +502,13 @@ class Space(
         instanceId = instanceId,
         width = width,
         height = height,
-        padding = padding,
         level = level,
         isVisible = isVisible,
         scaleWidth = scaleWidth
     ).apply {
         this.x = this@Space.x
         this.y = this@Space.y
+        this.padding = this@Space.padding
         this.scaleWidth = this@Space.scaleWidth
         this.scaleHeight = this@Space.scaleHeight
         this.scaleLevel = this@Space.scaleLevel
@@ -545,7 +529,6 @@ class Condition(
     instanceId: InstanceId,
     width: Float,
     height: Float,
-    padding: Float,
     level: Float,
     text: String,
     backgroundColor: Int,
@@ -559,7 +542,6 @@ class Condition(
     instanceId = instanceId,
     width = width,
     height = height,
-    padding = padding,
     level = level,
     text = text,
     backgroundColor = backgroundColor,
@@ -619,7 +601,6 @@ class Condition(
         instanceId = instanceId,
         width = width,
         height = height,
-        padding = padding,
         level = level,
 
         text = text,
@@ -631,6 +612,7 @@ class Condition(
     ).apply {
         this.x = this@Condition.x
         this.y = this@Condition.y
+        this.padding = this@Condition.padding
         this.scaleWidth = this@Condition.scaleWidth
         this.scaleHeight = this@Condition.scaleHeight
         this.scaleLevel = this@Condition.scaleLevel

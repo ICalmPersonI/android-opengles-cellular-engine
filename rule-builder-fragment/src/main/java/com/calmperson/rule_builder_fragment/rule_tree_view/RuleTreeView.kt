@@ -27,7 +27,6 @@ import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DeleteButto
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.EditButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTree
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeColorMask
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeMetrics
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeRenderer
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeUtils
@@ -38,6 +37,10 @@ import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeIco
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ThenBranchAddRightButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.NodeMeasurer
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.RuleParser
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.RuleTreeNodeDummy
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.StringProvider
 
 import kotlin.collections.forEach
 
@@ -48,6 +51,10 @@ class RuleTreeView @JvmOverloads constructor(
     companion object {
         private val TAG = RuleTreeView::class.simpleName!!
     }
+
+    private var treeVerticalGap: Float = 24f
+    private var nodePadding: Float = 12f
+    private var nodeDefaultWidth: Float = 14f
 
     private var onClickListener: ((event: RuleTreeViewClickEvent) -> Unit)? = null
 
@@ -65,18 +72,6 @@ class RuleTreeView @JvmOverloads constructor(
         typeface = Typeface.DEFAULT
     }
 
-    private val treeMetrics = RuleTreeMetrics(
-        nodeMetrics = RuleTreeMetrics.NodeMetrics(
-            padding = 12f,
-            defaultHeight = run {
-                val fm = textPaint.getFontMetrics()
-                fm.descent - fm.ascent
-            },
-            defaultWidth = 14f
-        ),
-        verticalGap = 24f
-    )
-
     private val treeBounds = RectF()
 
     private val treeProjMat = Matrix()
@@ -87,30 +82,27 @@ class RuleTreeView @JvmOverloads constructor(
         context = context,
         colorMask = treeColorMask,
         projMat = treeProjMat,
-        verticalGap = treeMetrics.verticalGap,
         treePaint = treePaint,
         textPaint = textPaint
     )
 
-    private val nodeMeasurer = object : RuleTree.NodeMeasurer {
+    private val nodeMeasurer = object : NodeMeasurer {
 
-        override fun measureWidth(text: String?): Float {
-            val nodeMetrics = treeMetrics.nodeMetrics
-            return text?.let {
-                textPaint.measureText(it)
-            } ?: run {
-                nodeMetrics.defaultWidth
+        override fun measureWidth(dummy: RuleTreeNodeDummy): Float {
+            return when (dummy) {
+                is RuleTreeNodeDummy.RuleTreeTextNodeDummy -> textPaint.measureText(dummy.text)
+                is RuleTreeNodeDummy.RuleTreeIconNodeDummy -> nodeDefaultWidth
             }
         }
 
-        override fun measureHeight(text: String?): Float {
-            val nodeMetrics = treeMetrics.nodeMetrics
-            return nodeMetrics.defaultHeight
+        override fun measureHeight(dummy: RuleTreeNodeDummy): Float {
+            val fm = textPaint.getFontMetrics()
+            return fm.descent - fm.ascent
         }
 
     }
 
-    private val stringResProvider = object : RuleTree.StringResProvider {
+    private val stringProvider = object : StringProvider {
 
         override fun getString(resId: Int): String {
             return resources.getString(resId)
@@ -122,21 +114,16 @@ class RuleTreeView @JvmOverloads constructor(
 
     }
 
-    private var ruleTree: RuleTree = RuleTree(
-        rule = null,
-        stringResProvider = stringResProvider,
-        nodeMeasurer = nodeMeasurer,
-        nodePadding = treeMetrics.nodeMetrics.padding
+    private val ruleParser = RuleParser(
+        stringProvider = stringProvider,
+        nodeMeasurer = nodeMeasurer
     )
+
+    private var ruleTree: RuleTree = ruleParser.parse(null)
 
     fun update(rule: Rule?) {
         val old = ruleTree
-        val new = RuleTree(
-            rule = rule,
-            stringResProvider = stringResProvider,
-            nodeMeasurer = nodeMeasurer,
-            nodePadding = treeMetrics.nodeMetrics.padding
-        )
+        val new = ruleParser.parse(rule)
 
         val diff = RuleTreeUtils.computeDiff(
             old = old.groups.keys,
@@ -259,8 +246,13 @@ class RuleTreeView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        (transitionExecutor.snapshot ?: ruleTree).let {
-            treeRenderer.draw(canvas, it)
+        (transitionExecutor.snapshot ?: ruleTree).let { tree ->
+            treeRenderer.draw(
+                canvas = canvas,
+                ruleTree = tree,
+                verticalGap = treeVerticalGap,
+                nodePadding = nodePadding
+            )
         }
     }
 
