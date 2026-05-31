@@ -1,12 +1,13 @@
 package com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.group
 
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ActionNodeAddRightButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ActionNodeBody
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddLeftButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DeleteButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DomainId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.EditButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.RuleTreeNodeDummy
 import java.util.UUID
@@ -35,8 +36,10 @@ class RuleTreeActionNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f
+                    )
                 )
             }
             val addRightButtonInstanceId = InstanceId(UUID.randomUUID())
@@ -47,22 +50,25 @@ class RuleTreeActionNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    backgroundColor = backgroundColor
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f,
+                        backgroundColor = backgroundColor
+                    )
                 )
             }
 
             val bodyInstanceId = InstanceId(UUID.randomUUID())
             val body = RuleTreeNodeDummy.RuleTreeTextNodeDummy(text) { width, height, level ->
-            RuleTreeTextNode(
+                ActionNodeBody(
                     domainId = domainId,
                     instanceId = bodyInstanceId,
                     width = width,
                     height = height,
                     level = level,
-                    backgroundColor = backgroundColor,
-                    isClickable = true,
+                    params = RuleTreeNode.Params(
+                        backgroundColor = backgroundColor
+                    ),
                     text = text
                 )
             }
@@ -75,9 +81,11 @@ class RuleTreeActionNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    backgroundColor = backgroundColor
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f,
+                        backgroundColor = backgroundColor
+                    )
                 )
             }
             val editButtonInstanceId = InstanceId(UUID.randomUUID())
@@ -88,9 +96,11 @@ class RuleTreeActionNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    backgroundColor = backgroundColor
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f,
+                        backgroundColor = backgroundColor
+                    )
                 )
             }
 
@@ -102,9 +112,11 @@ class RuleTreeActionNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    backgroundColor = backgroundColor
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f,
+                        backgroundColor = backgroundColor
+                    )
                 )
             }
             val addLeftButtonMarginStartInstanceId = InstanceId(UUID.randomUUID())
@@ -115,8 +127,10 @@ class RuleTreeActionNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f
+                    )
                 )
             }
 

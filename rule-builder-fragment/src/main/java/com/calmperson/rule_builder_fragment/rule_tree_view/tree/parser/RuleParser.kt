@@ -18,7 +18,7 @@ import com.calmperson.rule.SumNeighbors
 import com.calmperson.rule.WithSelf
 import com.calmperson.rule.Xor
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTree
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Condition
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ConditionNodeBody
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DomainId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
@@ -191,7 +191,7 @@ class RuleParser(
         tree.add(node)
         lookup[node.instanceId] = node
 
-        if (node is Condition) {
+        if (node is ConditionNodeBody) {
             buildTree(level)
 
             var nextLevel = level + 1

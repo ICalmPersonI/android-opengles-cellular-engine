@@ -1,4 +1,4 @@
-package com.calmperson.rule_builder_fragment.rule_tree_view.tree
+package com.calmperson.rule_builder_fragment.rule_tree_view
 
 import android.content.Context
 import android.graphics.BlendMode
@@ -16,17 +16,18 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withMatrix
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTree
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeLayout.layoutTree
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeLayout.traceTree
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Condition
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ConditionNodeBody
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeIconNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
 
-class RuleTreeRenderer(
+class RuleTreeViewRenderer(
+    private val colorMask: RuleTreeViewColorMask,
     private val context: Context,
-    private val colorMask: RuleTreeColorMask,
     private val projMat: Matrix,
     private val treePaint: Paint,
     private val textPaint: TextPaint
@@ -73,13 +74,13 @@ class RuleTreeRenderer(
         if (!hasNext()) return
         val node = next() ?: return
 
-        if (!node.isVisible) {
+        if (!node.params.isVisible) {
             drawContent(canvas, nodes)
             return
         }
 
-        val isDark = ColorUtils.calculateLuminance(node.backgroundColor) < 0.5
-        val color = if (!isDark || node.backgroundColor == Color.TRANSPARENT) Color.BLACK else Color.WHITE
+        val isDark = ColorUtils.calculateLuminance(node.params.backgroundColor) < 0.5
+        val color = if (!isDark || node.params.backgroundColor == Color.TRANSPARENT) Color.BLACK else Color.WHITE
 
         val points = node.getPoints(nodes)
         val bounds = node.computeBounds(points)
@@ -99,26 +100,31 @@ class RuleTreeRenderer(
             }
 
             is RuleTreeIconNode -> node.drawableResId?.let { id ->
-                val d = ResourcesCompat.getDrawable(context.resources, id, null)!!
-                d.setBounds(
-                    bounds.left.toInt() + node.padding.toInt(), bounds.top.toInt() + node.padding.toInt(),
-                    bounds.right.toInt() - node.padding.toInt(), bounds.bottom.toInt() - node.padding.toInt()
-                )
-                d.mutate()
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    d.colorFilter = BlendModeColorFilter(color, BlendMode.SRC_IN)
-                } else {
-                    d.setColorFilter(color, PorterDuff.Mode.SRC_IN)
-                }
-                d.alpha = node.getAlpha()
+                val drawable = ResourcesCompat.getDrawable(
+                    context.resources, id, null
+                ) ?: throw IllegalStateException()
 
-                d.draw(canvas)
+                val padding = node.params.padding.toInt()
+                drawable.setBounds(
+                    bounds.left.toInt() + padding, bounds.top.toInt() + padding,
+                    bounds.right.toInt() - padding, bounds.bottom.toInt() - padding
+                )
+
+                drawable.mutate()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    drawable.colorFilter = BlendModeColorFilter(color, BlendMode.SRC_IN)
+                } else {
+                    drawable.setColorFilter(color, PorterDuff.Mode.SRC_IN)
+                }
+                drawable.alpha = node.getAlpha()
+
+                drawable.draw(canvas)
             }
 
             else -> {}
         }
 
-        if (node is Condition) {
+        if (node is ConditionNodeBody) {
             drawContent(canvas, nodes)
             drawContent(canvas, nodes)
             return

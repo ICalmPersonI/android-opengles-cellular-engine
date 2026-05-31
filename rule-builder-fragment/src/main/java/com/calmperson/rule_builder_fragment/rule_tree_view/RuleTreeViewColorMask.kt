@@ -1,4 +1,4 @@
-package com.calmperson.rule_builder_fragment.rule_tree_view.tree
+package com.calmperson.rule_builder_fragment.rule_tree_view
 
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
@@ -17,16 +17,17 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withMatrix
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTree
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddLeftButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddRightButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Condition
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ConditionNodeBody
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeIconNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
 import kotlin.math.max
 
-class RuleTreeColorMask(
+class RuleTreeViewColorMask(
     @field:ColorInt var rippleColor: Int
 ) {
 
@@ -96,7 +97,7 @@ class RuleTreeColorMask(
             return
         }
 
-        if (!node.isVisible || node.backgroundColor == Color.TRANSPARENT) {
+        if (!node.params.isVisible || node.params.backgroundColor == Color.TRANSPARENT) {
             buildColorBitmask(nodes, canvas)
             return
         }
@@ -135,12 +136,12 @@ class RuleTreeColorMask(
 
                 val disableBlend = PorterDuffXfermode(PorterDuff.Mode.SRC)
                 pathPaint.xfermode = disableBlend
-                val color = ColorUtils.setAlphaComponent(node.backgroundColor, node.getAlpha())
+                val color = ColorUtils.setAlphaComponent(node.params.backgroundColor, node.getAlpha())
                 pathPaint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC)
                 canvas.drawPath(path, pathPaint)
                 pathPaint.xfermode = null
 
-                if (node.isPressed) {
+                if (node.params.isPressed) {
                     canvas.withClip(path) {
                         node.drawRippleEffect()
                     }
@@ -152,12 +153,12 @@ class RuleTreeColorMask(
             else -> {
                 val disableBlend = PorterDuffXfermode(PorterDuff.Mode.SRC)
                 rectFPaint.xfermode = disableBlend
-                val color = ColorUtils.setAlphaComponent(node.backgroundColor, node.getAlpha())
+                val color = ColorUtils.setAlphaComponent(node.params.backgroundColor, node.getAlpha())
                 rectFPaint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC)
                 canvas.drawRect(rectF, rectFPaint)
                 rectFPaint.xfermode = null
 
-                if (node.isPressed) {
+                if (node.params.isPressed) {
                     canvas.withClip(rectF) {
                         node.drawRippleEffect()
                     }
@@ -167,7 +168,7 @@ class RuleTreeColorMask(
         }
 
 
-        if (node is Condition) {
+        if (node is ConditionNodeBody) {
             buildColorBitmask(nodes, canvas)
             buildColorBitmask(nodes, canvas)
             return
@@ -180,10 +181,10 @@ class RuleTreeColorMask(
         rectFPaint.colorFilter = null
         rectFPaint.color = rippleColor
 
-        val radius = max(rectF.width(), rectF.height()) * rippleProgress
+        val radius = max(rectF.width(), rectF.height()) * params.rippleProgress
         canvas?.drawCircle(
-            if (localPressedX != 0f) x + localPressedX else rectF.centerX(),
-            if (localPressedX != 0f) y + localPressedY else rectF.centerY(),
+            if (params.localPressedX != 0f) params.x + params.localPressedX else rectF.centerX(),
+            if (params.localPressedX != 0f) params.y + params.localPressedY else rectF.centerY(),
             radius,
             rectFPaint
         )

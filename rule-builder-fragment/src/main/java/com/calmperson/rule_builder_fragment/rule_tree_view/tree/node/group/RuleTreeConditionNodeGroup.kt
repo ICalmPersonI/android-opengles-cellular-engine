@@ -2,15 +2,18 @@ package com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.group
 
 import android.graphics.Color
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddLeftButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Condition
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ConditionNodeBody
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ConditionNodeBodyPrefix
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DeleteButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DomainId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.EditButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ElseBranchAddRightButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ElseBranchRoot
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ThenBranchAddRightButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ThenBranchRoot
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.RuleTreeNodeDummy
 import java.util.UUID
 
@@ -42,8 +45,10 @@ class RuleTreeConditionNodeGroup private constructor(
                         width = width,
                         height = height,
                         level = level,
-                        isVisible = false,
-                        scaleWidth = 0f,
+                        params = RuleTreeNode.Params(
+                            isVisible = false,
+                            scaleWidth = 0f
+                        )
                     )
                 }
             val thenBranchAddRightButtonInstanceId = InstanceId(UUID.randomUUID())
@@ -54,22 +59,26 @@ class RuleTreeConditionNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    backgroundColor = backgroundColor
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f,
+                        backgroundColor = backgroundColor
+                    )
                 )
             }
 
             val thenBranchRootInstanceId = InstanceId(UUID.randomUUID())
             val thenBranchRoot = RuleTreeNodeDummy.RuleTreeTextNodeDummy(thenBranchText) { width, height, level ->
-                RuleTreeTextNode(
+                ThenBranchRoot(
                     domainId = domainId,
                     instanceId = thenBranchRootInstanceId,
                     width = width,
                     height = height,
                     level = level,
-                    isClickable = false,
-                    backgroundColor = Color.TRANSPARENT,
+                    params = RuleTreeNode.Params(
+                        isClickable = false,
+                        backgroundColor = Color.TRANSPARENT
+                    ),
                     text = thenBranchText,
                 )
             }
@@ -82,8 +91,10 @@ class RuleTreeConditionNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f
+                    )
                 )
             }
             val elseBranchAddRightButtonInstanceId = InstanceId(UUID.randomUUID())
@@ -94,36 +105,42 @@ class RuleTreeConditionNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    backgroundColor = backgroundColor
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f,
+                        backgroundColor = backgroundColor
+                    )
                 )
             }
 
             val elseBranchRootInstanceId = InstanceId(UUID.randomUUID())
             val elseBranchRoot = RuleTreeNodeDummy.RuleTreeTextNodeDummy(elseBranchText) { width, height, level ->
-                RuleTreeTextNode(
+                ElseBranchRoot(
                     domainId = domainId,
                     instanceId = elseBranchRootInstanceId,
                     width = width,
                     height = height,
                     level = level,
-                    isClickable = false,
-                    backgroundColor = Color.TRANSPARENT,
+                    params = RuleTreeNode.Params(
+                        isClickable = false,
+                        backgroundColor = Color.TRANSPARENT
+                    ),
                     text = elseBranchText,
                 )
             }
 
             val prefixInstanceId = InstanceId(UUID.randomUUID())
             val prefix = RuleTreeNodeDummy.RuleTreeTextNodeDummy(prefixText) { width, height, level ->
-                RuleTreeTextNode(
+                ConditionNodeBodyPrefix(
                     domainId = domainId,
                     instanceId = prefixInstanceId,
                     width = width,
                     height = height,
                     level = level,
-                    isClickable = false,
-                    backgroundColor = Color.TRANSPARENT,
+                    params = RuleTreeNode.Params(
+                        isClickable = false,
+                        backgroundColor = Color.TRANSPARENT
+                    ),
                     text = prefixText,
                 )
             }
@@ -136,9 +153,11 @@ class RuleTreeConditionNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    backgroundColor = backgroundColor
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f,
+                        backgroundColor = backgroundColor
+                    )
                 )
             }
             val editButtonInstanceId = InstanceId(UUID.randomUUID())
@@ -149,9 +168,11 @@ class RuleTreeConditionNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    backgroundColor = backgroundColor
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f,
+                        backgroundColor = backgroundColor
+                    )
                 )
             }
 
@@ -163,9 +184,11 @@ class RuleTreeConditionNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    backgroundColor = backgroundColor
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f,
+                        backgroundColor = backgroundColor
+                    )
                 )
             }
             val addLeftButtonMarginStartInstanceId = InstanceId(UUID.randomUUID())
@@ -176,21 +199,25 @@ class RuleTreeConditionNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f
+                    )
                 )
             }
 
             val conditionInstanceId = InstanceId(UUID.randomUUID())
-            val condition = RuleTreeNodeDummy.RuleTreeTextNodeDummy(text = conditionText) { width, height, level ->
-                Condition(
+            val conditionNodeBody = RuleTreeNodeDummy.RuleTreeTextNodeDummy(text = conditionText) { width, height, level ->
+                ConditionNodeBody(
                     domainId = domainId,
                     instanceId = conditionInstanceId,
                     width = width,
                     height = height,
                     level = level,
+                    params = RuleTreeNode.Params(
+                        backgroundColor = backgroundColor
+                    ),
                     text = conditionText,
-                    backgroundColor = backgroundColor,
 
                     prefixId = prefixInstanceId,
                     thenBranchRootId = thenBranchRootInstanceId,
@@ -215,7 +242,7 @@ class RuleTreeConditionNodeGroup private constructor(
                 then = listOf(
                     addLeftButtonMarginStart, addLeftButton,
                     editButton, deleteButton,
-                    prefix, condition,
+                    prefix, conditionNodeBody,
                     thenBranchRoot, thenBranchAddRightButton, thenBranchAddRightButtonMarginEnd
                 ),
                 `else` = listOf(

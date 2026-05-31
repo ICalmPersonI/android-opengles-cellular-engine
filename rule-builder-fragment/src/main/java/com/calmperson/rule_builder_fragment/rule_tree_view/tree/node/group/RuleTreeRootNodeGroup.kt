@@ -3,7 +3,8 @@ package com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.group
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DomainId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RootAddRightButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RootNodeBody
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.RuleTreeNodeDummy
 import java.util.UUID
@@ -33,8 +34,10 @@ class RuleTreeRootNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f
+                    )
                 )
             }
             val addRightButtonInstanceId = InstanceId(UUID.randomUUID())
@@ -45,21 +48,25 @@ class RuleTreeRootNodeGroup private constructor(
                     width = width,
                     height = height,
                     level = level,
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    backgroundColor = backgroundColor
+                    params = RuleTreeNode.Params(
+                        isVisible = false,
+                        scaleWidth = 0f,
+                        backgroundColor = backgroundColor
+                    )
                 )
             }
             val bodyInstanceId = InstanceId(UUID.randomUUID())
             val body = RuleTreeNodeDummy.RuleTreeTextNodeDummy(text) { width, height, level ->
-                RuleTreeTextNode(
+                RootNodeBody(
                     domainId = domainId,
                     instanceId = bodyInstanceId,
                     width = width,
                     height = height,
                     level = level,
-                    backgroundColor = backgroundColor,
-                    isClickable = true,
+                    params = RuleTreeNode.Params(
+                        backgroundColor = backgroundColor,
+                        isClickable = true,
+                    ),
                     text = text
                 )
             }
