@@ -1,8 +1,22 @@
 package com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser
 
-sealed class RuleTreeNodeDummy(val factory: RuleTreeNodeFactory) {
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DomainId
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNodeType
 
-    class RuleTreeTextNodeDummy(val text: String, factory: RuleTreeNodeFactory) : RuleTreeNodeDummy(factory)
-    class RuleTreeIconNodeDummy(factory: RuleTreeNodeFactory) : RuleTreeNodeDummy(factory)
-
+sealed class RuleTreeNodeDummy(
+    val domainId: DomainId,
+    val type: RuleTreeNodeType,
+    val factory: RuleTreeNodeFactory
+) {
+    class RuleTreeTextNodeDummy(
+        val text: String,
+        domainId: DomainId,
+        type: RuleTreeNodeType,
+        factory: RuleTreeNodeFactory
+    ) : RuleTreeNodeDummy(domainId, type, factory)
+    class RuleTreeIconNodeDummy(
+        domainId: DomainId,
+        type: RuleTreeNodeType,
+        factory: RuleTreeNodeFactory
+    ) : RuleTreeNodeDummy(domainId, type, factory)
 }

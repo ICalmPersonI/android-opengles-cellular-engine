@@ -1,6 +1,6 @@
 package com.calmperson.rule_builder_fragment.rule_tree_view.tree
 
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ConditionNodeBody
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 
@@ -10,48 +10,48 @@ object RuleTreeLayout {
         if (!hasNext()) return
         val node = next() ?: return
 
-        if (!node.params.isVisible) {
+        if (!node.isVisible) {
             traceTree(points, lookup)
             return
         }
 
-        points.add(node.params.x); points.add(node.params.y)
+        points.add(node.x); points.add(node.y)
 
-        if (node is ConditionNodeBody) {
+        if (node is RuleTreeConditionNode) {
             traceTree(points, lookup)
             traceTree(points, lookup)
 
             val elseBranch = lookup.getValue(node.elseBranchRootId)
             val scaleFactor = node.getDistanceScaling(to = elseBranch)
-            points.add(node.params.x + node.scaledWidth * scaleFactor)
-            points.add(elseBranch.params.y + elseBranch.scaledHeight)
+            points.add(node.x + node.scaledWidth * scaleFactor)
+            points.add(elseBranch.y + elseBranch.scaledHeight)
 
             return
         }
 
-        points.add(node.params.x + node.scaledWidth); points.add(node.params.y)
+        points.add(node.x + node.scaledWidth); points.add(node.y)
 
         traceTree(points, lookup)
 
-        points.add(node.params.x + node.scaledWidth); points.add(node.params.y + node.scaledHeight)
-        points.add(node.params.x); points.add(node.params.y + node.scaledHeight)
+        points.add(node.x + node.scaledWidth); points.add(node.y + node.scaledHeight)
+        points.add(node.x); points.add(node.y + node.scaledHeight)
     }
 
     fun Iterator<RuleTreeNode?>.layoutTree(xOffset: Float, verticalGap: Float, nodePadding: Float) {
         if (!hasNext()) return
         val node = next() ?: return
 
-        if (!node.params.isVisible) {
+        if (!node.isVisible) {
             layoutTree(xOffset, verticalGap, nodePadding)
             return
         }
 
-        node.params.padding = nodePadding
+        node.padding = nodePadding
 
-        node.params.x = xOffset
-        node.params.y = (verticalGap + node.scaledHeight) * node.scaledLevel
+        node.x = xOffset
+        node.y = (verticalGap + node.scaledHeight) * node.scaledLevel
 
-        if (node is ConditionNodeBody) {
+        if (node is RuleTreeConditionNode) {
             layoutTree(xOffset + node.scaledWidth, verticalGap, nodePadding)
             layoutTree(xOffset + node.scaledWidth, verticalGap, nodePadding)
             return
@@ -63,17 +63,17 @@ object RuleTreeLayout {
     }
 
     private fun RuleTreeNode.measure() {
-        points[0] = params.x
-        points[1] = params.y
+        points[0] = x
+        points[1] = y
 
-        points[2] = params.x + scaledWidth
-        points[3] = params.y
+        points[2] = x + scaledWidth
+        points[3] = y
 
-        points[4] = params.x + scaledWidth
-        points[5] = params.y + scaledHeight
+        points[4] = x + scaledWidth
+        points[5] = y + scaledHeight
 
-        points[6] = params.x
-        points[7] = params.y + scaledHeight
+        points[6] = x
+        points[7] = y + scaledHeight
     }
 
 }

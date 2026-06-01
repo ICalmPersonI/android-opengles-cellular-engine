@@ -18,13 +18,10 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withMatrix
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTree
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddLeftButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddRightButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ConditionNodeBody
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeIconNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNodeType
 import kotlin.math.max
 
 class RuleTreeViewColorMask(
@@ -92,12 +89,14 @@ class RuleTreeViewColorMask(
         if (!hasNext()) return
         val node = next() ?: return
 
-        if (node is Space) {
+        if (node.type is RuleTreeNodeType.Space) {
             buildColorBitmask(nodes, canvas)
             return
         }
 
-        if (!node.params.isVisible || node.params.backgroundColor == Color.TRANSPARENT) {
+        val backgroundColor = node.backgroundColor
+
+        if (!node.isVisible || backgroundColor == null) {
             buildColorBitmask(nodes, canvas)
             return
         }
@@ -109,8 +108,8 @@ class RuleTreeViewColorMask(
             bounds.right + 0.5f, bounds.bottom + 0.5f
         )
 
-        when (node) {
-            is RuleTreeIconNode -> {
+        when (node.type) {
+            is RuleTreeNodeType.IconNode -> {
                 val r = node.scaledHeight / 2f
                 val radii = floatArrayOf(
                     0f, 0f, // Top-left corner (x-radius, y-radius)
@@ -120,12 +119,12 @@ class RuleTreeViewColorMask(
                 )
 
                 path.reset()
-                when (node) {
-                    is AddRightButton -> {
+                when (node.type) {
+                    is RuleTreeNodeType.AddRightButton -> {
                         radii[2] = r; radii[3] = r; radii[4] = r; radii[5] = r
                     }
 
-                    is AddLeftButton -> {
+                    is RuleTreeNodeType.AddLeftButton -> {
                         radii[0] = r; radii[1] = r; radii[6] = r; radii[7] = r
                     }
 
@@ -136,12 +135,12 @@ class RuleTreeViewColorMask(
 
                 val disableBlend = PorterDuffXfermode(PorterDuff.Mode.SRC)
                 pathPaint.xfermode = disableBlend
-                val color = ColorUtils.setAlphaComponent(node.params.backgroundColor, node.getAlpha())
+                val color = ColorUtils.setAlphaComponent(backgroundColor, node.getAlpha())
                 pathPaint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC)
                 canvas.drawPath(path, pathPaint)
                 pathPaint.xfermode = null
 
-                if (node.params.isPressed) {
+                if (node.isPressed) {
                     canvas.withClip(path) {
                         node.drawRippleEffect()
                     }
@@ -153,12 +152,12 @@ class RuleTreeViewColorMask(
             else -> {
                 val disableBlend = PorterDuffXfermode(PorterDuff.Mode.SRC)
                 rectFPaint.xfermode = disableBlend
-                val color = ColorUtils.setAlphaComponent(node.params.backgroundColor, node.getAlpha())
+                val color = ColorUtils.setAlphaComponent(backgroundColor, node.getAlpha())
                 rectFPaint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC)
                 canvas.drawRect(rectF, rectFPaint)
                 rectFPaint.xfermode = null
 
-                if (node.params.isPressed) {
+                if (node.isPressed) {
                     canvas.withClip(rectF) {
                         node.drawRippleEffect()
                     }
@@ -168,7 +167,7 @@ class RuleTreeViewColorMask(
         }
 
 
-        if (node is ConditionNodeBody) {
+        if (node is RuleTreeConditionNode) {
             buildColorBitmask(nodes, canvas)
             buildColorBitmask(nodes, canvas)
             return
@@ -181,10 +180,10 @@ class RuleTreeViewColorMask(
         rectFPaint.colorFilter = null
         rectFPaint.color = rippleColor
 
-        val radius = max(rectF.width(), rectF.height()) * params.rippleProgress
+        val radius = max(rectF.width(), rectF.height()) * rippleProgress
         canvas?.drawCircle(
-            if (params.localPressedX != 0f) params.x + params.localPressedX else rectF.centerX(),
-            if (params.localPressedX != 0f) params.y + params.localPressedY else rectF.centerY(),
+            if (localPressedX != 0f) x + localPressedX else rectF.centerX(),
+            if (localPressedX != 0f) y + localPressedY else rectF.centerY(),
             radius,
             rectFPaint
         )

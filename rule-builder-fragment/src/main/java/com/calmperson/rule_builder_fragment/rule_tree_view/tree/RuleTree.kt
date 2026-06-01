@@ -28,7 +28,7 @@ class RuleTree(
 
     fun findNodeAt(x: Float, y: Float): RuleTreeNode? {
         for (node in tree) {
-            if (node == null || !node.params.isVisible || !node.params.isClickable) continue
+            if (node == null || !node.isVisible || !node.isClickable) continue
             if (isPointInPolygon(x, y, node.points)) return node
         }
         return null

@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.BlendMode
 import android.graphics.BlendModeColorFilter
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
@@ -13,17 +12,15 @@ import android.graphics.RectF
 import android.os.Build
 import android.text.TextPaint
 import androidx.core.content.res.ResourcesCompat
-import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withMatrix
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTree
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeLayout.layoutTree
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeLayout.traceTree
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ConditionNodeBody
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeIconNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNodeType
 
 class RuleTreeViewRenderer(
     private val colorMask: RuleTreeViewColorMask,
@@ -74,20 +71,26 @@ class RuleTreeViewRenderer(
         if (!hasNext()) return
         val node = next() ?: return
 
-        if (!node.params.isVisible) {
+        if (!node.isVisible) {
             drawContent(canvas, nodes)
             return
         }
 
-        val isDark = ColorUtils.calculateLuminance(node.params.backgroundColor) < 0.5
-        val color = if (!isDark || node.params.backgroundColor == Color.TRANSPARENT) Color.BLACK else Color.WHITE
+        //val isDark = ColorUtils.calculateLuminance(node.params.backgroundColor) < 0.5
+        //val color = if (!isDark || node.params.backgroundColor == Color.TRANSPARENT) Color.BLACK else Color.WHITE
+        val onBackgroundColor = node.onBackgroundColor
+
+        if (onBackgroundColor == null) {
+            drawContent(canvas, nodes)
+            return
+        }
 
         val points = node.getPoints(nodes)
         val bounds = node.computeBounds(points)
-        when (node) {
+        when (node.type) {
 
-            is RuleTreeTextNode -> {
-                textPaint.color = color
+            is RuleTreeNodeType.TextNode -> {
+                textPaint.color = onBackgroundColor
                 textPaint.alpha = node.getAlpha()
 
                 val fm = textPaint.fontMetrics
@@ -95,16 +98,16 @@ class RuleTreeViewRenderer(
                 val y = node.centerY - (fm.ascent + fm.descent) / 2f
 
                 canvas.withClip(bounds.left, bounds.top, bounds.right, bounds.bottom) {
-                    canvas.drawText(node.text, x, y, textPaint)
+                    node.text?.let { canvas.drawText(it, x, y, textPaint) }
                 }
             }
 
-            is RuleTreeIconNode -> node.drawableResId?.let { id ->
+            is RuleTreeNodeType.IconNode -> node.drawableResId?.let { id ->
                 val drawable = ResourcesCompat.getDrawable(
                     context.resources, id, null
                 ) ?: throw IllegalStateException()
 
-                val padding = node.params.padding.toInt()
+                val padding = node.padding.toInt()
                 drawable.setBounds(
                     bounds.left.toInt() + padding, bounds.top.toInt() + padding,
                     bounds.right.toInt() - padding, bounds.bottom.toInt() - padding
@@ -112,9 +115,9 @@ class RuleTreeViewRenderer(
 
                 drawable.mutate()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    drawable.colorFilter = BlendModeColorFilter(color, BlendMode.SRC_IN)
+                    drawable.colorFilter = BlendModeColorFilter(onBackgroundColor, BlendMode.SRC_IN)
                 } else {
-                    drawable.setColorFilter(color, PorterDuff.Mode.SRC_IN)
+                    drawable.setColorFilter(onBackgroundColor, PorterDuff.Mode.SRC_IN)
                 }
                 drawable.alpha = node.getAlpha()
 
@@ -124,7 +127,7 @@ class RuleTreeViewRenderer(
             else -> {}
         }
 
-        if (node is ConditionNodeBody) {
+        if (node is RuleTreeConditionNode) {
             drawContent(canvas, nodes)
             drawContent(canvas, nodes)
             return

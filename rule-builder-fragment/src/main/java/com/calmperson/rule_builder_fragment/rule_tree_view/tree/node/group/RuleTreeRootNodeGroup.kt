@@ -1,12 +1,12 @@
 package com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.group
 
+import com.calmperson.rule_builder_fragment.R
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DomainId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RootAddRightButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RootNodeBody
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.RuleTreeNodeDummy
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.RuleTreeNodeDummy.*
 import java.util.UUID
 
 
@@ -23,51 +23,68 @@ class RuleTreeRootNodeGroup private constructor(
 
         fun create(
             domainId: DomainId,
-            text: String,
-            backgroundColor: Int
+            bodyText: String,
         ): CreationResult {
             val addRightButtonMarginEndInstanceId = InstanceId(UUID.randomUUID())
-            val addRightButtonMarginEnd = RuleTreeNodeDummy.RuleTreeIconNodeDummy { width, height, level ->
-                Space(
+            val addRightButtonMarginEnd = RuleTreeIconNodeDummy(
+                domainId = domainId,
+                type = Space()
+            ) { level, width, height, _, _ ->
+                RuleTreeNode(
                     domainId = domainId,
                     instanceId = addRightButtonMarginEndInstanceId,
+                    type = Space(),
                     width = width,
                     height = height,
-                    level = level,
-                    params = RuleTreeNode.Params(
-                        isVisible = false,
-                        scaleWidth = 0f
-                    )
+                    level = level.toFloat(),
+                    isVisible = false,
+                    scaleWidth = 0f,
+                    backgroundColor = null,
+                    onBackgroundColor = null,
+                    text = null,
+                    drawableResId = null
                 )
             }
+
             val addRightButtonInstanceId = InstanceId(UUID.randomUUID())
-            val addRightButton = RuleTreeNodeDummy.RuleTreeIconNodeDummy { width, height, level ->
-                RootAddRightButton(
+            val addRightButton = RuleTreeIconNodeDummy(
+                domainId = domainId,
+                type = RootAddRightButton()
+            ) { level, width, height, backgroundColor, onBackgroundColor ->
+                RuleTreeNode(
                     domainId = domainId,
                     instanceId = addRightButtonInstanceId,
+                    type = RootAddRightButton(),
                     width = width,
                     height = height,
-                    level = level,
-                    params = RuleTreeNode.Params(
-                        isVisible = false,
-                        scaleWidth = 0f,
-                        backgroundColor = backgroundColor
-                    )
+                    level = level.toFloat(),
+                    isVisible = false,
+                    scaleWidth = 0f,
+                    backgroundColor = backgroundColor,
+                    onBackgroundColor = onBackgroundColor,
+                    text = null,
+                    drawableResId = R.drawable.plus
                 )
             }
+
             val bodyInstanceId = InstanceId(UUID.randomUUID())
-            val body = RuleTreeNodeDummy.RuleTreeTextNodeDummy(text) { width, height, level ->
-                RootNodeBody(
+            val body = RuleTreeTextNodeDummy(
+                domainId = domainId,
+                text = bodyText,
+                type = RootBody()
+            ) { level, width, height, backgroundColor, onBackgroundColor ->
+                RuleTreeNode(
                     domainId = domainId,
                     instanceId = bodyInstanceId,
+                    type = RootBody(),
                     width = width,
                     height = height,
-                    level = level,
-                    params = RuleTreeNode.Params(
-                        backgroundColor = backgroundColor,
-                        isClickable = true,
-                    ),
-                    text = text
+                    level = level.toFloat(),
+                    isClickable = true,
+                    text = bodyText,
+                    backgroundColor = backgroundColor,
+                    onBackgroundColor = onBackgroundColor,
+                    drawableResId = null
                 )
             }
 

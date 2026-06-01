@@ -1,6 +1,5 @@
 package com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser
 
-import android.graphics.Color
 import com.calmperson.resources.R
 import com.calmperson.rule.And
 import com.calmperson.rule.CountNeighbors
@@ -18,7 +17,7 @@ import com.calmperson.rule.SumNeighbors
 import com.calmperson.rule.WithSelf
 import com.calmperson.rule.Xor
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTree
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ConditionNodeBody
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DomainId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.InstanceId
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
@@ -28,18 +27,18 @@ import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.group.RuleT
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.group.RuleTreeRootNodeGroup
 import java.util.UUID
 import kotlin.collections.set
-import kotlin.random.Random
 
 class RuleParser(
+    private val nodeMeasurer: NodeMeasurer,
     private val stringProvider: StringProvider,
-    private val nodeMeasurer: NodeMeasurer
+    private val colorProvider: ColorProvider,
 ) {
 
     companion object {
         val ROOT_DOMAIN_ID = DomainId(UUID.randomUUID())
     }
 
-    private val treeDummy = mutableListOf<RuleTreeNodeDummy?>()
+    private val dummyTree = mutableListOf<RuleTreeNodeDummy?>()
     private val occupiedLevels = hashSetOf<Int>()
 
 
@@ -49,7 +48,7 @@ class RuleParser(
 
 
     fun parse(rule: Rule?): RuleTree {
-        treeDummy.clear()
+        dummyTree.clear()
         occupiedLevels.clear()
 
         tree.clear()
@@ -58,27 +57,22 @@ class RuleParser(
 
         val creationResult = RuleTreeRootNodeGroup.create(
             domainId = ROOT_DOMAIN_ID,
-            text = stringProvider.getString(R.string.begin_root),
-            backgroundColor = Color.rgb(
-                Random.nextInt(170, 220),
-                Random.nextInt(190, 240),
-                Random.nextInt(210, 255),
-            )
+            bodyText = stringProvider.getString(R.string.begin_root)
         )
 
-        treeDummy.addAll(creationResult.nodes)
+        dummyTree.addAll(creationResult.nodes)
         groups[ROOT_DOMAIN_ID] = creationResult.group
 
         rule?.root.parse()
 
-        treeDummy.iterator().buildTree(0)
+        dummyTree.iterator().buildTree(0)
 
         return RuleTree(tree.toList(), lookup.toMap(), groups.toMap())
     }
 
     private fun Node?.parse() {
         if (this == null) {
-            treeDummy.add(null)
+            dummyTree.add(null)
             return
         }
 
@@ -92,20 +86,15 @@ class RuleParser(
                     prefixText = stringProvider.getString(R.string.begin_condition_node),
                     conditionText = stringProvider.getString(R.string.cond_is_in, arr.joinToString()),
                     thenBranchText = stringProvider.getString(R.string.then_branch),
-                    elseBranchText = stringProvider.getString(R.string.else_branch),
-                    backgroundColor = Color.rgb(
-                        Random.nextInt(170, 220),
-                        Random.nextInt(190, 240),
-                        Random.nextInt(210, 255),
-                    )
+                    elseBranchText = stringProvider.getString(R.string.else_branch)
                 )
 
                 groups[domainId] = result.group
 
-                treeDummy.addAll(result.then)
+                dummyTree.addAll(result.then)
                 thenBranch.parse()
 
-                treeDummy.addAll(result.`else`)
+                dummyTree.addAll(result.`else`)
                 elseBranch.parse()
             }
 
@@ -115,20 +104,15 @@ class RuleParser(
                     prefixText = stringProvider.getString(R.string.begin_condition_node),
                     conditionText = stringProvider.getString(R.string.cond_equals, arg),
                     thenBranchText = stringProvider.getString(R.string.then_branch),
-                    elseBranchText = stringProvider.getString(R.string.else_branch),
-                    backgroundColor = Color.rgb(
-                        Random.nextInt(170, 220),
-                        Random.nextInt(190, 240),
-                        Random.nextInt(210, 255),
-                    )
+                    elseBranchText = stringProvider.getString(R.string.else_branch)
                 )
 
                 groups[domainId] = result.group
 
-                treeDummy.addAll(result.then)
+                dummyTree.addAll(result.then)
                 thenBranch.parse()
 
-                treeDummy.addAll(result.`else`)
+                dummyTree.addAll(result.`else`)
                 elseBranch.parse()
             }
 
@@ -148,21 +132,16 @@ class RuleParser(
                         is Shl -> stringProvider.getString(R.string.op_shl, arg)
                         is Not -> stringProvider.getString(R.string.op_not)
                         else -> stringProvider.getString(R.string.op_unknown)
-                    },
-                    backgroundColor = Color.rgb(
-                        Random.nextInt(170, 220),
-                        Random.nextInt(190, 240),
-                        Random.nextInt(210, 255),
-                    )
+                    }
                 )
 
                 groups[domainId] = result.group
 
-                treeDummy.addAll(result.nodes)
+                dummyTree.addAll(result.nodes)
                 this.next.parse()
             }
 
-            else -> treeDummy.add(null)
+            else -> dummyTree.add(null)
         }
 
     }
@@ -183,15 +162,17 @@ class RuleParser(
         }
 
         val node = dummy.factory.create(
+            level = level,
             width = nodeMeasurer.measureWidth(dummy),
             height = nodeMeasurer.measureHeight(dummy),
-            level = level.toFloat()
+            backgroundColor = colorProvider.getBackgroundColor(dummy.type, dummy.domainId.value),
+            onBackgroundColor = colorProvider.getOnBackgroundColor(dummy.type),
         )
 
         tree.add(node)
         lookup[node.instanceId] = node
 
-        if (node is ConditionNodeBody) {
+        if (node is RuleTreeConditionNode) {
             buildTree(level)
 
             var nextLevel = level + 1

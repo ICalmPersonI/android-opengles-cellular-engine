@@ -18,27 +18,24 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import androidx.annotation.AttrRes
+import androidx.annotation.ColorInt
+import androidx.core.graphics.ColorUtils
 import com.calmperson.animation_transition_manager.AnimationTransitionExecutor
 import com.calmperson.animation_transition_manager.buildTransition
 import com.calmperson.rule.Rule
 import kotlin.math.roundToInt
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.AddLeftButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.DeleteButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.EditButton
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTree
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNode
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.RuleTreeUtils
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ActionNodeAddRightButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ElseBranchAddRightButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RootAddRightButton
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeIconNode
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeTextNode
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.Space
-import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.ThenBranchAddRightButton
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNodeType
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.node.RuleTreeNodeType.*
+import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.ColorProvider
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.NodeMeasurer
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.RuleParser
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.RuleTreeNodeDummy
 import com.calmperson.rule_builder_fragment.rule_tree_view.tree.parser.StringProvider
+import java.util.UUID
 import kotlin.collections.forEach
 
 class RuleTreeView @JvmOverloads constructor(
@@ -94,7 +91,6 @@ class RuleTreeView @JvmOverloads constructor(
             val fm = textPaint.getFontMetrics()
             return fm.descent - fm.ascent
         }
-
     }
 
     private val stringProvider = object : StringProvider {
@@ -109,9 +105,67 @@ class RuleTreeView @JvmOverloads constructor(
 
     }
 
+    private val colorProvider = object : ColorProvider {
+
+        private val primary = context.getColorFromAttr(com.google.android.material.R.attr.colorPrimarySurface)
+        private val secondary = context.getColorFromAttr(com.google.android.material.R.attr.colorSecondary)
+        private val tertiary = context.getColorFromAttr(com.google.android.material.R.attr.colorTertiary)
+
+        private val onPrimary = context.getColorFromAttr(com.google.android.material.R.attr.colorOnPrimarySurface)
+        private val onSecondary = context.getColorFromAttr(com.google.android.material.R.attr.colorOnSecondary)
+        private val onTertiary = context.getColorFromAttr(com.google.android.material.R.attr.colorOnTertiary)
+
+        override fun getBackgroundColor(type: RuleTreeNodeType, uuid: UUID): Int = when (type) {
+            is RootBody -> primary
+            is ButtonNode -> primary
+            is ConditionNodeBody -> tertiary
+            is ConditionNodePrefix -> tertiary
+            is ConditionNodeThenBranchRoot -> tertiary
+            is ConditionNodeElseBranchRoot -> tertiary
+            else -> generateUuIdShadedPalette(secondary, uuid)
+        }
+
+        override fun getOnBackgroundColor(type: RuleTreeNodeType): Int = when (type) {
+            is RootBody -> onPrimary
+            is ButtonNode -> onPrimary
+            is ConditionNodeBody -> onTertiary
+            is ConditionNodePrefix -> onTertiary
+            is ConditionNodeThenBranchRoot -> onTertiary
+            is ConditionNodeElseBranchRoot -> onTertiary
+            else -> onSecondary
+        }
+
+        private val hsl = FloatArray(3)
+        private val contrastSteps = floatArrayOf(0f, 30f, 60f, 90f, 120f)
+        private fun generateUuIdShadedPalette(baseColor: Int, uuid: UUID): Int {
+            ColorUtils.colorToHSL(baseColor, hsl)
+
+            val step = contrastSteps[
+                (uuid.hashCode().toUInt().toInt() and Int.MAX_VALUE) % contrastSteps.size
+            ]
+
+            return ColorUtils.HSLToColor(
+                floatArrayOf(
+                    (hsl[0] + step) % 360f,
+                    hsl[1],
+                    hsl[2]
+                )
+            )
+        }
+
+        @ColorInt
+        private fun Context.getColorFromAttr(@AttrRes attr: Int): Int {
+            val typedValue = TypedValue()
+            theme.resolveAttribute(attr, typedValue, true)
+            return typedValue.data
+        }
+
+    }
+
     private val ruleParser = RuleParser(
         stringProvider = stringProvider,
-        nodeMeasurer = nodeMeasurer
+        nodeMeasurer = nodeMeasurer,
+        colorProvider = colorProvider
     )
 
     private var ruleTree: RuleTree = ruleParser.parse(null)
@@ -139,9 +193,9 @@ class RuleTreeView @JvmOverloads constructor(
             parallel {
                 animate(
                     items = oldCopyRemoved,
-                    range = { node -> node.params.scaleWidth to 0f },
-                    onUpdate = { node, value -> node.params.alpha = value; node.params.scaleWidth = value },
-                    onEnd = { node -> node.params.isVisible = false }
+                    range = { node -> node.scaleWidth to 0f },
+                    onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value },
+                    onEnd = { node -> node.isVisible = false }
                 )
 
             }
@@ -152,16 +206,16 @@ class RuleTreeView @JvmOverloads constructor(
             val newCopyUnchanged = newCopy.getNodesByDomainIds(diff.unchanged)
 
             newCopyAdded.forEach { node ->
-                node.params.scaleWidth = 0f; node.params.alpha = 0f; node.params.isVisible = false
+                node.scaleWidth = 0f; node.alpha = 0f; node.isVisible = false
             }
 
             parallel {
                 animate(
-                    items = newCopyAdded.filter { node -> node is RuleTreeTextNode },
-                    range = { node -> node.params.scaleWidth to 1f },
-                    onStart = { node -> node.params.isVisible = true },
+                    items = newCopyAdded.filter { node -> node.type is TextNode },
+                    range = { node -> node.scaleWidth to 1f },
+                    onStart = { node -> node.isVisible = true },
                     onUpdate = { node, value ->
-                        node.params.alpha = value; node.params.scaleWidth = value
+                        node.alpha = value; node.scaleWidth = value
                     }
                 )
 
@@ -175,7 +229,7 @@ class RuleTreeView @JvmOverloads constructor(
                         val startScale = node.calculateLevelScale(oldLevel)
                         startScale to 1f
                     },
-                    onUpdate = { node, value -> node.params.scaleLevel = value }
+                    onUpdate = { node, value -> node.scaleLevel = value }
                 )
             }
 
@@ -314,17 +368,17 @@ class RuleTreeView @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_UP -> pressedNode?.let { node ->
-                if (node is RuleTreeTextNode) {
+                if (node.type is TextNode) {
                     showControlButtons(node)
                 } else {
                     resetAllRipples()
 
-                    when (node) {
+                    when (node.type) {
                         is AddLeftButton -> RuleTreeViewClickEvent.AddLeft(node.domainId)
                         is RootAddRightButton -> RuleTreeViewClickEvent.RootAddRight(node.domainId)
                         is ActionNodeAddRightButton -> RuleTreeViewClickEvent.ActionNodeAddRight(node.domainId)
-                        is ThenBranchAddRightButton -> RuleTreeViewClickEvent.ConditionNodeThenBranchAddRight(node.domainId)
-                        is ElseBranchAddRightButton -> RuleTreeViewClickEvent.ConditionNodeElseBranchAddRight(node.domainId)
+                        is ConditionNodeThenBranchRootAddRightButton -> RuleTreeViewClickEvent.ConditionNodeThenBranchAddRight(node.domainId)
+                        is ConditionNodeElseBranchRootAddRightButton -> RuleTreeViewClickEvent.ConditionNodeElseBranchAddRight(node.domainId)
                         is EditButton -> RuleTreeViewClickEvent.Edit(node.domainId)
                         is DeleteButton -> RuleTreeViewClickEvent.Delete(node.domainId)
                         else -> null
@@ -365,9 +419,9 @@ class RuleTreeView @JvmOverloads constructor(
             parallel {
                 animate(
                     items = listOf(treeCopy.lookup.getValue(node.instanceId)),
-                    range = { node -> node.params.rippleProgress to 1f },
-                    onStart = { node -> node.params.isPressed = true },
-                    onUpdate = { node, value -> node.params.rippleProgress = value }
+                    range = { node -> node.rippleProgress to 1f },
+                    onStart = { node -> node.isPressed = true },
+                    onUpdate = { node, value -> node.rippleProgress = value }
                 )
             }
         }
@@ -375,8 +429,8 @@ class RuleTreeView @JvmOverloads constructor(
 
         // commit changes
 
-        node.params.isPressed = true
-        node.params.rippleProgress = 1f
+        node.isPressed = true
+        node.rippleProgress = 1f
 
         invalidate()
     }
@@ -391,10 +445,10 @@ class RuleTreeView @JvmOverloads constructor(
             setSnapshot(treeCopy)
             parallel {
                 animate(
-                    items = treeCopy.lookup.values.filter { node -> node.params.isPressed },
-                    range = { node -> node.params.rippleProgress to 0f },
-                    onUpdate = { node, value -> node.params.rippleProgress = value },
-                    onEnd = { node -> node.params.isPressed = false }
+                    items = treeCopy.lookup.values.filter { node -> node.isPressed },
+                    range = { node -> node.rippleProgress to 0f },
+                    onUpdate = { node, value -> node.rippleProgress = value },
+                    onEnd = { node -> node.isPressed = false }
                 )
             }
         }
@@ -404,10 +458,10 @@ class RuleTreeView @JvmOverloads constructor(
         // commit changes
 
         ruleTree.lookup.values
-            .filter { node -> node.params.isPressed }
+            .filter { node -> node.isPressed }
             .forEach { node ->
-                node.params.isPressed = false
-                node.params.rippleProgress = 0f
+                node.isPressed = false
+                node.rippleProgress = 0f
             }
 
         invalidate()
@@ -425,30 +479,30 @@ class RuleTreeView @JvmOverloads constructor(
             parallel {
                 // clear all ripples
                 animate(
-                    items = treeCopy.lookup.values.filter { node -> node.params.isPressed },
-                    range = { node -> node.params.rippleProgress to 0f },
-                    onUpdate = { node, value -> node.params.rippleProgress = value },
-                    onEnd = { node -> node.params.isPressed = false }
+                    items = treeCopy.lookup.values.filter { node -> node.isPressed },
+                    range = { node -> node.rippleProgress to 0f },
+                    onUpdate = { node, value -> node.rippleProgress = value },
+                    onEnd = { node -> node.isPressed = false }
                 )
 
-                // collapse other Spaces and RuleTreeIconNodes
+                // collapse other Spaces and Buttons
                 animate(
                     items = treeCopy.lookup.values.filter { node ->
-                        (node is Space || node is RuleTreeIconNode) && node.domainId != domainId
+                        (node.type is Space || node.type is ButtonNode) && node.domainId != domainId
                     },
-                    range = { node -> node.params.scaleWidth to 0f },
-                    onUpdate = { node, value -> node.params.alpha = value; node.params.scaleWidth = value },
-                    onEnd = { node -> node.params.isVisible = false }
+                    range = { node -> node.scaleWidth to 0f },
+                    onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value },
+                    onEnd = { node -> node.isVisible = false }
                 )
 
                 // expand Spaces and RuleTreeIconNodes for the current domainId
                 animate(
                     items = treeCopy.groups.getValue(domainId)
                         .members(treeCopy)
-                        .filter { node -> node is Space || node is RuleTreeIconNode },
-                    range = { node -> node.params.scaleWidth to 1f },
-                    onStart = { node -> node.params.isVisible = true },
-                    onUpdate = { node, value -> node.params.alpha = value; node.params.scaleWidth = value }
+                        .filter { node -> node.type is Space || node.type is ButtonNode },
+                    range = { node -> node.scaleWidth to 1f },
+                    onStart = { node -> node.isVisible = true },
+                    onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value }
                 )
             }
         }
@@ -458,28 +512,28 @@ class RuleTreeView @JvmOverloads constructor(
 
         // clear all ripples
         tree.lookup.values
-            .filter { node -> node.params.isPressed }
+            .filter { node -> node.isPressed }
             .forEach { node ->
-                node.params.isPressed = false
-                node.params.rippleProgress = 0f
+                node.isPressed = false
+                node.rippleProgress = 0f
             }
 
-        // collapse other Spaces and RuleTreeIconNodes
+        // collapse other Spaces and Buttons
         tree.lookup.values
-            .filter { node -> node is Space || node is RuleTreeIconNode }
+            .filter { node -> node.type is Space || node.type is ButtonNode }
             .forEach { node ->
-                node.params.alpha = 0f
-                node.params.scaleWidth = 0f
-                node.params.isVisible = false
+                node.alpha = 0f
+                node.scaleWidth = 0f
+                node.isVisible = false
             }
 
         // expand Spaces and RuleTreeIconNodes for the current domainId
         tree.groups.getValue(domainId).members(tree)
-            .filter { node -> node is Space || node is RuleTreeIconNode }
+            .filter { node -> node.type is Space || node.type is ButtonNode }
             .forEach { node ->
-                node.params.alpha = 1f
-                node.params.scaleWidth = 1f
-                node.params.isVisible = true
+                node.alpha = 1f
+                node.scaleWidth = 1f
+                node.isVisible = true
             }
 
         invalidate()
