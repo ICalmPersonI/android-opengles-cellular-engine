@@ -1,0 +1,110 @@
+package com.calmperson.rule_registry.rule_view.tree.node.group
+
+import com.calmperson.rule_registry.rule_view.R
+import com.calmperson.rule_registry.rule_view.tree.node.DomainId
+import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
+import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeDummy
+import java.util.UUID
+
+
+internal class RuleTreeRootNodeGroup private constructor(
+    members: List<InstanceId>,
+) : RuleTreeNodeGroup(members) {
+
+    class CreationResult(
+        val group: RuleTreeRootNodeGroup,
+        val nodes: List<RuleTreeNodeDummy>
+    )
+
+    companion object {
+
+        fun create(
+            domainId: DomainId,
+            bodyText: String,
+        ): CreationResult {
+            val addRightButtonMarginEndInstanceId = InstanceId(UUID.randomUUID())
+            val addRightButtonMarginEnd = RuleTreeNodeDummy.RuleTreeIconNodeDummy(
+                domainId = domainId,
+                type = Space()
+            ) { level, width, height, _, _ ->
+                RuleTreeNode(
+                    domainId = domainId,
+                    instanceId = addRightButtonMarginEndInstanceId,
+                    type = Space(),
+                    width = width,
+                    height = height,
+                    level = level.toFloat(),
+                    isVisible = false,
+                    scaleWidth = 0f,
+                    backgroundColor = null,
+                    onBackgroundColor = null,
+                    text = null,
+                    drawableResId = null
+                )
+            }
+
+            val addRightButtonInstanceId = InstanceId(UUID.randomUUID())
+            val addRightButton = RuleTreeNodeDummy.RuleTreeIconNodeDummy(
+                domainId = domainId,
+                type = RootAddRightButton()
+            ) { level, width, height, backgroundColor, onBackgroundColor ->
+                RuleTreeNode(
+                    domainId = domainId,
+                    instanceId = addRightButtonInstanceId,
+                    type = RootAddRightButton(),
+                    width = width,
+                    height = height,
+                    level = level.toFloat(),
+                    isVisible = false,
+                    scaleWidth = 0f,
+                    backgroundColor = backgroundColor,
+                    onBackgroundColor = onBackgroundColor,
+                    text = null,
+                    drawableResId = R.drawable.plus
+                )
+            }
+
+            val bodyInstanceId = InstanceId(UUID.randomUUID())
+            val body = RuleTreeNodeDummy.RuleTreeTextNodeDummy(
+                domainId = domainId,
+                text = bodyText,
+                type = RootBody()
+            ) { level, width, height, backgroundColor, onBackgroundColor ->
+                RuleTreeNode(
+                    domainId = domainId,
+                    instanceId = bodyInstanceId,
+                    type = RootBody(),
+                    width = width,
+                    height = height,
+                    level = level.toFloat(),
+                    isClickable = true,
+                    text = bodyText,
+                    backgroundColor = backgroundColor,
+                    onBackgroundColor = onBackgroundColor,
+                    drawableResId = null
+                )
+            }
+
+            val group = RuleTreeRootNodeGroup(
+                members = listOf(
+                    bodyInstanceId,
+                    addRightButtonInstanceId,
+                    addRightButtonMarginEndInstanceId
+                )
+            )
+
+            return CreationResult(
+                group = group,
+                nodes = listOf(body, addRightButton, addRightButtonMarginEnd)
+            )
+        }
+    }
+
+    override fun copy(): RuleTreeNodeGroup {
+        return RuleTreeRootNodeGroup(members.toList())
+    }
+
+}
+

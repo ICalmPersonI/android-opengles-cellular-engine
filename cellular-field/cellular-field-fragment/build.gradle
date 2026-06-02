@@ -45,6 +45,7 @@ kotlin {
 
 dependencies {
     implementation project(':typography')
+
     implementation project(':cellular-engine:factory:api')
     implementation project(':cellular-engine:factory:impl')
     implementation project(':cellular-engine:rule')
@@ -55,8 +56,9 @@ dependencies {
 
     implementation project(':cellular-field:simulation:api')
     implementation project(':cellular-field:simulation:impl')
-    implementation project(":cellular-field:rule:api")
-    implementation project(":cellular-field:rule:impl")
+
+    implementation project(':rule-registry:rule-manager:api')
+    implementation project(':rule-registry:rule-manager:impl')
 
     implementation libs.mpandroidchart
 

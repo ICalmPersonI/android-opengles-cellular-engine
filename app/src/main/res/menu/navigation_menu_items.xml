@@ -7,9 +7,9 @@
         android:contentDescription="none"/>
 
     <item
-        android:id="@+id/RuleBuilderFragment"
+        android:id="@+id/RuleRegistryFragment"
         android:icon="@drawable/code"
-        android:title="Rule Builder"
+        android:title="Rule Registry"
         android:contentDescription="none"/>
 
 

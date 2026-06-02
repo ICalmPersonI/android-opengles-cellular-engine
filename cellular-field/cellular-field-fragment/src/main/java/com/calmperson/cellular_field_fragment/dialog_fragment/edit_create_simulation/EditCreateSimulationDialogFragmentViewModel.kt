@@ -3,7 +3,7 @@ package com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simul
 import android.animation.ArgbEvaluator
 import android.graphics.Color
 import androidx.lifecycle.ViewModel
-import com.calmperson.rule.api.RuleManager
+import com.calmperson.rule_registry.rule_manager.api.RuleManager
 import com.calmperson.simulation.api.SimulationManager
 import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable.Companion.STATES_NUMBER

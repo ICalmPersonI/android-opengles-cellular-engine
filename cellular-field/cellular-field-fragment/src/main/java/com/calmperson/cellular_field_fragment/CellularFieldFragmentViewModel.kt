@@ -3,7 +3,7 @@ package com.calmperson.cellular_field_fragment
 import android.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmperson.rule.api.RuleManager
+import com.calmperson.rule_registry.rule_manager.api.RuleManager
 import com.calmperson.simulation.api.Simulation
 import com.calmperson.simulation.api.SimulationManager
 import com.calmperson.spatial_grid.api.SpatialGridContent
