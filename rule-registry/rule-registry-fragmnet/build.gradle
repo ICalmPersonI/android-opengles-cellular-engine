@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace 'com.calmperson.ule_registry.rule_registry_fragmnet'
+    namespace 'com.calmperson.rule_registry.rule_registry_fragmnet'
     compileSdk 36
 
     defaultConfig {

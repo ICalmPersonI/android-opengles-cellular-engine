@@ -84,7 +84,7 @@ internal class RuleParser(
                 val result = RuleTreeConditionNodeGroup.create(
                     domainId = domainId,
                     prefixText = stringProvider.getString(R.string.begin_condition_node),
-                    conditionText = stringProvider.getString(R.string.cond_is_in, arr.joinToString()),
+                    conditionText = stringProvider.getString(R.string.cond_is_in, args.joinToString()),
                     thenBranchText = stringProvider.getString(R.string.then_branch),
                     elseBranchText = stringProvider.getString(R.string.else_branch)
                 )
@@ -131,7 +131,6 @@ internal class RuleParser(
                         is Shr -> stringProvider.getString(R.string.op_shr, arg)
                         is Shl -> stringProvider.getString(R.string.op_shl, arg)
                         is Not -> stringProvider.getString(R.string.op_not)
-                        else -> stringProvider.getString(R.string.op_unknown)
                     }
                 )
 
@@ -141,7 +140,6 @@ internal class RuleParser(
                 this.next.parse()
             }
 
-            else -> dummyTree.add(null)
         }
 
     }

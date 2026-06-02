@@ -11,31 +11,31 @@ class RuleManagerImpl : RuleManager {
     private val stateFlow: MutableStateFlow<List<Rule>> = MutableStateFlow(emptyList())
 
     init {
-        val gameOfLife = RuleBuilder.withSelf().and(1).isEquals(
-            arg = 1,
+        val gameOfLife = RuleBuilder.withSelf().and(1u).isEquals(
+            arg = 1u,
             thenBranch = RuleBuilder.countNeighbors().isIn(
-                array = byteArrayOf(2, 3),
-                thenBranch = RuleBuilder.returns(1),
-                elseBranch = RuleBuilder.returns(0)
+                args = listOf(2u, 3u),
+                thenBranch = RuleBuilder.returns(1u),
+                elseBranch = RuleBuilder.returns(0u)
             ),
-            elseBranch = RuleBuilder.withSelf().and(1).isEquals(
-                arg = 0,
+            elseBranch = RuleBuilder.withSelf().and(1u).isEquals(
+                arg = 0u,
                 thenBranch = RuleBuilder.countNeighbors().isEquals(
-                    arg = 3,
-                    thenBranch = RuleBuilder.returns(1),
-                    elseBranch = RuleBuilder.returns(0)
+                    arg = 3u,
+                    thenBranch = RuleBuilder.returns(1u),
+                    elseBranch = RuleBuilder.returns(0u)
                 ),
-                elseBranch = RuleBuilder.returns(0)
+                elseBranch = RuleBuilder.returns(0u)
             )
         ).build(name = "GameOfLife")
 
         val vote = RuleBuilder.countNeighbors().plusSelf().isIn(
-            array = byteArrayOf(0, 1, 2, 3, 5),
-            thenBranch = RuleBuilder.withSelf().shl(1).or(0),
+            args = listOf(0u, 1u, 2u, 3u, 5u),
+            thenBranch = RuleBuilder.withSelf().shl(1u).or(0u),
             elseBranch = RuleBuilder.countNeighbors().plusSelf().isIn(
-                array = byteArrayOf(4, 6, 7, 8, 9),
-                thenBranch = RuleBuilder.withSelf().shl(1).or(1),
-                elseBranch = RuleBuilder.returns(1)
+                args = listOf(4u, 6u, 7u, 8u, 9u),
+                thenBranch = RuleBuilder.withSelf().shl(1u).or(1u),
+                elseBranch = RuleBuilder.returns(1u)
             )
         ).build(name = "Vote")
 

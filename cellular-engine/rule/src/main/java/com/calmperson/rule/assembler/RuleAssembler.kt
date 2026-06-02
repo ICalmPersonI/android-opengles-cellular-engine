@@ -3,6 +3,7 @@ package com.calmperson.rule.assembler
 import com.calmperson.rule.Node
 import com.calmperson.rule.Rule
 import com.calmperson.rule.Utils
+import com.calmperson.rule.copy
 import java.util.UUID
 
 class RuleAssembler {
@@ -10,6 +11,14 @@ class RuleAssembler {
     private val linkedTree = DoublyLinkedBinaryTree<Node>()
 
     constructor(rule: Rule) {
+        set(rule)
+    }
+
+    fun set(rule: Rule?) {
+        linkedTree.clear()
+
+        if (rule == null) return
+
         val list = mutableListOf<Pair<UUID, Node>?>()
 
         fun helper(node: Node?) {
@@ -55,10 +64,6 @@ class RuleAssembler {
         return true
     }
 
-    fun reset() {
-        linkedTree.clear()
-    }
-
     fun assemble(name: String): Rule? = compile(linkedTree.toList().iterator())?.let { rule ->
         object : Rule {
 
@@ -74,7 +79,7 @@ class RuleAssembler {
 
     private fun compile(iterator: Iterator<Node?>): Node? {
         if (!iterator.hasNext()) return null
-        val node = iterator.next() ?: return null
+        val node = iterator.next().copy() ?: return null
 
         node.left = compile(iterator)
         node.right = compile(iterator)

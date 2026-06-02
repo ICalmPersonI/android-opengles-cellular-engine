@@ -38,8 +38,8 @@ class RuleBuilder {
             return RuleBuilder(SumNeighbors())
         }
 
-        fun returns(value: Byte): RuleBuilder {
-            return RuleBuilder(Returns(value))
+        fun returns(arg: UByte): RuleBuilder {
+            return RuleBuilder(Returns(arg = arg))
         }
     }
 
@@ -50,12 +50,12 @@ class RuleBuilder {
     }
 
     fun isIn(
-        array: ByteArray,
+        args: List<UByte>,
         thenBranch: RuleBuilder,
         elseBranch: RuleBuilder,
     ): RuleBuilder {
         curr.left = IsIn(
-            arr = array,
+            args = args,
             thenBranch = thenBranch.root,
             elseBranch = elseBranch.root
         )
@@ -64,7 +64,7 @@ class RuleBuilder {
     }
 
     fun isEquals(
-        arg: Byte,
+        arg: UByte,
         thenBranch: RuleBuilder,
         elseBranch: RuleBuilder
     ): RuleBuilder {
@@ -77,20 +77,20 @@ class RuleBuilder {
         return this
     }
 
-    fun shl(arg: Byte): RuleBuilder {
-        curr.left = Shl(arg)
+    fun shl(arg: UByte): RuleBuilder {
+        curr.left = Shl(arg = arg)
         curr = curr.left!!
         return this
     }
 
-    fun or(arg: Byte): RuleBuilder {
-        curr.left = Or(arg)
+    fun or(arg: UByte): RuleBuilder {
+        curr.left = Or(arg = arg)
         curr = curr.left!!
         return this
     }
 
-    fun and(arg: Byte): RuleBuilder {
-        curr.left = And(arg)
+    fun and(arg: UByte): RuleBuilder {
+        curr.left = And(arg = arg)
         curr = curr.left!!
         return this
     }

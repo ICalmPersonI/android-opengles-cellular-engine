@@ -14,7 +14,7 @@
     <fragment
         android:label="Rule Registry"
         android:id="@+id/RuleRegistryFragment"
-        android:name="com.calmperson.ule_registry.rule_registry_fragmnet.RuleRegistryFragment"
+        android:name="com.calmperson.rule_registry.rule_registry_fragmnet.RuleRegistryFragment"
         tools:layout="@layout/rule_registry_fragment"/>
 
 </navigation>
