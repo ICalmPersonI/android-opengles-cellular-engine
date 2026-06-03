@@ -46,15 +46,20 @@ project(':cellular-field:simulation:impl').projectDir = new File('cellular-field
 
 
 
+include ':rule-registry:rule-list-fragment'
 
-include ':rule-registry:rule-registry-fragmnet'
+include ':rule-registry:rule-view-fragment:api'
+include ':rule-registry:rule-view-fragment:impl'
 
 include ':rule-registry:rule-view'
 
 include ':rule-registry:rule-manager:api'
 include ':rule-registry:rule-manager:impl'
 
-project(':rule-registry:rule-registry-fragmnet').projectDir = new File('rule-registry/rule-registry-fragmnet')
+project(':rule-registry:rule-list-fragment').projectDir = new File('rule-registry/rule-list-fragment')
+
+project(':rule-registry:rule-view-fragment:api').projectDir = new File('rule-registry/rule-view-fragment/api')
+project(':rule-registry:rule-view-fragment:impl').projectDir = new File('rule-registry/rule-view-fragment/impl')
 
 project(':rule-registry:rule-view').projectDir = new File('rule-registry/rule-view')
 
@@ -117,3 +122,4 @@ project(':cellular-engine:local-storage:impl').projectDir = new File('cellular-e
 
 project(':cellular-engine:uint8-buffer:api').projectDir = new File('cellular-engine/uint8-buffer/api')
 project(':cellular-engine:uint8-buffer:impl').projectDir = new File('cellular-engine/uint8-buffer/impl')
+include ':rule-registry:rule-view-fragment:api'

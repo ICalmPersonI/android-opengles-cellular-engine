@@ -50,6 +50,8 @@ class RuleManagerImpl : RuleManager {
 
     override fun findByName(name: String): Rule? = stateFlow.value.find { it.name == name }
 
+    override fun get(id: Long): Rule? = stateFlow.value.find { it.id == id }
+
     override fun getAll(): Flow<List<Rule>> {
         return stateFlow
     }

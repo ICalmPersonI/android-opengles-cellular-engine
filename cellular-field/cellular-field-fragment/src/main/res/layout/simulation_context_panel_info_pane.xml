@@ -14,7 +14,7 @@
         android:layout_marginBottom="@dimen/spacing_content"
         android:text="@string/about" />
 
-    <com.calmperson.cellular_field_fragment.list.TwoLineListItem
+    <com.calmperson.resources.TwoLineListItem
         android:id="@+id/simulation_name_container"
         android:layout_width="match_parent"
         android:layout_height="@dimen/clickable_item_default_size"
@@ -22,7 +22,7 @@
         android:focusable="false"
         app:twoLineListItem_title="@string/name" />
 
-    <com.calmperson.cellular_field_fragment.list.TwoLineListItem
+    <com.calmperson.resources.TwoLineListItem
         android:id="@+id/rule_name_container"
         android:layout_width="match_parent"
         android:layout_height="@dimen/clickable_item_default_size"
@@ -30,7 +30,7 @@
         android:focusable="false"
         app:twoLineListItem_title="@string/rule" />
 
-    <com.calmperson.cellular_field_fragment.list.TwoLineListItem
+    <com.calmperson.resources.TwoLineListItem
         android:id="@+id/size_container"
         android:layout_width="match_parent"
         android:layout_height="@dimen/clickable_item_default_size"

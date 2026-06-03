@@ -1,6 +1,6 @@
 package com.calmperson.rule_registry.rule_view.tree.node.group
 
-import com.calmperson.rule_registry.rule_view.R
+import com.calmperson.resources.R
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_registry.rule_view.tree.node.DomainId
 import com.calmperson.rule_registry.rule_view.tree.node.InstanceId

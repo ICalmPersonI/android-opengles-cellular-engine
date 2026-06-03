@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="TwoLineListItem">
+        <attr name="twoLineListItem_title" format="string" />
+        <attr name="twoLineListItem_content" format="string" />
+    </declare-styleable>
+</resources>

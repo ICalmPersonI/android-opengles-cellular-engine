@@ -3,6 +3,7 @@ package com.calmperson.cellularautomaton
 import com.calmperson.api.gl.session.GlSession
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule
 import com.calmperson.factory.impl.CellularEngineFactoryImpl
+import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,6 +23,12 @@ class AppModule {
             offRenderProcessorFactory = CellularEngineFactoryImpl.offRenderProcessorFactory,
             modules = listOf(cellularFieldGlSessionModule)
         )
+    }
+
+    @Singleton
+    @Provides
+    fun provideRuleViewFragmentLauncher(): RuleViewFragmentLauncher {
+        return RuleViewFragmentLauncherImpl()
     }
 
 }

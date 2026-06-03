@@ -1,5 +1,6 @@
 package com.calmperson.cellular_field_fragment.cellular_field_context_panel
 
+import com.calmperson.resources.R
 import android.content.Context
 import android.graphics.Color
 import android.transition.TransitionManager
@@ -9,7 +10,6 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldContextPanelBinding
 import com.google.android.material.transition.platform.MaterialArcMotion
 import com.google.android.material.transition.platform.MaterialContainerTransform
-import com.calmperson.cellular_field_fragment.R
 import com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page.SimulationListPage
 import com.calmperson.cellular_field_fragment.cellular_field_context_panel.settings_page.CellularFieldSettingsPage
 import com.google.android.material.tabs.TabLayoutMediator

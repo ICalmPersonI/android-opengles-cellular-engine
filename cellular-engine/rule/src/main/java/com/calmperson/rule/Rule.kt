@@ -5,4 +5,5 @@ interface Rule {
     val name: String
     val fragmentShader: String
     val root: Node
+
 }

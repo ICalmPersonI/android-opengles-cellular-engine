@@ -6,7 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import androidx.core.content.res.ResourcesCompat
-import com.calmperson.cellular_field_fragment.R
+import com.calmperson.resources.R
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelActionPaneBinding
 
 class SimulationActionPane @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {

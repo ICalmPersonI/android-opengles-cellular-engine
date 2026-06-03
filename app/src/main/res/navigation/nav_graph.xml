@@ -12,9 +12,20 @@
         tools:layout="@layout/cellular_field_fragment"/>
 
     <fragment
-        android:label="Rule Registry"
-        android:id="@+id/RuleRegistryFragment"
-        android:name="com.calmperson.rule_registry.rule_registry_fragmnet.RuleRegistryFragment"
-        tools:layout="@layout/rule_registry_fragment"/>
+        android:label="Rule List"
+        android:id="@+id/RuleListFragment"
+        android:name="com.calmperson.rule_registry.rule_list_fragment.RuleListFragment"
+        tools:layout="@layout/rule_list_fragment">
+
+        <action
+            android:id="@+id/action_RuleListFragment_to_RuleViewFragment"
+            app:destination="@id/RuleViewFragment" />
+    </fragment>
+
+    <fragment
+        android:label="Rule View"
+        android:id="@+id/RuleViewFragment"
+        android:name="com.calmperson.rule_registry.rule_view_fragment.impl.RuleViewFragment"
+        tools:layout="@layout/rule_view_fragment"/>
 
 </navigation>

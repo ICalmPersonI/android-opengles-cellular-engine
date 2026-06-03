@@ -4,7 +4,7 @@ import android.view.ViewGroup
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import com.calmperson.cellular_field_fragment.list.TwoLineListItem
+import com.calmperson.resources.TwoLineListItem
 
 class SimulationListPageRecyclerViewAdapter(
 ) : androidx.recyclerview.widget.ListAdapter<SimulationListPageRecyclerViewItem, SimulationListPageRecyclerViewAdapter.VH>(diffUtil) {

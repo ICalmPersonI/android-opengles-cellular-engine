@@ -7,6 +7,7 @@ interface RuleManager {
 
     fun add(rule: Rule)
     fun findByName(name: String): Rule?
+    fun get(id: Long): Rule?
     fun getAll(): Flow<List<Rule>>
 
 }
