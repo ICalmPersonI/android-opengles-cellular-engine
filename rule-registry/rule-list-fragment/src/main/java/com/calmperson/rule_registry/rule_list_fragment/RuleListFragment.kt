@@ -40,7 +40,7 @@ class RuleListFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         _binding = RuleListFragmentBinding.inflate(inflater, container, false)
 
         val adapter = RuleListRecyclerViewAdapter { ruleId ->
@@ -57,7 +57,7 @@ class RuleListFragment : Fragment() {
             }
         }
 
-        binding.ruleList?.adapter = adapter
+        binding.ruleList.adapter = adapter
 
         return binding.root
     }

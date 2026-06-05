@@ -44,97 +44,113 @@ internal class RuleTreeConditionNode(
     width = width,
     height = height,
     level = level,
+
     backgroundColor = backgroundColor,
     onBackgroundColor = onBackgroundColor,
+
     text = text,
     drawableResId = drawableResId,
+
     x = x,
     y = y,
+
     padding = padding,
+
     scaleWidth = scaleWidth,
     scaleHeight = scaleHeight,
     scaleLevel = scaleLevel,
+
     alpha = alpha,
     isVisible = isVisible,
-    isPressed = isPressed,
-    rippleProgress = rippleProgress,
+
     isClickable = isClickable,
     localPressedX = localPressedX,
     localPressedY = localPressedY,
+
+    isPressed = isPressed,
+    rippleProgress = rippleProgress
 ) {
 
-    override val points = FloatArray(24)
+    override val _points = MutableList(24) { _ -> 0f }
 
-    override fun getPoints(nodes: Map<InstanceId, RuleTreeNode>): FloatArray {
+    override fun computePoints(nodes: Map<InstanceId, RuleTreeNode>) {
         val prefix = nodes[prefixId]!!
-        val condition = nodes[this.instanceId]!!
+        val condition = nodes[instanceId]!!
         val thenBranchRoot = nodes[thenBranchRootId]!!
         val elseBranchRoot = nodes[elseBranchRootId]!!
 
-        points[0] = prefix.x
-        points[1] = prefix.y
+        _points[0] = prefix.x
+        _points[1] = prefix.y
 
-        points[2] = thenBranchRoot.x + thenBranchRoot.scaledWidth
-        points[3] = thenBranchRoot.y
+        _points[2] = thenBranchRoot.x + thenBranchRoot.scaledWidth
+        _points[3] = thenBranchRoot.y
 
-        points[4] = thenBranchRoot.x + thenBranchRoot.scaledWidth
-        points[5] = thenBranchRoot.y + thenBranchRoot.scaledHeight
+        _points[4] = thenBranchRoot.x + thenBranchRoot.scaledWidth
+        _points[5] = thenBranchRoot.y + thenBranchRoot.scaledHeight
 
-        points[6] = thenBranchRoot.x
-        points[7] = thenBranchRoot.y + thenBranchRoot.scaledHeight
+        _points[6] = thenBranchRoot.x
+        _points[7] = thenBranchRoot.y + thenBranchRoot.scaledHeight
 
-        points[8] = elseBranchRoot.x
-        points[9] = elseBranchRoot.y
+        _points[8] = elseBranchRoot.x
+        _points[9] = elseBranchRoot.y
 
-        points[10] = elseBranchRoot.x + elseBranchRoot.scaledWidth
-        points[11] = elseBranchRoot.y
+        _points[10] = elseBranchRoot.x + elseBranchRoot.scaledWidth
+        _points[11] = elseBranchRoot.y
 
-        points[12] = elseBranchRoot.x + elseBranchRoot.scaledWidth
-        points[13] = elseBranchRoot.y + elseBranchRoot.scaledHeight
+        _points[12] = elseBranchRoot.x + elseBranchRoot.scaledWidth
+        _points[13] = elseBranchRoot.y + elseBranchRoot.scaledHeight
 
-        points[14] = elseBranchRoot.x
-        points[15] = elseBranchRoot.y + elseBranchRoot.scaledHeight
+        _points[14] = elseBranchRoot.x
+        _points[15] = elseBranchRoot.y + elseBranchRoot.scaledHeight
 
-        val scaleFactor = condition.getDistanceScaling(to = elseBranchRoot)
-        points[16] = condition.x + condition.scaledWidth * (scaleFactor)
-        points[17] = elseBranchRoot.y + elseBranchRoot.scaledHeight
+        val scaleFactor = condition.computeExponentialLevelWeightTo(to = elseBranchRoot)
+        _points[16] = condition.x + condition.scaledWidth * (scaleFactor)
+        _points[17] = elseBranchRoot.y + elseBranchRoot.scaledHeight
 
-        points[18] = condition.x
-        points[19] = condition.y + condition.scaledHeight
+        _points[18] = condition.x
+        _points[19] = condition.y + condition.scaledHeight
 
-        points[20] = prefix.x
-        points[21] = prefix.y + prefix.scaledHeight
+        _points[20] = prefix.x
+        _points[21] = prefix.y + prefix.scaledHeight
 
-        points[22] = prefix.x
-        points[23] = prefix.y
-
-        return points
+        _points[22] = prefix.x
+        _points[23] = prefix.y
     }
 
     override fun copy(): RuleTreeConditionNode = RuleTreeConditionNode(
         domainId = domainId,
         instanceId = instanceId,
         type = type,
+
         width = width,
         height = height,
         level = level,
+
         backgroundColor = backgroundColor,
         onBackgroundColor = onBackgroundColor,
+
         text = text,
         drawableResId = drawableResId,
+
         x = x,
         y = y,
+
         padding = padding,
+
         scaleWidth = scaleWidth,
         scaleHeight = scaleHeight,
         scaleLevel = scaleLevel,
+
         alpha = alpha,
         isVisible = isVisible,
-        isPressed = isPressed,
-        rippleProgress = rippleProgress,
+
         isClickable = isClickable,
         localPressedX = localPressedX,
         localPressedY = localPressedY,
+
+        isPressed = isPressed,
+        rippleProgress = rippleProgress,
+
         prefixId = prefixId,
         thenBranchRootId = thenBranchRootId,
         elseBranchRootId = elseBranchRootId

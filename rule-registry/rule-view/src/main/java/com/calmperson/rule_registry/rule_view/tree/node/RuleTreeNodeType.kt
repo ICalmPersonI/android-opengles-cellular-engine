@@ -1,32 +1,32 @@
 package com.calmperson.rule_registry.rule_view.tree.node
 
-internal sealed class RuleTreeNodeType {
+sealed class RuleTreeNodeType {
     sealed class IconNode : RuleTreeNodeType()
     sealed class TextNode : RuleTreeNodeType()
 
-    sealed class ButtonNode : IconNode()
+    sealed class IconButtonNode : IconNode()
 
-    sealed class AddLeftButton : ButtonNode()
-    sealed class AddRightButton : ButtonNode()
+    sealed class AddLeftIconButton : IconButtonNode()
+    sealed class AddRightIconButton : IconButtonNode()
 
     class Space : RuleTreeNodeType()
 
-    class EditButton : ButtonNode()
-    class DeleteButton : ButtonNode()
+    class EditIconButton : IconButtonNode()
+    class DeleteIconButton : IconButtonNode()
 
     class RootBody : TextNode()
-    class RootAddRightButton : AddRightButton()
+    class RootAddRightIconButton : AddRightIconButton()
 
-    class ActionNodeAddLeftButton : AddLeftButton()
+    class ActionNodeAddLeftIconButton : AddLeftIconButton()
     class ActionNodeBody : TextNode()
-    class ActionNodeAddRightButton : AddRightButton()
+    class ActionNodeAddRightIconButton : AddRightIconButton()
 
-    class ConditionNodeAddLeftButton : AddLeftButton()
+    class ConditionNodeAddLeftIconButton : AddLeftIconButton()
     class ConditionNodePrefix : TextNode()
     class ConditionNodeBody : TextNode()
     class ConditionNodeThenBranchRoot : TextNode()
-    class ConditionNodeThenBranchRootAddRightButton : AddRightButton()
+    class ConditionNodeThenBranchRootAddRightIconButton : AddRightIconButton()
     class ConditionNodeElseBranchRoot : TextNode()
-    class ConditionNodeElseBranchRootAddRightButton : AddRightButton()
+    class ConditionNodeElseBranchRootAddRightIconButton : AddRightIconButton()
 
 }

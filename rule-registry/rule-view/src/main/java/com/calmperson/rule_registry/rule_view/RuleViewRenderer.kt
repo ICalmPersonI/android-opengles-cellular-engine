@@ -40,11 +40,15 @@ internal class RuleViewRenderer(
         verticalGap: Float,
         nodePadding: Float,
     ) {
-        ruleTree.tree.iterator().layoutTree(0f, verticalGap, nodePadding)
+        ruleTree.nodes.iterator().layoutTree(0f, verticalGap, nodePadding)
+        ruleTree.lookup.values.forEach { node ->
+            node.computePoints(ruleTree.lookup)
+            node.computeBounds()
+        }
 
         treePath.rewind()
         points.clear()
-        ruleTree.tree.iterator().traceTree(points, ruleTree.lookup)
+        ruleTree.nodes.iterator().traceTree(points, ruleTree.lookup)
 
         val size = points.size
         if (size < 2) return
@@ -60,7 +64,7 @@ internal class RuleViewRenderer(
 
         canvas.withMatrix(projMat) {
             drawPath(treePath, treePaint)
-            ruleTree.tree.iterator().drawContent(this, ruleTree.lookup)
+            ruleTree.nodes.iterator().drawContent(this, ruleTree.lookup)
         }
     }
 
@@ -86,13 +90,12 @@ internal class RuleViewRenderer(
             return
         }
 
-        val points = node.getPoints(nodes)
-        val bounds = node.computeBounds(points)
+        val bounds = node.bounds
         when (node.type) {
 
             is RuleTreeNodeType.TextNode -> {
                 textPaint.color = onBackgroundColor
-                textPaint.alpha = node.getAlpha()
+                textPaint.alpha = node.getAlphaAsInt()
 
                 val fm = textPaint.fontMetrics
                 val x = node.centerX - textPaint.measureText(node.text) / 2f
@@ -120,7 +123,7 @@ internal class RuleViewRenderer(
                 } else {
                     drawable.setColorFilter(onBackgroundColor, PorterDuff.Mode.SRC_IN)
                 }
-                drawable.alpha = node.getAlpha()
+                drawable.alpha = node.getAlphaAsInt()
 
                 drawable.draw(canvas)
             }

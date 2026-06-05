@@ -8,7 +8,7 @@ import kotlin.collections.iterator
 import kotlin.sequences.flatMap
 
 internal class RuleTree(
-    val tree: List<RuleTreeNode?>,
+    val nodes: List<RuleTreeNode?>,
     val lookup: Map<InstanceId, RuleTreeNode>,
     val groups: Map<DomainId, RuleTreeNodeGroup>,
 ) {
@@ -28,7 +28,7 @@ internal class RuleTree(
     }
 
     fun findNodeAt(x: Float, y: Float): RuleTreeNode? {
-        for (node in tree) {
+        for (node in nodes) {
             if (node == null || !node.isVisible || !node.isClickable) continue
             if (RuleTreeUtils.isPointInPolygon(x, y, node.points)) return node
         }
@@ -45,7 +45,7 @@ internal class RuleTree(
         val newLookup = hashMapOf<InstanceId, RuleTreeNode>()
         val newGroups = hashMapOf<DomainId, RuleTreeNodeGroup>()
 
-        for (node in tree) {
+        for (node in nodes) {
             val cpy = node?.copy()
             newTree.add(cpy)
 

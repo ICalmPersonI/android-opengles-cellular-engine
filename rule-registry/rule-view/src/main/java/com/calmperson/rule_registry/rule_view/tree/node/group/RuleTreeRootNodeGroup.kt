@@ -6,7 +6,6 @@ import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeDummy
-import java.util.UUID
 
 
 internal class RuleTreeRootNodeGroup private constructor(
@@ -24,7 +23,7 @@ internal class RuleTreeRootNodeGroup private constructor(
             domainId: DomainId,
             bodyText: String,
         ): CreationResult {
-            val addRightButtonMarginEndInstanceId = InstanceId(UUID.randomUUID())
+            val addRightButtonMarginEndInstanceId = InstanceId.next()
             val addRightButtonMarginEnd = RuleTreeNodeDummy.RuleTreeIconNodeDummy(
                 domainId = domainId,
                 type = Space()
@@ -45,15 +44,15 @@ internal class RuleTreeRootNodeGroup private constructor(
                 )
             }
 
-            val addRightButtonInstanceId = InstanceId(UUID.randomUUID())
+            val addRightButtonInstanceId = InstanceId.next()
             val addRightButton = RuleTreeNodeDummy.RuleTreeIconNodeDummy(
                 domainId = domainId,
-                type = RootAddRightButton()
+                type = RootAddRightIconButton()
             ) { level, width, height, backgroundColor, onBackgroundColor ->
                 RuleTreeNode(
                     domainId = domainId,
                     instanceId = addRightButtonInstanceId,
-                    type = RootAddRightButton(),
+                    type = RootAddRightIconButton(),
                     width = width,
                     height = height,
                     level = level.toFloat(),
@@ -66,7 +65,7 @@ internal class RuleTreeRootNodeGroup private constructor(
                 )
             }
 
-            val bodyInstanceId = InstanceId(UUID.randomUUID())
+            val bodyInstanceId = InstanceId.next()
             val body = RuleTreeNodeDummy.RuleTreeTextNodeDummy(
                 domainId = domainId,
                 text = bodyText,

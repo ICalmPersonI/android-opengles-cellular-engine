@@ -61,7 +61,7 @@ internal class RuleTreeColorMask(
         // Apply projection matrix to the Canvas.
         // screen = projMat * local
         canvas?.withMatrix(treeProjMat) {
-            tree.tree.iterator().buildColorBitmask(tree.lookup, this)
+            tree.nodes.iterator().buildColorBitmask(tree.lookup, this)
         }
 
         // IMPORTANT:
@@ -100,8 +100,7 @@ internal class RuleTreeColorMask(
             return
         }
 
-        val points = node.getPoints(nodes)
-        val bounds = node.computeBounds(points)
+        val bounds = node.bounds
         rectF.set(
             bounds.left - 0.5f, bounds.top - 0.5f,
             bounds.right + 0.5f, bounds.bottom + 0.5f
@@ -119,22 +118,22 @@ internal class RuleTreeColorMask(
 
                 path.reset()
                 when (node.type) {
-                    is RuleTreeNodeType.AddRightButton -> {
+                    is RuleTreeNodeType.AddRightIconButton -> {
                         radii[2] = r; radii[3] = r; radii[4] = r; radii[5] = r
                     }
 
-                    is RuleTreeNodeType.AddLeftButton -> {
+                    is RuleTreeNodeType.AddLeftIconButton -> {
                         radii[0] = r; radii[1] = r; radii[6] = r; radii[7] = r
                     }
 
-                    else -> {}
+                    else -> { }
                 }
                 path.addRoundRect(rectF, radii, Path.Direction.CW)
                 path.close()
 
                 val disableBlend = PorterDuffXfermode(PorterDuff.Mode.SRC)
                 pathPaint.xfermode = disableBlend
-                val color = ColorUtils.setAlphaComponent(backgroundColor, node.getAlpha())
+                val color = ColorUtils.setAlphaComponent(backgroundColor, node.getAlphaAsInt())
                 pathPaint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC)
                 canvas.drawPath(path, pathPaint)
                 pathPaint.xfermode = null
@@ -151,7 +150,7 @@ internal class RuleTreeColorMask(
             else -> {
                 val disableBlend = PorterDuffXfermode(PorterDuff.Mode.SRC)
                 rectFPaint.xfermode = disableBlend
-                val color = ColorUtils.setAlphaComponent(backgroundColor, node.getAlpha())
+                val color = ColorUtils.setAlphaComponent(backgroundColor, node.getAlphaAsInt())
                 rectFPaint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC)
                 canvas.drawRect(rectF, rectFPaint)
                 rectFPaint.xfermode = null
