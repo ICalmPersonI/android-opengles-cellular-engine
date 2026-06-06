@@ -1,6 +1,5 @@
 package com.calmperson.rule_registry.rule_view
 
-import android.content.Context
 import android.graphics.BlendMode
 import android.graphics.BlendModeColorFilter
 import android.graphics.Canvas
@@ -11,7 +10,6 @@ import android.graphics.PorterDuff
 import android.graphics.RectF
 import android.os.Build
 import android.text.TextPaint
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withMatrix
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
@@ -24,8 +22,10 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
 
 internal class RuleViewRenderer(
+    private val stringResManager: StringResManager,
+    private val drawableResManager: DrawableResManager,
+    private val colorManager: ColorManager,
     private val colorMask: RuleTreeColorMask,
-    private val context: Context,
     private val projMat: Matrix,
     private val treePaint: Paint,
     private val textPaint: TextPaint
@@ -39,12 +39,13 @@ internal class RuleViewRenderer(
         ruleTree: RuleTree,
         verticalGap: Float,
         nodePadding: Float,
+        defaultNodeWidth: Float,
     ) {
-        ruleTree.nodes.iterator().layoutTree(0f, verticalGap, nodePadding)
-        ruleTree.lookup.values.forEach { node ->
-            node.computePoints(ruleTree.lookup)
-            node.computeBounds()
-        }
+        val fm = textPaint.getFontMetrics()
+        val nodeHeight = fm.descent - fm.ascent
+        ruleTree.nodes.iterator().measureTree(defaultNodeWidth, nodeHeight, nodePadding)
+        ruleTree.nodes.iterator().layoutTree(0f, verticalGap)
+        ruleTree.nodes.iterator().postLayoutPass(ruleTree.lookup)
 
         treePath.rewind()
         points.clear()
@@ -81,35 +82,28 @@ internal class RuleViewRenderer(
             return
         }
 
-        //val isDark = ColorUtils.calculateLuminance(node.params.backgroundColor) < 0.5
-        //val color = if (!isDark || node.params.backgroundColor == Color.TRANSPARENT) Color.BLACK else Color.WHITE
-        val onBackgroundColor = node.onBackgroundColor
-
-        if (onBackgroundColor == null) {
-            drawContent(canvas, nodes)
-            return
-        }
+        val onBackgroundColor = colorManager.getOnBackgroundColor(node.type)
 
         val bounds = node.bounds
         when (node.type) {
 
-            is RuleTreeNodeType.TextNode -> {
+            is RuleTreeNodeType.TextNode -> node.textResId?.let { id ->
                 textPaint.color = onBackgroundColor
                 textPaint.alpha = node.getAlphaAsInt()
 
+                val text = stringResManager.getString(id, node.textArgs)
+
                 val fm = textPaint.fontMetrics
-                val x = node.centerX - textPaint.measureText(node.text) / 2f
+                val x = node.centerX - textPaint.measureText(text) / 2f
                 val y = node.centerY - (fm.ascent + fm.descent) / 2f
 
                 canvas.withClip(bounds.left, bounds.top, bounds.right, bounds.bottom) {
-                    node.text?.let { canvas.drawText(it, x, y, textPaint) }
+                    canvas.drawText(text, x, y, textPaint)
                 }
             }
 
             is RuleTreeNodeType.IconNode -> node.drawableResId?.let { id ->
-                val drawable = ResourcesCompat.getDrawable(
-                    context.resources, id, null
-                ) ?: throw IllegalStateException()
+                val drawable = drawableResManager.get(id)
 
                 val padding = node.padding.toInt()
                 drawable.setBounds(
@@ -138,6 +132,44 @@ internal class RuleViewRenderer(
         }
 
         drawContent( canvas, nodes)
+    }
+
+    private fun Iterator<RuleTreeNode?>.measureTree(defaultNodeWidth: Float, nodeHeight: Float, nodePadding: Float) {
+        if (!hasNext()) return
+        val node = next() ?: return
+
+        node.padding = nodePadding
+
+        node.width = node.textResId?.let { id ->
+            val text = stringResManager.getString(id, node.textArgs)
+            textPaint.measureText(text)
+        } ?: defaultNodeWidth
+
+        node.height = nodeHeight
+
+        if (node is RuleTreeConditionNode) {
+            measureTree(defaultNodeWidth, nodeHeight, nodePadding)
+            measureTree(defaultNodeWidth, nodeHeight, nodePadding)
+            return
+        }
+
+        measureTree(defaultNodeWidth, nodeHeight, nodePadding)
+    }
+
+    private fun Iterator<RuleTreeNode?>.postLayoutPass(lookup: Map<InstanceId, RuleTreeNode>) {
+        if (!hasNext()) return
+        val node = next() ?: return
+
+        node.computePoints(lookup)
+        node.computeBounds()
+
+        if (node is RuleTreeConditionNode) {
+            postLayoutPass(lookup)
+            postLayoutPass(lookup)
+            return
+        }
+
+        postLayoutPass(lookup)
     }
 
 }

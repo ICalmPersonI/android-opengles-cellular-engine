@@ -1,9 +1,7 @@
 package com.calmperson.rule_registry.rule_view
 
-import android.R
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.CornerPathEffect
 import android.graphics.Matrix
 import android.graphics.Paint
@@ -14,7 +12,6 @@ import android.graphics.Typeface
 import android.os.Bundle
 import android.text.TextPaint
 import android.util.AttributeSet
-import android.util.TypedValue
 import android.view.GestureDetector
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -22,9 +19,6 @@ import android.view.ScaleGestureDetector
 import android.view.SoundEffectConstants
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
-import androidx.annotation.AttrRes
-import androidx.annotation.ColorInt
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
@@ -37,14 +31,8 @@ import com.calmperson.rule_registry.rule_view.tree.RuleTreeColorMask
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
 import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
-import com.calmperson.rule_registry.rule_view.tree.parser.ColorProvider
-import com.calmperson.rule_registry.rule_view.tree.parser.NodeMeasurer
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleParser
-import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeDummy
-import com.calmperson.rule_registry.rule_view.tree.parser.StringProvider
-import java.util.UUID
 import kotlin.collections.forEach
 
 class RuleView @JvmOverloads constructor(
@@ -77,116 +65,23 @@ class RuleView @JvmOverloads constructor(
         typeface = Typeface.DEFAULT
     }
 
-    private val treeColorMask = RuleTreeColorMask(
-        rippleColor = Color.GRAY
-    )
+    private val stringResManager = StringResManager(context)
+    private val drawableResManager = DrawableResManager(context)
+    private val colorManager = ColorManager(context)
+
+    private val treeColorMask = RuleTreeColorMask(colorManager)
     private val treeRenderer = RuleViewRenderer(
-        context = context,
+        stringResManager = stringResManager,
+        drawableResManager = drawableResManager,
+        colorManager = colorManager,
         colorMask = treeColorMask,
         projMat = projMat,
         treePaint = treePaint,
         textPaint = textPaint
     )
 
-    private val nodeMeasurer = object : NodeMeasurer {
 
-        override fun measureWidth(dummy: RuleTreeNodeDummy): Float {
-            return when (dummy) {
-                is RuleTreeNodeDummy.RuleTreeTextNodeDummy -> textPaint.measureText(dummy.text)
-                is RuleTreeNodeDummy.RuleTreeIconNodeDummy -> nodeDefaultWidth
-            }
-        }
-
-        override fun measureHeight(dummy: RuleTreeNodeDummy): Float {
-            val fm = textPaint.getFontMetrics()
-            return fm.descent - fm.ascent
-        }
-    }
-
-    private val stringProvider = object : StringProvider {
-
-        override fun getString(resId: Int): String {
-            return resources.getString(resId)
-        }
-
-        override fun getString(resId: Int, vararg formatArgs: Any): String {
-            val mappedArgs = formatArgs.map { arg ->
-                when (arg) {
-                    is UByte -> arg.toInt()
-                    is UShort -> arg.toInt()
-                    is UInt -> arg.toLong()
-                    is ULong -> arg.toString()
-                    else -> arg
-                }
-            }.toTypedArray()
-
-            return resources.getString(resId, *mappedArgs)
-        }
-
-    }
-
-    private val colorProvider = object : ColorProvider {
-
-        private val primary = context.getColorFromAttr(com.google.android.material.R.attr.colorPrimarySurface)
-        private val secondary = context.getColorFromAttr(com.google.android.material.R.attr.colorSecondary)
-        private val tertiary = context.getColorFromAttr(com.google.android.material.R.attr.colorTertiary)
-
-        private val onPrimary = context.getColorFromAttr(com.google.android.material.R.attr.colorOnPrimarySurface)
-        private val onSecondary = context.getColorFromAttr(com.google.android.material.R.attr.colorOnSecondary)
-        private val onTertiary = context.getColorFromAttr(com.google.android.material.R.attr.colorOnTertiary)
-
-        override fun getBackgroundColor(type: RuleTreeNodeType, uuid: UUID): Int = when (type) {
-            is RootBody -> primary
-            is IconButtonNode -> primary
-            is ConditionNodeBody -> tertiary
-            is ConditionNodePrefix -> tertiary
-            is ConditionNodeThenBranchRoot -> tertiary
-            is ConditionNodeElseBranchRoot -> tertiary
-            else -> generateUuIdShadedPalette(secondary, uuid)
-        }
-
-        override fun getOnBackgroundColor(type: RuleTreeNodeType): Int = when (type) {
-            is RootBody -> onPrimary
-            is IconButtonNode -> onPrimary
-            is ConditionNodeBody -> onTertiary
-            is ConditionNodePrefix -> onTertiary
-            is ConditionNodeThenBranchRoot -> onTertiary
-            is ConditionNodeElseBranchRoot -> onTertiary
-            else -> onSecondary
-        }
-
-        private val hsl = FloatArray(3)
-        private val contrastSteps = floatArrayOf(0f, 30f, 60f, 90f, 120f)
-        private fun generateUuIdShadedPalette(baseColor: Int, uuid: UUID): Int {
-            ColorUtils.colorToHSL(baseColor, hsl)
-
-            val step = contrastSteps[
-                (uuid.hashCode().toUInt().toInt() and Int.MAX_VALUE) % contrastSteps.size
-            ]
-
-            return ColorUtils.HSLToColor(
-                floatArrayOf(
-                    (hsl[0] + step) % 360f,
-                    hsl[1],
-                    hsl[2]
-                )
-            )
-        }
-
-        @ColorInt
-        private fun Context.getColorFromAttr(@AttrRes attr: Int): Int {
-            val typedValue = TypedValue()
-            theme.resolveAttribute(attr, typedValue, true)
-            return typedValue.data
-        }
-
-    }
-
-    private val ruleParser = RuleParser(
-        stringProvider = stringProvider,
-        nodeMeasurer = nodeMeasurer,
-        colorProvider = colorProvider
-    )
+    private val ruleParser = RuleParser()
 
     private var ruleTree: RuleTree = ruleParser.parse(null)
 
@@ -277,14 +172,6 @@ class RuleView @JvmOverloads constructor(
         this.onClickListener = listener
     }
 
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-
-        val typedValue = TypedValue()
-        context.theme.resolveAttribute(R.attr.colorControlHighlight, typedValue, true)
-        treeColorMask.rippleColor = typedValue.data
-    }
-
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
 
@@ -338,7 +225,8 @@ class RuleView @JvmOverloads constructor(
                 canvas = canvas,
                 ruleTree = tree,
                 verticalGap = treeVerticalGap,
-                nodePadding = nodePadding
+                nodePadding = nodePadding,
+                defaultNodeWidth = nodeDefaultWidth
             )
         }
 
@@ -678,7 +566,9 @@ class RuleView @JvmOverloads constructor(
             nodeInfo.setBoundsInScreen(screenBounds)
             nodeInfo.setBoundsInWindow(windowBounds)
 
-            nodeInfo.contentDescription = node.text ?: ""
+            nodeInfo.contentDescription = node.contentDescriptionResId?.let { id ->
+                stringResManager.getString(id, node.contentDescriptionArgs)
+            } ?: ""
         }
 
         private val src = RectF()
@@ -691,8 +581,8 @@ class RuleView @JvmOverloads constructor(
             val node = ruleTree.lookup[instanceId] ?: return
 
             if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
-                val paddingX = node.bounds.width * 0.2f
-                val paddingY = node.bounds.height * 0.2f
+                val paddingX = width.toFloat() * 0.25f
+                val paddingY = height.toFloat() * 0.25f
 
                 src.set(
                     node.bounds.left - paddingX,

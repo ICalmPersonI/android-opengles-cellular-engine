@@ -1,6 +1,7 @@
 package com.calmperson.rule_registry.rule_view.tree.node
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import kotlin.Float
 import kotlin.math.exp
 import kotlin.math.max
@@ -10,17 +11,23 @@ import kotlin.math.min
 open class RuleTreeNode(
     val domainId: DomainId,
     val instanceId: InstanceId,
+
     val type: RuleTreeNodeType,
 
-    val width: Float,
-    val height: Float,
     val level: Float,
 
-    val backgroundColor: Int?,
-    val onBackgroundColor: Int?,
+    @get:StringRes val textResId: Int?,
+    val textArgs: Any?,
 
-    val text: String?,
+    @get:StringRes val contentDescriptionResId: Int?,
+    val contentDescriptionArgs: Any?,
+
     @get:DrawableRes val drawableResId: Int?,
+
+    val hasBackgroundColor: Boolean,
+
+    var width: Float = 0f,
+    var height: Float = 0f,
 
     var x: Float = 0f,
     var y: Float = 0f,
@@ -69,7 +76,7 @@ open class RuleTreeNode(
         override val width: Float
             get() = _right - _left
         override val height: Float
-            get() = _top - _bottom
+            get() = _bottom - _top
     }
 
     protected open val _points = MutableList(8) { _ -> 0f }
@@ -169,11 +176,15 @@ open class RuleTreeNode(
         height = height,
         level = level,
 
-        backgroundColor = backgroundColor,
-        onBackgroundColor = onBackgroundColor,
+        textResId = textResId,
+        textArgs = textArgs,
 
-        text = text,
+        contentDescriptionResId = contentDescriptionResId,
+        contentDescriptionArgs = contentDescriptionArgs,
+
         drawableResId = drawableResId,
+
+        hasBackgroundColor = hasBackgroundColor,
 
         x = x,
         y = y,

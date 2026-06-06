@@ -1,11 +1,12 @@
 package com.calmperson.rule_registry.rule_view.tree.node.group
 
+import androidx.annotation.StringRes
 import com.calmperson.resources.R
 import com.calmperson.rule_registry.rule_view.tree.node.DomainId
 import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
-import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeDummy
+import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
 
 internal class RuleTreeActionNodeGroup private constructor(
     members: List<InstanceId>,
@@ -13,155 +14,136 @@ internal class RuleTreeActionNodeGroup private constructor(
 
     class CreationResult(
         val group: RuleTreeActionNodeGroup,
-        val nodes: List<RuleTreeNodeDummy>
+        val nodes: List<RuleTreeNodeFactory>
     )
 
     companion object {
 
         fun create(
             domainId: DomainId,
-            text: String
+            @StringRes textResId: Int,
+            textArgs: Any? = null
         ): CreationResult {
             val addRightButtonMarginEndInstanceId = InstanceId.next()
-            val addRightButtonMarginEnd = RuleTreeNodeDummy.RuleTreeIconNodeDummy(
-                domainId = domainId,
-                type = Space()
-            ) { level, width, height, _, _ ->
+            val addRightButtonMarginEnd = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
                     instanceId = addRightButtonMarginEndInstanceId,
                     type = Space(),
-                    width = width,
-                    height = height,
                     level = level.toFloat(),
+                    isClickable = false,
                     isVisible = false,
                     scaleWidth = 0f,
-                    backgroundColor = null,
-                    onBackgroundColor = null,
-                    text = null,
-                    drawableResId = null
+                    textResId = null,
+                    textArgs = null,
+                    contentDescriptionResId = null,
+                    contentDescriptionArgs = null,
+                    drawableResId = null,
+                    hasBackgroundColor = false
                 )
             }
             val addRightButtonInstanceId = InstanceId.next()
-            val addRightButton = RuleTreeNodeDummy.RuleTreeIconNodeDummy(
-                domainId = domainId,
-                type = ActionNodeAddRightIconButton()
-            ) { level, width, height, backgroundColor, onBackgroundColor ->
+            val addRightButton = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
                     instanceId = addRightButtonInstanceId,
                     type = ActionNodeAddRightIconButton(),
-                    width = width,
-                    height = height,
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    backgroundColor = backgroundColor,
-                    onBackgroundColor = onBackgroundColor,
-                    text = null,
-                    drawableResId = R.drawable.plus
+                    textResId = null,
+                    textArgs = null,
+                    contentDescriptionResId = R.string.node_add_right,
+                    contentDescriptionArgs = null,
+                    drawableResId = R.drawable.plus,
+                    hasBackgroundColor = true
                 )
             }
 
             val bodyInstanceId = InstanceId.next()
-            val body = RuleTreeNodeDummy.RuleTreeTextNodeDummy(
-                domainId = domainId,
-                text = text,
-                type = ActionNodeBody()
-            ) { level, width, height, backgroundColor, onBackgroundColor ->
+            val body = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
                     instanceId = bodyInstanceId,
                     type = ActionNodeBody(),
-                    width = width,
-                    height = height,
                     level = level.toFloat(),
-                    text = text,
+                    textResId = textResId,
+                    textArgs = textArgs,
+                    contentDescriptionResId = textResId,
+                    contentDescriptionArgs = textArgs,
                     drawableResId = null,
-                    backgroundColor = backgroundColor,
-                    onBackgroundColor = onBackgroundColor
+                    hasBackgroundColor = true
                 )
             }
 
             val deleteButtonInstanceId = InstanceId.next()
-            val deleteButton = RuleTreeNodeDummy.RuleTreeIconNodeDummy(
-                domainId = domainId,
-                type = DeleteIconButton()
-            ) { level, width, height, backgroundColor, onBackgroundColor ->
+            val deleteButton = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
                     instanceId = deleteButtonInstanceId,
                     type = DeleteIconButton(),
-                    width = width,
-                    height = height,
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    backgroundColor = backgroundColor,
-                    onBackgroundColor = onBackgroundColor,
-                    text = null,
-                    drawableResId = R.drawable.trash
+                    textResId = null,
+                    textArgs = null,
+                    contentDescriptionResId = R.string.node_delete,
+                    contentDescriptionArgs = null,
+                    drawableResId = R.drawable.trash,
+                    hasBackgroundColor = true
                 )
             }
             val editButtonInstanceId = InstanceId.next()
-            val editButton = RuleTreeNodeDummy.RuleTreeIconNodeDummy(
-                domainId = domainId,
-                type = EditIconButton()
-            ) { level, width, height, backgroundColor, onBackgroundColor ->
+            val editButton = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
                     instanceId = editButtonInstanceId,
                     type = EditIconButton(),
-                    width = width,
-                    height = height,
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    backgroundColor = backgroundColor,
-                    onBackgroundColor = onBackgroundColor,
-                    text = null,
-                    drawableResId = R.drawable.pencil
+                    textResId = null,
+                    textArgs = null,
+                    contentDescriptionResId = R.string.node_replace,
+                    contentDescriptionArgs = null,
+                    drawableResId = R.drawable.pencil,
+                    hasBackgroundColor = true
                 )
             }
 
             val addLeftButtonInstanceId = InstanceId.next()
-            val addLeftButton = RuleTreeNodeDummy.RuleTreeIconNodeDummy(
-                domainId = domainId,
-                type = ActionNodeAddLeftIconButton()
-            ) { level, width, height, backgroundColor, onBackgroundColor ->
+            val addLeftButton = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
                     instanceId = addLeftButtonInstanceId,
                     type = ActionNodeAddLeftIconButton(),
-                    width = width,
-                    height = height,
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    backgroundColor = backgroundColor,
-                    onBackgroundColor = onBackgroundColor,
-                    text = null,
-                    drawableResId = R.drawable.plus
+                    textResId = null,
+                    textArgs = null,
+                    contentDescriptionResId = R.string.node_add_left,
+                    contentDescriptionArgs = null,
+                    drawableResId = R.drawable.plus,
+                    hasBackgroundColor = true
                 )
             }
             val addLeftButtonMarginStartInstanceId = InstanceId.next()
-            val addLeftButtonMarginStart = RuleTreeNodeDummy.RuleTreeIconNodeDummy(
-                domainId = domainId,
-                type = Space()
-            ) { level, width, height, _, _ ->
+            val addLeftButtonMarginStart = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
                     instanceId = addLeftButtonMarginStartInstanceId,
                     type = Space(),
-                    width = width,
-                    height = height,
                     level = level.toFloat(),
+                    isClickable = false,
                     isVisible = false,
                     scaleWidth = 0f,
-                    backgroundColor = null,
-                    onBackgroundColor = null,
-                    text = null,
-                    drawableResId = null
+                    textResId = null,
+                    textArgs = null,
+                    contentDescriptionResId = null,
+                    contentDescriptionArgs = null,
+                    drawableResId = null,
+                    hasBackgroundColor = false
                 )
             }
 

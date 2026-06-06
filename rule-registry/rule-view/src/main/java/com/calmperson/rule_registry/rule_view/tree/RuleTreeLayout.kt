@@ -37,27 +37,25 @@ internal object RuleTreeLayout {
         points.add(node.x); points.add(node.y + node.scaledHeight)
     }
 
-    fun Iterator<RuleTreeNode?>.layoutTree(xOffset: Float, verticalGap: Float, nodePadding: Float) {
+    fun Iterator<RuleTreeNode?>.layoutTree(xOffset: Float, verticalGap: Float) {
         if (!hasNext()) return
         val node = next() ?: return
 
         if (!node.isVisible) {
-            layoutTree(xOffset, verticalGap, nodePadding)
+            layoutTree(xOffset, verticalGap)
             return
         }
-
-        node.padding = nodePadding
 
         node.x = xOffset
         node.y = (verticalGap + node.scaledHeight) * node.scaledLevel
 
         if (node is RuleTreeConditionNode) {
-            layoutTree(xOffset + node.scaledWidth, verticalGap, nodePadding)
-            layoutTree(xOffset + node.scaledWidth, verticalGap, nodePadding)
+            layoutTree(xOffset + node.scaledWidth, verticalGap)
+            layoutTree(xOffset + node.scaledWidth, verticalGap)
             return
         }
 
-        layoutTree(xOffset + node.scaledWidth, verticalGap, nodePadding)
+        layoutTree(xOffset + node.scaledWidth, verticalGap)
     }
 
 }

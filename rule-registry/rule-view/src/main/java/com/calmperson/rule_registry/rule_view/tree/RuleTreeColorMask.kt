@@ -12,19 +12,19 @@ import android.graphics.PorterDuffColorFilter
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Shader
-import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withMatrix
+import com.calmperson.rule_registry.rule_view.ColorManager
 import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import kotlin.math.max
 
 internal class RuleTreeColorMask(
-    @field:ColorInt var rippleColor: Int
+    private val colorManager: ColorManager
 ) {
 
     private val projMat = Matrix()
@@ -88,14 +88,14 @@ internal class RuleTreeColorMask(
         if (!hasNext()) return
         val node = next() ?: return
 
-        if (node.type is RuleTreeNodeType.Space) {
+        if (!node.hasBackgroundColor) {
             buildColorBitmask(nodes, canvas)
             return
         }
 
-        val backgroundColor = node.backgroundColor
+        val backgroundColor = colorManager.getBackgroundColor(node.type, node.domainId.value)
 
-        if (!node.isVisible || backgroundColor == null) {
+        if (!node.isVisible) {
             buildColorBitmask(nodes, canvas)
             return
         }
@@ -107,7 +107,7 @@ internal class RuleTreeColorMask(
         )
 
         when (node.type) {
-            is RuleTreeNodeType.IconNode -> {
+            is IconNode -> {
                 val r = node.scaledHeight / 2f
                 val radii = floatArrayOf(
                     0f, 0f, // Top-left corner (x-radius, y-radius)
@@ -118,11 +118,11 @@ internal class RuleTreeColorMask(
 
                 path.reset()
                 when (node.type) {
-                    is RuleTreeNodeType.AddRightIconButton -> {
+                    is AddRightIconButton -> {
                         radii[2] = r; radii[3] = r; radii[4] = r; radii[5] = r
                     }
 
-                    is RuleTreeNodeType.AddLeftIconButton -> {
+                    is AddLeftIconButton -> {
                         radii[0] = r; radii[1] = r; radii[6] = r; radii[7] = r
                     }
 
@@ -176,7 +176,7 @@ internal class RuleTreeColorMask(
 
     private fun RuleTreeNode.drawRippleEffect() {
         rectFPaint.colorFilter = null
-        rectFPaint.color = rippleColor
+        rectFPaint.color = colorManager.rippleColor
 
         val radius = max(rectF.width(), rectF.height()) * rippleProgress
         canvas?.drawCircle(

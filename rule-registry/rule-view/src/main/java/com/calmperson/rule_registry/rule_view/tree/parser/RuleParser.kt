@@ -17,7 +17,6 @@ import com.calmperson.rule.SumNeighbors
 import com.calmperson.rule.WithSelf
 import com.calmperson.rule.Xor
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_registry.rule_view.tree.node.DomainId
 import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
@@ -28,17 +27,12 @@ import com.calmperson.rule_registry.rule_view.tree.node.group.RuleTreeRootNodeGr
 import java.util.UUID
 import kotlin.collections.set
 
-internal class RuleParser(
-    private val nodeMeasurer: NodeMeasurer,
-    private val stringProvider: StringProvider,
-    private val colorProvider: ColorProvider,
-) {
+internal class RuleParser {
 
     companion object {
         val ROOT_DOMAIN_ID = DomainId(UUID.randomUUID())
     }
 
-    private val dummyTree = mutableListOf<RuleTreeNodeDummy?>()
     private val occupiedLevels = hashSetOf<Int>()
 
 
@@ -48,31 +42,30 @@ internal class RuleParser(
 
 
     fun parse(rule: Rule?): RuleTree {
-        dummyTree.clear()
         occupiedLevels.clear()
 
         tree.clear()
         lookup.clear()
         groups.clear()
 
-        val creationResult = RuleTreeRootNodeGroup.create(
+        val result = RuleTreeRootNodeGroup.create(
             domainId = ROOT_DOMAIN_ID,
-            bodyText = stringProvider.getString(R.string.begin_root)
+            textResId = R.string.begin_root
         )
 
-        dummyTree.addAll(creationResult.nodes)
-        groups[ROOT_DOMAIN_ID] = creationResult.group
+        groups[ROOT_DOMAIN_ID] = result.group
+        result.nodes.createAll(0)
 
-        rule?.root.parse()
-
-        dummyTree.iterator().buildTree(0)
+        rule?.root.parse(0)
 
         return RuleTree(tree.toList(), lookup.toMap(), groups.toMap())
     }
 
-    private fun Node?.parse() {
+    private fun Node?.parse(level: Int) {
+        occupiedLevels.add(level)
+
         if (this == null) {
-            dummyTree.add(null)
+            tree.add(null)
             return
         }
 
@@ -80,109 +73,79 @@ internal class RuleParser(
 
         when (this) {
 
-            is IsIn -> {
-                val result = RuleTreeConditionNodeGroup.create(
-                    domainId = domainId,
-                    prefixText = stringProvider.getString(R.string.begin_condition_node),
-                    conditionText = stringProvider.getString(R.string.cond_is_in, args.joinToString()),
-                    thenBranchText = stringProvider.getString(R.string.then_branch),
-                    elseBranchText = stringProvider.getString(R.string.else_branch)
-                )
-
-                groups[domainId] = result.group
-
-                dummyTree.addAll(result.then)
-                thenBranch.parse()
-
-                dummyTree.addAll(result.`else`)
-                elseBranch.parse()
-            }
-
-            is Equals -> {
-                val result = RuleTreeConditionNodeGroup.create(
-                    domainId = domainId,
-                    prefixText = stringProvider.getString(R.string.begin_condition_node),
-                    conditionText = stringProvider.getString(R.string.cond_equals, arg),
-                    thenBranchText = stringProvider.getString(R.string.then_branch),
-                    elseBranchText = stringProvider.getString(R.string.else_branch)
-                )
-
-                groups[domainId] = result.group
-
-                dummyTree.addAll(result.then)
-                thenBranch.parse()
-
-                dummyTree.addAll(result.`else`)
-                elseBranch.parse()
-            }
-
             is Node.Action -> {
                 val result = RuleTreeActionNodeGroup.create(
                     domainId = domainId,
-                    text = when (this) {
-                        is WithSelf -> stringProvider.getString(R.string.op_with_self)
-                        is CountNeighbors -> stringProvider.getString(R.string.op_count_neighbors)
-                        is SumNeighbors -> stringProvider.getString(R.string.op_sum_neighbors)
-                        is PlusSelf -> stringProvider.getString(R.string.op_plus_self)
-                        is Returns -> stringProvider.getString(R.string.op_returns, arg)
-                        is And -> stringProvider.getString(R.string.op_and, arg)
-                        is Or -> stringProvider.getString(R.string.op_or, arg)
-                        is Xor -> stringProvider.getString(R.string.op_xor, arg)
-                        is Shr -> stringProvider.getString(R.string.op_shr, arg)
-                        is Shl -> stringProvider.getString(R.string.op_shl, arg)
-                        is Not -> stringProvider.getString(R.string.op_not)
+                    textResId = when (this) {
+                        is WithSelf -> R.string.op_with_self
+                        is CountNeighbors -> R.string.op_count_neighbors
+                        is SumNeighbors -> R.string.op_sum_neighbors
+                        is PlusSelf -> R.string.op_plus_self
+                        is Returns -> R.string.op_returns
+                        is And -> R.string.op_and
+                        is Or -> R.string.op_or
+                        is Xor -> R.string.op_xor
+                        is Shr -> R.string.op_shr
+                        is Shl -> R.string.op_shl
+                        is Not -> R.string.op_not
+                    },
+                    textArgs = when (this) {
+                        is Returns -> arg
+                        is And -> arg
+                        is Or -> arg
+                        is Xor -> arg
+                        is Shr -> arg
+                        is Shl -> arg
+                        else -> null
                     }
                 )
 
                 groups[domainId] = result.group
 
-                dummyTree.addAll(result.nodes)
-                this.next.parse()
+                result.nodes.createAll(level)
+                this.next.parse(level)
+            }
+
+            is Node.Condition -> {
+                val result = RuleTreeConditionNodeGroup.create(
+                    domainId = domainId,
+                    conditionResId = when(this) {
+                        is Equals -> R.string.cond_equals
+                        is IsIn -> R.string.cond_is_in
+                    },
+                    conditionArgs = when (this) {
+                        is Equals -> arg
+                        is IsIn -> args.joinToString()
+                    }
+                )
+
+                groups[domainId] = result.group
+
+                result.then.createAll(level)
+                thenBranch.parse(level)
+
+                val nextLevel = nextLevel(level)
+                result.`else`.createAll(nextLevel)
+                elseBranch.parse(nextLevel)
             }
 
         }
 
     }
 
-    private fun Iterator<RuleTreeNodeDummy?>.buildTree(level: Int) {
-        occupiedLevels.add(level)
-
-        if (!hasNext()) {
-            tree.add(null)
-            return
-        }
-
-        val dummy = next()
-
-        if (dummy == null) {
-            tree.add(null)
-            return
-        }
-
-        val node = dummy.factory.create(
-            level = level,
-            width = nodeMeasurer.measureWidth(dummy),
-            height = nodeMeasurer.measureHeight(dummy),
-            backgroundColor = colorProvider.getBackgroundColor(dummy.type, dummy.domainId.value),
-            onBackgroundColor = colorProvider.getOnBackgroundColor(dummy.type),
-        )
-
+    private fun List<RuleTreeNodeFactory>.createAll(level: Int) = map { factory ->
+        factory.create(level)
+    }.forEach { node ->
         tree.add(node)
         lookup[node.instanceId] = node
+    }
 
-        if (node is RuleTreeConditionNode) {
-            buildTree(level)
-
-            var nextLevel = level + 1
-            while (occupiedLevels.contains(nextLevel)) {
-                nextLevel++
-            }
-
-            buildTree(nextLevel)
-            return
+    private fun nextLevel(level: Int): Int {
+        var nextLevel = level + 1
+        while (occupiedLevels.contains(nextLevel)) {
+            nextLevel++
         }
-
-        buildTree(level)
+        return nextLevel
     }
 
 }

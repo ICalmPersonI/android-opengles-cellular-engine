@@ -1,19 +1,24 @@
 package com.calmperson.rule_registry.rule_view.tree.node
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+
 internal class RuleTreeConditionNode(
     domainId: DomainId,
     instanceId: InstanceId,
     type: RuleTreeNodeType,
 
-    width: Float,
-    height: Float,
     level: Float,
 
-    backgroundColor: Int?,
-    onBackgroundColor: Int?,
+    @StringRes textRedId: Int?,
+    textArgs: Any?,
 
-    text: String?,
-    drawableResId: Int?,
+    @StringRes contentDescriptionResId: Int?,
+    contentDescriptionArgs: Any?,
+
+    @DrawableRes drawableResId: Int?,
+
+    hasBackgroundColor: Boolean = true,
 
     x: Float = 0f,
     y: Float = 0f,
@@ -41,15 +46,17 @@ internal class RuleTreeConditionNode(
     domainId = domainId,
     instanceId = instanceId,
     type = type,
-    width = width,
-    height = height,
     level = level,
 
-    backgroundColor = backgroundColor,
-    onBackgroundColor = onBackgroundColor,
+    textResId = textRedId,
+    textArgs = textArgs,
 
-    text = text,
+    contentDescriptionResId = contentDescriptionResId,
+    contentDescriptionArgs = contentDescriptionArgs,
+
     drawableResId = drawableResId,
+
+    hasBackgroundColor = hasBackgroundColor,
 
     x = x,
     y = y,
@@ -122,14 +129,14 @@ internal class RuleTreeConditionNode(
         instanceId = instanceId,
         type = type,
 
-        width = width,
-        height = height,
         level = level,
 
-        backgroundColor = backgroundColor,
-        onBackgroundColor = onBackgroundColor,
+        textRedId = textResId,
+        textArgs = textArgs,
 
-        text = text,
+        contentDescriptionResId = contentDescriptionResId,
+        contentDescriptionArgs = contentDescriptionArgs,
+
         drawableResId = drawableResId,
 
         x = x,

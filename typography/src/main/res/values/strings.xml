@@ -74,4 +74,9 @@
 
     <string name="op_unknown">null</string>
 
+    <string name="node_add_left">Add left child</string>
+    <string name="node_replace">Replace node</string>
+    <string name="node_delete">Remove node</string>
+    <string name="node_add_right">Add right child</string>
+
 </resources>
