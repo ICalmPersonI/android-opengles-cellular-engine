@@ -1,5 +1,6 @@
 package com.calmperson.rule_registry.rule_view.tree.parser
 
+import android.content.Context
 import com.calmperson.resources.R
 import com.calmperson.rule.And
 import com.calmperson.rule.CountNeighbors
@@ -16,16 +17,16 @@ import com.calmperson.rule.Shr
 import com.calmperson.rule.SumNeighbors
 import com.calmperson.rule.WithSelf
 import com.calmperson.rule.Xor
+import com.calmperson.rule_registry.rule_view.res_managers.DrawableResCache
+import com.calmperson.rule_registry.rule_view.res_managers.StringResCache
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.node.DomainId
 import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
-import com.calmperson.rule_registry.rule_view.tree.node.group.RuleTreeActionNodeGroup
-import com.calmperson.rule_registry.rule_view.tree.node.group.RuleTreeConditionNodeGroup
-import com.calmperson.rule_registry.rule_view.tree.node.group.RuleTreeNodeGroup
-import com.calmperson.rule_registry.rule_view.tree.node.group.RuleTreeRootNodeGroup
+import com.calmperson.rule_registry.rule_view.tree.node.group.RuleTreeActionNodeAssembler
+import com.calmperson.rule_registry.rule_view.tree.node.group.RuleTreeConditionNodeGroupAssembler
+import com.calmperson.rule_registry.rule_view.tree.node.group.RuleTreeRootNodeGroupAssembler
 import java.util.UUID
-import kotlin.collections.set
 
 internal class RuleParser {
 
@@ -35,30 +36,31 @@ internal class RuleParser {
 
     private val occupiedLevels = hashSetOf<Int>()
 
-
     private val tree = mutableListOf<RuleTreeNode?>()
-    private val lookup = hashMapOf<InstanceId, RuleTreeNode>()
-    private val groups = hashMapOf<DomainId, RuleTreeNodeGroup>()
 
-
-    fun parse(rule: Rule?): RuleTree {
+    fun parse(rule: Rule?, context: Context): RuleTree {
         occupiedLevels.clear()
-
         tree.clear()
-        lookup.clear()
-        groups.clear()
+        InstanceId.reset()
 
-        val result = RuleTreeRootNodeGroup.create(
+        val group = RuleTreeRootNodeGroupAssembler.assemble(
             domainId = ROOT_DOMAIN_ID,
             textResId = R.string.begin_root
         )
-
-        groups[ROOT_DOMAIN_ID] = result.group
-        result.nodes.createAll(0)
+        group.nodes.createAll(0)
 
         rule?.root.parse(0)
 
-        return RuleTree(tree.toList(), lookup.toMap(), groups.toMap())
+        val nodes = tree.filterNotNull().sortedBy { it.instanceId.value }
+        val groups = nodes.groupBy { it.domainId }
+
+        return RuleTree(
+            tree = tree.toList(),
+            nodes = nodes,
+            groups = groups,
+            drawableResCache = DrawableResCache(context, nodes.size),
+            stringResCache = StringResCache(context, nodes.size)
+        )
     }
 
     private fun Node?.parse(level: Int) {
@@ -74,7 +76,7 @@ internal class RuleParser {
         when (this) {
 
             is Node.Action -> {
-                val result = RuleTreeActionNodeGroup.create(
+                val group = RuleTreeActionNodeAssembler.assemble(
                     domainId = domainId,
                     textResId = when (this) {
                         is WithSelf -> R.string.op_with_self
@@ -100,14 +102,13 @@ internal class RuleParser {
                     }
                 )
 
-                groups[domainId] = result.group
 
-                result.nodes.createAll(level)
+                group.nodes.createAll(level)
                 this.next.parse(level)
             }
 
             is Node.Condition -> {
-                val result = RuleTreeConditionNodeGroup.create(
+                val group = RuleTreeConditionNodeGroupAssembler.assemble(
                     domainId = domainId,
                     conditionResId = when(this) {
                         is Equals -> R.string.cond_equals
@@ -119,13 +120,11 @@ internal class RuleParser {
                     }
                 )
 
-                groups[domainId] = result.group
-
-                result.then.createAll(level)
+                group.then.createAll(level)
                 thenBranch.parse(level)
 
                 val nextLevel = nextLevel(level)
-                result.`else`.createAll(nextLevel)
+                group.`else`.createAll(nextLevel)
                 elseBranch.parse(nextLevel)
             }
 
@@ -133,11 +132,11 @@ internal class RuleParser {
 
     }
 
-    private fun List<RuleTreeNodeFactory>.createAll(level: Int) = map { factory ->
-        factory.create(level)
-    }.forEach { node ->
-        tree.add(node)
-        lookup[node.instanceId] = node
+    private fun List<RuleTreeNodeFactory>.createAll(level: Int) {
+        for (factory in this) {
+            val node = factory.create(level)
+            tree.add(node)
+        }
     }
 
     private fun nextLevel(level: Int): Int {

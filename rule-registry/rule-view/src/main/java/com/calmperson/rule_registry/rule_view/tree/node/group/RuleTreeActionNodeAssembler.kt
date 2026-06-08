@@ -8,22 +8,19 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
 
-internal class RuleTreeActionNodeGroup private constructor(
-    members: List<InstanceId>,
-) : RuleTreeNodeGroup(members) {
+internal class RuleTreeActionNodeAssembler {
 
-    class CreationResult(
-        val group: RuleTreeActionNodeGroup,
+    class Group(
         val nodes: List<RuleTreeNodeFactory>
     )
 
     companion object {
 
-        fun create(
+        fun assemble(
             domainId: DomainId,
             @StringRes textResId: Int,
             textArgs: Any? = null
-        ): CreationResult {
+        ): Group {
             val addRightButtonMarginEndInstanceId = InstanceId.next()
             val addRightButtonMarginEnd = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
@@ -34,11 +31,6 @@ internal class RuleTreeActionNodeGroup private constructor(
                     isClickable = false,
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
-                    contentDescriptionResId = null,
-                    contentDescriptionArgs = null,
-                    drawableResId = null,
                     hasBackgroundColor = false
                 )
             }
@@ -51,10 +43,7 @@ internal class RuleTreeActionNodeGroup private constructor(
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
                     contentDescriptionResId = R.string.node_add_right,
-                    contentDescriptionArgs = null,
                     drawableResId = R.drawable.plus,
                     hasBackgroundColor = true
                 )
@@ -71,7 +60,6 @@ internal class RuleTreeActionNodeGroup private constructor(
                     textArgs = textArgs,
                     contentDescriptionResId = textResId,
                     contentDescriptionArgs = textArgs,
-                    drawableResId = null,
                     hasBackgroundColor = true
                 )
             }
@@ -85,10 +73,7 @@ internal class RuleTreeActionNodeGroup private constructor(
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
                     contentDescriptionResId = R.string.node_delete,
-                    contentDescriptionArgs = null,
                     drawableResId = R.drawable.trash,
                     hasBackgroundColor = true
                 )
@@ -102,10 +87,7 @@ internal class RuleTreeActionNodeGroup private constructor(
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
                     contentDescriptionResId = R.string.node_replace,
-                    contentDescriptionArgs = null,
                     drawableResId = R.drawable.pencil,
                     hasBackgroundColor = true
                 )
@@ -120,10 +102,7 @@ internal class RuleTreeActionNodeGroup private constructor(
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
                     contentDescriptionResId = R.string.node_add_left,
-                    contentDescriptionArgs = null,
                     drawableResId = R.drawable.plus,
                     hasBackgroundColor = true
                 )
@@ -138,26 +117,11 @@ internal class RuleTreeActionNodeGroup private constructor(
                     isClickable = false,
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
-                    contentDescriptionResId = null,
-                    contentDescriptionArgs = null,
-                    drawableResId = null,
                     hasBackgroundColor = false
                 )
             }
 
-            val group = RuleTreeActionNodeGroup(
-                members = listOf(
-                    addLeftButtonMarginStartInstanceId, addLeftButtonInstanceId,
-                    deleteButtonInstanceId, editButtonInstanceId,
-                    bodyInstanceId,
-                    addRightButtonInstanceId, addRightButtonMarginEndInstanceId
-                )
-            )
-
-            return CreationResult(
-                group = group,
+            return Group(
                 nodes = listOf(
                     addLeftButtonMarginStart, addLeftButton,
                     editButton, deleteButton,
@@ -167,10 +131,5 @@ internal class RuleTreeActionNodeGroup private constructor(
             )
         }
     }
-
-    override fun copy(): RuleTreeNodeGroup {
-        return RuleTreeActionNodeGroup(members.toList())
-    }
-
 
 }

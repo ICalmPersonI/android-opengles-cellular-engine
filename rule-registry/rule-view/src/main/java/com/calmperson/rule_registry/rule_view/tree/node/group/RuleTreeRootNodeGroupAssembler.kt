@@ -9,22 +9,19 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
 
 
-internal class RuleTreeRootNodeGroup private constructor(
-    members: List<InstanceId>,
-) : RuleTreeNodeGroup(members) {
+internal class RuleTreeRootNodeGroupAssembler {
 
-    class CreationResult(
-        val group: RuleTreeRootNodeGroup,
+    class Group(
         val nodes: List<RuleTreeNodeFactory>
     )
 
     companion object {
 
-        fun create(
+        fun assemble(
             domainId: DomainId,
             @StringRes textResId: Int,
             textArgs: Any? = null
-        ): CreationResult {
+        ): Group {
             val addRightButtonMarginEndInstanceId = InstanceId.next()
             val addRightButtonMarginEnd = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
@@ -35,11 +32,6 @@ internal class RuleTreeRootNodeGroup private constructor(
                     isClickable = false,
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
-                    contentDescriptionResId = null,
-                    contentDescriptionArgs = null,
-                    drawableResId = null,
                     hasBackgroundColor = false
                 )
             }
@@ -53,10 +45,7 @@ internal class RuleTreeRootNodeGroup private constructor(
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
                     contentDescriptionResId = R.string.node_add_right,
-                    contentDescriptionArgs = null,
                     drawableResId = R.drawable.plus,
                     hasBackgroundColor = true
                 )
@@ -74,28 +63,14 @@ internal class RuleTreeRootNodeGroup private constructor(
                     textArgs = textArgs,
                     contentDescriptionResId = textResId,
                     contentDescriptionArgs = textArgs,
-                    drawableResId = null,
                     hasBackgroundColor = true
                 )
             }
 
-            val group = RuleTreeRootNodeGroup(
-                members = listOf(
-                    bodyInstanceId,
-                    addRightButtonInstanceId,
-                    addRightButtonMarginEndInstanceId
-                )
-            )
-
-            return CreationResult(
-                group = group,
+            return Group(
                 nodes = listOf(body, addRightButton, addRightButtonMarginEnd)
             )
         }
-    }
-
-    override fun copy(): RuleTreeNodeGroup {
-        return RuleTreeRootNodeGroup(members.toList())
     }
 
 }

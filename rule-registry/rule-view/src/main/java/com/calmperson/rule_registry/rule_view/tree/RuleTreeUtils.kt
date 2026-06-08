@@ -26,7 +26,7 @@ internal object RuleTreeUtils {
      * @param points Flat array of coordinates in [x0, y0, x1, y1, ...] format.
      * @return True if the point is contained within the polygon.
      */
-    fun isPointInPolygon(x: Float, y: Float, points: List<Float>): Boolean {
+    fun isPointInPolygon(x: Float, y: Float, points: FloatArray): Boolean {
         var intersectCount = 0
         val count = points.size / 2
         for (i in 0 until count) {

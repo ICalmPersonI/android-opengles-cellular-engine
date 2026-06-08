@@ -1,4 +1,4 @@
-package com.calmperson.rule_registry.rule_view
+package com.calmperson.rule_registry.rule_view.res_managers
 
 import android.content.Context
 import android.util.TypedValue
@@ -12,17 +12,18 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.Conditi
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ConditionNodeThenBranchRoot
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.IconButtonNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.RootBody
+import com.google.android.material.R
 import java.util.UUID
 
 class ColorManager(context: Context) {
 
-    private val primary = context.getColorFromAttr(com.google.android.material.R.attr.colorPrimarySurface)
-    private val secondary = context.getColorFromAttr(com.google.android.material.R.attr.colorSecondary)
-    private val tertiary = context.getColorFromAttr(com.google.android.material.R.attr.colorTertiary)
+    private val primary = context.getColorFromAttr(R.attr.colorPrimarySurface)
+    private val secondary = context.getColorFromAttr(R.attr.colorSecondary)
+    private val tertiary = context.getColorFromAttr(R.attr.colorTertiary)
 
-    private val onPrimary = context.getColorFromAttr(com.google.android.material.R.attr.colorOnPrimarySurface)
-    private val onSecondary = context.getColorFromAttr(com.google.android.material.R.attr.colorOnSecondary)
-    private val onTertiary = context.getColorFromAttr(com.google.android.material.R.attr.colorOnTertiary)
+    private val onPrimary = context.getColorFromAttr(R.attr.colorOnPrimarySurface)
+    private val onSecondary = context.getColorFromAttr(R.attr.colorOnSecondary)
+    private val onTertiary = context.getColorFromAttr(R.attr.colorOnTertiary)
 
     val rippleColor = context.getColorFromAttr(android.R.attr.colorControlHighlight)
 
@@ -51,9 +52,7 @@ class ColorManager(context: Context) {
     private fun generateUuIdShadedPalette(baseColor: Int, uuid: UUID): Int {
         ColorUtils.colorToHSL(baseColor, hsl)
 
-        val step = contrastSteps[
-            (uuid.hashCode().toUInt().toInt() and Int.MAX_VALUE) % contrastSteps.size
-        ]
+        val step = contrastSteps[(uuid.hashCode().toUInt().toInt() and Int.MAX_VALUE) % contrastSteps.size]
 
         return ColorUtils.HSLToColor(
             floatArrayOf(

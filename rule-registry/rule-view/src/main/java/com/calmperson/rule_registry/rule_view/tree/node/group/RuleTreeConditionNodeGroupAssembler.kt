@@ -9,23 +9,20 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
 
-internal class RuleTreeConditionNodeGroup private constructor(
-    members: List<InstanceId>,
-) : RuleTreeNodeGroup(members) {
+internal class RuleTreeConditionNodeGroupAssembler {
 
-    class CreationResult(
-        val group: RuleTreeConditionNodeGroup,
+    class Group(
         val then: List<RuleTreeNodeFactory>,
         val `else`: List<RuleTreeNodeFactory>,
     )
 
     companion object {
 
-        fun create(
+        fun assemble(
             domainId: DomainId,
             @StringRes conditionResId: Int,
             conditionArgs: Any? = null
-        ): CreationResult {
+        ): Group {
             val thenBranchAddRightButtonMarginEndInstanceId = InstanceId.next()
             val thenBranchAddRightButtonMarginEnd = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
@@ -36,11 +33,6 @@ internal class RuleTreeConditionNodeGroup private constructor(
                     isClickable = false,
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
-                    contentDescriptionResId = null,
-                    contentDescriptionArgs = null,
-                    drawableResId = null,
                     hasBackgroundColor = false
                 )
             }
@@ -53,10 +45,7 @@ internal class RuleTreeConditionNodeGroup private constructor(
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
                     contentDescriptionResId = R.string.node_add_right,
-                    contentDescriptionArgs = null,
                     drawableResId = R.drawable.plus,
                     hasBackgroundColor = true
                 )
@@ -71,10 +60,7 @@ internal class RuleTreeConditionNodeGroup private constructor(
                     level = level.toFloat(),
                     isClickable = false,
                     textResId = R.string.then_branch,
-                    textArgs = null,
                     contentDescriptionResId = R.string.then_branch,
-                    contentDescriptionArgs = null,
-                    drawableResId = null,
                     hasBackgroundColor = false
                 )
             }
@@ -89,11 +75,6 @@ internal class RuleTreeConditionNodeGroup private constructor(
                     isClickable = false,
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
-                    contentDescriptionResId = null,
-                    contentDescriptionArgs = null,
-                    drawableResId = null,
                     hasBackgroundColor = false
                 )
             }
@@ -106,10 +87,7 @@ internal class RuleTreeConditionNodeGroup private constructor(
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
                     contentDescriptionResId = R.string.node_add_right,
-                    contentDescriptionArgs = null,
                     drawableResId = R.drawable.plus,
                     hasBackgroundColor = true
                 )
@@ -124,10 +102,7 @@ internal class RuleTreeConditionNodeGroup private constructor(
                     level = level.toFloat(),
                     isClickable = false,
                     textResId = R.string.else_branch,
-                    textArgs = null,
                     contentDescriptionResId = R.string.else_branch,
-                    contentDescriptionArgs = null,
-                    drawableResId = null,
                     hasBackgroundColor = false
                 )
             }
@@ -141,10 +116,7 @@ internal class RuleTreeConditionNodeGroup private constructor(
                     level = level.toFloat(),
                     isClickable = false,
                     textResId = R.string.begin_condition_node,
-                    textArgs = null,
                     contentDescriptionResId = R.string.begin_condition_node,
-                    contentDescriptionArgs = null,
-                    drawableResId = null,
                     hasBackgroundColor = false
                 )
             }
@@ -158,10 +130,7 @@ internal class RuleTreeConditionNodeGroup private constructor(
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
                     contentDescriptionResId = R.string.node_delete,
-                    contentDescriptionArgs = null,
                     drawableResId = R.drawable.trash,
                     hasBackgroundColor = true
                 )
@@ -175,10 +144,7 @@ internal class RuleTreeConditionNodeGroup private constructor(
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
                     contentDescriptionResId = R.string.node_replace,
-                    contentDescriptionArgs = null,
                     drawableResId = R.drawable.pencil,
                     hasBackgroundColor = true
                 )
@@ -193,10 +159,7 @@ internal class RuleTreeConditionNodeGroup private constructor(
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
-                    textArgs = null,
                     contentDescriptionResId = R.string.node_add_left,
-                    contentDescriptionArgs = null,
                     drawableResId = R.drawable.plus,
                     hasBackgroundColor = true
                 )
@@ -211,11 +174,8 @@ internal class RuleTreeConditionNodeGroup private constructor(
                     isClickable = false,
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = null,
                     textArgs = null,
-                    contentDescriptionResId = null,
                     contentDescriptionArgs = null,
-                    drawableResId = null,
                     hasBackgroundColor = false
                 )
             }
@@ -231,7 +191,6 @@ internal class RuleTreeConditionNodeGroup private constructor(
                     textArgs = conditionArgs,
                     contentDescriptionResId = conditionResId,
                     contentDescriptionArgs = conditionArgs,
-                    drawableResId = null,
 
                     prefixId = prefixInstanceId,
                     thenBranchRootId = thenBranchRootInstanceId,
@@ -239,20 +198,7 @@ internal class RuleTreeConditionNodeGroup private constructor(
                 )
             }
 
-
-            val group = RuleTreeConditionNodeGroup(
-                members = listOf(
-                    addLeftButtonMarginStartInstanceId, addLeftButtonInstanceId,
-                    editButtonInstanceId, deleteButtonInstanceId,
-                    prefixInstanceId, conditionInstanceId,
-                    thenBranchRootInstanceId, thenBranchAddRightButtonInstanceId, thenBranchAddRightButtonMarginEndInstanceId,
-                    elseBranchRootInstanceId, elseBranchAddRightButtonInstanceId, elseBranchAddRightButtonMarginEndInstanceId
-                )
-            )
-
-
-            return CreationResult(
-                group = group,
+            return Group(
                 then = listOf(
                     addLeftButtonMarginStart, addLeftButton,
                     editButton, deleteButton,
@@ -261,13 +207,9 @@ internal class RuleTreeConditionNodeGroup private constructor(
                 ),
                 `else` = listOf(
                     elseBranchRoot, elseBranchAddRightButton, elseBranchAddRightButtonMarginEnd
-                ),
+                )
             )
         }
-    }
-
-    override fun copy(): RuleTreeNodeGroup {
-        return RuleTreeConditionNodeGroup(members.toList())
     }
 
 }

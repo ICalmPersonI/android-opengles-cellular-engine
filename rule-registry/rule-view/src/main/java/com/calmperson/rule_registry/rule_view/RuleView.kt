@@ -22,15 +22,17 @@ import android.view.accessibility.AccessibilityEvent
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
+import com.calmperson.animation_transition_manager.Action
 import com.calmperson.animation_transition_manager.AnimationTransitionExecutor
 import com.calmperson.animation_transition_manager.buildTransition
 import com.calmperson.rule.Rule
+import com.calmperson.rule_registry.rule_view.res_managers.ColorManager
 import kotlin.math.roundToInt
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeColorMask
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
-import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleParser
 import kotlin.collections.forEach
@@ -65,14 +67,12 @@ class RuleView @JvmOverloads constructor(
         typeface = Typeface.DEFAULT
     }
 
-    private val stringResManager = StringResManager(context)
-    private val drawableResManager = DrawableResManager(context)
     private val colorManager = ColorManager(context)
+
+    private val nodeMeasurer = NodeMeasurer(textPaint)
 
     private val treeColorMask = RuleTreeColorMask(colorManager)
     private val treeRenderer = RuleViewRenderer(
-        stringResManager = stringResManager,
-        drawableResManager = drawableResManager,
         colorManager = colorManager,
         colorMask = treeColorMask,
         projMat = projMat,
@@ -80,10 +80,12 @@ class RuleView @JvmOverloads constructor(
         textPaint = textPaint
     )
 
-
     private val ruleParser = RuleParser()
 
-    private var ruleTree: RuleTree = ruleParser.parse(null)
+    private var ruleTree: RuleTree = ruleParser.parse(null, context).apply {
+        val nodeHeight = textPaint.fontMetrics.descent - textPaint.fontMetrics.ascent
+        nodeMeasurer.measureNodes(this, nodeDefaultWidth, nodeHeight, nodePadding)
+    }
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
@@ -96,8 +98,14 @@ class RuleView @JvmOverloads constructor(
     }
 
     fun update(rule: Rule?) {
+
+        val transition: List<Action<RuleTreeNode, RuleTree>>
+
         val old = ruleTree
-        val new = ruleParser.parse(rule)
+        val new = ruleParser.parse(rule, context)
+
+        val nodeHeight = textPaint.fontMetrics.descent - textPaint.fontMetrics.ascent
+        nodeMeasurer.measureNodes(new, nodeDefaultWidth, nodeHeight, nodePadding)
 
         val diff = RuleTreeUtils.computeDiff(
             old = old.groups.keys,
@@ -109,7 +117,7 @@ class RuleView @JvmOverloads constructor(
         val oldCopy = old.copy()
         val newCopy = new.copy()
 
-        val transition = buildTransition {
+        transition = buildTransition {
 
             setSnapshot(oldCopy)
             val oldCopyRemoved = oldCopy.getNodesByDomainIds(diff.removed)
@@ -162,7 +170,6 @@ class RuleView @JvmOverloads constructor(
         transitionExecutor.execute(transition)
 
         // commit changes
-
         ruleTree = new
 
         invalidate()
@@ -220,19 +227,20 @@ class RuleView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        (transitionExecutor.snapshot ?: ruleTree).let { tree ->
-            treeRenderer.draw(
-                canvas = canvas,
-                ruleTree = tree,
-                verticalGap = treeVerticalGap,
-                nodePadding = nodePadding,
-                defaultNodeWidth = nodeDefaultWidth
-            )
-        }
 
-        if (transitionExecutor.snapshot == null) {
-            accessibilityHelper.invalidateRoot()
-        }
+            (transitionExecutor.snapshot ?: ruleTree).let { tree ->
+                treeRenderer.draw(
+                    canvas = canvas,
+                    ruleTree = tree,
+                    verticalGap = treeVerticalGap
+                )
+            }
+
+            if (transitionExecutor.snapshot == null) {
+                accessibilityHelper.invalidateRoot()
+            }
+
+
     }
 
     private val gestureListener = object : GestureDetector.SimpleOnGestureListener() {
@@ -300,7 +308,7 @@ class RuleView @JvmOverloads constructor(
 
             else -> {
                 val node = pressedNode ?: return true
-                if (RuleTreeUtils.isPointInPolygon(world.x, world.y, node.points)) return true
+                if (RuleTreeUtils.isPointInPolygon(world.x, world.y, node.points())) return true
                 resetAllRipples()
                 pressedNode = null
 
@@ -337,12 +345,6 @@ class RuleView @JvmOverloads constructor(
         return true
     }
 
-    fun mapWorldToScreen(worldX: Float, worldY: Float): PointF {
-        val pts = floatArrayOf(worldX, worldY)
-        projMat.mapPoints(pts)
-        return PointF(pts[0], pts[1])
-    }
-
     private fun mapScreenToWorld(x: Float, y: Float): PointF? {
         val pts = floatArrayOf(x, y)
         val inverse = Matrix()
@@ -363,7 +365,7 @@ class RuleView @JvmOverloads constructor(
             setSnapshot(treeCopy)
             parallel {
                 animate(
-                    items = listOf(treeCopy.lookup.getValue(node.instanceId)),
+                    items = listOf(treeCopy.nodes[node.instanceId.value]),
                     range = { node -> node.rippleProgress to 1f },
                     onStart = { node -> node.isPressed = true },
                     onUpdate = { node, value -> node.rippleProgress = value }
@@ -390,7 +392,7 @@ class RuleView @JvmOverloads constructor(
             setSnapshot(treeCopy)
             parallel {
                 animate(
-                    items = treeCopy.lookup.values.filter { node -> node.isPressed },
+                    items = treeCopy.nodes.filter { node -> node.isPressed },
                     range = { node -> node.rippleProgress to 0f },
                     onUpdate = { node, value -> node.rippleProgress = value },
                     onEnd = { node -> node.isPressed = false }
@@ -402,7 +404,7 @@ class RuleView @JvmOverloads constructor(
 
         // commit changes
 
-        ruleTree.lookup.values
+        ruleTree.nodes
             .filter { node -> node.isPressed }
             .forEach { node ->
                 node.isPressed = false
@@ -424,7 +426,7 @@ class RuleView @JvmOverloads constructor(
             parallel {
                 // clear all ripples
                 animate(
-                    items = treeCopy.lookup.values.filter { node -> node.isPressed },
+                    items = treeCopy.nodes.filter { node -> node.isPressed },
                     range = { node -> node.rippleProgress to 0f },
                     onUpdate = { node, value -> node.rippleProgress = value },
                     onEnd = { node -> node.isPressed = false }
@@ -432,7 +434,7 @@ class RuleView @JvmOverloads constructor(
 
                 // collapse other Spaces and Buttons
                 animate(
-                    items = treeCopy.lookup.values.filter { node ->
+                    items = treeCopy.nodes.filter { node ->
                         (node.type is Space || node.type is IconButtonNode) && node.domainId != domainId
                     },
                     range = { node -> node.scaleWidth to 0f },
@@ -442,9 +444,9 @@ class RuleView @JvmOverloads constructor(
 
                 // expand Spaces and RuleTreeIconNodes for the current domainId
                 animate(
-                    items = treeCopy.groups.getValue(domainId)
-                        .members(treeCopy)
-                        .filter { node -> node.type is Space || node.type is IconButtonNode },
+                    items = treeCopy.groups.getValue(domainId).filter { node ->
+                        node.type is Space || node.type is IconButtonNode
+                    },
                     range = { node -> node.scaleWidth to 1f },
                     onStart = { node -> node.isVisible = true },
                     onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value }
@@ -456,7 +458,7 @@ class RuleView @JvmOverloads constructor(
         // commit changes
 
         // clear all ripples
-        tree.lookup.values
+        tree.nodes
             .filter { node -> node.isPressed }
             .forEach { node ->
                 node.isPressed = false
@@ -464,7 +466,7 @@ class RuleView @JvmOverloads constructor(
             }
 
         // collapse other Spaces and Buttons
-        tree.lookup.values
+        tree.nodes
             .filter { node -> node.type is Space || node.type is IconButtonNode }
             .forEach { node ->
                 node.alpha = 0f
@@ -473,7 +475,7 @@ class RuleView @JvmOverloads constructor(
             }
 
         // expand Spaces and RuleTreeIconNodes for the current domainId
-        tree.groups.getValue(domainId).members(tree)
+        tree.groups.getValue(domainId)
             .filter { node -> node.type is Space || node.type is IconButtonNode }
             .forEach { node ->
                 node.alpha = 1f
@@ -482,6 +484,25 @@ class RuleView @JvmOverloads constructor(
             }
 
         invalidate()
+    }
+
+    private fun RuleTree.measureNodes(defaultNodeWidth: Float, nodeHeight: Float, nodePadding: Float) {
+        val size = nodes.size
+        var i = 0
+
+        while (i < size) {
+            val node = nodes[i]
+            node.padding = nodePadding
+
+            node.width = if (node.textResId != NO_RES) {
+                val text = stringResCache.getString(node.instanceId.value, node.textResId, node.textArgs)
+                textPaint.measureText(text)
+            } else defaultNodeWidth
+
+            node.height = nodeHeight
+
+            i++
+        }
     }
 
     inner class RuleViewAccessibilityHelper : ExploreByTouchHelper(this) {
@@ -501,38 +522,31 @@ class RuleView @JvmOverloads constructor(
         }
 
         override fun getVisibleVirtualViews(ids: MutableList<Int>) {
-            ruleTree.nodes.filterNotNull().filter { node ->
-                node.isVisible && node.isClickable && node.bounds.width != 0f && node.bounds.height != 0f
+            ruleTree.nodes.filter { node ->
+                node.isVisible && node.isClickable && node.bounds().width != 0f && node.bounds().height != 0f
             }.forEach { node ->
                 ids.add(node.instanceId.value)
             }
         }
 
         override fun onPopulateNodeForVirtualView(
-            virtualViewId: Int,
+            intanceId: Int,
             nodeInfo: AccessibilityNodeInfoCompat
         ) {
-            val instanceId = InstanceId(virtualViewId)
-            val node = ruleTree.lookup[instanceId]
+            val node = ruleTree.nodes[intanceId]
 
-            if (node == null) {
-                localBounds.set(0, 0, 1, 1)
-                nodeInfo.setBoundsInParent(localBounds)
-                nodeInfo.contentDescription = ""
-                return
-            }
-
-            nodeInfo.className = View::class.java.simpleName
             nodeInfo.isClickable = true
             nodeInfo.isFocusable = true
             nodeInfo.isScreenReaderFocusable = true
             nodeInfo.isVisibleToUser = true
             nodeInfo.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
 
-            localPts[0] = node.bounds.left
-            localPts[1] = node.bounds.top
-            localPts[2] = node.bounds.right
-            localPts[3] = node.bounds.bottom
+            val bounds = node.bounds()
+
+            localPts[0] = bounds.left
+            localPts[1] = bounds.top
+            localPts[2] = bounds.right
+            localPts[3] = bounds.bottom
             projMat.mapPoints(localPts)
 
             localBounds.set(
@@ -567,28 +581,28 @@ class RuleView @JvmOverloads constructor(
             nodeInfo.setBoundsInWindow(windowBounds)
 
             nodeInfo.contentDescription = node.contentDescriptionResId?.let { id ->
-                stringResManager.getString(id, node.contentDescriptionArgs)
-            } ?: ""
+                ruleTree.stringResCache.getString(node.instanceId.value, id, node.contentDescriptionArgs)
+            } ?: throw IllegalStateException()
         }
 
         private val src = RectF()
         private val dst = RectF()
 
-        override fun onPopulateEventForVirtualView(virtualViewId: Int, event: AccessibilityEvent) {
-            super.onPopulateEventForVirtualView(virtualViewId, event)
+        override fun onPopulateEventForVirtualView(intanceId: Int, event: AccessibilityEvent) {
+            super.onPopulateEventForVirtualView(intanceId, event)
 
-            val instanceId = InstanceId(virtualViewId)
-            val node = ruleTree.lookup[instanceId] ?: return
+            val node = ruleTree.nodes[intanceId]
+            val bounds = node.bounds()
 
             if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
                 val paddingX = width.toFloat() * 0.25f
                 val paddingY = height.toFloat() * 0.25f
 
                 src.set(
-                    node.bounds.left - paddingX,
-                    node.bounds.top - paddingY,
-                    node.bounds.right + paddingX,
-                    node.bounds.bottom + paddingY
+                    bounds.left - paddingX,
+                    bounds.top - paddingY,
+                    bounds.right + paddingX,
+                    bounds.bottom + paddingY
                 )
                 dst.set(0f, 0f, width.toFloat(), height.toFloat())
                 projMat.setRectToRect(src, dst, Matrix.ScaleToFit.CENTER)
@@ -598,20 +612,15 @@ class RuleView @JvmOverloads constructor(
 
         }
 
-        override fun onPerformActionForVirtualView(
-            virtualViewId: Int,
-            action: Int,
-            arguments: Bundle?
-        ): Boolean {
-            val instanceId = InstanceId(virtualViewId)
-            val node = ruleTree.lookup[instanceId]
+        override fun onPerformActionForVirtualView(intanceId: Int, action: Int, arguments: Bundle?): Boolean {
+            val node = ruleTree.nodes[intanceId]
             return when (action) {
                 AccessibilityNodeInfoCompat.ACTION_CLICK -> {
                     pressedNode = node
                     performClick()
                     pressedNode = null
 
-                    sendEventForVirtualView(virtualViewId, AccessibilityEvent.TYPE_VIEW_CLICKED)
+                    sendEventForVirtualView(intanceId, AccessibilityEvent.TYPE_VIEW_CLICKED)
                     true
                 }
                 else -> false

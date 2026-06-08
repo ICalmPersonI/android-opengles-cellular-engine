@@ -8,7 +8,6 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Shader
@@ -16,9 +15,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withMatrix
-import com.calmperson.rule_registry.rule_view.ColorManager
-import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode
+import com.calmperson.rule_registry.rule_view.res_managers.ColorManager
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import kotlin.math.max
@@ -27,11 +24,19 @@ internal class RuleTreeColorMask(
     private val colorManager: ColorManager
 ) {
 
+    private val disableBlendMode = PorterDuffXfermode(PorterDuff.Mode.SRC)
+
+    private val cornerRadii = floatArrayOf(
+        0f, 0f, // Top-left corner (x-radius, y-radius)
+        0f, 0f, // Top-right corner (x-radius, y-radius)
+        0f, 0f, // Bottom-right corner (x-radius, y-radius)
+        0f, 0f  // Bottom-left corner (x-radius, y-radius)
+    )
+
     private val projMat = Matrix()
 
     private val rectF = RectF()
-    private val rectFPaint = Paint().apply {
-    }
+    private val rectFPaint = Paint()
 
     private val path = Path()
     private val pathPaint = Paint().apply {
@@ -54,14 +59,14 @@ internal class RuleTreeColorMask(
         _shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
     }
 
-    fun buildMask(tree: RuleTree, treeProjMat: Matrix) {
+    fun buildMask(ruleTree: RuleTree, treeProjMat: Matrix) {
         // Clear the canvas
         canvas?.drawColor(Color.WHITE, PorterDuff.Mode.CLEAR)
 
         // Apply projection matrix to the Canvas.
         // screen = projMat * local
         canvas?.withMatrix(treeProjMat) {
-            tree.nodes.iterator().buildColorBitmask(tree.lookup, this)
+            ruleTree.buildColorBitmask(this)
         }
 
         // IMPORTANT:
@@ -84,98 +89,80 @@ internal class RuleTreeColorMask(
         shader?.setLocalMatrix(projMat)
     }
 
-    private fun Iterator<RuleTreeNode?>.buildColorBitmask(nodes: Map<InstanceId, RuleTreeNode>, canvas: Canvas) {
-        if (!hasNext()) return
-        val node = next() ?: return
+    private fun RuleTree.buildColorBitmask(canvas: Canvas) {
+        val size = nodes.size
 
-        if (!node.hasBackgroundColor) {
-            buildColorBitmask(nodes, canvas)
-            return
-        }
+        var i = 0
+        while (i < size) {
+            val node = nodes[i++]
 
-        val backgroundColor = colorManager.getBackgroundColor(node.type, node.domainId.value)
+            if (!node.hasBackgroundColor || !node.isVisible) continue
 
-        if (!node.isVisible) {
-            buildColorBitmask(nodes, canvas)
-            return
-        }
+            val backgroundColor = colorManager.getBackgroundColor(node.type, node.domainId.value)
 
-        val bounds = node.bounds
-        rectF.set(
-            bounds.left - 0.5f, bounds.top - 0.5f,
-            bounds.right + 0.5f, bounds.bottom + 0.5f
-        )
+            val bounds = node.bounds()
+            rectF.set(
+                bounds.left - 0.5f, bounds.top - 0.5f,
+                bounds.right + 0.5f, bounds.bottom + 0.5f
+            )
 
-        when (node.type) {
-            is IconNode -> {
-                val r = node.scaledHeight / 2f
-                val radii = floatArrayOf(
-                    0f, 0f, // Top-left corner (x-radius, y-radius)
-                    0f, 0f, // Top-right corner (x-radius, y-radius)
-                    0f, 0f, // Bottom-right corner (x-radius, y-radius)
-                    0f, 0f  // Bottom-left corner (x-radius, y-radius)
-                )
+            when (node.type) {
+                is IconNode -> {
+                    val r = node.scaledHeight / 2f
 
-                path.reset()
-                when (node.type) {
-                    is AddRightIconButton -> {
-                        radii[2] = r; radii[3] = r; radii[4] = r; radii[5] = r
+                    path.rewind()
+                    when (node.type) {
+                        is AddRightIconButton -> {
+                            cornerRadii[2] = r; cornerRadii[3] = r; cornerRadii[4] = r; cornerRadii[5] = r
+                            cornerRadii[0] = 0f; cornerRadii[1] = 0f; cornerRadii[6] = 0f; cornerRadii[7] = 0f
+                        }
+
+                        is AddLeftIconButton -> {
+                            cornerRadii[0] = r; cornerRadii[1] = r; cornerRadii[6] = r; cornerRadii[7] = r
+                            cornerRadii[2] = 0f; cornerRadii[3] = 0f; cornerRadii[4] = 0f; cornerRadii[5] = 0f
+                        }
+
+                        else -> {
+                            cornerRadii[0] = 0f; cornerRadii[1] = 0f; cornerRadii[2] = 0f; cornerRadii[3] = 0f
+                            cornerRadii[4] = 0f; cornerRadii[5] = 0f; cornerRadii[6] = 0f; cornerRadii[7] = 0f
+                        }
+                    }
+                    path.addRoundRect(rectF, cornerRadii, Path.Direction.CW)
+                    path.close()
+
+                    pathPaint.xfermode = disableBlendMode
+                    pathPaint.color = ColorUtils.setAlphaComponent(backgroundColor, node.getAlphaAsInt())
+                    canvas.drawPath(path, pathPaint)
+                    pathPaint.xfermode = null
+
+                    if (node.isPressed) {
+                        canvas.withClip(path) {
+                            node.drawRippleEffect()
+                        }
                     }
 
-                    is AddLeftIconButton -> {
-                        radii[0] = r; radii[1] = r; radii[6] = r; radii[7] = r
-                    }
 
-                    else -> { }
-                }
-                path.addRoundRect(rectF, radii, Path.Direction.CW)
-                path.close()
-
-                val disableBlend = PorterDuffXfermode(PorterDuff.Mode.SRC)
-                pathPaint.xfermode = disableBlend
-                val color = ColorUtils.setAlphaComponent(backgroundColor, node.getAlphaAsInt())
-                pathPaint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC)
-                canvas.drawPath(path, pathPaint)
-                pathPaint.xfermode = null
-
-                if (node.isPressed) {
-                    canvas.withClip(path) {
-                        node.drawRippleEffect()
-                    }
                 }
 
+                else -> {
+                    rectFPaint.xfermode = disableBlendMode
+                    rectFPaint.color = ColorUtils.setAlphaComponent(backgroundColor, node.getAlphaAsInt())
+                    canvas.drawRect(rectF, rectFPaint)
+                    rectFPaint.xfermode = null
+
+                    if (node.isPressed) {
+                        canvas.withClip(rectF) {
+                            node.drawRippleEffect()
+                        }
+                    }
+                }
 
             }
 
-            else -> {
-                val disableBlend = PorterDuffXfermode(PorterDuff.Mode.SRC)
-                rectFPaint.xfermode = disableBlend
-                val color = ColorUtils.setAlphaComponent(backgroundColor, node.getAlphaAsInt())
-                rectFPaint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC)
-                canvas.drawRect(rectF, rectFPaint)
-                rectFPaint.xfermode = null
-
-                if (node.isPressed) {
-                    canvas.withClip(rectF) {
-                        node.drawRippleEffect()
-                    }
-                }
-            }
-
         }
-
-
-        if (node is RuleTreeConditionNode) {
-            buildColorBitmask(nodes, canvas)
-            buildColorBitmask(nodes, canvas)
-            return
-        }
-
-        buildColorBitmask(nodes, canvas)
     }
 
     private fun RuleTreeNode.drawRippleEffect() {
-        rectFPaint.colorFilter = null
         rectFPaint.color = colorManager.rippleColor
 
         val radius = max(rectF.width(), rectF.height()) * rippleProgress

@@ -19,8 +19,7 @@ import com.calmperson.rule_registry.rule_view.RuleViewClickEvent
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher.Companion.RULE_ID
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.RuleViewFragmentBinding
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -77,10 +76,10 @@ class RuleViewFragment : Fragment() {
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.rule.onEach { rule ->
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewmodel.rule.collectLatest { rule ->
                     binding.ruleView.update(rule)
-                }.launchIn(this)
+                }
             }
         }
 

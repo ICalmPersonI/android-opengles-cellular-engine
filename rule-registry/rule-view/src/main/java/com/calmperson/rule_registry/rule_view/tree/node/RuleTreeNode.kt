@@ -4,8 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import kotlin.Float
 import kotlin.math.exp
-import kotlin.math.max
-import kotlin.math.min
 
 
 open class RuleTreeNode(
@@ -16,13 +14,14 @@ open class RuleTreeNode(
 
     val level: Float,
 
-    @get:StringRes val textResId: Int?,
-    val textArgs: Any?,
+    @get:StringRes val textResId: Int = NO_RES,
+    val textArgs: Any? = null,
+    var textWidth: Float = 0f,
 
-    @get:StringRes val contentDescriptionResId: Int?,
-    val contentDescriptionArgs: Any?,
+    @get:StringRes val contentDescriptionResId: Int = NO_RES,
+    val contentDescriptionArgs: Any? = null,
 
-    @get:DrawableRes val drawableResId: Int?,
+    @get:DrawableRes val drawableResId: Int = NO_RES,
 
     val hasBackgroundColor: Boolean,
 
@@ -49,43 +48,18 @@ open class RuleTreeNode(
     var rippleProgress: Float = 0f,
 ) {
 
-    interface Bounds {
-        val left: Float
-        val top: Float
-        val right: Float
-        val bottom: Float
+    companion object {
+        const val NO_RES = -1
+    }
 
+    data class Bounds(var left: Float, var top: Float, var right: Float, var bottom: Float) {
         val width: Float
+            get() = right - left
         val height: Float
+            get() = bottom - top
     }
 
-    private data class BoundsImpl(
-        var _left: Float, var _top: Float,
-        var _right: Float, var _bottom: Float
-    ) : Bounds {
-
-        override val left: Float
-            get() = _left
-        override val top: Float
-            get() = _top
-        override val right: Float
-            get() = _right
-        override val bottom: Float
-            get() = _bottom
-
-        override val width: Float
-            get() = _right - _left
-        override val height: Float
-            get() = _bottom - _top
-    }
-
-    protected open val _points = MutableList(8) { _ -> 0f }
-    val points: List<Float>
-        get() = _points
-
-    private val _bounds: BoundsImpl = BoundsImpl(0f, 0f, 0f, 0f)
-    val bounds: Bounds
-        get() = _bounds
+    protected val bounds: Bounds = Bounds(0f, 0f, 0f, 0f)
 
     val centerX: Float
         get() = x + (width + padding + padding) / 2f
@@ -100,40 +74,31 @@ open class RuleTreeNode(
     val scaledLevel: Float
         get() = level * scaleLevel
 
-    open fun computePoints(nodes: Map<InstanceId, RuleTreeNode>) {
-        _points[0] = x
-        _points[1] = y
+    protected open val points = FloatArray(8)
 
-        _points[2] = x + scaledWidth
-        _points[3] = y
+    open fun points(): FloatArray {
+        points[0] = x
+        points[1] = y
 
-        _points[4] = x + scaledWidth
-        _points[5] = y + scaledHeight
+        points[2] = x + scaledWidth
+        points[3] = y
 
-        _points[6] = x
-        _points[7] = y + scaledHeight
+        points[4] = x + scaledWidth
+        points[5] = y + scaledHeight
+
+        points[6] = x
+        points[7] = y + scaledHeight
+
+        return points
     }
 
-    fun computeBounds() {
-        var left = Float.MAX_VALUE
-        var top = Float.MAX_VALUE
-        var right = Float.MIN_VALUE
-        var bottom = Float.MIN_VALUE
+    open fun bounds(): Bounds {
+        bounds.left = x
+        bounds.top = y
+        bounds.right = x + scaledWidth
+        bounds.bottom = y + scaledHeight
 
-        val size = _points.size
-        for (i in 0 until size - 1 step 2) {
-            val x = _points[i]
-            val y = _points[i + 1]
-            left = min(left, x)
-            top = min(top, y)
-            right = max(right, x)
-            bottom = max(bottom, y)
-        }
-
-        _bounds._left = left
-        _bounds._top = top
-        _bounds._right = right
-        _bounds._bottom = bottom
+        return bounds
     }
 
     fun getAlphaAsInt(): Int = (alpha * 255f).toInt()
@@ -154,6 +119,9 @@ open class RuleTreeNode(
     }
 
     fun applyTo(node: RuleTreeNode) {
+        node.width = this.width
+        node.height = this.height
+        node.textWidth = this.textWidth
         node.padding = this.padding
         node.scaleWidth = this.scaleWidth
         node.scaleHeight = this.scaleHeight
@@ -172,12 +140,11 @@ open class RuleTreeNode(
         instanceId = instanceId,
         type = type,
 
-        width = width,
-        height = height,
         level = level,
 
         textResId = textResId,
         textArgs = textArgs,
+        textWidth = textWidth,
 
         contentDescriptionResId = contentDescriptionResId,
         contentDescriptionArgs = contentDescriptionArgs,
@@ -185,6 +152,9 @@ open class RuleTreeNode(
         drawableResId = drawableResId,
 
         hasBackgroundColor = hasBackgroundColor,
+
+        width = width,
+        height = height,
 
         x = x,
         y = y,

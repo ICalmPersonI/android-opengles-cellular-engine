@@ -10,15 +10,19 @@ internal class RuleTreeConditionNode(
 
     level: Float,
 
-    @StringRes textRedId: Int?,
+    @StringRes textRedId: Int = NO_RES,
     textArgs: Any?,
+    textWidth: Float = 0f,
 
-    @StringRes contentDescriptionResId: Int?,
+    @StringRes contentDescriptionResId: Int = NO_RES,
     contentDescriptionArgs: Any?,
 
-    @DrawableRes drawableResId: Int?,
+    @DrawableRes drawableResId: Int = NO_RES,
 
     hasBackgroundColor: Boolean = true,
+
+    width: Float = 0f,
+    height: Float = 0f,
 
     x: Float = 0f,
     y: Float = 0f,
@@ -46,10 +50,12 @@ internal class RuleTreeConditionNode(
     domainId = domainId,
     instanceId = instanceId,
     type = type,
+
     level = level,
 
     textResId = textRedId,
     textArgs = textArgs,
+    textWidth = textWidth,
 
     contentDescriptionResId = contentDescriptionResId,
     contentDescriptionArgs = contentDescriptionArgs,
@@ -57,6 +63,9 @@ internal class RuleTreeConditionNode(
     drawableResId = drawableResId,
 
     hasBackgroundColor = hasBackgroundColor,
+
+    width = width,
+    height = height,
 
     x = x,
     y = y,
@@ -78,51 +87,76 @@ internal class RuleTreeConditionNode(
     rippleProgress = rippleProgress
 ) {
 
-    override val _points = MutableList(24) { _ -> 0f }
+    private lateinit var _prefix: RuleTreeNode
+    val prefix: RuleTreeNode
+        get() = _prefix
 
-    override fun computePoints(nodes: Map<InstanceId, RuleTreeNode>) {
-        val prefix = nodes[prefixId]!!
-        val condition = nodes[instanceId]!!
-        val thenBranchRoot = nodes[thenBranchRootId]!!
-        val elseBranchRoot = nodes[elseBranchRootId]!!
+    private lateinit var _thenBranchRoot: RuleTreeNode
+    val thenBranchRoot: RuleTreeNode
+        get() = _thenBranchRoot
 
-        _points[0] = prefix.x
-        _points[1] = prefix.y
+    private lateinit var _elseBranchRoot: RuleTreeNode
+    val elseBranchRoot: RuleTreeNode
+        get() = _elseBranchRoot
 
-        _points[2] = thenBranchRoot.x + thenBranchRoot.scaledWidth
-        _points[3] = thenBranchRoot.y
-
-        _points[4] = thenBranchRoot.x + thenBranchRoot.scaledWidth
-        _points[5] = thenBranchRoot.y + thenBranchRoot.scaledHeight
-
-        _points[6] = thenBranchRoot.x
-        _points[7] = thenBranchRoot.y + thenBranchRoot.scaledHeight
-
-        _points[8] = elseBranchRoot.x
-        _points[9] = elseBranchRoot.y
-
-        _points[10] = elseBranchRoot.x + elseBranchRoot.scaledWidth
-        _points[11] = elseBranchRoot.y
-
-        _points[12] = elseBranchRoot.x + elseBranchRoot.scaledWidth
-        _points[13] = elseBranchRoot.y + elseBranchRoot.scaledHeight
-
-        _points[14] = elseBranchRoot.x
-        _points[15] = elseBranchRoot.y + elseBranchRoot.scaledHeight
-
-        val scaleFactor = condition.computeExponentialLevelWeightTo(to = elseBranchRoot)
-        _points[16] = condition.x + condition.scaledWidth * (scaleFactor)
-        _points[17] = elseBranchRoot.y + elseBranchRoot.scaledHeight
-
-        _points[18] = condition.x
-        _points[19] = condition.y + condition.scaledHeight
-
-        _points[20] = prefix.x
-        _points[21] = prefix.y + prefix.scaledHeight
-
-        _points[22] = prefix.x
-        _points[23] = prefix.y
+    fun init(nodes: List<RuleTreeNode>) {
+        _prefix = nodes[prefixId.value]
+        _thenBranchRoot = nodes[thenBranchRootId.value]
+        _elseBranchRoot = nodes[elseBranchRootId.value]
     }
+
+    override val points = FloatArray(24)
+
+    override fun points(): FloatArray {
+        points[0] = _prefix.x
+        points[1] = _prefix.y
+
+        points[2] = _thenBranchRoot.x + _thenBranchRoot.scaledWidth
+        points[3] = _thenBranchRoot.y
+
+        points[4] = _thenBranchRoot.x + _thenBranchRoot.scaledWidth
+        points[5] = _thenBranchRoot.y + _thenBranchRoot.scaledHeight
+
+        points[6] = _thenBranchRoot.x
+        points[7] = _thenBranchRoot.y + _thenBranchRoot.scaledHeight
+
+        points[8] = _elseBranchRoot.x
+        points[9] = _elseBranchRoot.y
+
+        points[10] = _elseBranchRoot.x + _elseBranchRoot.scaledWidth
+        points[11] = _elseBranchRoot.y
+
+        points[12] = _elseBranchRoot.x + _elseBranchRoot.scaledWidth
+        points[13] = _elseBranchRoot.y + _elseBranchRoot.scaledHeight
+
+        points[14] = _elseBranchRoot.x
+        points[15] = _elseBranchRoot.y + _elseBranchRoot.scaledHeight
+
+        val scaleFactor = computeExponentialLevelWeightTo(to = _elseBranchRoot)
+        points[16] = x + scaledWidth * (scaleFactor)
+        points[17] = _elseBranchRoot.y + _elseBranchRoot.scaledHeight
+
+        points[18] = x
+        points[19] = y + scaledHeight
+
+        points[20] = _prefix.x
+        points[21] = _prefix.y + _prefix.scaledHeight
+
+        points[22] = _prefix.x
+        points[23] = _prefix.y
+
+        return points
+    }
+
+    override fun bounds(): Bounds {
+        bounds.left = _prefix.x
+        bounds.top = y
+        bounds.right = _thenBranchRoot.x + _thenBranchRoot.scaledWidth
+        bounds.bottom = _elseBranchRoot.y + _elseBranchRoot.scaledHeight
+
+        return bounds
+    }
+
 
     override fun copy(): RuleTreeConditionNode = RuleTreeConditionNode(
         domainId = domainId,
@@ -133,11 +167,15 @@ internal class RuleTreeConditionNode(
 
         textRedId = textResId,
         textArgs = textArgs,
+        textWidth = textWidth,
 
         contentDescriptionResId = contentDescriptionResId,
         contentDescriptionArgs = contentDescriptionArgs,
 
         drawableResId = drawableResId,
+
+        width = width,
+        height = height,
 
         x = x,
         y = y,

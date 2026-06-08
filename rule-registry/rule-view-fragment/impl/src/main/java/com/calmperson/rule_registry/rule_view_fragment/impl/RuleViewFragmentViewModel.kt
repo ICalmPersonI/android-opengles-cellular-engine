@@ -18,7 +18,40 @@ class RuleViewFragmentViewModel @Inject constructor(
     private val ruleManager: RuleManager
 ) : ViewModel() {
 
-    private val ruleAssembler = RuleAssembler(RuleBuilder.withSelf().build(""))
+    private val ruleAssembler = RuleAssembler(
+        RuleBuilder.withSelf().isEquals(
+            arg = 10u,
+            thenBranch = RuleBuilder.withSelf().and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u),
+            elseBranch = RuleBuilder.withSelf().and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
+        ).build("")
+    )
+
+    //private val ruleAssembler = RuleAssembler(RuleBuilder.withSelf().build(""))
 
     private val _snapshots: Stack<Rule> = Stack()
     val snapshots: List<Rule>
@@ -30,10 +63,13 @@ class RuleViewFragmentViewModel @Inject constructor(
 
 
     fun setRule(ruleId: Long) {
+        /*
         val rule = ruleManager.get(ruleId)
         ruleAssembler.set(rule)
         _rule.value = rule
         _snapshots.clear()
+
+         */
     }
 
     fun setRoot(node: Node) {
