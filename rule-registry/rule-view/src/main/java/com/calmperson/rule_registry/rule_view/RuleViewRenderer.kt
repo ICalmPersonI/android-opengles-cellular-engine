@@ -7,30 +7,34 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.text.TextPaint
 import androidx.core.graphics.withMatrix
-import com.calmperson.rule_registry.rule_view.res_managers.ColorManager
+import com.calmperson.rule_registry.rule_view.cache.DrawableResCache
+import com.calmperson.rule_registry.rule_view.cache.StringResCache
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeColorMask
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeLayout
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeLayout.layoutTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeLayout.traceTree
+import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
 
 internal class RuleViewRenderer(
-    private val colorManager: ColorManager,
     private val colorMask: RuleTreeColorMask,
+    private val colorManager: ColorManager,
+    private val stringCache: StringResCache,
+    private val drawableCache: DrawableResCache,
     private val projMat: Matrix,
     private val treePaint: Paint,
     private val textPaint: TextPaint,
 ) {
 
     companion object {
-        private const val POINTS_BUFFER_SIZE = 2000
+        private const val MAX_POINTS_PER_NODE = 8
     }
 
     private val fontMetrics = Paint.FontMetrics()
     private val treePath = Path()
-    private val points = FloatArray(POINTS_BUFFER_SIZE)
+    private val points = FloatArray(InstanceId.MAX_VALUE * MAX_POINTS_PER_NODE)
 
     private val cursor = RuleTreeLayout.Cursor(0)
     private val pointsArrayCursor = RuleTreeLayout.Cursor(0)
@@ -97,8 +101,8 @@ internal class RuleViewRenderer(
                     textPaint.color = onBackgroundColor
                     textPaint.alpha = node.getAlphaAsInt()
 
-                    val text = stringResCache.getString(
-                        node.instanceId.value,
+                    val text = stringCache.getString(
+                        node.instanceId,
                         node.textResId,
                         node.textArgs
                     )
@@ -112,10 +116,10 @@ internal class RuleViewRenderer(
                 is RuleTreeNodeType.IconNode -> {
                     if (node.drawableResId == NO_RES) continue
 
-                    val drawable = drawableResCache.get(
-                        node.instanceId.value,
+                    val drawable = drawableCache.get(
+                        node.instanceId,
                         node.drawableResId
-                    ).mutate()
+                    )
 
                     val padding = node.padding.toInt()
                     drawable.setBounds(

@@ -22,17 +22,20 @@ internal class RuleTreeRootNodeGroupAssembler {
             @StringRes textResId: Int,
             textArgs: Any? = null
         ): Group {
-            val addRightButtonMarginEndInstanceId = InstanceId.next()
-            val addRightButtonMarginEnd = RuleTreeNodeFactory { level ->
+
+            val bodyInstanceId = InstanceId.next()
+            val body = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = addRightButtonMarginEndInstanceId,
-                    type = Space(),
+                    instanceId = bodyInstanceId,
+                    type = RootBody(),
                     level = level.toFloat(),
-                    isClickable = false,
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    hasBackgroundColor = false
+                    isClickable = true,
+                    textResId = textResId,
+                    textArgs = textArgs,
+                    contentDescriptionResId = textResId,
+                    contentDescriptionArgs = textArgs,
+                    hasBackgroundColor = true
                 )
             }
 
@@ -51,19 +54,17 @@ internal class RuleTreeRootNodeGroupAssembler {
                 )
             }
 
-            val bodyInstanceId = InstanceId.next()
-            val body = RuleTreeNodeFactory { level ->
+            val addRightButtonMarginEndInstanceId = InstanceId.next()
+            val addRightButtonMarginEnd = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = bodyInstanceId,
-                    type = RootBody(),
+                    instanceId = addRightButtonMarginEndInstanceId,
+                    type = Space(),
                     level = level.toFloat(),
-                    isClickable = true,
-                    textResId = textResId,
-                    textArgs = textArgs,
-                    contentDescriptionResId = textResId,
-                    contentDescriptionArgs = textArgs,
-                    hasBackgroundColor = true
+                    isClickable = false,
+                    isVisible = false,
+                    scaleWidth = 0f,
+                    hasBackgroundColor = false
                 )
             }
 

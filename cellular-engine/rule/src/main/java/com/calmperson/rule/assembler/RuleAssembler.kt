@@ -3,6 +3,7 @@ package com.calmperson.rule.assembler
 import com.calmperson.rule.Node
 import com.calmperson.rule.Rule
 import com.calmperson.rule.Utils
+import com.calmperson.rule.Utils.assembleTree
 import com.calmperson.rule.copy
 import java.util.UUID
 
@@ -64,17 +65,15 @@ class RuleAssembler {
         return true
     }
 
-    fun assemble(name: String): Rule? = compile(linkedTree.toList().iterator())?.let { rule ->
-        object : Rule {
+    fun assemble(name: String): Rule = object : Rule {
 
-            override val id: Long = System.currentTimeMillis()
-            override val name: String = name
-            override val root: Node = rule
-            override val fragmentShader: String = Utils.fragmentShaderBody.replace(
-                "//rule_block", Utils.assembleTree(root)
-            )
+        override val id: Long = System.currentTimeMillis()
+        override val name: String = name
+        override val root: Node? = compile(linkedTree.toList().iterator())
+        override val fragmentShader: String = Utils.fragmentShaderBody.replace(
+            "//rule_block", root.assembleTree()
+        )
 
-        }
     }
 
     private fun compile(iterator: Iterator<Node?>): Node? {

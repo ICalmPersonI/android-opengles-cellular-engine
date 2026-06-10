@@ -70,6 +70,7 @@ class RuleViewFragmentViewModel @Inject constructor(
         _snapshots.clear()
 
          */
+
     }
 
     fun setRoot(node: Node) {

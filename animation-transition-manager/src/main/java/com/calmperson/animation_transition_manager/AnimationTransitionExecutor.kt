@@ -31,8 +31,9 @@ class AnimationTransitionExecutor<E, T>(private val view: View) {
 
                     for (anim in action.animators) {
                         val animators = mutableListOf<Animator>()
-                        for (item in anim.items) {
-                            animators += item.createAnimator(anim, view)
+                        for (i in anim.items.indices) {
+                            val item = anim.items[i]
+                            animators += item.createAnimator(i, anim, view)
                         }
 
                         animatorSequence += AnimatorSet().apply {
@@ -46,8 +47,9 @@ class AnimationTransitionExecutor<E, T>(private val view: View) {
 
                     val animators = mutableListOf<Animator>()
                     for (anim in action.animators) {
-                        for (item in anim.items) {
-                            animators += item.createAnimator(anim, view)
+                        for (i in anim.items.indices) {
+                            val item = anim.items[i]
+                            animators += item.createAnimator(i, anim, view)
                         }
                     }
 
@@ -85,9 +87,14 @@ class AnimationTransitionExecutor<E, T>(private val view: View) {
     }
 
 
-    private fun T.createAnimator(anim: Animate<T>, view: View): Animator {
+    private fun T.createAnimator(index: Int, anim: Animate<T>, view: View): Animator {
         val node = this
-        val (valueFrom, valueTo) = anim.range.invoke(node)
+        val (valueFrom, valueTo) = anim.range?.invoke(node)
+            ?: anim.ranges?.get(index)
+            ?: throw IllegalStateException(
+                "Unable to resolve animation range. Neither a range function nor a ranges list is provided."
+            )
+
         return ValueAnimator.ofFloat(valueFrom, valueTo).apply {
             duration = anim.duration
 

@@ -9,17 +9,15 @@ internal object Utils {
         resource.readText()
     }
 
-    fun assembleTree(node: Node?): String = when (node) {
+    fun Node?.assembleTree(): String = when (this) {
 
         is Node.Condition -> {
-            val thenBranch: String = assembleTree(node.thenBranch)
-            val elseBranch: String = assembleTree(node.elseBranch)
-            String.format(node.template, thenBranch, elseBranch)
+            val thenBranch: String = thenBranch?.assembleTree() ?: ""
+            val elseBranch: String = elseBranch?.assembleTree() ?: ""
+            String.format(template, thenBranch, elseBranch)
         }
 
-        is Node.Action -> {
-            node.template + assembleTree(node.next)
-        }
+        is Node.Action -> template + next.assembleTree()
 
         else -> ""
     }

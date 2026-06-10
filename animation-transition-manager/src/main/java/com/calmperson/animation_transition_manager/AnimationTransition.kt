@@ -13,7 +13,8 @@ class AnimateParallel<T, E>(
 class Animate<T>(
     val items: List<T>,
     val duration: Long,
-    val range: (T) -> Pair<Float, Float>,
+    val range: ((T) -> Pair<Float, Float>)? = null,
+    val ranges: List<Pair<Float, Float>>? = null,
     val onUpdate: ((T, Float) -> Unit)? = null,
     val onStart: ((T) -> Unit)? = null,
     val onEnd: ((T) -> Unit)? = null,
@@ -62,12 +63,30 @@ class AnimationsBuilder<T> {
         onEnd: ((T) -> Unit)? = null,
     ) {
         animations += Animate(
-            items,
-            duration,
-            range,
-            onUpdate,
-            onStart,
-            onEnd
+            items = items,
+            duration = duration,
+            range = range,
+            onUpdate = onUpdate,
+            onStart = onStart,
+            onEnd = onEnd
+        )
+    }
+
+    fun animate(
+        items: List<T>,
+        duration: Long = 300L,
+        ranges: List<Pair<Float, Float>>,
+        onUpdate: ((T, Float) -> Unit)? = null,
+        onStart: ((T) -> Unit)? = null,
+        onEnd: ((T) -> Unit)? = null,
+    ) {
+        animations += Animate(
+            items = items,
+            duration = duration,
+            ranges = ranges,
+            onUpdate = onUpdate,
+            onStart = onStart,
+            onEnd = onEnd
         )
     }
 

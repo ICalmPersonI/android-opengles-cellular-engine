@@ -99,7 +99,7 @@ internal class RuleTreeConditionNode(
     val elseBranchRoot: RuleTreeNode
         get() = _elseBranchRoot
 
-    fun init(nodes: List<RuleTreeNode>) {
+    fun init(nodes: Array<RuleTreeNode>) {
         _prefix = nodes[prefixId.value]
         _thenBranchRoot = nodes[thenBranchRootId.value]
         _elseBranchRoot = nodes[elseBranchRootId.value]

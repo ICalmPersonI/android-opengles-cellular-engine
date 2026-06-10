@@ -1,10 +1,12 @@
 package com.calmperson.rule_registry.rule_view
 
 import android.text.TextPaint
+import com.calmperson.rule_registry.rule_view.cache.StringResCache
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
+import kotlin.math.max
 
-internal class NodeMeasurer(val textPaint: TextPaint) {
+internal class NodeMeasurer(val textPaint: TextPaint, val stringCache: StringResCache) {
 
     fun measureNodes(ruleTree: RuleTree, defaultNodeWidth: Float, nodeHeight: Float, nodePadding: Float) {
         val size = ruleTree.nodes.size
@@ -12,15 +14,21 @@ internal class NodeMeasurer(val textPaint: TextPaint) {
 
         while (i < size) {
             val node = ruleTree.nodes[i++]
-            node.padding = nodePadding
 
-            node.textWidth = if (node.textResId != NO_RES) {
-                val text = ruleTree.stringResCache.getString(node.instanceId.value, node.textResId, node.textArgs)
-                textPaint.measureText(text)
-            } else 0f
+            node.textWidth = 0f
+            if (node.textResId != NO_RES) {
+                val text = stringCache.getString(
+                    node.instanceId,
+                    node.textResId,
+                    node.textArgs
+                )
+                node.textWidth = textPaint.measureText(text)
+            }
 
-            node.width = if (node.textWidth == 0f) defaultNodeWidth else node.textWidth
+            node.width = max(defaultNodeWidth, node.textWidth)
             node.height = nodeHeight
+
+            node.padding = nodePadding
         }
     }
 

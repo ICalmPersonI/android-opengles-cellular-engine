@@ -21,11 +21,12 @@ internal class RuleTreeActionNodeAssembler {
             @StringRes textResId: Int,
             textArgs: Any? = null
         ): Group {
-            val addRightButtonMarginEndInstanceId = InstanceId.next()
-            val addRightButtonMarginEnd = RuleTreeNodeFactory { level ->
+
+            val addLeftButtonMarginStartInstanceId = InstanceId.next()
+            val addLeftButtonMarginStart = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = addRightButtonMarginEndInstanceId,
+                    instanceId = addLeftButtonMarginStartInstanceId,
                     type = Space(),
                     level = level.toFloat(),
                     isClickable = false,
@@ -34,32 +35,34 @@ internal class RuleTreeActionNodeAssembler {
                     hasBackgroundColor = false
                 )
             }
-            val addRightButtonInstanceId = InstanceId.next()
-            val addRightButton = RuleTreeNodeFactory { level ->
+
+            val addLeftButtonInstanceId = InstanceId.next()
+            val addLeftButton = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = addRightButtonInstanceId,
-                    type = ActionNodeAddRightIconButton(),
+                    instanceId = addLeftButtonInstanceId,
+                    type = ActionNodeAddLeftIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    contentDescriptionResId = R.string.node_add_right,
+                    contentDescriptionResId = R.string.node_add_left,
                     drawableResId = R.drawable.plus,
                     hasBackgroundColor = true
                 )
             }
 
-            val bodyInstanceId = InstanceId.next()
-            val body = RuleTreeNodeFactory { level ->
+
+            val editButtonInstanceId = InstanceId.next()
+            val editButton = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = bodyInstanceId,
-                    type = ActionNodeBody(),
+                    instanceId = editButtonInstanceId,
+                    type = EditIconButton(),
                     level = level.toFloat(),
-                    textResId = textResId,
-                    textArgs = textArgs,
-                    contentDescriptionResId = textResId,
-                    contentDescriptionArgs = textArgs,
+                    isVisible = false,
+                    scaleWidth = 0f,
+                    contentDescriptionResId = R.string.node_replace,
+                    drawableResId = R.drawable.pencil,
                     hasBackgroundColor = true
                 )
             }
@@ -78,40 +81,43 @@ internal class RuleTreeActionNodeAssembler {
                     hasBackgroundColor = true
                 )
             }
-            val editButtonInstanceId = InstanceId.next()
-            val editButton = RuleTreeNodeFactory { level ->
+
+
+            val bodyInstanceId = InstanceId.next()
+            val body = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = editButtonInstanceId,
-                    type = EditIconButton(),
+                    instanceId = bodyInstanceId,
+                    type = ActionNodeBody(),
                     level = level.toFloat(),
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    contentDescriptionResId = R.string.node_replace,
-                    drawableResId = R.drawable.pencil,
+                    textResId = textResId,
+                    textArgs = textArgs,
+                    contentDescriptionResId = textResId,
+                    contentDescriptionArgs = textArgs,
                     hasBackgroundColor = true
                 )
             }
 
-            val addLeftButtonInstanceId = InstanceId.next()
-            val addLeftButton = RuleTreeNodeFactory { level ->
+            val addRightButtonInstanceId = InstanceId.next()
+            val addRightButton = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = addLeftButtonInstanceId,
-                    type = ActionNodeAddLeftIconButton(),
+                    instanceId = addRightButtonInstanceId,
+                    type = ActionNodeAddRightIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    contentDescriptionResId = R.string.node_add_left,
+                    contentDescriptionResId = R.string.node_add_right,
                     drawableResId = R.drawable.plus,
                     hasBackgroundColor = true
                 )
             }
-            val addLeftButtonMarginStartInstanceId = InstanceId.next()
-            val addLeftButtonMarginStart = RuleTreeNodeFactory { level ->
+
+            val addRightButtonMarginEndInstanceId = InstanceId.next()
+            val addRightButtonMarginEnd = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = addLeftButtonMarginStartInstanceId,
+                    instanceId = addRightButtonMarginEndInstanceId,
                     type = Space(),
                     level = level.toFloat(),
                     isClickable = false,

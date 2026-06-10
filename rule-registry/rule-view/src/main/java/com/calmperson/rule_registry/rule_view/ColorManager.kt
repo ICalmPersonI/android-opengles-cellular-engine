@@ -1,4 +1,4 @@
-package com.calmperson.rule_registry.rule_view.res_managers
+package com.calmperson.rule_registry.rule_view
 
 import android.content.Context
 import android.util.TypedValue
@@ -6,12 +6,6 @@ import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ConditionNodeBody
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ConditionNodeElseBranchRoot
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ConditionNodePrefix
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ConditionNodeThenBranchRoot
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.IconButtonNode
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.RootBody
 import com.google.android.material.R
 import java.util.UUID
 
@@ -28,22 +22,22 @@ class ColorManager(context: Context) {
     val rippleColor = context.getColorFromAttr(android.R.attr.colorControlHighlight)
 
     fun getBackgroundColor(type: RuleTreeNodeType, uuid: UUID): Int = when (type) {
-        is RootBody -> primary
-        is IconButtonNode -> primary
-        is ConditionNodeBody -> tertiary
-        is ConditionNodePrefix -> tertiary
-        is ConditionNodeThenBranchRoot -> tertiary
-        is ConditionNodeElseBranchRoot -> tertiary
+        is RuleTreeNodeType.RootBody -> primary
+        is RuleTreeNodeType.IconButtonNode -> primary
+        is RuleTreeNodeType.ConditionNodeBody -> tertiary
+        is RuleTreeNodeType.ConditionNodePrefix -> tertiary
+        is RuleTreeNodeType.ConditionNodeThenBranchRoot -> tertiary
+        is RuleTreeNodeType.ConditionNodeElseBranchRoot -> tertiary
         else -> generateUuIdShadedPalette(secondary, uuid)
     }
 
     fun getOnBackgroundColor(type: RuleTreeNodeType): Int = when (type) {
-        is RootBody -> onPrimary
-        is IconButtonNode -> onPrimary
-        is ConditionNodeBody -> onTertiary
-        is ConditionNodePrefix -> onTertiary
-        is ConditionNodeThenBranchRoot -> onTertiary
-        is ConditionNodeElseBranchRoot -> onTertiary
+        is RuleTreeNodeType.RootBody -> onPrimary
+        is RuleTreeNodeType.IconButtonNode -> onPrimary
+        is RuleTreeNodeType.ConditionNodeBody -> onTertiary
+        is RuleTreeNodeType.ConditionNodePrefix -> onTertiary
+        is RuleTreeNodeType.ConditionNodeThenBranchRoot -> onTertiary
+        is RuleTreeNodeType.ConditionNodeElseBranchRoot -> onTertiary
         else -> onSecondary
     }
 
@@ -54,13 +48,8 @@ class ColorManager(context: Context) {
 
         val step = contrastSteps[(uuid.hashCode().toUInt().toInt() and Int.MAX_VALUE) % contrastSteps.size]
 
-        return ColorUtils.HSLToColor(
-            floatArrayOf(
-                (hsl[0] + step) % 360f,
-                hsl[1],
-                hsl[2]
-            )
-        )
+        hsl[0] = (hsl[0] + step) % 360f
+        return ColorUtils.HSLToColor(hsl)
     }
 
     @ColorInt

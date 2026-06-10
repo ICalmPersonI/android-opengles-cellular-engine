@@ -11,7 +11,7 @@ internal object RuleTreeLayout {
         }
     }
 
-    fun List<RuleTreeNode?>.traceTree(points: FloatArray, cursor: Cursor, pointsArrayCursor: Cursor) {
+    fun Array<RuleTreeNode?>.traceTree(points: FloatArray, cursor: Cursor, pointsArrayCursor: Cursor) {
         if (cursor.index >= size) return
 
         val node = this[cursor.index++] ?: return
@@ -48,7 +48,7 @@ internal object RuleTreeLayout {
         points[pointsArrayCursor.index++] = node.y + node.scaledHeight
     }
 
-    fun List<RuleTreeNode?>.layoutTree(xOffset: Float, verticalGap: Float, cursor: Cursor) {
+    fun Array<RuleTreeNode?>.layoutTree(xOffset: Float, verticalGap: Float, cursor: Cursor) {
         if (cursor.index >= size) return
 
         val node = this[cursor.index++] ?: return
@@ -69,5 +69,6 @@ internal object RuleTreeLayout {
 
         layoutTree(xOffset + node.scaledWidth, verticalGap, cursor)
     }
+
 
 }

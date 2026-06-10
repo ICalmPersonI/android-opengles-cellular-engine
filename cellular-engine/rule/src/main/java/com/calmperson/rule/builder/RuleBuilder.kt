@@ -12,6 +12,7 @@ import com.calmperson.rule.Rule
 import com.calmperson.rule.Shl
 import com.calmperson.rule.SumNeighbors
 import com.calmperson.rule.Utils
+import com.calmperson.rule.Utils.assembleTree
 import com.calmperson.rule.WithSelf
 
 class RuleBuilder {
@@ -101,7 +102,7 @@ class RuleBuilder {
         override val name: String = name
         override val root: Node = this@RuleBuilder.root
         override val fragmentShader: String = Utils.fragmentShaderBody.replace(
-            "//rule_block", Utils.assembleTree(root)
+            "//rule_block", root.assembleTree()
         )
 
     }
