@@ -3,30 +3,30 @@ package com.calmperson.rule_registry.rule_view.cache
 import android.content.Context
 import androidx.annotation.StringRes
 import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
-import java.util.Objects
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
 
 internal class StringResCache(private val context: Context) {
 
-    private class StringWrapper(
-        val hash: Int,
-        val string: String
-    )
-    private val cache = Array<StringWrapper?>(InstanceId.MAX_VALUE) { null }
+    private val cache = Array<Int2ObjectOpenHashMap<String>?>(InstanceId.MAX_VALUE) { null }
 
     fun getString(instanceId: InstanceId, @StringRes resId: Int, vararg formatArgs: Any?): String {
-        val key = instanceId.value
-        val hash = Objects.hash(instanceId, resId, *formatArgs)
+        val id = instanceId.value
 
-        val cached = cache[key]
-
-        if (cached != null && cached.hash == hash) {
-            return cached.string
+        var instanceCache = cache[id]
+        if (instanceCache == null) {
+            instanceCache = Int2ObjectOpenHashMap(5)
+            cache[id] = instanceCache
         }
 
-        val result = loadString(resId, *formatArgs)
-        cache[key] = StringWrapper(hash, result)
+        val hash = hashCode(resId, formatArgs)
 
-        return result
+        return instanceCache.getOrPut(hash) {
+            loadString(resId, *formatArgs)
+        }
+    }
+
+    private fun hashCode(resId: Int, args: Array<out Any?>): Int {
+        return 31 * resId + args.contentHashCode()
     }
 
     private fun loadString(@StringRes resId: Int, vararg formatArgs: Any?): String {

@@ -7,7 +7,6 @@ import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
 import com.google.android.material.R
-import java.util.UUID
 
 class ColorManager(context: Context) {
 
@@ -21,14 +20,14 @@ class ColorManager(context: Context) {
 
     val rippleColor = context.getColorFromAttr(android.R.attr.colorControlHighlight)
 
-    fun getBackgroundColor(type: RuleTreeNodeType, uuid: UUID): Int = when (type) {
+    fun getBackgroundColor(type: RuleTreeNodeType, id: Long): Int = when (type) {
         is RuleTreeNodeType.RootBody -> primary
         is RuleTreeNodeType.IconButtonNode -> primary
         is RuleTreeNodeType.ConditionNodeBody -> tertiary
         is RuleTreeNodeType.ConditionNodePrefix -> tertiary
         is RuleTreeNodeType.ConditionNodeThenBranchRoot -> tertiary
         is RuleTreeNodeType.ConditionNodeElseBranchRoot -> tertiary
-        else -> generateUuIdShadedPalette(secondary, uuid)
+        else -> generateUuIdShadedPalette(secondary, id)
     }
 
     fun getOnBackgroundColor(type: RuleTreeNodeType): Int = when (type) {
@@ -43,11 +42,10 @@ class ColorManager(context: Context) {
 
     private val hsl = FloatArray(3)
     private val contrastSteps = floatArrayOf(0f, 30f, 60f, 90f, 120f)
-    private fun generateUuIdShadedPalette(baseColor: Int, uuid: UUID): Int {
+    private fun generateUuIdShadedPalette(baseColor: Int, id: Long): Int {
         ColorUtils.colorToHSL(baseColor, hsl)
 
-        val step = contrastSteps[(uuid.hashCode().toUInt().toInt() and Int.MAX_VALUE) % contrastSteps.size]
-
+        val step = contrastSteps[Math.floorMod(id, contrastSteps.size.toLong()).toInt()]
         hsl[0] = (hsl[0] + step) % 360f
         return ColorUtils.HSLToColor(hsl)
     }

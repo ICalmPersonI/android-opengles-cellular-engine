@@ -21,10 +21,7 @@ constraintlayout = "2.2.1"
 dagger = "2.55"
 mpandroidchart = "v3.1.0"
 tinylogApiKotlin = "2.7.0"
-safeargs = "2.9.7"
 navigation = "2.9.7"
-navigationFragmentKtx = "2.9.8"
-navigationUiKtx = "2.9.8"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -49,8 +46,6 @@ tinylog-api-kotlin = { module = "org.tinylog:tinylog-api-kotlin", version.ref = 
 tinylog-impl = { module = "org.tinylog:tinylog-impl", version.ref = "tinylogApiKotlin" }
 androidx-navigation-fragment = { group = "androidx.navigation", name = "navigation-fragment", version.ref = "navigation" }
 androidx-navigation-ui = { group = "androidx.navigation", name = "navigation-ui", version.ref = "navigation" }
-androidx-navigation-fragment-ktx = { group = "androidx.navigation", name = "navigation-fragment-ktx", version.ref = "navigationFragmentKtx" }
-androidx-navigation-ui-ktx = { group = "androidx.navigation", name = "navigation-ui-ktx", version.ref = "navigationUiKtx" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -60,6 +55,5 @@ kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 dagger-hilt = { id = "com.google.dagger.hilt.android", version.ref = "dagger" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinSerialization" }
-safeargs = { id = "androidx.navigation.safeargs", version.ref = "safeargs" }
 
 

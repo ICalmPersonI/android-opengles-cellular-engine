@@ -10,7 +10,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.util.Stack
-import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -18,40 +17,8 @@ class RuleViewFragmentViewModel @Inject constructor(
     private val ruleManager: RuleManager
 ) : ViewModel() {
 
-    private val ruleAssembler = RuleAssembler(
-        RuleBuilder.withSelf().isEquals(
-            arg = 10u,
-            thenBranch = RuleBuilder.withSelf().and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u),
-            elseBranch = RuleBuilder.withSelf().and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-                .and(2u).and(2u).and(2u).and(2u).and(2u).and(2u)
-        ).build("")
-    )
 
-    //private val ruleAssembler = RuleAssembler(RuleBuilder.withSelf().build(""))
+    private val ruleAssembler = RuleAssembler(RuleBuilder.withSelf().build(""))
 
     private val _snapshots: Stack<Rule> = Stack()
     val snapshots: List<Rule>
@@ -63,14 +30,10 @@ class RuleViewFragmentViewModel @Inject constructor(
 
 
     fun setRule(ruleId: Long) {
-        /*
         val rule = ruleManager.get(ruleId)
         ruleAssembler.set(rule)
         _rule.value = rule
         _snapshots.clear()
-
-         */
-
     }
 
     fun setRoot(node: Node) {
@@ -79,30 +42,30 @@ class RuleViewFragmentViewModel @Inject constructor(
         _rule.value = ruleAssembler.assemble("")
     }
 
-    fun insertFront(targetId: UUID, node: Node) {
+    fun insertFront(targetId: Long, node: Node) {
         saveSnapshot()
         ruleAssembler.insertFront(targetId, node)
         _rule.value = ruleAssembler.assemble("")
     }
 
-    fun insertLeft(targetId: UUID, node: Node) {
+    fun insertLeft(targetId: Long, node: Node) {
         saveSnapshot()
         ruleAssembler.insertLeft(targetId, node)
         _rule.value = ruleAssembler.assemble("")
     }
 
-    fun insertRight(targetId: UUID, node: Node) {
+    fun insertRight(targetId: Long, node: Node) {
         saveSnapshot()
         ruleAssembler.insertRight(targetId, node)
         _rule.value = ruleAssembler.assemble("")
     }
 
-    fun replaceWith(targetId: UUID, node: Node) {
+    fun replaceWith(targetId: Long, node: Node) {
         saveSnapshot()
         _rule.value = ruleAssembler.assemble("")
     }
 
-    fun remove(targetId: UUID) {
+    fun remove(targetId: Long) {
         saveSnapshot()
         ruleAssembler.remove(targetId)
         _rule.value = ruleAssembler.assemble("")

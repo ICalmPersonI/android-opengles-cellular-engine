@@ -149,7 +149,7 @@ class RuleView @JvmOverloads constructor(
             val newCopyAdded = newCopy.getNodesByDomainIds(diff.added)
             val newCopyUnchanged = newCopy.getNodesByDomainIds(diff.unchanged)
 
-            for (node in newCopyAdded) {
+            newCopyAdded.forEach { node ->
                 node.scaleWidth = 0f; node.alpha = 0f; node.isVisible = false
             }
 
@@ -244,6 +244,7 @@ class RuleView @JvmOverloads constructor(
         if (transitionExecutor.snapshot == null) {
             accessibilityHelper.invalidateRoot()
         }
+
     }
 
     private val gestureListener = object : GestureDetector.SimpleOnGestureListener() {
@@ -447,7 +448,7 @@ class RuleView @JvmOverloads constructor(
 
                 // expand Spaces and RuleTreeIconNodes for the current domainId
                 animate(
-                    items = treeCopy.groups.getValue(domainId).filter { node ->
+                    items = treeCopy.groups.getValue(domainId.value).filter { node ->
                         node.type is Space || node.type is IconButtonNode
                     },
                     range = { node -> node.scaleWidth to 1f },
@@ -478,7 +479,7 @@ class RuleView @JvmOverloads constructor(
             }
 
         // expand Spaces and RuleTreeIconNodes for the current domainId
-        tree.groups.getValue(domainId)
+        tree.groups.getValue(domainId.value)
             .filter { node -> node.type is Space || node.type is IconButtonNode }
             .forEach { node ->
                 node.alpha = 1f

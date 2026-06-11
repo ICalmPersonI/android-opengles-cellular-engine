@@ -1,17 +1,16 @@
 package com.calmperson.rule_registry.rule_view
 
-import java.util.UUID
 
 sealed class RuleViewClickEvent(
-    val id: UUID
+    val id: Long
 ) {
 
-    class AddLeft(id: UUID) : RuleViewClickEvent(id)
-    class RootAddRight(id: UUID): RuleViewClickEvent(id)
-    class ActionNodeAddRight(id: UUID) : RuleViewClickEvent(id)
-    class ConditionNodeThenBranchAddRight(id: UUID) : RuleViewClickEvent(id)
-    class ConditionNodeElseBranchAddRight(id: UUID) : RuleViewClickEvent(id)
-    class Edit(id: UUID) : RuleViewClickEvent(id)
-    class Delete(id: UUID) : RuleViewClickEvent(id)
+    class AddLeft(id: Long) : RuleViewClickEvent(id)
+    class RootAddRight(id: Long): RuleViewClickEvent(id)
+    class ActionNodeAddRight(id: Long) : RuleViewClickEvent(id)
+    class ConditionNodeThenBranchAddRight(id: Long) : RuleViewClickEvent(id)
+    class ConditionNodeElseBranchAddRight(id: Long) : RuleViewClickEvent(id)
+    class Edit(id: Long) : RuleViewClickEvent(id)
+    class Delete(id: Long) : RuleViewClickEvent(id)
 
 }

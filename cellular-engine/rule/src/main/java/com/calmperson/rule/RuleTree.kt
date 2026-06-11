@@ -1,16 +1,23 @@
 package com.calmperson.rule
 
-import java.util.UUID
+import java.util.concurrent.atomic.AtomicLong
+
+
+private val counter = AtomicLong(1L)
+
+fun nextId(): Long {
+    return counter.getAndIncrement()
+}
 
 sealed class Node(
-    val id: UUID = UUID.randomUUID(),
+    val id: Long = nextId(),
     val template: String,
     var left: Node? = null,
     var right: Node? = null
 ) {
 
     sealed class Action(
-        id: UUID,
+        id: Long,
         template: String,
         next: Node? = null
     ) : Node(
@@ -24,7 +31,7 @@ sealed class Node(
     }
 
     sealed class Condition(
-        id: UUID,
+        id: Long,
         condition: String,
         thenBranch: Node? = null,
         elseBranch: Node? = null,
@@ -46,14 +53,14 @@ sealed class Node(
 
 }
 
-class Returns(id: UUID = UUID.randomUUID(), val arg: UByte) : Node.Action(id = id, template = "result = ${arg}u;")
+class Returns(id: Long = nextId(), val arg: UByte) : Node.Action(id = id, template = "result = ${arg}u;")
 
-class WithSelf(id: UUID = UUID.randomUUID()) : Node.Action(id = id, template = "result = self;")
-class CountNeighbors(id: UUID = UUID.randomUUID()) : Node.Action(id = id, template = "result = (nw & 1u) + (n & 1u) + (ne & 1u) + (w & 1u) + (e & 1u) + (sw & 1u) + (s & 1u) + (se & 1u);")
-class SumNeighbors(id: UUID = UUID.randomUUID()) : Node.Action(id = id, template = "result = nw + n + ne + w + e + sw + s + se;")
+class WithSelf(id: Long = nextId()) : Node.Action(id = id, template = "result = self;")
+class CountNeighbors(id: Long = nextId()) : Node.Action(id = id, template = "result = (nw & 1u) + (n & 1u) + (ne & 1u) + (w & 1u) + (e & 1u) + (sw & 1u) + (s & 1u) + (se & 1u);")
+class SumNeighbors(id: Long = nextId()) : Node.Action(id = id, template = "result = nw + n + ne + w + e + sw + s + se;")
 
 class IsIn(
-    id: UUID = UUID.randomUUID(),
+    id: Long = nextId(),
     val args: List<UByte>,
     thenBranch: Node? = null,
     elseBranch: Node? = null
@@ -75,7 +82,7 @@ class IsIn(
     }
 }
 class Equals(
-    id: UUID = UUID.randomUUID(),
+    id: Long = nextId(),
     val arg: UByte,
     thenBranch: Node? = null,
     elseBranch: Node? = null
@@ -86,13 +93,13 @@ class Equals(
     elseBranch = elseBranch
 )
 
-class PlusSelf(id: UUID = UUID.randomUUID()) : Node.Action(id = id, template = "result += self & 1u;")
-class Shl(id: UUID = UUID.randomUUID(), val arg: UByte) : Node.Action(id = id, template = "result <<= ${arg}u;")
-class Shr(id: UUID = UUID.randomUUID(), val arg: UByte) : Node.Action(id = id, template = "result >>= ${arg}u;")
-class And(id: UUID = UUID.randomUUID(), val arg: UByte): Node.Action(id = id, template = "result &= ${arg}u;")
-class Or(id: UUID = UUID.randomUUID(), val arg: UByte) : Node.Action(id = id, template = "result |= ${arg}u;")
-class Xor(id: UUID = UUID.randomUUID(), val arg: UByte): Node.Action(id = id, template = "result ^= ${arg}u;")
-class Not(id: UUID = UUID.randomUUID()): Node.Action(id = id, template = "result ~= result;")
+class PlusSelf(id: Long = nextId()) : Node.Action(id = id, template = "result += self & 1u;")
+class Shl(id: Long = nextId(), val arg: UByte) : Node.Action(id = id, template = "result <<= ${arg}u;")
+class Shr(id: Long = nextId(), val arg: UByte) : Node.Action(id = id, template = "result >>= ${arg}u;")
+class And(id: Long = nextId(), val arg: UByte): Node.Action(id = id, template = "result &= ${arg}u;")
+class Or(id: Long = nextId(), val arg: UByte) : Node.Action(id = id, template = "result |= ${arg}u;")
+class Xor(id: Long = nextId(), val arg: UByte): Node.Action(id = id, template = "result ^= ${arg}u;")
+class Not(id: Long = nextId()): Node.Action(id = id, template = "result ~= result;")
 
 fun Node?.copy(): Node? = when (this) {
     is And -> And(id, arg)

@@ -9,11 +9,12 @@ import kotlin.math.max
 internal class NodeMeasurer(val textPaint: TextPaint, val stringCache: StringResCache) {
 
     fun measureNodes(ruleTree: RuleTree, defaultNodeWidth: Float, nodeHeight: Float, nodePadding: Float) {
-        val size = ruleTree.nodes.size
-        var i = 0
+        val nodes = ruleTree.nodes
+        val size = nodes.size
 
+        var i = 0
         while (i < size) {
-            val node = ruleTree.nodes[i++]
+            val node = nodes[i++]
 
             node.textWidth = 0f
             if (node.textResId != NO_RES) {

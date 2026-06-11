@@ -1,20 +1,27 @@
 package com.calmperson.rule_registry.rule_view.tree
 
-import com.calmperson.rule_registry.rule_view.tree.node.DomainId
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet
+import it.unimi.dsi.fastutil.longs.LongSet
 
 internal object RuleTreeUtils {
 
     data class DiffResult(
-        val added: Set<DomainId>,
-        val removed: Set<DomainId>,
-        val unchanged: Set<DomainId>
+        val added: LongOpenHashSet,
+        val removed: LongOpenHashSet,
+        val unchanged: LongOpenHashSet
     )
 
-    fun computeDiff(old: Set<DomainId>, new: Set<DomainId>): DiffResult = DiffResult(
-        added = new - old,
-        removed = old - new,
-        unchanged = old.intersect(new)
-    )
+    fun computeDiff(old: LongSet, new: LongSet): DiffResult {
+        val added = LongOpenHashSet(new).apply { removeAll(old) }
+        val removed = LongOpenHashSet(old).apply { removeAll(new) }
+        val unchanged = LongOpenHashSet(old).apply { retainAll(new) }
+
+        return DiffResult(
+            added = added,
+            removed = removed,
+            unchanged = unchanged
+        )
+    }
 
     /**
      * Determines if a point (x, y) is inside a polygon using the Ray Casting algorithm.
@@ -29,7 +36,8 @@ internal object RuleTreeUtils {
     fun isPointInPolygon(x: Float, y: Float, points: FloatArray): Boolean {
         var intersectCount = 0
         val count = points.size / 2
-        for (i in 0 until count) {
+        var i = 0
+        while (i < count) {
             val x1 = points[i * 2]
             val y1 = points[i * 2 + 1]
             val x2 = points[((i + 1) % count) * 2]
@@ -38,6 +46,8 @@ internal object RuleTreeUtils {
             if ((y1 > y) != (y2 > y) && (x < (x2 - x1) * (y - y1) / (y2 - y1) + x1)) {
                 intersectCount++
             }
+
+            i++
         }
         return intersectCount % 2 != 0
     }

@@ -104,7 +104,13 @@ class RuleBuilder {
         override val fragmentShader: String = Utils.fragmentShaderBody.replace(
             "//rule_block", root.assembleTree()
         )
+        override val nodeCount: Int = countNodes(this@RuleBuilder.root)
 
+    }
+
+    private fun countNodes(node: Node?): Int {
+        if (node == null) return 0
+        return 1 + countNodes(node.left) + countNodes(node.right)
     }
 
 }
