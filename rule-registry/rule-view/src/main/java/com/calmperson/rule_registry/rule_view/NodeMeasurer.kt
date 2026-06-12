@@ -4,11 +4,11 @@ import android.text.TextPaint
 import com.calmperson.rule_registry.rule_view.cache.StringResCache
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
-import kotlin.math.max
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 
 internal class NodeMeasurer(val textPaint: TextPaint, val stringCache: StringResCache) {
 
-    fun measureNodes(ruleTree: RuleTree, defaultNodeWidth: Float, nodeHeight: Float, nodePadding: Float) {
+    fun measureNodes(ruleTree: RuleTree, buttonNodeWidth: Float, spaceNodeWidth: Float, nodeHeight: Float, nodePadding: Float) {
         val nodes = ruleTree.nodes
         val size = nodes.size
 
@@ -16,17 +16,23 @@ internal class NodeMeasurer(val textPaint: TextPaint, val stringCache: StringRes
         while (i < size) {
             val node = nodes[i++]
 
-            node.textWidth = 0f
-            if (node.textResId != NO_RES) {
-                val text = stringCache.getString(
-                    node.instanceId,
-                    node.textResId,
-                    node.textArgs
-                )
-                node.textWidth = textPaint.measureText(text)
+            node.width = when (node.type) {
+                is TextNode -> {
+                    if (node.textResId == NO_RES) throw IllegalStateException()
+                    val text = stringCache.getString(
+                        node.instanceId,
+                        node.textResId,
+                        node.textArgs
+                    )
+
+                    val textWidth = textPaint.measureText(text)
+                    node.textWidth = textWidth
+                    textWidth
+                }
+                is IconButtonNode -> buttonNodeWidth
+                is Space -> spaceNodeWidth
             }
 
-            node.width = max(defaultNodeWidth, node.textWidth)
             node.height = nodeHeight
 
             node.padding = nodePadding

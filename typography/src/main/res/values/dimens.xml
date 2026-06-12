@@ -3,6 +3,8 @@
 
     <dimen name="clickable_item_default_size">54dp</dimen>
 
+    <dimen name="rule_view_button_node_width">20dp</dimen>
+
     <dimen name="slider_thumb_radius">4dp</dimen>
     <dimen name="slider_thumb_width">34dp</dimen>
     <dimen name="slider_thumb_height">44dp</dimen>

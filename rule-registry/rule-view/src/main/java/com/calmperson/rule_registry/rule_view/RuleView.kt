@@ -19,6 +19,7 @@ import android.view.ScaleGestureDetector
 import android.view.SoundEffectConstants
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
@@ -39,43 +40,50 @@ import kotlin.collections.forEach
 
 
 class RuleView @JvmOverloads constructor(
-    context: Context, attrs: AttributeSet? = null
+    context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : View(context, attrs) {
 
     companion object {
         private val TAG = RuleView::class.simpleName!!
+
+        private const val DEFAULT_TREE_VERTICAL_GAP = 24f
+        private const val DEFAULT_NODE_PADDING = 12f
+        private const val DEFAULT_NODE_WIDTH = 24f
+        private const val DEFAULT_CORNER_RADIUS = 8f
+        private const val DEFAULT_TEXT_SIZE = 14f
+        private val DEFAULT_TYPEFACE = Typeface.DEFAULT
     }
 
     private val accessibilityHelper = RuleViewAccessibilityHelper()
 
     private val transitionExecutor = AnimationTransitionExecutor<RuleTree, RuleTreeNode>(this)
 
-    private var treeVerticalGap: Float = 24f
-    private var nodePadding: Float = 12f
-    private var defaultNodeWidth: Float = 14f
+
+    private var treeVerticalGap: Float = DEFAULT_TREE_VERTICAL_GAP
+    private var nodePadding: Float = DEFAULT_NODE_PADDING
+    private var buttonNodeWidth: Float = DEFAULT_NODE_WIDTH
+    private var spaceNodeWidth: Float = DEFAULT_NODE_WIDTH
     private var onClickListener: ((event: RuleViewClickEvent) -> Unit)? = null
 
     private val projMat = Matrix()
     private val treePaint = Paint().apply {
         isAntiAlias = true
-        pathEffect = CornerPathEffect(8f)
+        pathEffect = CornerPathEffect(DEFAULT_CORNER_RADIUS)
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
     }
 
     private val textPaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
-        textSize = 14f
-        typeface = Typeface.DEFAULT
+        textSize = DEFAULT_TEXT_SIZE
+        typeface = DEFAULT_TYPEFACE
     }
 
     private val colorManager = ColorManager(context)
     private val stringCache = StringResCache(context)
     private val drawableCache = DrawableResCache(context)
-
-    private val treeColorMask = RuleTreeColorMask(colorManager)
-
     private val nodeMeasurer = NodeMeasurer(textPaint, stringCache)
 
+    private val treeColorMask = RuleTreeColorMask(colorManager)
     private val treeRenderer = RuleViewRenderer(
         colorMask = treeColorMask,
         colorManager = colorManager,
@@ -86,23 +94,44 @@ class RuleView @JvmOverloads constructor(
         textPaint = textPaint
     )
 
-    private var ruleTree: RuleTree = parse(null).apply {
-        nodeMeasurer.measureNodes(
-            ruleTree = this,
-            defaultNodeWidth = defaultNodeWidth,
-            nodeHeight = textPaint.nodeHeight(),
-            nodePadding = nodePadding
-        )
-    }
+    private var ruleTree: RuleTree
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+        ViewCompat.setAccessibilityDelegate(this, accessibilityHelper)
 
         isClickable = false
         isFocusable = false
         isSoundEffectsEnabled = true
 
-        ViewCompat.setAccessibilityDelegate(this, accessibilityHelper)
+        attrs?.let {
+            val typedArray = context.obtainStyledAttributes(it, R.styleable.RuleView, defStyleAttr, 0)
+
+            try {
+                treeVerticalGap = typedArray.getDimension(R.styleable.RuleView_ruleView_verticalGap, DEFAULT_TREE_VERTICAL_GAP)
+                nodePadding = typedArray.getDimension(R.styleable.RuleView_ruleView_nodePadding, DEFAULT_NODE_PADDING)
+                buttonNodeWidth = typedArray.getDimension(R.styleable.RuleView_ruleView_buttonNodeWidth, DEFAULT_NODE_WIDTH)
+                spaceNodeWidth = typedArray.getDimension(R.styleable.RuleView_ruleView_spaceNodeWidth, DEFAULT_NODE_WIDTH)
+
+                val fontResId = typedArray.getResourceId(R.styleable.RuleView_ruleView_font, 0)
+                if (fontResId != 0) textPaint.typeface = ResourcesCompat.getFont(context, fontResId)
+                textPaint.textSize  = typedArray.getDimension(R.styleable.RuleView_ruleView_fontSize, DEFAULT_NODE_WIDTH)
+
+                treePaint.pathEffect = CornerPathEffect(typedArray.getDimension(R.styleable.RuleView_ruleView_cornerRadius, DEFAULT_CORNER_RADIUS))
+            } finally {
+                typedArray.recycle()
+            }
+        }
+
+        ruleTree = parse(null).apply {
+            nodeMeasurer.measureNodes(
+                ruleTree = this,
+                buttonNodeWidth = buttonNodeWidth,
+                spaceNodeWidth = spaceNodeWidth,
+                nodeHeight = textPaint.nodeHeight(),
+                nodePadding = nodePadding
+            )
+        }
     }
 
     fun update(rule: Rule?) {
@@ -111,7 +140,8 @@ class RuleView @JvmOverloads constructor(
         val new = parse(rule).apply {
             nodeMeasurer.measureNodes(
                 ruleTree = this,
-                defaultNodeWidth = defaultNodeWidth,
+                buttonNodeWidth = buttonNodeWidth,
+                spaceNodeWidth = spaceNodeWidth,
                 nodeHeight = textPaint.nodeHeight(),
                 nodePadding = nodePadding
             )

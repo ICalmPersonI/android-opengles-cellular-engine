@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    android:layout_height="match_parent">
 
     <com.calmperson.rule_registry.rule_view.RuleView
         android:id="@+id/rule_view"
@@ -11,6 +11,13 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:ruleView_buttonNodeWidth="@dimen/rule_view_button_node_width"
+        app:ruleView_cornerRadius="@dimen/radius_m"
+        app:ruleView_font="@font/jost_medium"
+        app:ruleView_fontSize="@dimen/text_label_medium"
+        app:ruleView_nodePadding="@dimen/spacing_xs"
+        app:ruleView_spaceNodeWidth="@dimen/spacing_l"
+        app:ruleView_verticalGap="@dimen/spacing_xl" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
