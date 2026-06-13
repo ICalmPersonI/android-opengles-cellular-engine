@@ -4,7 +4,7 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import androidx.annotation.DrawableRes
 import androidx.core.content.res.ResourcesCompat
-import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
 
 internal class DrawableResCache(private val context: Context) {
 
@@ -13,21 +13,16 @@ internal class DrawableResCache(private val context: Context) {
         val drawable: Drawable
     )
 
-    private val cache = Array<DrawableWrapper?>(InstanceId.MAX_VALUE) { null }
+    private val cache = ObjectArrayList<DrawableWrapper>()
 
-    fun get(instanceId: InstanceId, @DrawableRes resId: Int): Drawable {
-        val key = instanceId.value
-
-        val cached = cache[key]
-
-        if (cached != null && cached.resId == resId) {
-            return cached.drawable
+    fun get(id: Int, @DrawableRes resId: Int): Drawable {
+        if (id >= cache.size || cache[id] == null || cache[id].resId != resId) {
+            val result = DrawableWrapper(resId, loadDrawable(resId))
+            cache.size(id + 1)
+            cache.add(id, result)
         }
 
-        val result = DrawableWrapper(resId, loadDrawable(resId))
-        cache[key] = result
-
-        return result.drawable
+        return cache[id].drawable
     }
 
 

@@ -1,60 +1,52 @@
 package com.calmperson.rule_registry.rule_view.tree
 
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeEndNode
+import it.unimi.dsi.fastutil.floats.FloatArrayList
 
 internal object RuleTreeLayout {
 
-    class Cursor(var index: Int) {
-        fun reset() {
-            index = 0
-        }
-    }
+    fun RuleTree.Iterator.traceTree(points: FloatArrayList) {
+        if (!hasNext()) return
 
-    fun Array<RuleTreeNode?>.traceTree(points: FloatArray, cursor: Cursor, pointsArrayCursor: Cursor) {
-        if (cursor.index >= size) return
-
-        val node = this[cursor.index++] ?: return
+        val node = next()
+        if (node is RuleTreeEndNode) return
 
         if (!node.isVisible) {
-            traceTree(points, cursor, pointsArrayCursor)
+            traceTree(points)
             return
         }
 
-        points[pointsArrayCursor.index++] = node.x
-        points[pointsArrayCursor.index++] = node.y
+        points.add(node.x); points.add(node.y)
 
         if (node is RuleTreeConditionNode) {
-            traceTree(points, cursor, pointsArrayCursor)
-            traceTree(points, cursor, pointsArrayCursor)
+            traceTree(points)
+            traceTree(points)
 
             val elseBranch = node.elseBranchRoot
             val scaleFactor = node.computeExponentialLevelWeightTo(to = elseBranch)
-            points[pointsArrayCursor.index++] = node.x + node.scaledWidth * scaleFactor
-            points[pointsArrayCursor.index++] = elseBranch.y + elseBranch.scaledHeight
+            points.add(node.x + node.scaledWidth * scaleFactor)
+            points.add(elseBranch.y + elseBranch.scaledHeight)
 
             return
         }
 
-        points[pointsArrayCursor.index++] = node.x + node.scaledWidth
-        points[pointsArrayCursor.index++] = node.y
+        points.add(node.x + node.scaledWidth); points.add(node.y)
 
-        traceTree(points, cursor, pointsArrayCursor)
+        traceTree(points)
 
-        points[pointsArrayCursor.index++] = node.x + node.scaledWidth
-        points[pointsArrayCursor.index++] = node.y + node.scaledHeight
-
-        points[pointsArrayCursor.index++] = node.x
-        points[pointsArrayCursor.index++] = node.y + node.scaledHeight
+        points.add(node.x + node.scaledWidth); points.add(node.y + node.scaledHeight)
+        points.add(node.x);points.add(node.y + node.scaledHeight)
     }
 
-    fun Array<RuleTreeNode?>.layoutTree(xOffset: Float, verticalGap: Float, cursor: Cursor) {
-        if (cursor.index >= size) return
+    fun RuleTree.Iterator.layoutTree(xOffset: Float, verticalGap: Float) {
+        if (!hasNext()) return
 
-        val node = this[cursor.index++] ?: return
+        val node = next()
+        if (node is RuleTreeEndNode) return
 
         if (!node.isVisible) {
-            layoutTree(xOffset, verticalGap, cursor)
+            layoutTree(xOffset, verticalGap)
             return
         }
 
@@ -62,12 +54,12 @@ internal object RuleTreeLayout {
         node.y = (verticalGap + node.scaledHeight) * node.scaledLevel
 
         if (node is RuleTreeConditionNode) {
-            layoutTree(xOffset + node.scaledWidth, verticalGap, cursor)
-            layoutTree(xOffset + node.scaledWidth, verticalGap, cursor)
+            layoutTree(xOffset + node.scaledWidth, verticalGap)
+            layoutTree(xOffset + node.scaledWidth, verticalGap)
             return
         }
 
-        layoutTree(xOffset + node.scaledWidth, verticalGap, cursor)
+        layoutTree(xOffset + node.scaledWidth, verticalGap)
     }
 
 

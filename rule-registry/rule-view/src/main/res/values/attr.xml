@@ -3,7 +3,6 @@
     <declare-styleable name="RuleView">
         <attr name="ruleView_verticalGap" format="dimension"/>
         <attr name="ruleView_nodePadding" format="dimension"/>
-        <attr name="ruleView_buttonNodeWidth" format="dimension"/>
         <attr name="ruleView_spaceNodeWidth" format="dimension"/>
         <attr name="ruleView_font" format="reference"/>
         <attr name="ruleView_fontSize" format="dimension"/>

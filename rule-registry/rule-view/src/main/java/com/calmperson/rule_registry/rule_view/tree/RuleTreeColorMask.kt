@@ -98,7 +98,7 @@ internal class RuleTreeColorMask(
 
             if (!node.hasBackgroundColor || !node.isVisible) continue
 
-            val backgroundColor = colorManager.getBackgroundColor(node.type, node.domainId.value)
+            val backgroundColor = colorManager.getBackgroundColor(node.type, node.domainId)
 
             val bounds = node.bounds()
             rectF.set(

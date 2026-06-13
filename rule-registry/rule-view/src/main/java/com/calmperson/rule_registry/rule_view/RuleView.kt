@@ -48,7 +48,7 @@ class RuleView @JvmOverloads constructor(
 
         private const val DEFAULT_TREE_VERTICAL_GAP = 24f
         private const val DEFAULT_NODE_PADDING = 12f
-        private const val DEFAULT_NODE_WIDTH = 24f
+        private const val DEFAULT_SPACE_NODE_WIDTH = 24f
         private const val DEFAULT_CORNER_RADIUS = 8f
         private const val DEFAULT_TEXT_SIZE = 14f
         private val DEFAULT_TYPEFACE = Typeface.DEFAULT
@@ -61,8 +61,7 @@ class RuleView @JvmOverloads constructor(
 
     private var treeVerticalGap: Float = DEFAULT_TREE_VERTICAL_GAP
     private var nodePadding: Float = DEFAULT_NODE_PADDING
-    private var buttonNodeWidth: Float = DEFAULT_NODE_WIDTH
-    private var spaceNodeWidth: Float = DEFAULT_NODE_WIDTH
+    private var spaceNodeWidth: Float = DEFAULT_SPACE_NODE_WIDTH
     private var onClickListener: ((event: RuleViewClickEvent) -> Unit)? = null
 
     private val projMat = Matrix()
@@ -110,12 +109,11 @@ class RuleView @JvmOverloads constructor(
             try {
                 treeVerticalGap = typedArray.getDimension(R.styleable.RuleView_ruleView_verticalGap, DEFAULT_TREE_VERTICAL_GAP)
                 nodePadding = typedArray.getDimension(R.styleable.RuleView_ruleView_nodePadding, DEFAULT_NODE_PADDING)
-                buttonNodeWidth = typedArray.getDimension(R.styleable.RuleView_ruleView_buttonNodeWidth, DEFAULT_NODE_WIDTH)
-                spaceNodeWidth = typedArray.getDimension(R.styleable.RuleView_ruleView_spaceNodeWidth, DEFAULT_NODE_WIDTH)
+                spaceNodeWidth = typedArray.getDimension(R.styleable.RuleView_ruleView_spaceNodeWidth, DEFAULT_SPACE_NODE_WIDTH)
 
                 val fontResId = typedArray.getResourceId(R.styleable.RuleView_ruleView_font, 0)
                 if (fontResId != 0) textPaint.typeface = ResourcesCompat.getFont(context, fontResId)
-                textPaint.textSize  = typedArray.getDimension(R.styleable.RuleView_ruleView_fontSize, DEFAULT_NODE_WIDTH)
+                textPaint.textSize  = typedArray.getDimension(R.styleable.RuleView_ruleView_fontSize, DEFAULT_TEXT_SIZE)
 
                 treePaint.pathEffect = CornerPathEffect(typedArray.getDimension(R.styleable.RuleView_ruleView_cornerRadius, DEFAULT_CORNER_RADIUS))
             } finally {
@@ -126,7 +124,7 @@ class RuleView @JvmOverloads constructor(
         ruleTree = parse(null).apply {
             nodeMeasurer.measureNodes(
                 ruleTree = this,
-                buttonNodeWidth = buttonNodeWidth,
+                buttonNodeWidth = textPaint.nodeHeight(),
                 spaceNodeWidth = spaceNodeWidth,
                 nodeHeight = textPaint.nodeHeight(),
                 nodePadding = nodePadding
@@ -135,12 +133,11 @@ class RuleView @JvmOverloads constructor(
     }
 
     fun update(rule: Rule?) {
-
         val old = ruleTree
         val new = parse(rule).apply {
             nodeMeasurer.measureNodes(
                 ruleTree = this,
-                buttonNodeWidth = buttonNodeWidth,
+                buttonNodeWidth = textPaint.nodeHeight(),
                 spaceNodeWidth = spaceNodeWidth,
                 nodeHeight = textPaint.nodeHeight(),
                 nodePadding = nodePadding
@@ -361,13 +358,13 @@ class RuleView @JvmOverloads constructor(
             showControlButtons(node)
         } else {
             val event = when (node.type) {
-                is AddLeftIconButton -> RuleViewClickEvent.AddLeft(node.domainId.value)
-                is RootAddRightIconButton -> RuleViewClickEvent.RootAddRight(node.domainId.value)
-                is ActionNodeAddRightIconButton -> RuleViewClickEvent.ActionNodeAddRight(node.domainId.value)
-                is ConditionNodeThenBranchRootAddRightIconButton -> RuleViewClickEvent.ConditionNodeThenBranchAddRight(node.domainId.value)
-                is ConditionNodeElseBranchRootAddRightIconButton -> RuleViewClickEvent.ConditionNodeElseBranchAddRight(node.domainId.value)
-                is EditIconButton -> RuleViewClickEvent.Edit(node.domainId.value)
-                is DeleteIconButton -> RuleViewClickEvent.Delete(node.domainId.value)
+                is AddLeftIconButton -> RuleViewClickEvent.AddLeft(node.domainId)
+                is RootAddRightIconButton -> RuleViewClickEvent.RootAddRight(node.domainId)
+                is ActionNodeAddRightIconButton -> RuleViewClickEvent.ActionNodeAddRight(node.domainId)
+                is ConditionNodeThenBranchRootAddRightIconButton -> RuleViewClickEvent.ConditionNodeThenBranchAddRight(node.domainId)
+                is ConditionNodeElseBranchRootAddRightIconButton -> RuleViewClickEvent.ConditionNodeElseBranchAddRight(node.domainId)
+                is EditIconButton -> RuleViewClickEvent.Edit(node.domainId)
+                is DeleteIconButton -> RuleViewClickEvent.Delete(node.domainId)
                 else -> return false
             }
 
@@ -399,7 +396,7 @@ class RuleView @JvmOverloads constructor(
             setSnapshot(treeCopy)
             parallel {
                 animate(
-                    items = listOf(treeCopy.nodes[node.instanceId.value]),
+                    items = listOf(treeCopy.nodes[node.index]),
                     range = { node -> node.rippleProgress to 1f },
                     onStart = { node -> node.isPressed = true },
                     onUpdate = { node, value -> node.rippleProgress = value }
@@ -478,7 +475,7 @@ class RuleView @JvmOverloads constructor(
 
                 // expand Spaces and RuleTreeIconNodes for the current domainId
                 animate(
-                    items = treeCopy.groups.getValue(domainId.value).filter { node ->
+                    items = treeCopy.groups.getValue(domainId).filter { node ->
                         node.type is Space || node.type is IconButtonNode
                     },
                     range = { node -> node.scaleWidth to 1f },
@@ -509,7 +506,7 @@ class RuleView @JvmOverloads constructor(
             }
 
         // expand Spaces and RuleTreeIconNodes for the current domainId
-        tree.groups.getValue(domainId.value)
+        tree.groups.getValue(domainId)
             .filter { node -> node.type is Space || node.type is IconButtonNode }
             .forEach { node ->
                 node.alpha = 1f
@@ -537,7 +534,7 @@ class RuleView @JvmOverloads constructor(
         override fun getVirtualViewAt(x: Float, y: Float): Int {
             val world = mapScreenToWorld(x, y) ?: return INVALID_ID
             val node = ruleTree.findNodeAt(world.x, world.y)
-            return node?.instanceId?.value ?: INVALID_ID
+            return node?.index ?: INVALID_ID
         }
 
         override fun getVisibleVirtualViews(ids: MutableList<Int>) {
@@ -547,17 +544,17 @@ class RuleView @JvmOverloads constructor(
                 val node = nodes[i++]
                 if (!node.isVisible || !node.isClickable) continue
                 if (node.bounds().width == 0f || node.bounds().height == 0f) continue
-                ids.add(node.instanceId.value)
+                ids.add(node.index)
             }
         }
 
         override fun onPopulateNodeForVirtualView(
-            intanceId: Int,
+            index: Int,
             nodeInfo: AccessibilityNodeInfoCompat
         ) {
-            if (intanceId == INVALID_ID) throw IllegalStateException("Unexpected INVALID_ID received.")
+            if (index == INVALID_ID) throw IllegalStateException("Unexpected INVALID_ID received.")
 
-            val node = ruleTree.nodes[intanceId]
+            val node = ruleTree.nodes[index]
 
             nodeInfo.isClickable = true
             nodeInfo.isFocusable = true
@@ -606,7 +603,7 @@ class RuleView @JvmOverloads constructor(
 
             nodeInfo.contentDescription = if (node.contentDescriptionResId != NO_RES) {
                 contentDescriptionCache.getString(
-                    node.instanceId,
+                    node.index,
                     node.contentDescriptionResId,
                     node.contentDescriptionArgs
                 )
@@ -617,12 +614,12 @@ class RuleView @JvmOverloads constructor(
         private val src = RectF()
         private val dst = RectF()
 
-        override fun onPopulateEventForVirtualView(intanceId: Int, event: AccessibilityEvent) {
-            if (intanceId == INVALID_ID) throw IllegalStateException("Unexpected INVALID_ID received.")
+        override fun onPopulateEventForVirtualView(index: Int, event: AccessibilityEvent) {
+            if (index == INVALID_ID) throw IllegalStateException("Unexpected INVALID_ID received.")
 
-            super.onPopulateEventForVirtualView(intanceId, event)
+            super.onPopulateEventForVirtualView(index, event)
 
-            val node = ruleTree.nodes[intanceId]
+            val node = ruleTree.nodes[index]
             val bounds = node.bounds()
 
             if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
@@ -643,17 +640,17 @@ class RuleView @JvmOverloads constructor(
 
         }
 
-        override fun onPerformActionForVirtualView(intanceId: Int, action: Int, arguments: Bundle?): Boolean {
-            if (intanceId == INVALID_ID) throw IllegalStateException("Unexpected INVALID_ID received.")
+        override fun onPerformActionForVirtualView(index: Int, action: Int, arguments: Bundle?): Boolean {
+            if (index == INVALID_ID) throw IllegalStateException("Unexpected INVALID_ID received.")
 
-            val node = ruleTree.nodes[intanceId]
+            val node = ruleTree.nodes[index]
             return when (action) {
                 AccessibilityNodeInfoCompat.ACTION_CLICK -> {
                     pressedNode = node
                     performClick()
                     pressedNode = null
 
-                    sendEventForVirtualView(intanceId, AccessibilityEvent.TYPE_VIEW_CLICKED)
+                    sendEventForVirtualView(index, AccessibilityEvent.TYPE_VIEW_CLICKED)
                     true
                 }
                 else -> false

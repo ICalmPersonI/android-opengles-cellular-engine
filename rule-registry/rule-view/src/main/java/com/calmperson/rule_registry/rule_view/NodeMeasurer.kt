@@ -20,7 +20,7 @@ internal class NodeMeasurer(val textPaint: TextPaint, val stringCache: StringRes
                 is TextNode -> {
                     if (node.textResId == NO_RES) throw IllegalStateException()
                     val text = stringCache.getString(
-                        node.instanceId,
+                        node.index,
                         node.textResId,
                         node.textArgs
                     )
@@ -31,6 +31,7 @@ internal class NodeMeasurer(val textPaint: TextPaint, val stringCache: StringRes
                 }
                 is IconButtonNode -> buttonNodeWidth
                 is Space -> spaceNodeWidth
+                is EndBranchNode -> 0f
             }
 
             node.height = nodeHeight

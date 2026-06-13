@@ -16,10 +16,8 @@ import com.calmperson.rule.Shr
 import com.calmperson.rule.SumNeighbors
 import com.calmperson.rule.WithSelf
 import com.calmperson.rule.Xor
-import com.calmperson.rule.nextId
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
-import com.calmperson.rule_registry.rule_view.tree.node.DomainId
-import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeEndNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.group.RuleTreeActionNodeAssembler
 import com.calmperson.rule_registry.rule_view.tree.node.group.RuleTreeConditionNodeGroupAssembler
@@ -31,52 +29,26 @@ import it.unimi.dsi.fastutil.objects.ObjectList
 
 internal object RuleParser {
 
-    val ROOT_DOMAIN_ID = DomainId(nextId())
+    private const val ROOT_DOMAIN_ID = -1L
+    private const val END_NODE_DOMAIN_ID = -2L
 
     private var level = 0
-    private var bufferIndex = 0
-    private var createdNodes = 0
 
-    private val treeBuffer = Array<RuleTreeNode?>(InstanceId.MAX_VALUE) { null }
-
+    private val buffer = ObjectArrayList<RuleTreeNode>()
 
     fun parse(rule: Rule?): RuleTree {
-        rewind()
+        buffer.clear()
+        level = 0
 
         val groups = Long2ObjectOpenHashMap<ObjectArrayList<RuleTreeNode>>((rule?.nodeCount ?: 0) + 1)
         createRoot(groups)
         rule?.root?.parse(groups)
 
-        val tree = treeBuffer.copyOfRange(0, bufferIndex)
-        val nodes = tree.alignNodesByInstanceId(createdNodes)
-
         @Suppress("UNCHECKED_CAST")
         return RuleTree(
-            tree = tree,
-            nodes = nodes,
+            nodes = ObjectArrayList(buffer),
             groups = groups as Long2ObjectMap<ObjectList<RuleTreeNode>>
         )
-    }
-
-    fun Array<RuleTreeNode?>.alignNodesByInstanceId(nodeCount: Int): Array<RuleTreeNode> {
-        val array = arrayOfNulls<RuleTreeNode>(nodeCount)
-
-        var i = 0
-        while (i < size) {
-            val node = this[i++] ?: continue
-            array[node.instanceId.value] = node
-        }
-
-        @Suppress("UNCHECKED_CAST")
-        return array as Array<RuleTreeNode>
-    }
-
-
-    private fun rewind() {
-        InstanceId.reset()
-        bufferIndex = 0
-        level = 0
-        createdNodes = 0
     }
 
     private fun createRoot(groups: Long2ObjectMap<ObjectArrayList<RuleTreeNode>>) {
@@ -87,21 +59,18 @@ internal object RuleParser {
 
         val groupSize = group.nodes.size
         val groupList = ObjectArrayList<RuleTreeNode>(groupSize)
-        groups.put(ROOT_DOMAIN_ID.value, groupList)
+        groups.put(ROOT_DOMAIN_ID, groupList)
 
         group.nodes.createAll(level, groupList)
-
-        createdNodes += groupSize
     }
 
     private fun Node?.parse(groups: Long2ObjectMap<ObjectArrayList<RuleTreeNode>>) {
         if (this == null) {
-            treeBuffer[bufferIndex++] = null
+            buffer.add(RuleTreeEndNode(domainId = END_NODE_DOMAIN_ID, index = buffer.size))
             return
         }
 
-        val domainId = DomainId(id)
-
+        val domainId = id
         when (this) {
 
             is Node.Action -> {
@@ -133,12 +102,10 @@ internal object RuleParser {
 
                 val groupSize = group.nodes.size
                 val groupList = ObjectArrayList<RuleTreeNode>(groupSize)
-                groups.put(id, groupList)
+                groups.put(domainId, groupList)
 
                 group.nodes.createAll(level, groupList)
                 next.parse(groups)
-
-                createdNodes += groupSize
             }
 
             is Node.Condition -> {
@@ -156,16 +123,13 @@ internal object RuleParser {
 
                 val groupSize = group.then.size + group.`else`.size
                 val groupList = ObjectArrayList<RuleTreeNode>(groupSize)
-                groups.put(id, groupList)
+                groups.put(domainId, groupList)
 
                 group.then.createAll(level, groupList)
                 thenBranch.parse(groups)
 
                 group.`else`.createAll(++level, groupList)
                 elseBranch.parse(groups)
-
-                createdNodes += groupSize
-
             }
 
         }
@@ -175,8 +139,8 @@ internal object RuleParser {
     private fun List<RuleTreeNodeFactory>.createAll(level: Int, group: ObjectArrayList<RuleTreeNode>) {
         var i = 0
         while (i < size) {
-            val node = this[i++].create(level)
-            treeBuffer[bufferIndex++] = node
+            val node = this[i++].create(level, buffer.size)
+            buffer.add(node)
             group.add(node)
         }
     }

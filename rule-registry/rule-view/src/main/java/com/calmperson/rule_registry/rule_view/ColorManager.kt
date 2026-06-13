@@ -20,14 +20,14 @@ class ColorManager(context: Context) {
 
     val rippleColor = context.getColorFromAttr(android.R.attr.colorControlHighlight)
 
-    fun getBackgroundColor(type: RuleTreeNodeType, id: Long): Int = when (type) {
+    fun getBackgroundColor(type: RuleTreeNodeType, seed: Long): Int = when (type) {
         is RuleTreeNodeType.RootBody -> primary
         is RuleTreeNodeType.IconButtonNode -> primary
         is RuleTreeNodeType.ConditionNodeBody -> tertiary
         is RuleTreeNodeType.ConditionNodePrefix -> tertiary
         is RuleTreeNodeType.ConditionNodeThenBranchRoot -> tertiary
         is RuleTreeNodeType.ConditionNodeElseBranchRoot -> tertiary
-        else -> generateUuIdShadedPalette(secondary, id)
+        else -> generateUuIdShadedPalette(secondary, seed)
     }
 
     fun getOnBackgroundColor(type: RuleTreeNodeType): Int = when (type) {
@@ -42,10 +42,10 @@ class ColorManager(context: Context) {
 
     private val hsl = FloatArray(3)
     private val contrastSteps = floatArrayOf(0f, 30f, 60f, 90f, 120f)
-    private fun generateUuIdShadedPalette(baseColor: Int, id: Long): Int {
+    private fun generateUuIdShadedPalette(baseColor: Int, seed: Long): Int {
         ColorUtils.colorToHSL(baseColor, hsl)
 
-        val step = contrastSteps[Math.floorMod(id, contrastSteps.size.toLong()).toInt()]
+        val step = contrastSteps[Math.floorMod(seed, contrastSteps.size.toLong()).toInt()]
         hsl[0] = (hsl[0] + step) % 360f
         return ColorUtils.HSLToColor(hsl)
     }

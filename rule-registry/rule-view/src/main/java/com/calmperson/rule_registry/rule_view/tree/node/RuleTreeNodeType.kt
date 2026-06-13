@@ -10,6 +10,7 @@ sealed class RuleTreeNodeType {
     sealed class AddRightIconButton : IconButtonNode()
 
     class Space : RuleTreeNodeType()
+    class EndBranchNode : RuleTreeNodeType()
 
     class EditIconButton : IconButtonNode()
     class DeleteIconButton : IconButtonNode()

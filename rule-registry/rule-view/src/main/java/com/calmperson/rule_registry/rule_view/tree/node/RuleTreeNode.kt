@@ -7,8 +7,8 @@ import kotlin.math.exp
 
 
 open class RuleTreeNode(
-    val domainId: DomainId,
-    val instanceId: InstanceId,
+    val domainId: Long,
+    val index: Int,
 
     val type: RuleTreeNodeType,
 
@@ -137,7 +137,7 @@ open class RuleTreeNode(
 
     open fun copy(): RuleTreeNode = RuleTreeNode(
         domainId = domainId,
-        instanceId = instanceId,
+        index = index,
         type = type,
 
         level = level,

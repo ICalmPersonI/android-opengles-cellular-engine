@@ -2,10 +2,12 @@ package com.calmperson.rule_registry.rule_view.tree.node
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import com.calmperson.rule_registry.rule_view.tree.node.group.LazyRef
+import it.unimi.dsi.fastutil.objects.ObjectList
 
 internal class RuleTreeConditionNode(
-    domainId: DomainId,
-    instanceId: InstanceId,
+    domainId: Long,
+    index: Int,
     type: RuleTreeNodeType,
 
     level: Float,
@@ -43,12 +45,12 @@ internal class RuleTreeConditionNode(
     localPressedX: Float = 0f,
     localPressedY: Float = 0f,
 
-    val prefixId: InstanceId,
-    val thenBranchRootId: InstanceId,
-    val elseBranchRootId: InstanceId
+    val prefixNodeIndex: LazyRef<Int>,
+    val thenBranchRootNodeIndex: LazyRef<Int>,
+    val elseBranchRootNodeIndex: LazyRef<Int>
 ) : RuleTreeNode(
     domainId = domainId,
-    instanceId = instanceId,
+    index = index,
     type = type,
 
     level = level,
@@ -99,10 +101,10 @@ internal class RuleTreeConditionNode(
     val elseBranchRoot: RuleTreeNode
         get() = _elseBranchRoot
 
-    fun init(nodes: Array<RuleTreeNode>) {
-        _prefix = nodes[prefixId.value]
-        _thenBranchRoot = nodes[thenBranchRootId.value]
-        _elseBranchRoot = nodes[elseBranchRootId.value]
+    fun init(nodes: ObjectList<RuleTreeNode>) {
+        _prefix = nodes[prefixNodeIndex.get()]
+        _thenBranchRoot = nodes[thenBranchRootNodeIndex.get()]
+        _elseBranchRoot = nodes[elseBranchRootNodeIndex.get()]
     }
 
     override val points = FloatArray(24)
@@ -160,7 +162,7 @@ internal class RuleTreeConditionNode(
 
     override fun copy(): RuleTreeConditionNode = RuleTreeConditionNode(
         domainId = domainId,
-        instanceId = instanceId,
+        index = index,
         type = type,
 
         level = level,
@@ -196,9 +198,9 @@ internal class RuleTreeConditionNode(
         isPressed = isPressed,
         rippleProgress = rippleProgress,
 
-        prefixId = prefixId,
-        thenBranchRootId = thenBranchRootId,
-        elseBranchRootId = elseBranchRootId
+        prefixNodeIndex = prefixNodeIndex.copy(),
+        thenBranchRootNodeIndex = thenBranchRootNodeIndex.copy(),
+        elseBranchRootNodeIndex = elseBranchRootNodeIndex.copy()
     )
 
 }

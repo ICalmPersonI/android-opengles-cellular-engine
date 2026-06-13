@@ -11,12 +11,11 @@ import com.calmperson.rule_registry.rule_view.cache.DrawableResCache
 import com.calmperson.rule_registry.rule_view.cache.StringResCache
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeColorMask
-import com.calmperson.rule_registry.rule_view.tree.RuleTreeLayout
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeLayout.layoutTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeLayout.traceTree
-import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
+import it.unimi.dsi.fastutil.floats.FloatArrayList
 
 internal class RuleViewRenderer(
     private val colorMask: RuleTreeColorMask,
@@ -28,16 +27,9 @@ internal class RuleViewRenderer(
     private val textPaint: TextPaint,
 ) {
 
-    companion object {
-        private const val MAX_POINTS_PER_NODE = 8
-    }
-
     private val fontMetrics = Paint.FontMetrics()
     private val treePath = Path()
-    private val points = FloatArray(InstanceId.MAX_VALUE * MAX_POINTS_PER_NODE)
-
-    private val cursor = RuleTreeLayout.Cursor(0)
-    private val pointsArrayCursor = RuleTreeLayout.Cursor(0)
+    private val points = FloatArrayList()
 
     fun draw(
         canvas: Canvas,
@@ -46,22 +38,21 @@ internal class RuleViewRenderer(
     ) {
         textPaint.getFontMetrics(fontMetrics)
 
-        cursor.reset()
-        ruleTree.tree.layoutTree(0f, verticalGap, cursor)
+        ruleTree.iterator.rewind()
+        ruleTree.iterator.layoutTree(0f, verticalGap)
 
+        points.clear()
+        ruleTree.iterator.rewind()
+        ruleTree.iterator.traceTree(points)
+
+        val size = points.size
         treePath.rewind()
-        cursor.reset()
-        pointsArrayCursor.reset()
-        ruleTree.tree.traceTree(points, cursor, pointsArrayCursor)
-
-        val size = pointsArrayCursor.index
-
         if (size < 2) return
 
-        treePath.moveTo(points[0], points[1])
+        treePath.moveTo(points.getFloat(0), points.getFloat(1))
         var i = 2
         while (i < size - 1) {
-            treePath.lineTo(points[i], points[i + 1])
+            treePath.lineTo(points.getFloat(i), points.getFloat(i + 1))
             i += 2
         }
         treePath.close()
@@ -102,7 +93,7 @@ internal class RuleViewRenderer(
                     textPaint.alpha = node.getAlphaAsInt()
 
                     val text = stringCache.getString(
-                        node.instanceId,
+                        node.index,
                         node.textResId,
                         node.textArgs
                     )
@@ -117,7 +108,7 @@ internal class RuleViewRenderer(
                     if (node.drawableResId == NO_RES) continue
 
                     val drawable = drawableCache.get(
-                        node.instanceId,
+                        node.index,
                         node.drawableResId
                     )
 

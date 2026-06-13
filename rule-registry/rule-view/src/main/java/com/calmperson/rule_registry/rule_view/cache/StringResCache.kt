@@ -2,27 +2,27 @@ package com.calmperson.rule_registry.rule_view.cache
 
 import android.content.Context
 import androidx.annotation.StringRes
-import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
 
 internal class StringResCache(private val context: Context) {
 
-    private val cache = Array<Int2ObjectOpenHashMap<String>?>(InstanceId.MAX_VALUE) { null }
+    private val cache = ObjectArrayList<Int2ObjectOpenHashMap<String>>()
 
-    fun getString(instanceId: InstanceId, @StringRes resId: Int, vararg formatArgs: Any?): String {
-        val id = instanceId.value
-
-        var instanceCache = cache[id]
-        if (instanceCache == null) {
-            instanceCache = Int2ObjectOpenHashMap(5)
-            cache[id] = instanceCache
+    fun getString(id: Int, @StringRes resId: Int, vararg formatArgs: Any?): String {
+        if (id >= cache.size || cache[id] == null) {
+            cache.size(id + 1)
+            cache.add(id, Int2ObjectOpenHashMap(5))
         }
+
+        val instanceCache = cache[id]
 
         val hash = hashCode(resId, formatArgs)
-
-        return instanceCache.getOrPut(hash) {
-            loadString(resId, *formatArgs)
+        if (!instanceCache.containsKey(hash)) {
+            instanceCache.put(hash, loadString(resId, *formatArgs))
         }
+
+        return instanceCache.get(hash)
     }
 
     private fun hashCode(resId: Int, args: Array<out Any?>): Int {

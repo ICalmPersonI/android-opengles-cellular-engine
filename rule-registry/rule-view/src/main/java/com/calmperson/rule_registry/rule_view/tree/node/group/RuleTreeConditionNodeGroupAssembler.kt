@@ -3,8 +3,6 @@ package com.calmperson.rule_registry.rule_view.tree.node.group
 import androidx.annotation.StringRes
 import com.calmperson.resources.R
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode
-import com.calmperson.rule_registry.rule_view.tree.node.DomainId
-import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
@@ -19,16 +17,15 @@ internal class RuleTreeConditionNodeGroupAssembler {
     companion object {
 
         fun assemble(
-            domainId: DomainId,
+            domainId: Long,
             @StringRes conditionResId: Int,
             conditionArgs: Any? = null
         ): Group {
 
-            val addLeftButtonMarginStartInstanceId = InstanceId.next()
-            val addLeftButtonMarginStart = RuleTreeNodeFactory { level ->
+            val addLeftButtonMarginStart = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = addLeftButtonMarginStartInstanceId,
+                    index = index,
                     type = Space(),
                     level = level.toFloat(),
                     isClickable = false,
@@ -40,11 +37,10 @@ internal class RuleTreeConditionNodeGroupAssembler {
                 )
             }
 
-            val addLeftButtonInstanceId = InstanceId.next()
-            val addLeftButton = RuleTreeNodeFactory { level ->
+            val addLeftButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = addLeftButtonInstanceId,
+                    index = index,
                     type = ConditionNodeAddLeftIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
@@ -57,11 +53,10 @@ internal class RuleTreeConditionNodeGroupAssembler {
 
 
 
-            val editButtonInstanceId = InstanceId.next()
-            val editButton = RuleTreeNodeFactory { level ->
+            val editButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = editButtonInstanceId,
+                    index = index,
                     type = EditIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
@@ -72,11 +67,10 @@ internal class RuleTreeConditionNodeGroupAssembler {
                 )
             }
 
-            val deleteButtonInstanceId = InstanceId.next()
-            val deleteButton = RuleTreeNodeFactory { level ->
+            val deleteButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = deleteButtonInstanceId,
+                    index = index,
                     type = DeleteIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
@@ -88,12 +82,13 @@ internal class RuleTreeConditionNodeGroupAssembler {
             }
 
 
+            val prefixIndex = LazyRef<Int>()
+            val prefix = RuleTreeNodeFactory { level, index ->
+                prefixIndex.set(index)
 
-            val prefixInstanceId = InstanceId.next()
-            val prefix = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = prefixInstanceId,
+                    index = index,
                     type = ConditionNodePrefix(),
                     level = level.toFloat(),
                     isClickable = false,
@@ -104,12 +99,13 @@ internal class RuleTreeConditionNodeGroupAssembler {
             }
 
 
+            val thenBranchRootIndex = LazyRef<Int>()
+            val thenBranchRoot = RuleTreeNodeFactory { level, index ->
+                thenBranchRootIndex.set(index)
 
-            val thenBranchRootInstanceId = InstanceId.next()
-            val thenBranchRoot = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = thenBranchRootInstanceId,
+                    index = index,
                     type = ConditionNodeThenBranchRoot(),
                     level = level.toFloat(),
                     isClickable = false,
@@ -119,11 +115,10 @@ internal class RuleTreeConditionNodeGroupAssembler {
                 )
             }
 
-            val thenBranchAddRightButtonInstanceId = InstanceId.next()
-            val thenBranchAddRightButton = RuleTreeNodeFactory { level ->
+            val thenBranchAddRightButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = thenBranchAddRightButtonInstanceId,
+                    index = index,
                     type = ConditionNodeThenBranchRootAddRightIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
@@ -134,11 +129,10 @@ internal class RuleTreeConditionNodeGroupAssembler {
                 )
             }
 
-            val thenBranchAddRightButtonMarginEndInstanceId = InstanceId.next()
-            val thenBranchAddRightButtonMarginEnd = RuleTreeNodeFactory { level ->
+            val thenBranchAddRightButtonMarginEnd = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = thenBranchAddRightButtonMarginEndInstanceId,
+                    index = index,
                     type = Space(),
                     level = level.toFloat(),
                     isClickable = false,
@@ -149,12 +143,13 @@ internal class RuleTreeConditionNodeGroupAssembler {
             }
 
 
+            val elseBranchRootIndex = LazyRef<Int>()
+            val elseBranchRoot = RuleTreeNodeFactory { level, index ->
+                elseBranchRootIndex.set(index)
 
-            val elseBranchRootInstanceId = InstanceId.next()
-            val elseBranchRoot = RuleTreeNodeFactory { level ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = elseBranchRootInstanceId,
+                    index = index,
                     type = ConditionNodeElseBranchRoot(),
                     level = level.toFloat(),
                     isClickable = false,
@@ -164,11 +159,10 @@ internal class RuleTreeConditionNodeGroupAssembler {
                 )
             }
 
-            val elseBranchAddRightButtonInstanceId = InstanceId.next()
-            val elseBranchAddRightButton = RuleTreeNodeFactory { level ->
+            val elseBranchAddRightButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = elseBranchAddRightButtonInstanceId,
+                    index = index,
                     type = ConditionNodeElseBranchRootAddRightIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
@@ -179,11 +173,10 @@ internal class RuleTreeConditionNodeGroupAssembler {
                 )
             }
 
-            val elseBranchAddRightButtonMarginEndInstanceId = InstanceId.next()
-            val elseBranchAddRightButtonMarginEnd = RuleTreeNodeFactory { level ->
+            val elseBranchAddRightButtonMarginEnd = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = elseBranchAddRightButtonMarginEndInstanceId,
+                    index = index,
                     type = Space(),
                     level = level.toFloat(),
                     isClickable = false,
@@ -195,11 +188,10 @@ internal class RuleTreeConditionNodeGroupAssembler {
 
 
 
-            val conditionInstanceId = InstanceId.next()
-            val conditionNodeBody = RuleTreeNodeFactory { level ->
+            val conditionNodeBody = RuleTreeNodeFactory { level, index ->
                 RuleTreeConditionNode(
                     domainId = domainId,
-                    instanceId = conditionInstanceId,
+                    index = index,
                     type = ConditionNodeBody(),
                     level = level.toFloat(),
                     textRedId = conditionResId,
@@ -207,9 +199,9 @@ internal class RuleTreeConditionNodeGroupAssembler {
                     contentDescriptionResId = conditionResId,
                     contentDescriptionArgs = conditionArgs,
 
-                    prefixId = prefixInstanceId,
-                    thenBranchRootId = thenBranchRootInstanceId,
-                    elseBranchRootId = elseBranchRootInstanceId
+                    prefixNodeIndex = prefixIndex,
+                    thenBranchRootNodeIndex = thenBranchRootIndex,
+                    elseBranchRootNodeIndex = elseBranchRootIndex
                 )
             }
 

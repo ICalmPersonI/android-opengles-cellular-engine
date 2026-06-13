@@ -5,23 +5,17 @@ import it.unimi.dsi.fastutil.longs.LongSet
 
 internal object RuleTreeUtils {
 
-    data class DiffResult(
+    class DiffResult(
         val added: LongOpenHashSet,
         val removed: LongOpenHashSet,
         val unchanged: LongOpenHashSet
     )
 
-    fun computeDiff(old: LongSet, new: LongSet): DiffResult {
-        val added = LongOpenHashSet(new).apply { removeAll(old) }
-        val removed = LongOpenHashSet(old).apply { removeAll(new) }
-        val unchanged = LongOpenHashSet(old).apply { retainAll(new) }
-
-        return DiffResult(
-            added = added,
-            removed = removed,
-            unchanged = unchanged
-        )
-    }
+    fun computeDiff(old: LongSet, new: LongSet): DiffResult = DiffResult(
+        added = LongOpenHashSet(new).apply { removeAll(old) },
+        removed = LongOpenHashSet(old).apply { removeAll(new) },
+        unchanged = LongOpenHashSet(old).apply { retainAll(new) }
+    )
 
     /**
      * Determines if a point (x, y) is inside a polygon using the Ray Casting algorithm.

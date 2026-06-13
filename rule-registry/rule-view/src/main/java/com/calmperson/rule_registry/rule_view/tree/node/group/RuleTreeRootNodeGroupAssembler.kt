@@ -2,8 +2,6 @@ package com.calmperson.rule_registry.rule_view.tree.node.group
 
 import androidx.annotation.StringRes
 import com.calmperson.resources.R
-import com.calmperson.rule_registry.rule_view.tree.node.DomainId
-import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
@@ -18,16 +16,14 @@ internal class RuleTreeRootNodeGroupAssembler {
     companion object {
 
         fun assemble(
-            domainId: DomainId,
+            domainId: Long,
             @StringRes textResId: Int,
             textArgs: Any? = null
         ): Group {
-
-            val bodyInstanceId = InstanceId.next()
-            val body = RuleTreeNodeFactory { level ->
+            val body = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = bodyInstanceId,
+                    index = index,
                     type = RootBody(),
                     level = level.toFloat(),
                     isClickable = true,
@@ -39,11 +35,10 @@ internal class RuleTreeRootNodeGroupAssembler {
                 )
             }
 
-            val addRightButtonInstanceId = InstanceId.next()
-            val addRightButton = RuleTreeNodeFactory { level ->
+            val addRightButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = addRightButtonInstanceId,
+                    index = index,
                     type = RootAddRightIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
@@ -54,11 +49,10 @@ internal class RuleTreeRootNodeGroupAssembler {
                 )
             }
 
-            val addRightButtonMarginEndInstanceId = InstanceId.next()
-            val addRightButtonMarginEnd = RuleTreeNodeFactory { level ->
+            val addRightButtonMarginEnd = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = addRightButtonMarginEndInstanceId,
+                    index = index,
                     type = Space(),
                     level = level.toFloat(),
                     isClickable = false,

@@ -2,8 +2,6 @@ package com.calmperson.rule_registry.rule_view.tree.node.group
 
 import androidx.annotation.StringRes
 import com.calmperson.resources.R
-import com.calmperson.rule_registry.rule_view.tree.node.DomainId
-import com.calmperson.rule_registry.rule_view.tree.node.InstanceId
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
@@ -17,16 +15,15 @@ internal class RuleTreeActionNodeAssembler {
     companion object {
 
         fun assemble(
-            domainId: DomainId,
+            domainId: Long,
             @StringRes textResId: Int,
             textArgs: Any? = null
         ): Group {
 
-            val addLeftButtonMarginStartInstanceId = InstanceId.next()
-            val addLeftButtonMarginStart = RuleTreeNodeFactory { level ->
+            val addLeftButtonMarginStart = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = addLeftButtonMarginStartInstanceId,
+                    index = index,
                     type = Space(),
                     level = level.toFloat(),
                     isClickable = false,
@@ -36,12 +33,11 @@ internal class RuleTreeActionNodeAssembler {
                 )
             }
 
-            val addLeftButtonInstanceId = InstanceId.next()
-            val addLeftButton = RuleTreeNodeFactory { level ->
+            val addLeftButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = addLeftButtonInstanceId,
                     type = ActionNodeAddLeftIconButton(),
+                    index = index,
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
@@ -52,11 +48,10 @@ internal class RuleTreeActionNodeAssembler {
             }
 
 
-            val editButtonInstanceId = InstanceId.next()
-            val editButton = RuleTreeNodeFactory { level ->
+            val editButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = editButtonInstanceId,
+                    index = index,
                     type = EditIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
@@ -67,11 +62,10 @@ internal class RuleTreeActionNodeAssembler {
                 )
             }
 
-            val deleteButtonInstanceId = InstanceId.next()
-            val deleteButton = RuleTreeNodeFactory { level ->
+            val deleteButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = deleteButtonInstanceId,
+                    index = index,
                     type = DeleteIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
@@ -83,11 +77,10 @@ internal class RuleTreeActionNodeAssembler {
             }
 
 
-            val bodyInstanceId = InstanceId.next()
-            val body = RuleTreeNodeFactory { level ->
+            val body = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = bodyInstanceId,
+                    index = index,
                     type = ActionNodeBody(),
                     level = level.toFloat(),
                     textResId = textResId,
@@ -98,11 +91,10 @@ internal class RuleTreeActionNodeAssembler {
                 )
             }
 
-            val addRightButtonInstanceId = InstanceId.next()
-            val addRightButton = RuleTreeNodeFactory { level ->
+            val addRightButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = addRightButtonInstanceId,
+                    index = index,
                     type = ActionNodeAddRightIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
@@ -113,11 +105,10 @@ internal class RuleTreeActionNodeAssembler {
                 )
             }
 
-            val addRightButtonMarginEndInstanceId = InstanceId.next()
-            val addRightButtonMarginEnd = RuleTreeNodeFactory { level ->
+            val addRightButtonMarginEnd = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
-                    instanceId = addRightButtonMarginEndInstanceId,
+                    index = index,
                     type = Space(),
                     level = level.toFloat(),
                     isClickable = false,
