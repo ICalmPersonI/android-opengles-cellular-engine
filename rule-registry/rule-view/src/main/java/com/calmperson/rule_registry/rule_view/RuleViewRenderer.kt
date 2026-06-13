@@ -59,7 +59,6 @@ internal class RuleViewRenderer(
 
 
         colorMask.buildMask(ruleTree, projMat)
-        treePaint.setShader(colorMask.shader)
 
         canvas.withMatrix(projMat) {
             drawPath(treePath, treePaint)

@@ -82,7 +82,10 @@ class RuleView @JvmOverloads constructor(
     private val drawableCache = DrawableResCache(context)
     private val nodeMeasurer = NodeMeasurer(textPaint, stringCache)
 
-    private val treeColorMask = RuleTreeColorMask(colorManager)
+    private val treeColorMask = RuleTreeColorMask(
+        colorManager = colorManager,
+        treePaint = treePaint
+    )
     private val treeRenderer = RuleViewRenderer(
         colorMask = treeColorMask,
         colorManager = colorManager,
@@ -96,6 +99,8 @@ class RuleView @JvmOverloads constructor(
     private var ruleTree: RuleTree
 
     init {
+        setLayerType(LAYER_TYPE_SOFTWARE, null)
+
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
         ViewCompat.setAccessibilityDelegate(this, accessibilityHelper)
 

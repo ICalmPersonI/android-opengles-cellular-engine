@@ -21,7 +21,8 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import kotlin.math.max
 
 internal class RuleTreeColorMask(
-    private val colorManager: ColorManager
+    private val colorManager: ColorManager,
+    private val treePaint: Paint
 ) {
 
     private val disableBlendMode = PorterDuffXfermode(PorterDuff.Mode.SRC)
@@ -45,9 +46,7 @@ internal class RuleTreeColorMask(
 
     private var mask: Bitmap? = null
     private var canvas: Canvas? = null
-    private var _shader: BitmapShader? = null
-    val shader: BitmapShader?
-        get() = _shader
+    private var shader: BitmapShader? = null
 
     fun resize(w: Int, h: Int) {
         mask?.recycle()
@@ -56,7 +55,8 @@ internal class RuleTreeColorMask(
         mask = bitmap
         canvas = Canvas(bitmap)
 
-        _shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+        shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+        treePaint.setShader(shader)
     }
 
     fun buildMask(ruleTree: RuleTree, treeProjMat: Matrix) {
