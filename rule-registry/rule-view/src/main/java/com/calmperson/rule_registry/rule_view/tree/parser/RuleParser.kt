@@ -5,7 +5,7 @@ import com.calmperson.rule.And
 import com.calmperson.rule.CountNeighbors
 import com.calmperson.rule.Equals
 import com.calmperson.rule.IsIn
-import com.calmperson.rule.Node
+import com.calmperson.rule.RuleNode
 import com.calmperson.rule.Not
 import com.calmperson.rule.Or
 import com.calmperson.rule.PlusSelf
@@ -64,7 +64,7 @@ internal object RuleParser {
         group.nodes.createAll(level, groupList)
     }
 
-    private fun Node?.parse(groups: Long2ObjectMap<ObjectArrayList<RuleTreeNode>>) {
+    private fun RuleNode?.parse(groups: Long2ObjectMap<ObjectArrayList<RuleTreeNode>>) {
         if (this == null) {
             buffer.add(RuleTreeEndNode(domainId = END_NODE_DOMAIN_ID, index = buffer.size))
             return
@@ -73,7 +73,7 @@ internal object RuleParser {
         val domainId = id
         when (this) {
 
-            is Node.Action -> {
+            is RuleNode.Action -> {
                 val group = RuleTreeActionNodeAssembler.assemble(
                     domainId = domainId,
                     textResId = when (this) {
@@ -108,7 +108,7 @@ internal object RuleParser {
                 next.parse(groups)
             }
 
-            is Node.Condition -> {
+            is RuleNode.Condition -> {
                 val group = RuleTreeConditionNodeGroupAssembler.assemble(
                     domainId = domainId,
                     conditionResId = when(this) {

@@ -9,23 +9,23 @@ fun nextId(): Long {
     return counter.getAndIncrement()
 }
 
-sealed class Node(
+sealed class RuleNode(
     val id: Long = nextId(),
     val template: String,
-    var left: Node? = null,
-    var right: Node? = null
+    var left: RuleNode? = null,
+    var right: RuleNode? = null
 ) {
 
     sealed class Action(
         id: Long,
         template: String,
-        next: Node? = null
-    ) : Node(
+        next: RuleNode? = null
+    ) : RuleNode(
         id = id,
         template = template,
         left = next
     ) {
-        var next: Node?
+        var next: RuleNode?
             get() = left
             set(value) { left = value }
     }
@@ -33,38 +33,38 @@ sealed class Node(
     sealed class Condition(
         id: Long,
         condition: String,
-        thenBranch: Node? = null,
-        elseBranch: Node? = null,
-    ) : Node(
+        thenBranch: RuleNode? = null,
+        elseBranch: RuleNode? = null,
+    ) : RuleNode(
         id = id,
         template = "if ($condition) { %s } else { %s }",
         left = thenBranch,
         right = elseBranch
     ) {
 
-        var thenBranch: Node?
+        var thenBranch: RuleNode?
             get() = left
             set(value) { left = value }
 
-        var elseBranch: Node?
+        var elseBranch: RuleNode?
             get() = right
             set(value) { right = value }
     }
 
 }
 
-class Returns(id: Long = nextId(), val arg: UByte) : Node.Action(id = id, template = "result = ${arg}u;")
+class Returns(id: Long = nextId(), val arg: UByte) : RuleNode.Action(id = id, template = "result = ${arg}u;")
 
-class WithSelf(id: Long = nextId()) : Node.Action(id = id, template = "result = self;")
-class CountNeighbors(id: Long = nextId()) : Node.Action(id = id, template = "result = (nw & 1u) + (n & 1u) + (ne & 1u) + (w & 1u) + (e & 1u) + (sw & 1u) + (s & 1u) + (se & 1u);")
-class SumNeighbors(id: Long = nextId()) : Node.Action(id = id, template = "result = nw + n + ne + w + e + sw + s + se;")
+class WithSelf(id: Long = nextId()) : RuleNode.Action(id = id, template = "result = self;")
+class CountNeighbors(id: Long = nextId()) : RuleNode.Action(id = id, template = "result = (nw & 1u) + (n & 1u) + (ne & 1u) + (w & 1u) + (e & 1u) + (sw & 1u) + (s & 1u) + (se & 1u);")
+class SumNeighbors(id: Long = nextId()) : RuleNode.Action(id = id, template = "result = nw + n + ne + w + e + sw + s + se;")
 
 class IsIn(
     id: Long = nextId(),
     val args: List<UByte>,
-    thenBranch: Node? = null,
-    elseBranch: Node? = null
-) : Node.Condition(
+    thenBranch: RuleNode? = null,
+    elseBranch: RuleNode? = null
+) : RuleNode.Condition(
     id = id,
     condition = buildCondition(args),
     thenBranch = thenBranch,
@@ -84,24 +84,24 @@ class IsIn(
 class Equals(
     id: Long = nextId(),
     val arg: UByte,
-    thenBranch: Node? = null,
-    elseBranch: Node? = null
-) : Node.Condition(
+    thenBranch: RuleNode? = null,
+    elseBranch: RuleNode? = null
+) : RuleNode.Condition(
     id = id,
     condition = "result == ${arg}u",
     thenBranch = thenBranch,
     elseBranch = elseBranch
 )
 
-class PlusSelf(id: Long = nextId()) : Node.Action(id = id, template = "result += self & 1u;")
-class Shl(id: Long = nextId(), val arg: UByte) : Node.Action(id = id, template = "result <<= ${arg}u;")
-class Shr(id: Long = nextId(), val arg: UByte) : Node.Action(id = id, template = "result >>= ${arg}u;")
-class And(id: Long = nextId(), val arg: UByte): Node.Action(id = id, template = "result &= ${arg}u;")
-class Or(id: Long = nextId(), val arg: UByte) : Node.Action(id = id, template = "result |= ${arg}u;")
-class Xor(id: Long = nextId(), val arg: UByte): Node.Action(id = id, template = "result ^= ${arg}u;")
-class Not(id: Long = nextId()): Node.Action(id = id, template = "result ~= result;")
+class PlusSelf(id: Long = nextId()) : RuleNode.Action(id = id, template = "result += self & 1u;")
+class Shl(id: Long = nextId(), val arg: UByte) : RuleNode.Action(id = id, template = "result <<= ${arg}u;")
+class Shr(id: Long = nextId(), val arg: UByte) : RuleNode.Action(id = id, template = "result >>= ${arg}u;")
+class And(id: Long = nextId(), val arg: UByte): RuleNode.Action(id = id, template = "result &= ${arg}u;")
+class Or(id: Long = nextId(), val arg: UByte) : RuleNode.Action(id = id, template = "result |= ${arg}u;")
+class Xor(id: Long = nextId(), val arg: UByte): RuleNode.Action(id = id, template = "result ^= ${arg}u;")
+class Not(id: Long = nextId()): RuleNode.Action(id = id, template = "result ~= result;")
 
-fun Node?.copy(): Node? = when (this) {
+fun RuleNode?.copy(): RuleNode? = when (this) {
     is And -> And(id, arg)
     is CountNeighbors -> CountNeighbors(id)
     is Not -> Not(id)

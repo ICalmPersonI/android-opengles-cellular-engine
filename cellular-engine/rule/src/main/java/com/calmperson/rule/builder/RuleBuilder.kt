@@ -4,7 +4,7 @@ import com.calmperson.rule.And
 import com.calmperson.rule.CountNeighbors
 import com.calmperson.rule.Equals
 import com.calmperson.rule.IsIn
-import com.calmperson.rule.Node
+import com.calmperson.rule.RuleNode
 import com.calmperson.rule.Or
 import com.calmperson.rule.PlusSelf
 import com.calmperson.rule.Returns
@@ -17,10 +17,10 @@ import com.calmperson.rule.WithSelf
 
 class RuleBuilder {
 
-    private val root: Node
-    private var curr: Node
+    private val root: RuleNode
+    private var curr: RuleNode
 
-    private constructor(root: Node) {
+    private constructor(root: RuleNode) {
         this.root = root
         this.curr = root
     }
@@ -100,7 +100,7 @@ class RuleBuilder {
 
         override val id: Long = System.currentTimeMillis()
         override val name: String = name
-        override val root: Node = this@RuleBuilder.root
+        override val root: RuleNode = this@RuleBuilder.root
         override val fragmentShader: String = Utils.fragmentShaderBody.replace(
             "//rule_block", root.assembleTree()
         )
@@ -108,7 +108,7 @@ class RuleBuilder {
 
     }
 
-    private fun countNodes(node: Node?): Int {
+    private fun countNodes(node: RuleNode?): Int {
         if (node == null) return 0
         return 1 + countNodes(node.left) + countNodes(node.right)
     }

@@ -16,7 +16,7 @@
         <item name="android:ellipsize">end</item>
     </style>
 
-    <style name="Widget.AppCompat.TextView.MultiLine"/>
+    <style name="Widget.AppCompat.TextView.MultiLine" />
 
     <style name="Widget.App.TextView.Display.Large" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_display_large</item>
@@ -148,6 +148,21 @@
         <item name="android:ellipsize">end</item>
     </style>
 
+    <style name="Widget.App.TextInputLayout.FilledBox" parent="@style/Widget.Material3.TextInputLayout.FilledBox">
+        <item name="android:textSize">@dimen/text_label_medium</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="Widget.App.TextInputEditText.FilledBox" parent="Widget.Material3.TextInputEditText.FilledBox">
+        <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:textSize">@dimen/text_body_large</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="dropDownBackgroundTint">?attr/colorSurface</item>
+    </style>
+
     <style name="Widget.App.TextInputLayout.OutlinedBox" parent="@style/Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="android:textSize">@dimen/text_label_medium</item>
         <item name="android:fontFamily">@font/jost_medium</item>
@@ -156,8 +171,8 @@
     </style>
 
     <style name="Widget.App.TextInputEditText.OutlinedBox" parent="Widget.Material3.TextInputEditText.OutlinedBox">
-        <item name="android:fontFamily">@font/jost_medium</item>
         <item name="android:textSize">@dimen/text_body_large</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="dropDownBackgroundTint">?attr/colorSurface</item>

@@ -360,7 +360,7 @@ class RuleView @JvmOverloads constructor(
         super.performClick()
 
         if (node.type is TextNode) {
-            showControlButtons(node)
+            showControlButtons(node.domainId)
         } else {
             val event = when (node.type) {
                 is AddLeftIconButton -> RuleViewClickEvent.AddLeft(node.domainId)
@@ -450,10 +450,8 @@ class RuleView @JvmOverloads constructor(
         invalidate()
     }
 
-
-    private fun showControlButtons(node: RuleTreeNode) {
+    private fun showControlButtons(domainId: Long) {
         val tree = ruleTree
-        val domainId = node.domainId
 
         val transition = buildTransition {
             val treeCopy = tree.copy()
