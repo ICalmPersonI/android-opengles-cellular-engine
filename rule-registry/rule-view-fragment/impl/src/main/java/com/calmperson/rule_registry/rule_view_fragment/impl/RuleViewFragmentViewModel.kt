@@ -28,11 +28,11 @@ class RuleViewFragmentViewModel @Inject constructor(
     val rule: StateFlow<Rule?>
         get() = _rule
 
-    private val _selectedNodeId: MutableStateFlow<Long?> = MutableStateFlow(null)
-    val selectedNodeId: StateFlow<Long?>
+    private var _selectedNodeId: MutableStateFlow<Long?> = MutableStateFlow(null)
+    val selectedNode: StateFlow<Long?>
         get() = _selectedNodeId
 
-    fun selectNode(id: Long) {
+    fun selectNode(id: Long?) {
         _selectedNodeId.value = id
     }
 

@@ -45,6 +45,8 @@ dependencies {
     implementation project(':rule-registry:rule-manager:impl')
     implementation project(':rule-registry:rule-view')
 
+    implementation libs.flexbox
+
     implementation libs.kotlin.reflect
 
     implementation libs.androidx.core.ktx

@@ -16,6 +16,20 @@ sealed class RuleNode(
     var right: RuleNode? = null
 ) {
 
+    sealed class Initialization(
+        id: Long,
+        template: String,
+        next: RuleNode? = null
+    ) : RuleNode(
+        id = id,
+        template = template,
+        left = next
+    ) {
+        var next: RuleNode?
+            get() = left
+            set(value) { left = value }
+    }
+
     sealed class Action(
         id: Long,
         template: String,
@@ -53,11 +67,9 @@ sealed class RuleNode(
 
 }
 
-class Returns(id: Long = nextId(), val arg: UByte) : RuleNode.Action(id = id, template = "result = ${arg}u;")
-
-class WithSelf(id: Long = nextId()) : RuleNode.Action(id = id, template = "result = self;")
-class CountNeighbors(id: Long = nextId()) : RuleNode.Action(id = id, template = "result = (nw & 1u) + (n & 1u) + (ne & 1u) + (w & 1u) + (e & 1u) + (sw & 1u) + (s & 1u) + (se & 1u);")
-class SumNeighbors(id: Long = nextId()) : RuleNode.Action(id = id, template = "result = nw + n + ne + w + e + sw + s + se;")
+class WithSelf(id: Long = nextId()) : RuleNode.Initialization(id = id, template = "result = self;")
+class CountNeighbors(id: Long = nextId()) : RuleNode.Initialization(id = id, template = "result = (nw & 1u) + (n & 1u) + (ne & 1u) + (w & 1u) + (e & 1u) + (sw & 1u) + (s & 1u) + (se & 1u);")
+class SumNeighbors(id: Long = nextId()) : RuleNode.Initialization(id = id, template = "result = nw + n + ne + w + e + sw + s + se;")
 
 class IsIn(
     id: Long = nextId(),
@@ -93,6 +105,7 @@ class Equals(
     elseBranch = elseBranch
 )
 
+class Returns(id: Long = nextId(), val arg: UByte) : RuleNode.Action(id = id, template = "result = ${arg}u;")
 class PlusSelf(id: Long = nextId()) : RuleNode.Action(id = id, template = "result += self & 1u;")
 class Shl(id: Long = nextId(), val arg: UByte) : RuleNode.Action(id = id, template = "result <<= ${arg}u;")
 class Shr(id: Long = nextId(), val arg: UByte) : RuleNode.Action(id = id, template = "result >>= ${arg}u;")

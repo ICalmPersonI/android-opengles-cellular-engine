@@ -71,8 +71,7 @@ class RuleViewFragment : Fragment() {
 
             }
 
-            val dialog = NodeListDialog()
-            dialog.show(childFragmentManager, NodeListDialog.TAG)
+            viewmodel.selectNode(event.id)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -80,15 +79,6 @@ class RuleViewFragment : Fragment() {
                 viewmodel.rule.collectLatest { rule ->
                     binding.ruleView.update(rule)
                 }
-            }
-        }
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.selectedNodeId.onEach { id ->
-                }.filterNotNull().onEach { id ->
-
-                }.launchIn(this)
             }
         }
 
@@ -109,6 +99,19 @@ class RuleViewFragment : Fragment() {
             }
         }
         onBackPressedDispatcher.addCallback(this, backCallback)
+
+        binding.nodeSelector.setOnHideBottomSheetListener { viewmodel.selectNode(null) }
+        binding.nodeSelector.setOnConfirmButtonClickListener { klass -> }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewmodel.selectedNode.onEach {
+                    binding.nodeSelector.hide()
+                }.filterNotNull().onEach { _ ->
+                    binding.nodeSelector.show()
+                }.launchIn(this)
+            }
+        }
 
         return binding.root
     }

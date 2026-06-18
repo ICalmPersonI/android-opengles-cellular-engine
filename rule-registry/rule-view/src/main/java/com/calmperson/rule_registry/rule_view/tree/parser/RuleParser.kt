@@ -73,13 +73,29 @@ internal object RuleParser {
         val domainId = id
         when (this) {
 
-            is RuleNode.Action -> {
+            is RuleNode.Initialization -> {
                 val group = RuleTreeActionNodeAssembler.assemble(
                     domainId = domainId,
                     textResId = when (this) {
                         is WithSelf -> R.string.op_with_self
                         is CountNeighbors -> R.string.op_count_neighbors
                         is SumNeighbors -> R.string.op_sum_neighbors
+                    },
+                    textArgs = null
+                )
+
+                val groupSize = group.nodes.size
+                val groupList = ObjectArrayList<RuleTreeNode>(groupSize)
+                groups.put(domainId, groupList)
+
+                group.nodes.createAll(level, groupList)
+                next.parse(groups)
+            }
+
+            is RuleNode.Action -> {
+                val group = RuleTreeActionNodeAssembler.assemble(
+                    domainId = domainId,
+                    textResId = when (this) {
                         is PlusSelf -> R.string.op_plus_self
                         is Returns -> R.string.op_returns
                         is And -> R.string.op_and
