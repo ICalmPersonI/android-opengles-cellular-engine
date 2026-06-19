@@ -5,9 +5,7 @@ import java.util.concurrent.atomic.AtomicLong
 
 private val counter = AtomicLong(1L)
 
-fun nextId(): Long {
-    return counter.getAndIncrement()
-}
+private fun nextId(): Long = counter.getAndIncrement()
 
 sealed class RuleNode(
     val id: Long = nextId(),

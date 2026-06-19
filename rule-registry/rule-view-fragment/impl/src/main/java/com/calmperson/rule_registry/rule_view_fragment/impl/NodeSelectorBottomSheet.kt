@@ -12,24 +12,28 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import androidx.core.text.isDigitsOnly
 import androidx.core.view.marginBottom
 import androidx.core.view.marginTop
 import androidx.core.widget.addTextChangedListener
-import com.calmperson.rule.RuleNode
+import com.calmperson.rule.RuleNodeType
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.NodeSelectorBottomSheetBinding
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.NodeSelectorBottomSheetItemBinding
 import com.google.android.flexbox.FlexboxLayout
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import kotlin.reflect.KClass
+import kotlin.reflect.full.createInstance
 
 class NodeSelectorBottomSheet @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : LinearLayout(context, attrs) {
 
     companion object {
-        private val initNodes = RuleNode.Initialization::class.sealedSubclasses
-        private val actionNodes = RuleNode.Action::class.sealedSubclasses
-        private val conditionNodes = RuleNode.Condition::class.sealedSubclasses
+        private val initNodes = RuleNodeType.Initialization::class.sealedSubclasses
+        private val actionNodes = RuleNodeType.Action::class.sealedSubclasses
+        private val conditionNodes = RuleNodeType.Condition::class.sealedSubclasses
+
+        private val ARRAY_REGEX = Regex("^\\d+(,\\d+)*$")
     }
 
     private val transitionSet = TransitionSet().apply {
@@ -43,7 +47,7 @@ class NodeSelectorBottomSheet @JvmOverloads constructor(
     private val items = hashMapOf<String, NodeSelectorBottomSheetItemBinding>()
     private val cache = hashMapOf<String, String>()
 
-    private var onConfirmButtonClickListener: ((KClass<out RuleNode>) -> Unit)? = null
+    private var onConfirmButtonClickListener: ((type: RuleNodeType, value: List<UByte>) -> Unit)? = null
     private var onHideListener: (() -> Unit)? = null
 
     private var expandedItemId: String? = null
@@ -58,8 +62,9 @@ class NodeSelectorBottomSheet @JvmOverloads constructor(
 
         val inflater = LayoutInflater.from(context)
 
-        fun createItem(`class`: KClass<out RuleNode>, parent: ViewGroup) {
-            val name = `class`.simpleName!!
+        fun createItem(type: KClass<out RuleNodeType>, parent: ViewGroup) {
+            val name = type.simpleName!!
+            val instance = type.createInstance()
 
             val binding = NodeSelectorBottomSheetItemBinding.inflate(
                 inflater, parent, true
@@ -72,6 +77,11 @@ class NodeSelectorBottomSheet @JvmOverloads constructor(
             binding.textInputLayout.hint = name
             binding.label.text = name
 
+            binding.textInputLayout.helperText = context.getString(
+                if (instance is RuleNodeType.IsIn) com.calmperson.resources.R.string.input_format_array
+                else com.calmperson.resources.R.string.input_format_digits
+            )
+
             binding.textInputEditText.addTextChangedListener { text ->
                 cache[name] = text.toString()
             }
@@ -81,21 +91,33 @@ class NodeSelectorBottomSheet @JvmOverloads constructor(
                 expandedItemId = name
                 expandItem(name)
             }
-            binding.confirmButton.setOnClickListener { onConfirmButtonClickListener?.invoke(`class`) }
+            binding.confirmButton.setOnClickListener {
+                if (validateInput(instance, binding.textInputEditText.toString())) {
+                    binding.textInputLayout.isErrorEnabled = false
+                    binding.textInputLayout.error = null
+                    onConfirmButtonClickListener?.invoke(instance, listOf(1u))
+                } else {
+                    binding.textInputLayout.isErrorEnabled = true
+                    binding.textInputLayout.error = context.getString(
+                        if (instance is RuleNodeType.IsIn) com.calmperson.resources.R.string.input_format_array
+                        else com.calmperson.resources.R.string.input_format_digits
+                    )
+                }
+            }
 
             items[name] = binding
         }
 
-        initNodes.forEach { `class` ->
-            createItem(`class`, binding.initializationNodesFlexbox)
+        initNodes.forEach { type ->
+            createItem(type, binding.initializationNodesFlexbox)
         }
 
-        actionNodes.forEach { `class` ->
-            createItem(`class`, binding.actionNodesFlexbox)
+        actionNodes.forEach { type ->
+            createItem(type, binding.actionNodesFlexbox)
         }
 
-        conditionNodes.forEach { `class` ->
-            createItem(`class`, binding.conditionNodesFlexbox)
+        conditionNodes.forEach { type ->
+            createItem(type, binding.conditionNodesFlexbox)
         }
     }
 
@@ -194,7 +216,7 @@ class NodeSelectorBottomSheet @JvmOverloads constructor(
         onHideListener = listener
     }
 
-    fun setOnConfirmButtonClickListener(listener: (KClass<out RuleNode>) -> Unit) {
+    fun setOnConfirmButtonClickListener(listener: (type: RuleNodeType, value: List<UByte>) -> Unit) {
         this.onConfirmButtonClickListener = listener
     }
 
@@ -222,6 +244,14 @@ class NodeSelectorBottomSheet @JvmOverloads constructor(
             item.textInputLayout.visibility = GONE
             item.confirmButton.visibility = GONE
         }
+    }
+
+    private fun validateInput(type: RuleNodeType, text: String): Boolean {
+        if (type is RuleNodeType.IsIn) {
+            return ARRAY_REGEX.matches(text)
+        }
+
+        return text.isDigitsOnly()
     }
 
     internal class SavedState : BaseSavedState {

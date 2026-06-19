@@ -73,6 +73,23 @@ class DoublyLinkedBinaryTree<T> {
         return true
     }
 
+    fun replace(targetId: Long, valueId: Long, value: T): Boolean {
+        val linkedNode = lookup[targetId] ?: return false
+        lookup.remove(targetId)
+
+        val parent = linkedNode.parent
+
+        linkedNode.remove(true)
+
+        if (parent == null) {
+            setRoot(valueId, value, true)
+        } else {
+            parent.insertLeft(valueId, value)
+        }
+
+        return true
+    }
+
 
     fun remove(targetId: Long, saveLeftBranch: Boolean): Boolean {
         val linkedNode = lookup[targetId] ?: return false

@@ -39,39 +39,11 @@ class RuleViewFragment : Fragment() {
         arguments?.getLong(RULE_ID)?.let { id -> viewmodel.setRule(id) } ?: throw IllegalStateException()
 
         binding.ruleView.setOnClickListener { event ->
-            when (event) {
-
-                is RuleViewClickEvent.AddLeft -> {
-
-                }
-
-                is RuleViewClickEvent.RootAddRight -> {
-
-                }
-
-                is RuleViewClickEvent.ActionNodeAddRight -> {
-
-                }
-
-                is RuleViewClickEvent.ConditionNodeThenBranchAddRight -> {
-
-                }
-
-                is RuleViewClickEvent.ConditionNodeElseBranchAddRight -> {
-
-                }
-
-                is RuleViewClickEvent.Delete -> {
-
-                }
-
-                is RuleViewClickEvent.Edit -> {
-
-                }
-
+            if (event  is RuleViewClickEvent.Delete) {
+                viewmodel.remove(event.id)
+            } else {
+                viewmodel.captureEvent(event)
             }
-
-            viewmodel.selectNode(event.id)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -100,14 +72,48 @@ class RuleViewFragment : Fragment() {
         }
         onBackPressedDispatcher.addCallback(this, backCallback)
 
-        binding.nodeSelector.setOnHideBottomSheetListener { viewmodel.selectNode(null) }
-        binding.nodeSelector.setOnConfirmButtonClickListener { klass -> }
+        binding.nodeSelector.setOnHideBottomSheetListener { viewmodel.captureEvent(null) }
+        binding.nodeSelector.setOnConfirmButtonClickListener { type, value ->
+            val capturedEvent = viewmodel.ruleViewClickEvent.value ?: return@setOnConfirmButtonClickListener
+
+            when (capturedEvent) {
+
+                is RuleViewClickEvent.AddLeft -> {
+                    viewmodel.insertFront(capturedEvent.id, type, value)
+                }
+
+                is RuleViewClickEvent.RootAddRight -> {
+                    viewmodel.setRoot(type, value)
+                }
+
+                is RuleViewClickEvent.ActionNodeAddRight -> {
+                    viewmodel.insertLeft(capturedEvent.id, type, value)
+                }
+
+                is RuleViewClickEvent.ConditionNodeThenBranchAddRight -> {
+                    viewmodel.insertLeft(capturedEvent.id, type, value)
+                }
+
+                is RuleViewClickEvent.ConditionNodeElseBranchAddRight -> {
+                    viewmodel.insertRight(capturedEvent.id, type, value)
+                }
+
+                is RuleViewClickEvent.Edit -> {
+                    viewmodel.replaceWith(capturedEvent.id, type, value)
+                }
+
+                else -> { }
+
+            }
+
+            viewmodel.captureEvent(null)
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.selectedNode.onEach {
+                viewmodel.ruleViewClickEvent.onEach {
                     binding.nodeSelector.hide()
-                }.filterNotNull().onEach { _ ->
+                }.filterNotNull().onEach {
                     binding.nodeSelector.show()
                 }.launchIn(this)
             }

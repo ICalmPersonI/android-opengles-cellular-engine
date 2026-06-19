@@ -32,7 +32,6 @@
             app:boxStrokeColor="?attr/colorOnSecondary"
             app:boxStrokeWidth="0dp"
             app:cursorColor="?attr/colorOnSecondary"
-            app:helperText="0-255"
             app:helperTextTextColor="?attr/colorOnSecondary"
             app:hintTextColor="?attr/colorOnSecondary"
             app:layout_constrainedWidth="true"

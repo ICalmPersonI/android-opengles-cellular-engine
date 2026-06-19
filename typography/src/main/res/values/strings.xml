@@ -83,4 +83,7 @@
     <string name="action_nodes">Action nodes</string>
     <string name="condition_nodes">Condition nodes</string>
 
+    <string name="input_format_digits">Format: 0–255</string>
+    <string name="input_format_array">Format: 0,1,2,3,4…</string>
+
 </resources>
