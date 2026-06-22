@@ -54,21 +54,21 @@
     <string name="else_branch">else</string>
 
     <string name="cond_is_in">is in %1$s</string>
-    <string name="cond_equals">equals %1$d</string>
+    <string name="cond_equals">equals %1$s</string>
 
     <string name="op_with_self">with self</string>
     <string name="op_count_neighbors">count neighbors</string>
     <string name="op_sum_neighbors">sum neighbors</string>
     <string name="op_plus_self">add self</string>
 
-    <string name="op_returns">return %1$d</string>
+    <string name="op_returns">return %1$s</string>
 
-    <string name="op_and">and with %1$d</string>
-    <string name="op_or">or with %1$d</string>
-    <string name="op_xor">xor with %1$d</string>
+    <string name="op_and">and with %1$s</string>
+    <string name="op_or">or with %1$s</string>
+    <string name="op_xor">xor with %1$s</string>
 
-    <string name="op_shr">shift right by %1$d</string>
-    <string name="op_shl">shift left by %1$d</string>
+    <string name="op_shr">shift right by %1$s</string>
+    <string name="op_shl">shift left by %1$s</string>
 
     <string name="op_not">invert bits</string>
 
@@ -83,7 +83,14 @@
     <string name="action_nodes">Action nodes</string>
     <string name="condition_nodes">Condition nodes</string>
 
-    <string name="input_format_digits">Format: 0–255</string>
-    <string name="input_format_array">Format: 0,1,2,3,4…</string>
+    <string name="input_hint_digits">Enter value (0–255)</string>
+    <string name="error_digits_out_of_range">Value must be between 0 and 255</string>
+
+    <string name="input_hint_array">Comma-separated values (e.g. 0,1,2,3)</string>
+    <string name="error_array_invalid_format">Please enter values like 0,1,2,3 (comma-separated)</string>
+    
+    <string name="short_initialization">Init</string>
+    <string name="short_action">Action</string>
+    <string name="short_condition">Cond</string>
 
 </resources>

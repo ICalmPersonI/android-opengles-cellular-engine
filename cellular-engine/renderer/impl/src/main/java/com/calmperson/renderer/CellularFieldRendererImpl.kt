@@ -10,7 +10,7 @@ import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.layout.api.SpatialGridBoundsProvider
 import com.calmperson.renderer.api.CellularFieldRenderer
 import com.calmperson.renderer.lookup_color_texture.LookupColorTexture
-import com.calmperson.render.native_ops.api.TextBuilder
+import com.calmperson.renderer.native_ops.api.TextBuilder
 import com.calmperson.renderer.renderer.procedural_grid.ProceduralGridRenderer
 import com.calmperson.renderer.renderer.spatial_grid.SpatialGridRenderer
 import com.calmperson.renderer.renderer.spatial_grid_frame.SpatialGridFrameRenderer

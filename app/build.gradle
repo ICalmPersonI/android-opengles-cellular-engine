@@ -49,13 +49,15 @@ dependencies {
     implementation project(':typography')
 
     implementation project(':cellular-field:cellular-field-fragment')
+
     implementation project(':rule-registry:rule-list-fragment')
     implementation project(':rule-registry:rule-view-fragment:api')
     implementation project(':rule-registry:rule-view-fragment:impl')
 
-    implementation project(':cellular-engine:factory:api')
-    implementation project(':cellular-engine:factory:impl')
+    implementation project(':cellular-engine:dependencies')
+
     implementation project(':cellular-engine:gl:api')
+    implementation project(':cellular-engine:gl:session:api')
 
     implementation libs.androidx.core.ktx
     implementation libs.androidx.appcompat

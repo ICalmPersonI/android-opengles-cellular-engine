@@ -5,7 +5,7 @@ import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.gl_object.geomenty.UnitQuad
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.api.gl.gl_object.texture.Texture
-import com.calmperson.render.native_ops.api.TextBuilder
+import com.calmperson.renderer.native_ops.api.TextBuilder
 
 internal class TextRendererImpl(
     private val unitQuad: UnitQuad,

@@ -1,10 +1,9 @@
 package com.calmperson.rule_registry.rule_view_fragment.impl
 
 import androidx.lifecycle.ViewModel
-import com.calmperson.rule.Rule
-import com.calmperson.rule.RuleNodeType
-import com.calmperson.rule.assembler.RuleAssembler
-import com.calmperson.rule.builder.RuleBuilder
+import com.calmperson.cellular_engine.rule.api.Rule
+import com.calmperson.cellular_engine.rule.api.RuleAssembler
+import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.rule_registry.rule_manager.api.RuleManager
 import com.calmperson.rule_registry.rule_view.RuleViewClickEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,11 +14,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class RuleViewFragmentViewModel @Inject constructor(
+    private val ruleAssembler: RuleAssembler,
     private val ruleManager: RuleManager
 ) : ViewModel() {
-
-
-    private val ruleAssembler = RuleAssembler(RuleBuilder.withSelf().build(""))
 
     private val _snapshots: Stack<Rule> = Stack()
     val snapshots: List<Rule>

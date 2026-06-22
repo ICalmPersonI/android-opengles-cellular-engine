@@ -1,7 +1,9 @@
 package com.calmperson.cellular_field_fragment.di
 
+import com.calmperson.cellular_engine.dependencies.CellularFieldRendererCreator
+import com.calmperson.cellular_engine.dependencies.SpatialGridBoundsManagerCreator
+import com.calmperson.cellular_engine.dependencies.SpatialGridManagerCreator
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule
-import com.calmperson.factory.impl.CellularEngineFactoryImpl
 import com.calmperson.simulation.api.SimulationManager
 import dagger.Module
 import dagger.Provides
@@ -15,8 +17,15 @@ class CellularFieldFragmentModule {
 
     @Singleton
     @Provides
-    fun provideCellularFieldGlSession(simulationManager: SimulationManager): CellularFieldGlSessionModule = CellularFieldGlSessionModule(
-        cellularEngineFactory = CellularEngineFactoryImpl,
+    fun provideCellularFieldGlSession(
+        simulationManager: SimulationManager,
+        spatialGridManagerFactory: SpatialGridManagerCreator,
+        spatialGridBoundsManagerFactory: SpatialGridBoundsManagerCreator,
+        cellularFieldRendererFactory: CellularFieldRendererCreator,
+    ): CellularFieldGlSessionModule = CellularFieldGlSessionModule(
+        spatialGridManagerFactory = spatialGridManagerFactory,
+        spatialGridBoundsManagerFactory = spatialGridBoundsManagerFactory,
+        cellularFieldRendererFactory = cellularFieldRendererFactory,
         simulationManager = simulationManager
     )
 

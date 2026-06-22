@@ -41,6 +41,7 @@ class RuleViewFragment : Fragment() {
         binding.ruleView.setOnClickListener { event ->
             if (event  is RuleViewClickEvent.Delete) {
                 viewmodel.remove(event.id)
+                binding.nodeSelector.hide()
             } else {
                 viewmodel.captureEvent(event)
             }

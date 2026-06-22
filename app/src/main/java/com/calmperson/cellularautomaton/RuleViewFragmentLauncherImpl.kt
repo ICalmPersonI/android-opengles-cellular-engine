@@ -8,7 +8,6 @@ import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLaunc
 
 class RuleViewFragmentLauncherImpl : RuleViewFragmentLauncher {
 
-
     override fun launch(activity: Activity, ruleId: Long) {
         val args = Bundle().apply {
             putLong(RULE_ID, ruleId)

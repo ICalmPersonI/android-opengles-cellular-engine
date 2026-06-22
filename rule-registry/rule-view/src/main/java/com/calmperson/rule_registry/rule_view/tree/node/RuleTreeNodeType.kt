@@ -1,6 +1,6 @@
 package com.calmperson.rule_registry.rule_view.tree.node
 
-sealed class RuleTreeNodeType {
+internal sealed class RuleTreeNodeType {
     sealed class IconNode : RuleTreeNodeType()
     sealed class TextNode : RuleTreeNodeType()
 

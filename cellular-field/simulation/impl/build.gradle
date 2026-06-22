@@ -33,7 +33,8 @@ android {
 
 dependencies {
     implementation project(":cellular-field:simulation:api")
-    implementation project(':cellular-engine:rule')
+
+    implementation project(':cellular-engine:rule:api')
     implementation project(':cellular-engine:gl:api')
     implementation project(':cellular-engine:spatial-grid:api')
     implementation project(':cellular-engine:layout:api')

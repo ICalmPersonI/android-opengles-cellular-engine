@@ -1,21 +1,9 @@
 package com.calmperson.rule_registry.rule_view.tree.parser
 
+import com.calmperson.cellular_engine.rule.api.Rule
+import com.calmperson.cellular_engine.rule.api.RuleNode
+import com.calmperson.cellular_engine.rule.api.RuleNodeType.*
 import com.calmperson.resources.R
-import com.calmperson.rule.And
-import com.calmperson.rule.CountNeighbors
-import com.calmperson.rule.Equals
-import com.calmperson.rule.IsIn
-import com.calmperson.rule.RuleNode
-import com.calmperson.rule.Not
-import com.calmperson.rule.Or
-import com.calmperson.rule.PlusSelf
-import com.calmperson.rule.Returns
-import com.calmperson.rule.Rule
-import com.calmperson.rule.Shl
-import com.calmperson.rule.Shr
-import com.calmperson.rule.SumNeighbors
-import com.calmperson.rule.WithSelf
-import com.calmperson.rule.Xor
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeEndNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
@@ -42,7 +30,7 @@ internal object RuleParser {
 
         val groups = Long2ObjectOpenHashMap<ObjectArrayList<RuleTreeNode>>((rule?.nodeCount ?: 0) + 1)
         createRoot(groups)
-        rule?.root?.parse(groups)
+        rule?.tree?.parse(groups)
 
         @Suppress("UNCHECKED_CAST")
         return RuleTree(
@@ -71,12 +59,13 @@ internal object RuleParser {
         }
 
         val domainId = id
-        when (this) {
 
-            is RuleNode.Initialization -> {
+        when (val type = this.type) {
+
+            is Initialization -> {
                 val group = RuleTreeActionNodeAssembler.assemble(
                     domainId = domainId,
-                    textResId = when (this) {
+                    textResId = when (type) {
                         is WithSelf -> R.string.op_with_self
                         is CountNeighbors -> R.string.op_count_neighbors
                         is SumNeighbors -> R.string.op_sum_neighbors
@@ -89,13 +78,13 @@ internal object RuleParser {
                 groups.put(domainId, groupList)
 
                 group.nodes.createAll(level, groupList)
-                next.parse(groups)
+                left.parse(groups)
             }
 
-            is RuleNode.Action -> {
+            is Action -> {
                 val group = RuleTreeActionNodeAssembler.assemble(
                     domainId = domainId,
-                    textResId = when (this) {
+                    textResId = when (type) {
                         is PlusSelf -> R.string.op_plus_self
                         is Returns -> R.string.op_returns
                         is And -> R.string.op_and
@@ -105,13 +94,13 @@ internal object RuleParser {
                         is Shl -> R.string.op_shl
                         is Not -> R.string.op_not
                     },
-                    textArgs = when (this) {
-                        is Returns -> arg
-                        is And -> arg
-                        is Or -> arg
-                        is Xor -> arg
-                        is Shr -> arg
-                        is Shl -> arg
+                    textArgs = when (type) {
+                        is Returns -> data
+                        is And -> data
+                        is Or -> data
+                        is Xor -> data
+                        is Shr -> data
+                        is Shl -> data
                         else -> null
                     }
                 )
@@ -121,19 +110,19 @@ internal object RuleParser {
                 groups.put(domainId, groupList)
 
                 group.nodes.createAll(level, groupList)
-                next.parse(groups)
+                left.parse(groups)
             }
 
-            is RuleNode.Condition -> {
+            is Condition -> {
                 val group = RuleTreeConditionNodeGroupAssembler.assemble(
                     domainId = domainId,
-                    conditionResId = when(this) {
+                    conditionResId = when(type) {
                         is Equals -> R.string.cond_equals
                         is IsIn -> R.string.cond_is_in
                     },
-                    conditionArgs = when (this) {
-                        is Equals -> arg
-                        is IsIn -> args.joinToString()
+                    conditionArgs = when (type) {
+                        is Equals -> data
+                        is IsIn -> data
                     }
                 )
 
@@ -142,10 +131,10 @@ internal object RuleParser {
                 groups.put(domainId, groupList)
 
                 group.then.createAll(level, groupList)
-                thenBranch.parse(groups)
+                left.parse(groups)
 
                 group.`else`.createAll(++level, groupList)
-                elseBranch.parse(groups)
+                right.parse(groups)
             }
 
         }

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <dimen name="min_clickable_item_size">48dp</dimen>
+
     <dimen name="clickable_item_default_size">54dp</dimen>
 
     <dimen name="slider_thumb_radius">4dp</dimen>

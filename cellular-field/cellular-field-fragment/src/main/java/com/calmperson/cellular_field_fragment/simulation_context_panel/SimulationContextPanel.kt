@@ -30,38 +30,52 @@ class SimulationContextPanel @JvmOverloads constructor(context: Context, attrs: 
     val infoPane = binding.infoPane
     val simulationActionPane = binding.simulationActionPane
     val drawModePane = binding.drawModePane
-
     val editPane = binding.editPane
 
     init {
+        visibility = INVISIBLE
+
         isClickable = true
         isFocusable = true
-
-        post {
-            val behavior = BottomSheetBehavior.from(this)
-            behavior.isFitToContents = false
-
-            val peekPaneFullHeight = binding.peekPane.height + binding.peekPane.marginTop + binding.peekPane.marginBottom
-            behavior.peekHeight = peekPaneFullHeight
-
-            val peekAndHalfExpandedPanesDividerFullHeight = binding.peekAndHalfExpandedPanesDivider.height + binding.peekAndHalfExpandedPanesDivider.marginTop + binding.peekAndHalfExpandedPanesDivider.marginBottom
-
-            binding.halfExpandedPane.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-                val expectedHeight = peekPaneFullHeight + peekAndHalfExpandedPanesDividerFullHeight + view.height
-
-                val parent = binding.root.parent as? View
-                val totalHeight = parent?.height?.toFloat() ?: 0f
-
-                val ratio = (expectedHeight / totalHeight).coerceIn(0.1f..0.9f)
-                behavior.halfExpandedRatio = ratio
-            }
-        }
 
         drawModePane.cellBrushStateValueContainer.setOnClickListener {
             if (drawModePane.isCellStatePickerOpen) {
                 drawModePane.hideCellStatePicker(this)
             } else {
                 drawModePane.showCellStatePicker(this)
+            }
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+
+        fun View.totalHeight(): Int = height + marginTop + marginBottom
+
+        val behavior = BottomSheetBehavior.from(this)
+        behavior.isFitToContents = false
+        behavior.state = BottomSheetBehavior.STATE_HIDDEN
+
+        this.visibility = VISIBLE
+
+        binding.halfExpandedPane.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+            val peekHeight = binding.peekPane.totalHeight()
+            val peekDividerHeight = binding.dividerPeekPane.totalHeight()
+
+            val parent = binding.root.parent as? View ?: return@addOnLayoutChangeListener
+            val parentHeight = parent.height.toFloat()
+
+            if (parentHeight == 0f) return@addOnLayoutChangeListener
+
+            behavior.peekHeight = peekHeight
+
+            val visibleHeight = peekHeight + peekDividerHeight + view.totalHeight()
+            val ratio = visibleHeight / parentHeight
+
+            when {
+                ratio < 0.1f -> behavior.state = BottomSheetBehavior.STATE_HIDDEN
+                ratio > 0.9f -> behavior.state = BottomSheetBehavior.STATE_EXPANDED
+                else -> behavior.halfExpandedRatio = ratio
             }
         }
     }

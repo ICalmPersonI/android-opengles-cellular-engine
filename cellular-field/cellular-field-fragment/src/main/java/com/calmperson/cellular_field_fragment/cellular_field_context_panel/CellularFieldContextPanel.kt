@@ -18,6 +18,38 @@ class CellularFieldContextPanel @JvmOverloads constructor(context: Context, attr
 
     private val binding = CellularFieldContextPanelBinding.inflate(LayoutInflater.from(context), this)
 
+    private val openPanelTransform = MaterialContainerTransform().apply {
+        startView = binding.revealPanelFab
+        endView = binding.content
+
+        addTarget(endView)
+
+        duration = 600L
+        pathMotion = MaterialArcMotion()
+
+        scrimColor = Color.TRANSPARENT
+        transitionDirection = MaterialContainerTransform.TRANSITION_DIRECTION_ENTER
+        fitMode = MaterialContainerTransform.FIT_MODE_HEIGHT
+        fadeMode = MaterialContainerTransform.FADE_MODE_IN
+        //fadeProgressThresholds = MaterialContainerTransform.ProgressThresholds(0.0f, 1f)
+    }
+
+    private val closePanelTransform = MaterialContainerTransform().apply {
+        startView = binding.content
+        endView = binding.revealPanelFab
+
+        addTarget(endView)
+
+        duration = 600L
+        pathMotion = MaterialArcMotion()
+
+        scrimColor = Color.TRANSPARENT
+        transitionDirection = MaterialContainerTransform.TRANSITION_DIRECTION_RETURN
+        fitMode = MaterialContainerTransform.FIT_MODE_HEIGHT
+        fadeMode = MaterialContainerTransform.FADE_MODE_OUT
+        //fadeProgressThresholds = MaterialContainerTransform.ProgressThresholds(0.0f, 1f)
+    }
+
     val simulationListPage = SimulationListPage(context)
     val settingsPage = CellularFieldSettingsPage(context)
 
@@ -58,45 +90,13 @@ class CellularFieldContextPanel @JvmOverloads constructor(context: Context, attr
     }
 
     private fun revealPanel() {
-        val transform = MaterialContainerTransform().apply {
-            startView = binding.revealPanelFab
-            endView = binding.content
-
-            addTarget(endView)
-
-            duration = 600L
-            pathMotion = MaterialArcMotion()
-
-            scrimColor = Color.TRANSPARENT
-            transitionDirection = MaterialContainerTransform.TRANSITION_DIRECTION_ENTER
-            fitMode = MaterialContainerTransform.FIT_MODE_HEIGHT
-            fadeMode = MaterialContainerTransform.FADE_MODE_IN
-            //fadeProgressThresholds = MaterialContainerTransform.ProgressThresholds(0.0f, 1f)
-        }
-
-        TransitionManager.beginDelayedTransition(this, transform)
+        TransitionManager.beginDelayedTransition(this, openPanelTransform)
         binding.revealPanelFab.visibility = GONE
         binding.content.visibility = VISIBLE
     }
 
     private fun collapsePanel() {
-        val transform = MaterialContainerTransform().apply {
-            startView =  binding.content
-            endView = binding.revealPanelFab
-
-            addTarget(endView)
-
-            duration = 600L
-            pathMotion = MaterialArcMotion()
-
-            scrimColor = Color.TRANSPARENT
-            transitionDirection = MaterialContainerTransform.TRANSITION_DIRECTION_RETURN
-            fitMode = MaterialContainerTransform.FIT_MODE_HEIGHT
-            fadeMode = MaterialContainerTransform.FADE_MODE_OUT
-            //fadeProgressThresholds = MaterialContainerTransform.ProgressThresholds(0.0f, 1f)
-        }
-
-        TransitionManager.beginDelayedTransition(this, transform)
+        TransitionManager.beginDelayedTransition(this, closePanelTransform)
         binding.revealPanelFab.visibility = VISIBLE
         binding.content.visibility = GONE
     }

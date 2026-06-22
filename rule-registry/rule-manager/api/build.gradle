@@ -13,7 +13,7 @@ kotlin {
 }
 
 dependencies {
-    implementation project(':cellular-engine:rule')
+    implementation project(':cellular-engine:rule:api')
 
     implementation libs.kotlinx.coroutines.core
 }

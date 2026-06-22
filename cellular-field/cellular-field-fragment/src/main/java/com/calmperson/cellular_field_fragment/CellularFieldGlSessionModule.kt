@@ -5,8 +5,10 @@ import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
-import com.calmperson.api.gl.session.GlSessionModule
-import com.calmperson.factory.api.CellularEngineFactory
+import com.calmperson.cellular_engine.dependencies.CellularFieldRendererCreator
+import com.calmperson.cellular_engine.dependencies.SpatialGridBoundsManagerCreator
+import com.calmperson.cellular_engine.dependencies.SpatialGridManagerCreator
+import com.calmperson.gl.session.api.GlSessionModule
 import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.renderer.api.CellularFieldRenderer
 import com.calmperson.simulation.api.SimulationManager
@@ -17,8 +19,10 @@ import com.calmperson.spatial_grid.api.tile.TileSize
 import kotlinx.coroutines.withContext
 
 class CellularFieldGlSessionModule(
-    private val simulationManager: SimulationManager,
-    private val cellularEngineFactory: CellularEngineFactory,
+    private val spatialGridManagerFactory: SpatialGridManagerCreator,
+    private val spatialGridBoundsManagerFactory: SpatialGridBoundsManagerCreator,
+    private val cellularFieldRendererFactory: CellularFieldRendererCreator,
+    private val simulationManager: SimulationManager
 ) : GlSessionModule {
 
     companion object {
@@ -42,15 +46,16 @@ class CellularFieldGlSessionModule(
         onRenderGlContextScope: OnRenderGlContextScope,
         offRenderGlContextScope: OffRenderGlContextScope,
         offRenderProcessor: OffRenderProcessor
+
     ) {
-        spatialGridManager = cellularEngineFactory.createSpatialGridManager(
+        spatialGridManager = spatialGridManagerFactory.create(
             offRenderProcessor = offRenderProcessor,
             offRenderGlContextScope = offRenderGlContextScope
         )
 
-        spatialGridBoundsManager = cellularEngineFactory.createSpatialGridBoundsManager()
+        spatialGridBoundsManager = spatialGridBoundsManagerFactory.create()
 
-        _cellularFieldRenderer = cellularEngineFactory.createRenderer(
+        _cellularFieldRenderer = cellularFieldRendererFactory.create(
             onRenderGlContext = onRenderGlContext,
             onRenderGlContextScope = onRenderGlContextScope,
             spatialGridManager = spatialGridManager!!,

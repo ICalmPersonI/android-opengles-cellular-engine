@@ -1,6 +1,6 @@
 package com.calmperson.simulation.api
 
-import com.calmperson.rule.Rule
+import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.simulation.api.statistics.SimulationStatisticsBroadcast
 import com.calmperson.spatial_grid.api.SpatialGridContent
 

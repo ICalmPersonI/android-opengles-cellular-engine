@@ -39,7 +39,7 @@
             </LinearLayout>
 
             <com.google.android.material.divider.MaterialDivider
-                android:id="@+id/peek_and_half_expanded_panes_divider"
+                android:id="@+id/divider_peek_pane"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/stroke_width_s"
                 android:layout_marginTop="@dimen/spacing_m"

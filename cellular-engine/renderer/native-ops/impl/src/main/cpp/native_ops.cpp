@@ -11,7 +11,7 @@ inline jobject create_uint8_buffer(JNIEnv *env, uint8_t* buffer, uint32_t size) 
 
 extern "C"
 JNIEXPORT jobject JNICALL
-Java_com_calmperson_render_native_1ops_impl_TextBuilderImpl_buildText(
+Java_com_calmperson_renderer_native_1ops_impl_TextBuilderImpl_buildText(
         JNIEnv *env, jobject thiz,
         jstring jstr
 ) {

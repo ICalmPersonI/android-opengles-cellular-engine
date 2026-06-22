@@ -1,4 +1,4 @@
-package com.calmperson.render.native_ops.api
+package com.calmperson.renderer.native_ops.api
 
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 

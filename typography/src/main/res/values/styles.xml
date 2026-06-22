@@ -94,14 +94,21 @@
     </style>
 
 
-    <style name="Widget.App.Button.TextButton" parent="Widget.MaterialComponents.Button.TextButton">
+    <style name="Widget.App.Button.TextButton" parent="Widget.Material3.Button.TextButton">
         <item name="android:textSize">@dimen/text_label_large</item>
         <item name="android:fontFamily">@font/jost_medium</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
     </style>
 
-    <style name="Widget.App.Button.TextButton.Dialog" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+    <style name="Widget.App.Button.TextButton.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textSize">@dimen/text_label_large</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="Widget.App.Button.TextButton.Dialog" parent="Widget.Material3.Button.TextButton.Dialog">
         <item name="android:textSize">@dimen/text_label_large</item>
         <item name="android:fontFamily">@font/jost_medium</item>
         <item name="android:maxLines">1</item>

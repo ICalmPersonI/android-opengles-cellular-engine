@@ -1,6 +1,6 @@
 package com.calmperson.simulation.impl
 
-import com.calmperson.rule.Rule
+import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.simulation.api.Simulation
 import com.calmperson.simulation.api.SimulationManager
 import com.calmperson.simulation.impl.long_id.LongId

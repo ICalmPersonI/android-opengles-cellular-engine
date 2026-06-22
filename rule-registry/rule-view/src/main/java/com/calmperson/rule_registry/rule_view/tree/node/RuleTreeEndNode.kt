@@ -1,6 +1,6 @@
 package com.calmperson.rule_registry.rule_view.tree.node
 
-class RuleTreeEndNode(
+internal class RuleTreeEndNode(
     domainId: Long,
     index: Int,
 ) : RuleTreeNode(

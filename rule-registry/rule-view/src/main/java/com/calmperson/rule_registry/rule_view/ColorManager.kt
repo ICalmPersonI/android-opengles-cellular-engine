@@ -8,7 +8,7 @@ import androidx.core.graphics.ColorUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
 import com.google.android.material.R
 
-class ColorManager(context: Context) {
+internal class ColorManager(context: Context) {
 
     private val primary = context.getColorFromAttr(R.attr.colorPrimarySurface)
     private val secondary = context.getColorFromAttr(R.attr.colorSecondary)

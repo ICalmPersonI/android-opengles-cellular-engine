@@ -1,6 +1,6 @@
-package com.calmperson.render.native_ops.impl
+package com.calmperson.renderer.native_ops.impl
 
-import com.calmperson.render.native_ops.api.TextBuilder
+import com.calmperson.renderer.native_ops.api.TextBuilder
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 import com.calmperson.uint8_buffer.impl.Uint8BufferImpl
 

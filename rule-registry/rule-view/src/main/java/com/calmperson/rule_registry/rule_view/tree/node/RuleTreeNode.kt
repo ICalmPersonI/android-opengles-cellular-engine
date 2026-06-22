@@ -6,7 +6,7 @@ import kotlin.Float
 import kotlin.math.exp
 
 
-open class RuleTreeNode(
+internal open class RuleTreeNode(
     val domainId: Long,
     val index: Int,
 

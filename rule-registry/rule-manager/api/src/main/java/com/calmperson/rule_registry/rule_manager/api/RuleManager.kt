@@ -1,6 +1,6 @@
 package com.calmperson.rule_registry.rule_manager.api
 
-import com.calmperson.rule.Rule
+import com.calmperson.cellular_engine.rule.api.Rule
 import kotlinx.coroutines.flow.Flow
 
 interface RuleManager {
