@@ -44,37 +44,37 @@ class RuleViewFragmentViewModel @Inject constructor(
     fun setRoot(type: RuleNodeType, value: List<UByte>) {
         saveSnapshot()
         ruleAssembler.setRoot(type, value)
-        _rule.value = ruleAssembler.assemble("")
+        commitChanges()
     }
 
     fun insertFront(targetId: Long, type: RuleNodeType, value: List<UByte>) {
         saveSnapshot()
         ruleAssembler.insertFront(targetId, type, value)
-        _rule.value = ruleAssembler.assemble("")
+        commitChanges()
     }
 
     fun insertLeft(targetId: Long, type: RuleNodeType, value: List<UByte>) {
         saveSnapshot()
         ruleAssembler.insertLeft(targetId, type, value)
-        _rule.value = ruleAssembler.assemble("")
+        commitChanges()
     }
 
     fun insertRight(targetId: Long, type: RuleNodeType, value: List<UByte>) {
         saveSnapshot()
         ruleAssembler.insertRight(targetId, type, value)
-        _rule.value = ruleAssembler.assemble("")
+        commitChanges()
     }
 
     fun replaceWith(targetId: Long, type: RuleNodeType, value: List<UByte>) {
         saveSnapshot()
         ruleAssembler.replace(targetId, type, value)
-        _rule.value = ruleAssembler.assemble("")
+        commitChanges()
     }
 
     fun remove(targetId: Long) {
         saveSnapshot()
         ruleAssembler.remove(targetId)
-        _rule.value = ruleAssembler.assemble("")
+        commitChanges()
     }
 
     fun restoreLastSnapshot() {
@@ -82,12 +82,18 @@ class RuleViewFragmentViewModel @Inject constructor(
 
         val rule = _snapshots.pop()
         ruleAssembler.set(rule)
-        _rule.value = ruleAssembler.assemble("")
+        commitChanges()
     }
 
     private fun saveSnapshot() {
         val rule = ruleAssembler.assemble("")
         _snapshots.push(rule)
+    }
+
+    private fun commitChanges() {
+        val rule = ruleAssembler.assemble("")
+        _rule.value = rule
+        ruleManager.put(rule)
     }
 
 

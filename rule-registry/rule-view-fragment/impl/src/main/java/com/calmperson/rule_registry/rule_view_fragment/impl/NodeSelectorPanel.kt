@@ -22,6 +22,7 @@ import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.NodeSele
 import com.google.android.flexbox.FlexboxLayout
 import com.google.android.material.button.MaterialButton
 import kotlin.reflect.full.createInstance
+import kotlin.toString
 
 class NodeSelectorPanel @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
@@ -41,15 +42,14 @@ class NodeSelectorPanel @JvmOverloads constructor(
         private val ARRAY_REGEX = Regex("^\\d+(,\\d+)*$")
     }
 
+    private val binding = NodeSelectorPanelBinding.inflate(LayoutInflater.from(context), this)
+
     private val nodeTransitionSet = TransitionSet().apply {
         addTransition(Fade())
         addTransition(ChangeBounds())
         ordering = TransitionSet.ORDERING_TOGETHER
         duration = 200L
     }
-
-    private val binding = NodeSelectorPanelBinding.inflate(LayoutInflater.from(context), this)
-
     private val panelTransition = TransitionSet().apply {
         ordering = TransitionSet.ORDERING_TOGETHER
         duration = 300
@@ -65,13 +65,7 @@ class NodeSelectorPanel @JvmOverloads constructor(
         addTransition(panelSlide)
     }
 
-    private val items = hashMapOf<RuleNodeType, NodeSelectorPanelItemBinding>()
-    private val cache = hashMapOf<RuleNodeType, String>()
-
-    private var onConfirmButtonClickListener: ((type: RuleNodeType, value: List<UByte>) -> Unit)? = null
-    private var onHideListener: (() -> Unit)? = null
-
-    private var expandedItemType: RuleNodeType? = null
+    private val itemConstraintSet = ConstraintSet()
 
     private val sections = listOf(
         Section(binding.initializationNodesSectionButton, binding.initializationNodesFlexbox),
@@ -79,74 +73,34 @@ class NodeSelectorPanel @JvmOverloads constructor(
         Section(binding.conditionNodesSectionButton, binding.conditionNodesFlexbox)
     )
 
+    private val items = hashMapOf<RuleNodeType, NodeSelectorPanelItemBinding>()
+    private val itemCache = hashMapOf<RuleNodeType, String>()
+
+    private var onConfirmButtonClickListener: ((type: RuleNodeType, value: List<UByte>) -> Unit)? = null
+    private var onHideListener: (() -> Unit)? = null
+
+    private var selectedSectionId: Int = 0
+    private var expandedItemType: RuleNodeType? = null
+
     init {
         isClickable = true
         isFocusable = true
         setBackgroundColor(Color.TRANSPARENT)
 
-        binding.scrim.setOnClickListener {
-            hide()
-        }
+        binding.scrim.setOnClickListener { hide() }
 
-        val inflater = LayoutInflater.from(context)
-        initNodes.forEach { type ->
-            createItem(type, inflater, binding.initializationNodesFlexbox)
-        }
+        initSections()
+        initSectionToggleButtonGroup()
 
-        actionNodes.forEach { type ->
-            createItem(type, inflater, binding.actionNodesFlexbox)
-        }
-
-        conditionNodes.forEach { type ->
-            createItem(type, inflater, binding.conditionNodesFlexbox)
-        }
-
-        binding.initializationNodesSectionButton.setOnClickListener {
-            TransitionManager.beginDelayedTransition(this, nodeTransitionSet)
-            closeAllSections()
-            openSection(0)
-        }
-
-        binding.actionNodesSectionButton.setOnClickListener {
-            TransitionManager.beginDelayedTransition(this, nodeTransitionSet)
-            closeAllSections()
-            openSection(1)
-        }
-
-        binding.conditionNodesSectionButton.setOnClickListener {
-            TransitionManager.beginDelayedTransition(this, nodeTransitionSet)
-            closeAllSections()
-            openSection(2)
-        }
-
+        collapseAllItems()
         closeAllSections()
         openSection(0)
-    }
-
-    private fun openSection(index: Int) {
-        sections[index].apply {
-            button.isChecked = true
-
-            flexBox.isFocusable = true
-            flexBox.isClickable = true
-            flexBox.visibility = VISIBLE
-        }
-    }
-
-    private fun closeAllSections() {
-        sections.forEach { section ->
-            section.button.isChecked = false
-
-            section.flexBox.isFocusable = false
-            section.flexBox.isClickable = false
-            section.flexBox.visibility = GONE
-        }
     }
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         items.clear()
-        cache.clear()
+        itemCache.clear()
         onHideListener = null
         onConfirmButtonClickListener = null
     }
@@ -156,8 +110,9 @@ class NodeSelectorPanel @JvmOverloads constructor(
 
         val savedState = SavedState(superState)
 
+        savedState.selectedSectionId = this.selectedSectionId
         savedState.expandedItemType = this.expandedItemType
-        savedState.cache = HashMap(cache)
+        savedState.cache = HashMap(itemCache)
 
         return savedState
     }
@@ -169,12 +124,15 @@ class NodeSelectorPanel @JvmOverloads constructor(
         }
 
         super.onRestoreInstanceState(state.superState)
+        this.selectedSectionId = state.selectedSectionId
         this.expandedItemType = state.expandedItemType
 
         post {
-            this.expandedItemType?.let { type -> expandItem(type) }
+            closeAllSections()
+            openSection(this.selectedSectionId)
+            this.expandedItemType?.let { type -> collapseAllItems(); expandItem(type) }
             for ((key, value) in state.cache) {
-                cache[key] = value
+                itemCache[key] = value
                 items[key]?.textInputEditText?.setText(value)
             }
         }
@@ -208,114 +166,154 @@ class NodeSelectorPanel @JvmOverloads constructor(
         this.onConfirmButtonClickListener = listener
     }
 
-    private fun expandItem(type: RuleNodeType) {
-        closeAll()
+    private fun initSections() {
+        val inflater = LayoutInflater.from(context)
+        initNodes.forEach { type ->
+            items[type] = createItem(type, inflater, binding.initializationNodesFlexbox)
+        }
 
+        actionNodes.forEach { type ->
+            items[type] = createItem(type, inflater, binding.actionNodesFlexbox)
+        }
+
+        conditionNodes.forEach { type ->
+            items[type] = createItem(type, inflater, binding.conditionNodesFlexbox)
+        }
+    }
+
+    private fun initSectionToggleButtonGroup() {
+        fun onSectionClick(sectionId: Int) {
+            TransitionManager.beginDelayedTransition(this, nodeTransitionSet)
+            closeAllSections()
+            selectedSectionId = sectionId
+            openSection(sectionId)
+        }
+
+        binding.initializationNodesSectionButton.setOnClickListener { onSectionClick(0) }
+        binding.actionNodesSectionButton.setOnClickListener { onSectionClick(1) }
+        binding.conditionNodesSectionButton.setOnClickListener { onSectionClick(2) }
+    }
+
+
+    private fun openSection(index: Int) = sections[index].apply {
+        button.isChecked = true
+
+        flexBox.isFocusable = true
+        flexBox.isClickable = true
+        flexBox.visibility = VISIBLE
+    }
+
+    private fun closeAllSections() = sections.forEach { section ->
+        section.button.isChecked = false
+
+        section.flexBox.isFocusable = false
+        section.flexBox.isClickable = false
+        section.flexBox.visibility = GONE
+    }
+
+    private fun expandItem(type: RuleNodeType) {
         val item = items.getValue(type)
 
         item.root.layoutParams = item.root.layoutParams.apply {
             width = this@NodeSelectorPanel.width
         }
 
-        val set = ConstraintSet()
-        set.clone(item.constraintLayout)
+        itemConstraintSet.apply {
+            clone(item.constraintLayout)
 
-        set.setVisibility(R.id.label, ConstraintSet.GONE)
+            setVisibility(R.id.label, ConstraintSet.GONE)
 
-        set.clear(R.id.confirm_button, ConstraintSet.BASELINE)
+            clear(R.id.confirm_button, ConstraintSet.BASELINE)
 
-        if (type.dataType == RuleNodeType.DataType.NONE) {
-            set.setVisibility(R.id.node_name, ConstraintSet.VISIBLE)
-            set.setVisibility(R.id.text_input_layout, ConstraintSet.GONE)
-            set.setVisibility(R.id.confirm_button, ConstraintSet.VISIBLE)
+            if (type.dataType == RuleNodeType.DataType.NONE) {
+                setVisibility(R.id.node_name, ConstraintSet.VISIBLE)
+                setVisibility(R.id.text_input_layout, ConstraintSet.GONE)
+                setVisibility(R.id.confirm_button, ConstraintSet.VISIBLE)
 
-            set.connect(
-                R.id.confirm_button,
-                ConstraintSet.BASELINE,
-                R.id.node_name,
-                ConstraintSet.BASELINE
-            )
-        } else {
-            set.setVisibility(R.id.node_name, ConstraintSet.GONE)
-            set.setVisibility(R.id.text_input_layout, ConstraintSet.VISIBLE)
-            set.setVisibility(R.id.confirm_button, ConstraintSet.VISIBLE)
+                connect(
+                    R.id.confirm_button,
+                    ConstraintSet.BASELINE,
+                    R.id.node_name,
+                    ConstraintSet.BASELINE
+                )
+            } else {
+                setVisibility(R.id.node_name, ConstraintSet.GONE)
+                setVisibility(R.id.text_input_layout, ConstraintSet.VISIBLE)
+                setVisibility(R.id.confirm_button, ConstraintSet.VISIBLE)
 
-            set.connect(
-                R.id.confirm_button,
-                ConstraintSet.BASELINE,
-                R.id.text_input_layout,
-                ConstraintSet.BASELINE
-            )
-        }
-
-        set.applyTo(item.constraintLayout)
-    }
-
-    private fun closeAll() {
-        items.values.forEach { item ->
-            item.root.layoutParams = item.root.layoutParams.apply {
-                width = FlexboxLayout.LayoutParams.WRAP_CONTENT
+                connect(
+                    R.id.confirm_button,
+                    ConstraintSet.BASELINE,
+                    R.id.text_input_layout,
+                    ConstraintSet.BASELINE
+                )
             }
 
-            item.label.visibility = VISIBLE
-            item.nodeName.visibility = GONE
-            item.textInputLayout.visibility = GONE
-            item.confirmButton.visibility = GONE
+            applyTo(item.constraintLayout)
         }
     }
 
-    private fun createItem(type: RuleNodeType, inflater: LayoutInflater, parent: ViewGroup) {
-        val binding = NodeSelectorPanelItemBinding.inflate(
-            inflater, parent, true
-        )
-
-        binding.label.visibility = VISIBLE
-        binding.nodeName.visibility = GONE
-        binding.textInputLayout.visibility = GONE
-        binding.confirmButton.visibility = GONE
-
-        binding.label.text = type.name
-        binding.nodeName.text = type.name
-        binding.textInputLayout.hint = type.name
-
-        val helperTextRes = if (type.dataType == RuleNodeType.DataType.ARRAY) {
-            com.calmperson.resources.R.string.input_hint_array
-        } else {
-            com.calmperson.resources.R.string.input_hint_digits
-        }
-        binding.textInputLayout.helperText = context.getString(helperTextRes)
-
-        binding.textInputEditText.addTextChangedListener { text ->
-            cache[type] = text.toString()
+    private fun collapseAllItems() = items.values.forEach { item ->
+        item.root.layoutParams = item.root.layoutParams.apply {
+            width = FlexboxLayout.LayoutParams.WRAP_CONTENT
         }
 
-        binding.root.setOnClickListener {
-            TransitionManager.beginDelayedTransition(this, nodeTransitionSet)
+        item.label.visibility = VISIBLE
+        item.nodeName.visibility = GONE
+        item.textInputLayout.visibility = GONE
+        item.confirmButton.visibility = GONE
+    }
+
+    private fun createItem(
+        type: RuleNodeType,
+        inflater: LayoutInflater,
+        parent: ViewGroup
+    ) = NodeSelectorPanelItemBinding.inflate(inflater, parent, true).apply {
+        val isArrayType = type.dataType == RuleNodeType.DataType.ARRAY
+
+        label.visibility = VISIBLE
+        nodeName.visibility = GONE
+        textInputLayout.visibility = GONE
+        confirmButton.visibility = GONE
+
+
+        label.text = type.name
+        nodeName.text = type.name
+        textInputLayout.hint = type.name
+
+
+        val helperTextRes = if (isArrayType) com.calmperson.resources.R.string.input_hint_array
+        else com.calmperson.resources.R.string.input_hint_digits
+        textInputLayout.helperText = context.getString(helperTextRes)
+
+        textInputEditText.addTextChangedListener { text ->
+            itemCache[type] = text.toString()
+        }
+
+        root.setOnClickListener {
+            TransitionManager.beginDelayedTransition(
+                this@NodeSelectorPanel,
+                nodeTransitionSet
+            )
             expandedItemType = type
+            collapseAllItems()
             expandItem(type)
         }
 
-        binding.confirmButton.setOnClickListener {
-            val inputText = binding.textInputEditText.text?.toString().orEmpty()
+        confirmButton.setOnClickListener {
+            val inputText = textInputEditText.text?.toString().orEmpty()
 
             if (validateInput(type, inputText)) {
-                binding.textInputLayout.error = null
-                binding.textInputLayout.isErrorEnabled = false
-
+                textInputLayout.error = null
+                textInputLayout.isErrorEnabled = false
                 onConfirmButtonClickListener?.invoke(type, mapInput(type, inputText))
             } else {
-                val errorMessageRes = if (type.dataType == RuleNodeType.DataType.ARRAY) {
-                    com.calmperson.resources.R.string.error_array_invalid_format
-                } else {
-                    com.calmperson.resources.R.string.error_digits_out_of_range
-                }
-
-                binding.textInputLayout.isErrorEnabled = true
-                binding.textInputLayout.error = context.getString(errorMessageRes)
+                val errorMessageRes = if (isArrayType) com.calmperson.resources.R.string.error_array_invalid_format
+                else com.calmperson.resources.R.string.error_digits_out_of_range
+                textInputLayout.isErrorEnabled = true
+                textInputLayout.error = context.getString(errorMessageRes)
             }
         }
-
-        items[type] = binding
     }
 
     private fun validateInput(type: RuleNodeType, text: String): Boolean = when (type.dataType) {
@@ -335,13 +333,16 @@ class NodeSelectorPanel @JvmOverloads constructor(
         RuleNodeType.DataType.NONE -> emptyList()
     }
 
+
     internal class SavedState : BaseSavedState {
+        var selectedSectionId: Int = 0
         var expandedItemType: RuleNodeType? = null
         var cache = hashMapOf<RuleNodeType, String>()
 
         constructor(superState: Parcelable?) : super(superState)
 
         constructor(source: Parcel) : super(source) {
+            selectedSectionId = source.readInt()
             expandedItemType = source.readString()?.let(RuleNodeType::fromName)
 
             val size = initNodes.size + actionNodes.size + conditionNodes.size
@@ -357,6 +358,7 @@ class NodeSelectorPanel @JvmOverloads constructor(
         override fun writeToParcel(out: Parcel, flags: Int) {
             super.writeToParcel(out, flags)
 
+            out.writeInt(selectedSectionId)
             out.writeString(expandedItemType?.name)
             for ((key, value) in cache) {
                 out.writeString(key.name)

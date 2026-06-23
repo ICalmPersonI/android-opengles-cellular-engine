@@ -5,12 +5,13 @@ import com.calmperson.cellular_engine.rule.api.RuleBuilderFactory
 import com.calmperson.rule_registry.rule_manager.api.RuleManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 
 class RuleManagerImpl(
-    private val ruleBuilder: RuleBuilderFactory
+    ruleBuilder: RuleBuilderFactory
 ) : RuleManager {
 
-    private val stateFlow: MutableStateFlow<List<Rule>> = MutableStateFlow(emptyList())
+    private val stateFlow: MutableStateFlow<Map<Long, Rule>> = MutableStateFlow(hashMapOf())
 
     init {
         val gameOfLife = ruleBuilder.withSelf().and(1u).equals(
@@ -42,19 +43,19 @@ class RuleManagerImpl(
         ).build(name = "Vote")
 
 
-        add(gameOfLife)
-        add(vote)
+        put(gameOfLife)
+        put(vote)
     }
 
-    override fun add(rule: Rule) {
-        stateFlow.value = stateFlow.value.toMutableList().also { it.add(rule) }
+    override fun put(rule: Rule) {
+        stateFlow.value = stateFlow.value.toMutableMap().also { it[rule.id] = rule }
     }
 
-    override fun findByName(name: String): Rule? = stateFlow.value.find { it.name == name }
+    override fun findByName(name: String): Rule? = stateFlow.value.values.find { it.name == name }
 
-    override fun get(id: Long): Rule? = stateFlow.value.find { it.id == id }
+    override fun get(id: Long): Rule? = stateFlow.value[id]
 
     override fun getAll(): Flow<List<Rule>> {
-        return stateFlow
+        return stateFlow.map { it.values.toList() }
     }
 }
