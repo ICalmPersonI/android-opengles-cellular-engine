@@ -48,38 +48,38 @@ internal class RuleAssemblerImpl : RuleAssembler {
         linkedTree.set(list)
     }
 
-    override fun setRoot(type: RuleNodeType, value: List<UByte>): Boolean {
+    override fun setRoot(type: RuleNodeType, value: List<UByte>, attachOldRootToLeft: Boolean): Boolean {
         val node = type.createNode(value)
-        linkedTree.setRoot(node.id, node, true)
+        linkedTree.setRoot(node.id, node, attachOldRootToLeft)
         return true
     }
 
-    override fun insertFront(targetId: Long, type: RuleNodeType, value: List<UByte>): Boolean {
+    override fun insertFront(targetId: Long, type: RuleNodeType, value: List<UByte>, attachExistingToLeft: Boolean): Boolean {
         val node = type.createNode(value)
-        linkedTree.insertFront(targetId, node.id, node, true)
+        linkedTree.insertFront(targetId, node.id, node, attachExistingToLeft)
         return true
     }
 
-    override fun insertLeft(targetId: Long, type: RuleNodeType, value: List<UByte>): Boolean {
+    override fun insertLeft(targetId: Long, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean): Boolean {
         val node = type.createNode(value)
-        linkedTree.insertLeft(targetId, node.id, node)
+        linkedTree.insertLeft(targetId, node.id, node, shiftExistingToLeft)
         return true
     }
 
-    override fun insertRight(targetId: Long, type: RuleNodeType, value: List<UByte>): Boolean {
+    override fun insertRight(targetId: Long, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean): Boolean {
         val node = type.createNode(value)
-        linkedTree.insertRight(targetId, node.id, node)
+        linkedTree.insertRight(targetId, node.id, node, shiftExistingToLeft)
         return true
     }
 
-    override fun replace(targetId: Long, type: RuleNodeType, value: List<UByte>): Boolean {
+    override fun replace(targetId: Long, type: RuleNodeType, value: List<UByte>, keepLeftSubtree: Boolean): Boolean {
         val node = type.createNode(value)
-        linkedTree.replace(targetId, node.id, node)
+        linkedTree.replace(targetId, node.id, node, keepLeftSubtree)
         return true
     }
 
-    override fun remove(targetId: Long): Boolean {
-        linkedTree.remove(targetId, true)
+    override fun remove(targetId: Long, keepLeftSubtree: Boolean): Boolean {
+        linkedTree.remove(targetId, keepLeftSubtree)
         return true
     }
 

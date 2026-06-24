@@ -1,6 +1,7 @@
 package com.calmperson.rule_registry.rule_view_fragment.impl
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleAssembler
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
@@ -9,7 +10,8 @@ import com.calmperson.rule_registry.rule_view.RuleViewClickEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import java.util.Stack
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 
 @HiltViewModel
@@ -18,81 +20,67 @@ class RuleViewFragmentViewModel @Inject constructor(
     private val ruleManager: RuleManager
 ) : ViewModel() {
 
-    private val _snapshots: Stack<Rule> = Stack()
-    val snapshots: List<Rule>
-        get() = _snapshots
+    companion object {
+        const val MAX_NODES_LIMIT = 100
+    }
 
-    private val _rule: MutableStateFlow<Rule?> = MutableStateFlow(ruleAssembler.assemble(""))
+    val snapshotHolder = RuleSnapshotHolder(viewModelScope)
+
     val rule: StateFlow<Rule?>
-        get() = _rule
+        get() = snapshotHolder.state
 
     private var _ruleViewClickEvent: MutableStateFlow<RuleViewClickEvent?> = MutableStateFlow(null)
     val ruleViewClickEvent: StateFlow<RuleViewClickEvent?>
         get() = _ruleViewClickEvent
+
+    init {
+        snapshotHolder.state.onEach(ruleAssembler::set).launchIn(viewModelScope)
+    }
 
     fun captureEvent(event: RuleViewClickEvent?) {
         _ruleViewClickEvent.value = event
     }
 
     fun setRule(ruleId: Long) {
-        val rule = ruleManager.get(ruleId)
+        val rule = ruleManager.get(ruleId) ?: throw IllegalStateException()
         ruleAssembler.set(rule)
-        _rule.value = rule
-        _snapshots.clear()
+        snapshotHolder.clear()
+        snapshotHolder.updateState(rule)
     }
 
-    fun setRoot(type: RuleNodeType, value: List<UByte>) {
-        saveSnapshot()
-        ruleAssembler.setRoot(type, value)
+    fun setRoot(type: RuleNodeType, value: List<UByte>, attachOldRootToLeft: Boolean) {
+        ruleAssembler.setRoot(type, value, attachOldRootToLeft)
         commitChanges()
     }
 
-    fun insertFront(targetId: Long, type: RuleNodeType, value: List<UByte>) {
-        saveSnapshot()
-        ruleAssembler.insertFront(targetId, type, value)
+    fun insertFront(targetId: Long, type: RuleNodeType, value: List<UByte>, attachExistingToLeft: Boolean) {
+        ruleAssembler.insertFront(targetId, type, value, attachExistingToLeft)
         commitChanges()
     }
 
-    fun insertLeft(targetId: Long, type: RuleNodeType, value: List<UByte>) {
-        saveSnapshot()
-        ruleAssembler.insertLeft(targetId, type, value)
+    fun insertLeft(targetId: Long, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean) {
+        ruleAssembler.insertLeft(targetId, type, value, shiftExistingToLeft)
         commitChanges()
     }
 
-    fun insertRight(targetId: Long, type: RuleNodeType, value: List<UByte>) {
-        saveSnapshot()
-        ruleAssembler.insertRight(targetId, type, value)
+    fun insertRight(targetId: Long, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean) {
+        ruleAssembler.insertRight(targetId, type, value, shiftExistingToLeft)
         commitChanges()
     }
 
-    fun replaceWith(targetId: Long, type: RuleNodeType, value: List<UByte>) {
-        saveSnapshot()
-        ruleAssembler.replace(targetId, type, value)
+    fun replaceWith(targetId: Long, type: RuleNodeType, value: List<UByte>, keepLeftSubtree: Boolean) {
+        ruleAssembler.replace(targetId, type, value, keepLeftSubtree)
         commitChanges()
     }
 
-    fun remove(targetId: Long) {
-        saveSnapshot()
-        ruleAssembler.remove(targetId)
+    fun remove(targetId: Long, keepLeftSubtree: Boolean) {
+        ruleAssembler.remove(targetId, keepLeftSubtree)
         commitChanges()
-    }
-
-    fun restoreLastSnapshot() {
-        if (_snapshots.isEmpty()) return
-
-        val rule = _snapshots.pop()
-        ruleAssembler.set(rule)
-        commitChanges()
-    }
-
-    private fun saveSnapshot() {
-        val rule = ruleAssembler.assemble("")
-        _snapshots.push(rule)
     }
 
     private fun commitChanges() {
         val rule = ruleAssembler.assemble("")
-        _rule.value = rule
+        snapshotHolder.updateState(rule)
         ruleManager.put(rule)
     }
 

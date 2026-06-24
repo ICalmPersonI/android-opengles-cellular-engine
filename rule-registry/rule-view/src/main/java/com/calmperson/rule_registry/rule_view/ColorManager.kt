@@ -10,6 +10,9 @@ import com.google.android.material.R
 
 internal class ColorManager(context: Context) {
 
+    val rippleColor = context.getColorFromAttr(android.R.attr.colorControlHighlight)
+    val ruleSurfaceColor = context.getColorFromAttr(R.attr.colorSurfaceContainerLow)
+
     private val primary = context.getColorFromAttr(R.attr.colorPrimarySurface)
     private val secondary = context.getColorFromAttr(R.attr.colorSecondary)
     private val tertiary = context.getColorFromAttr(R.attr.colorTertiary)
@@ -17,8 +20,6 @@ internal class ColorManager(context: Context) {
     private val onPrimary = context.getColorFromAttr(R.attr.colorOnPrimarySurface)
     private val onSecondary = context.getColorFromAttr(R.attr.colorOnSecondary)
     private val onTertiary = context.getColorFromAttr(R.attr.colorOnTertiary)
-
-    val rippleColor = context.getColorFromAttr(android.R.attr.colorControlHighlight)
 
     fun getBackgroundColor(type: RuleTreeNodeType, seed: Long): Int = when (type) {
         is RuleTreeNodeType.RootBody -> primary

@@ -2,14 +2,15 @@ package com.calmperson.rule_registry.rule_view
 
 
 sealed class RuleViewClickEvent(
-    val id: Long
+    val id: Long,
+    val isConditionNode: Boolean
 ) {
-    class AddLeft(id: Long) : RuleViewClickEvent(id)
-    class RootAddRight(id: Long): RuleViewClickEvent(id)
-    class ActionNodeAddRight(id: Long) : RuleViewClickEvent(id)
-    class ConditionNodeThenBranchAddRight(id: Long) : RuleViewClickEvent(id)
-    class ConditionNodeElseBranchAddRight(id: Long) : RuleViewClickEvent(id)
-    class Edit(id: Long) : RuleViewClickEvent(id)
-    class Delete(id: Long) : RuleViewClickEvent(id)
+    class AddLeft(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
+    class RootAddRight(id: Long, isConditionNode: Boolean): RuleViewClickEvent(id, isConditionNode)
+    class ActionNodeAddRight(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
+    class ConditionNodeThenBranchAddRight(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
+    class ConditionNodeElseBranchAddRight(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
+    class Edit(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
+    class Delete(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
 
 }

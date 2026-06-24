@@ -33,6 +33,7 @@ import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeColorMask
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleParser.parse
@@ -99,6 +100,7 @@ class RuleView @JvmOverloads constructor(
     private var ruleTree: RuleTree
 
     init {
+        setBackgroundColor(colorManager.ruleSurfaceColor)
         setLayerType(LAYER_TYPE_SOFTWARE, null)
 
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
@@ -356,20 +358,20 @@ class RuleView @JvmOverloads constructor(
 
     override fun performClick(): Boolean {
         val node = pressedNode ?: return false
-
         super.performClick()
 
         if (node.type is TextNode) {
             showControlButtons(node.domainId)
         } else {
+            val isConditionNode = ruleTree.groups.getValue(node.domainId).any { node -> node is RuleTreeConditionNode }
             val event = when (node.type) {
-                is AddLeftIconButton -> RuleViewClickEvent.AddLeft(node.domainId)
-                is RootAddRightIconButton -> RuleViewClickEvent.RootAddRight(node.domainId)
-                is ActionNodeAddRightIconButton -> RuleViewClickEvent.ActionNodeAddRight(node.domainId)
-                is ConditionNodeThenBranchRootAddRightIconButton -> RuleViewClickEvent.ConditionNodeThenBranchAddRight(node.domainId)
-                is ConditionNodeElseBranchRootAddRightIconButton -> RuleViewClickEvent.ConditionNodeElseBranchAddRight(node.domainId)
-                is EditIconButton -> RuleViewClickEvent.Edit(node.domainId)
-                is DeleteIconButton -> RuleViewClickEvent.Delete(node.domainId)
+                is AddLeftIconButton -> RuleViewClickEvent.AddLeft(node.domainId, isConditionNode)
+                is RootAddRightIconButton -> RuleViewClickEvent.RootAddRight(node.domainId, isConditionNode)
+                is ActionNodeAddRightIconButton -> RuleViewClickEvent.ActionNodeAddRight(node.domainId, isConditionNode)
+                is ConditionNodeThenBranchRootAddRightIconButton -> RuleViewClickEvent.ConditionNodeThenBranchAddRight(node.domainId, isConditionNode)
+                is ConditionNodeElseBranchRootAddRightIconButton -> RuleViewClickEvent.ConditionNodeElseBranchAddRight(node.domainId, isConditionNode)
+                is EditIconButton -> RuleViewClickEvent.Edit(node.domainId, isConditionNode)
+                is DeleteIconButton -> RuleViewClickEvent.Delete(node.domainId, isConditionNode)
                 else -> return false
             }
 

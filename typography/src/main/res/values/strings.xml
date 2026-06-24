@@ -93,4 +93,16 @@
     <string name="short_action">Action</string>
     <string name="short_condition">Cond</string>
 
+    <string name="nodes">Nodes: %1$d/%2$d</string>
+    <string name="rule_name">Rule name</string>
+
+    <string name="capitalized_then_branch">Then branch</string>
+    <string name="capitalized_else_branch">Else branch</string>
+
+    <string name="delete_condition_node_dialog_title">Which branch should be kept?</string>
+    <string name="delete_condition_node_dialog_message">Select which branch to keep: then or else.</string>
+
+    <string name="insert_condition_node_dialog_title">Which branch should the existing node connect to?</string>
+    <string name="insert_condition_node_dialog_message">Choose whether the existing node should be connected to the then or else branch.</string>
+
 </resources>

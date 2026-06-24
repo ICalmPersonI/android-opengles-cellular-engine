@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.os.Parcel
 import android.os.Parcelable
+import android.text.InputFilter
 import android.transition.ChangeBounds
 import android.transition.Fade
 import android.transition.Slide
@@ -40,6 +41,9 @@ class NodeSelectorPanel @JvmOverloads constructor(
         private val conditionNodes = RuleNodeType.Condition::class.sealedSubclasses.map { it.createInstance() }
 
         private val ARRAY_REGEX = Regex("^\\d+(,\\d+)*$")
+
+        private const val MAX_VALUE_LENGTH = 3
+        private const val MAX_ARRAY_LENGTH = 10 * 2
     }
 
     private val binding = NodeSelectorPanelBinding.inflate(LayoutInflater.from(context), this)
@@ -280,6 +284,9 @@ class NodeSelectorPanel @JvmOverloads constructor(
         label.text = type.name
         nodeName.text = type.name
         textInputLayout.hint = type.name
+        textInputLayout.isCounterEnabled = true
+        textInputLayout.counterMaxLength = if (isArrayType) MAX_ARRAY_LENGTH else MAX_VALUE_LENGTH
+        textInputEditText.filters = arrayOf(InputFilter.LengthFilter(textInputLayout.counterMaxLength))
 
 
         val helperTextRes = if (isArrayType) com.calmperson.resources.R.string.input_hint_array
