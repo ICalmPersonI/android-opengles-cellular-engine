@@ -3,6 +3,7 @@ package com.calmperson.cellular_engine.rule.impl.assembler
 internal class DoublyLinkedBinaryTree<T> {
 
     private class Node<E>(
+        val id: Long,
         val value: E,
         var parent: Node<E>? = null,
         var left: Node<E>? = null,
@@ -12,13 +13,15 @@ internal class DoublyLinkedBinaryTree<T> {
     private var root: Node<T>? = null
     private val lookup = hashMapOf<Long, Node<T>>()
 
+    fun get(targetId: Long): T? = lookup[targetId]?.value
+
     fun set(list: List<Pair<Long, T>?>) {
 
         fun helper(iterator: Iterator<Pair<Long, T>?>, prev: Node<T>?): Node<T>? {
             if (!iterator.hasNext()) return null
             val (id, value) = iterator.next() ?: return null
 
-            val node = Node(value)
+            val node = Node(id, value)
             lookup[id] = node
 
             node.parent = prev
@@ -33,7 +36,7 @@ internal class DoublyLinkedBinaryTree<T> {
     }
 
     fun setRoot(valueId: Long, value: T, attachOldRootToLeft: Boolean) {
-        val newNode = Node(value)
+        val newNode = Node(valueId, value)
         lookup[valueId] = newNode
 
         val oldRoot = root
@@ -50,7 +53,7 @@ internal class DoublyLinkedBinaryTree<T> {
     }
 
     fun insertFront(targetId: Long, valueId: Long, value: T, attachExistingToLeft: Boolean): Boolean {
-        val linkedNode = lookup[targetId] ?: return false
+        val linkedNode = lookup.getValue(targetId)
 
         linkedNode.insertFront(valueId, value, attachExistingToLeft)
 
@@ -58,7 +61,7 @@ internal class DoublyLinkedBinaryTree<T> {
     }
 
     fun insertLeft(targetId: Long, valueId: Long, value: T, shiftExistingToLeft: Boolean): Boolean {
-        val linkedNode = lookup[targetId] ?: return false
+        val linkedNode = lookup.getValue(targetId)
 
         linkedNode.insertLeft(valueId, value, shiftExistingToLeft)
 
@@ -66,35 +69,58 @@ internal class DoublyLinkedBinaryTree<T> {
     }
 
     fun insertRight(targetId: Long, valueId: Long, value: T, shiftExistingToLeft: Boolean): Boolean {
-        val linkedNode = lookup[targetId] ?: return false
+        val linkedNode = lookup.getValue(targetId)
 
         linkedNode.insertRight(valueId, value, shiftExistingToLeft)
 
         return true
     }
 
-    fun replace(targetId: Long, valueId: Long, value: T, keepLeftSubtree: Boolean): Boolean {
-        val linkedNode = lookup[targetId] ?: return false
+    fun replace(targetId: Long, valueId: Long, value: T): Boolean {
+        val linkedNode = lookup.getValue(targetId)
         lookup.remove(targetId)
 
-        val parent = linkedNode.parent
-
-        linkedNode.remove(keepLeftSubtree)
-
-        if (parent == null) {
-            setRoot(valueId, value, keepLeftSubtree)
-        } else {
-            parent.insertLeft(valueId, value, keepLeftSubtree)
-        }
+        linkedNode.replace(valueId, value)
 
         return true
     }
 
-
     fun remove(targetId: Long, keepLeftSubtree: Boolean): Boolean {
-        val linkedNode = lookup[targetId] ?: return false
+        val linkedNode = lookup.getValue(targetId)
         lookup.remove(targetId)
         linkedNode.remove(keepLeftSubtree)
+        return true
+    }
+
+    fun removeLeftBranch(targetId: Long): Boolean {
+        val linkedNode = lookup.getValue(targetId)
+
+        linkedNode.left.removeBranch()
+        linkedNode.left?.parent = null
+        linkedNode.left = null
+
+        return true
+    }
+
+    fun removeRightBranch(targetId: Long): Boolean {
+        val linkedNode = lookup.getValue(targetId)
+
+        linkedNode.right.removeBranch()
+        linkedNode.right?.parent = null
+        linkedNode.right = null
+
+        return true
+    }
+
+    fun swapBranches(targetId: Long): Boolean {
+        val linkedNode = lookup.getValue(targetId)
+
+        val left = linkedNode.left
+        val right = linkedNode.right
+
+        linkedNode.left = right
+        linkedNode.right = left
+
         return true
     }
 
@@ -124,7 +150,7 @@ internal class DoublyLinkedBinaryTree<T> {
     }
 
     private fun Node<T>.insertFront(valueId: Long, value: T, attachExistingToLeft: Boolean) {
-        val newNode = Node(value)
+        val newNode = Node(valueId, value)
         lookup[valueId] = newNode
 
         val oldParent = this.parent
@@ -152,7 +178,7 @@ internal class DoublyLinkedBinaryTree<T> {
     }
 
     private fun Node<T>.insertLeft(valueId: Long, value: T, shiftExistingToLeft: Boolean) {
-        val newNode = Node(value)
+        val newNode = Node(valueId, value)
         lookup[valueId] = newNode
 
         val oldLeft = this.left
@@ -169,7 +195,7 @@ internal class DoublyLinkedBinaryTree<T> {
     }
 
     private fun Node<T>.insertRight(valueId: Long, value: T, shiftExistingToLeft: Boolean) {
-        val newNode = Node(value)
+        val newNode = Node(valueId, value)
         lookup[valueId] = newNode
 
         val oldRight = this.right
@@ -223,6 +249,46 @@ internal class DoublyLinkedBinaryTree<T> {
         this.parent = null
         this.left = null
         this.right = null
+    }
+
+    private fun Node<T>.replace(valueId: Long, value: T) {
+        val newNode = Node(valueId, value)
+        lookup[valueId] = newNode
+
+        val parent = this.parent
+
+        if (parent == null) {
+            val oldRoot = root
+
+            newNode.left = oldRoot?.left
+            newNode.right = oldRoot?.right
+
+            oldRoot?.left?.parent = newNode
+            oldRoot?.right?.parent = newNode
+
+            root = newNode
+            return
+        }
+
+        newNode.left = this.left
+        newNode.right = this.right
+
+        this.left?.parent = newNode
+        this.right?.parent = newNode
+
+        if (parent.left == this) {
+            parent.left = newNode
+        } else if (parent.right == this) {
+            parent.right = newNode
+        }
+        newNode.parent = parent
+    }
+
+    private fun Node<T>?.removeBranch() {
+        if (this == null) return
+        lookup.remove(this.id)
+        this.left.removeBranch()
+        this.right.removeBranch()
     }
 
 }
