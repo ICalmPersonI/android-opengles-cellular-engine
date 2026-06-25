@@ -6,4 +6,6 @@ interface Rule {
     val fragmentShader: String
     val tree: RuleNode?
     val nodeCount: Int
+
+    fun getNodeTypeFor(nodeId: Long): RuleNodeType
 }

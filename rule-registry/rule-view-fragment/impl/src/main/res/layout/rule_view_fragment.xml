@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.calmperson.rule_registry.rule_view_fragment.impl.RuleContextPanel
+    <com.calmperson.rule_registry.rule_view_fragment.impl.panel.RuleContextPanel
         android:id="@+id/context_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -27,40 +27,17 @@
         app:ruleView_spaceNodeWidth="@dimen/spacing_l"
         app:ruleView_verticalGap="@dimen/spacing_xl" />
 
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/custom_floating_toolbar"
+    <com.calmperson.rule_registry.rule_view_fragment.impl.panel.RuleSnapshotControlPanel
+        android:id="@+id/rule_snapshot_control_panel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/spacing_content"
-        app:cardCornerRadius="24dp"
+        app:cardCornerRadius="@dimen/rule_snapshot_control_panel_corner_radius"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:strokeWidth="0dp">
+        app:strokeWidth="0dp" />
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="@dimen/spacing_2xs">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/undo_button"
-                style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:icon="@drawable/curve_arrow_left" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/redo_button"
-                style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:icon="@drawable/curve_arrow_right" />
-
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <com.calmperson.rule_registry.rule_view_fragment.impl.NodeSelectorPanel
+    <com.calmperson.rule_registry.rule_view_fragment.impl.panel.NodeSelectorPanel
         android:id="@+id/node_selector"
         style="@style/Widget.Material3.BottomSheet"
         android:layout_width="match_parent"

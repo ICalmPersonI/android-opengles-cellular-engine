@@ -1,4 +1,4 @@
-package com.calmperson.rule_registry.rule_view_fragment.impl
+package com.calmperson.rule_registry.rule_view_fragment.impl.panel
 
 import android.content.Context
 import android.graphics.Color
@@ -18,10 +18,12 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.widget.addTextChangedListener
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.rule_registry.rule_view_fragment.impl.R
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.NodeSelectorPanelBinding
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.NodeSelectorPanelItemBinding
 import com.google.android.flexbox.FlexboxLayout
 import com.google.android.material.button.MaterialButton
+import kotlin.collections.iterator
 import kotlin.reflect.full.createInstance
 import kotlin.toString
 
@@ -142,7 +144,15 @@ class NodeSelectorPanel @JvmOverloads constructor(
         }
     }
 
-    fun show() {
+    fun show(
+        isInitSectionEnabled: Boolean = true,
+        isActionSectionEnabled: Boolean = true,
+        isConditionSectionEnabled: Boolean = true
+    ) {
+        binding.initializationNodesSectionButton.isEnabled = isInitSectionEnabled
+        binding.actionNodesSectionButton.isEnabled = isActionSectionEnabled
+        binding.conditionNodesSectionButton.isEnabled = isConditionSectionEnabled
+
         TransitionManager.beginDelayedTransition(this, panelTransition)
         binding.scrim.visibility = VISIBLE
         binding.content.visibility = VISIBLE

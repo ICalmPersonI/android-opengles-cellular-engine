@@ -10,6 +10,7 @@ import com.calmperson.rule_registry.rule_view.RuleViewClickEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
@@ -29,15 +30,18 @@ class RuleViewFragmentViewModel @Inject constructor(
     val rule: StateFlow<Rule?>
         get() = snapshotHolder.state
 
-    private var _ruleViewClickEvent: MutableStateFlow<RuleViewClickEvent?> = MutableStateFlow(null)
-    val ruleViewClickEvent: StateFlow<RuleViewClickEvent?>
+    private var _ruleViewClickEvent: MutableStateFlow<RuleViewClickEvent.Mutation?> = MutableStateFlow(null)
+    val ruleViewClickEvent: StateFlow<RuleViewClickEvent.Mutation?>
         get() = _ruleViewClickEvent
 
     init {
-        snapshotHolder.state.onEach(ruleAssembler::set).launchIn(viewModelScope)
+        snapshotHolder.state
+            .onEach(ruleAssembler::set)
+            .filterNotNull().onEach(ruleManager::put)
+            .launchIn(viewModelScope)
     }
 
-    fun captureEvent(event: RuleViewClickEvent?) {
+    fun captureEvent(event: RuleViewClickEvent.Mutation?) {
         _ruleViewClickEvent.value = event
     }
 
@@ -48,33 +52,40 @@ class RuleViewFragmentViewModel @Inject constructor(
         snapshotHolder.updateState(rule)
     }
 
-    fun setRoot(type: RuleNodeType, value: List<UByte>, attachOldRootToLeft: Boolean) {
-        ruleAssembler.setRoot(type, value, attachOldRootToLeft)
+    fun setName(name: String) {
+        if (name == rule.value?.name) return
+
+        ruleAssembler.setName(name)
         commitChanges()
     }
 
-    fun insertFront(targetId: Long, type: RuleNodeType, value: List<UByte>, attachExistingToLeft: Boolean) {
-        ruleAssembler.insertFront(targetId, type, value, attachExistingToLeft)
+    fun setRoot(type: RuleNodeType, value: List<UByte>) {
+        ruleAssembler.setRoot(type, value, true)
         commitChanges()
     }
 
-    fun insertLeft(targetId: Long, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean) {
-        ruleAssembler.insertLeft(targetId, type, value, shiftExistingToLeft)
+    fun insertFront(targetId: Long, type: RuleNodeType, value: List<UByte>) {
+        ruleAssembler.insertFront(targetId, type, value, true)
         commitChanges()
     }
 
-    fun insertRight(targetId: Long, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean) {
-        ruleAssembler.insertRight(targetId, type, value, shiftExistingToLeft)
+    fun insertLeft(targetId: Long, type: RuleNodeType, value: List<UByte>) {
+        ruleAssembler.insertLeft(targetId, type, value, true)
         commitChanges()
     }
 
-    fun replaceWith(targetId: Long, type: RuleNodeType, value: List<UByte>, keepLeftSubtree: Boolean) {
-        ruleAssembler.replace(targetId, type, value, keepLeftSubtree)
+    fun insertRight(targetId: Long, type: RuleNodeType, value: List<UByte>) {
+        ruleAssembler.insertRight(targetId, type, value, true)
         commitChanges()
     }
 
-    fun remove(targetId: Long, keepLeftSubtree: Boolean) {
-        ruleAssembler.remove(targetId, keepLeftSubtree)
+    fun replaceWith(targetId: Long, type: RuleNodeType, value: List<UByte>) {
+        ruleAssembler.replace(targetId, type, value, true)
+        commitChanges()
+    }
+
+    fun remove(targetId: Long) {
+        ruleAssembler.remove(targetId, true)
         commitChanges()
     }
 
@@ -84,7 +95,7 @@ class RuleViewFragmentViewModel @Inject constructor(
     }
 
     private fun commitChanges() {
-        val rule = ruleAssembler.assemble("")
+        val rule = ruleAssembler.assemble()
         snapshotHolder.updateState(rule)
         ruleManager.put(rule)
     }

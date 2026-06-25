@@ -5,6 +5,7 @@ import com.calmperson.cellular_engine.rule.api.RuleAssembler
 import com.calmperson.cellular_engine.rule.impl.RuleImpl
 import com.calmperson.cellular_engine.rule.impl.RuleTreeNode
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.impl.LongIdGenerator
 import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.And
 import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.Companion.copy
 import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.CountNeighbors
@@ -22,10 +23,15 @@ import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.Xor
 
 internal class RuleAssemblerImpl : RuleAssembler {
 
+    private var id: Long = LongIdGenerator.nextId()
+    private var name: String = ""
     private val linkedTree = DoublyLinkedBinaryTree<RuleTreeNode>()
 
     override fun set(rule: Rule?) {
         if (rule !is RuleImpl) return
+
+        id = rule.id
+        name = rule.name
 
         linkedTree.clear()
 
@@ -46,6 +52,10 @@ internal class RuleAssemblerImpl : RuleAssembler {
         helper(rule.detailTree)
 
         linkedTree.set(list)
+    }
+
+    override fun setName(name: String) {
+        this.name = name
     }
 
     override fun setRoot(type: RuleNodeType, value: List<UByte>, attachOldRootToLeft: Boolean){
@@ -95,12 +105,12 @@ internal class RuleAssemblerImpl : RuleAssembler {
         linkedTree.swapBranches(targetId)
     }
 
-    override fun assemble(name: String): Rule {
+    override fun assemble(): Rule {
         val list = linkedTree.toList()
         val detailTree = list.iterator().assembleDetailTree()
 
         return RuleImpl(
-            id = System.currentTimeMillis(),
+            id = id,
             name = name,
             tree = detailTree
         )

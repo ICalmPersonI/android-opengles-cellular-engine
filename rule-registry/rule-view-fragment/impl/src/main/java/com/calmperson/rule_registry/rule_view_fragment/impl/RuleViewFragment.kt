@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -14,7 +16,6 @@ import com.calmperson.rule_registry.rule_view.RuleViewClickEvent
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher.Companion.RULE_ID
 import com.calmperson.rule_registry.rule_view_fragment.impl.RuleViewFragmentViewModel.Companion.MAX_NODES_LIMIT
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.RuleViewFragmentBinding
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
@@ -31,6 +32,8 @@ class RuleViewFragment : Fragment() {
     private val binding: RuleViewFragmentBinding
         get() = _binding ?: throw IllegalStateException()
 
+    private var lastToast: Toast? = null
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -40,42 +43,44 @@ class RuleViewFragment : Fragment() {
 
         arguments?.getLong(RULE_ID)?.let { id -> viewmodel.setRule(id) } ?: throw IllegalStateException()
 
+        binding.contextPanel.setOnFocusChangeListener(viewmodel::setName)
+
         binding.ruleView.setOnClickListener { event ->
+            cancelLastToast()
             when (event) {
-                is RuleViewClickEvent.Delete -> {
-                    if (event.isConditionNode) {
-                        openDeleteConditionNodeDialog(event)
-                        return@setOnClickListener
+                is RuleViewClickEvent.Structural -> event.handle()
+                is RuleViewClickEvent.Mutation -> {
+                    if (event.isWithinNodeLimit()) {
+                        viewmodel.captureEvent(event)
+                    } else {
+                        notifyUser(R.string.node_limit_was_reached)
                     }
-                    viewmodel.remove(event.nodeId, true)
                 }
-                is RuleViewClickEvent.SwapBranches -> viewmodel.swapBranches(event.nodeId)
-                else -> viewmodel.captureEvent(event)
             }
         }
 
-        binding.nodeSelector.setOnHideBottomSheetListener { viewmodel.captureEvent(null) }
         binding.nodeSelector.setOnConfirmButtonClickListener { type, value ->
-            val capturedEvent = viewmodel.ruleViewClickEvent.value ?: return@setOnConfirmButtonClickListener
-            if (type is RuleNodeType.Condition) {
-                openInsertConditionNodeDialog(capturedEvent, type, value)
-            } else {
-                handleRuleViewClickEvent(capturedEvent, type, value, true)
-                viewmodel.captureEvent(null)
-            }
+            viewmodel.ruleViewClickEvent.value?.handle(type, value)
+            viewmodel.captureEvent(null)
+        }
+        binding.nodeSelector.setOnHideBottomSheetListener {
+            viewmodel.captureEvent(null)
         }
 
-        binding.undoButton.setOnClickListener {
+        binding.ruleSnapshotControlPanel.setOnUndoClickListener {
+            cancelLastToast()
             viewmodel.snapshotHolder.undo()
         }
-        binding.redoButton.setOnClickListener {
+        binding.ruleSnapshotControlPanel.setOnRedoClickListener {
+            cancelLastToast()
             viewmodel.snapshotHolder.redo()
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewmodel.snapshotHolder.canRedo.onEach {
-                    binding.redoButton.visibility = if (it) View.VISIBLE else View.GONE
+                    val panel = binding.ruleSnapshotControlPanel
+                    if (it) panel.showRedo() else panel.hideRedo()
                 }.launchIn(this)
             }
         }
@@ -83,7 +88,8 @@ class RuleViewFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewmodel.snapshotHolder.canUndo.onEach {
-                    binding.undoButton.visibility = if (it) View.VISIBLE else View.GONE
+                    val panel = binding.ruleSnapshotControlPanel
+                    if (it) panel.showUndo() else panel.hideUndo()
                 }.launchIn(this)
             }
         }
@@ -115,71 +121,83 @@ class RuleViewFragment : Fragment() {
 
     override fun onDestroyView() {
         _binding = null
+        lastToast = null
         super.onDestroyView()
     }
 
-    private fun openDeleteConditionNodeDialog(event: RuleViewClickEvent) {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(resources.getString(R.string.delete_condition_node_dialog_title))
-            .setMessage(resources.getString(R.string.delete_condition_node_dialog_message))
-            .setNeutralButton(resources.getString(R.string.cancel)) { _, _ ->  }
-            .setNegativeButton(resources.getString(R.string.capitalized_then_branch)) { _, _ ->
-                viewmodel.remove(event.nodeId, true)
-                binding.nodeSelector.hide()
-            }
-            .setPositiveButton(resources.getString(R.string.capitalized_else_branch)) { _, _ ->
-                viewmodel.remove(event.nodeId, false)
-                binding.nodeSelector.hide()
-            }
-            .show()
+    private fun RuleViewClickEvent.Mutation.isWithinNodeLimit(): Boolean {
+        val nodeCount = viewmodel.rule.value?.nodeCount ?: return true
+        return when (this) {
+            is RuleViewClickEvent.AddLeft -> nodeCount < MAX_NODES_LIMIT
+            is RuleViewClickEvent.RootAddRight -> nodeCount < MAX_NODES_LIMIT
+            is RuleViewClickEvent.ActionNodeAddRight -> nodeCount < MAX_NODES_LIMIT
+            is RuleViewClickEvent.ConditionNodeThenBranchAddRight -> nodeCount < MAX_NODES_LIMIT
+            is RuleViewClickEvent.ConditionNodeElseBranchAddRight -> nodeCount < MAX_NODES_LIMIT
+            is RuleViewClickEvent.Replace -> true
+        }
     }
 
-    private fun openInsertConditionNodeDialog(event: RuleViewClickEvent, type: RuleNodeType, value: List<UByte>) {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(resources.getString(R.string.insert_condition_node_dialog_title))
-            .setMessage(resources.getString(R.string.insert_condition_node_dialog_message))
-            .setNeutralButton(resources.getString(R.string.cancel)) { _, _ -> }
-            .setNegativeButton(resources.getString(R.string.capitalized_then_branch)) { _, _ ->
-                handleRuleViewClickEvent(event, type, value, true)
-                viewmodel.captureEvent(null)
+    private fun RuleViewClickEvent.Structural.handle() {
+        when (val event = this) {
+
+            is RuleViewClickEvent.Delete -> {
+                val nodeType = viewmodel.rule.value?.getNodeTypeFor(event.nodeId) ?: throw NullPointerException()
+                viewmodel.remove(event.nodeId)
+                if (nodeType is RuleNodeType.Condition) {
+                    notifyUser(R.string.else_branch_was_pruned)
+                }
             }
-            .setPositiveButton(resources.getString(R.string.capitalized_else_branch)) { _, _ ->
-                handleRuleViewClickEvent(event, type, value, false)
-                viewmodel.captureEvent(null)
+
+            is RuleViewClickEvent.SwapBranches -> {
+                viewmodel.swapBranches(event.nodeId)
             }
-            .show()
+
+        }
     }
 
-    private fun handleRuleViewClickEvent(event: RuleViewClickEvent, type: RuleNodeType, value: List<UByte>, left: Boolean) {
-        when (event) {
+    private fun RuleViewClickEvent.Mutation.handle(newNodeType: RuleNodeType, value: List<UByte>) {
+        when (val event = this) {
 
             is RuleViewClickEvent.AddLeft -> {
-                viewmodel.insertFront(event.nodeId, type, value, left)
+                viewmodel.insertFront(event.nodeId, newNodeType, value)
             }
 
             is RuleViewClickEvent.RootAddRight -> {
-                viewmodel.setRoot(type, value, left)
+                viewmodel.setRoot(newNodeType, value)
             }
 
             is RuleViewClickEvent.ActionNodeAddRight -> {
-                viewmodel.insertLeft(event.nodeId, type, value, left)
+                viewmodel.insertLeft(event.nodeId, newNodeType, value)
             }
 
             is RuleViewClickEvent.ConditionNodeThenBranchAddRight -> {
-                viewmodel.insertLeft(event.nodeId, type, value, left)
+                viewmodel.insertLeft(event.nodeId, newNodeType, value)
             }
 
             is RuleViewClickEvent.ConditionNodeElseBranchAddRight -> {
-                viewmodel.insertRight(event.nodeId, type, value, left)
+                viewmodel.insertRight(event.nodeId, newNodeType, value)
             }
 
-            is RuleViewClickEvent.Edit -> {
-                viewmodel.replaceWith(event.nodeId, type, value, left)
+            is RuleViewClickEvent.Replace -> {
+                val oldNodeType = viewmodel.rule.value?.getNodeTypeFor(event.nodeId) ?: throw NullPointerException()
+                viewmodel.replaceWith(event.nodeId, newNodeType, value)
+                if (oldNodeType is RuleNodeType.Condition && newNodeType !is RuleNodeType.Condition) {
+                    notifyUser(R.string.else_branch_was_pruned)
+                }
             }
-
-            else -> { }
 
         }
+    }
+
+    private fun notifyUser(@StringRes id: Int) {
+        val message = resources.getString(id)
+        lastToast = Toast.makeText(requireContext(), message, Toast.LENGTH_LONG)
+        lastToast?.show()
+    }
+
+    private fun cancelLastToast() {
+        lastToast?.cancel()
+        lastToast = null
     }
 
 }

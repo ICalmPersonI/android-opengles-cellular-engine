@@ -2,6 +2,7 @@ package com.calmperson.cellular_engine.rule.impl.builder
 
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleBuilder
+import com.calmperson.cellular_engine.rule.impl.LongIdGenerator
 import com.calmperson.cellular_engine.rule.impl.RuleTreeNode
 import com.calmperson.cellular_engine.rule.impl.RuleImpl
 
@@ -68,7 +69,7 @@ internal class RuleBuilderImpl : RuleBuilder {
     }
 
     override fun build(name: String): Rule = RuleImpl(
-        id = System.currentTimeMillis(),
+        id = LongIdGenerator.nextId(),
         name = name,
         tree = root
     )

@@ -1,7 +1,7 @@
 package com.calmperson.cellular_engine.rule.impl
 
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
-import com.calmperson.cellular_engine.rule.impl.RuleNodeIdGenerator.nextId
+import com.calmperson.cellular_engine.rule.impl.LongIdGenerator.nextId
 
 internal sealed class RuleTreeNode(
     val id: Long = nextId(),

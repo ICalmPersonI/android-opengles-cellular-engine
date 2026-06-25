@@ -26,6 +26,7 @@ import androidx.customview.widget.ExploreByTouchHelper
 import com.calmperson.animation_transition_manager.AnimationTransitionExecutor
 import com.calmperson.animation_transition_manager.buildTransition
 import com.calmperson.cellular_engine.rule.api.Rule
+import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.*
 import com.calmperson.rule_registry.rule_view.cache.DrawableResCache
 import com.calmperson.rule_registry.rule_view.cache.StringResCache
 import kotlin.math.roundToInt
@@ -33,7 +34,6 @@ import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeColorMask
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleParser.parse
@@ -363,17 +363,17 @@ class RuleView @JvmOverloads constructor(
         if (node.type is TextNode) {
             showControlButtons(node.domainId)
         } else {
-            val isConditionNode = ruleTree.groups.getValue(node.domainId).any { node -> node is RuleTreeConditionNode }
+            if (node.type !is IconButtonNode) return false
+
             val event = when (node.type) {
-                is AddLeftIconButton -> RuleViewClickEvent.AddLeft(node.domainId, isConditionNode)
-                is RootAddRightIconButton -> RuleViewClickEvent.RootAddRight(node.domainId, isConditionNode)
-                is ActionNodeAddRightIconButton -> RuleViewClickEvent.ActionNodeAddRight(node.domainId, isConditionNode)
-                is ConditionNodeThenBranchRootAddRightIconButton -> RuleViewClickEvent.ConditionNodeThenBranchAddRight(node.domainId, isConditionNode)
-                is ConditionNodeElseBranchRootAddRightIconButton -> RuleViewClickEvent.ConditionNodeElseBranchAddRight(node.domainId, isConditionNode)
-                is EditIconButton -> RuleViewClickEvent.Edit(node.domainId, isConditionNode)
-                is DeleteIconButton -> RuleViewClickEvent.Delete(node.domainId, isConditionNode)
-                is SwapBranchesIconButton -> RuleViewClickEvent.SwapBranches(node.domainId, isConditionNode)
-                else -> return false
+                is AddLeftIconButton -> AddLeft(node.domainId)
+                is RootAddRightIconButton -> RootAddRight(node.domainId)
+                is ActionNodeAddRightIconButton -> ActionNodeAddRight(node.domainId)
+                is ConditionNodeThenBranchRootAddRightIconButton -> ConditionNodeThenBranchAddRight(node.domainId)
+                is ConditionNodeElseBranchRootAddRightIconButton -> ConditionNodeElseBranchAddRight(node.domainId)
+                is EditIconButton -> Replace(node.domainId)
+                is DeleteIconButton -> Delete(node.domainId)
+                is SwapBranchesIconButton -> SwapBranches(node.domainId)
             }
 
             onClickListener?.invoke(event)

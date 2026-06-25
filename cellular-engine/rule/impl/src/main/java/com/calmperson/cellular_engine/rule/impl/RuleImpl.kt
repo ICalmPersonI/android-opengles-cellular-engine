@@ -2,6 +2,7 @@ package com.calmperson.cellular_engine.rule.impl
 
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleNode
+import com.calmperson.cellular_engine.rule.api.RuleNodeType
 
 internal class RuleImpl : Rule {
 
@@ -23,6 +24,7 @@ internal class RuleImpl : Rule {
     override val nodeCount: Int
 
     val detailTree: RuleTreeNode?
+    val nodeTypeLookup: Map<Long, RuleNodeType>
 
     constructor(id: Long, name: String, tree: RuleTreeNode?) {
         this.id = id
@@ -36,7 +38,10 @@ internal class RuleImpl : Rule {
         this.nodeCount = countNodes(tree)
 
         this.detailTree = tree
+        this.nodeTypeLookup = extractTypes(tree)
     }
+
+    override fun getNodeTypeFor(nodeId: Long): RuleNodeType = nodeTypeLookup.getValue(nodeId)
 
     private fun RuleTreeNode?.assembleShaderBody(): String = when (this) {
         is RuleTreeNode.Condition -> {
@@ -47,6 +52,20 @@ internal class RuleImpl : Rule {
         is RuleTreeNode.Action -> template + next.assembleShaderBody()
         is RuleTreeNode.Initialization -> template + next.assembleShaderBody()
         else -> ""
+    }
+
+    private fun extractTypes(tree: RuleTreeNode?): HashMap<Long, RuleNodeType> {
+        val map = hashMapOf<Long, RuleNodeType>()
+
+        fun RuleTreeNode?.helper() {
+            if (this == null) return
+            map[id] = type
+            left?.helper()
+            right?.helper()
+        }
+
+        tree.helper()
+        return map
     }
 
     private fun RuleTreeNode?.toPreorderList(): RuleNode? {

@@ -1,17 +1,19 @@
 package com.calmperson.rule_registry.rule_view
 
 
-sealed class RuleViewClickEvent(
-    val nodeId: Long,
-    val isConditionNode: Boolean
-) {
-    class AddLeft(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
-    class RootAddRight(id: Long, isConditionNode: Boolean): RuleViewClickEvent(id, isConditionNode)
-    class ActionNodeAddRight(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
-    class ConditionNodeThenBranchAddRight(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
-    class ConditionNodeElseBranchAddRight(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
-    class Edit(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
-    class Delete(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
-    class SwapBranches(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
+sealed class RuleViewClickEvent(val nodeId: Long) {
+
+    sealed class Structural(id: Long) : RuleViewClickEvent(id)
+    sealed class Mutation(id: Long) : RuleViewClickEvent(id)
+
+    class AddLeft(id: Long) : Mutation(id)
+    class RootAddRight(id: Long): Mutation(id)
+    class ActionNodeAddRight(id: Long) : Mutation(id)
+    class ConditionNodeThenBranchAddRight(id: Long) : Mutation(id)
+    class ConditionNodeElseBranchAddRight(id: Long) : Mutation(id)
+    class Replace(id: Long) : Mutation(id)
+
+    class Delete(id: Long) : Structural(id)
+    class SwapBranches(id: Long) : Structural(id)
 
 }
