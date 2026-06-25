@@ -372,6 +372,7 @@ class RuleView @JvmOverloads constructor(
                 is ConditionNodeElseBranchRootAddRightIconButton -> RuleViewClickEvent.ConditionNodeElseBranchAddRight(node.domainId, isConditionNode)
                 is EditIconButton -> RuleViewClickEvent.Edit(node.domainId, isConditionNode)
                 is DeleteIconButton -> RuleViewClickEvent.Delete(node.domainId, isConditionNode)
+                is SwapBranchesIconButton -> RuleViewClickEvent.SwapBranches(node.domainId, isConditionNode)
                 else -> return false
             }
 

@@ -2,7 +2,7 @@ package com.calmperson.rule_registry.rule_view
 
 
 sealed class RuleViewClickEvent(
-    val id: Long,
+    val nodeId: Long,
     val isConditionNode: Boolean
 ) {
     class AddLeft(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
@@ -12,5 +12,6 @@ sealed class RuleViewClickEvent(
     class ConditionNodeElseBranchAddRight(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
     class Edit(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
     class Delete(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
+    class SwapBranches(id: Long, isConditionNode: Boolean) : RuleViewClickEvent(id, isConditionNode)
 
 }

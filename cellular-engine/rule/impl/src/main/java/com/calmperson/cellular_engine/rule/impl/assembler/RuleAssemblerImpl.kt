@@ -48,36 +48,32 @@ internal class RuleAssemblerImpl : RuleAssembler {
         linkedTree.set(list)
     }
 
-    override fun setRoot(type: RuleNodeType, value: List<UByte>, attachOldRootToLeft: Boolean): Boolean {
+    override fun setRoot(type: RuleNodeType, value: List<UByte>, attachOldRootToLeft: Boolean){
         val node = type.createNode(value)
         linkedTree.setRoot(node.id, node, attachOldRootToLeft)
-        return true
     }
 
-    override fun insertFront(targetId: Long, type: RuleNodeType, value: List<UByte>, attachExistingToLeft: Boolean): Boolean {
+    override fun insertFront(targetId: Long, type: RuleNodeType, value: List<UByte>, attachExistingToLeft: Boolean) {
         val node = type.createNode(value)
         linkedTree.insertFront(targetId, node.id, node, attachExistingToLeft)
-        return true
     }
 
-    override fun insertLeft(targetId: Long, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean): Boolean {
+    override fun insertLeft(targetId: Long, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean) {
         val node = type.createNode(value)
         linkedTree.insertLeft(targetId, node.id, node, shiftExistingToLeft)
-        return true
     }
 
-    override fun insertRight(targetId: Long, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean): Boolean {
+    override fun insertRight(targetId: Long, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean) {
         val node = type.createNode(value)
         linkedTree.insertRight(targetId, node.id, node, shiftExistingToLeft)
-        return true
     }
 
-    override fun replace(targetId: Long, type: RuleNodeType, value: List<UByte>, attachExistingToLeft: Boolean): Boolean {
+    override fun replace(targetId: Long, type: RuleNodeType, value: List<UByte>, attachExistingToLeft: Boolean) {
         val new = type.createNode(value)
         val old = linkedTree.get(targetId)
 
         linkedTree.replace(targetId, new.id, new)
-        if (new is RuleTreeNode.Condition && old is RuleTreeNode.Condition) return true
+        if (new is RuleTreeNode.Condition && old is RuleTreeNode.Condition) return
 
         if (attachExistingToLeft) {
             linkedTree.removeRightBranch(new.id)
@@ -85,13 +81,18 @@ internal class RuleAssemblerImpl : RuleAssembler {
             linkedTree.swapBranches(new.id)
             linkedTree.removeLeftBranch(new.id)
         }
-
-        return true
     }
 
-    override fun remove(targetId: Long, keepLeftSubtree: Boolean): Boolean {
+    override fun remove(targetId: Long, keepLeftSubtree: Boolean) {
         linkedTree.remove(targetId, keepLeftSubtree)
-        return true
+    }
+
+    override fun swapBranches(targetId: Long) {
+        val node = linkedTree.get(targetId)
+        if (node !is RuleTreeNode.Condition) {
+            throw IllegalStateException("Branch swapping is only allowed for condition nodes")
+        }
+        linkedTree.swapBranches(targetId)
     }
 
     override fun assemble(name: String): Rule {

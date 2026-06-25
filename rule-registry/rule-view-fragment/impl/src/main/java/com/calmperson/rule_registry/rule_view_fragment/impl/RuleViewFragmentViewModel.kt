@@ -78,6 +78,11 @@ class RuleViewFragmentViewModel @Inject constructor(
         commitChanges()
     }
 
+    fun swapBranches(targetId: Long) {
+        ruleAssembler.swapBranches(targetId)
+        commitChanges()
+    }
+
     private fun commitChanges() {
         val rule = ruleAssembler.assemble("")
         snapshotHolder.updateState(rule)

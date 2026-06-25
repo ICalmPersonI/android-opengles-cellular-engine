@@ -41,15 +41,16 @@ class RuleViewFragment : Fragment() {
         arguments?.getLong(RULE_ID)?.let { id -> viewmodel.setRule(id) } ?: throw IllegalStateException()
 
         binding.ruleView.setOnClickListener { event ->
-            if (event is RuleViewClickEvent.Delete) {
-                if (event.isConditionNode) {
-                    openDeleteConditionNodeDialog(event)
-                    return@setOnClickListener
+            when (event) {
+                is RuleViewClickEvent.Delete -> {
+                    if (event.isConditionNode) {
+                        openDeleteConditionNodeDialog(event)
+                        return@setOnClickListener
+                    }
+                    viewmodel.remove(event.nodeId, true)
                 }
-                viewmodel.remove(event.id, true)
-                binding.nodeSelector.hide()
-            } else {
-                viewmodel.captureEvent(event)
+                is RuleViewClickEvent.SwapBranches -> viewmodel.swapBranches(event.nodeId)
+                else -> viewmodel.captureEvent(event)
             }
         }
 
@@ -123,11 +124,11 @@ class RuleViewFragment : Fragment() {
             .setMessage(resources.getString(R.string.delete_condition_node_dialog_message))
             .setNeutralButton(resources.getString(R.string.cancel)) { _, _ ->  }
             .setNegativeButton(resources.getString(R.string.capitalized_then_branch)) { _, _ ->
-                viewmodel.remove(event.id, true)
+                viewmodel.remove(event.nodeId, true)
                 binding.nodeSelector.hide()
             }
             .setPositiveButton(resources.getString(R.string.capitalized_else_branch)) { _, _ ->
-                viewmodel.remove(event.id, false)
+                viewmodel.remove(event.nodeId, false)
                 binding.nodeSelector.hide()
             }
             .show()
@@ -153,7 +154,7 @@ class RuleViewFragment : Fragment() {
         when (event) {
 
             is RuleViewClickEvent.AddLeft -> {
-                viewmodel.insertFront(event.id, type, value, left)
+                viewmodel.insertFront(event.nodeId, type, value, left)
             }
 
             is RuleViewClickEvent.RootAddRight -> {
@@ -161,19 +162,19 @@ class RuleViewFragment : Fragment() {
             }
 
             is RuleViewClickEvent.ActionNodeAddRight -> {
-                viewmodel.insertLeft(event.id, type, value, left)
+                viewmodel.insertLeft(event.nodeId, type, value, left)
             }
 
             is RuleViewClickEvent.ConditionNodeThenBranchAddRight -> {
-                viewmodel.insertLeft(event.id, type, value, left)
+                viewmodel.insertLeft(event.nodeId, type, value, left)
             }
 
             is RuleViewClickEvent.ConditionNodeElseBranchAddRight -> {
-                viewmodel.insertRight(event.id, type, value, left)
+                viewmodel.insertRight(event.nodeId, type, value, left)
             }
 
             is RuleViewClickEvent.Edit -> {
-                viewmodel.replaceWith(event.id, type, value, left)
+                viewmodel.replaceWith(event.nodeId, type, value, left)
             }
 
             else -> { }

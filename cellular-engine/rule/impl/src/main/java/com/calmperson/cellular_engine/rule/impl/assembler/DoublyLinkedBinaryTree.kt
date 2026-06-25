@@ -52,67 +52,50 @@ internal class DoublyLinkedBinaryTree<T> {
         oldRoot?.parent = newNode
     }
 
-    fun insertFront(targetId: Long, valueId: Long, value: T, attachExistingToLeft: Boolean): Boolean {
+    fun insertFront(targetId: Long, valueId: Long, value: T, attachExistingToLeft: Boolean) {
         val linkedNode = lookup.getValue(targetId)
-
         linkedNode.insertFront(valueId, value, attachExistingToLeft)
-
-        return true
     }
 
-    fun insertLeft(targetId: Long, valueId: Long, value: T, shiftExistingToLeft: Boolean): Boolean {
+    fun insertLeft(targetId: Long, valueId: Long, value: T, shiftExistingToLeft: Boolean) {
         val linkedNode = lookup.getValue(targetId)
-
         linkedNode.insertLeft(valueId, value, shiftExistingToLeft)
-
-        return true
     }
 
-    fun insertRight(targetId: Long, valueId: Long, value: T, shiftExistingToLeft: Boolean): Boolean {
+    fun insertRight(targetId: Long, valueId: Long, value: T, shiftExistingToLeft: Boolean) {
         val linkedNode = lookup.getValue(targetId)
-
         linkedNode.insertRight(valueId, value, shiftExistingToLeft)
-
-        return true
     }
 
-    fun replace(targetId: Long, valueId: Long, value: T): Boolean {
+    fun replace(targetId: Long, valueId: Long, value: T) {
         val linkedNode = lookup.getValue(targetId)
         lookup.remove(targetId)
-
         linkedNode.replace(valueId, value)
-
-        return true
     }
 
-    fun remove(targetId: Long, keepLeftSubtree: Boolean): Boolean {
+    fun remove(targetId: Long, keepLeftSubtree: Boolean) {
         val linkedNode = lookup.getValue(targetId)
         lookup.remove(targetId)
         linkedNode.remove(keepLeftSubtree)
-        return true
     }
 
-    fun removeLeftBranch(targetId: Long): Boolean {
+    fun removeLeftBranch(targetId: Long) {
         val linkedNode = lookup.getValue(targetId)
 
         linkedNode.left.removeBranch()
         linkedNode.left?.parent = null
         linkedNode.left = null
-
-        return true
     }
 
-    fun removeRightBranch(targetId: Long): Boolean {
+    fun removeRightBranch(targetId: Long) {
         val linkedNode = lookup.getValue(targetId)
 
         linkedNode.right.removeBranch()
         linkedNode.right?.parent = null
         linkedNode.right = null
-
-        return true
     }
 
-    fun swapBranches(targetId: Long): Boolean {
+    fun swapBranches(targetId: Long) {
         val linkedNode = lookup.getValue(targetId)
 
         val left = linkedNode.left
@@ -120,8 +103,6 @@ internal class DoublyLinkedBinaryTree<T> {
 
         linkedNode.left = right
         linkedNode.right = left
-
-        return true
     }
 
     fun clear() {

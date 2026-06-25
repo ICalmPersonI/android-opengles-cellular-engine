@@ -78,6 +78,7 @@
     <string name="node_replace">Replace node</string>
     <string name="node_delete">Remove node</string>
     <string name="node_add_right">Add right child</string>
+    <string name="node_swap_branches">Swap branches</string>
 
     <string name="initialization_nodes">Init nodes</string>
     <string name="action_nodes">Action nodes</string>

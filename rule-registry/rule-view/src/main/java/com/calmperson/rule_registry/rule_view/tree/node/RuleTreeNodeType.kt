@@ -14,6 +14,7 @@ internal sealed class RuleTreeNodeType {
 
     class EditIconButton : IconButtonNode()
     class DeleteIconButton : IconButtonNode()
+    class SwapBranchesIconButton : IconButtonNode()
 
     class RootBody : TextNode()
     class RootAddRightIconButton : AddRightIconButton()

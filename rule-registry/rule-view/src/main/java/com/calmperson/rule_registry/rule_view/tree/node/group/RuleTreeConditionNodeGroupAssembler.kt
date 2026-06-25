@@ -81,6 +81,20 @@ internal class RuleTreeConditionNodeGroupAssembler {
                 )
             }
 
+            val swapBranchesButton = RuleTreeNodeFactory { level, index ->
+                RuleTreeNode(
+                    domainId = domainId,
+                    index = index,
+                    type = SwapBranchesIconButton(),
+                    level = level.toFloat(),
+                    isVisible = false,
+                    scaleWidth = 0f,
+                    contentDescriptionResId = R.string.node_swap_branches,
+                    drawableResId = R.drawable.swap_vertical,
+                    hasBackgroundColor = true
+                )
+            }
+
 
             val prefixIndex = LazyRef<Int>()
             val prefix = RuleTreeNodeFactory { level, index ->
@@ -210,7 +224,7 @@ internal class RuleTreeConditionNodeGroupAssembler {
             return Group(
                 then = listOf(
                     addLeftButtonMarginStart, addLeftButton,
-                    editButton, deleteButton,
+                    editButton, deleteButton, swapBranchesButton,
                     prefix, conditionNodeBody,
                     thenBranchRoot, thenBranchAddRightButton, thenBranchAddRightButtonMarginEnd
                 ),
