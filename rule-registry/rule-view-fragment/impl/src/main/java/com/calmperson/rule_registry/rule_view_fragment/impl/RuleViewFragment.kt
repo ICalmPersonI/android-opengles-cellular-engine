@@ -69,27 +69,27 @@ class RuleViewFragment : Fragment() {
 
         binding.ruleSnapshotControlPanel.setOnUndoClickListener {
             cancelLastToast()
-            viewmodel.snapshotHolder.undo()
+            viewmodel.undo()
         }
         binding.ruleSnapshotControlPanel.setOnRedoClickListener {
             cancelLastToast()
-            viewmodel.snapshotHolder.redo()
+            viewmodel.redo()
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.snapshotHolder.canRedo.onEach {
+                viewmodel.canRedo.onEach {
                     val panel = binding.ruleSnapshotControlPanel
-                    if (it) panel.showRedo() else panel.hideRedo()
+                    if (it) panel.showRedoButton() else panel.hideRedoButton()
                 }.launchIn(this)
             }
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.snapshotHolder.canUndo.onEach {
+                viewmodel.canUndo.onEach {
                     val panel = binding.ruleSnapshotControlPanel
-                    if (it) panel.showUndo() else panel.hideUndo()
+                    if (it) panel.showUndoButton() else panel.hideUndoButton()
                 }.launchIn(this)
             }
         }
@@ -112,6 +112,7 @@ class RuleViewFragment : Fragment() {
                     binding.contextPanel.setName(rule.name)
                     binding.contextPanel.setNodeMaxLimit(MAX_NODES_LIMIT)
                     binding.contextPanel.setCurrNodeCount(rule.nodeCount)
+                    binding.statusValidationPanel.setState(rule.isValid)
                 }.launchIn(this)
             }
         }
@@ -141,7 +142,7 @@ class RuleViewFragment : Fragment() {
         when (val event = this) {
 
             is RuleViewClickEvent.Delete -> {
-                val nodeType = viewmodel.rule.value?.getNodeTypeFor(event.nodeId) ?: throw NullPointerException()
+                val nodeType = viewmodel.rule.value?.getNodeType(event.nodeId) ?: throw NullPointerException()
                 viewmodel.remove(event.nodeId)
                 if (nodeType is RuleNodeType.Condition) {
                     notifyUser(R.string.else_branch_was_pruned)
@@ -179,7 +180,7 @@ class RuleViewFragment : Fragment() {
             }
 
             is RuleViewClickEvent.Replace -> {
-                val oldNodeType = viewmodel.rule.value?.getNodeTypeFor(event.nodeId) ?: throw NullPointerException()
+                val oldNodeType = viewmodel.rule.value?.getNodeType(event.nodeId) ?: throw NullPointerException()
                 viewmodel.replaceWith(event.nodeId, newNodeType, value)
                 if (oldNodeType is RuleNodeType.Condition && newNodeType !is RuleNodeType.Condition) {
                     notifyUser(R.string.else_branch_was_pruned)

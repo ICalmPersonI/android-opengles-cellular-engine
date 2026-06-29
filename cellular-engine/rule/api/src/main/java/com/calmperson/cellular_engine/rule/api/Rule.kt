@@ -3,9 +3,10 @@ package com.calmperson.cellular_engine.rule.api
 interface Rule {
     val id: Long
     val name: String
+    val isValid: Boolean
     val fragmentShader: String
-    val tree: RuleNode?
+    val view: RuleNodeView?
     val nodeCount: Int
 
-    fun getNodeTypeFor(nodeId: Long): RuleNodeType
+    fun getNodeType(nodeId: Long): RuleNodeType?
 }

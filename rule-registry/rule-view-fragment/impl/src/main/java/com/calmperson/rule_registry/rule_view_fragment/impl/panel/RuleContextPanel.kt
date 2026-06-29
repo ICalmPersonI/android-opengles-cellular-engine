@@ -31,7 +31,7 @@ class RuleContextPanel @JvmOverloads constructor(
         val padding = context.resources.getDimensionPixelSize(com.calmperson.resources.R.dimen.spacing_surface)
         setPadding(padding)
 
-        setBackgroundColor(context.getColorFromAttr(R.attr.colorSurface))
+        setBackgroundColor(context.getColorFromAttr(R.attr.colorSurfaceContainer))
 
         binding.textInputLayout.isCounterEnabled = true
         binding.textInputLayout.counterMaxLength = MAX_NAME_LENGTH

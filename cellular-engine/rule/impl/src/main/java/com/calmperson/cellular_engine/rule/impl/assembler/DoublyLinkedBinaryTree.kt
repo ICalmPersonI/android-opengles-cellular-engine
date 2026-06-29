@@ -13,7 +13,11 @@ internal class DoublyLinkedBinaryTree<T> {
     private var root: Node<T>? = null
     private val lookup = hashMapOf<Long, Node<T>>()
 
+    fun getRootId(): Long? = root?.id
     fun get(targetId: Long): T? = lookup[targetId]?.value
+    fun getParent(targetId: Long): T? = lookup[targetId]?.parent?.value
+    fun getRight(targetId: Long): T? = lookup[targetId]?.right?.value
+    fun getLeft(targetId: Long): T? = lookup[targetId]?.left?.value
 
     fun set(list: List<Pair<Long, T>?>) {
 

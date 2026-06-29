@@ -3,26 +3,26 @@ package com.calmperson.cellular_engine.rule.impl
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.cellular_engine.rule.impl.LongIdGenerator.nextId
 
-internal sealed class RuleTreeNode(
+internal sealed class RuleNode(
     val id: Long = nextId(),
     val template: String,
     val type: RuleNodeType,
-    var left: RuleTreeNode? = null,
-    var right: RuleTreeNode? = null
+    var left: RuleNode? = null,
+    var right: RuleNode? = null
 ) {
 
     sealed class Initialization(
         id: Long,
         template: String,
         type: RuleNodeType,
-        next: RuleTreeNode? = null
-    ) : RuleTreeNode(
+        next: RuleNode? = null
+    ) : RuleNode(
         id = id,
         template = template,
         type = type,
         left = next
     ) {
-        var next: RuleTreeNode?
+        var next: RuleNode?
             get() = left
             set(value) { left = value }
     }
@@ -31,14 +31,14 @@ internal sealed class RuleTreeNode(
         id: Long,
         template: String,
         type: RuleNodeType,
-        next: RuleTreeNode? = null
-    ) : RuleTreeNode(
+        next: RuleNode? = null
+    ) : RuleNode(
         id = id,
         template = template,
         type = type,
         left = next
     ) {
-        var next: RuleTreeNode?
+        var next: RuleNode?
             get() = left
             set(value) { left = value }
     }
@@ -47,9 +47,9 @@ internal sealed class RuleTreeNode(
         id: Long,
         condition: String,
         type: RuleNodeType,
-        thenBranch: RuleTreeNode? = null,
-        elseBranch: RuleTreeNode? = null,
-    ) : RuleTreeNode(
+        thenBranch: RuleNode? = null,
+        elseBranch: RuleNode? = null,
+    ) : RuleNode(
         id = id,
         template = "if ($condition) { %s } else { %s }",
         type = type,
@@ -57,11 +57,11 @@ internal sealed class RuleTreeNode(
         right = elseBranch
     ) {
 
-        var thenBranch: RuleTreeNode?
+        var thenBranch: RuleNode?
             get() = left
             set(value) { left = value }
 
-        var elseBranch: RuleTreeNode?
+        var elseBranch: RuleNode?
             get() = right
             set(value) { right = value }
     }
@@ -73,8 +73,8 @@ internal sealed class RuleTreeNode(
     class IsIn(
         id: Long = nextId(),
         val args: List<UByte>,
-        thenBranch: RuleTreeNode? = null,
-        elseBranch: RuleTreeNode? = null
+        thenBranch: RuleNode? = null,
+        elseBranch: RuleNode? = null
     ) : Condition(
         id = id,
         condition = buildCondition(args),
@@ -96,8 +96,8 @@ internal sealed class RuleTreeNode(
     class Equals(
         id: Long = nextId(),
         val arg: UByte,
-        thenBranch: RuleTreeNode? = null,
-        elseBranch: RuleTreeNode? = null
+        thenBranch: RuleNode? = null,
+        elseBranch: RuleNode? = null
     ) : Condition(
         id = id,
         condition = "result == ${arg}u",
@@ -117,7 +117,7 @@ internal sealed class RuleTreeNode(
 
     internal companion object {
 
-        fun RuleTreeNode?.copy(): RuleTreeNode? = when (this) {
+        fun RuleNode?.copy(): RuleNode? = when (this) {
             is And -> And(id, arg)
             is CountNeighbors -> CountNeighbors(id)
             is Not -> Not(id)

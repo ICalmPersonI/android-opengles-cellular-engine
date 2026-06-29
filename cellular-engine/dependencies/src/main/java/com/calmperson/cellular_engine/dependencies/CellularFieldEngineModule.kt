@@ -43,11 +43,11 @@ import javax.inject.Singleton
 class CellularFieldEngineModule {
 
     @Provides
-    @Singleton
-    fun provideRuleBuilderFactory(): RuleBuilderFactory = RuleBuilderFactoryImpl
+    fun provideRuleAssembler(): RuleAssembler = RuleAssemblerFactory.create()
 
     @Provides
-    fun provideRuleAssembler(): RuleAssembler = RuleAssemblerFactory.create()
+    @Singleton
+    fun provideRuleBuilderFactory(): RuleBuilderFactory = RuleBuilderFactoryImpl
 
 
     @Provides

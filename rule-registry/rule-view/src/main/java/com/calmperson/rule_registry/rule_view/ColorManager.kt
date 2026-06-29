@@ -6,38 +6,45 @@ import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.google.android.material.R
 
 internal class ColorManager(context: Context) {
 
     val rippleColor = context.getColorFromAttr(android.R.attr.colorControlHighlight)
-    val ruleSurfaceColor = context.getColorFromAttr(R.attr.colorSurfaceContainerLow)
+    val backgroundColor = context.getColorFromAttr(R.attr.colorSurface)
 
-    private val primary = context.getColorFromAttr(R.attr.colorPrimarySurface)
-    private val secondary = context.getColorFromAttr(R.attr.colorSecondary)
-    private val tertiary = context.getColorFromAttr(R.attr.colorTertiary)
+    val primary = context.getColorFromAttr(R.attr.colorPrimarySurface)
+    val secondary = context.getColorFromAttr(R.attr.colorSecondary)
+    val tertiary = context.getColorFromAttr(R.attr.colorTertiary)
+    val error = context.getColorFromAttr(R.attr.colorErrorContainer)
 
-    private val onPrimary = context.getColorFromAttr(R.attr.colorOnPrimarySurface)
-    private val onSecondary = context.getColorFromAttr(R.attr.colorOnSecondary)
-    private val onTertiary = context.getColorFromAttr(R.attr.colorOnTertiary)
+    val onPrimary = context.getColorFromAttr(R.attr.colorOnPrimarySurface)
+    val onSecondary = context.getColorFromAttr(R.attr.colorOnSecondary)
+    val onTertiary = context.getColorFromAttr(R.attr.colorOnTertiary)
+    val onError = context.getColorFromAttr(R.attr.colorOnErrorContainer)
 
     fun getBackgroundColor(type: RuleTreeNodeType, seed: Long): Int = when (type) {
-        is RuleTreeNodeType.RootBody -> primary
-        is RuleTreeNodeType.IconButtonNode -> primary
-        is RuleTreeNodeType.ConditionNodeBody -> tertiary
-        is RuleTreeNodeType.ConditionNodePrefix -> tertiary
-        is RuleTreeNodeType.ConditionNodeThenBranchRoot -> tertiary
-        is RuleTreeNodeType.ConditionNodeElseBranchRoot -> tertiary
+        is RootBody -> primary
+        is ShowErrorMessageButton -> error
+        is IconButtonNode -> primary
+        is ConditionNodeBody -> tertiary
+        is ConditionNodePrefix -> tertiary
+        is ConditionNodeThenBranchRoot -> tertiary
+        is ConditionNodeElseBranchRoot -> tertiary
+        is ErrorMessage -> error
         else -> generateUuIdShadedPalette(secondary, seed)
     }
 
     fun getOnBackgroundColor(type: RuleTreeNodeType): Int = when (type) {
-        is RuleTreeNodeType.RootBody -> onPrimary
-        is RuleTreeNodeType.IconButtonNode -> onPrimary
-        is RuleTreeNodeType.ConditionNodeBody -> onTertiary
-        is RuleTreeNodeType.ConditionNodePrefix -> onTertiary
-        is RuleTreeNodeType.ConditionNodeThenBranchRoot -> onTertiary
-        is RuleTreeNodeType.ConditionNodeElseBranchRoot -> onTertiary
+        is RootBody -> onPrimary
+        is ShowErrorMessageButton -> onError
+        is IconButtonNode -> onPrimary
+        is ConditionNodeBody -> onTertiary
+        is ConditionNodePrefix -> onTertiary
+        is ConditionNodeThenBranchRoot -> onTertiary
+        is ConditionNodeElseBranchRoot -> onTertiary
+        is ErrorMessage -> onError
         else -> onSecondary
     }
 

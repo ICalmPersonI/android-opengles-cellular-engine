@@ -5,21 +5,57 @@ import com.calmperson.resources.R
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
+import it.unimi.dsi.fastutil.objects.ObjectList
 
 
-internal class RuleTreeRootNodeGroupAssembler {
+internal class RootNodeGroup : NodeGroup {
 
-    class Group(
-        val nodes: List<RuleTreeNodeFactory>
-    )
+    override val nodes: ObjectList<RuleTreeNode>
+
+    val body: RuleTreeNode
+    val addRightButton: RuleTreeNode
+    val addRightButtonMarginEnd: RuleTreeNode
+
+    constructor(nodes: ObjectList<RuleTreeNode>) {
+        this.nodes = nodes
+
+        this.body = nodes[0]
+        this.addRightButton = nodes[1]
+        this.addRightButtonMarginEnd = nodes[2]
+    }
+
+    override fun expand() {
+        addRightButton.isVisible = true
+        addRightButton.scaleWidth = 1f
+
+        addRightButtonMarginEnd.isVisible = true
+        addRightButtonMarginEnd.scaleWidth = 1f
+    }
+
+    override fun collapse() {
+        addRightButton.isVisible = false
+        addRightButton.scaleWidth = 0f
+
+        addRightButtonMarginEnd.isVisible = false
+        addRightButtonMarginEnd.scaleWidth = 0f
+    }
+
+    override fun showErrorMessage() { }
+    override fun hideErrorMessage() { }
+
+    override fun copy(nodes: ObjectList<RuleTreeNode>): NodeGroup = RootNodeGroup(nodes)
 
     companion object {
+
+        class CreationResult(
+            val nodes: List<RuleTreeNodeFactory>
+        )
 
         fun assemble(
             domainId: Long,
             @StringRes textResId: Int,
             textArgs: Any? = null
-        ): Group {
+        ): CreationResult {
             val body = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     domainId = domainId,
@@ -62,7 +98,7 @@ internal class RuleTreeRootNodeGroupAssembler {
                 )
             }
 
-            return Group(
+            return CreationResult(
                 nodes = listOf(body, addRightButton, addRightButtonMarginEnd)
             )
         }

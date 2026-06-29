@@ -25,10 +25,14 @@ class RuleViewFragmentViewModel @Inject constructor(
         const val MAX_NODES_LIMIT = 100
     }
 
-    val snapshotHolder = RuleSnapshotHolder(viewModelScope)
+    private val snapshotHolder = RuleSnapshotHolder(viewModelScope)
 
     val rule: StateFlow<Rule?>
         get() = snapshotHolder.state
+    val canUndo: StateFlow<Boolean>
+        get() = snapshotHolder.canUndo
+    val canRedo: StateFlow<Boolean>
+        get() = snapshotHolder.canRedo
 
     private var _ruleViewClickEvent: MutableStateFlow<RuleViewClickEvent.Mutation?> = MutableStateFlow(null)
     val ruleViewClickEvent: StateFlow<RuleViewClickEvent.Mutation?>
@@ -40,6 +44,9 @@ class RuleViewFragmentViewModel @Inject constructor(
             .filterNotNull().onEach(ruleManager::put)
             .launchIn(viewModelScope)
     }
+
+    fun undo() = snapshotHolder.undo()
+    fun redo() = snapshotHolder.redo()
 
     fun captureEvent(event: RuleViewClickEvent.Mutation?) {
         _ruleViewClickEvent.value = event

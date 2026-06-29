@@ -2,24 +2,24 @@ package com.calmperson.cellular_engine.rule.impl.builder
 
 import com.calmperson.cellular_engine.rule.api.RuleBuilder
 import com.calmperson.cellular_engine.rule.api.RuleBuilderFactory
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode
+import com.calmperson.cellular_engine.rule.impl.RuleNode
 
 object RuleBuilderFactoryImpl : RuleBuilderFactory {
 
     override fun withSelf(): RuleBuilder {
-        return RuleBuilderImpl(RuleTreeNode.WithSelf())
+        return RuleBuilderImpl(RuleNode.WithSelf())
     }
 
     override fun countNeighbors(): RuleBuilder {
-        return RuleBuilderImpl(RuleTreeNode.CountNeighbors())
+        return RuleBuilderImpl(RuleNode.CountNeighbors())
     }
 
     override fun sumNeighbors(): RuleBuilder {
-        return RuleBuilderImpl(RuleTreeNode.SumNeighbors())
+        return RuleBuilderImpl(RuleNode.SumNeighbors())
     }
 
     override fun returns(arg: UByte): RuleBuilder {
-        return RuleBuilderImpl(RuleTreeNode.Returns(arg = arg))
+        return RuleBuilderImpl(RuleNode.Returns(arg = arg))
     }
 
 }

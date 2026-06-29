@@ -23,7 +23,9 @@ internal open class RuleTreeNode(
 
     @get:DrawableRes val drawableResId: Int = NO_RES,
 
-    val hasBackgroundColor: Boolean,
+    val hasBackgroundColor: Boolean = true,
+
+    val isValid: Boolean = true,
 
     var width: Float = 0f,
     var height: Float = 0f,
@@ -45,7 +47,7 @@ internal open class RuleTreeNode(
     var localPressedY: Float = 0f,
 
     var isPressed: Boolean = false,
-    var rippleProgress: Float = 0f,
+    var rippleProgress: Float = 0f
 ) {
 
     companion object {
@@ -152,6 +154,8 @@ internal open class RuleTreeNode(
         drawableResId = drawableResId,
 
         hasBackgroundColor = hasBackgroundColor,
+
+        isValid = isValid,
 
         width = width,
         height = height,

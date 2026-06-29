@@ -12,6 +12,14 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <com.calmperson.rule_registry.rule_view_fragment.impl.panel.RuleValidationStatusPanel
+        android:id="@+id/status_validation_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/context_panel"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <com.calmperson.rule_registry.rule_view.RuleView
         android:id="@+id/rule_view"
         android:layout_width="match_parent"
@@ -19,7 +27,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/context_panel"
+        app:layout_constraintTop_toBottomOf="@id/status_validation_panel"
         app:ruleView_cornerRadius="@dimen/radius_m"
         app:ruleView_font="@font/jost_medium"
         app:ruleView_fontSize="@dimen/text_label_medium"

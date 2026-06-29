@@ -1,19 +1,19 @@
 package com.calmperson.rule_registry.rule_view.tree.parser
 
 import com.calmperson.cellular_engine.rule.api.Rule
-import com.calmperson.cellular_engine.rule.api.RuleNode
+import com.calmperson.cellular_engine.rule.api.RuleNodeView
 import com.calmperson.cellular_engine.rule.api.RuleNodeType.*
+import com.calmperson.cellular_engine.rule.api.ValidationResult
 import com.calmperson.resources.R
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeEndNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
-import com.calmperson.rule_registry.rule_view.tree.node.group.RuleTreeActionNodeAssembler
-import com.calmperson.rule_registry.rule_view.tree.node.group.RuleTreeConditionNodeGroupAssembler
-import com.calmperson.rule_registry.rule_view.tree.node.group.RuleTreeRootNodeGroupAssembler
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap
+import com.calmperson.rule_registry.rule_view.tree.node.group.ActionNodeGroup
+import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
+import com.calmperson.rule_registry.rule_view.tree.node.group.ConditionNodeGroup
+import com.calmperson.rule_registry.rule_view.tree.node.group.RootNodeGroup
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
-import it.unimi.dsi.fastutil.objects.ObjectList
 
 internal object RuleParser {
 
@@ -28,61 +28,68 @@ internal object RuleParser {
         buffer.clear()
         level = 0
 
-        val groups = Long2ObjectOpenHashMap<ObjectArrayList<RuleTreeNode>>((rule?.nodeCount ?: 0) + 1)
-        createRoot(groups)
-        rule?.tree?.parse(groups)
+        val groupsNumber = (rule?.nodeCount ?: 0) + 1
+        val groups = Long2ObjectOpenHashMap<NodeGroup>(groupsNumber)
 
-        @Suppress("UNCHECKED_CAST")
+        createRoot(groups)
+        rule?.view?.parse(groups)
+
         return RuleTree(
             nodes = ObjectArrayList(buffer),
-            groups = groups as Long2ObjectMap<ObjectList<RuleTreeNode>>
+            groups = groups
         )
     }
 
-    private fun createRoot(groups: Long2ObjectMap<ObjectArrayList<RuleTreeNode>>) {
-        val group = RuleTreeRootNodeGroupAssembler.assemble(
+    private fun createRoot(groups: Long2ObjectOpenHashMap<NodeGroup>) {
+        val group = RootNodeGroup.assemble(
             domainId = ROOT_DOMAIN_ID,
             textResId = R.string.begin_root
         )
 
         val groupSize = group.nodes.size
         val groupList = ObjectArrayList<RuleTreeNode>(groupSize)
-        groups.put(ROOT_DOMAIN_ID, groupList)
 
         group.nodes.createAll(level, groupList)
+
+        groups.put(ROOT_DOMAIN_ID, RootNodeGroup(groupList))
     }
 
-    private fun RuleNode?.parse(groups: Long2ObjectMap<ObjectArrayList<RuleTreeNode>>) {
+    private fun RuleNodeView?.parse(groups: Long2ObjectOpenHashMap<NodeGroup>) {
         if (this == null) {
             buffer.add(RuleTreeEndNode(domainId = END_NODE_DOMAIN_ID, index = buffer.size))
             return
         }
 
         val domainId = id
+        val isValid = validation is ValidationResult.Ok
 
         when (val type = this.type) {
 
             is Initialization -> {
-                val group = RuleTreeActionNodeAssembler.assemble(
+                val group = ActionNodeGroup.create(
                     domainId = domainId,
                     textResId = when (type) {
                         is WithSelf -> R.string.op_with_self
                         is CountNeighbors -> R.string.op_count_neighbors
                         is SumNeighbors -> R.string.op_sum_neighbors
                     },
-                    textArgs = null
+                    textArgs = null,
+                    isValid = isValid,
+                    errorResId = R.string.error_expected_nodes,
+                    errorArgs = (validation as? ValidationResult.Error)?.expectedTypes?.joinToString { it.simpleName!! }
                 )
 
                 val groupSize = group.nodes.size
                 val groupList = ObjectArrayList<RuleTreeNode>(groupSize)
-                groups.put(domainId, groupList)
 
                 group.nodes.createAll(level, groupList)
                 left.parse(groups)
+
+                groups.put(domainId, ActionNodeGroup(groupList))
             }
 
             is Action -> {
-                val group = RuleTreeActionNodeAssembler.assemble(
+                val group = ActionNodeGroup.create(
                     domainId = domainId,
                     textResId = when (type) {
                         is PlusSelf -> R.string.op_plus_self
@@ -102,19 +109,23 @@ internal object RuleParser {
                         is Shr -> data
                         is Shl -> data
                         else -> null
-                    }
+                    },
+                    isValid = isValid,
+                    errorResId = R.string.error_expected_nodes,
+                    errorArgs = (validation as? ValidationResult.Error)?.expectedTypes?.joinToString { it.simpleName!! }
                 )
 
                 val groupSize = group.nodes.size
                 val groupList = ObjectArrayList<RuleTreeNode>(groupSize)
-                groups.put(domainId, groupList)
 
                 group.nodes.createAll(level, groupList)
                 left.parse(groups)
+
+                groups.put(domainId, ActionNodeGroup(groupList))
             }
 
             is Condition -> {
-                val group = RuleTreeConditionNodeGroupAssembler.assemble(
+                val group = ConditionNodeGroup.assemble(
                     domainId = domainId,
                     conditionResId = when(type) {
                         is Equals -> R.string.cond_equals
@@ -123,18 +134,22 @@ internal object RuleParser {
                     conditionArgs = when (type) {
                         is Equals -> data
                         is IsIn -> data
-                    }
+                    },
+                    isValid = isValid,
+                    errorResId = R.string.error_expected_nodes,
+                    errorArgs = (validation as? ValidationResult.Error)?.expectedTypes?.joinToString { it.simpleName!! }
                 )
 
                 val groupSize = group.then.size + group.`else`.size
                 val groupList = ObjectArrayList<RuleTreeNode>(groupSize)
-                groups.put(domainId, groupList)
 
                 group.then.createAll(level, groupList)
                 left.parse(groups)
 
                 group.`else`.createAll(++level, groupList)
                 right.parse(groups)
+
+                groups.put(domainId, ConditionNodeGroup(groupList))
             }
 
         }

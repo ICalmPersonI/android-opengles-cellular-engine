@@ -2,6 +2,8 @@ package com.calmperson.rule_registry.rule_view.tree
 
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
+import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.longs.LongSet
@@ -10,7 +12,7 @@ import it.unimi.dsi.fastutil.objects.ObjectList
 
 internal class RuleTree(
     val nodes: ObjectList<RuleTreeNode>,
-    val groups: Long2ObjectMap<ObjectList<RuleTreeNode>>
+    val groups: Long2ObjectMap<NodeGroup>
 ) {
 
     class Iterator(val nodes: ObjectList<RuleTreeNode>) {
@@ -37,29 +39,6 @@ internal class RuleTree(
         }
     }
 
-    fun applyStateFrom(from: RuleTree, domainIds: LongSet) {
-        val iterator = domainIds.longIterator()
-        while (iterator.hasNext()) {
-            val id = iterator.nextLong()
-            val thisGroup = groups.getValue(id)
-            val fromGroup = from.groups.getValue(id)
-
-            if (thisGroup.size != fromGroup.size) {
-                throw IllegalStateException(
-                    "This group size: ${thisGroup.size} From group size: ${fromGroup.size}"
-                )
-            }
-
-
-            val size = thisGroup.size
-            var i = 0
-            while (i < size) {
-                fromGroup[i].applyTo(thisGroup[i])
-                i++
-            }
-        }
-    }
-
     fun findNodeAt(x: Float, y: Float): RuleTreeNode? {
         var i = 0
         while (i < nodes.size) {
@@ -77,7 +56,7 @@ internal class RuleTree(
         while (iterator.hasNext()) {
             val id = iterator.nextLong()
             val group = groups.get(id)
-            list.addAll(group)
+            list.addAll(group.nodes)
         }
 
         return list
@@ -98,12 +77,14 @@ internal class RuleTree(
         )
     }
 
-    private fun ObjectList<RuleTreeNode>.extractGroups(expectedSize: Int): Long2ObjectMap<ObjectList<RuleTreeNode>> {
+    private fun ObjectList<RuleTreeNode>.extractGroups(expectedSize: Int): Long2ObjectMap<NodeGroup> {
         val map = Long2ObjectOpenHashMap<ObjectArrayList<RuleTreeNode>>(expectedSize)
 
         var i = 0
         while (i < size) {
             val node = this[i++]
+            if (node.type is RuleTreeNodeType.EndBranchNode) continue
+
             val key = node.domainId
             var list = map.get(key)
             if (list == null) {
@@ -114,8 +95,20 @@ internal class RuleTree(
             list.add(node)
         }
 
-        @Suppress("UNCHECKED_CAST")
-        return map as Long2ObjectMap<ObjectList<RuleTreeNode>>
+        val newGroups = Long2ObjectOpenHashMap<NodeGroup>(expectedSize)
+        val iterator = map.long2ObjectEntrySet().iterator()
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+
+            val key = entry.longKey
+            val nodes = entry.value
+
+            val cpy = groups.getValue(key).copy(nodes)
+
+            newGroups.put(key, cpy)
+        }
+
+        return newGroups
     }
 
 }

@@ -11,6 +11,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.drawable.GradientDrawable
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withClip
@@ -24,6 +25,11 @@ internal class RuleTreeColorMask(
     private val colorManager: ColorManager,
     private val treePaint: Paint
 ) {
+
+    private val invalidNodeGradient = GradientDrawable(
+        GradientDrawable.Orientation.LEFT_RIGHT,
+        intArrayOf(colorManager.error, Color.TRANSPARENT)
+    )
 
     private val disableBlendMode = PorterDuffXfermode(PorterDuff.Mode.SRC)
 
@@ -141,7 +147,6 @@ internal class RuleTreeColorMask(
                         }
                     }
 
-
                 }
 
                 else -> {
@@ -154,6 +159,14 @@ internal class RuleTreeColorMask(
                         canvas.withClip(rectF) {
                             node.drawRippleEffect()
                         }
+                    }
+
+                    if (!node.isValid) {
+                        invalidNodeGradient.setBounds(
+                            bounds.left.toInt() - 1, bounds.top.toInt() - 1,
+                            bounds.right.toInt() + 1, bounds.bottom.toInt() + 1
+                        )
+                        invalidNodeGradient.draw(canvas)
                     }
                 }
 

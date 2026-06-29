@@ -2,30 +2,32 @@ package com.calmperson.cellular_engine.rule.impl.assembler
 
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleAssembler
+import com.calmperson.cellular_engine.rule.api.RuleNodeView
 import com.calmperson.cellular_engine.rule.impl.RuleImpl
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode
+import com.calmperson.cellular_engine.rule.impl.RuleNode
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.ValidationResult
 import com.calmperson.cellular_engine.rule.impl.LongIdGenerator
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.And
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.Companion.copy
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.CountNeighbors
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.Equals
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.IsIn
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.Not
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.Or
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.PlusSelf
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.Returns
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.Shl
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.Shr
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.SumNeighbors
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.WithSelf
-import com.calmperson.cellular_engine.rule.impl.RuleTreeNode.Xor
+import com.calmperson.cellular_engine.rule.impl.RuleNode.And
+import com.calmperson.cellular_engine.rule.impl.RuleNode.Companion.copy
+import com.calmperson.cellular_engine.rule.impl.RuleNode.CountNeighbors
+import com.calmperson.cellular_engine.rule.impl.RuleNode.Equals
+import com.calmperson.cellular_engine.rule.impl.RuleNode.IsIn
+import com.calmperson.cellular_engine.rule.impl.RuleNode.Not
+import com.calmperson.cellular_engine.rule.impl.RuleNode.Or
+import com.calmperson.cellular_engine.rule.impl.RuleNode.PlusSelf
+import com.calmperson.cellular_engine.rule.impl.RuleNode.Returns
+import com.calmperson.cellular_engine.rule.impl.RuleNode.Shl
+import com.calmperson.cellular_engine.rule.impl.RuleNode.Shr
+import com.calmperson.cellular_engine.rule.impl.RuleNode.SumNeighbors
+import com.calmperson.cellular_engine.rule.impl.RuleNode.WithSelf
+import com.calmperson.cellular_engine.rule.impl.RuleNode.Xor
 
 internal class RuleAssemblerImpl : RuleAssembler {
 
     private var id: Long = LongIdGenerator.nextId()
     private var name: String = ""
-    private val linkedTree = DoublyLinkedBinaryTree<RuleTreeNode>()
+    private val linkedTree = DoublyLinkedBinaryTree<RuleNode>()
 
     override fun set(rule: Rule?) {
         if (rule !is RuleImpl) return
@@ -35,9 +37,9 @@ internal class RuleAssemblerImpl : RuleAssembler {
 
         linkedTree.clear()
 
-        val list = mutableListOf<Pair<Long, RuleTreeNode>?>()
+        val list = mutableListOf<Pair<Long, RuleNode>?>()
 
-        fun helper(node: RuleTreeNode?) {
+        fun helper(node: RuleNode?) {
             if (node == null) {
                 list.add(null)
                 return
@@ -49,7 +51,7 @@ internal class RuleAssemblerImpl : RuleAssembler {
             helper(node.right)
         }
 
-        helper(rule.detailTree)
+        helper(rule.detailedTree)
 
         linkedTree.set(list)
     }
@@ -83,7 +85,7 @@ internal class RuleAssemblerImpl : RuleAssembler {
         val old = linkedTree.get(targetId)
 
         linkedTree.replace(targetId, new.id, new)
-        if (new is RuleTreeNode.Condition && old is RuleTreeNode.Condition) return
+        if (new is RuleNode.Condition && old is RuleNode.Condition) return
 
         if (attachExistingToLeft) {
             linkedTree.removeRightBranch(new.id)
@@ -99,7 +101,7 @@ internal class RuleAssemblerImpl : RuleAssembler {
 
     override fun swapBranches(targetId: Long) {
         val node = linkedTree.get(targetId)
-        if (node !is RuleTreeNode.Condition) {
+        if (node !is RuleNode.Condition) {
             throw IllegalStateException("Branch swapping is only allowed for condition nodes")
         }
         linkedTree.swapBranches(targetId)
@@ -107,25 +109,102 @@ internal class RuleAssemblerImpl : RuleAssembler {
 
     override fun assemble(): Rule {
         val list = linkedTree.toList()
-        val detailTree = list.iterator().assembleDetailTree()
+        val tree = list.iterator().assembleDetailedTree()
+        val view = tree.toView()
 
         return RuleImpl(
             id = id,
             name = name,
-            tree = detailTree
+            isValid = view.isRuleValid(),
+            view = view,
+            tree = tree,
         )
     }
 
-    private fun Iterator<RuleTreeNode?>.assembleDetailTree(): RuleTreeNode? {
+
+    private fun Iterator<RuleNode?>.assembleDetailedTree(): RuleNode? {
         if (!hasNext()) return null
         val node = next().copy() ?: return null
 
-        node.left = assembleDetailTree()
-        node.right = assembleDetailTree()
+        node.left = assembleDetailedTree()
+        node.right = assembleDetailedTree()
         return node
     }
 
-    private fun RuleNodeType.createNode(value: List<UByte>): RuleTreeNode = when (this) {
+    private fun RuleNode?.toView(): RuleNodeView? {
+        if (this == null) return null
+
+        return RuleNodeView(
+            id = id,
+            type = type,
+            data = when (this) {
+                is CountNeighbors -> ""
+                is SumNeighbors -> ""
+                is WithSelf -> ""
+                is And -> arg.toString()
+                is Not -> ""
+                is Or -> arg.toString()
+                is PlusSelf -> ""
+                is Returns -> arg.toString()
+                is Shl -> arg.toString()
+                is Shr -> arg.toString()
+                is Xor -> arg.toString()
+                is Equals -> arg.toString()
+                is IsIn -> args.joinToString()
+            },
+            validation = this.validateNode(),
+            left = left.toView(),
+            right = right.toView()
+        )
+    }
+
+    private fun RuleNode.validateNode(): ValidationResult {
+        val parentType = linkedTree.getParent(this.id)?.type
+
+        val expectedTypes = when (parentType) {
+            is RuleNodeType.Initialization -> listOf(
+                RuleNodeType.Action::class,
+                RuleNodeType.Condition::class
+            )
+
+            is RuleNodeType.Action -> listOf(
+                RuleNodeType.Action::class,
+                RuleNodeType.Condition::class
+            )
+
+            is RuleNodeType.Condition -> listOf(
+                RuleNodeType.Initialization::class,
+                RuleNodeType.Condition::class,
+                RuleNodeType.Action::class
+            )
+
+            null -> listOf(
+                RuleNodeType.Initialization::class
+            )
+        }
+
+        var i = 0
+        while (i < expectedTypes.size) {
+            val type = expectedTypes[i++]
+            if (type.isInstance(this.type)) {
+                return ValidationResult.Ok()
+            }
+        }
+
+        return ValidationResult.Error(expectedTypes)
+    }
+
+    private fun RuleNodeView?.isRuleValid(): Boolean {
+        if (this == null) return true
+        if (validation is ValidationResult.Error) return false
+
+        val left = left.isRuleValid()
+        if (!left) return false
+
+        return right.isRuleValid()
+    }
+
+    private fun RuleNodeType.createNode(value: List<UByte>): RuleNode = when (this) {
         is RuleNodeType.And -> And(arg = value.first())
         is RuleNodeType.Not -> Not()
         is RuleNodeType.Or -> Or(arg = value.first())

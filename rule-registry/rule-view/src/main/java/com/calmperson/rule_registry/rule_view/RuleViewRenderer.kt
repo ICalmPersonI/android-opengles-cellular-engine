@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.text.TextPaint
+import androidx.core.graphics.withClip
 import androidx.core.graphics.withMatrix
 import com.calmperson.rule_registry.rule_view.cache.DrawableResCache
 import com.calmperson.rule_registry.rule_view.cache.StringResCache
@@ -29,6 +30,7 @@ internal class RuleViewRenderer(
 
     private val fontMetrics = Paint.FontMetrics()
     private val treePath = Path()
+    private val rectF = RectF()
     private val points = FloatArrayList()
 
     fun draw(
@@ -82,6 +84,10 @@ internal class RuleViewRenderer(
             val onBackgroundColor = colorManager.getOnBackgroundColor(node.type)
 
             val bounds = node.bounds()
+            rectF.set(
+                bounds.left - 0.5f, bounds.top - 0.5f,
+                bounds.right + 0.5f, bounds.bottom + 0.5f
+            )
 
             when (node.type) {
 
@@ -100,7 +106,9 @@ internal class RuleViewRenderer(
                     val x = node.centerX - node.textWidth / 2f
                     val y = node.centerY - (fontMetrics.ascent + fontMetrics.descent) / 2f
 
-                    canvas.drawText(text, x, y, textPaint)
+                    canvas.withClip(rectF) {
+                        canvas.drawText(text, x, y, textPaint)
+                    }
                 }
 
                 is RuleTreeNodeType.IconNode -> {

@@ -6,10 +6,134 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
+import it.unimi.dsi.fastutil.objects.ObjectList
 
-internal class RuleTreeConditionNodeGroupAssembler {
+internal class ConditionNodeGroup : NodeGroup {
 
-    class Group(
+    override val nodes: ObjectList<RuleTreeNode>
+
+    val addLeftButtonMarginStart: RuleTreeNode
+    val addLeftButton: RuleTreeNode
+
+    val editButton: RuleTreeNode
+    val deleteButton: RuleTreeNode
+    val swapBranchesButton: RuleTreeNode
+
+    val showErrorMessageButton: RuleTreeNode
+    val errorMessage: RuleTreeNode
+
+    val prefix: RuleTreeNode
+    val conditionNodeBody: RuleTreeNode
+
+    val thenBranchRoot: RuleTreeNode
+    val thenBranchAddRightButton: RuleTreeNode
+    val thenBranchAddRightButtonMarginEnd: RuleTreeNode
+
+    val elseBranchRoot: RuleTreeNode
+    val elseBranchAddRightButton: RuleTreeNode
+    val elseBranchAddRightButtonMarginEnd: RuleTreeNode
+
+    constructor(nodes: ObjectList<RuleTreeNode>) {
+        this.nodes = nodes
+
+        this.addLeftButtonMarginStart = nodes[0]
+        this.addLeftButton = nodes[1]
+        this.editButton = nodes[2]
+        this.deleteButton = nodes[3]
+        this.swapBranchesButton = nodes[4]
+        this.showErrorMessageButton = nodes[5]
+        this.errorMessage = nodes[6]
+        this.prefix = nodes[7]
+        this.conditionNodeBody = nodes[8]
+        this.thenBranchRoot = nodes[9]
+        this.thenBranchAddRightButton = nodes[10]
+        this.thenBranchAddRightButtonMarginEnd = nodes[11]
+        this.elseBranchRoot = nodes[12]
+        this.elseBranchAddRightButton = nodes[13]
+        this.elseBranchAddRightButtonMarginEnd = nodes[14]
+    }
+
+    override fun expand() {
+        addLeftButton.isVisible = true
+        addLeftButton.scaleWidth = 1f
+
+        editButton.isVisible = true
+        editButton.scaleWidth = 1f
+
+        deleteButton.isVisible = true
+        deleteButton.scaleWidth = 1f
+
+        swapBranchesButton.isVisible = true
+        swapBranchesButton.scaleWidth = 1f
+
+        thenBranchAddRightButton.isVisible = true
+        thenBranchAddRightButton.scaleWidth = 1f
+
+        elseBranchAddRightButton.isVisible = true
+        elseBranchAddRightButton.scaleWidth = 1f
+
+        showMargins()
+    }
+
+    override fun collapse() {
+        addLeftButton.isVisible = false
+        addLeftButton.scaleWidth = 0f
+
+        editButton.isVisible = false
+        editButton.scaleWidth = 0f
+
+        deleteButton.isVisible = false
+        deleteButton.scaleWidth = 0f
+
+        swapBranchesButton.isVisible = false
+        swapBranchesButton.scaleWidth = 0f
+
+        thenBranchAddRightButton.isVisible = false
+        thenBranchAddRightButton.scaleWidth = 0f
+
+        elseBranchAddRightButton.isVisible = false
+        elseBranchAddRightButton.scaleWidth = 0f
+
+        hideMargins()
+    }
+
+    override fun showErrorMessage() {
+        errorMessage.isVisible = true
+        errorMessage.scaleWidth = 1f
+    }
+
+    override fun hideErrorMessage() {
+        errorMessage.isVisible = false
+        errorMessage.scaleWidth = 0f
+    }
+
+    override fun copy(nodes: ObjectList<RuleTreeNode>): NodeGroup = ConditionNodeGroup(nodes)
+
+    private fun showMargins() {
+        addLeftButtonMarginStart.isVisible = true
+        addLeftButtonMarginStart.scaleWidth = 1f
+
+        thenBranchAddRightButtonMarginEnd.isVisible = true
+        thenBranchAddRightButtonMarginEnd.scaleWidth = 1f
+
+        elseBranchAddRightButtonMarginEnd.isVisible = true
+        elseBranchAddRightButtonMarginEnd.scaleWidth = 1f
+    }
+
+    private fun hideMargins() {
+        addLeftButtonMarginStart.isVisible = false
+        addLeftButtonMarginStart.scaleWidth = 0f
+
+        thenBranchAddRightButtonMarginEnd.isVisible = false
+        thenBranchAddRightButtonMarginEnd.scaleWidth = 0f
+
+        elseBranchAddRightButtonMarginEnd.isVisible = false
+        elseBranchAddRightButtonMarginEnd.scaleWidth = 0f
+    }
+
+
+
+    class CreationResult(
         val then: List<RuleTreeNodeFactory>,
         val `else`: List<RuleTreeNodeFactory>,
     )
@@ -18,9 +142,14 @@ internal class RuleTreeConditionNodeGroupAssembler {
 
         fun assemble(
             domainId: Long,
+            isValid: Boolean,
+
             @StringRes conditionResId: Int,
-            conditionArgs: Any? = null
-        ): Group {
+            conditionArgs: Any? = null,
+
+            @StringRes errorResId: Int,
+            errorArgs: Any? = null
+        ): CreationResult {
 
             val addLeftButtonMarginStart = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
@@ -208,8 +337,9 @@ internal class RuleTreeConditionNodeGroupAssembler {
                     index = index,
                     type = ConditionNodeBody(),
                     level = level.toFloat(),
-                    textRedId = conditionResId,
+                    textResId = conditionResId,
                     textArgs = conditionArgs,
+                    isValid = isValid,
                     contentDescriptionResId = conditionResId,
                     contentDescriptionArgs = conditionArgs,
 
@@ -219,12 +349,38 @@ internal class RuleTreeConditionNodeGroupAssembler {
                 )
             }
 
+            val showErrorMessageButton = RuleTreeNodeFactory { level, index ->
+                RuleTreeNode(
+                    domainId = domainId,
+                    index = index,
+                    type = ShowErrorMessageButton(),
+                    level = level.toFloat(),
+                    isVisible = !isValid,
+                    scaleWidth = 1f,
+                    contentDescriptionResId = R.string.show_error_message,
+                    drawableResId = R.drawable.alert
+                )
+            }
 
+            val errorMessage = RuleTreeNodeFactory { level, index ->
+                RuleTreeNode(
+                    domainId = domainId,
+                    index = index,
+                    type = ErrorMessage(),
+                    level = level.toFloat(),
+                    textResId = errorResId,
+                    textArgs = errorArgs,
+                    isClickable = false,
+                    isVisible = false,
+                    scaleWidth = 0f,
+                )
+            }
 
-            return Group(
+            return CreationResult(
                 then = listOf(
                     addLeftButtonMarginStart, addLeftButton,
                     editButton, deleteButton, swapBranchesButton,
+                    showErrorMessageButton, errorMessage,
                     prefix, conditionNodeBody,
                     thenBranchRoot, thenBranchAddRightButton, thenBranchAddRightButtonMarginEnd
                 ),

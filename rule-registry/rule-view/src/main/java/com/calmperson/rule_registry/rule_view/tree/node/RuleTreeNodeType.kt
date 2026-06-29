@@ -9,12 +9,14 @@ internal sealed class RuleTreeNodeType {
     sealed class AddLeftIconButton : IconButtonNode()
     sealed class AddRightIconButton : IconButtonNode()
 
+    class ErrorMessage : TextNode()
     class Space : RuleTreeNodeType()
     class EndBranchNode : RuleTreeNodeType()
 
     class EditIconButton : IconButtonNode()
     class DeleteIconButton : IconButtonNode()
     class SwapBranchesIconButton : IconButtonNode()
+    class ShowErrorMessageButton : IconButtonNode()
 
     class RootBody : TextNode()
     class RootAddRightIconButton : AddRightIconButton()

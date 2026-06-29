@@ -15,7 +15,11 @@ class AnimationTransitionExecutor<E, T>(private val view: View) {
     val snapshot: E?
         get() = _snapshot
 
-    fun execute(actions: List<Action<T, E>>) {
+    fun execute(
+        actions: List<Action<T, E>>,
+        onStart: () -> Unit = { },
+        onEnd: () -> Unit = { }
+    ) {
         animatorSet?.removeAllListeners()
         animatorSet?.cancel()
         _snapshot = null
@@ -75,7 +79,14 @@ class AnimationTransitionExecutor<E, T>(private val view: View) {
 
         animatorSet = AnimatorSet().apply {
             playSequentially(animatorSequence)
-            addListener(onEnd = { _snapshot = null; view.invalidate() })
+            addListener(
+                onStart = { onStart.invoke() },
+                onEnd = {
+                    onEnd.invoke()
+                    _snapshot = null
+                    view.invalidate()
+                }
+            )
             start()
         }
     }

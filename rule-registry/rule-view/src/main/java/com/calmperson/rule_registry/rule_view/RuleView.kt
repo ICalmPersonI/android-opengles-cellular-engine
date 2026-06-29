@@ -10,6 +10,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Bundle
+import android.os.Parcelable
 import android.text.TextPaint
 import android.util.AttributeSet
 import android.view.GestureDetector
@@ -24,7 +25,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import com.calmperson.animation_transition_manager.AnimationTransitionExecutor
-import com.calmperson.animation_transition_manager.buildTransition
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.*
 import com.calmperson.rule_registry.rule_view.cache.DrawableResCache
@@ -36,6 +36,7 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
+import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleParser.parse
 import kotlin.collections.forEach
 
@@ -58,6 +59,7 @@ class RuleView @JvmOverloads constructor(
     private val accessibilityHelper = RuleViewAccessibilityHelper()
 
     private val transitionExecutor = AnimationTransitionExecutor<RuleTree, RuleTreeNode>(this)
+    private val animationTransitionManager = RuleViewAnimationTransitionManager(transitionExecutor)
 
 
     private var treeVerticalGap: Float = DEFAULT_TREE_VERTICAL_GAP
@@ -98,9 +100,11 @@ class RuleView @JvmOverloads constructor(
     )
 
     private var ruleTree: RuleTree
+    private var expandedNodeDomainId: Long? = null
+    private var displayedErrorNodeDomainId: Long? = null
 
     init {
-        setBackgroundColor(colorManager.ruleSurfaceColor)
+        setBackgroundColor(colorManager.backgroundColor)
         setLayerType(LAYER_TYPE_SOFTWARE, null)
 
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
@@ -139,6 +143,32 @@ class RuleView @JvmOverloads constructor(
         }
     }
 
+    override fun onSaveInstanceState(): Parcelable {
+        val superState = super.onSaveInstanceState()
+
+        val savedState = SavedState(superState)
+        savedState.expandedNodeDomainId = expandedNodeDomainId
+        savedState.displayedErrorNodeDomainId = displayedErrorNodeDomainId
+
+        return savedState
+    }
+
+    override fun onRestoreInstanceState(state: Parcelable?) {
+        if (state !is SavedState) {
+            super.onRestoreInstanceState(state)
+            return
+        }
+        super.onRestoreInstanceState(state.superState)
+
+        val tree = ruleTree
+        state.expandedNodeDomainId?.let { domainId ->
+            tree.groups.get(domainId)?.let(NodeGroup::expand)
+        }
+        state.displayedErrorNodeDomainId?.let { domainId ->
+            tree.groups.get(domainId)?.let(NodeGroup::showErrorMessage)
+        }
+    }
+
     fun update(rule: Rule?) {
         val old = ruleTree
         val new = parse(rule).apply {
@@ -151,66 +181,11 @@ class RuleView @JvmOverloads constructor(
             )
         }
 
-        val diff = RuleTreeUtils.computeDiff(
-            old = old.groups.keys,
-            new = new.groups.keys
-        )
+        expandedNodeDomainId?.let { id -> new.groups[id]?.let(NodeGroup::expand) }
+        displayedErrorNodeDomainId?.let { id -> new.groups[id]?.let(NodeGroup::showErrorMessage) }
 
-        new.applyStateFrom(old, diff.unchanged)
+        animationTransitionManager.beginDataChange(old.copy(), new.copy())
 
-        val oldCopy = old.copy()
-        val newCopy = new.copy()
-
-
-        val transition = buildTransition {
-
-            setSnapshot(oldCopy)
-            val oldCopyRemoved = oldCopy.getNodesByDomainIds(diff.removed)
-            val oldCopyUnchanged = oldCopy.getNodesByDomainIds(diff.unchanged)
-
-            parallel {
-                animate(
-                    items = oldCopyRemoved,
-                    range = { node -> node.scaleWidth to 0f },
-                    onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value },
-                    onEnd = { node -> node.isVisible = false }
-                )
-
-            }
-
-
-            setSnapshot(newCopy)
-            val newCopyAdded = newCopy.getNodesByDomainIds(diff.added)
-            val newCopyUnchanged = newCopy.getNodesByDomainIds(diff.unchanged)
-
-            newCopyAdded.forEach { node ->
-                node.scaleWidth = 0f; node.alpha = 0f; node.isVisible = false
-            }
-
-            parallel {
-                animate(
-                    items = newCopyAdded.filter { node -> node.type is TextNode },
-                    range = { node -> node.scaleWidth to 1f },
-                    onStart = { node -> node.isVisible = true },
-                    onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value }
-                )
-
-                animate(
-                    items = newCopyUnchanged,
-                    ranges = newCopyUnchanged
-                        .zip(oldCopyUnchanged)
-                        .map { (new, old) ->
-                            new.levelRatioFrom(old) to 1f
-                        },
-                    onUpdate = { node, value -> node.scaleLevel = value }
-                )
-
-            }
-
-        }
-        transitionExecutor.execute(transition)
-
-        // commit changes
         ruleTree = new
 
         invalidate()
@@ -269,6 +244,7 @@ class RuleView @JvmOverloads constructor(
         super.onDraw(canvas)
 
         val tree = transitionExecutor.snapshot ?: ruleTree
+
         treeRenderer.draw(
             canvas = canvas,
             ruleTree = tree,
@@ -361,7 +337,7 @@ class RuleView @JvmOverloads constructor(
         super.performClick()
 
         if (node.type is TextNode) {
-            showControlButtons(node.domainId)
+            expandNodeGroup(node.domainId)
         } else {
             if (node.type !is IconButtonNode) return false
 
@@ -374,6 +350,11 @@ class RuleView @JvmOverloads constructor(
                 is EditIconButton -> Replace(node.domainId)
                 is DeleteIconButton -> Delete(node.domainId)
                 is SwapBranchesIconButton -> SwapBranches(node.domainId)
+                is ShowErrorMessageButton -> {
+                    showErrorMessage(node.domainId)
+                    playSoundEffect(SoundEffectConstants.CLICK)
+                    return true
+                }
             }
 
             onClickListener?.invoke(event)
@@ -398,129 +379,106 @@ class RuleView @JvmOverloads constructor(
     private fun showRipple(node: RuleTreeNode) {
         val tree = ruleTree
 
-        val transition = buildTransition {
-            val treeCopy = tree.copy()
+        val old = tree.copy()
 
-            setSnapshot(treeCopy)
-            parallel {
-                animate(
-                    items = listOf(treeCopy.nodes[node.index]),
-                    range = { node -> node.rippleProgress to 1f },
-                    onStart = { node -> node.isPressed = true },
-                    onUpdate = { node, value -> node.rippleProgress = value }
-                )
+        ruleTree.nodes
+            .filter(RuleTreeNode::isPressed)
+            .forEach { node ->
+                node.isPressed = false
+                node.rippleProgress = 0f
             }
-        }
-        transitionExecutor.execute(transition)
-
-        // commit changes
 
         node.isPressed = true
         node.rippleProgress = 1f
+
+        val new = tree.copy()
+        animationTransitionManager.beginStateChange(old, new, old.nodes.size)
 
         invalidate()
     }
 
 
     private fun resetAllRipples() {
-        val ruleTree = ruleTree
+        val tree = ruleTree
 
-        val transition = buildTransition {
-            val treeCopy = ruleTree.copy()
-
-            setSnapshot(treeCopy)
-            parallel {
-                animate(
-                    items = treeCopy.nodes.filter { node -> node.isPressed },
-                    range = { node -> node.rippleProgress to 0f },
-                    onUpdate = { node, value -> node.rippleProgress = value },
-                    onEnd = { node -> node.isPressed = false }
-                )
-            }
-        }
-
-        transitionExecutor.execute(transition)
-
-        // commit changes
+        val old = tree.copy()
 
         ruleTree.nodes
-            .filter { node -> node.isPressed }
+            .filter(RuleTreeNode::isPressed)
             .forEach { node ->
                 node.isPressed = false
                 node.rippleProgress = 0f
             }
+
+        val new = tree.copy()
+        animationTransitionManager.beginStateChange(old, new, old.nodes.size)
 
         invalidate()
     }
 
-    private fun showControlButtons(domainId: Long) {
+    private fun expandNodeGroup(domainId: Long) {
         val tree = ruleTree
 
-        val transition = buildTransition {
-            val treeCopy = tree.copy()
+        val old = tree.copy()
 
-            setSnapshot(treeCopy)
-            parallel {
-                // clear all ripples
-                animate(
-                    items = treeCopy.nodes.filter { node -> node.isPressed },
-                    range = { node -> node.rippleProgress to 0f },
-                    onUpdate = { node, value -> node.rippleProgress = value },
-                    onEnd = { node -> node.isPressed = false }
-                )
+        collapseAllNodes()
 
-                // collapse other Spaces and Buttons
-                animate(
-                    items = treeCopy.nodes.filter { node ->
-                        (node.type is Space || node.type is IconButtonNode) && node.domainId != domainId
-                    },
-                    range = { node -> node.scaleWidth to 0f },
-                    onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value },
-                    onEnd = { node -> node.isVisible = false }
-                )
-
-                // expand Spaces and RuleTreeIconNodes for the current domainId
-                animate(
-                    items = treeCopy.groups.getValue(domainId).filter { node ->
-                        node.type is Space || node.type is IconButtonNode
-                    },
-                    range = { node -> node.scaleWidth to 1f },
-                    onStart = { node -> node.isVisible = true },
-                    onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value }
-                )
-            }
+        val group = tree.groups.getValue(domainId)
+        if (domainId == expandedNodeDomainId) {
+            group.collapse()
+            expandedNodeDomainId = null
+        } else {
+            group.expand()
+            expandedNodeDomainId = domainId
         }
-        transitionExecutor.execute(transition)
 
-        // commit changes
+        val new = tree.copy()
 
-        // clear all ripples
-        tree.nodes
-            .filter { node -> node.isPressed }
-            .forEach { node ->
-                node.isPressed = false
-                node.rippleProgress = 0f
-            }
-
-        // collapse other Spaces and Buttons
-        tree.nodes
-            .filter { node -> node.type is Space || node.type is IconButtonNode }
-            .forEach { node ->
-                node.alpha = 0f
-                node.scaleWidth = 0f
-                node.isVisible = false
-            }
-
-        // expand Spaces and RuleTreeIconNodes for the current domainId
-        tree.groups.getValue(domainId)
-            .filter { node -> node.type is Space || node.type is IconButtonNode }
-            .forEach { node ->
-                node.alpha = 1f
-                node.scaleWidth = 1f
-                node.isVisible = true
-            }
+        animationTransitionManager.beginStateChange(old, new, old.nodes.size)
 
         invalidate()
+    }
+
+    private fun collapseAllNodes() {
+        val tree = ruleTree
+
+        val iterator = tree.groups.long2ObjectEntrySet().iterator()
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            entry.value.collapse()
+        }
+    }
+
+    private fun showErrorMessage(domainId: Long) {
+        val tree = ruleTree
+        val old = tree.copy()
+
+        hideAllErrorMessages()
+
+        val group = tree.groups.getValue(domainId)
+        if (domainId == displayedErrorNodeDomainId) {
+            group.hideErrorMessage()
+            displayedErrorNodeDomainId = null
+        } else {
+            group.showErrorMessage()
+            displayedErrorNodeDomainId = domainId
+        }
+
+        val new = tree.copy()
+        animationTransitionManager.beginStateChange(old, new, old.nodes.size)
+
+
+        invalidate()
+    }
+
+    private fun hideAllErrorMessages() {
+        val tree = ruleTree
+
+        val iterator = tree.groups.long2ObjectEntrySet().iterator()
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            entry.value.hideErrorMessage()
+        }
     }
 
     private fun TextPaint.nodeHeight(): Float = fontMetrics.descent - fontMetrics.ascent

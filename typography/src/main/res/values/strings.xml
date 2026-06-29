@@ -79,6 +79,7 @@
     <string name="node_delete">Remove node</string>
     <string name="node_add_right">Add right child</string>
     <string name="node_swap_branches">Swap branches</string>
+    <string name="show_error_message">Show error message</string>
 
     <string name="initialization_nodes">Init nodes</string>
     <string name="action_nodes">Action nodes</string>
@@ -99,5 +100,10 @@
 
     <string name="else_branch_was_pruned">The \'else\' branch was pruned.</string>
     <string name="node_limit_was_reached">Node limit reached</string>
+
+    <string name="error_expected_nodes">Error: expected nodes like %1$s</string>
+
+    <string name="rule_is_invalid">Rule is invalid</string>
+    <string name="rule_is_valid">Rule is valid</string>
 
 </resources>

@@ -144,15 +144,7 @@ class NodeSelectorPanel @JvmOverloads constructor(
         }
     }
 
-    fun show(
-        isInitSectionEnabled: Boolean = true,
-        isActionSectionEnabled: Boolean = true,
-        isConditionSectionEnabled: Boolean = true
-    ) {
-        binding.initializationNodesSectionButton.isEnabled = isInitSectionEnabled
-        binding.actionNodesSectionButton.isEnabled = isActionSectionEnabled
-        binding.conditionNodesSectionButton.isEnabled = isConditionSectionEnabled
-
+    fun show() {
         TransitionManager.beginDelayedTransition(this, panelTransition)
         binding.scrim.visibility = VISIBLE
         binding.content.visibility = VISIBLE

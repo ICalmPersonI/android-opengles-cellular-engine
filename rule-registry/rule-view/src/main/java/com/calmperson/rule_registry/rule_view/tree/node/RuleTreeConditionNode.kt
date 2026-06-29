@@ -12,7 +12,7 @@ internal class RuleTreeConditionNode(
 
     level: Float,
 
-    @StringRes textRedId: Int = NO_RES,
+    @StringRes textResId: Int = NO_RES,
     textArgs: Any?,
     textWidth: Float = 0f,
 
@@ -22,6 +22,8 @@ internal class RuleTreeConditionNode(
     @DrawableRes drawableResId: Int = NO_RES,
 
     hasBackgroundColor: Boolean = true,
+
+    isValid: Boolean = true,
 
     width: Float = 0f,
     height: Float = 0f,
@@ -55,7 +57,7 @@ internal class RuleTreeConditionNode(
 
     level = level,
 
-    textResId = textRedId,
+    textResId = textResId,
     textArgs = textArgs,
     textWidth = textWidth,
 
@@ -65,6 +67,8 @@ internal class RuleTreeConditionNode(
     drawableResId = drawableResId,
 
     hasBackgroundColor = hasBackgroundColor,
+
+    isValid = isValid,
 
     width = width,
     height = height,
@@ -167,7 +171,7 @@ internal class RuleTreeConditionNode(
 
         level = level,
 
-        textRedId = textResId,
+        textResId = textResId,
         textArgs = textArgs,
         textWidth = textWidth,
 
@@ -175,6 +179,10 @@ internal class RuleTreeConditionNode(
         contentDescriptionArgs = contentDescriptionArgs,
 
         drawableResId = drawableResId,
+
+        hasBackgroundColor = hasBackgroundColor,
+
+        isValid = isValid,
 
         width = width,
         height = height,
