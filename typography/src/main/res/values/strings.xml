@@ -106,4 +106,6 @@
     <string name="rule_is_invalid">Rule is invalid</string>
     <string name="rule_is_valid">Rule is valid</string>
 
+    <string name="rule_status_leading_icon">Rule status leading icon</string>
+
 </resources>

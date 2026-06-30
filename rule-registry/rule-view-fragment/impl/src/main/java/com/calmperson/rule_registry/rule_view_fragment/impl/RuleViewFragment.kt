@@ -43,8 +43,6 @@ class RuleViewFragment : Fragment() {
 
         arguments?.getLong(RULE_ID)?.let { id -> viewmodel.setRule(id) } ?: throw IllegalStateException()
 
-        binding.contextPanel.setOnFocusChangeListener(viewmodel::setName)
-
         binding.ruleView.setOnClickListener { event ->
             cancelLastToast()
             when (event) {
@@ -53,7 +51,7 @@ class RuleViewFragment : Fragment() {
                     if (event.isWithinNodeLimit()) {
                         viewmodel.captureEvent(event)
                     } else {
-                        notifyUser(R.string.node_limit_was_reached)
+                        viewmodel.setStatus(RuleStatus.LimitReached())
                     }
                 }
             }
@@ -109,10 +107,17 @@ class RuleViewFragment : Fragment() {
                 viewmodel.rule.onEach { rule ->
                     binding.ruleView.update(rule)
                 }.filterNotNull().onEach { rule ->
-                    binding.contextPanel.setName(rule.name)
-                    binding.contextPanel.setNodeMaxLimit(MAX_NODES_LIMIT)
-                    binding.contextPanel.setCurrNodeCount(rule.nodeCount)
-                    binding.statusValidationPanel.setState(rule.isValid)
+                    val status = if (rule.isValid) RuleStatus.Valid() else RuleStatus.Invalid()
+                    viewmodel.setStatus(status)
+                    binding.ruleStatusPanel.setCurrNodeCount(rule.nodeCount, MAX_NODES_LIMIT)
+                }.launchIn(this)
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewmodel.status.onEach { status ->
+                    binding.ruleStatusPanel.setState(status)
                 }.launchIn(this)
             }
         }

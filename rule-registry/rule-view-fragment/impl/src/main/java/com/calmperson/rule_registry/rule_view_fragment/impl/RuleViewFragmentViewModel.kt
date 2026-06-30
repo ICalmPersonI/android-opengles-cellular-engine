@@ -34,9 +34,13 @@ class RuleViewFragmentViewModel @Inject constructor(
     val canRedo: StateFlow<Boolean>
         get() = snapshotHolder.canRedo
 
-    private var _ruleViewClickEvent: MutableStateFlow<RuleViewClickEvent.Mutation?> = MutableStateFlow(null)
+    private val _ruleViewClickEvent: MutableStateFlow<RuleViewClickEvent.Mutation?> = MutableStateFlow(null)
     val ruleViewClickEvent: StateFlow<RuleViewClickEvent.Mutation?>
         get() = _ruleViewClickEvent
+
+    private val _status: MutableStateFlow<RuleStatus> = MutableStateFlow(RuleStatus.Valid())
+    val status: StateFlow<RuleStatus>
+        get() = _status
 
     init {
         snapshotHolder.state
@@ -52,18 +56,16 @@ class RuleViewFragmentViewModel @Inject constructor(
         _ruleViewClickEvent.value = event
     }
 
+    fun setStatus(status: RuleStatus) {
+        _status.value = status
+    }
+
+
     fun setRule(ruleId: Long) {
         val rule = ruleManager.get(ruleId) ?: throw IllegalStateException()
         ruleAssembler.set(rule)
         snapshotHolder.clear()
         snapshotHolder.updateState(rule)
-    }
-
-    fun setName(name: String) {
-        if (name == rule.value?.name) return
-
-        ruleAssembler.setName(name)
-        commitChanges()
     }
 
     fun setRoot(type: RuleNodeType, value: List<UByte>) {
