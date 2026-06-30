@@ -131,7 +131,7 @@ internal class ActionNodeGroup : NodeGroup {
             val addLeftButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     id = id,
-                    type = ActionNodeAddLeftIconButton(),
+                    type = ActionAddLeftIconButton(),
                     index = index,
                     level = level.toFloat(),
                     isVisible = false,
@@ -173,7 +173,7 @@ internal class ActionNodeGroup : NodeGroup {
                 RuleTreeNode(
                     id = id,
                     index = index,
-                    type = ActionNodeBody(),
+                    type = ActionBody(),
                     level = level.toFloat(),
                     textResId = textResId,
                     textArgs = textArgs,
@@ -187,7 +187,7 @@ internal class ActionNodeGroup : NodeGroup {
                 RuleTreeNode(
                     id = id,
                     index = index,
-                    type = ActionNodeAddRightIconButton(),
+                    type = ActionAddRightIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,

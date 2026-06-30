@@ -83,7 +83,7 @@ internal class RuleTree(
         var i = 0
         while (i < size) {
             val node = this[i++]
-            if (node.type is RuleTreeNodeType.EndBranchNode) continue
+            if (node.type is RuleTreeNodeType.EndBranch) continue
 
             val key = node.id
             var list = map.get(key)

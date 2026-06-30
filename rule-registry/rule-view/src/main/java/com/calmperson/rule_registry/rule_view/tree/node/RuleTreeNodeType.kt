@@ -4,33 +4,39 @@ internal sealed class RuleTreeNodeType {
     sealed class IconNode : RuleTreeNodeType()
     sealed class TextNode : RuleTreeNodeType()
 
-    sealed class IconButtonNode : IconNode()
+    sealed class NodeGroupBody : TextNode()
 
-    sealed class AddLeftIconButton : IconButtonNode()
-    sealed class AddRightIconButton : IconButtonNode()
+    sealed class IconButton : IconNode() {
+        sealed class Internal : IconButton()
+        sealed class External : IconButton()
+    }
+
+    sealed class AddRightIconButton : IconButton.External()
+    sealed class AddLeftIconButton : IconButton.External()
 
     class ErrorMessage : TextNode()
-    class Space : RuleTreeNodeType()
-    class EndBranchNode : RuleTreeNodeType()
+    class ShowErrorMessageButton : IconButton.Internal()
 
-    class EditIconButton : IconButtonNode()
-    class DeleteIconButton : IconButtonNode()
-    class SwapBranchesIconButton : IconButtonNode()
-    class ShowErrorMessageButton : IconButtonNode()
+    class EditIconButton : IconButton.External()
+    class DeleteIconButton : IconButton.External()
+    class SwapBranchesIconButton : IconButton.External()
 
-    class RootBody : TextNode()
+    class RootBody : NodeGroupBody()
     class RootAddRightIconButton : AddRightIconButton()
 
-    class ActionNodeAddLeftIconButton : AddLeftIconButton()
-    class ActionNodeBody : TextNode()
-    class ActionNodeAddRightIconButton : AddRightIconButton()
+    class ActionAddLeftIconButton : AddLeftIconButton()
+    class ActionBody : NodeGroupBody()
+    class ActionAddRightIconButton : AddRightIconButton()
 
-    class ConditionNodeAddLeftIconButton : AddLeftIconButton()
-    class ConditionNodePrefix : TextNode()
-    class ConditionNodeBody : TextNode()
-    class ConditionNodeThenBranchRoot : TextNode()
-    class ConditionNodeThenBranchRootAddRightIconButton : AddRightIconButton()
-    class ConditionNodeElseBranchRoot : TextNode()
-    class ConditionNodeElseBranchRootAddRightIconButton : AddRightIconButton()
+    class ConditionAddLeftIconButton : AddLeftIconButton()
+    class ConditionPrefix : TextNode()
+    class ConditionBody : NodeGroupBody()
+    class ConditionThenBranchRoot : TextNode()
+    class ConditionThenBranchRootAddRightIconButton : AddRightIconButton()
+    class ConditionElseBranchRoot : TextNode()
+    class ConditionElseBranchRootAddRightIconButton : AddRightIconButton()
+
+    class Space : RuleTreeNodeType()
+    class EndBranch : RuleTreeNodeType()
 
 }

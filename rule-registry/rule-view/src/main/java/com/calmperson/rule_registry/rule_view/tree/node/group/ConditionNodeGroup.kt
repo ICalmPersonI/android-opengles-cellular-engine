@@ -169,7 +169,7 @@ internal class ConditionNodeGroup : NodeGroup {
                 RuleTreeNode(
                     id = id,
                     index = index,
-                    type = ConditionNodeAddLeftIconButton(),
+                    type = ConditionAddLeftIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
@@ -231,7 +231,7 @@ internal class ConditionNodeGroup : NodeGroup {
                 RuleTreeNode(
                     id = id,
                     index = index,
-                    type = ConditionNodePrefix(),
+                    type = ConditionPrefix(),
                     level = level.toFloat(),
                     isClickable = false,
                     textResId = R.string.begin_condition_node,
@@ -248,7 +248,7 @@ internal class ConditionNodeGroup : NodeGroup {
                 RuleTreeNode(
                     id = id,
                     index = index,
-                    type = ConditionNodeThenBranchRoot(),
+                    type = ConditionThenBranchRoot(),
                     level = level.toFloat(),
                     isClickable = false,
                     textResId = R.string.then_branch,
@@ -261,7 +261,7 @@ internal class ConditionNodeGroup : NodeGroup {
                 RuleTreeNode(
                     id = id,
                     index = index,
-                    type = ConditionNodeThenBranchRootAddRightIconButton(),
+                    type = ConditionThenBranchRootAddRightIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
@@ -292,7 +292,7 @@ internal class ConditionNodeGroup : NodeGroup {
                 RuleTreeNode(
                     id = id,
                     index = index,
-                    type = ConditionNodeElseBranchRoot(),
+                    type = ConditionElseBranchRoot(),
                     level = level.toFloat(),
                     isClickable = false,
                     textResId = R.string.else_branch,
@@ -305,7 +305,7 @@ internal class ConditionNodeGroup : NodeGroup {
                 RuleTreeNode(
                     id = id,
                     index = index,
-                    type = ConditionNodeElseBranchRootAddRightIconButton(),
+                    type = ConditionElseBranchRootAddRightIconButton(),
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
@@ -334,7 +334,7 @@ internal class ConditionNodeGroup : NodeGroup {
                 RuleTreeConditionNode(
                     id = id,
                     index = index,
-                    type = ConditionNodeBody(),
+                    type = ConditionBody(),
                     level = level.toFloat(),
                     textResId = conditionResId,
                     textArgs = conditionArgs,

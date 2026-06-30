@@ -10,6 +10,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Bundle
+import android.os.Parcel
 import android.os.Parcelable
 import android.text.TextPaint
 import android.util.AttributeSet
@@ -29,7 +30,6 @@ import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.*
 import com.calmperson.rule_registry.rule_view.cache.DrawableResCache
 import com.calmperson.rule_registry.rule_view.cache.StringResCache
-import kotlin.math.roundToInt
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeColorMask
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
@@ -40,6 +40,7 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleParser.parse
 import kotlin.collections.forEach
+import kotlin.math.roundToInt
 
 
 class RuleView @JvmOverloads constructor(
@@ -162,32 +163,6 @@ class RuleView @JvmOverloads constructor(
         }
     }
 
-    override fun onSaveInstanceState(): Parcelable {
-        val superState = super.onSaveInstanceState()
-
-        val savedState = SavedState(superState)
-        savedState.expandedNodeId = expandedNodeId
-        savedState.displayedErrorNodeId = displayedErrorNodeId
-
-        return savedState
-    }
-
-    override fun onRestoreInstanceState(state: Parcelable?) {
-        if (state !is SavedState) {
-            super.onRestoreInstanceState(state)
-            return
-        }
-        super.onRestoreInstanceState(state.superState)
-
-        val tree = ruleTree
-        state.expandedNodeId?.let { domainId ->
-            tree.groups.get(domainId)?.let(NodeGroup::expand)
-        }
-        state.displayedErrorNodeId?.let { domainId ->
-            tree.groups.get(domainId)?.let(NodeGroup::showErrorMessage)
-        }
-    }
-
     fun update(rule: Rule?) {
         val old = ruleTree
         val new = parse(rule).apply {
@@ -227,6 +202,35 @@ class RuleView @JvmOverloads constructor(
 
     fun setOnClickListener(listener: (event: RuleViewClickEvent) -> Unit) {
         this.onClickListener = listener
+    }
+
+    override fun onSaveInstanceState(): Parcelable {
+        val superState = super.onSaveInstanceState()
+
+        val savedState = SavedState(superState)
+        savedState.expandedNodeId = expandedNodeId
+        savedState.displayedErrorNodeId = displayedErrorNodeId
+
+        return savedState
+    }
+
+    override fun onRestoreInstanceState(state: Parcelable?) {
+        if (state !is SavedState) {
+            super.onRestoreInstanceState(state)
+            return
+        }
+        super.onRestoreInstanceState(state.superState)
+
+        this.expandedNodeId = state.expandedNodeId
+        this.displayedErrorNodeId = state.displayedErrorNodeId
+
+        val tree = ruleTree
+        this.expandedNodeId?.let { id ->
+            tree.groups[id]?.let(NodeGroup::expand)
+        }
+        this.displayedErrorNodeId?.let { id ->
+            tree.groups[id]?.let(NodeGroup::showErrorMessage)
+        }
     }
 
     override fun onDetachedFromWindow() {
@@ -327,7 +331,6 @@ class RuleView @JvmOverloads constructor(
 
     private var pressedNode: RuleTreeNode? = null
 
-
     override fun onTouchEvent(event: MotionEvent): Boolean {
         scaleDetector.onTouchEvent(event)
         gestureDetector.onTouchEvent(event)
@@ -370,34 +373,26 @@ class RuleView @JvmOverloads constructor(
         val node = pressedNode ?: return false
         super.performClick()
 
-        if (node.type is TextNode) {
-            expandNodeGroup(node.id)
-        } else {
-            if (node.type !is IconButtonNode) return false
+        when (node.type) {
+            is NodeGroupBody -> expandNodeGroup(node.id)
+            is ShowErrorMessageButton -> showErrorMessage(node.id)
+            else -> {
+                if (node.type !is IconButton.External) return false
 
-            val event = when (node.type) {
-                is AddLeftIconButton -> AddLeft(node.unpackDomainId())
-                is RootAddRightIconButton -> RootAddRight(node.unpackDomainId())
-                is ActionNodeAddRightIconButton -> ActionNodeAddRight(node.unpackDomainId())
-                is ConditionNodeThenBranchRootAddRightIconButton -> ConditionNodeThenBranchAddRight(
-                    node.unpackDomainId()
-                )
-
-                is ConditionNodeElseBranchRootAddRightIconButton -> ConditionNodeElseBranchAddRight(
-                    node.unpackDomainId()
-                )
-
-                is EditIconButton -> Replace(node.unpackDomainId())
-                is DeleteIconButton -> Delete(node.unpackDomainId())
-                is SwapBranchesIconButton -> SwapBranches(node.unpackDomainId())
-                is ShowErrorMessageButton -> {
-                    showErrorMessage(node.id)
-                    playSoundEffect(SoundEffectConstants.CLICK)
-                    return true
+                val event = when (node.type) {
+                    is RootAddRightIconButton -> RootAddRight(node.unpackDomainId())
+                    is ActionAddRightIconButton -> ActionNodeAddRight(node.unpackDomainId())
+                    is ConditionThenBranchRootAddRightIconButton -> ConditionNodeThenBranchAddRight(node.unpackDomainId())
+                    is ConditionElseBranchRootAddRightIconButton -> ConditionNodeElseBranchAddRight(node.unpackDomainId())
+                    is EditIconButton -> Replace(node.unpackDomainId())
+                    is DeleteIconButton -> Delete(node.unpackDomainId())
+                    is SwapBranchesIconButton -> SwapBranches(node.unpackDomainId())
+                    is ActionAddLeftIconButton -> AddLeft(node.unpackDomainId())
+                    is ConditionAddLeftIconButton -> AddLeft(node.unpackDomainId())
                 }
-            }
 
-            onClickListener?.invoke(event)
+                onClickListener?.invoke(event)
+            }
         }
 
         playSoundEffect(SoundEffectConstants.CLICK)
@@ -678,6 +673,47 @@ class RuleView @JvmOverloads constructor(
     override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
         accessibilityHelper.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+    }
+
+
+    class SavedState : BaseSavedState {
+
+        var expandedNodeId: Long? = null
+        var displayedErrorNodeId: Long? = null
+
+        constructor(superState: Parcelable?) : super(superState)
+
+        constructor(source: Parcel) : super(source) {
+            expandedNodeId = source.read()
+            displayedErrorNodeId = source.read()
+        }
+
+        override fun writeToParcel(out: Parcel, flags: Int) {
+            super.writeToParcel(out, flags)
+            expandedNodeId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
+            displayedErrorNodeId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
+        }
+
+        private fun Parcel.read(): Long? {
+            val value = readLong()
+            return if (value == NO_ID) null else value
+        }
+
+        companion object {
+
+            private const val NO_ID = -1L
+
+            @JvmField
+            val CREATOR: Parcelable.Creator<SavedState> = object : Parcelable.Creator<SavedState> {
+                override fun createFromParcel(source: Parcel): SavedState {
+                    return SavedState(source)
+                }
+
+                override fun newArray(size: Int): Array<SavedState?> {
+                    return arrayOfNulls(size)
+                }
+            }
+        }
     }
 
 }

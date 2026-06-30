@@ -29,9 +29,9 @@ internal class NodeMeasurer(val textPaint: TextPaint, val stringCache: StringRes
                     node.textWidth = textWidth
                     textWidth
                 }
-                is IconButtonNode -> buttonNodeWidth
+                is IconButton -> buttonNodeWidth
                 is Space -> spaceNodeWidth
-                is EndBranchNode -> 0f
+                is EndBranch -> 0f
             }
 
             node.height = nodeHeight

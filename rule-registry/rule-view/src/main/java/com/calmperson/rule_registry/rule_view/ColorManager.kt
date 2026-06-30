@@ -27,11 +27,11 @@ internal class ColorManager(context: Context) {
     fun getBackgroundColor(type: RuleTreeNodeType, seed: Int): Int = when (type) {
         is RootBody -> primary
         is ShowErrorMessageButton -> error
-        is IconButtonNode -> primary
-        is ConditionNodeBody -> tertiary
-        is ConditionNodePrefix -> tertiary
-        is ConditionNodeThenBranchRoot -> tertiary
-        is ConditionNodeElseBranchRoot -> tertiary
+        is IconButton -> primary
+        is ConditionBody -> tertiary
+        is ConditionPrefix -> tertiary
+        is ConditionThenBranchRoot -> tertiary
+        is ConditionElseBranchRoot -> tertiary
         is ErrorMessage -> error
         else -> generateUuIdShadedPalette(secondary, seed)
     }
@@ -39,11 +39,11 @@ internal class ColorManager(context: Context) {
     fun getOnBackgroundColor(type: RuleTreeNodeType): Int = when (type) {
         is RootBody -> onPrimary
         is ShowErrorMessageButton -> onError
-        is IconButtonNode -> onPrimary
-        is ConditionNodeBody -> onTertiary
-        is ConditionNodePrefix -> onTertiary
-        is ConditionNodeThenBranchRoot -> onTertiary
-        is ConditionNodeElseBranchRoot -> onTertiary
+        is IconButton -> onPrimary
+        is ConditionBody -> onTertiary
+        is ConditionPrefix -> onTertiary
+        is ConditionThenBranchRoot -> onTertiary
+        is ConditionElseBranchRoot -> onTertiary
         is ErrorMessage -> onError
         else -> onSecondary
     }
