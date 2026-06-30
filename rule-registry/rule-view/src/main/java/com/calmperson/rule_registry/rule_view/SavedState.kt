@@ -6,20 +6,20 @@ import android.view.View.BaseSavedState
 
 internal class SavedState : BaseSavedState {
 
-    var expandedNodeDomainId: Long? = null
-    var displayedErrorNodeDomainId: Long? = null
+    var expandedNodeId: Long? = null
+    var displayedErrorNodeId: Long? = null
 
     constructor(superState: Parcelable?) : super(superState)
 
     constructor(source: Parcel) : super(source) {
-        expandedNodeDomainId = source.read()
-        displayedErrorNodeDomainId= source.read()
+        expandedNodeId = source.read()
+        displayedErrorNodeId= source.read()
     }
 
     override fun writeToParcel(out: Parcel, flags: Int) {
         super.writeToParcel(out, flags)
-        expandedNodeDomainId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
-        displayedErrorNodeDomainId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
+        expandedNodeId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
+        displayedErrorNodeId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
     }
 
     private fun Parcel.read(): Long? {

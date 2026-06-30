@@ -1,7 +1,8 @@
 package com.calmperson.cellular_engine.rule.api
 
 class RuleNodeView(
-    val id: Long,
+    val id: Int,
+    val version: Int,
     val type: RuleNodeType,
     val data: String,
     val validation: ValidationResult,

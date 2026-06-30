@@ -5,6 +5,9 @@ import it.unimi.dsi.fastutil.objects.ObjectList
 
 internal interface NodeGroup {
     val nodes: ObjectList<RuleTreeNode>
+    val body: RuleTreeNode
+    val errorMessage: RuleTreeNode?
+    val showErrorMessageButton: RuleTreeNode?
     fun expand()
     fun collapse()
     fun showErrorMessage()

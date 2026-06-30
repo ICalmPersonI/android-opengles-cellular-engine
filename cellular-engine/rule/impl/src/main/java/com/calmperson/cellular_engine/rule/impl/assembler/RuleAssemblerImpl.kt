@@ -7,7 +7,6 @@ import com.calmperson.cellular_engine.rule.impl.RuleImpl
 import com.calmperson.cellular_engine.rule.impl.RuleNode
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.cellular_engine.rule.api.ValidationResult
-import com.calmperson.cellular_engine.rule.impl.LongIdGenerator
 import com.calmperson.cellular_engine.rule.impl.RuleNode.And
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Companion.copy
 import com.calmperson.cellular_engine.rule.impl.RuleNode.CountNeighbors
@@ -22,10 +21,11 @@ import com.calmperson.cellular_engine.rule.impl.RuleNode.Shr
 import com.calmperson.cellular_engine.rule.impl.RuleNode.SumNeighbors
 import com.calmperson.cellular_engine.rule.impl.RuleNode.WithSelf
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Xor
+import java.util.UUID
 
 internal class RuleAssemblerImpl : RuleAssembler {
 
-    private var id: Long = LongIdGenerator.nextId()
+    private var id: UUID = UUID.randomUUID()
     private var name: String = ""
     private val linkedTree = DoublyLinkedBinaryTree<RuleNode>()
 
@@ -37,7 +37,7 @@ internal class RuleAssemblerImpl : RuleAssembler {
 
         linkedTree.clear()
 
-        val list = mutableListOf<Pair<Long, RuleNode>?>()
+        val list = mutableListOf<Pair<Int, RuleNode>?>()
 
         fun helper(node: RuleNode?) {
             if (node == null) {
@@ -65,22 +65,22 @@ internal class RuleAssemblerImpl : RuleAssembler {
         linkedTree.setRoot(node.id, node, attachOldRootToLeft)
     }
 
-    override fun insertFront(targetId: Long, type: RuleNodeType, value: List<UByte>, attachExistingToLeft: Boolean) {
+    override fun insertFront(targetId: Int, type: RuleNodeType, value: List<UByte>, attachExistingToLeft: Boolean) {
         val node = type.createNode(value)
         linkedTree.insertFront(targetId, node.id, node, attachExistingToLeft)
     }
 
-    override fun insertLeft(targetId: Long, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean) {
+    override fun insertLeft(targetId: Int, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean) {
         val node = type.createNode(value)
         linkedTree.insertLeft(targetId, node.id, node, shiftExistingToLeft)
     }
 
-    override fun insertRight(targetId: Long, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean) {
+    override fun insertRight(targetId: Int, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean) {
         val node = type.createNode(value)
         linkedTree.insertRight(targetId, node.id, node, shiftExistingToLeft)
     }
 
-    override fun replace(targetId: Long, type: RuleNodeType, value: List<UByte>, attachExistingToLeft: Boolean) {
+    override fun replace(targetId: Int, type: RuleNodeType, value: List<UByte>, attachExistingToLeft: Boolean) {
         val new = type.createNode(value)
         val old = linkedTree.get(targetId)
 
@@ -95,16 +95,33 @@ internal class RuleAssemblerImpl : RuleAssembler {
         }
     }
 
-    override fun remove(targetId: Long, keepLeftSubtree: Boolean) {
+    override fun remove(targetId: Int, keepLeftSubtree: Boolean) {
         linkedTree.remove(targetId, keepLeftSubtree)
     }
 
-    override fun swapBranches(targetId: Long) {
+    override fun swapBranches(targetId: Int) {
         val node = linkedTree.get(targetId)
         if (node !is RuleNode.Condition) {
             throw IllegalStateException("Branch swapping is only allowed for condition nodes")
         }
         linkedTree.swapBranches(targetId)
+
+        fun increaseVersion(list: List<RuleNode?>) {
+            val size = list.size
+            var i = 0
+            while (i < size) {
+                val node = list[i++] ?: continue
+                node.version++
+            }
+        }
+
+        linkedTree.getLeft(targetId)?.let { left ->
+            increaseVersion(linkedTree.toList(left.id))
+        }
+        linkedTree.getRight(targetId)?.let { right ->
+            increaseVersion(linkedTree.toList(right.id))
+        }
+
     }
 
     override fun assemble(): Rule {
@@ -137,6 +154,7 @@ internal class RuleAssemblerImpl : RuleAssembler {
         return RuleNodeView(
             id = id,
             type = type,
+            version = version,
             data = when (this) {
                 is CountNeighbors -> ""
                 is SumNeighbors -> ""
@@ -152,7 +170,7 @@ internal class RuleAssemblerImpl : RuleAssembler {
                 is Equals -> arg.toString()
                 is IsIn -> args.joinToString()
             },
-            validation = this.validateNode(),
+            validation = validateNode(),
             left = left.toView(),
             right = right.toView()
         )

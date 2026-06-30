@@ -6,12 +6,13 @@ import com.calmperson.rule_registry.rule_manager.api.RuleManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import java.util.UUID
 
 class RuleManagerImpl(
     ruleBuilder: RuleBuilderFactory
 ) : RuleManager {
 
-    private val stateFlow: MutableStateFlow<Map<Long, Rule>> = MutableStateFlow(hashMapOf())
+    private val stateFlow: MutableStateFlow<Map<UUID, Rule>> = MutableStateFlow(hashMapOf())
 
     init {
         val gameOfLife = ruleBuilder.withSelf().and(1u).equals(
@@ -53,7 +54,7 @@ class RuleManagerImpl(
 
     override fun findByName(name: String): Rule? = stateFlow.value.values.find { it.name == name }
 
-    override fun get(id: Long): Rule? = stateFlow.value[id]
+    override fun get(id: UUID): Rule? = stateFlow.value[id]
 
     override fun getAll(): Flow<List<Rule>> {
         return stateFlow.map { it.values.toList() }

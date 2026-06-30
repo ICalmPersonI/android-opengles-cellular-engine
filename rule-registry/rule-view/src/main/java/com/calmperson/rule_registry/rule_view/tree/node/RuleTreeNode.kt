@@ -5,9 +5,11 @@ import androidx.annotation.StringRes
 import kotlin.Float
 import kotlin.math.exp
 
-
+/**
+ * @param id - contains the domain id first 32 bits and version least 32 bits
+ */
 internal open class RuleTreeNode(
-    val domainId: Long,
+    val id: Long,
     val index: Int,
 
     val type: RuleTreeNodeType,
@@ -52,6 +54,21 @@ internal open class RuleTreeNode(
 
     companion object {
         const val NO_RES = -1
+
+        fun packNodeId(domainId: Int, version: Int): Long {
+            val upper = version.toLong() shl 32
+            val lower = domainId.toLong() and 0xFFFFFFFFL
+            return upper or lower
+        }
+
+        fun RuleTreeNode.unpackDomainId(): Int {
+            return id.toInt()
+        }
+
+        fun RuleTreeNode.unpackVersion(): Int {
+            return (id ushr 32).toInt()
+        }
+
     }
 
     data class Bounds(var left: Float, var top: Float, var right: Float, var bottom: Float) {
@@ -120,25 +137,8 @@ internal open class RuleTreeNode(
         return if (level != 0f) from.level / level else 0f
     }
 
-    fun applyTo(node: RuleTreeNode) {
-        node.width = this.width
-        node.height = this.height
-        node.textWidth = this.textWidth
-        node.padding = this.padding
-        node.scaleWidth = this.scaleWidth
-        node.scaleHeight = this.scaleHeight
-        node.scaleLevel = this.scaleLevel
-        node.alpha = this.alpha
-        node.isVisible = this.isVisible
-        node.isPressed = this.isPressed
-        node.isClickable = this.isClickable
-        node.localPressedX = this.localPressedX
-        node.localPressedY = this.localPressedY
-        node.rippleProgress = this.rippleProgress
-    }
-
     open fun copy(): RuleTreeNode = RuleTreeNode(
-        domainId = domainId,
+        id = id,
         index = index,
         type = type,
 

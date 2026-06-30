@@ -11,6 +11,9 @@ import it.unimi.dsi.fastutil.objects.ObjectList
 internal class ConditionNodeGroup : NodeGroup {
 
     override val nodes: ObjectList<RuleTreeNode>
+    override val body: RuleTreeNode
+    override val errorMessage: RuleTreeNode
+    override val showErrorMessageButton: RuleTreeNode
 
     val addLeftButtonMarginStart: RuleTreeNode
     val addLeftButton: RuleTreeNode
@@ -19,11 +22,7 @@ internal class ConditionNodeGroup : NodeGroup {
     val deleteButton: RuleTreeNode
     val swapBranchesButton: RuleTreeNode
 
-    val showErrorMessageButton: RuleTreeNode
-    val errorMessage: RuleTreeNode
-
     val prefix: RuleTreeNode
-    val conditionNodeBody: RuleTreeNode
 
     val thenBranchRoot: RuleTreeNode
     val thenBranchAddRightButton: RuleTreeNode
@@ -44,7 +43,7 @@ internal class ConditionNodeGroup : NodeGroup {
         this.showErrorMessageButton = nodes[5]
         this.errorMessage = nodes[6]
         this.prefix = nodes[7]
-        this.conditionNodeBody = nodes[8]
+        this.body = nodes[8]
         this.thenBranchRoot = nodes[9]
         this.thenBranchAddRightButton = nodes[10]
         this.thenBranchAddRightButtonMarginEnd = nodes[11]
@@ -140,8 +139,8 @@ internal class ConditionNodeGroup : NodeGroup {
 
     companion object {
 
-        fun assemble(
-            domainId: Long,
+        fun create(
+            id: Long,
             isValid: Boolean,
 
             @StringRes conditionResId: Int,
@@ -153,7 +152,7 @@ internal class ConditionNodeGroup : NodeGroup {
 
             val addLeftButtonMarginStart = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = Space(),
                     level = level.toFloat(),
@@ -168,7 +167,7 @@ internal class ConditionNodeGroup : NodeGroup {
 
             val addLeftButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = ConditionNodeAddLeftIconButton(),
                     level = level.toFloat(),
@@ -184,7 +183,7 @@ internal class ConditionNodeGroup : NodeGroup {
 
             val editButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = EditIconButton(),
                     level = level.toFloat(),
@@ -198,7 +197,7 @@ internal class ConditionNodeGroup : NodeGroup {
 
             val deleteButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = DeleteIconButton(),
                     level = level.toFloat(),
@@ -212,7 +211,7 @@ internal class ConditionNodeGroup : NodeGroup {
 
             val swapBranchesButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = SwapBranchesIconButton(),
                     level = level.toFloat(),
@@ -230,7 +229,7 @@ internal class ConditionNodeGroup : NodeGroup {
                 prefixIndex.set(index)
 
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = ConditionNodePrefix(),
                     level = level.toFloat(),
@@ -247,7 +246,7 @@ internal class ConditionNodeGroup : NodeGroup {
                 thenBranchRootIndex.set(index)
 
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = ConditionNodeThenBranchRoot(),
                     level = level.toFloat(),
@@ -260,7 +259,7 @@ internal class ConditionNodeGroup : NodeGroup {
 
             val thenBranchAddRightButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = ConditionNodeThenBranchRootAddRightIconButton(),
                     level = level.toFloat(),
@@ -274,7 +273,7 @@ internal class ConditionNodeGroup : NodeGroup {
 
             val thenBranchAddRightButtonMarginEnd = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = Space(),
                     level = level.toFloat(),
@@ -291,7 +290,7 @@ internal class ConditionNodeGroup : NodeGroup {
                 elseBranchRootIndex.set(index)
 
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = ConditionNodeElseBranchRoot(),
                     level = level.toFloat(),
@@ -304,7 +303,7 @@ internal class ConditionNodeGroup : NodeGroup {
 
             val elseBranchAddRightButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = ConditionNodeElseBranchRootAddRightIconButton(),
                     level = level.toFloat(),
@@ -318,7 +317,7 @@ internal class ConditionNodeGroup : NodeGroup {
 
             val elseBranchAddRightButtonMarginEnd = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = Space(),
                     level = level.toFloat(),
@@ -333,7 +332,7 @@ internal class ConditionNodeGroup : NodeGroup {
 
             val conditionNodeBody = RuleTreeNodeFactory { level, index ->
                 RuleTreeConditionNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = ConditionNodeBody(),
                     level = level.toFloat(),
@@ -351,7 +350,7 @@ internal class ConditionNodeGroup : NodeGroup {
 
             val showErrorMessageButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = ShowErrorMessageButton(),
                     level = level.toFloat(),
@@ -364,7 +363,7 @@ internal class ConditionNodeGroup : NodeGroup {
 
             val errorMessage = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = ErrorMessage(),
                     level = level.toFloat(),

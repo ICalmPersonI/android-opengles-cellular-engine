@@ -3,6 +3,7 @@ package com.calmperson.cellular_engine.rule.impl
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleNodeView
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import java.util.UUID
 
 internal class RuleImpl : Rule {
 
@@ -17,7 +18,7 @@ internal class RuleImpl : Rule {
         private const val FRAGMENT_SHADER_TEMPLATE_BODY_KEY = "//rule_block"
     }
 
-    override val id: Long
+    override val id: UUID
     override val name: String
     override val isValid: Boolean
     override val fragmentShader: String
@@ -25,9 +26,9 @@ internal class RuleImpl : Rule {
     override val nodeCount: Int
 
     val detailedTree: RuleNode?
-    val nodeTypeLookup: Map<Long, RuleNodeType>
+    val nodeTypeLookup: Map<Int, RuleNodeType>
 
-    constructor(id: Long, name: String, isValid: Boolean, view: RuleNodeView?, tree: RuleNode?) {
+    constructor(id: UUID, name: String, isValid: Boolean, view: RuleNodeView?, tree: RuleNode?) {
         this.id = id
         this.name = name
         this.isValid = isValid
@@ -44,7 +45,7 @@ internal class RuleImpl : Rule {
         this.nodeTypeLookup = extractTypes(tree)
     }
 
-    override fun getNodeType(nodeId: Long): RuleNodeType? = nodeTypeLookup[nodeId]
+    override fun getNodeType(nodeId: Int): RuleNodeType? = nodeTypeLookup[nodeId]
 
     private fun RuleNode?.assembleShaderBody(): String = when (this) {
         is RuleNode.Condition -> {
@@ -57,8 +58,8 @@ internal class RuleImpl : Rule {
         else -> ""
     }
 
-    private fun extractTypes(tree: RuleNode?): HashMap<Long, RuleNodeType> {
-        val map = hashMapOf<Long, RuleNodeType>()
+    private fun extractTypes(tree: RuleNode?): HashMap<Int, RuleNodeType> {
+        val map = hashMapOf<Int, RuleNodeType>()
 
         fun RuleNode?.helper() {
             if (this == null) return

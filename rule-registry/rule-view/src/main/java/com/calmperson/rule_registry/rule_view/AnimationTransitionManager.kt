@@ -5,9 +5,10 @@ import com.calmperson.animation_transition_manager.buildTransition
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 
-internal class RuleViewAnimationTransitionManager(
+internal class AnimationTransitionManager(
     private val transitionExecutor: AnimationTransitionExecutor<RuleTree, RuleTreeNode>
 ) {
 
@@ -37,11 +38,14 @@ internal class RuleViewAnimationTransitionManager(
             val newCopyUnchanged = new.getNodesByDomainIds(diff.unchanged)
 
             newCopyAdded.forEach { node -> node.scaleWidth = 0f }
+            new.nodes
+                .filter { node -> node.type is RuleTreeNodeType.ShowErrorMessageButton }
+                .forEach { node -> node.scaleWidth = 0f }
 
             setSnapshot(new)
             parallel {
                 animate(
-                    items = newCopyAdded.filter(RuleTreeNode::isVisible),
+                    items = new.nodes.filter(RuleTreeNode::isVisible),
                     range = { node -> node.scaleWidth to 1f },
                     onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value }
                 )

@@ -35,6 +35,7 @@ import com.calmperson.rule_registry.rule_view.tree.RuleTreeColorMask
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.unpackDomainId
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleParser.parse
@@ -59,7 +60,7 @@ class RuleView @JvmOverloads constructor(
     private val accessibilityHelper = RuleViewAccessibilityHelper()
 
     private val transitionExecutor = AnimationTransitionExecutor<RuleTree, RuleTreeNode>(this)
-    private val animationTransitionManager = RuleViewAnimationTransitionManager(transitionExecutor)
+    private val animationTransitionManager = AnimationTransitionManager(transitionExecutor)
 
 
     private var treeVerticalGap: Float = DEFAULT_TREE_VERTICAL_GAP
@@ -89,7 +90,7 @@ class RuleView @JvmOverloads constructor(
         colorManager = colorManager,
         treePaint = treePaint
     )
-    private val treeRenderer = RuleViewRenderer(
+    private val treeRenderer = Renderer(
         colorMask = treeColorMask,
         colorManager = colorManager,
         stringCache = stringCache,
@@ -100,8 +101,8 @@ class RuleView @JvmOverloads constructor(
     )
 
     private var ruleTree: RuleTree
-    private var expandedNodeDomainId: Long? = null
-    private var displayedErrorNodeDomainId: Long? = null
+    private var expandedNodeId: Long? = null
+    private var displayedErrorNodeId: Long? = null
 
     init {
         setBackgroundColor(colorManager.backgroundColor)
@@ -115,18 +116,36 @@ class RuleView @JvmOverloads constructor(
         isSoundEffectsEnabled = true
 
         attrs?.let {
-            val typedArray = context.obtainStyledAttributes(it, R.styleable.RuleView, defStyleAttr, 0)
+            val typedArray =
+                context.obtainStyledAttributes(it, R.styleable.RuleView, defStyleAttr, 0)
 
             try {
-                treeVerticalGap = typedArray.getDimension(R.styleable.RuleView_ruleView_verticalGap, DEFAULT_TREE_VERTICAL_GAP)
-                nodePadding = typedArray.getDimension(R.styleable.RuleView_ruleView_nodePadding, DEFAULT_NODE_PADDING)
-                spaceNodeWidth = typedArray.getDimension(R.styleable.RuleView_ruleView_spaceNodeWidth, DEFAULT_SPACE_NODE_WIDTH)
+                treeVerticalGap = typedArray.getDimension(
+                    R.styleable.RuleView_ruleView_verticalGap,
+                    DEFAULT_TREE_VERTICAL_GAP
+                )
+                nodePadding = typedArray.getDimension(
+                    R.styleable.RuleView_ruleView_nodePadding,
+                    DEFAULT_NODE_PADDING
+                )
+                spaceNodeWidth = typedArray.getDimension(
+                    R.styleable.RuleView_ruleView_spaceNodeWidth,
+                    DEFAULT_SPACE_NODE_WIDTH
+                )
 
                 val fontResId = typedArray.getResourceId(R.styleable.RuleView_ruleView_font, 0)
                 if (fontResId != 0) textPaint.typeface = ResourcesCompat.getFont(context, fontResId)
-                textPaint.textSize  = typedArray.getDimension(R.styleable.RuleView_ruleView_fontSize, DEFAULT_TEXT_SIZE)
+                textPaint.textSize = typedArray.getDimension(
+                    R.styleable.RuleView_ruleView_fontSize,
+                    DEFAULT_TEXT_SIZE
+                )
 
-                treePaint.pathEffect = CornerPathEffect(typedArray.getDimension(R.styleable.RuleView_ruleView_cornerRadius, DEFAULT_CORNER_RADIUS))
+                treePaint.pathEffect = CornerPathEffect(
+                    typedArray.getDimension(
+                        R.styleable.RuleView_ruleView_cornerRadius,
+                        DEFAULT_CORNER_RADIUS
+                    )
+                )
             } finally {
                 typedArray.recycle()
             }
@@ -147,8 +166,8 @@ class RuleView @JvmOverloads constructor(
         val superState = super.onSaveInstanceState()
 
         val savedState = SavedState(superState)
-        savedState.expandedNodeDomainId = expandedNodeDomainId
-        savedState.displayedErrorNodeDomainId = displayedErrorNodeDomainId
+        savedState.expandedNodeId = expandedNodeId
+        savedState.displayedErrorNodeId = displayedErrorNodeId
 
         return savedState
     }
@@ -161,10 +180,10 @@ class RuleView @JvmOverloads constructor(
         super.onRestoreInstanceState(state.superState)
 
         val tree = ruleTree
-        state.expandedNodeDomainId?.let { domainId ->
+        state.expandedNodeId?.let { domainId ->
             tree.groups.get(domainId)?.let(NodeGroup::expand)
         }
-        state.displayedErrorNodeDomainId?.let { domainId ->
+        state.displayedErrorNodeId?.let { domainId ->
             tree.groups.get(domainId)?.let(NodeGroup::showErrorMessage)
         }
     }
@@ -181,10 +200,25 @@ class RuleView @JvmOverloads constructor(
             )
         }
 
-        expandedNodeDomainId?.let { id -> new.groups[id]?.let(NodeGroup::expand) }
-        displayedErrorNodeDomainId?.let { id -> new.groups[id]?.let(NodeGroup::showErrorMessage) }
+        val oldCopy = old.copy()
+        val newCopy = new.copy()
 
-        animationTransitionManager.beginDataChange(old.copy(), new.copy())
+        expandedNodeId?.let { id ->
+            new.groups[id]?.let(NodeGroup::expand)
+            newCopy.groups[id]?.let(NodeGroup::expand)
+        }
+
+        displayedErrorNodeId?.let { id ->
+            new.groups[id]?.takeIf { !it.body.isValid }?.showErrorMessage()
+
+            // Set error messages' scaleWidth to 0 to enable a smooth appearance animation.
+            newCopy.groups[id]?.takeIf { !it.body.isValid }?.apply {
+                this.errorMessage?.isVisible = true
+                this.errorMessage?.scaleWidth = 0f
+            }
+        }
+
+        animationTransitionManager.beginDataChange(oldCopy, newCopy)
 
         ruleTree = new
 
@@ -337,21 +371,27 @@ class RuleView @JvmOverloads constructor(
         super.performClick()
 
         if (node.type is TextNode) {
-            expandNodeGroup(node.domainId)
+            expandNodeGroup(node.id)
         } else {
             if (node.type !is IconButtonNode) return false
 
             val event = when (node.type) {
-                is AddLeftIconButton -> AddLeft(node.domainId)
-                is RootAddRightIconButton -> RootAddRight(node.domainId)
-                is ActionNodeAddRightIconButton -> ActionNodeAddRight(node.domainId)
-                is ConditionNodeThenBranchRootAddRightIconButton -> ConditionNodeThenBranchAddRight(node.domainId)
-                is ConditionNodeElseBranchRootAddRightIconButton -> ConditionNodeElseBranchAddRight(node.domainId)
-                is EditIconButton -> Replace(node.domainId)
-                is DeleteIconButton -> Delete(node.domainId)
-                is SwapBranchesIconButton -> SwapBranches(node.domainId)
+                is AddLeftIconButton -> AddLeft(node.unpackDomainId())
+                is RootAddRightIconButton -> RootAddRight(node.unpackDomainId())
+                is ActionNodeAddRightIconButton -> ActionNodeAddRight(node.unpackDomainId())
+                is ConditionNodeThenBranchRootAddRightIconButton -> ConditionNodeThenBranchAddRight(
+                    node.unpackDomainId()
+                )
+
+                is ConditionNodeElseBranchRootAddRightIconButton -> ConditionNodeElseBranchAddRight(
+                    node.unpackDomainId()
+                )
+
+                is EditIconButton -> Replace(node.unpackDomainId())
+                is DeleteIconButton -> Delete(node.unpackDomainId())
+                is SwapBranchesIconButton -> SwapBranches(node.unpackDomainId())
                 is ShowErrorMessageButton -> {
-                    showErrorMessage(node.domainId)
+                    showErrorMessage(node.id)
                     playSoundEffect(SoundEffectConstants.CLICK)
                     return true
                 }
@@ -424,12 +464,12 @@ class RuleView @JvmOverloads constructor(
         collapseAllNodes()
 
         val group = tree.groups.getValue(domainId)
-        if (domainId == expandedNodeDomainId) {
+        if (domainId == expandedNodeId) {
             group.collapse()
-            expandedNodeDomainId = null
+            expandedNodeId = null
         } else {
             group.expand()
-            expandedNodeDomainId = domainId
+            expandedNodeId = domainId
         }
 
         val new = tree.copy()
@@ -456,12 +496,12 @@ class RuleView @JvmOverloads constructor(
         hideAllErrorMessages()
 
         val group = tree.groups.getValue(domainId)
-        if (domainId == displayedErrorNodeDomainId) {
+        if (domainId == displayedErrorNodeId) {
             group.hideErrorMessage()
-            displayedErrorNodeDomainId = null
+            displayedErrorNodeId = null
         } else {
             group.showErrorMessage()
-            displayedErrorNodeDomainId = domainId
+            displayedErrorNodeId = domainId
         }
 
         val new = tree.copy()
@@ -604,7 +644,11 @@ class RuleView @JvmOverloads constructor(
 
         }
 
-        override fun onPerformActionForVirtualView(index: Int, action: Int, arguments: Bundle?): Boolean {
+        override fun onPerformActionForVirtualView(
+            index: Int,
+            action: Int,
+            arguments: Bundle?
+        ): Boolean {
             if (index == INVALID_ID) throw IllegalStateException("Unexpected INVALID_ID received.")
 
             val node = ruleTree.nodes[index]
@@ -617,6 +661,7 @@ class RuleView @JvmOverloads constructor(
                     sendEventForVirtualView(index, AccessibilityEvent.TYPE_VIEW_CLICKED)
                     true
                 }
+
                 else -> false
             }
         }

@@ -10,17 +10,15 @@ import it.unimi.dsi.fastutil.objects.ObjectList
 internal class ActionNodeGroup : NodeGroup {
 
     override val nodes: ObjectList<RuleTreeNode>
+    override val body: RuleTreeNode
+    override val errorMessage: RuleTreeNode
+    override val showErrorMessageButton: RuleTreeNode
 
     val addLeftButtonMarginStart: RuleTreeNode
     val addLeftButton: RuleTreeNode
 
     val editButton: RuleTreeNode
     val deleteButton: RuleTreeNode
-
-    val showErrorMessageButton: RuleTreeNode
-    val errorMessage: RuleTreeNode
-
-    val body: RuleTreeNode
 
     val addRightButton: RuleTreeNode
     val addRightButtonMarginEnd: RuleTreeNode
@@ -107,7 +105,7 @@ internal class ActionNodeGroup : NodeGroup {
         )
 
         fun create(
-            domainId: Long,
+            id: Long,
             isValid: Boolean,
 
             @StringRes textResId: Int,
@@ -119,7 +117,7 @@ internal class ActionNodeGroup : NodeGroup {
 
             val addLeftButtonMarginStart = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = Space(),
                     level = level.toFloat(),
@@ -132,7 +130,7 @@ internal class ActionNodeGroup : NodeGroup {
 
             val addLeftButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     type = ActionNodeAddLeftIconButton(),
                     index = index,
                     level = level.toFloat(),
@@ -146,7 +144,7 @@ internal class ActionNodeGroup : NodeGroup {
 
             val editButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = EditIconButton(),
                     level = level.toFloat(),
@@ -159,7 +157,7 @@ internal class ActionNodeGroup : NodeGroup {
 
             val deleteButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = DeleteIconButton(),
                     level = level.toFloat(),
@@ -173,7 +171,7 @@ internal class ActionNodeGroup : NodeGroup {
 
             val body = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = ActionNodeBody(),
                     level = level.toFloat(),
@@ -187,7 +185,7 @@ internal class ActionNodeGroup : NodeGroup {
 
             val addRightButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = ActionNodeAddRightIconButton(),
                     level = level.toFloat(),
@@ -200,7 +198,7 @@ internal class ActionNodeGroup : NodeGroup {
 
             val addRightButtonMarginEnd = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = Space(),
                     level = level.toFloat(),
@@ -213,7 +211,7 @@ internal class ActionNodeGroup : NodeGroup {
 
             val showErrorMessageButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = ShowErrorMessageButton(),
                     level = level.toFloat(),
@@ -226,7 +224,7 @@ internal class ActionNodeGroup : NodeGroup {
 
             val errorMessage = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = ErrorMessage(),
                     level = level.toFloat(),

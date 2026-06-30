@@ -85,7 +85,7 @@ internal class RuleTree(
             val node = this[i++]
             if (node.type is RuleTreeNodeType.EndBranchNode) continue
 
-            val key = node.domainId
+            val key = node.id
             var list = map.get(key)
             if (list == null) {
                 list = ObjectArrayList<RuleTreeNode>()

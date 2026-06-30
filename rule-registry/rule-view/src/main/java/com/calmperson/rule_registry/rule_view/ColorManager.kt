@@ -24,7 +24,7 @@ internal class ColorManager(context: Context) {
     val onTertiary = context.getColorFromAttr(R.attr.colorOnTertiary)
     val onError = context.getColorFromAttr(R.attr.colorOnErrorContainer)
 
-    fun getBackgroundColor(type: RuleTreeNodeType, seed: Long): Int = when (type) {
+    fun getBackgroundColor(type: RuleTreeNodeType, seed: Int): Int = when (type) {
         is RootBody -> primary
         is ShowErrorMessageButton -> error
         is IconButtonNode -> primary
@@ -50,10 +50,10 @@ internal class ColorManager(context: Context) {
 
     private val hsl = FloatArray(3)
     private val contrastSteps = floatArrayOf(0f, 30f, 60f, 90f, 120f)
-    private fun generateUuIdShadedPalette(baseColor: Int, seed: Long): Int {
+    private fun generateUuIdShadedPalette(baseColor: Int, seed: Int): Int {
         ColorUtils.colorToHSL(baseColor, hsl)
 
-        val step = contrastSteps[Math.floorMod(seed, contrastSteps.size.toLong()).toInt()]
+        val step = contrastSteps[Math.floorMod(seed, contrastSteps.size)]
         hsl[0] = (hsl[0] + step) % 360f
         return ColorUtils.HSLToColor(hsl)
     }

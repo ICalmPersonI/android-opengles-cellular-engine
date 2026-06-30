@@ -18,7 +18,7 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.N
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
 import it.unimi.dsi.fastutil.floats.FloatArrayList
 
-internal class RuleViewRenderer(
+internal class Renderer(
     private val colorMask: RuleTreeColorMask,
     private val colorManager: ColorManager,
     private val stringCache: StringResCache,

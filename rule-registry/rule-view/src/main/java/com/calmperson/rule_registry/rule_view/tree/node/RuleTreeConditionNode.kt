@@ -6,7 +6,7 @@ import com.calmperson.rule_registry.rule_view.tree.node.group.LazyRef
 import it.unimi.dsi.fastutil.objects.ObjectList
 
 internal class RuleTreeConditionNode(
-    domainId: Long,
+    id: Long,
     index: Int,
     type: RuleTreeNodeType,
 
@@ -51,7 +51,8 @@ internal class RuleTreeConditionNode(
     val thenBranchRootNodeIndex: LazyRef<Int>,
     val elseBranchRootNodeIndex: LazyRef<Int>
 ) : RuleTreeNode(
-    domainId = domainId,
+    id = id,
+
     index = index,
     type = type,
 
@@ -165,7 +166,8 @@ internal class RuleTreeConditionNode(
 
 
     override fun copy(): RuleTreeConditionNode = RuleTreeConditionNode(
-        domainId = domainId,
+        id = id,
+
         index = index,
         type = type,
 

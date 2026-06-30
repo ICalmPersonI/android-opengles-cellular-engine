@@ -41,8 +41,8 @@ internal object RuleParser {
     }
 
     private fun createRoot(groups: Long2ObjectOpenHashMap<NodeGroup>) {
-        val group = RootNodeGroup.assemble(
-            domainId = ROOT_DOMAIN_ID,
+        val group = RootNodeGroup.create(
+            id = ROOT_DOMAIN_ID,
             textResId = R.string.begin_root
         )
 
@@ -56,18 +56,18 @@ internal object RuleParser {
 
     private fun RuleNodeView?.parse(groups: Long2ObjectOpenHashMap<NodeGroup>) {
         if (this == null) {
-            buffer.add(RuleTreeEndNode(domainId = END_NODE_DOMAIN_ID, index = buffer.size))
+            buffer.add(RuleTreeEndNode(id = END_NODE_DOMAIN_ID, index = buffer.size))
             return
         }
 
-        val domainId = id
+        val nodeId = RuleTreeNode.packNodeId(id, version)
         val isValid = validation is ValidationResult.Ok
 
         when (val type = this.type) {
 
             is Initialization -> {
                 val group = ActionNodeGroup.create(
-                    domainId = domainId,
+                    id = nodeId,
                     textResId = when (type) {
                         is WithSelf -> R.string.op_with_self
                         is CountNeighbors -> R.string.op_count_neighbors
@@ -85,12 +85,12 @@ internal object RuleParser {
                 group.nodes.createAll(level, groupList)
                 left.parse(groups)
 
-                groups.put(domainId, ActionNodeGroup(groupList))
+                groups.put(nodeId, ActionNodeGroup(groupList))
             }
 
             is Action -> {
                 val group = ActionNodeGroup.create(
-                    domainId = domainId,
+                    id = nodeId,
                     textResId = when (type) {
                         is PlusSelf -> R.string.op_plus_self
                         is Returns -> R.string.op_returns
@@ -121,12 +121,12 @@ internal object RuleParser {
                 group.nodes.createAll(level, groupList)
                 left.parse(groups)
 
-                groups.put(domainId, ActionNodeGroup(groupList))
+                groups.put(nodeId, ActionNodeGroup(groupList))
             }
 
             is Condition -> {
-                val group = ConditionNodeGroup.assemble(
-                    domainId = domainId,
+                val group = ConditionNodeGroup.create(
+                    id = nodeId,
                     conditionResId = when(type) {
                         is Equals -> R.string.cond_equals
                         is IsIn -> R.string.cond_is_in
@@ -149,7 +149,7 @@ internal object RuleParser {
                 group.`else`.createAll(++level, groupList)
                 right.parse(groups)
 
-                groups.put(domainId, ConditionNodeGroup(groupList))
+                groups.put(nodeId, ConditionNodeGroup(groupList))
             }
 
         }

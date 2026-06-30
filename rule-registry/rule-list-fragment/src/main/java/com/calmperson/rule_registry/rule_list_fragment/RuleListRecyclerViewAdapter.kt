@@ -6,16 +6,17 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.calmperson.resources.TwoLineListItem
+import java.util.UUID
 
 class RuleListRecyclerViewAdapter(
-    private val onItemClick: (ruleId: Long) -> Unit
+    private val onItemClick: (ruleId: UUID) -> Unit
 ) : ListAdapter<RuleListItem, RuleListRecyclerViewAdapter.VH>(diff) {
 
     class VH(
         private val view: TwoLineListItem
     ) : RecyclerView.ViewHolder(view) {
 
-        fun bind(item: RuleListItem, onItemClick: (ruleId: Long) -> Unit) = with(view) {
+        fun bind(item: RuleListItem, onItemClick: (ruleId: UUID) -> Unit) = with(view) {
             setOnClickListener { onItemClick.invoke(item.id) }
             settwoLineListItem_title(item.name)
             setTwoLineListItem_content(item.id.toString())

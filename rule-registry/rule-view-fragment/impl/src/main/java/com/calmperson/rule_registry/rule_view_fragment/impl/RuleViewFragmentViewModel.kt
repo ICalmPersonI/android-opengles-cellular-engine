@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -61,7 +62,7 @@ class RuleViewFragmentViewModel @Inject constructor(
     }
 
 
-    fun setRule(ruleId: Long) {
+    fun setRule(ruleId: UUID) {
         val rule = ruleManager.get(ruleId) ?: throw IllegalStateException()
         ruleAssembler.set(rule)
         snapshotHolder.clear()
@@ -73,32 +74,32 @@ class RuleViewFragmentViewModel @Inject constructor(
         commitChanges()
     }
 
-    fun insertFront(targetId: Long, type: RuleNodeType, value: List<UByte>) {
+    fun insertFront(targetId: Int, type: RuleNodeType, value: List<UByte>) {
         ruleAssembler.insertFront(targetId, type, value, true)
         commitChanges()
     }
 
-    fun insertLeft(targetId: Long, type: RuleNodeType, value: List<UByte>) {
+    fun insertLeft(targetId: Int, type: RuleNodeType, value: List<UByte>) {
         ruleAssembler.insertLeft(targetId, type, value, true)
         commitChanges()
     }
 
-    fun insertRight(targetId: Long, type: RuleNodeType, value: List<UByte>) {
+    fun insertRight(targetId: Int, type: RuleNodeType, value: List<UByte>) {
         ruleAssembler.insertRight(targetId, type, value, true)
         commitChanges()
     }
 
-    fun replaceWith(targetId: Long, type: RuleNodeType, value: List<UByte>) {
+    fun replaceWith(targetId: Int, type: RuleNodeType, value: List<UByte>) {
         ruleAssembler.replace(targetId, type, value, true)
         commitChanges()
     }
 
-    fun remove(targetId: Long) {
+    fun remove(targetId: Int) {
         ruleAssembler.remove(targetId, true)
         commitChanges()
     }
 
-    fun swapBranches(targetId: Long) {
+    fun swapBranches(targetId: Int) {
         ruleAssembler.swapBranches(targetId)
         commitChanges()
     }

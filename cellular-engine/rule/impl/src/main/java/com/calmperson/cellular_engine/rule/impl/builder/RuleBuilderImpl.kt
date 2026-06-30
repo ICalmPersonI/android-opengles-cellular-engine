@@ -4,7 +4,6 @@ import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleBuilder
 import com.calmperson.cellular_engine.rule.api.RuleNodeView
 import com.calmperson.cellular_engine.rule.api.ValidationResult
-import com.calmperson.cellular_engine.rule.impl.LongIdGenerator
 import com.calmperson.cellular_engine.rule.impl.RuleNode
 import com.calmperson.cellular_engine.rule.impl.RuleImpl
 import com.calmperson.cellular_engine.rule.impl.RuleNode.And
@@ -20,6 +19,7 @@ import com.calmperson.cellular_engine.rule.impl.RuleNode.Shr
 import com.calmperson.cellular_engine.rule.impl.RuleNode.SumNeighbors
 import com.calmperson.cellular_engine.rule.impl.RuleNode.WithSelf
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Xor
+import java.util.UUID
 
 internal class RuleBuilderImpl : RuleBuilder {
 
@@ -84,7 +84,7 @@ internal class RuleBuilderImpl : RuleBuilder {
     }
 
     override fun build(name: String): Rule = RuleImpl(
-        id = LongIdGenerator.nextId(),
+        id = UUID.randomUUID(),
         name = name,
         isValid = true,
         view = root.toView(),
@@ -96,6 +96,7 @@ internal class RuleBuilderImpl : RuleBuilder {
 
         return RuleNodeView(
             id = id,
+            version = 0,
             type = type,
             data = when (this) {
                 is CountNeighbors -> ""

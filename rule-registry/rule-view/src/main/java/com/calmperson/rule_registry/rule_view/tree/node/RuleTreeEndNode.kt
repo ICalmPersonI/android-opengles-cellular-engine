@@ -1,10 +1,11 @@
 package com.calmperson.rule_registry.rule_view.tree.node
 
 internal class RuleTreeEndNode(
-    domainId: Long,
+    id: Long,
     index: Int,
 ) : RuleTreeNode(
-    domainId = domainId,
+    id = id,
+
     index = index,
     type = RuleTreeNodeType.EndBranchNode(),
 
@@ -44,7 +45,7 @@ internal class RuleTreeEndNode(
     rippleProgress = 0f
 ) {
     override fun copy(): RuleTreeEndNode = RuleTreeEndNode(
-        domainId = domainId,
+        id = id,
         index = index
     )
 }

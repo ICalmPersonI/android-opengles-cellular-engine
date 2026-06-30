@@ -11,8 +11,10 @@ import it.unimi.dsi.fastutil.objects.ObjectList
 internal class RootNodeGroup : NodeGroup {
 
     override val nodes: ObjectList<RuleTreeNode>
+    override val body: RuleTreeNode
+    override val errorMessage: RuleTreeNode? = null
+    override val showErrorMessageButton: RuleTreeNode? = null
 
-    val body: RuleTreeNode
     val addRightButton: RuleTreeNode
     val addRightButtonMarginEnd: RuleTreeNode
 
@@ -51,14 +53,15 @@ internal class RootNodeGroup : NodeGroup {
             val nodes: List<RuleTreeNodeFactory>
         )
 
-        fun assemble(
-            domainId: Long,
+        fun create(
+            id: Long,
+            
             @StringRes textResId: Int,
             textArgs: Any? = null
         ): CreationResult {
             val body = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = RootBody(),
                     level = level.toFloat(),
@@ -73,7 +76,7 @@ internal class RootNodeGroup : NodeGroup {
 
             val addRightButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = RootAddRightIconButton(),
                     level = level.toFloat(),
@@ -87,7 +90,7 @@ internal class RootNodeGroup : NodeGroup {
 
             val addRightButtonMarginEnd = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
-                    domainId = domainId,
+                    id = id,
                     index = index,
                     type = Space(),
                     level = level.toFloat(),

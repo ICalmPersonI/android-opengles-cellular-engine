@@ -1,10 +1,11 @@
 package com.calmperson.cellular_engine.rule.impl
 
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
-import com.calmperson.cellular_engine.rule.impl.LongIdGenerator.nextId
+import com.calmperson.cellular_engine.rule.impl.RuleNodeIdGenerator.nextId
 
 internal sealed class RuleNode(
-    val id: Long = nextId(),
+    val id: Int = nextId(),
+    var version: Int = 0,
     val template: String,
     val type: RuleNodeType,
     var left: RuleNode? = null,
@@ -12,12 +13,14 @@ internal sealed class RuleNode(
 ) {
 
     sealed class Initialization(
-        id: Long,
+        id: Int,
+        version: Int = 0,
         template: String,
         type: RuleNodeType,
         next: RuleNode? = null
     ) : RuleNode(
         id = id,
+        version = version,
         template = template,
         type = type,
         left = next
@@ -28,12 +31,14 @@ internal sealed class RuleNode(
     }
 
     sealed class Action(
-        id: Long,
+        id: Int,
+        version: Int = 0,
         template: String,
         type: RuleNodeType,
         next: RuleNode? = null
     ) : RuleNode(
         id = id,
+        version = version,
         template = template,
         type = type,
         left = next
@@ -44,13 +49,15 @@ internal sealed class RuleNode(
     }
 
     sealed class Condition(
-        id: Long,
+        id: Int,
+        version: Int = 0,
         condition: String,
         type: RuleNodeType,
         thenBranch: RuleNode? = null,
         elseBranch: RuleNode? = null,
     ) : RuleNode(
         id = id,
+        version = version,
         template = "if ($condition) { %s } else { %s }",
         type = type,
         left = thenBranch,
@@ -66,17 +73,19 @@ internal sealed class RuleNode(
             set(value) { right = value }
     }
 
-    class WithSelf(id: Long = nextId()) : Initialization(id = id, template = "result = self;", type = RuleNodeType.WithSelf())
-    class CountNeighbors(id: Long = nextId()) : Initialization(id = id, template = "result = (nw & 1u) + (n & 1u) + (ne & 1u) + (w & 1u) + (e & 1u) + (sw & 1u) + (s & 1u) + (se & 1u);", type = RuleNodeType.CountNeighbors())
-    class SumNeighbors(id: Long = nextId()) : Initialization(id = id, template = "result = nw + n + ne + w + e + sw + s + se;", type = RuleNodeType.SumNeighbors())
+    class WithSelf(id: Int = nextId(), version: Int = 0) : Initialization(id = id, version = version, template = "result = self;", type = RuleNodeType.WithSelf())
+    class CountNeighbors(id: Int = nextId(), version: Int = 0) : Initialization(id = id, version = version, template = "result = (nw & 1u) + (n & 1u) + (ne & 1u) + (w & 1u) + (e & 1u) + (sw & 1u) + (s & 1u) + (se & 1u);", type = RuleNodeType.CountNeighbors())
+    class SumNeighbors(id: Int = nextId(), version: Int = 0) : Initialization(id = id, version = version, template = "result = nw + n + ne + w + e + sw + s + se;", type = RuleNodeType.SumNeighbors())
 
     class IsIn(
-        id: Long = nextId(),
+        id: Int = nextId(),
+        version: Int = 0,
         val args: List<UByte>,
         thenBranch: RuleNode? = null,
         elseBranch: RuleNode? = null
     ) : Condition(
         id = id,
+        version = version,
         condition = buildCondition(args),
         type = RuleNodeType.IsIn(),
         thenBranch = thenBranch,
@@ -94,43 +103,45 @@ internal sealed class RuleNode(
         }
     }
     class Equals(
-        id: Long = nextId(),
+        id: Int = nextId(),
+        version: Int = 0,
         val arg: UByte,
         thenBranch: RuleNode? = null,
         elseBranch: RuleNode? = null
     ) : Condition(
         id = id,
+        version = version,
         condition = "result == ${arg}u",
         type = RuleNodeType.Equals(),
         thenBranch = thenBranch,
         elseBranch = elseBranch
     )
 
-    class Returns(id: Long = nextId(), val arg: UByte) : Action(id = id, template = "result = ${arg}u;", type = RuleNodeType.Returns())
-    class PlusSelf(id: Long = nextId()) : Action(id = id, template = "result += self & 1u;", type = RuleNodeType.PlusSelf())
-    class Shl(id: Long = nextId(), val arg: UByte) : Action(id = id, template = "result <<= ${arg}u;", type = RuleNodeType.Shl())
-    class Shr(id: Long = nextId(), val arg: UByte) : Action(id = id, template = "result >>= ${arg}u;", type = RuleNodeType.Shr())
-    class And(id: Long = nextId(), val arg: UByte): Action(id = id, template = "result &= ${arg}u;", type = RuleNodeType.And())
-    class Or(id: Long = nextId(), val arg: UByte) : Action(id = id, template = "result |= ${arg}u;", type = RuleNodeType.Or())
-    class Xor(id: Long = nextId(), val arg: UByte): Action(id = id, template = "result ^= ${arg}u;", type = RuleNodeType.Xor())
-    class Not(id: Long = nextId()): Action(id = id, template = "result ~= result;", type = RuleNodeType.Not())
+    class Returns(id: Int = nextId(), version: Int = 0, val arg: UByte) : Action(id = id, version = version, template = "result = ${arg}u;", type = RuleNodeType.Returns())
+    class PlusSelf(id: Int = nextId(), version: Int = 0) : Action(id = id, version = version, template = "result += self & 1u;", type = RuleNodeType.PlusSelf())
+    class Shl(id: Int = nextId(), version: Int = 0, val arg: UByte) : Action(id = id, version = version, template = "result <<= ${arg}u;", type = RuleNodeType.Shl())
+    class Shr(id: Int = nextId(), version: Int = 0, val arg: UByte) : Action(id = id, version = version, template = "result >>= ${arg}u;", type = RuleNodeType.Shr())
+    class And(id: Int = nextId(), version: Int = 0, val arg: UByte): Action(id = id, version = version, template = "result &= ${arg}u;", type = RuleNodeType.And())
+    class Or(id: Int = nextId(), version: Int = 0, val arg: UByte) : Action(id = id, version = version, template = "result |= ${arg}u;", type = RuleNodeType.Or())
+    class Xor(id: Int = nextId(), version: Int = 0, val arg: UByte): Action(id = id, version = version, template = "result ^= ${arg}u;", type = RuleNodeType.Xor())
+    class Not(id: Int = nextId(), version: Int = 0): Action(id = id, version = version, template = "result ~= result;", type = RuleNodeType.Not())
 
     internal companion object {
 
         fun RuleNode?.copy(): RuleNode? = when (this) {
-            is And -> And(id, arg)
-            is CountNeighbors -> CountNeighbors(id)
-            is Not -> Not(id)
-            is Or -> Or(id, arg)
-            is PlusSelf -> PlusSelf(id)
-            is Returns -> Returns(id, arg)
-            is Shl -> Shl(id, arg)
-            is Shr -> Shr(id, arg)
-            is SumNeighbors -> SumNeighbors(id)
-            is WithSelf -> WithSelf(id)
-            is Xor -> Xor(id, arg)
-            is Equals -> Equals(id, arg)
-            is IsIn -> IsIn(id, args)
+            is And -> And(id, version, arg)
+            is CountNeighbors -> CountNeighbors(id, version)
+            is Not -> Not(id, version)
+            is Or -> Or(id, version, arg)
+            is PlusSelf -> PlusSelf(id, version)
+            is Returns -> Returns(id, version, arg)
+            is Shl -> Shl(id, version, arg)
+            is Shr -> Shr(id, version, arg)
+            is SumNeighbors -> SumNeighbors(id, version)
+            is WithSelf -> WithSelf(id, version)
+            is Xor -> Xor(id, version, arg)
+            is Equals -> Equals(id, version, arg)
+            is IsIn -> IsIn(id, version, args)
             null -> null
         }
 

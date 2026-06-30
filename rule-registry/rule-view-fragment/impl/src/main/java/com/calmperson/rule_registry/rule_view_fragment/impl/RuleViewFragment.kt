@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import com.calmperson.resources.R
+import java.util.UUID
 
 @AndroidEntryPoint
 class RuleViewFragment : Fragment() {
@@ -41,7 +42,10 @@ class RuleViewFragment : Fragment() {
     ): View {
         _binding = RuleViewFragmentBinding.inflate(inflater, container, false)
 
-        arguments?.getLong(RULE_ID)?.let { id -> viewmodel.setRule(id) } ?: throw IllegalStateException()
+        arguments?.getString(RULE_ID)?.let { stringUUID ->
+            val uuid = UUID.fromString(stringUUID)
+            viewmodel.setRule(uuid)
+        } ?: throw IllegalStateException()
 
         binding.ruleView.setOnClickListener { event ->
             cancelLastToast()

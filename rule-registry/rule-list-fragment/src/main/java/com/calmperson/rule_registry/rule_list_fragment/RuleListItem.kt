@@ -1,7 +1,9 @@
 package com.calmperson.rule_registry.rule_list_fragment
 
+import java.util.UUID
+
 
 data class RuleListItem(
-    val id: Long,
+    val id: UUID,
     val name: String,
 )
