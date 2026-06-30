@@ -6,7 +6,7 @@ import kotlin.Float
 import kotlin.math.exp
 
 /**
- * @param id - contains the domain id first 32 bits and version least 32 bits
+ * @param id Contains the domain ID in the upper 32 bits and the version in the lower 32 bits.
  */
 internal open class RuleTreeNode(
     val id: Long,
