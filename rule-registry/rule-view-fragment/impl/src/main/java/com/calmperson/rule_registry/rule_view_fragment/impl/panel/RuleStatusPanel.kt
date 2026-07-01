@@ -5,17 +5,18 @@ import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.LayoutInflater
-import android.widget.FrameLayout
 import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
+import androidx.constraintlayout.widget.ConstraintLayout
 import com.calmperson.resources.R
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.setPadding
 import com.calmperson.rule_registry.rule_view_fragment.impl.RuleStatus
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.RuleStatusPanelBinding
 
 class RuleStatusPanel @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
-) : FrameLayout(context, attrs) {
+) : ConstraintLayout(context, attrs) {
 
     private val binding = RuleStatusPanelBinding.inflate(LayoutInflater.from(context), this)
 
@@ -27,6 +28,11 @@ class RuleStatusPanel @JvmOverloads constructor(
 
     private val secondary = context.getColorFromAttr(com.google.android.material.R.attr.colorSecondary)
     private val onSecondary = context.getColorFromAttr(com.google.android.material.R.attr.colorOnSecondary)
+
+    init {
+        val padding = resources.getDimensionPixelSize(R.dimen.spacing_2xs)
+        setPadding(padding)
+    }
 
     fun setState(status: RuleStatus) {
         val icon: Drawable
