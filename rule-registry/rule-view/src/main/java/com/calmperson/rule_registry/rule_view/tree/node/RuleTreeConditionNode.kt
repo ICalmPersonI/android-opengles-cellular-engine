@@ -9,99 +9,78 @@ internal class RuleTreeConditionNode(
     id: Long,
     index: Int,
     type: RuleTreeNodeType,
-
     level: Float,
 
-    @StringRes textResId: Int = NO_RES,
-    textArgs: Any?,
-    textWidth: Float = 0f,
-
-    @StringRes contentDescriptionResId: Int = NO_RES,
-    contentDescriptionArgs: Any?,
-
-    @DrawableRes drawableResId: Int = NO_RES,
+    @set:StringRes textResId: Int = NO_RES,
+    textArgs: Any? = null,
+    @set:StringRes contentDescriptionResId: Int = NO_RES,
+    contentDescriptionArgs: Any? = null,
+    @set:DrawableRes drawableResId: Int = NO_RES,
 
     hasBackgroundColor: Boolean = true,
-
+    isLeftRounded: Boolean = false,
+    isRightRounded: Boolean = false,
+    isVisible: Boolean = true,
     isValid: Boolean = true,
-    scaleInvalidHighlightWidth: Float = 0f,
-    scaleInvalidHighlightHeight: Float = 0f,
-
-    width: Float = 0f,
-    height: Float = 0f,
 
     x: Float = 0f,
     y: Float = 0f,
-
+    width: Float = 0f,
+    height: Float = 0f,
     padding: Float = 0f,
+    textWidth: Float = 0f,
 
     scaleWidth: Float = 1f,
     scaleHeight: Float = 1f,
     scaleLevel: Float = 1f,
-
+    invalidHighlightProgress: Float = 0f,
     alpha: Float = 1f,
-    isVisible: Boolean = true,
-
-    isPressed: Boolean = false,
-    rippleProgress: Float = 0f,
 
     isClickable: Boolean = true,
+    isPressed: Boolean = false,
     localPressedX: Float = 0f,
     localPressedY: Float = 0f,
-
-    isLeftRounded: Boolean = false,
-    isRightRounded: Boolean = false,
+    rippleProgress: Float = 0f,
 
     val prefixNodeIndex: LazyRef<Int>,
     val thenBranchRootNodeIndex: LazyRef<Int>,
     val elseBranchRootNodeIndex: LazyRef<Int>
 ) : RuleTreeNode(
     id = id,
-
     index = index,
     type = type,
-
     level = level,
 
     textResId = textResId,
     textArgs = textArgs,
-    textWidth = textWidth,
-
     contentDescriptionResId = contentDescriptionResId,
     contentDescriptionArgs = contentDescriptionArgs,
-
     drawableResId = drawableResId,
 
     hasBackgroundColor = hasBackgroundColor,
-
+    isLeftRounded = isLeftRounded,
+    isRightRounded = isRightRounded,
+    isVisible = isVisible,
     isValid = isValid,
-    scaleInvalidHighlightWidth = scaleInvalidHighlightWidth,
-    scaleInvalidHighlightHeight = scaleInvalidHighlightHeight,
-
-    width = width,
-    height = height,
 
     x = x,
     y = y,
-
+    width = width,
+    height = height,
     padding = padding,
+    textWidth = textWidth,
 
     scaleWidth = scaleWidth,
     scaleHeight = scaleHeight,
     scaleLevel = scaleLevel,
-
+    invalidHighlightProgress = invalidHighlightProgress,
     alpha = alpha,
-    isVisible = isVisible,
 
     isClickable = isClickable,
+    isPressed = isPressed,
     localPressedX = localPressedX,
     localPressedY = localPressedY,
-
-    isPressed = isPressed,
     rippleProgress = rippleProgress,
-
-    isLeftRounded = isLeftRounded,
-    isRightRounded = isRightRounded
 ) {
 
     private lateinit var _prefix: RuleTreeNode
@@ -177,8 +156,8 @@ internal class RuleTreeConditionNode(
     override fun invalidHighlightBounds(): Bounds {
         bounds.left = _prefix.x
         bounds.top = y
-        bounds.right = (_thenBranchRoot.x + _thenBranchRoot.width + _thenBranchRoot.padding + _thenBranchRoot.padding) * scaleInvalidHighlightWidth
-        bounds.bottom = (_elseBranchRoot.y + _elseBranchRoot.width + _elseBranchRoot.padding + _elseBranchRoot.padding) * scaleInvalidHighlightHeight
+        bounds.right = (_thenBranchRoot.x + _thenBranchRoot.width + _thenBranchRoot.padding + _thenBranchRoot.padding) * invalidHighlightProgress
+        bounds.bottom = _elseBranchRoot.y + _elseBranchRoot.height + _elseBranchRoot.padding + _elseBranchRoot.padding
 
         return bounds
     }
@@ -186,51 +165,40 @@ internal class RuleTreeConditionNode(
 
     override fun copy(): RuleTreeConditionNode = RuleTreeConditionNode(
         id = id,
-
         index = index,
         type = type,
-
         level = level,
 
         textResId = textResId,
         textArgs = textArgs,
-        textWidth = textWidth,
-
         contentDescriptionResId = contentDescriptionResId,
         contentDescriptionArgs = contentDescriptionArgs,
-
         drawableResId = drawableResId,
 
         hasBackgroundColor = hasBackgroundColor,
-
+        isLeftRounded = isLeftRounded,
+        isRightRounded = isRightRounded,
+        isVisible = isVisible,
         isValid = isValid,
-        scaleInvalidHighlightWidth = scaleInvalidHighlightWidth,
-        scaleInvalidHighlightHeight = scaleInvalidHighlightHeight,
-
-        width = width,
-        height = height,
 
         x = x,
         y = y,
-
+        width = width,
+        height = height,
         padding = padding,
+        textWidth = textWidth,
 
         scaleWidth = scaleWidth,
         scaleHeight = scaleHeight,
         scaleLevel = scaleLevel,
-
+        invalidHighlightProgress = invalidHighlightProgress,
         alpha = alpha,
-        isVisible = isVisible,
 
         isClickable = isClickable,
+        isPressed = isPressed,
         localPressedX = localPressedX,
         localPressedY = localPressedY,
-
-        isPressed = isPressed,
         rippleProgress = rippleProgress,
-
-        isLeftRounded = isLeftRounded,
-        isRightRounded = isRightRounded,
 
         prefixNodeIndex = prefixNodeIndex.copy(),
         thenBranchRootNodeIndex = thenBranchRootNodeIndex.copy(),

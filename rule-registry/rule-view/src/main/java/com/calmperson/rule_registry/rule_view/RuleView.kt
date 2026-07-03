@@ -25,9 +25,9 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
-import com.calmperson.animation_transition_manager.AnimationTransitionExecutor
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.*
+import com.calmperson.rule_registry.rule_view.animation_transition.AnimationTransitionManager
 import com.calmperson.rule_registry.rule_view.cache.DrawableResCache
 import com.calmperson.rule_registry.rule_view.cache.StringResCache
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
@@ -60,8 +60,7 @@ class RuleView @JvmOverloads constructor(
 
     private val accessibilityHelper = RuleViewAccessibilityHelper()
 
-    private val transitionExecutor = AnimationTransitionExecutor<RuleTree, RuleTreeNode>(this)
-    private val animationTransitionManager = AnimationTransitionManager(transitionExecutor)
+    private val animationTransitionManager = AnimationTransitionManager(this)
 
 
     private var treeVerticalGap: Float = DEFAULT_TREE_VERTICAL_GAP
@@ -232,7 +231,7 @@ class RuleView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
 
-        transitionExecutor.cancelAll()
+        animationTransitionManager.cancelAll()
     }
 
     private val treeBounds = RectF()
@@ -277,7 +276,7 @@ class RuleView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        val tree = transitionExecutor.snapshot ?: ruleTree
+        val tree = animationTransitionManager.snapshot ?: ruleTree
 
         treeRenderer.draw(
             canvas = canvas,
@@ -285,7 +284,7 @@ class RuleView @JvmOverloads constructor(
             verticalGap = treeVerticalGap
         )
 
-        if (transitionExecutor.snapshot == null) {
+        if (animationTransitionManager.snapshot == null) {
             accessibilityHelper.invalidateRoot()
         }
 

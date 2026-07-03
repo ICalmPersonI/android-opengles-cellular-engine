@@ -1,15 +1,21 @@
-package com.calmperson.rule_registry.rule_view
+package com.calmperson.rule_registry.rule_view.animation_transition
 
-import com.calmperson.animation_transition_manager.AnimationTransitionExecutor
-import com.calmperson.animation_transition_manager.buildTransition
+import com.calmperson.rule_registry.rule_view.RuleView
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 
-internal class AnimationTransitionManager(
-    private val transitionExecutor: AnimationTransitionExecutor<RuleTree, RuleTreeNode>
-) {
+internal class AnimationTransitionManager(view: RuleView) {
+
+    private val executor = AnimationTransitionExecutor(view)
+
+    val snapshot: RuleTree?
+        get() = executor.snapshot
+
+    fun cancelAll() {
+        executor.cancelAll()
+    }
 
     fun beginDataChangedTransition(old: RuleTree, new: RuleTree) {
         val diff = RuleTreeUtils.computeDiff(
@@ -36,62 +42,44 @@ internal class AnimationTransitionManager(
             val added = new.getNodesByDomainIds(diff.added)
             added.forEach { node -> node.scaleWidth = 0f }
 
+            val ranges1 = newUnchanged.zip(oldUnchanged).map { (new, old) -> old.scaleWidth to new.scaleWidth }
+            val ranges2 = newUnchanged.zip(oldUnchanged).map { (new, old) -> old.invalidHighlightProgress to new.invalidHighlightProgress }
+
+            newUnchanged.zip(oldUnchanged).forEach { (new, old) ->
+                new.scaleWidth = old.scaleWidth
+                new.invalidHighlightProgress = old.invalidHighlightProgress
+            }
+
             setSnapshot(new)
             parallel {
                 animate(
                     items = added.filter(RuleTreeNode::isVisible),
-                    range = { node -> node.scaleWidth to 1f },
+                    range = { _ -> 0f to 1f },
                     onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value }
                 )
 
                 animate(
                     items = newUnchanged,
-                    ranges = newUnchanged
-                        .zip(oldUnchanged)
-                        .map { (new, old) ->
-                            new.levelRatioFrom(old) to 1f
-                        },
+                    ranges = newUnchanged.zip(oldUnchanged).map { (new, old) -> new.levelRatioFrom(old) to 1f },
                     onUpdate = { node, value -> node.scaleLevel = value }
                 )
-            }
 
-            newUnchanged.zip(oldUnchanged).forEach { (new, old) ->
-                new.scaleHeight = old.scaleHeight
-                new.scaleWidth = old.scaleWidth
-                new.scaleInvalidHighlightHeight = old.scaleInvalidHighlightHeight
-                new.scaleInvalidHighlightWidth = old.scaleInvalidHighlightWidth
-            }
-
-            setSnapshot(new)
-            parallel {
                 animate(
-                    items = newUnchanged.filter { it.isVisible },
-                    range = { node -> node.scaleWidth to 1f },
+                    items = newUnchanged,
+                    ranges = ranges1,
                     onUpdate = { node, value -> node.scaleWidth = value },
                 )
 
                 animate(
-                    items = newUnchanged.filter { !it.isVisible },
-                    range = { node -> node.scaleWidth to 0f },
-                    onUpdate = { node, value -> node.scaleWidth = value },
-                )
-
-                animate(
-                    items = newUnchanged.filter { it.isValid },
-                    range = { node -> node.scaleInvalidHighlightWidth to 0f },
-                    onUpdate = { node, value -> node.scaleInvalidHighlightWidth = value },
-                )
-
-                animate(
-                    items = newUnchanged.filter { !it.isValid },
-                    range = { node -> node.scaleInvalidHighlightWidth to 1f },
-                    onUpdate = { node, value -> node.scaleInvalidHighlightWidth = value },
+                    items = newUnchanged,
+                    ranges = ranges2,
+                    onUpdate = { node, value -> node.invalidHighlightProgress = value },
                 )
             }
 
         }
 
-        transitionExecutor.execute(transition)
+        executor.execute(transition)
     }
 
     private val scaleWidth = ObjectArrayList<Pair<Float, Float>>()
@@ -125,9 +113,7 @@ internal class AnimationTransitionManager(
             }
         }
 
-        transitionExecutor.execute(
-            actions = transition,
-        )
+        executor.execute(transition)
     }
 
     private fun composeDiff(old: List<RuleTreeNode>, new: List<RuleTreeNode>, size: Int) {

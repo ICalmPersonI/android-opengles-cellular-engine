@@ -1,4 +1,4 @@
-package com.calmperson.animation_transition_manager
+package com.calmperson.rule_registry.rule_view.animation_transition
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
@@ -6,17 +6,20 @@ import android.animation.AnimatorSet
 import android.animation.ValueAnimator
 import android.view.View
 import androidx.core.animation.addListener
+import com.calmperson.rule_registry.rule_view.RuleView
+import com.calmperson.rule_registry.rule_view.tree.RuleTree
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 
-class AnimationTransitionExecutor<E, T>(private val view: View) {
+internal class AnimationTransitionExecutor(private val view: RuleView) {
 
     private var animatorSet: AnimatorSet? = null
 
-    private var _snapshot: E? = null
-    val snapshot: E?
+    private var _snapshot: RuleTree? = null
+    val snapshot: RuleTree?
         get() = _snapshot
 
     fun execute(
-        actions: List<Action<T, E>>,
+        actions: List<Action>,
         onStart: () -> Unit = { },
         onEnd: () -> Unit = { }
     ) {
@@ -98,7 +101,7 @@ class AnimationTransitionExecutor<E, T>(private val view: View) {
     }
 
 
-    private fun T.createAnimator(index: Int, anim: Animate<T>, view: View): Animator {
+    private fun RuleTreeNode.createAnimator(index: Int, anim: Animate, view: View): Animator {
         val node = this
         val (valueFrom, valueTo) = anim.range?.invoke(node)
             ?: anim.ranges?.get(index)
@@ -127,5 +130,4 @@ class AnimationTransitionExecutor<E, T>(private val view: View) {
             }
         }
     }
-
 }

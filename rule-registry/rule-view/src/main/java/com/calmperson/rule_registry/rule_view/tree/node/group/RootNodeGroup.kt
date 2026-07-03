@@ -16,30 +16,24 @@ internal class RootNodeGroup : NodeGroup {
     override val showErrorMessageButton: RuleTreeNode? = null
 
     val addRightButton: RuleTreeNode
-    val addRightButtonMarginEnd: RuleTreeNode
+    val marginEnd: RuleTreeNode
 
     constructor(nodes: ObjectList<RuleTreeNode>) {
         this.nodes = nodes
 
         this.body = nodes[0]
         this.addRightButton = nodes[1]
-        this.addRightButtonMarginEnd = nodes[2]
+        this.marginEnd = nodes[2]
     }
 
     override fun expand() {
-        addRightButton.isVisible = true
         addRightButton.scaleWidth = 1f
-
-        addRightButtonMarginEnd.isVisible = true
-        addRightButtonMarginEnd.scaleWidth = 1f
+        marginEnd.scaleWidth = 1f
     }
 
     override fun collapse() {
-        addRightButton.isVisible = false
         addRightButton.scaleWidth = 0f
-
-        addRightButtonMarginEnd.isVisible = false
-        addRightButtonMarginEnd.scaleWidth = 0f
+        marginEnd.scaleWidth = 0f
     }
 
     override fun showErrorMessage() { }

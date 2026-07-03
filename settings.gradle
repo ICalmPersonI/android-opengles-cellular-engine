@@ -29,9 +29,6 @@ rootProject.name = "CellularAutomaton"
 
 include ':app'
 include ':typography'
-include ':animation-transition-manager'
-
-
 
 
 include ':cellular-field:cellular-field-fragment'

@@ -15,7 +15,7 @@ internal class ConditionNodeGroup : NodeGroup {
     override val errorMessage: RuleTreeNode
     override val showErrorMessageButton: RuleTreeNode
 
-    val addLeftButtonMarginStart: RuleTreeNode
+    val marginStart: RuleTreeNode
     val addLeftButton: RuleTreeNode
 
     val editButton: RuleTreeNode
@@ -26,16 +26,16 @@ internal class ConditionNodeGroup : NodeGroup {
 
     val thenBranchRoot: RuleTreeNode
     val thenBranchAddRightButton: RuleTreeNode
-    val thenBranchAddRightButtonMarginEnd: RuleTreeNode
+    val thenBranchMarginEnd: RuleTreeNode
 
     val elseBranchRoot: RuleTreeNode
     val elseBranchAddRightButton: RuleTreeNode
-    val elseBranchAddRightButtonMarginEnd: RuleTreeNode
+    val elseBranchMarginEnd: RuleTreeNode
 
     constructor(nodes: ObjectList<RuleTreeNode>) {
         this.nodes = nodes
 
-        this.addLeftButtonMarginStart = nodes[0]
+        this.marginStart = nodes[0]
         this.addLeftButton = nodes[1]
         this.editButton = nodes[2]
         this.deleteButton = nodes[3]
@@ -46,91 +46,45 @@ internal class ConditionNodeGroup : NodeGroup {
         this.body = nodes[8]
         this.thenBranchRoot = nodes[9]
         this.thenBranchAddRightButton = nodes[10]
-        this.thenBranchAddRightButtonMarginEnd = nodes[11]
+        this.thenBranchMarginEnd = nodes[11]
         this.elseBranchRoot = nodes[12]
         this.elseBranchAddRightButton = nodes[13]
-        this.elseBranchAddRightButtonMarginEnd = nodes[14]
+        this.elseBranchMarginEnd = nodes[14]
     }
 
     override fun expand() {
-        addLeftButton.isVisible = true
         addLeftButton.scaleWidth = 1f
-
-        editButton.isVisible = true
         editButton.scaleWidth = 1f
-
-        deleteButton.isVisible = true
         deleteButton.scaleWidth = 1f
-
-        swapBranchesButton.isVisible = true
         swapBranchesButton.scaleWidth = 1f
-
-        thenBranchAddRightButton.isVisible = true
         thenBranchAddRightButton.scaleWidth = 1f
-
-        elseBranchAddRightButton.isVisible = true
         elseBranchAddRightButton.scaleWidth = 1f
-
-        showMargins()
+        marginStart.scaleWidth = 1f
+        thenBranchMarginEnd.scaleWidth = 1f
+        elseBranchMarginEnd.scaleWidth = 1f
     }
 
     override fun collapse() {
-        addLeftButton.isVisible = false
         addLeftButton.scaleWidth = 0f
-
-        editButton.isVisible = false
         editButton.scaleWidth = 0f
-
-        deleteButton.isVisible = false
         deleteButton.scaleWidth = 0f
-
-        swapBranchesButton.isVisible = false
         swapBranchesButton.scaleWidth = 0f
-
-        thenBranchAddRightButton.isVisible = false
         thenBranchAddRightButton.scaleWidth = 0f
-
-        elseBranchAddRightButton.isVisible = false
         elseBranchAddRightButton.scaleWidth = 0f
-
-        hideMargins()
+        marginStart.scaleWidth = 0f
+        thenBranchMarginEnd.scaleWidth = 0f
+        elseBranchMarginEnd.scaleWidth = 0f
     }
 
     override fun showErrorMessage() {
-        errorMessage.isVisible = true
         errorMessage.scaleWidth = 1f
     }
 
     override fun hideErrorMessage() {
-        errorMessage.isVisible = false
         errorMessage.scaleWidth = 0f
     }
 
     override fun copy(nodes: ObjectList<RuleTreeNode>): NodeGroup = ConditionNodeGroup(nodes)
-
-    private fun showMargins() {
-        addLeftButtonMarginStart.isVisible = true
-        addLeftButtonMarginStart.scaleWidth = 1f
-
-        thenBranchAddRightButtonMarginEnd.isVisible = true
-        thenBranchAddRightButtonMarginEnd.scaleWidth = 1f
-
-        elseBranchAddRightButtonMarginEnd.isVisible = true
-        elseBranchAddRightButtonMarginEnd.scaleWidth = 1f
-    }
-
-    private fun hideMargins() {
-        addLeftButtonMarginStart.isVisible = false
-        addLeftButtonMarginStart.scaleWidth = 0f
-
-        thenBranchAddRightButtonMarginEnd.isVisible = false
-        thenBranchAddRightButtonMarginEnd.scaleWidth = 0f
-
-        elseBranchAddRightButtonMarginEnd.isVisible = false
-        elseBranchAddRightButtonMarginEnd.scaleWidth = 0f
-    }
-
-
 
     class CreationResult(
         val then: List<RuleTreeNodeFactory>,
@@ -344,8 +298,7 @@ internal class ConditionNodeGroup : NodeGroup {
                     isValid = isValid,
                     contentDescriptionResId = conditionResId,
                     contentDescriptionArgs = conditionArgs,
-                    scaleInvalidHighlightWidth =  if (isValid) 0f else 1f,
-                    scaleInvalidHighlightHeight =  if (isValid) 0f else 1f,
+                    invalidHighlightProgress = if (isValid) 0f else 1f,
 
                     prefixNodeIndex = prefixIndex,
                     thenBranchRootNodeIndex = thenBranchRootIndex,

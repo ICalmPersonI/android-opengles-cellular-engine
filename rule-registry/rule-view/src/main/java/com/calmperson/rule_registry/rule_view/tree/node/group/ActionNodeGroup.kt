@@ -14,19 +14,19 @@ internal class ActionNodeGroup : NodeGroup {
     override val errorMessage: RuleTreeNode
     override val showErrorMessageButton: RuleTreeNode
 
-    val addLeftButtonMarginStart: RuleTreeNode
+    val marginStart: RuleTreeNode
     val addLeftButton: RuleTreeNode
 
     val editButton: RuleTreeNode
     val deleteButton: RuleTreeNode
 
     val addRightButton: RuleTreeNode
-    val addRightButtonMarginEnd: RuleTreeNode
+    val marginEnd: RuleTreeNode
 
     constructor(nodes: ObjectList<RuleTreeNode>) {
         this.nodes = nodes
 
-        this.addLeftButtonMarginStart = nodes[0]
+        this.marginStart = nodes[0]
         this.addLeftButton = nodes[1]
         this.editButton = nodes[2]
         this.deleteButton = nodes[3]
@@ -34,69 +34,36 @@ internal class ActionNodeGroup : NodeGroup {
         this.errorMessage = nodes[5]
         this.body = nodes[6]
         this.addRightButton = nodes[7]
-        this.addRightButtonMarginEnd = nodes[8]
+        this.marginEnd = nodes[8]
     }
 
     override fun expand() {
-        addLeftButton.isVisible = true
         addLeftButton.scaleWidth = 1f
-
-        editButton.isVisible = true
         editButton.scaleWidth = 1f
-
-        deleteButton.isVisible = true
         deleteButton.scaleWidth = 1f
-
-        addRightButton.isVisible = true
         addRightButton.scaleWidth = 1f
-
-        showMargins()
+        marginStart.scaleWidth = 1f
+        marginEnd.scaleWidth = 1f
     }
 
     override fun collapse() {
-        addLeftButton.isVisible = false
         addLeftButton.scaleWidth = 0f
-
-        editButton.isVisible = false
         editButton.scaleWidth = 0f
-
-        deleteButton.isVisible = false
         deleteButton.scaleWidth = 0f
-
-        addRightButton.isVisible = false
         addRightButton.scaleWidth = 0f
-
-        hideMargins()
+        marginStart.scaleWidth = 0f
+        marginEnd.scaleWidth = 0f
     }
 
     override fun showErrorMessage() {
-        errorMessage.isVisible = true
         errorMessage.scaleWidth = 1f
     }
 
     override fun hideErrorMessage() {
-        errorMessage.isVisible = false
         errorMessage.scaleWidth = 0f
     }
 
     override fun copy(nodes: ObjectList<RuleTreeNode>): NodeGroup = ActionNodeGroup(nodes)
-
-    private fun showMargins() {
-        addLeftButtonMarginStart.isVisible = true
-        addLeftButtonMarginStart.scaleWidth = 1f
-
-        addRightButtonMarginEnd.isVisible = true
-        addRightButtonMarginEnd.scaleWidth = 1f
-    }
-
-    private fun hideMargins() {
-        addLeftButtonMarginStart.isVisible = false
-        addLeftButtonMarginStart.scaleWidth = 0f
-
-        addRightButtonMarginEnd.isVisible = false
-        addRightButtonMarginEnd.scaleWidth = 0f
-    }
-
 
     companion object {
 
@@ -181,8 +148,8 @@ internal class ActionNodeGroup : NodeGroup {
                     isValid = isValid,
                     contentDescriptionResId = textResId,
                     contentDescriptionArgs = textArgs,
-                    scaleInvalidHighlightWidth =  if (isValid) 0f else 1f,
-                    scaleInvalidHighlightHeight =  if (isValid) 0f else 1f
+                    invalidHighlightProgress = if (isValid) 0f else 1f,
+                    //scaleInvalidHighlightHeight = if (isValid) 0f else 1f
                 )
             }
 

@@ -20,7 +20,7 @@ internal class InitializationNodeGroup : NodeGroup {
     val deleteButton: RuleTreeNode
 
     val addRightButton: RuleTreeNode
-    val addRightButtonMarginEnd: RuleTreeNode
+    val marginEnd: RuleTreeNode
 
     constructor(nodes: ObjectList<RuleTreeNode>) {
         this.nodes = nodes
@@ -32,63 +32,34 @@ internal class InitializationNodeGroup : NodeGroup {
         this.errorMessage = nodes[4]
         this.body = nodes[5]
         this.addRightButton = nodes[6]
-        this.addRightButtonMarginEnd = nodes[7]
+        this.marginEnd = nodes[7]
     }
 
     override fun expand() {
-        editButton.isVisible = true
         editButton.scaleWidth = 1f
-
-        deleteButton.isVisible = true
         deleteButton.scaleWidth = 1f
-
-        addRightButton.isVisible = true
         addRightButton.scaleWidth = 1f
-
-        showMargins()
+        marginStart.scaleWidth = 1f
+        marginEnd.scaleWidth = 1f
     }
 
     override fun collapse() {
-        editButton.isVisible = false
         editButton.scaleWidth = 0f
-
-        deleteButton.isVisible = false
         deleteButton.scaleWidth = 0f
-
-        addRightButton.isVisible = false
         addRightButton.scaleWidth = 0f
-
-        hideMargins()
+        marginStart.scaleWidth = 0f
+        marginEnd.scaleWidth = 0f
     }
 
     override fun showErrorMessage() {
-        errorMessage.isVisible = true
         errorMessage.scaleWidth = 1f
     }
 
     override fun hideErrorMessage() {
-        errorMessage.isVisible = false
         errorMessage.scaleWidth = 0f
     }
 
     override fun copy(nodes: ObjectList<RuleTreeNode>): NodeGroup = InitializationNodeGroup(nodes)
-
-    private fun showMargins() {
-        marginStart.isVisible = true
-        marginStart.scaleWidth = 1f
-
-        addRightButtonMarginEnd.isVisible = true
-        addRightButtonMarginEnd.scaleWidth = 1f
-    }
-
-    private fun hideMargins() {
-        marginStart.isVisible = false
-        marginStart.scaleWidth = 0f
-
-        addRightButtonMarginEnd.isVisible = false
-        addRightButtonMarginEnd.scaleWidth = 0f
-    }
-
 
     companion object {
 
@@ -159,8 +130,7 @@ internal class InitializationNodeGroup : NodeGroup {
                     isValid = isValid,
                     contentDescriptionResId = textResId,
                     contentDescriptionArgs = textArgs,
-                    scaleInvalidHighlightWidth =  if (isValid) 0f else 1f,
-                    scaleInvalidHighlightHeight =  if (isValid) 0f else 1f
+                    invalidHighlightProgress = if (isValid) 0f else 1f
                 )
             }
 

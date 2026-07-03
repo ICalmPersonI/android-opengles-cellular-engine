@@ -11,50 +11,39 @@ import kotlin.math.exp
 internal open class RuleTreeNode(
     val id: Long,
     val index: Int,
-
     val type: RuleTreeNodeType,
-
     val level: Float,
 
     @get:StringRes val textResId: Int = NO_RES,
     val textArgs: Any? = null,
-    var textWidth: Float = 0f,
-
     @get:StringRes val contentDescriptionResId: Int = NO_RES,
     val contentDescriptionArgs: Any? = null,
-
     @get:DrawableRes val drawableResId: Int = NO_RES,
 
     val hasBackgroundColor: Boolean = true,
-
+    val isLeftRounded: Boolean = false,
+    val isRightRounded: Boolean = false,
     val isValid: Boolean = true,
-    var scaleInvalidHighlightWidth: Float = 0f,
-    var scaleInvalidHighlightHeight: Float = 0f,
-
-    var width: Float = 0f,
-    var height: Float = 0f,
 
     var x: Float = 0f,
     var y: Float = 0f,
-
+    var width: Float = 0f,
+    var height: Float = 0f,
     var padding: Float = 0f,
+    var textWidth: Float = 0f,
 
     var scaleWidth: Float = 1f,
     var scaleHeight: Float = 1f,
     var scaleLevel: Float = 1f,
-
+    var invalidHighlightProgress: Float = 0f,
     var alpha: Float = 1f,
-    var isVisible: Boolean = true,
 
+    var isVisible: Boolean = true,
     var isClickable: Boolean = true,
+    var isPressed: Boolean = false,
     var localPressedX: Float = 0f,
     var localPressedY: Float = 0f,
-
-    var isPressed: Boolean = false,
     var rippleProgress: Float = 0f,
-
-    var isLeftRounded: Boolean = false,
-    var isRightRounded: Boolean = false
 ) {
 
     companion object {
@@ -95,11 +84,6 @@ internal open class RuleTreeNode(
     val targetHeight: Float
         get() = (height + padding + padding) * scaleHeight
 
-    val targetInvalidHighlightWidth: Float
-        get() = (width + padding + padding) * scaleInvalidHighlightWidth
-    val targetInvalidHighlightHeight: Float
-        get() = (height + padding + padding) * scaleInvalidHighlightHeight
-
     val scaledLevel: Float
         get() = level * scaleLevel
 
@@ -133,8 +117,8 @@ internal open class RuleTreeNode(
     open fun invalidHighlightBounds(): Bounds {
         bounds.left = x
         bounds.top = y
-        bounds.right = x + targetInvalidHighlightWidth
-        bounds.bottom = y + targetInvalidHighlightHeight
+        bounds.right = x + (width + padding + padding) * invalidHighlightProgress
+        bounds.bottom = y + height + padding + padding
 
         return bounds
     }
@@ -160,48 +144,38 @@ internal open class RuleTreeNode(
         id = id,
         index = index,
         type = type,
-
         level = level,
 
         textResId = textResId,
         textArgs = textArgs,
-        textWidth = textWidth,
-
         contentDescriptionResId = contentDescriptionResId,
         contentDescriptionArgs = contentDescriptionArgs,
-
         drawableResId = drawableResId,
 
         hasBackgroundColor = hasBackgroundColor,
-
+        isLeftRounded = isLeftRounded,
+        isRightRounded = isRightRounded,
         isValid = isValid,
-        scaleInvalidHighlightHeight = scaleInvalidHighlightHeight,
-        scaleInvalidHighlightWidth = scaleInvalidHighlightWidth,
-
-        width = width,
-        height = height,
 
         x = x,
         y = y,
-
+        width = width,
+        height = height,
         padding = padding,
+        textWidth = textWidth,
 
         scaleWidth = scaleWidth,
         scaleHeight = scaleHeight,
         scaleLevel = scaleLevel,
-
+        invalidHighlightProgress = invalidHighlightProgress,
         alpha = alpha,
-        isVisible = isVisible,
 
+        isVisible = isVisible,
         isClickable = isClickable,
+        isPressed = isPressed,
         localPressedX = localPressedX,
         localPressedY = localPressedY,
-
-        isPressed = isPressed,
-        rippleProgress = rippleProgress,
-
-        isLeftRounded = isLeftRounded,
-        isRightRounded = isRightRounded
+        rippleProgress = rippleProgress
     )
 
 }
