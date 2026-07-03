@@ -68,6 +68,7 @@ internal class RootNodeGroup : NodeGroup {
                     isClickable = true,
                     textResId = textResId,
                     textArgs = textArgs,
+                    isValid = true,
                     contentDescriptionResId = textResId,
                     contentDescriptionArgs = textArgs,
                     hasBackgroundColor = true
@@ -84,7 +85,8 @@ internal class RootNodeGroup : NodeGroup {
                     scaleWidth = 0f,
                     contentDescriptionResId = R.string.node_add_right,
                     drawableResId = R.drawable.plus,
-                    hasBackgroundColor = true
+                    hasBackgroundColor = true,
+                    isRightRounded = true
                 )
             }
 

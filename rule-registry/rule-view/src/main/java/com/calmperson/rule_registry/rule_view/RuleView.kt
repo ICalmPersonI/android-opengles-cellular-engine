@@ -116,9 +116,10 @@ class RuleView @JvmOverloads constructor(
         isFocusable = false
         isSoundEffectsEnabled = true
 
-        attrs?.let {
-            val typedArray =
-                context.obtainStyledAttributes(it, R.styleable.RuleView, defStyleAttr, 0)
+        attrs?.let { set ->
+            val typedArray = context.obtainStyledAttributes(
+                set, R.styleable.RuleView, defStyleAttr, 0
+            )
 
             try {
                 treeVerticalGap = typedArray.getDimension(
@@ -185,15 +186,10 @@ class RuleView @JvmOverloads constructor(
 
         displayedErrorNodeId?.let { id ->
             new.groups[id]?.takeIf { !it.body.isValid }?.showErrorMessage()
-
-            // Set error messages' scaleWidth to 0 to enable a smooth appearance animation.
-            newCopy.groups[id]?.takeIf { !it.body.isValid }?.apply {
-                this.errorMessage?.isVisible = true
-                this.errorMessage?.scaleWidth = 0f
-            }
+            newCopy.groups[id]?.takeIf { !it.body.isValid }?.showErrorMessage()
         }
 
-        animationTransitionManager.beginDataChange(oldCopy, newCopy)
+        animationTransitionManager.beginDataChangedTransition(oldCopy, newCopy)
 
         ruleTree = new
 
@@ -414,20 +410,17 @@ class RuleView @JvmOverloads constructor(
     private fun showRipple(node: RuleTreeNode) {
         val tree = ruleTree
 
-        val old = tree.copy()
+        animationTransitionManager.beginTransition(tree) {
+            ruleTree.nodes
+                .filter(RuleTreeNode::isPressed)
+                .forEach { node ->
+                    node.isPressed = false
+                    node.rippleProgress = 0f
+                }
 
-        ruleTree.nodes
-            .filter(RuleTreeNode::isPressed)
-            .forEach { node ->
-                node.isPressed = false
-                node.rippleProgress = 0f
-            }
-
-        node.isPressed = true
-        node.rippleProgress = 1f
-
-        val new = tree.copy()
-        animationTransitionManager.beginStateChange(old, new, old.nodes.size)
+            node.isPressed = true
+            node.rippleProgress = 1f
+        }
 
         invalidate()
     }
@@ -436,17 +429,14 @@ class RuleView @JvmOverloads constructor(
     private fun resetAllRipples() {
         val tree = ruleTree
 
-        val old = tree.copy()
-
-        ruleTree.nodes
-            .filter(RuleTreeNode::isPressed)
-            .forEach { node ->
-                node.isPressed = false
-                node.rippleProgress = 0f
-            }
-
-        val new = tree.copy()
-        animationTransitionManager.beginStateChange(old, new, old.nodes.size)
+        animationTransitionManager.beginTransition(tree) {
+            ruleTree.nodes
+                .filter(RuleTreeNode::isPressed)
+                .forEach { node ->
+                    node.isPressed = false
+                    node.rippleProgress = 0f
+                }
+        }
 
         invalidate()
     }
@@ -454,22 +444,18 @@ class RuleView @JvmOverloads constructor(
     private fun expandNodeGroup(domainId: Long) {
         val tree = ruleTree
 
-        val old = tree.copy()
+        animationTransitionManager.beginTransition(tree) {
+            collapseAllNodes()
 
-        collapseAllNodes()
-
-        val group = tree.groups.getValue(domainId)
-        if (domainId == expandedNodeId) {
-            group.collapse()
-            expandedNodeId = null
-        } else {
-            group.expand()
-            expandedNodeId = domainId
+            val group = tree.groups.getValue(domainId)
+            if (domainId == expandedNodeId) {
+                group.collapse()
+                expandedNodeId = null
+            } else {
+                group.expand()
+                expandedNodeId = domainId
+            }
         }
-
-        val new = tree.copy()
-
-        animationTransitionManager.beginStateChange(old, new, old.nodes.size)
 
         invalidate()
     }
@@ -486,22 +472,19 @@ class RuleView @JvmOverloads constructor(
 
     private fun showErrorMessage(domainId: Long) {
         val tree = ruleTree
-        val old = tree.copy()
 
-        hideAllErrorMessages()
+        animationTransitionManager.beginTransition(tree) {
+            hideAllErrorMessages()
 
-        val group = tree.groups.getValue(domainId)
-        if (domainId == displayedErrorNodeId) {
-            group.hideErrorMessage()
-            displayedErrorNodeId = null
-        } else {
-            group.showErrorMessage()
-            displayedErrorNodeId = domainId
+            val group = tree.groups.getValue(domainId)
+            if (domainId == displayedErrorNodeId) {
+                group.hideErrorMessage()
+                displayedErrorNodeId = null
+            } else {
+                group.showErrorMessage()
+                displayedErrorNodeId = domainId
+            }
         }
-
-        val new = tree.copy()
-        animationTransitionManager.beginStateChange(old, new, old.nodes.size)
-
 
         invalidate()
     }
@@ -541,7 +524,7 @@ class RuleView @JvmOverloads constructor(
             var i = 0
             while (i < nodes.size) {
                 val node = nodes[i++]
-                if (!node.isVisible || !node.isClickable) continue
+                if (!node.isClickable || node.targetHeight == 0f || node.targetWidth == 0f) continue
                 if (node.bounds().width == 0f || node.bounds().height == 0f) continue
                 ids.add(node.index)
             }

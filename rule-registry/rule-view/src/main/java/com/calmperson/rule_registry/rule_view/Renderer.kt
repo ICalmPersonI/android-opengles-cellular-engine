@@ -79,7 +79,7 @@ internal class Renderer(
         while (i < size) {
             val node = nodes[i++]
 
-            if (!node.isVisible) continue
+            if (node.targetHeight == 0f || node.targetWidth == 0f) continue
 
             val onBackgroundColor = colorManager.getOnBackgroundColor(node.type)
 

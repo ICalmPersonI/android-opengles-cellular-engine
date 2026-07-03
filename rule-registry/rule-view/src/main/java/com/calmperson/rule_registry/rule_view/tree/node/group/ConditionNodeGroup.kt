@@ -175,7 +175,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     scaleWidth = 0f,
                     contentDescriptionResId = R.string.node_add_left,
                     drawableResId = R.drawable.plus,
-                    hasBackgroundColor = true
+                    hasBackgroundColor = true,
+                    isLeftRounded = true
                 )
             }
 
@@ -267,7 +268,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     scaleWidth = 0f,
                     contentDescriptionResId = R.string.node_add_right,
                     drawableResId = R.drawable.plus,
-                    hasBackgroundColor = true
+                    hasBackgroundColor = true,
+                    isRightRounded = true
                 )
             }
 
@@ -311,7 +313,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     scaleWidth = 0f,
                     contentDescriptionResId = R.string.node_add_right,
                     drawableResId = R.drawable.plus,
-                    hasBackgroundColor = true
+                    hasBackgroundColor = true,
+                    isRightRounded = true
                 )
             }
 
@@ -341,6 +344,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     isValid = isValid,
                     contentDescriptionResId = conditionResId,
                     contentDescriptionArgs = conditionArgs,
+                    scaleInvalidHighlightWidth =  if (isValid) 0f else 1f,
+                    scaleInvalidHighlightHeight =  if (isValid) 0f else 1f,
 
                     prefixNodeIndex = prefixIndex,
                     thenBranchRootNodeIndex = thenBranchRootIndex,
@@ -355,7 +360,7 @@ internal class ConditionNodeGroup : NodeGroup {
                     type = ShowErrorMessageButton(),
                     level = level.toFloat(),
                     isVisible = !isValid,
-                    scaleWidth = 1f,
+                    scaleWidth = if (isValid) 0f else 1f,
                     contentDescriptionResId = R.string.show_error_message,
                     drawableResId = R.drawable.alert
                 )

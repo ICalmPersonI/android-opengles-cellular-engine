@@ -138,6 +138,7 @@ internal class ActionNodeGroup : NodeGroup {
                     scaleWidth = 0f,
                     contentDescriptionResId = R.string.node_add_left,
                     drawableResId = R.drawable.plus,
+                    isLeftRounded = true
                 )
             }
 
@@ -179,7 +180,9 @@ internal class ActionNodeGroup : NodeGroup {
                     textArgs = textArgs,
                     isValid = isValid,
                     contentDescriptionResId = textResId,
-                    contentDescriptionArgs = textArgs
+                    contentDescriptionArgs = textArgs,
+                    scaleInvalidHighlightWidth =  if (isValid) 0f else 1f,
+                    scaleInvalidHighlightHeight =  if (isValid) 0f else 1f
                 )
             }
 
@@ -192,7 +195,8 @@ internal class ActionNodeGroup : NodeGroup {
                     isVisible = false,
                     scaleWidth = 0f,
                     contentDescriptionResId = R.string.node_add_right,
-                    drawableResId = R.drawable.plus
+                    drawableResId = R.drawable.plus,
+                    isRightRounded = true
                 )
             }
 
@@ -216,7 +220,7 @@ internal class ActionNodeGroup : NodeGroup {
                     type = ShowErrorMessageButton(),
                     level = level.toFloat(),
                     isVisible = !isValid,
-                    scaleWidth = 1f,
+                    scaleWidth = if (isValid) 0f else 1f,
                     contentDescriptionResId = R.string.show_error_message,
                     drawableResId = R.drawable.alert
                 )

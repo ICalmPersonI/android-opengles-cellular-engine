@@ -19,7 +19,6 @@ import androidx.core.graphics.withMatrix
 import com.calmperson.rule_registry.rule_view.ColorManager
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.unpackDomainId
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import kotlin.math.max
 
 internal class RuleTreeColorMask(
@@ -103,7 +102,7 @@ internal class RuleTreeColorMask(
         while (i < size) {
             val node = nodes[i++]
 
-            if (!node.hasBackgroundColor || !node.isVisible) continue
+            if (!node.hasBackgroundColor || node.targetHeight == 0f || node.targetWidth == 0f) continue
 
             val backgroundSeed = node.unpackDomainId()
             val backgroundColor = colorManager.getBackgroundColor(node.type, backgroundSeed)
@@ -114,74 +113,63 @@ internal class RuleTreeColorMask(
                 bounds.right + 0.5f, bounds.bottom + 0.5f
             )
 
-            when (node.type) {
-                is IconNode -> {
-                    val r = node.scaledHeight / 2f
+            val r = node.targetHeight / 2f
+            path.rewind()
+            when {
+                node.isRightRounded -> {
+                    cornerRadii[2] = r; cornerRadii[3] = r; cornerRadii[4] = r; cornerRadii[5] = r
+                    cornerRadii[0] = 0f; cornerRadii[1] = 0f; cornerRadii[6] = 0f; cornerRadii[7] = 0f
+                }
 
-                    path.rewind()
-                    when (node.type) {
-                        is AddRightIconButton -> {
-                            cornerRadii[2] = r; cornerRadii[3] = r; cornerRadii[4] = r; cornerRadii[5] = r
-                            cornerRadii[0] = 0f; cornerRadii[1] = 0f; cornerRadii[6] = 0f; cornerRadii[7] = 0f
-                        }
-
-                        is AddLeftIconButton -> {
-                            cornerRadii[0] = r; cornerRadii[1] = r; cornerRadii[6] = r; cornerRadii[7] = r
-                            cornerRadii[2] = 0f; cornerRadii[3] = 0f; cornerRadii[4] = 0f; cornerRadii[5] = 0f
-                        }
-
-                        else -> {
-                            cornerRadii[0] = 0f; cornerRadii[1] = 0f; cornerRadii[2] = 0f; cornerRadii[3] = 0f
-                            cornerRadii[4] = 0f; cornerRadii[5] = 0f; cornerRadii[6] = 0f; cornerRadii[7] = 0f
-                        }
-                    }
-                    path.addRoundRect(rectF, cornerRadii, Path.Direction.CW)
-                    path.close()
-
-                    pathPaint.xfermode = disableBlendMode
-                    pathPaint.color = ColorUtils.setAlphaComponent(backgroundColor, node.getAlphaAsInt())
-                    canvas.drawPath(path, pathPaint)
-                    pathPaint.xfermode = null
-
-                    if (node.isPressed) {
-                        canvas.withClip(path) {
-                            node.drawRippleEffect()
-                        }
-                    }
-
+                node.isLeftRounded -> {
+                    cornerRadii[0] = r; cornerRadii[1] = r; cornerRadii[6] = r; cornerRadii[7] = r
+                    cornerRadii[2] = 0f; cornerRadii[3] = 0f; cornerRadii[4] = 0f; cornerRadii[5] = 0f
                 }
 
                 else -> {
-                    rectFPaint.xfermode = disableBlendMode
-                    rectFPaint.color = ColorUtils.setAlphaComponent(backgroundColor, node.getAlphaAsInt())
-                    canvas.drawRect(rectF, rectFPaint)
-                    rectFPaint.xfermode = null
-
-                    if (node.isPressed) {
-                        canvas.withClip(rectF) {
-                            node.drawRippleEffect()
-                        }
-                    }
-
-                    if (!node.isValid) {
-                        invalidNodeGradient.setBounds(
-                            bounds.left.toInt() - 1, bounds.top.toInt() - 1,
-                            bounds.right.toInt() + 1, bounds.bottom.toInt() + 1
-                        )
-                        invalidNodeGradient.draw(canvas)
-                    }
+                    cornerRadii[0] = 0f; cornerRadii[1] = 0f; cornerRadii[2] = 0f; cornerRadii[3] = 0f
+                    cornerRadii[4] = 0f; cornerRadii[5] = 0f; cornerRadii[6] = 0f; cornerRadii[7] = 0f
                 }
+            }
+            path.addRoundRect(rectF, cornerRadii, Path.Direction.CW)
+            path.close()
 
+            canvas.drawPath(backgroundColor, node.getAlphaAsInt())
+
+            if (node.scaleInvalidHighlightWidth > 0 && node.scaleInvalidHighlightHeight > 0) {
+                node.drawInvalidHighlight(canvas)
+            }
+
+            canvas.withClip(path) {
+                if (node.rippleProgress > 0f) {
+                    node.drawRippleEffect(canvas)
+                }
             }
 
         }
     }
 
-    private fun RuleTreeNode.drawRippleEffect() {
+    private fun Canvas.drawPath(backgroundColor: Int, alpha: Int) {
+        pathPaint.xfermode = disableBlendMode
+        pathPaint.color = ColorUtils.setAlphaComponent(backgroundColor, alpha)
+        this.drawPath(path, pathPaint)
+        pathPaint.xfermode = null
+    }
+
+    private fun RuleTreeNode.drawInvalidHighlight(canvas: Canvas) {
+        val bounds = invalidHighlightBounds()
+        invalidNodeGradient.setBounds(
+            bounds.left.toInt() - 1, bounds.top.toInt() - 1,
+            bounds.right.toInt() + 1, bounds.bottom.toInt() + 1
+        )
+        invalidNodeGradient.draw(canvas)
+    }
+
+    private fun RuleTreeNode.drawRippleEffect(canvas: Canvas) {
         rectFPaint.color = colorManager.rippleColor
 
         val radius = max(rectF.width(), rectF.height()) * rippleProgress
-        canvas?.drawCircle(
+        canvas.drawCircle(
             if (localPressedX != 0f) x + localPressedX else rectF.centerX(),
             if (localPressedX != 0f) y + localPressedY else rectF.centerY(),
             radius,

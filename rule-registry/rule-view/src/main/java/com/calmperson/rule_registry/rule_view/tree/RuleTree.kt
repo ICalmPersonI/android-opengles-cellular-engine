@@ -43,7 +43,7 @@ internal class RuleTree(
         var i = 0
         while (i < nodes.size) {
             val node = nodes[i++]
-            if (!node.isVisible || !node.isClickable) continue
+            if (!node.isClickable || node.targetHeight == 0f || node.targetWidth == 0f) continue
             if (RuleTreeUtils.isPointInPolygon(x, y, node.points())) return node
         }
         return null

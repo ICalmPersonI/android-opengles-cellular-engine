@@ -24,6 +24,8 @@ internal class RuleTreeConditionNode(
     hasBackgroundColor: Boolean = true,
 
     isValid: Boolean = true,
+    scaleInvalidHighlightWidth: Float = 0f,
+    scaleInvalidHighlightHeight: Float = 0f,
 
     width: Float = 0f,
     height: Float = 0f,
@@ -46,6 +48,9 @@ internal class RuleTreeConditionNode(
     isClickable: Boolean = true,
     localPressedX: Float = 0f,
     localPressedY: Float = 0f,
+
+    isLeftRounded: Boolean = false,
+    isRightRounded: Boolean = false,
 
     val prefixNodeIndex: LazyRef<Int>,
     val thenBranchRootNodeIndex: LazyRef<Int>,
@@ -70,6 +75,8 @@ internal class RuleTreeConditionNode(
     hasBackgroundColor = hasBackgroundColor,
 
     isValid = isValid,
+    scaleInvalidHighlightWidth = scaleInvalidHighlightWidth,
+    scaleInvalidHighlightHeight = scaleInvalidHighlightHeight,
 
     width = width,
     height = height,
@@ -91,7 +98,10 @@ internal class RuleTreeConditionNode(
     localPressedY = localPressedY,
 
     isPressed = isPressed,
-    rippleProgress = rippleProgress
+    rippleProgress = rippleProgress,
+
+    isLeftRounded = isLeftRounded,
+    isRightRounded = isRightRounded
 ) {
 
     private lateinit var _prefix: RuleTreeNode
@@ -118,36 +128,36 @@ internal class RuleTreeConditionNode(
         points[0] = _prefix.x
         points[1] = _prefix.y
 
-        points[2] = _thenBranchRoot.x + _thenBranchRoot.scaledWidth
+        points[2] = _thenBranchRoot.x + _thenBranchRoot.targetWidth
         points[3] = _thenBranchRoot.y
 
-        points[4] = _thenBranchRoot.x + _thenBranchRoot.scaledWidth
-        points[5] = _thenBranchRoot.y + _thenBranchRoot.scaledHeight
+        points[4] = _thenBranchRoot.x + _thenBranchRoot.targetWidth
+        points[5] = _thenBranchRoot.y + _thenBranchRoot.targetHeight
 
         points[6] = _thenBranchRoot.x
-        points[7] = _thenBranchRoot.y + _thenBranchRoot.scaledHeight
+        points[7] = _thenBranchRoot.y + _thenBranchRoot.targetHeight
 
         points[8] = _elseBranchRoot.x
         points[9] = _elseBranchRoot.y
 
-        points[10] = _elseBranchRoot.x + _elseBranchRoot.scaledWidth
+        points[10] = _elseBranchRoot.x + _elseBranchRoot.targetWidth
         points[11] = _elseBranchRoot.y
 
-        points[12] = _elseBranchRoot.x + _elseBranchRoot.scaledWidth
-        points[13] = _elseBranchRoot.y + _elseBranchRoot.scaledHeight
+        points[12] = _elseBranchRoot.x + _elseBranchRoot.targetWidth
+        points[13] = _elseBranchRoot.y + _elseBranchRoot.targetHeight
 
         points[14] = _elseBranchRoot.x
-        points[15] = _elseBranchRoot.y + _elseBranchRoot.scaledHeight
+        points[15] = _elseBranchRoot.y + _elseBranchRoot.targetHeight
 
         val scaleFactor = computeExponentialLevelWeightTo(to = _elseBranchRoot)
-        points[16] = x + scaledWidth * (scaleFactor)
-        points[17] = _elseBranchRoot.y + _elseBranchRoot.scaledHeight
+        points[16] = x + targetWidth * (scaleFactor)
+        points[17] = _elseBranchRoot.y + _elseBranchRoot.targetHeight
 
         points[18] = x
-        points[19] = y + scaledHeight
+        points[19] = y + targetHeight
 
         points[20] = _prefix.x
-        points[21] = _prefix.y + _prefix.scaledHeight
+        points[21] = _prefix.y + _prefix.targetHeight
 
         points[22] = _prefix.x
         points[23] = _prefix.y
@@ -158,8 +168,17 @@ internal class RuleTreeConditionNode(
     override fun bounds(): Bounds {
         bounds.left = _prefix.x
         bounds.top = y
-        bounds.right = _thenBranchRoot.x + _thenBranchRoot.scaledWidth
-        bounds.bottom = _elseBranchRoot.y + _elseBranchRoot.scaledHeight
+        bounds.right = _thenBranchRoot.x + _thenBranchRoot.targetWidth
+        bounds.bottom = _elseBranchRoot.y + _elseBranchRoot.targetHeight
+
+        return bounds
+    }
+
+    override fun invalidHighlightBounds(): Bounds {
+        bounds.left = _prefix.x
+        bounds.top = y
+        bounds.right = (_thenBranchRoot.x + _thenBranchRoot.width + _thenBranchRoot.padding + _thenBranchRoot.padding) * scaleInvalidHighlightWidth
+        bounds.bottom = (_elseBranchRoot.y + _elseBranchRoot.width + _elseBranchRoot.padding + _elseBranchRoot.padding) * scaleInvalidHighlightHeight
 
         return bounds
     }
@@ -185,6 +204,8 @@ internal class RuleTreeConditionNode(
         hasBackgroundColor = hasBackgroundColor,
 
         isValid = isValid,
+        scaleInvalidHighlightWidth = scaleInvalidHighlightWidth,
+        scaleInvalidHighlightHeight = scaleInvalidHighlightHeight,
 
         width = width,
         height = height,
@@ -207,6 +228,9 @@ internal class RuleTreeConditionNode(
 
         isPressed = isPressed,
         rippleProgress = rippleProgress,
+
+        isLeftRounded = isLeftRounded,
+        isRightRounded = isRightRounded,
 
         prefixNodeIndex = prefixNodeIndex.copy(),
         thenBranchRootNodeIndex = thenBranchRootNodeIndex.copy(),

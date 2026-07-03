@@ -12,7 +12,7 @@ internal object RuleTreeLayout {
         val node = next()
         if (node is RuleTreeEndNode) return
 
-        if (!node.isVisible) {
+        if (node.targetHeight == 0f || node.targetWidth == 0f) {
             traceTree(points)
             return
         }
@@ -25,18 +25,18 @@ internal object RuleTreeLayout {
 
             val elseBranch = node.elseBranchRoot
             val scaleFactor = node.computeExponentialLevelWeightTo(to = elseBranch)
-            points.add(node.x + node.scaledWidth * scaleFactor)
-            points.add(elseBranch.y + elseBranch.scaledHeight)
+            points.add(node.x + node.targetWidth * scaleFactor)
+            points.add(elseBranch.y + elseBranch.targetHeight)
 
             return
         }
 
-        points.add(node.x + node.scaledWidth); points.add(node.y)
+        points.add(node.x + node.targetWidth); points.add(node.y)
 
         traceTree(points)
 
-        points.add(node.x + node.scaledWidth); points.add(node.y + node.scaledHeight)
-        points.add(node.x);points.add(node.y + node.scaledHeight)
+        points.add(node.x + node.targetWidth); points.add(node.y + node.targetHeight)
+        points.add(node.x);points.add(node.y + node.targetHeight)
     }
 
     fun RuleTree.Iterator.layoutTree(xOffset: Float, verticalGap: Float) {
@@ -45,21 +45,21 @@ internal object RuleTreeLayout {
         val node = next()
         if (node is RuleTreeEndNode) return
 
-        if (!node.isVisible) {
+        if (node.targetHeight == 0f || node.targetWidth == 0f) {
             layoutTree(xOffset, verticalGap)
             return
         }
 
         node.x = xOffset
-        node.y = (verticalGap + node.scaledHeight) * node.scaledLevel
+        node.y = (verticalGap + node.targetHeight) * node.scaledLevel
 
         if (node is RuleTreeConditionNode) {
-            layoutTree(xOffset + node.scaledWidth, verticalGap)
-            layoutTree(xOffset + node.scaledWidth, verticalGap)
+            layoutTree(xOffset + node.targetWidth, verticalGap)
+            layoutTree(xOffset + node.targetWidth, verticalGap)
             return
         }
 
-        layoutTree(xOffset + node.scaledWidth, verticalGap)
+        layoutTree(xOffset + node.targetWidth, verticalGap)
     }
 
 

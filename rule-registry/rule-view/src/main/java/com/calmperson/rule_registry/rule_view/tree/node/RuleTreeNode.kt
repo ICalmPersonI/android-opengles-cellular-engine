@@ -28,6 +28,8 @@ internal open class RuleTreeNode(
     val hasBackgroundColor: Boolean = true,
 
     val isValid: Boolean = true,
+    var scaleInvalidHighlightWidth: Float = 0f,
+    var scaleInvalidHighlightHeight: Float = 0f,
 
     var width: Float = 0f,
     var height: Float = 0f,
@@ -49,7 +51,10 @@ internal open class RuleTreeNode(
     var localPressedY: Float = 0f,
 
     var isPressed: Boolean = false,
-    var rippleProgress: Float = 0f
+    var rippleProgress: Float = 0f,
+
+    var isLeftRounded: Boolean = false,
+    var isRightRounded: Boolean = false
 ) {
 
     companion object {
@@ -85,10 +90,15 @@ internal open class RuleTreeNode(
     val centerY: Float
         get() = y + (height + padding + padding) / 2f
 
-    val scaledWidth: Float
+    val targetWidth: Float
         get() = (width + padding + padding) * scaleWidth
-    val scaledHeight: Float
+    val targetHeight: Float
         get() = (height + padding + padding) * scaleHeight
+
+    val targetInvalidHighlightWidth: Float
+        get() = (width + padding + padding) * scaleInvalidHighlightWidth
+    val targetInvalidHighlightHeight: Float
+        get() = (height + padding + padding) * scaleInvalidHighlightHeight
 
     val scaledLevel: Float
         get() = level * scaleLevel
@@ -99,14 +109,14 @@ internal open class RuleTreeNode(
         points[0] = x
         points[1] = y
 
-        points[2] = x + scaledWidth
+        points[2] = x + targetWidth
         points[3] = y
 
-        points[4] = x + scaledWidth
-        points[5] = y + scaledHeight
+        points[4] = x + targetWidth
+        points[5] = y + targetHeight
 
         points[6] = x
-        points[7] = y + scaledHeight
+        points[7] = y + targetHeight
 
         return points
     }
@@ -114,8 +124,17 @@ internal open class RuleTreeNode(
     open fun bounds(): Bounds {
         bounds.left = x
         bounds.top = y
-        bounds.right = x + scaledWidth
-        bounds.bottom = y + scaledHeight
+        bounds.right = x + targetWidth
+        bounds.bottom = y + targetHeight
+
+        return bounds
+    }
+
+    open fun invalidHighlightBounds(): Bounds {
+        bounds.left = x
+        bounds.top = y
+        bounds.right = x + targetInvalidHighlightWidth
+        bounds.bottom = y + targetInvalidHighlightHeight
 
         return bounds
     }
@@ -156,6 +175,8 @@ internal open class RuleTreeNode(
         hasBackgroundColor = hasBackgroundColor,
 
         isValid = isValid,
+        scaleInvalidHighlightHeight = scaleInvalidHighlightHeight,
+        scaleInvalidHighlightWidth = scaleInvalidHighlightWidth,
 
         width = width,
         height = height,
@@ -177,7 +198,10 @@ internal open class RuleTreeNode(
         localPressedY = localPressedY,
 
         isPressed = isPressed,
-        rippleProgress = rippleProgress
+        rippleProgress = rippleProgress,
+
+        isLeftRounded = isLeftRounded,
+        isRightRounded = isRightRounded
     )
 
 }

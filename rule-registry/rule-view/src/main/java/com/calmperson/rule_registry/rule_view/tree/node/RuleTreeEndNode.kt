@@ -15,10 +15,10 @@ internal class RuleTreeEndNode(
     textArgs = null,
     textWidth = 0f,
 
-    contentDescriptionResId =  NO_RES,
+    contentDescriptionResId = NO_RES,
     contentDescriptionArgs = null,
 
-    drawableResId =  NO_RES,
+    drawableResId = NO_RES,
 
     hasBackgroundColor = false,
 
@@ -35,7 +35,6 @@ internal class RuleTreeEndNode(
     scaleLevel = 0f,
 
     alpha = 0f,
-    isVisible = false,
 
     isClickable = false,
     localPressedX = 0f,

@@ -11,6 +11,7 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.group.ActionNodeGroup
 import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
 import com.calmperson.rule_registry.rule_view.tree.node.group.ConditionNodeGroup
+import com.calmperson.rule_registry.rule_view.tree.node.group.InitializationNodeGroup
 import com.calmperson.rule_registry.rule_view.tree.node.group.RootNodeGroup
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
@@ -66,7 +67,7 @@ internal object RuleParser {
         when (val type = this.type) {
 
             is Initialization -> {
-                val group = ActionNodeGroup.create(
+                val group = InitializationNodeGroup.create(
                     id = nodeId,
                     textResId = when (type) {
                         is WithSelf -> R.string.op_with_self
@@ -85,7 +86,7 @@ internal object RuleParser {
                 group.nodes.createAll(level, groupList)
                 left.parse(groups)
 
-                groups.put(nodeId, ActionNodeGroup(groupList))
+                groups.put(nodeId, InitializationNodeGroup(groupList))
             }
 
             is Action -> {
