@@ -35,9 +35,15 @@ internal class AnimationTransitionExecutor(private val view: RuleView) {
 
                     for (anim in action.animators) {
                         val animators = mutableListOf<Animator>()
-                        for (i in anim.items.indices) {
-                            val item = anim.items[i]
-                            animators += item.createAnimator(i, anim, view)
+                        for (i in anim.nodes.indices) {
+                            val node = anim.nodes[i]
+                            val range = anim.range?.invoke(node)
+                                ?: anim.ranges?.get(i)
+                                ?: throw IllegalStateException(
+                                    "Unable to resolve animation range. Neither a range function nor a ranges list is provided."
+                                )
+                            if (range.start == range.end) continue
+                            animators += node.createAnimator(range, anim, view)
                         }
 
                         animatorSequence += AnimatorSet().apply {
@@ -51,9 +57,15 @@ internal class AnimationTransitionExecutor(private val view: RuleView) {
 
                     val animators = mutableListOf<Animator>()
                     for (anim in action.animators) {
-                        for (i in anim.items.indices) {
-                            val item = anim.items[i]
-                            animators += item.createAnimator(i, anim, view)
+                        for (i in anim.nodes.indices) {
+                            val node = anim.nodes[i]
+                            val range = anim.range?.invoke(node)
+                                ?: anim.ranges?.get(i)
+                                ?: throw IllegalStateException(
+                                    "Unable to resolve animation range. Neither a range function nor a ranges list is provided."
+                                )
+                            if (range.start == range.end) continue
+                            animators += node.createAnimator(range, anim, view)
                         }
                     }
 
@@ -99,15 +111,9 @@ internal class AnimationTransitionExecutor(private val view: RuleView) {
     }
 
 
-    private fun RuleTreeNode.createAnimator(index: Int, anim: Animate, view: View): Animator {
+    private fun RuleTreeNode.createAnimator(range: AnimationRange, anim: Animate, view: View): Animator {
         val node = this
-        val (valueFrom, valueTo) = anim.range?.invoke(node)
-            ?: anim.ranges?.get(index)
-            ?: throw IllegalStateException(
-                "Unable to resolve animation range. Neither a range function nor a ranges list is provided."
-            )
-
-        return ValueAnimator.ofFloat(valueFrom, valueTo).apply {
+        return ValueAnimator.ofFloat(range.start, range.end).apply {
             duration = anim.duration
 
             addListener(object : AnimatorListenerAdapter() {

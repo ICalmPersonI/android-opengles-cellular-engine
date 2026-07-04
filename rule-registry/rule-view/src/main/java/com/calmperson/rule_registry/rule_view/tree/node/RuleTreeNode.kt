@@ -33,7 +33,6 @@ internal open class RuleTreeNode(
     var textWidth: Float = 0f,
 
     var scaleWidth: Float = 1f,
-    var scaleHeight: Float = 1f,
     var scaleLevel: Float = 1f,
     var invalidHighlightProgress: Float = 0f,
     var alpha: Float = 1f,
@@ -82,7 +81,7 @@ internal open class RuleTreeNode(
     val targetWidth: Float
         get() = (width + padding + padding) * scaleWidth
     val targetHeight: Float
-        get() = (height + padding + padding) * scaleHeight
+        get() = height + padding + padding
 
     val scaledLevel: Float
         get() = level * scaleLevel
@@ -165,7 +164,6 @@ internal open class RuleTreeNode(
         textWidth = textWidth,
 
         scaleWidth = scaleWidth,
-        scaleHeight = scaleHeight,
         scaleLevel = scaleLevel,
         invalidHighlightProgress = invalidHighlightProgress,
         alpha = alpha,

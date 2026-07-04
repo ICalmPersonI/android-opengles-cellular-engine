@@ -111,7 +111,10 @@ class RuleViewFragment : Fragment() {
                 viewmodel.rule.onEach { rule ->
                     binding.ruleView.update(rule)
                 }.filterNotNull().onEach { rule ->
-                    val status = if (rule.isValid) RuleStatus.Valid() else RuleStatus.Invalid()
+                    val status = if (rule.nodeCount >= MAX_NODES_LIMIT) RuleStatus.LimitReached()
+                    else if (rule.isValid) RuleStatus.Valid()
+                    else RuleStatus.Invalid()
+
                     viewmodel.setStatus(status)
                     binding.ruleStatusPanel.setCurrNodeCount(rule.nodeCount, MAX_NODES_LIMIT)
                 }.launchIn(this)

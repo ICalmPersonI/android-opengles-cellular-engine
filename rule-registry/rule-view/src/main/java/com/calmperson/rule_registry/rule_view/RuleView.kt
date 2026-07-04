@@ -188,7 +188,7 @@ class RuleView @JvmOverloads constructor(
             newCopy.groups[id]?.takeIf { !it.body.isValid }?.showErrorMessage()
         }
 
-        animationTransitionManager.beginDataChangedTransition(oldCopy, newCopy)
+        animationTransitionManager.animateDataChangeTransition(oldCopy, newCopy)
 
         ruleTree = new
 
@@ -340,7 +340,7 @@ class RuleView @JvmOverloads constructor(
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
                 if (curr == null) return true
-                animationTransitionManager.beginStateChangeTransition(tree) { showRipple(curr) }
+                animationTransitionManager.withAnimatedStateChange(tree) { showRipple(curr) }
                 pressedNode = curr
             }
 
@@ -354,7 +354,7 @@ class RuleView @JvmOverloads constructor(
             else -> {
                 val node = pressedNode ?: return true
                 if (RuleTreeUtils.isPointInPolygon(world.x, world.y, node.points())) return true
-                animationTransitionManager.beginStateChangeTransition(tree) { resetAllRipples() }
+                animationTransitionManager.withAnimatedStateChange(tree) { resetAllRipples() }
                 pressedNode = null
 
             }
@@ -369,17 +369,18 @@ class RuleView @JvmOverloads constructor(
         super.performClick()
 
         when (node.type) {
-            is NodeGroupBody -> animationTransitionManager.beginStateChangeTransition(tree) {
+            is NodeGroupBody -> animationTransitionManager.withAnimatedStateChange(tree) {
                 resetAllRipples()
                 collapseAllNodes()
                 expandNodeGroup(node.id)
             }
-            is ShowErrorMessageButton -> animationTransitionManager.beginStateChangeTransition(tree) {
+            is ShowErrorMessageButton -> animationTransitionManager.withAnimatedStateChange(tree) {
                 resetAllRipples()
                 hideAllErrorMessages()
                 showErrorMessage(node.id)
             }
             else -> {
+                animationTransitionManager.withAnimatedStateChange(tree) { resetAllRipples() }
                 if (node.type !is IconButton.External) return false
 
                 val event = when (node.type) {

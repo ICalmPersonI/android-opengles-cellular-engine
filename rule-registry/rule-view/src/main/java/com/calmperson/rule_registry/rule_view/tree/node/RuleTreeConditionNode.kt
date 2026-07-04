@@ -31,7 +31,6 @@ internal class RuleTreeConditionNode(
     textWidth: Float = 0f,
 
     scaleWidth: Float = 1f,
-    scaleHeight: Float = 1f,
     scaleLevel: Float = 1f,
     invalidHighlightProgress: Float = 0f,
     alpha: Float = 1f,
@@ -71,7 +70,6 @@ internal class RuleTreeConditionNode(
     textWidth = textWidth,
 
     scaleWidth = scaleWidth,
-    scaleHeight = scaleHeight,
     scaleLevel = scaleLevel,
     invalidHighlightProgress = invalidHighlightProgress,
     alpha = alpha,
@@ -189,7 +187,6 @@ internal class RuleTreeConditionNode(
         textWidth = textWidth,
 
         scaleWidth = scaleWidth,
-        scaleHeight = scaleHeight,
         scaleLevel = scaleLevel,
         invalidHighlightProgress = invalidHighlightProgress,
         alpha = alpha,

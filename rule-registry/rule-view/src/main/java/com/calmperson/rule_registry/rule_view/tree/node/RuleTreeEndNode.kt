@@ -31,7 +31,6 @@ internal class RuleTreeEndNode(
     padding = 0f,
 
     scaleWidth = 0f,
-    scaleHeight = 0f,
     scaleLevel = 0f,
 
     alpha = 0f,

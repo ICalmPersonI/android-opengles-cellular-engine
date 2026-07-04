@@ -53,6 +53,16 @@ internal class ConditionNodeGroup : NodeGroup {
     }
 
     override fun expand() {
+        addLeftButton.isVisible = true
+        editButton.isVisible = true
+        deleteButton.isVisible = true
+        swapBranchesButton.isVisible = true
+        thenBranchAddRightButton.isVisible = true
+        elseBranchAddRightButton.isVisible = true
+        marginStart.isVisible = true
+        thenBranchMarginEnd.isVisible = true
+        elseBranchMarginEnd.isVisible = true
+
         addLeftButton.scaleWidth = 1f
         editButton.scaleWidth = 1f
         deleteButton.scaleWidth = 1f
@@ -65,6 +75,16 @@ internal class ConditionNodeGroup : NodeGroup {
     }
 
     override fun collapse() {
+        addLeftButton.isVisible = false
+        editButton.isVisible = false
+        deleteButton.isVisible = false
+        swapBranchesButton.isVisible = false
+        thenBranchAddRightButton.isVisible = false
+        elseBranchAddRightButton.isVisible = false
+        marginStart.isVisible = false
+        thenBranchMarginEnd.isVisible = false
+        elseBranchMarginEnd.isVisible = false
+
         addLeftButton.scaleWidth = 0f
         editButton.scaleWidth = 0f
         deleteButton.scaleWidth = 0f
@@ -77,10 +97,12 @@ internal class ConditionNodeGroup : NodeGroup {
     }
 
     override fun showErrorMessage() {
+        errorMessage.isVisible = true
         errorMessage.scaleWidth = 1f
     }
 
     override fun hideErrorMessage() {
+        errorMessage.isVisible = false
         errorMessage.scaleWidth = 0f
     }
 

@@ -1,6 +1,7 @@
 package com.calmperson.rule_registry.rule_view.animation_transition
 
 import com.calmperson.rule_registry.rule_view.RuleView
+import com.calmperson.rule_registry.rule_view.animation_transition.AnimationRange.Companion.to
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
@@ -17,22 +18,63 @@ internal class AnimationTransitionManager(view: RuleView) {
     val snapshot: RuleTree?
         get() = executor.snapshot
 
+    private val removed = ObjectArrayList<RuleTreeNode>()
+    private val added = ObjectArrayList<RuleTreeNode>()
+    private val oldUnchanged = ObjectArrayList<RuleTreeNode>()
+    private val newUnchanged = ObjectArrayList<RuleTreeNode>()
+
+    private val ranges0 = ObjectArrayList<AnimationRange>()
+    private val ranges1 = ObjectArrayList<AnimationRange>()
+    private val ranges2 = ObjectArrayList<AnimationRange>()
+
+
     fun cancelAll() {
+        clearAllBuffers()
         executor.cancelAll()
     }
 
-    fun beginDataChangedTransition(old: RuleTree, new: RuleTree) {
+    fun clearAllBuffers() {
+        removed.clear()
+        added.clear()
+        oldUnchanged.clear()
+        newUnchanged.clear()
+
+        ranges0.clear()
+        ranges1.clear()
+        ranges2.clear()
+    }
+
+    fun animateDataChangeTransition(old: RuleTree, new: RuleTree) {
         val diff = RuleTreeUtils.computeDiff(
             old = old.groups.keys,
             new = new.groups.keys
         )
 
+        clearAllBuffers()
+
+        old.getNodesByDomainIds(diff.removed, removed)
+        new.getNodesByDomainIds(diff.added, added)
+
+        old.getNodesByDomainIds(diff.unchanged, oldUnchanged)
+        new.getNodesByDomainIds(diff.unchanged, newUnchanged)
+
+        if (oldUnchanged.size != newUnchanged.size) throw IllegalStateException()
+        val size = oldUnchanged.size
+        var i = 0
+        while (i < size) {
+            val new = newUnchanged[i]
+            val old = oldUnchanged[i]
+
+            ranges0.add(new.levelRatioFrom(old) to 1f)
+            ranges1.add(old.scaleWidth to new.scaleWidth)
+            ranges2.add(old.invalidHighlightProgress to new.invalidHighlightProgress)
+
+            new.scaleWidth = old.scaleWidth
+            new.invalidHighlightProgress = old.invalidHighlightProgress
+            i++
+        }
+
         val transition = buildTransition {
-
-            val oldUnchanged = old.getNodesByDomainIds(diff.unchanged)
-            val newUnchanged = new.getNodesByDomainIds(diff.unchanged)
-
-            val removed = old.getNodesByDomainIds(diff.removed)
 
             setSnapshot(old)
             parallel {
@@ -44,18 +86,6 @@ internal class AnimationTransitionManager(view: RuleView) {
                 )
             }
 
-            val added = new.getNodesByDomainIds(diff.added)
-            added.forEach { node -> node.scaleWidth = 0f }
-
-            val ranges0 = newUnchanged.zip(oldUnchanged).map { (new, old) -> new.levelRatioFrom(old) to 1f }
-            val ranges1 = newUnchanged.zip(oldUnchanged).map { (new, old) -> old.scaleWidth to new.scaleWidth }
-            val ranges2 = newUnchanged.zip(oldUnchanged).map { (new, old) -> old.invalidHighlightProgress to new.invalidHighlightProgress }
-
-            newUnchanged.zip(oldUnchanged).forEach { (new, old) ->
-                new.scaleWidth = old.scaleWidth
-                new.invalidHighlightProgress = old.invalidHighlightProgress
-            }
-
             setSnapshot(new)
             sequence {
                 animate(
@@ -65,10 +95,11 @@ internal class AnimationTransitionManager(view: RuleView) {
                     onUpdate = { node, value -> node.scaleLevel = value }
                 )
 
+                added.forEach { node -> node.scaleWidth = 0f }
                 animate(
                     items = added.filter(RuleTreeNode::isVisible),
                     duration = ANIMATION_DURATION_MS,
-                    range = { node -> node.scaleWidth to 1f },
+                    range = { _ -> 0f to 1f },
                     onUpdate = { node, value -> node.alpha = value; node.scaleWidth = value }
                 )
 
@@ -95,10 +126,7 @@ internal class AnimationTransitionManager(view: RuleView) {
         executor.execute(transition)
     }
 
-    private val scaleWidth = ObjectArrayList<Pair<Float, Float>>()
-    private val ripple = ObjectArrayList<Pair<Float, Float>>()
-
-    fun beginStateChangeTransition(tree: RuleTree, block: () -> Unit) {
+    fun withAnimatedStateChange(tree: RuleTree, block: () -> Unit) {
         val oldState = tree.copy()
         block.invoke()
         val newState = tree.copy()
@@ -106,9 +134,20 @@ internal class AnimationTransitionManager(view: RuleView) {
         val oldNodes = oldState.nodes
         val newNodes = newState.nodes
 
+        clearAllBuffers()
+
         if (oldNodes.size != newNodes.size) throw IllegalStateException()
         val size = oldNodes.size
-        composeDiff(oldNodes, newNodes, size)
+        var i = 0
+        while (i < size) {
+            val old = oldNodes[i]
+            val new = newNodes[i]
+
+            ranges0.add(old.scaleWidth to new.scaleWidth)
+            ranges1.add(old.rippleProgress to new.rippleProgress)
+
+            i++
+        }
 
         val transition = buildTransition {
             setSnapshot(oldState)
@@ -116,35 +155,19 @@ internal class AnimationTransitionManager(view: RuleView) {
                 animate(
                     items = oldNodes,
                     duration = ANIMATION_DURATION_MS,
-                    ranges = scaleWidth,
+                    ranges = ranges0,
                     onUpdate = { node, value -> node.scaleWidth = value },
                 )
                 animate(
                     items = oldNodes,
                     duration = ANIMATION_DURATION_MS,
-                    ranges = ripple,
+                    ranges = ranges1,
                     onUpdate = { node, value -> node.rippleProgress = value },
                 )
             }
         }
 
         executor.execute(transition)
-    }
-
-    private fun composeDiff(old: List<RuleTreeNode>, new: List<RuleTreeNode>, size: Int) {
-        scaleWidth.clear()
-        ripple.clear()
-
-        var i = 0
-        while (i < size) {
-            val oldNode = old[i]
-            val newNode = new[i]
-
-            scaleWidth.add(oldNode.scaleWidth to newNode.scaleWidth)
-            ripple.add(oldNode.rippleProgress to newNode.rippleProgress)
-
-            i++
-        }
     }
 
 }

@@ -14,10 +14,10 @@ internal class AnimateParallel(
 ) : Action()
 
 internal class Animate(
-    val items: List<RuleTreeNode>,
+    val nodes: List<RuleTreeNode>,
     val duration: Long,
-    val range: ((RuleTreeNode) -> Pair<Float, Float>)? = null,
-    val ranges: List<Pair<Float, Float>>? = null,
+    val range: ((RuleTreeNode) -> AnimationRange)? = null,
+    val ranges: List<AnimationRange>? = null,
     val onUpdate: ((RuleTreeNode, Float) -> Unit)? = null,
     val onStart: ((RuleTreeNode) -> Unit)? = null,
     val onEnd: ((RuleTreeNode) -> Unit)? = null,
@@ -57,13 +57,13 @@ internal class AnimationsBuilder {
     fun animate(
         items: List<RuleTreeNode>,
         duration: Long,
-        range: (RuleTreeNode) -> Pair<Float, Float>,
+        range: (RuleTreeNode) -> AnimationRange,
         onUpdate: ((RuleTreeNode, Float) -> Unit)? = null,
         onStart: ((RuleTreeNode) -> Unit)? = null,
         onEnd: ((RuleTreeNode) -> Unit)? = null,
     ) {
         animations += Animate(
-            items = items,
+            nodes = items,
             duration = duration,
             range = range,
             onUpdate = onUpdate,
@@ -75,13 +75,13 @@ internal class AnimationsBuilder {
     fun animate(
         items: List<RuleTreeNode>,
         duration: Long,
-        ranges: List<Pair<Float, Float>>,
+        ranges: List<AnimationRange>,
         onUpdate: ((RuleTreeNode, Float) -> Unit)? = null,
         onStart: ((RuleTreeNode) -> Unit)? = null,
         onEnd: ((RuleTreeNode) -> Unit)? = null,
     ) {
         animations += Animate(
-            items = items,
+            nodes = items,
             duration = duration,
             ranges = ranges,
             onUpdate = onUpdate,

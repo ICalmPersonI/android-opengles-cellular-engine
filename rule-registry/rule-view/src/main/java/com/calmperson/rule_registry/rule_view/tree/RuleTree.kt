@@ -49,9 +49,7 @@ internal class RuleTree(
         return null
     }
 
-    fun getNodesByDomainIds(domainIds: LongSet): ObjectList<RuleTreeNode> {
-        val list = ObjectArrayList<RuleTreeNode>(domainIds.size)
-
+    fun getNodesByDomainIds(domainIds: LongSet, list: ObjectArrayList<RuleTreeNode>): ObjectList<RuleTreeNode> {
         val iterator = domainIds.longIterator()
         while (iterator.hasNext()) {
             val id = iterator.nextLong()

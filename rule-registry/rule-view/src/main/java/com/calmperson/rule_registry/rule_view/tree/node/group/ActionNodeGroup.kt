@@ -38,6 +38,13 @@ internal class ActionNodeGroup : NodeGroup {
     }
 
     override fun expand() {
+        addLeftButton.isVisible = true
+        editButton.isVisible = true
+        deleteButton.isVisible = true
+        addRightButton.isVisible = true
+        marginStart.isVisible = true
+        marginEnd.isVisible = true
+
         addLeftButton.scaleWidth = 1f
         editButton.scaleWidth = 1f
         deleteButton.scaleWidth = 1f
@@ -47,6 +54,13 @@ internal class ActionNodeGroup : NodeGroup {
     }
 
     override fun collapse() {
+        addLeftButton.isVisible = false
+        editButton.isVisible = false
+        deleteButton.isVisible = false
+        addRightButton.isVisible = false
+        marginStart.isVisible = false
+        marginEnd.isVisible = false
+
         addLeftButton.scaleWidth = 0f
         editButton.scaleWidth = 0f
         deleteButton.scaleWidth = 0f
@@ -56,10 +70,12 @@ internal class ActionNodeGroup : NodeGroup {
     }
 
     override fun showErrorMessage() {
+        errorMessage.isVisible = true
         errorMessage.scaleWidth = 1f
     }
 
     override fun hideErrorMessage() {
+        errorMessage.isVisible = false
         errorMessage.scaleWidth = 0f
     }
 

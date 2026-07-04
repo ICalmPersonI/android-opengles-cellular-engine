@@ -27,11 +27,17 @@ internal class RootNodeGroup : NodeGroup {
     }
 
     override fun expand() {
+        addRightButton.isVisible = true
+        marginEnd.isVisible = true
+
         addRightButton.scaleWidth = 1f
         marginEnd.scaleWidth = 1f
     }
 
     override fun collapse() {
+        addRightButton.isVisible = false
+        marginEnd.isVisible = false
+
         addRightButton.scaleWidth = 0f
         marginEnd.scaleWidth = 0f
     }
