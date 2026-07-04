@@ -23,10 +23,7 @@ internal class AnimationTransitionExecutor(private val view: RuleView) {
         onStart: () -> Unit = { },
         onEnd: () -> Unit = { }
     ) {
-        animatorSet?.removeAllListeners()
-        animatorSet?.cancel()
-        _snapshot = null
-        view.invalidate()
+        cancelAll()
 
         val animatorSequence = mutableListOf<Animator>()
 
@@ -98,6 +95,7 @@ internal class AnimationTransitionExecutor(private val view: RuleView) {
         animatorSet?.removeAllListeners()
         animatorSet?.cancel()
         _snapshot = null
+        view.invalidate()
     }
 
 

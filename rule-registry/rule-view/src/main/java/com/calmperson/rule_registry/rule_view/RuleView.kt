@@ -340,13 +340,12 @@ class RuleView @JvmOverloads constructor(
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
                 if (curr == null) return true
-                showRipple(curr)
+                animationTransitionManager.beginStateChangeTransition(tree) { showRipple(curr) }
                 pressedNode = curr
             }
 
             MotionEvent.ACTION_UP -> {
                 if (pressedNode == null) return true
-                resetAllRipples()
                 performClick()
                 pressedNode = null
 
@@ -355,7 +354,7 @@ class RuleView @JvmOverloads constructor(
             else -> {
                 val node = pressedNode ?: return true
                 if (RuleTreeUtils.isPointInPolygon(world.x, world.y, node.points())) return true
-                resetAllRipples()
+                animationTransitionManager.beginStateChangeTransition(tree) { resetAllRipples() }
                 pressedNode = null
 
             }
@@ -365,12 +364,21 @@ class RuleView @JvmOverloads constructor(
     }
 
     override fun performClick(): Boolean {
+        val tree = ruleTree
         val node = pressedNode ?: return false
         super.performClick()
 
         when (node.type) {
-            is NodeGroupBody -> expandNodeGroup(node.id)
-            is ShowErrorMessageButton -> showErrorMessage(node.id)
+            is NodeGroupBody -> animationTransitionManager.beginStateChangeTransition(tree) {
+                resetAllRipples()
+                collapseAllNodes()
+                expandNodeGroup(node.id)
+            }
+            is ShowErrorMessageButton -> animationTransitionManager.beginStateChangeTransition(tree) {
+                resetAllRipples()
+                hideAllErrorMessages()
+                showErrorMessage(node.id)
+            }
             else -> {
                 if (node.type !is IconButton.External) return false
 
@@ -407,56 +415,37 @@ class RuleView @JvmOverloads constructor(
     }
 
     private fun showRipple(node: RuleTreeNode) {
-        val tree = ruleTree
+        ruleTree.nodes
+            .filter(RuleTreeNode::isPressed)
+            .forEach { node ->
+                node.isPressed = false
+                node.rippleProgress = 0f
+            }
 
-        animationTransitionManager.beginTransition(tree) {
-            ruleTree.nodes
-                .filter(RuleTreeNode::isPressed)
-                .forEach { node ->
-                    node.isPressed = false
-                    node.rippleProgress = 0f
-                }
-
-            node.isPressed = true
-            node.rippleProgress = 1f
-        }
-
-        invalidate()
+        node.isPressed = true
+        node.rippleProgress = 1f
     }
 
-
     private fun resetAllRipples() {
-        val tree = ruleTree
-
-        animationTransitionManager.beginTransition(tree) {
-            ruleTree.nodes
-                .filter(RuleTreeNode::isPressed)
-                .forEach { node ->
-                    node.isPressed = false
-                    node.rippleProgress = 0f
-                }
-        }
-
-        invalidate()
+        ruleTree.nodes
+            .filter(RuleTreeNode::isPressed)
+            .forEach { node ->
+                node.isPressed = false
+                node.rippleProgress = 0f
+            }
     }
 
     private fun expandNodeGroup(domainId: Long) {
         val tree = ruleTree
 
-        animationTransitionManager.beginTransition(tree) {
-            collapseAllNodes()
-
-            val group = tree.groups.getValue(domainId)
-            if (domainId == expandedNodeId) {
-                group.collapse()
-                expandedNodeId = null
-            } else {
-                group.expand()
-                expandedNodeId = domainId
-            }
+        val group = tree.groups.getValue(domainId)
+        if (domainId == expandedNodeId) {
+            group.collapse()
+            expandedNodeId = null
+        } else {
+            group.expand()
+            expandedNodeId = domainId
         }
-
-        invalidate()
     }
 
     private fun collapseAllNodes() {
@@ -472,17 +461,13 @@ class RuleView @JvmOverloads constructor(
     private fun showErrorMessage(domainId: Long) {
         val tree = ruleTree
 
-        animationTransitionManager.beginTransition(tree) {
-            hideAllErrorMessages()
-
-            val group = tree.groups.getValue(domainId)
-            if (domainId == displayedErrorNodeId) {
-                group.hideErrorMessage()
-                displayedErrorNodeId = null
-            } else {
-                group.showErrorMessage()
-                displayedErrorNodeId = domainId
-            }
+        val group = tree.groups.getValue(domainId)
+        if (domainId == displayedErrorNodeId) {
+            group.hideErrorMessage()
+            displayedErrorNodeId = null
+        } else {
+            group.showErrorMessage()
+            displayedErrorNodeId = domainId
         }
 
         invalidate()

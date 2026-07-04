@@ -13,7 +13,12 @@ internal object RuleTreeLayout {
         if (node is RuleTreeEndNode) return
 
         if (node.targetHeight == 0f || node.targetWidth == 0f) {
-            traceTree(points)
+            if (node is RuleTreeConditionNode) {
+                traceTree(points)
+                traceTree(points)
+            } else {
+                traceTree(points)
+            }
             return
         }
 
@@ -44,11 +49,6 @@ internal object RuleTreeLayout {
 
         val node = next()
         if (node is RuleTreeEndNode) return
-
-        if (node.targetHeight == 0f || node.targetWidth == 0f) {
-            layoutTree(xOffset, verticalGap)
-            return
-        }
 
         node.x = xOffset
         node.y = (verticalGap + node.targetHeight) * node.scaledLevel

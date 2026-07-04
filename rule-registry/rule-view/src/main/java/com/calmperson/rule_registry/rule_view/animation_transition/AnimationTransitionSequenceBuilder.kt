@@ -56,7 +56,7 @@ internal class AnimationsBuilder {
 
     fun animate(
         items: List<RuleTreeNode>,
-        duration: Long = 300L,
+        duration: Long,
         range: (RuleTreeNode) -> Pair<Float, Float>,
         onUpdate: ((RuleTreeNode, Float) -> Unit)? = null,
         onStart: ((RuleTreeNode) -> Unit)? = null,
@@ -74,7 +74,7 @@ internal class AnimationsBuilder {
 
     fun animate(
         items: List<RuleTreeNode>,
-        duration: Long = 300L,
+        duration: Long,
         ranges: List<Pair<Float, Float>>,
         onUpdate: ((RuleTreeNode, Float) -> Unit)? = null,
         onStart: ((RuleTreeNode) -> Unit)? = null,
