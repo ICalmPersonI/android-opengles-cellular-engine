@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
-import com.calmperson.cellular_field_fragment.R
 import com.calmperson.cellular_field_fragment.databinding.ResetSimulationDialogFragmentBinding
 import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.NoFilterArrayAdapter
 import com.calmperson.spatial_grid.api.SpatialGridContent
@@ -42,7 +41,7 @@ class ResetSimulationDialogFragment : DialogFragment() {
         val items = SpatialGridContent.entries.map(SpatialGridContent::toString)
         val adapter = NoFilterArrayAdapter(
             requireContext(),
-            R.layout.drop_down_menu_item,
+            com.calmperson.resources.R.layout.drop_down_menu_item,
             items
         )
         binding?.ellularFieldContentTypeSelectorAutoCompleteTextView?.setAdapter(adapter)

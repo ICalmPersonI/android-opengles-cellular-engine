@@ -5,4 +5,5 @@ interface RuleBuilderFactory {
     fun countNeighbors(): RuleBuilder
     fun sumNeighbors(): RuleBuilder
     fun returns(arg: UByte): RuleBuilder
+    fun buildEmptyRule(name: String): Rule
 }

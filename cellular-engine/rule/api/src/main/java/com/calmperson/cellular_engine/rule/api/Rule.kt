@@ -11,4 +11,5 @@ interface Rule {
     val nodeCount: Int
 
     fun getNodeType(nodeId: Int): RuleNodeType?
+    fun copy(name: String?): Rule
 }

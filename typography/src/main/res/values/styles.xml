@@ -160,6 +160,8 @@
         <item name="android:fontFamily">@font/jost_medium</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
+        <item name="counterEnabled">true</item>
+        <item name="counterMaxLength">30</item>
     </style>
 
     <style name="Widget.App.TextInputEditText.FilledBox" parent="Widget.Material3.TextInputEditText.FilledBox">
@@ -175,6 +177,8 @@
         <item name="android:fontFamily">@font/jost_medium</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
+        <item name="counterEnabled">true</item>
+        <item name="counterMaxLength">30</item>
     </style>
 
     <style name="Widget.App.TextInputEditText.OutlinedBox" parent="Widget.Material3.TextInputEditText.OutlinedBox">

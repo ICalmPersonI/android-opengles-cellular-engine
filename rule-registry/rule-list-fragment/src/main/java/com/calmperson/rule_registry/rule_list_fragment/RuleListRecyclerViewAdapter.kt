@@ -6,20 +6,25 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.calmperson.resources.TwoLineListItem
+import com.calmperson.resources.R
 import java.util.UUID
 
 class RuleListRecyclerViewAdapter(
     private val onItemClick: (ruleId: UUID) -> Unit
-) : ListAdapter<RuleListItem, RuleListRecyclerViewAdapter.VH>(diff) {
+) : ListAdapter<RuleListItem, RuleListRecyclerViewAdapter.ViewHolder>(diff) {
 
-    class VH(
+    class ViewHolder(
         private val view: TwoLineListItem
     ) : RecyclerView.ViewHolder(view) {
 
         fun bind(item: RuleListItem, onItemClick: (ruleId: UUID) -> Unit) = with(view) {
             setOnClickListener { onItemClick.invoke(item.id) }
             settwoLineListItem_title(item.name)
-            setTwoLineListItem_content(item.id.toString())
+            setTwoLineListItem_content(
+                view.context.resources.getString(
+                    if (item.isValid) R.string.status_valid else R.string.status_invalid
+                )
+            )
         }
 
     }
@@ -38,17 +43,17 @@ class RuleListRecyclerViewAdapter(
         }
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = TwoLineListItem(parent.context).apply {
             layoutParams = ConstraintLayout.LayoutParams(
                 ConstraintLayout.LayoutParams.MATCH_PARENT,
                 ConstraintLayout.LayoutParams.WRAP_CONTENT
             )
         }
-        return VH(binding)
+        return ViewHolder(binding)
     }
 
-    override fun onBindViewHolder(holder: VH, position: Int) {
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = currentList[position]
         holder.bind(item, onItemClick)
     }

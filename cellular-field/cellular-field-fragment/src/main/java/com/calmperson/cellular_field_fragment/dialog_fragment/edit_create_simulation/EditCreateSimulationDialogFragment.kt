@@ -209,7 +209,7 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
                 viewmodel.ruleList.onEach { list ->
                     val adapter = NoFilterArrayAdapter(
                         requireContext(),
-                        com.calmperson.cellular_field_fragment.R.layout.drop_down_menu_item,
+                        R.layout.drop_down_menu_item,
                         list
                     )
                     binding.ruleSelectorAutoCompleteTextView.setAdapter(adapter)
@@ -234,7 +234,7 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
     private fun setupSimulationWidthSelector() {
         val adapter = NoFilterArrayAdapter(
             requireContext(),
-            com.calmperson.cellular_field_fragment.R.layout.drop_down_menu_item,
+            R.layout.drop_down_menu_item,
             AVAILABLE_SIMULATION_WIDTHS
         )
         binding.simulationWidthSelectorAutoCompleteTextView.setAdapter(adapter)
@@ -247,7 +247,7 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
     private fun setupSimulationHeightSelector() {
         val adapter = NoFilterArrayAdapter(
             requireContext(),
-            com.calmperson.cellular_field_fragment.R.layout.drop_down_menu_item,
+            R.layout.drop_down_menu_item,
             AVAILABLE_SIMULATION_HEIGHTS
         )
         binding.simulationHeightSelectorAutoCompleteTextView.setAdapter(adapter)
@@ -267,7 +267,7 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
         val items = SpatialGridContent.entries.map(SpatialGridContent::toString)
         val adapter = NoFilterArrayAdapter(
             requireContext(),
-            com.calmperson.cellular_field_fragment.R.layout.drop_down_menu_item,
+            R.layout.drop_down_menu_item,
             items
         )
         binding.fieldInitialContentSelectorAutoCompleteTextView.setAdapter(adapter)

@@ -108,4 +108,10 @@
 
     <string name="rule_status_leading_icon">Rule status leading icon</string>
 
+    <string name="base_on">Base on…</string>
+    <string name="blank_rule">Blank rule</string>
+
+    <string name="status_valid">Status: Valid</string>
+    <string name="status_invalid">Status: Invalid</string>
+
 </resources>

@@ -3,6 +3,7 @@ package com.calmperson.cellular_engine.rule.impl
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleNodeView
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.impl.RuleNode.Companion.copyNode
 import java.util.UUID
 
 internal class RuleImpl : Rule {
@@ -46,6 +47,42 @@ internal class RuleImpl : Rule {
     }
 
     override fun getNodeType(nodeId: Int): RuleNodeType? = nodeTypeLookup[nodeId]
+
+    override fun copy(name: String?): Rule {
+        val newIds = hashMapOf<Int, Int>()
+
+        fun RuleNode?.copyTree(): RuleNode? {
+            if (this == null) return null
+
+            val newId = RuleNodeIdGenerator.nextId()
+            newIds[this.id] = newId
+
+            val node = this.copyNode(id = newId)
+            node?.left = this.left.copyTree()
+            node?.right = this.right.copyTree()
+
+            return node
+        }
+
+        fun RuleNodeView?.copyView(): RuleNodeView? {
+            if (this == null) return null
+
+            val newId = newIds.getValue(this.id)
+            return this.copy(
+                id = newId,
+                left = this.left.copyView(),
+                right = this.right.copyView()
+            )
+        }
+
+        return RuleImpl(
+            id = UUID.randomUUID(),
+            name = name ?: this.name,
+            isValid = this.isValid,
+            tree = detailedTree.copyTree(),
+            view = view.copyView()
+        )
+    }
 
     private fun RuleNode?.assembleShaderBody(): String = when (this) {
         is RuleNode.Condition -> {

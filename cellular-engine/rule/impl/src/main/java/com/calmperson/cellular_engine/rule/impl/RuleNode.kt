@@ -12,6 +12,23 @@ internal sealed class RuleNode(
     var right: RuleNode? = null
 ) {
 
+    val data: String
+        get() = when (this) {
+            is CountNeighbors -> ""
+            is SumNeighbors -> ""
+            is WithSelf -> ""
+            is And -> arg.toString()
+            is Not -> ""
+            is Or -> arg.toString()
+            is PlusSelf -> ""
+            is Returns -> arg.toString()
+            is Shl -> arg.toString()
+            is Shr -> arg.toString()
+            is Xor -> arg.toString()
+            is Equals -> arg.toString()
+            is IsIn -> args.joinToString()
+        }
+
     sealed class Initialization(
         id: Int,
         version: Int = 0,
@@ -128,20 +145,20 @@ internal sealed class RuleNode(
 
     internal companion object {
 
-        fun RuleNode?.copy(): RuleNode? = when (this) {
-            is And -> And(id, version, arg)
-            is CountNeighbors -> CountNeighbors(id, version)
-            is Not -> Not(id, version)
-            is Or -> Or(id, version, arg)
-            is PlusSelf -> PlusSelf(id, version)
-            is Returns -> Returns(id, version, arg)
-            is Shl -> Shl(id, version, arg)
-            is Shr -> Shr(id, version, arg)
-            is SumNeighbors -> SumNeighbors(id, version)
-            is WithSelf -> WithSelf(id, version)
-            is Xor -> Xor(id, version, arg)
-            is Equals -> Equals(id, version, arg)
-            is IsIn -> IsIn(id, version, args)
+        fun RuleNode?.copyNode(id: Int? = null): RuleNode? = when (this) {
+            is And -> And(id ?: this.id, version, arg)
+            is CountNeighbors -> CountNeighbors(id ?: this.id, version)
+            is Not -> Not(id ?: this.id, version)
+            is Or -> Or(id ?: this.id, version, arg)
+            is PlusSelf -> PlusSelf(id ?: this.id, version)
+            is Returns -> Returns(id ?: this.id, version, arg)
+            is Shl -> Shl(id ?: this.id, version, arg)
+            is Shr -> Shr(id ?: this.id, version, arg)
+            is SumNeighbors -> SumNeighbors(id ?: this.id, version)
+            is WithSelf -> WithSelf(id ?: this.id, version)
+            is Xor -> Xor(id ?: this.id, version, arg)
+            is Equals -> Equals(id ?: this.id, version, arg)
+            is IsIn -> IsIn(id ?: this.id, version, args)
             null -> null
         }
 

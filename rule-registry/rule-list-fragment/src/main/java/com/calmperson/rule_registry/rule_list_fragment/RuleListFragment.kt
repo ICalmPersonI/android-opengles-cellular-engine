@@ -10,10 +10,10 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.calmperson.rule_registry.rule_list_fragment.create_rule_dialog.CreateRuleDialogFragment
 import com.calmperson.rule_registry.rule_list_fragment.databinding.RuleListFragmentBinding
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
@@ -50,7 +50,6 @@ class RuleListFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewmodel.rules
-                    .map { list -> list.map { rule -> RuleListItem(id = rule.id, name = rule.name) }  }
                     .onEach { list -> adapter.submitList(list) }
                     .catch { Log.e(TAG, "", it) }
                     .launchIn(this)
@@ -58,6 +57,11 @@ class RuleListFragment : Fragment() {
         }
 
         binding.ruleList.adapter = adapter
+
+        binding.createNewRuleFab.setOnClickListener {
+            val dialog = CreateRuleDialogFragment()
+            dialog.show(parentFragmentManager, TAG)
+        }
 
         return binding.root
     }

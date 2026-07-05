@@ -7,18 +7,11 @@ import com.calmperson.cellular_engine.rule.api.ValidationResult
 import com.calmperson.cellular_engine.rule.impl.RuleNode
 import com.calmperson.cellular_engine.rule.impl.RuleImpl
 import com.calmperson.cellular_engine.rule.impl.RuleNode.And
-import com.calmperson.cellular_engine.rule.impl.RuleNode.CountNeighbors
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Equals
 import com.calmperson.cellular_engine.rule.impl.RuleNode.IsIn
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Not
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Or
 import com.calmperson.cellular_engine.rule.impl.RuleNode.PlusSelf
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Returns
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Shl
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Shr
-import com.calmperson.cellular_engine.rule.impl.RuleNode.SumNeighbors
-import com.calmperson.cellular_engine.rule.impl.RuleNode.WithSelf
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Xor
 import java.util.UUID
 
 internal class RuleBuilderImpl : RuleBuilder {
@@ -98,21 +91,7 @@ internal class RuleBuilderImpl : RuleBuilder {
             id = id,
             version = 0,
             type = type,
-            data = when (this) {
-                is CountNeighbors -> ""
-                is SumNeighbors -> ""
-                is WithSelf -> ""
-                is And -> arg.toString()
-                is Not -> ""
-                is Or -> arg.toString()
-                is PlusSelf -> ""
-                is Returns -> arg.toString()
-                is Shl -> arg.toString()
-                is Shr -> arg.toString()
-                is Xor -> arg.toString()
-                is Equals -> arg.toString()
-                is IsIn -> args.joinToString()
-            },
+            data = data,
             validation = ValidationResult.Ok(),
             left = left.toView(),
             right = right.toView()

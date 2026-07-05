@@ -8,7 +8,7 @@ import com.calmperson.cellular_engine.rule.impl.RuleNode
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.cellular_engine.rule.api.ValidationResult
 import com.calmperson.cellular_engine.rule.impl.RuleNode.And
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Companion.copy
+import com.calmperson.cellular_engine.rule.impl.RuleNode.Companion.copyNode
 import com.calmperson.cellular_engine.rule.impl.RuleNode.CountNeighbors
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Equals
 import com.calmperson.cellular_engine.rule.impl.RuleNode.IsIn
@@ -141,7 +141,7 @@ internal class RuleAssemblerImpl : RuleAssembler {
 
     private fun Iterator<RuleNode?>.assembleDetailedTree(): RuleNode? {
         if (!hasNext()) return null
-        val node = next().copy() ?: return null
+        val node = next().copyNode() ?: return null
 
         node.left = assembleDetailedTree()
         node.right = assembleDetailedTree()
@@ -155,21 +155,7 @@ internal class RuleAssemblerImpl : RuleAssembler {
             id = id,
             type = type,
             version = version,
-            data = when (this) {
-                is CountNeighbors -> ""
-                is SumNeighbors -> ""
-                is WithSelf -> ""
-                is And -> arg.toString()
-                is Not -> ""
-                is Or -> arg.toString()
-                is PlusSelf -> ""
-                is Returns -> arg.toString()
-                is Shl -> arg.toString()
-                is Shr -> arg.toString()
-                is Xor -> arg.toString()
-                is Equals -> arg.toString()
-                is IsIn -> args.joinToString()
-            },
+            data = data,
             validation = validateNode(),
             left = left.toView(),
             right = right.toView()
