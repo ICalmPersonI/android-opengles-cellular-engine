@@ -13,7 +13,8 @@ import android.transition.TransitionSet
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.LayoutInflater
-import android.view.ViewGroup
+import android.view.View
+import androidx.asynclayoutinflater.view.AsyncLayoutInflater
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.widget.addTextChangedListener
@@ -173,17 +174,30 @@ class NodeSelectorPanel @JvmOverloads constructor(
     }
 
     private fun initSections() {
-        val inflater = LayoutInflater.from(context)
+        val inflater = AsyncLayoutInflater(context)
+
         initNodes.forEach { type ->
-            items[type] = createItem(type, inflater, binding.initializationNodesFlexbox)
+            inflater.inflate(R.layout.node_selector_panel_item, binding.actionNodesFlexbox) { view, _, _ ->
+                val item = createItem(type, view)
+                binding.initializationNodesFlexbox.addView(item.root)
+                items[type] = item
+            }
         }
 
         actionNodes.forEach { type ->
-            items[type] = createItem(type, inflater, binding.actionNodesFlexbox)
+            inflater.inflate(R.layout.node_selector_panel_item, binding.actionNodesFlexbox) { view, _, _ ->
+                val item = createItem(type, view)
+                binding.actionNodesFlexbox.addView(item.root)
+                items[type] = item
+            }
         }
 
         conditionNodes.forEach { type ->
-            items[type] = createItem(type, inflater, binding.conditionNodesFlexbox)
+            inflater.inflate(R.layout.node_selector_panel_item, binding.conditionNodesFlexbox) { view, _, _ ->
+                val item = createItem(type, view)
+                binding.conditionNodesFlexbox.addView(item.root)
+                items[type] = item
+            }
         }
     }
 
@@ -272,9 +286,8 @@ class NodeSelectorPanel @JvmOverloads constructor(
 
     private fun createItem(
         type: RuleNodeType,
-        inflater: LayoutInflater,
-        parent: ViewGroup
-    ) = NodeSelectorPanelItemBinding.inflate(inflater, parent, true).apply {
+        view: View,
+    ) = NodeSelectorPanelItemBinding.bind(view).apply {
         val isArrayType = type.dataType == RuleNodeType.DataType.ARRAY
 
         label.visibility = VISIBLE
@@ -317,8 +330,7 @@ class NodeSelectorPanel @JvmOverloads constructor(
                 textInputLayout.isErrorEnabled = false
                 onConfirmButtonClickListener?.invoke(type, mapInput(type, inputText))
             } else {
-                val errorMessageRes = if (isArrayType) com.calmperson.resources.R.string.error_array_invalid_format
-                else com.calmperson.resources.R.string.error_digits_out_of_range
+                val errorMessageRes = if (isArrayType) com.calmperson.resources.R.string.error_array_invalid_format else com.calmperson.resources.R.string.error_digits_out_of_range
                 textInputLayout.isErrorEnabled = true
                 textInputLayout.error = context.getString(errorMessageRes)
             }

@@ -23,6 +23,7 @@ dagger = "2.55"
 mpandroidchart = "v3.1.0"
 tinylogApiKotlin = "2.7.0"
 navigation = "2.9.7"
+asynclayoutinflater = "1.1.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -49,6 +50,7 @@ tinylog-api-kotlin = { module = "org.tinylog:tinylog-api-kotlin", version.ref = 
 tinylog-impl = { module = "org.tinylog:tinylog-impl", version.ref = "tinylogApiKotlin" }
 androidx-navigation-fragment = { group = "androidx.navigation", name = "navigation-fragment", version.ref = "navigation" }
 androidx-navigation-ui = { group = "androidx.navigation", name = "navigation-ui", version.ref = "navigation" }
+androidx-asynclayoutinflater = { group = "androidx.asynclayoutinflater", name = "asynclayoutinflater", version.ref = "asynclayoutinflater" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
