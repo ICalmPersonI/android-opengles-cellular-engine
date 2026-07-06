@@ -10,7 +10,7 @@ import com.calmperson.rule_registry.rule_view.RuleViewClickEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import java.util.UUID
@@ -28,6 +28,8 @@ class RuleViewFragmentViewModel @Inject constructor(
 
     private val snapshotHolder = RuleSnapshotHolder(viewModelScope)
 
+    private var rulePrimaryState: Rule? = null
+
     val rule: StateFlow<Rule?>
         get() = snapshotHolder.state
     val canUndo: StateFlow<Boolean>
@@ -37,16 +39,15 @@ class RuleViewFragmentViewModel @Inject constructor(
 
     private val _ruleViewClickEvent: MutableStateFlow<RuleViewClickEvent.Mutation?> = MutableStateFlow(null)
     val ruleViewClickEvent: StateFlow<RuleViewClickEvent.Mutation?>
-        get() = _ruleViewClickEvent
+        get() = _ruleViewClickEvent.asStateFlow()
 
     private val _status: MutableStateFlow<RuleStatus> = MutableStateFlow(RuleStatus.Valid())
     val status: StateFlow<RuleStatus>
-        get() = _status
+        get() = _status.asStateFlow()
 
     init {
         snapshotHolder.state
             .onEach(ruleAssembler::set)
-            .filterNotNull().onEach(ruleManager::put)
             .launchIn(viewModelScope)
     }
 
@@ -61,12 +62,17 @@ class RuleViewFragmentViewModel @Inject constructor(
         _status.value = status
     }
 
-
     fun setRule(ruleId: UUID) {
         val rule = ruleManager.get(ruleId) ?: throw IllegalStateException()
+        rulePrimaryState = rule
         ruleAssembler.set(rule)
         snapshotHolder.clear()
         snapshotHolder.updateState(rule)
+    }
+
+    fun setName(name: String) {
+        ruleAssembler.setName(name)
+        commitChanges()
     }
 
     fun setRoot(type: RuleNodeType, value: List<UByte>) {
@@ -104,10 +110,20 @@ class RuleViewFragmentViewModel @Inject constructor(
         commitChanges()
     }
 
+    fun applyChanges() {
+        val rule = ruleAssembler.assemble()
+        ruleManager.put(rule)
+        snapshotHolder.clear()
+    }
+
+    fun discardChanges() {
+        snapshotHolder.clear()
+        rulePrimaryState?.let { rule -> ruleAssembler.set(rule) }
+    }
+
     private fun commitChanges() {
         val rule = ruleAssembler.assemble()
         snapshotHolder.updateState(rule)
-        ruleManager.put(rule)
     }
 
 

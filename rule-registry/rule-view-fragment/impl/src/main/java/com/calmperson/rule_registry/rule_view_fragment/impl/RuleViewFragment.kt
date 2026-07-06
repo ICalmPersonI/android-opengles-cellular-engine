@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -13,7 +14,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.rule_registry.rule_view.RuleViewClickEvent
-import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher.Companion.RULE_ID
 import com.calmperson.rule_registry.rule_view_fragment.impl.RuleViewFragmentViewModel.Companion.MAX_NODES_LIMIT
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.RuleViewFragmentBinding
 import dagger.hilt.android.AndroidEntryPoint
@@ -22,6 +22,9 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import com.calmperson.resources.R
+import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
+import com.calmperson.rule_registry.rule_view_fragment.impl.edit_name_dialog.EditRuleNameDialogFragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.UUID
 
 @AndroidEntryPoint
@@ -35,6 +38,12 @@ class RuleViewFragment : Fragment() {
 
     private var lastToast: Toast? = null
 
+    private val backCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            showApplyChangesDialog()
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -42,10 +51,17 @@ class RuleViewFragment : Fragment() {
     ): View {
         _binding = RuleViewFragmentBinding.inflate(inflater, container, false)
 
-        arguments?.getString(RULE_ID)?.let { stringUUID ->
-            val uuid = UUID.fromString(stringUUID)
-            viewmodel.setRule(uuid)
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backCallback)
+
+        arguments?.getString(RuleViewFragmentLauncher.Args.RULE_ID)?.let { stringUUID ->
+            val ruleId = UUID.fromString(stringUUID)
+            viewmodel.setRule(ruleId)
         } ?: throw IllegalStateException()
+
+        binding.ruleContextPanel.setOnEditButtonClickListener {
+            val dialog = EditRuleNameDialogFragment()
+            dialog.show(childFragmentManager, EditRuleNameDialogFragment.TAG)
+        }
 
         binding.ruleView.setOnClickListener { event ->
             cancelLastToast()
@@ -80,18 +96,22 @@ class RuleViewFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.canRedo.onEach {
+                viewmodel.canRedo.onEach { can ->
                     val panel = binding.ruleSnapshotControlPanel
-                    if (it) panel.showRedoButton() else panel.hideRedoButton()
+                    if (can) panel.showRedoButton() else panel.hideRedoButton()
+
+                    backCallback.isEnabled = can || viewmodel.canUndo.value
                 }.launchIn(this)
             }
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.canUndo.onEach {
+                viewmodel.canUndo.onEach { can ->
                     val panel = binding.ruleSnapshotControlPanel
-                    if (it) panel.showUndoButton() else panel.hideUndoButton()
+                    if (can) panel.showUndoButton() else panel.hideUndoButton()
+
+                    backCallback.isEnabled = can || viewmodel.canRedo.value
                 }.launchIn(this)
             }
         }
@@ -117,6 +137,7 @@ class RuleViewFragment : Fragment() {
 
                     viewmodel.setStatus(status)
                     binding.ruleStatusPanel.setCurrNodeCount(rule.nodeCount, MAX_NODES_LIMIT)
+                    binding.ruleContextPanel.setRuleName(rule.name)
                 }.launchIn(this)
             }
         }
@@ -200,6 +221,22 @@ class RuleViewFragment : Fragment() {
             }
 
         }
+    }
+
+    private fun showApplyChangesDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.unsaved_changes_dialog_title)
+            .setMessage(R.string.unsaved_changes_dialog_content)
+            .setNeutralButton(R.string.cancel) { _, _ -> }
+            .setNegativeButton(R.string.discard) { _, _ ->
+                viewmodel.discardChanges()
+                requireActivity().onBackPressedDispatcher.onBackPressed()
+            }
+            .setPositiveButton(R.string.apply) { _, _ ->
+                viewmodel.applyChanges()
+                requireActivity().onBackPressedDispatcher.onBackPressed()
+            }
+            .show()
     }
 
     private fun notifyUser(@StringRes id: Int) {

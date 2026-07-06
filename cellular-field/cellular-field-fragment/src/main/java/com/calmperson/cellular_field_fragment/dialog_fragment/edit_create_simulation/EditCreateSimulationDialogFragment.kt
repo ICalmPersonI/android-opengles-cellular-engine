@@ -316,7 +316,7 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
             if (name == null || name.isBlank()) {
                 TransitionManager.beginDelayedTransition(binding.root)
                 binding.simulationNameTextInputLayout.isErrorEnabled = true
-                binding.simulationNameTextInputLayout.error = requireContext().resources.getString(R.string.empty_simulation_name_field_error)
+                binding.simulationNameTextInputLayout.error = requireContext().resources.getString(R.string.empty_field_error)
                 return@setOnClickListener
             }
 

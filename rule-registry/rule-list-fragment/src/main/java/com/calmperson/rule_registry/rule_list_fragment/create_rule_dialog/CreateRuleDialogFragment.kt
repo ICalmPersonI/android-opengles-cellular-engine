@@ -60,7 +60,7 @@ class CreateRuleDialogFragment : DialogFragment() {
         binding.confirmButton.setOnClickListener {
             if (viewmodel.name.value.isBlank()) {
                 binding.ruleNameTextInputLayout.isErrorEnabled = true
-                binding.ruleNameTextInputLayout.error = requireContext().resources.getString(R.string.empty_simulation_name_field_error)
+                binding.ruleNameTextInputLayout.error = requireContext().resources.getString(R.string.empty_field_error)
                 return@setOnClickListener
             }
             viewmodel.create()

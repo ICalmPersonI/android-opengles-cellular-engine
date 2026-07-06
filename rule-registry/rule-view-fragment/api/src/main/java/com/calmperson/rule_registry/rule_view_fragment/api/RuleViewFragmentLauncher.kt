@@ -5,7 +5,7 @@ import java.util.UUID
 
 interface RuleViewFragmentLauncher {
 
-    companion object {
+    object Args {
         const val RULE_ID = "rule_id"
     }
     fun launch(activity: Activity, ruleId: UUID)

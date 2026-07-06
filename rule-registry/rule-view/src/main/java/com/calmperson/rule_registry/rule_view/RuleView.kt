@@ -26,20 +26,37 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import com.calmperson.cellular_engine.rule.api.Rule
-import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.*
+import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.ActionNodeAddRight
+import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.AddLeft
+import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.ConditionNodeElseBranchAddRight
+import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.ConditionNodeThenBranchAddRight
+import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.Delete
+import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.Replace
+import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.RootAddRight
+import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.SwapBranches
 import com.calmperson.rule_registry.rule_view.animation_transition.AnimationTransitionManager
 import com.calmperson.rule_registry.rule_view.cache.DrawableResCache
 import com.calmperson.rule_registry.rule_view.cache.StringResCache
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeColorMask
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.unpackDomainId
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ActionAddLeftIconButton
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ActionAddRightIconButton
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ConditionAddLeftIconButton
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ConditionElseBranchRootAddRightIconButton
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ConditionThenBranchRootAddRightIconButton
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.DeleteIconButton
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.EditIconButton
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.IconButton
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.NodeGroupBody
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.RootAddRightIconButton
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ShowErrorMessageButton
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.SwapBranchesIconButton
 import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleParser.parse
-import kotlin.collections.forEach
 import kotlin.math.roundToInt
 
 
@@ -206,6 +223,8 @@ class RuleView @JvmOverloads constructor(
         savedState.expandedNodeId = expandedNodeId
         savedState.displayedErrorNodeId = displayedErrorNodeId
 
+        projMat.getValues(savedState.projMatValues)
+
         return savedState
     }
 
@@ -226,6 +245,8 @@ class RuleView @JvmOverloads constructor(
         this.displayedErrorNodeId?.let { id ->
             tree.groups[id]?.let(NodeGroup::showErrorMessage)
         }
+
+        projMat.setValues(state.projMatValues)
     }
 
     override fun onDetachedFromWindow() {
@@ -649,27 +670,34 @@ class RuleView @JvmOverloads constructor(
         var expandedNodeId: Long? = null
         var displayedErrorNodeId: Long? = null
 
+        val projMatValues: FloatArray = FloatArray(9)
+
         constructor(superState: Parcelable?) : super(superState)
 
         constructor(source: Parcel) : super(source) {
-            expandedNodeId = source.read()
-            displayedErrorNodeId = source.read()
+            expandedNodeId = source.readId()
+            displayedErrorNodeId = source.readId()
+
+            source.readFloatArray(projMatValues)
         }
 
         override fun writeToParcel(out: Parcel, flags: Int) {
             super.writeToParcel(out, flags)
+
             expandedNodeId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
             displayedErrorNodeId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
+
+            out.writeFloatArray(projMatValues)
         }
 
-        private fun Parcel.read(): Long? {
+        private fun Parcel.readId(): Long? {
             val value = readLong()
             return if (value == NO_ID) null else value
         }
 
         companion object {
 
-            private const val NO_ID = -1L
+            private const val NO_ID = Long.MIN_VALUE
 
             @JvmField
             val CREATOR: Parcelable.Creator<SavedState> = object : Parcelable.Creator<SavedState> {

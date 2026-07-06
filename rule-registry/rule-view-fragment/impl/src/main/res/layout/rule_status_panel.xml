@@ -4,23 +4,17 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:parentTag="androidx.constraintlayout.widget.ConstraintLayout">
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/status_anchor"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.20" />
-
     <ImageView
         android:id="@+id/status_leading_icon"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:layout_marginStart="@dimen/spacing_m"
         android:contentDescription="@string/rule_status_leading_icon"
         app:layout_constraintBottom_toBottomOf="@id/status_text"
         app:layout_constraintDimensionRatio="1:1"
         app:layout_constraintEnd_toStartOf="@id/status_text"
         app:layout_constraintHorizontal_chainStyle="packed"
-        app:layout_constraintStart_toStartOf="@id/status_anchor"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/status_text" />
 
     <com.google.android.material.textview.MaterialTextView

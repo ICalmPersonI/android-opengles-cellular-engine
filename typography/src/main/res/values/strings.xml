@@ -37,7 +37,7 @@
     <string name="name">Name</string>
     <string name="size">Size</string>
 
-    <string name="empty_simulation_name_field_error">Empty field</string>
+    <string name="empty_field_error">Empty field</string>
 
     <string name="reset_simulation">Reset Simulation</string>
     <string name="rest_simulation_with">Reset simulation with</string>
@@ -113,5 +113,10 @@
 
     <string name="status_valid">Status: Valid</string>
     <string name="status_invalid">Status: Invalid</string>
+
+    <string name="discard">Discard</string>
+    <string name="apply">Apply</string>
+    <string name="unsaved_changes_dialog_title">Unsaved changes</string>
+    <string name="unsaved_changes_dialog_content">Apply your changes before leaving?</string>
 
 </resources>
