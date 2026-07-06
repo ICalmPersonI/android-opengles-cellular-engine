@@ -155,10 +155,11 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
             withContext(Dispatchers.Main) {
                 contextPanel.setSimulationName(simulation.name)
+                val ruleName = viewModel.getRuleName(simulation.ruleId)
                 contextPanel.infoPane.update(
                     name = simulation.name,
                     width = simulation.width.toString(), height = simulation.height.toString(),
-                    ruleName = simulation.rule.name
+                    ruleName = ruleName.toString()
                 )
                 contextPanel.simulationActionPane.updatePlayPauseIcon(play = !isActive)
                 contextPanel.drawModePane.cellStatePicker.update(colors)

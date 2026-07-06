@@ -11,6 +11,7 @@ import com.calmperson.cellular_engine.dependencies.SpatialGridManagerCreator
 import com.calmperson.gl.session.api.GlSessionModule
 import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.renderer.api.CellularFieldRenderer
+import com.calmperson.rule_registry.rule_manager.api.RuleManager
 import com.calmperson.simulation.api.SimulationManager
 import com.calmperson.simulation.api.SimulationRuntimeController
 import com.calmperson.simulation.impl.SimulationRuntimeControllerImpl
@@ -22,7 +23,8 @@ class CellularFieldGlSessionModule(
     private val spatialGridManagerFactory: SpatialGridManagerCreator,
     private val spatialGridBoundsManagerFactory: SpatialGridBoundsManagerCreator,
     private val cellularFieldRendererFactory: CellularFieldRendererCreator,
-    private val simulationManager: SimulationManager
+    private val simulationManager: SimulationManager,
+    private val ruleManager: RuleManager
 ) : GlSessionModule {
 
     companion object {
@@ -68,6 +70,7 @@ class CellularFieldGlSessionModule(
             spatialGridManager = spatialGridManager!!,
             spatialGridBoundsManager = spatialGridBoundsManager!!,
             simulationManager = simulationManager,
+            ruleManager = ruleManager,
             tileSize = DEFAULT_TILE_SIZE
         )
 

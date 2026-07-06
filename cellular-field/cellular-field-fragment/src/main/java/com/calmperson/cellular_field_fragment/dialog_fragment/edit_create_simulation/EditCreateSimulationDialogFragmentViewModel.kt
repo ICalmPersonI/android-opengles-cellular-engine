@@ -132,7 +132,7 @@ class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
             name = _name.value,
             width = _width.value, height = _height.value,
             spatialGridContent = _fieldSpatialGridContent.value,
-            rule = ruleManager.findByName(_rule.value)!!,
+            ruleId = ruleManager.findByName(_rule.value)!!.id,
             initPosition = Pair(x, y)
         )
     }

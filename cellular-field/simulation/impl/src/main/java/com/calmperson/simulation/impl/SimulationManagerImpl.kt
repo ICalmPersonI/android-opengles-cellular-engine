@@ -1,6 +1,5 @@
 package com.calmperson.simulation.impl
 
-import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.simulation.api.Simulation
 import com.calmperson.simulation.api.SimulationManager
 import com.calmperson.simulation.impl.long_id.LongId
@@ -10,6 +9,7 @@ import com.calmperson.spatial_grid.api.SpatialGridContent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 
@@ -23,7 +23,7 @@ internal class SimulationManagerImpl : SimulationManager {
     private val lookup = ConcurrentHashMap<Long, SimulationImpl>()
     private val aliveSimulation = MutableStateFlow<List<SimulationImpl>>(emptyList())
 
-    override suspend fun create(name: String, width: Int, height: Int, rule: Rule, spatialGridContent: SpatialGridContent, initPosition: Pair<Int, Int>): Long {
+    override suspend fun create(name: String, width: Int, height: Int, ruleId: UUID, spatialGridContent: SpatialGridContent, initPosition: Pair<Int, Int>): Long {
         val id = LongId.generateId()
 
         val simulation = SimulationImpl(
@@ -35,7 +35,7 @@ internal class SimulationManagerImpl : SimulationManager {
             statistics = SimulationStatisticsImpl(),
             initFieldContent = spatialGridContent,
             initPositions = initPosition,
-            _rule = rule
+            _ruleId = ruleId
         )
 
         lookup[id] = simulation

@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -29,7 +30,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
             simulationManager.create(
                 name = "Simulation №1",
                 width = 2046, height = 2046,
-                rule = ruleManager.findByName("Vote")!!,
+                ruleId = ruleManager.findByName("Vote")!!.id,
                 spatialGridContent = SpatialGridContent.RANDOM,
                 initPosition = Pair(0, 0)
             )
@@ -37,7 +38,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
             simulationManager.create(
                 name = "Simulation №2",
                 width = 2046, height = 2046,
-                rule = ruleManager.findByName("Vote")!!,
+                ruleId = ruleManager.findByName("Vote")!!.id,
                 spatialGridContent = SpatialGridContent.RANDOM,
                 initPosition = Pair(0, 0)
             )
@@ -79,6 +80,10 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     fun disableDrawMode() {
         _isDrawModeEnabled.value = false
+    }
+
+    fun getRuleName(ruleId: UUID): String? {
+        return ruleManager.get(ruleId)?.name
     }
 
 }

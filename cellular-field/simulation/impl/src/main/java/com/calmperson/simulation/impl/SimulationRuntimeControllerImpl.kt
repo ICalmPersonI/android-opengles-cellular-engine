@@ -5,6 +5,7 @@ import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.layout.api.SpatialGridBoundsManager
+import com.calmperson.rule_registry.rule_manager.api.RuleManager
 import com.calmperson.simulation.api.Simulation
 import com.calmperson.simulation.api.SimulationManager
 import com.calmperson.simulation.api.SimulationRuntimeController
@@ -21,6 +22,7 @@ class SimulationRuntimeControllerImpl(
     private val spatialGridManager: SpatialGridManager,
     private val spatialGridBoundsManager: SpatialGridBoundsManager,
     private val simulationManager: SimulationManager,
+    private val ruleManager: RuleManager,
     private val tileSize: TileSize
 ) : SimulationRuntimeController {
 
@@ -32,10 +34,10 @@ class SimulationRuntimeControllerImpl(
 
     override suspend fun stepForward(id: Long, tileSize: TileSize) {
         val simulation = simulationManager.get(id) ?: return
-
+        val rule = ruleManager.get(simulation.ruleId) ?: return
         spatialGridManager.submitTask(
             id = simulation.id,
-            fragmentShader = simulation.rule.fragmentShader,
+            fragmentShader = rule.fragmentShader,
             tileSize = tileSize
         ) { executionDuration ->
             simulationManager.updateStatistic(
@@ -48,10 +50,11 @@ class SimulationRuntimeControllerImpl(
 
     override suspend fun start(id: Long, tileSize: TileSize) {
         val simulation = simulationManager.get(id) ?: return
+        val rule = ruleManager.get(simulation.ruleId) ?: return
 
         spatialGridManager.submitRepeatableTask(
             id = simulation.id,
-            fragmentShader = simulation.rule.fragmentShader,
+            fragmentShader = rule.fragmentShader,
             tileSize = tileSize
         ) { executionDuration ->
             simulationManager.updateStatistic(

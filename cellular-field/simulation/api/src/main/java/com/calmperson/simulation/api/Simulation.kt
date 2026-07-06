@@ -1,8 +1,8 @@
 package com.calmperson.simulation.api
 
-import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.simulation.api.statistics.SimulationStatisticsBroadcast
 import com.calmperson.spatial_grid.api.SpatialGridContent
+import java.util.UUID
 
 interface Simulation {
     val id: Long
@@ -10,7 +10,7 @@ interface Simulation {
     val width: Int
     val height: Int
     val statisticsBroadcast: SimulationStatisticsBroadcast
-    val rule: Rule
+    val ruleId: UUID
 
     val initFieldContent: SpatialGridContent
     val initPositions: Pair<Int, Int>
