@@ -67,6 +67,9 @@ class RuleView @JvmOverloads constructor(
     companion object {
         private val TAG = RuleView::class.simpleName!!
 
+        private const val PROJ_MAT_INITIAL_MARGIN_X = 10f
+        private const val PROJ_MAT_INITIAL_MARGIN_Y = 10f
+
         private const val DEFAULT_TREE_VERTICAL_GAP = 24f
         private const val DEFAULT_NODE_PADDING = 12f
         private const val DEFAULT_SPACE_NODE_WIDTH = 24f
@@ -85,7 +88,9 @@ class RuleView @JvmOverloads constructor(
     private var spaceNodeWidth: Float = DEFAULT_SPACE_NODE_WIDTH
     private var onClickListener: ((event: RuleViewClickEvent) -> Unit)? = null
 
-    private val projMat = Matrix()
+    private val projMat = Matrix().apply {
+        setTranslate(PROJ_MAT_INITIAL_MARGIN_X, PROJ_MAT_INITIAL_MARGIN_Y)
+    }
     private val treePaint = Paint().apply {
         isAntiAlias = true
         pathEffect = CornerPathEffect(DEFAULT_CORNER_RADIUS)
