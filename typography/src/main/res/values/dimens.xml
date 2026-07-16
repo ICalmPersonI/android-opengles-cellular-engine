@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <dimen name="default_icon_size">45dp</dimen>
+    <dimen name="default_icon_size">44dp</dimen>
 
     <dimen name="min_clickable_item_size">48dp</dimen>
 

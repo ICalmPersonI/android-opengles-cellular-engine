@@ -8,13 +8,15 @@ import android.transition.TransitionSet
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.FrameLayout
+import android.widget.LinearLayout
 import androidx.core.view.marginBottom
 import androidx.core.view.marginTop
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 
-class SimulationContextPanel @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
+class SimulationContextPanel @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : LinearLayout(context, attrs) {
 
     private val transitionSet = TransitionSet().apply {
         addTransition(Fade())
@@ -26,7 +28,7 @@ class SimulationContextPanel @JvmOverloads constructor(context: Context, attrs: 
     private val binding = SimulationContextPanelBinding.inflate(LayoutInflater.from(context), this)
 
     val simpleStatisticsPane = binding.simpleStatisticsPane
-    val detailStatisticsPane = binding.detailStatisticsPane
+    val simulationInspectorPane = binding.simulationInspectorPane
     val infoPane = binding.infoPane
     val simulationActionPane = binding.simulationActionPane
     val drawModePane = binding.drawModePane
@@ -34,6 +36,7 @@ class SimulationContextPanel @JvmOverloads constructor(context: Context, attrs: 
 
     init {
         visibility = INVISIBLE
+        orientation = VERTICAL
 
         isClickable = true
         isFocusable = true
@@ -59,7 +62,7 @@ class SimulationContextPanel @JvmOverloads constructor(context: Context, attrs: 
         this.visibility = VISIBLE
 
         binding.halfExpandedPane.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-            val peekHeight = binding.peekPane.totalHeight()
+            val peekHeight = binding.peekPane.totalHeight() + binding.dragHandle.height
             val peekDividerHeight = binding.dividerPeekPane.totalHeight()
 
             val parent = binding.root.parent as? View ?: return@addOnLayoutChangeListener

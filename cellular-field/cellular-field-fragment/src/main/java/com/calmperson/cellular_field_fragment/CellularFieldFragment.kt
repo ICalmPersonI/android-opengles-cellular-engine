@@ -21,12 +21,15 @@ import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentB
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule.Companion.DEFAULT_TILE_SIZE
 import com.calmperson.cellular_field_fragment.dialog_fragment.delete_simulation.DeleteSimulationDialogFragment
 import com.calmperson.cellular_field_fragment.dialog_fragment.reset_simulation.ResetSimulationDialogFragment
+import com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.SimulationInspectorPaneBarChartData
+import com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.SimulationInspectorPaneViewModel
 import com.calmperson.gl.session.api.GlSession
 import com.calmperson.spatial_grid.api.SpatialGridContent
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -55,6 +58,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     lateinit var cellularFieldGlSessionModule: CellularFieldGlSessionModule
 
     private val viewModel: CellularFieldFragmentViewModel by viewModels()
+    private val simulationInspectorPaneViewModel: SimulationInspectorPaneViewModel by viewModels()
 
     private var _binding: CellularFieldFragmentBinding? = null
     private val binding: CellularFieldFragmentBinding
@@ -149,9 +153,9 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             }
 
             val isActive = controller.isActive(simulation.id)
-            val colors = controller.getCellStateColorTable(simulation.id)?.getColors()?.mapIndexed { index, color ->
+            val colors = controller.getCellStateColorTable(simulation.id).getColors().mapIndexed { index, color ->
                 Pair(index, color.toArgb())
-            } ?: return@onEach
+            }
 
             withContext(Dispatchers.Main) {
                 contextPanel.setSimulationName(simulation.name)
@@ -285,24 +289,11 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     }
 
     private fun setupDetailStatisticsPane() {
-        val pane = binding.simulationContextPanel.detailStatisticsPane
+        val pane = binding.simulationContextPanel.simulationInspectorPane
         pane.setOnRefreshChartButton {
             viewLifecycleOwner.lifecycle.coroutineScope.launch {
-                val controller = cellularFieldGlSessionModule.simulationRuntimeController
-
                 val simId = viewModel.selectedSimulation.value?.id ?: return@launch
-                val colors = controller.getCellStateColorTable(simId)?.getColors() ?: return@launch
-
-                val count = IntArray(256)
-                controller.requestByteBuffer(simId)?.forEach { cellStateId ->
-                    count[cellStateId.toUByte().toInt()]++
-                }
-                val data = count.mapIndexed { index, value ->
-                    val color = android.graphics.Color.valueOf(colors[index].toArgb())
-                    Pair(value, color)
-                }
-
-                pane.updateChartData(data)
+                updateInspectorPaneChart(simId)
             }
         }
     }
@@ -314,7 +305,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         pane.cellStatePicker.setOnItemClickListener { cellState, _ ->
             val simController = cellularFieldGlSessionModule.simulationRuntimeController
             val simId = viewModel.selectedSimulation.value?.id ?: return@setOnItemClickListener
-            val colors = simController.getCellStateColorTable(simId)?.getColors() ?: return@setOnItemClickListener
+            val colors = simController.getCellStateColorTable(simId).getColors()
             val color = colors[cellState]
             viewModel.drawModeCellStatePickerValue.value = Pair(cellState, color.toArgb())
         }
@@ -387,7 +378,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         page.setOnItemClickListener { simulationId ->
             viewLifecycleOwner.lifecycle.coroutineScope.launch {
                 val controller = cellularFieldGlSessionModule.simulationRuntimeController
-                val bounds = controller.getBounds(simulationId) ?: return@launch
+                val bounds = controller.getBounds(simulationId)
                 val x = DEFAULT_TILE_SIZE.sizeInUnits(bounds.centerX)
                 val y = DEFAULT_TILE_SIZE.sizeInUnits(bounds.centerY)
                 cellularFieldGlSessionModule.cellularFieldRenderer.moveTo(x, y)
@@ -401,6 +392,31 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         page.bindShowFramesSwitch(viewModel.isSimulationFramesEnabled)
         page.bindShowGridSwitch(viewModel.isGridEnabled)
         page.bindShowDebugInfoSwitch(viewModel.isDebugInformationEnabled)
+    }
+
+    private fun updateInspectorPaneChart(simId: Long) {
+        val controller = cellularFieldGlSessionModule.simulationRuntimeController
+
+        val def = viewLifecycleOwner.lifecycle.coroutineScope.async {
+            val colors = controller.getCellStateColorTable(simId).getColors()
+            val result = controller.requestSimulationFieldStats(simId)
+            result.map { stateStats ->
+                SimulationInspectorPaneBarChartData(
+                    state = stateStats.state,
+                    value = stateStats.count,
+                    percentage = stateStats.percentage,
+                    color = colors[stateStats.state.toInt()].toArgb()
+                )
+            }
+        }
+
+        binding.simulationContextPanel.simulationInspectorPane.isDataUpdating(true)
+
+        viewLifecycleOwner.lifecycle.coroutineScope.launch {
+            val result = def.await()
+            simulationInspectorPaneViewModel.updateData(result)
+            binding.simulationContextPanel.simulationInspectorPane.isDataUpdating(false)
+        }
     }
 
     private var draggedSimulationId: Long? = null

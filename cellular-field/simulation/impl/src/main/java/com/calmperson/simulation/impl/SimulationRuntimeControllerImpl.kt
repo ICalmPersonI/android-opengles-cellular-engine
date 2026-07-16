@@ -9,6 +9,7 @@ import com.calmperson.rule_registry.rule_manager.api.RuleManager
 import com.calmperson.simulation.api.Simulation
 import com.calmperson.simulation.api.SimulationManager
 import com.calmperson.simulation.api.SimulationRuntimeController
+import com.calmperson.simulation.api.statistics.StateStats
 import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.SpatialGridManager
@@ -163,11 +164,7 @@ class SimulationRuntimeControllerImpl(
     override suspend fun putCells(x: Int, y: Int, cellStateId: UByte, radius: Int) {
         val tileX: Int = x shr tileSize.log2
         val tileY: Int = y shr tileSize.log2
-        val bounds = spatialGridBoundsManager.get(tileX, tileY)
-        if (bounds == null) {
-            Log.e(TAG, "putCells: No SpatialGrid found at (x=$x, y=$y)")
-            return
-        }
+        val bounds = spatialGridBoundsManager.get(tileX, tileY) ?: throw IllegalStateException("putCells: No SpatialGrid found at (x=$x, y=$y)")
 
         val normX = x - (bounds.minX shl tileSize.log2)
         val normY = y - (bounds.minY shl tileSize.log2)
@@ -185,35 +182,35 @@ class SimulationRuntimeControllerImpl(
         spatialGridManager.applyInputBuffer(id)
     }
 
-    override suspend fun requestByteBuffer(id: Long): ByteArray? {
-        val arr = spatialGridManager.toByteArray(id)
-        if (arr == null) {
-            Log.e(TAG, "requestByteBuffer: No SpatialGrid found for id=$id")
-            return null
+    override suspend fun requestSimulationFieldStats(id: Long): List<StateStats> {
+        val arr = spatialGridManager.toByteArray(id) ?: throw IllegalStateException("requestByteBuffer: No SpatialGrid found for id=$id")
+        val bounds = spatialGridBoundsManager.get(id) ?: throw IllegalStateException("requestByteBuffer: No SpatialGrid found for id=$id")
+
+        val count = IntArray(CellStateColorTable.STATES_NUMBER)
+        for (cellStateId in arr) {
+            count[cellStateId.toUByte().toInt()]++
         }
-        return arr
+
+        val totalCount = arr.size.toFloat()
+        return count.mapIndexed { state, count ->
+            StateStats(
+                state = state.toUByte(),
+                count = count,
+                percentage = count / totalCount
+            )
+        }
     }
 
-    override suspend fun getBounds(id: Long): SpatialGridBounds? {
-        val bounds = spatialGridBoundsManager.get(id)
-        if (bounds == null) {
-            Log.e(TAG, "getBounds: No SpatialGrid found for id=$id")
-            return null
-        }
-        return bounds
+    override suspend fun getBounds(id: Long): SpatialGridBounds {
+        return spatialGridBoundsManager.get(id) ?: throw IllegalStateException("getBounds: No SpatialGrid found for id=$id")
     }
 
     override suspend fun fillWith(id: Long, spatialGridContent: SpatialGridContent) {
         spatialGridManager.fillWith(id, spatialGridContent)
     }
 
-    override fun getCellStateColorTable(id: Long): CellStateColorTable? {
-        val table = spatialGridManager.get(id)?.cellStateColorTable
-        if (table == null) {
-            Log.e(TAG, "getCellStateColorTable: No SpatialGrid found for id=$id")
-            return null
-        }
-        return table
+    override fun getCellStateColorTable(id: Long): CellStateColorTable {
+        return spatialGridManager.get(id)?.cellStateColorTable ?: throw IllegalStateException("getCellStateColorTable: No SpatialGrid found for id=$id")
     }
 
 }

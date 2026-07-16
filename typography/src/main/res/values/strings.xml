@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">CellularAutomaton</string>
 
+    <string name="no_data">No data</string>
+
     <string name="generation_number">Gen number: %1$d</string>
     <string name="last_generation_duration">Last gen time: %1$d ms</string>
     <string name="generations_per_second">GPS: %1$d</string>
@@ -10,7 +12,7 @@
     <string name="cancel">Cancel</string>
 
     <string name="refresh_chart_data">Refresh chart data</string>
-    <string name="detail_statistics">Details statistics</string>
+    <string name="simulation_inspector">Simulation inspector</string>
     <string name="about">About</string>
 
     <string name="create">Create</string>
@@ -118,5 +120,12 @@
     <string name="apply">Apply</string>
     <string name="unsaved_changes_dialog_title">Unsaved changes</string>
     <string name="unsaved_changes_dialog_content">Apply your changes before leaving?</string>
+    
+    <string name="population_per_state">Population per State</string>
+    <string name="current_state_distribution">Current State Distribution</string>
+    <string name="entropy">Entropy</string>
+    <string name="active_states">Active states</string>
+
+    <string name="display_threshold">Display Threshold</string>
 
 </resources>

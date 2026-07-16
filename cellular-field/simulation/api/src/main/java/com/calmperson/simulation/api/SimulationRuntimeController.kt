@@ -1,6 +1,7 @@
 package com.calmperson.simulation.api
 
 import com.calmperson.layout.api.SpatialGridBounds
+import com.calmperson.simulation.api.statistics.StateStats
 import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
@@ -17,8 +18,8 @@ interface SimulationRuntimeController {
     suspend fun getAt(x: Int, y: Int): SpatialGridInstance?
     suspend fun putCells(x: Int, y: Int, cellStateId: UByte, radius: Int)
     suspend fun applyInputBuffer(id: Long)
-    suspend fun requestByteBuffer(id: Long): ByteArray?
+    suspend fun requestSimulationFieldStats(id: Long): List<StateStats>
     suspend fun fillWith(id: Long, spatialGridContent: SpatialGridContent)
-    suspend fun getBounds(id: Long): SpatialGridBounds?
-    fun getCellStateColorTable(id: Long): CellStateColorTable?
+    suspend fun getBounds(id: Long): SpatialGridBounds
+    fun getCellStateColorTable(id: Long): CellStateColorTable
 }

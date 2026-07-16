@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:parentTag="android.widget.FrameLayout">
+    tools:parentTag="android.widget.LinearLayout">
 
     <com.google.android.material.bottomsheet.BottomSheetDragHandleView
         android:id="@+id/drag_handle"
@@ -25,7 +25,6 @@
                 android:id="@+id/peek_pane"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_section"
                 android:layout_marginBottom="@dimen/spacing_m"
                 android:orientation="vertical">
 
@@ -83,8 +82,8 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <com.calmperson.cellular_field_fragment.simulation_context_panel.detail_statistics_pane.DetailSimulationStatisticsPane
-                    android:id="@+id/detail_statistics_pane"
+                <com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.SimulationInspectorPane
+                    android:id="@+id/simulation_inspector_pane"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 

@@ -1,10 +1,9 @@
-package com.calmperson.cellular_field_fragment.simulation_context_panel.detail_statistics_pane
+package com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane
 
 import android.content.Context
 import android.content.res.Resources
 import android.util.AttributeSet
 import android.util.TypedValue
-import android.util.TypedValue.COMPLEX_UNIT_SP
 import androidx.annotation.DimenRes
 import androidx.core.content.res.ResourcesCompat
 import com.calmperson.resources.R
@@ -16,7 +15,9 @@ import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.interfaces.datasets.IBarDataSet
 
-class BarChartImpl @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : BarChart(context, attrs)  {
+class SimulationInspectorPaneBarChart @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : BarChart(context, attrs)  {
 
     init {
         this.setDrawBarShadow(false)
@@ -99,7 +100,7 @@ class BarChartImpl @JvmOverloads constructor(context: Context, attrs: AttributeS
 
         this.axisRight.isEnabled = false
 
-        setNoDataText("Drag to update.")
+        setNoDataText(resources.getString(R.string.no_data))
         setNoDataTextTypeface(resources.getFont(R.font.jost_medium))
         setNoDataTextColor(fontColor.data)
     }
