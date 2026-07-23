@@ -6,6 +6,7 @@ import com.calmperson.simulation.api.state.SimulationStateStorage
 import com.calmperson.simulation.api.state.SimulationStatisticsState
 import com.calmperson.simulation.api.state.SpatialGridBoundsState
 import com.calmperson.simulation.api.state.SpatialGridState
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.nio.ByteBuffer
@@ -42,7 +43,7 @@ class SimulationStateStorageImpl(
         if (state !is SpatialGridBoundsStateImpl) throw IllegalStateException()
 
         val key = SPATIAL_GRID_BOUNDS_STATE.format(state.id)
-        val bytes = Json.encodeToString(state).toByteArray()
+        val bytes = encode(state) ?: return
 
         write(key, bytes, SpatialGridBoundsState::class.simpleName!!)
     }
@@ -51,7 +52,7 @@ class SimulationStateStorageImpl(
         if (state !is SimulationStatisticsStateImpl) throw IllegalStateException()
 
         val key = SIMULATION_STATISTICS_STATE.format(state.id)
-        val bytes = Json.encodeToString(state).toByteArray()
+        val bytes = encode(state) ?: return
 
         write(key, bytes, SimulationStatisticsState::class.simpleName!!)
     }
@@ -74,14 +75,26 @@ class SimulationStateStorageImpl(
         val key = SPATIAL_GRID_BOUNDS_STATE.format(id)
         val bytes = read(key, SpatialGridBoundsState::class.simpleName!!) ?: return null
 
-        return Json.decodeFromString<SpatialGridBoundsStateImpl>(String(bytes))
+        val result = decode<SpatialGridBoundsStateImpl>(bytes)
+
+        if (result == null) {
+            deleteSpatialGridBoundsState(id)
+        }
+
+        return result
     }
 
     override suspend fun getSimulationStatisticsState(id: Long): SimulationStatisticsState? {
         val key = SIMULATION_STATISTICS_STATE.format(id)
         val bytes = read(key, SimulationStatisticsState::class.simpleName!!) ?: return null
 
-        return Json.decodeFromString<SimulationStatisticsStateImpl>(String(bytes))
+        val result = decode<SimulationStatisticsStateImpl>(bytes)
+
+        if (result == null) {
+            deleteSimulationStatisticsState(id)
+        }
+
+        return result
     }
 
     override suspend fun deleteSpatialGridState(id: Long) {
@@ -162,6 +175,20 @@ class SimulationStateStorageImpl(
             Log.w(TAG, "Failed to read bytes for $tag, file deleted, fileName=${key}", e)
             null
         }
+    }
+
+    private inline fun <reified T> encode(t: T): ByteArray? = try {
+        Json.encodeToString<T>(t).toByteArray()
+    } catch (e: SerializationException) {
+        Log.w(TAG, "Failed to encode for ${T::class.simpleName!!}", e)
+        null
+    }
+
+    private inline fun <reified T> decode(bytes: ByteArray): T? = try {
+        Json.decodeFromString<T>(String(bytes))
+    } catch (e: Exception) {
+        Log.w(TAG, "Failed to decode for ${T::class.simpleName!!}", e)
+        null
     }
 
     private fun IntArray.toByteArray(): ByteArray {
