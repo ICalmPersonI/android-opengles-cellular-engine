@@ -20,6 +20,7 @@ internal class DoublyLinkedBinaryTree<T> {
     fun getLeft(targetId: Int): T? = lookup[targetId]?.left?.value
 
     fun set(list: List<Pair<Int, T>?>) {
+        lookup.clear()
 
         fun helper(iterator: Iterator<Pair<Int, T>?>, prev: Node<T>?): Node<T>? {
             if (!iterator.hasNext()) return null

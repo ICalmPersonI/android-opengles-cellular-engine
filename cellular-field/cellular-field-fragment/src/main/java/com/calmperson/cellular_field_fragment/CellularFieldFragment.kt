@@ -42,6 +42,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.uuid.ExperimentalUuidApi
 
 
 @AndroidEntryPoint
@@ -141,6 +142,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             .launchIn(viewLifecycleOwner.lifecycle.coroutineScope)
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     private fun syncSimulationContextPanel() {
         viewModel.selectedSimulation.filterNotNull().onEach { simulation ->
             val controller = cellularFieldGlSessionModule.simulationRuntimeController
@@ -154,13 +156,14 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
             val isActive = controller.isActive(simulation.id)
             val colors = controller.getCellStateColorTable(simulation.id).getColors().mapIndexed { index, color ->
-                Pair(index, color.toArgb())
+                Pair(index, color.argb())
             }
 
             withContext(Dispatchers.Main) {
                 contextPanel.setSimulationName(simulation.name)
                 val ruleName = viewModel.getRuleName(simulation.ruleId)
                 contextPanel.infoPane.update(
+                    id = simulation.id.toString(),
                     name = simulation.name,
                     width = simulation.width.toString(), height = simulation.height.toString(),
                     ruleName = ruleName.toString()
@@ -179,7 +182,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     private fun observeSelectedSimulationStatistics() {
         viewModel.selectedSimulation.filterNotNull().flatMapLatest { simulation ->
-            simulation.statisticsBroadcast.flow.sample(100.milliseconds)
+            viewModel.getStatistics(simulation.id).flow.sample(100.milliseconds)
         }.onEach(binding.simulationContextPanel.simpleStatisticsPane::updateSimpleStatistics).catch {
             Log.e(TAG, "", it)
         }.launchIn(viewLifecycleOwner.lifecycle.coroutineScope)
@@ -307,7 +310,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             val simId = viewModel.selectedSimulation.value?.id ?: return@setOnItemClickListener
             val colors = simController.getCellStateColorTable(simId).getColors()
             val color = colors[cellState]
-            viewModel.drawModeCellStatePickerValue.value = Pair(cellState, color.toArgb())
+            viewModel.drawModeCellStatePickerValue.value = Pair(cellState, color.argb())
         }
     }
 
@@ -365,7 +368,11 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
 
         pane.setOnSaveSimulationButtonClickListener {
-
+            viewLifecycleOwner.lifecycle.coroutineScope.launch {
+                val id = viewModel.selectedSimulation.value?.id ?: return@launch
+                val controller = cellularFieldGlSessionModule.simulationRuntimeController
+                controller.saveState(id)
+            }
         }
 
         pane.setOnEditButtonClickListener {
@@ -405,7 +412,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     state = stateStats.state,
                     value = stateStats.count,
                     percentage = stateStats.percentage,
-                    color = colors[stateStats.state.toInt()].toArgb()
+                    color = colors[stateStats.state.toInt()].argb()
                 )
             }
         }
@@ -527,15 +534,20 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
 
         // Drag mode
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            when (event.actionMasked) {
-                MotionEvent.ACTION_UP,
-                MotionEvent.ACTION_CANCEL,
-                MotionEvent.ACTION_POINTER_UP -> {
-                    draggedSimulationId = null
+        when (event.actionMasked) {
+            MotionEvent.ACTION_UP,
+            MotionEvent.ACTION_CANCEL,
+            MotionEvent.ACTION_POINTER_UP -> {
+                draggedSimulationId?.let { id ->
+                    viewLifecycleOwner.lifecycle.coroutineScope.launch {
+                        session.simulationRuntimeController.saveState(id)
+                    }
                 }
+                draggedSimulationId = null
             }
-            draggedSimulationId?.let { move(it, screenX, screenY) }
+        }
+        draggedSimulationId?.let { id ->
+            viewLifecycleOwner.lifecycle.coroutineScope.launch { move(id, screenX, screenY) }
         }
 
         scaleGestureDetector.onTouchEvent(event)

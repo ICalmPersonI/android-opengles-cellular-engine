@@ -77,7 +77,7 @@ internal object RuleParser {
                     textArgs = null,
                     isValid = isValid,
                     errorResId = R.string.error_expected_nodes,
-                    errorArgs = (validation as? ValidationResult.Error)?.expectedTypes?.joinToString { it.simpleName!! }
+                    errorArgs = (validation as? ValidationResult.Error)?.expectedTypes?.joinToString()
                 )
 
                 val groupSize = group.nodes.size
@@ -113,7 +113,7 @@ internal object RuleParser {
                     },
                     isValid = isValid,
                     errorResId = R.string.error_expected_nodes,
-                    errorArgs = (validation as? ValidationResult.Error)?.expectedTypes?.joinToString { it.simpleName!! }
+                    errorArgs = (validation as? ValidationResult.Error)?.expectedTypes?.joinToString()
                 )
 
                 val groupSize = group.nodes.size
@@ -138,7 +138,7 @@ internal object RuleParser {
                     },
                     isValid = isValid,
                     errorResId = R.string.error_expected_nodes,
-                    errorArgs = (validation as? ValidationResult.Error)?.expectedTypes?.joinToString { it.simpleName!! }
+                    errorArgs = (validation as? ValidationResult.Error)?.expectedTypes?.joinToString()
                 )
 
                 val groupSize = group.then.size + group.`else`.size

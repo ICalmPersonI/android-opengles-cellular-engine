@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlin.uuid.ExperimentalUuidApi
 
 @AndroidEntryPoint
 class RuleListFragment : Fragment() {
@@ -36,6 +37,7 @@ class RuleListFragment : Fragment() {
     private val binding: RuleListFragmentBinding
         get() = _binding ?: throw IllegalStateException()
 
+    @OptIn(ExperimentalUuidApi::class)
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,

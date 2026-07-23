@@ -1,9 +1,13 @@
 package com.calmperson.cellular_engine.rule.api
 
-import kotlin.reflect.KClass
+import kotlinx.serialization.Serializable
 
+@Serializable
 sealed class ValidationResult() {
-    class Ok() : ValidationResult()
-    class Error(val expectedTypes: List<KClass<out RuleNodeType>>) : ValidationResult()
+
+    @Serializable
+    data object Ok : ValidationResult()
+    @Serializable
+    data class Error(val expectedTypes: List<String>) : ValidationResult()
 
 }

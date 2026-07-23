@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.cellular_engine.rule.api.RuleBuilderFactory
 import com.calmperson.rule_registry.rule_list_fragment.RuleListItem
-import com.calmperson.rule_registry.rule_manager.api.RuleManager
+import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,14 +13,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
+import kotlin.uuid.ExperimentalUuidApi
 
 @HiltViewModel
 class CreateRuleDialogFragmentViewModel @Inject constructor(
-    private val ruleManager: RuleManager,
+    private val ruleRepository: RuleRepository,
     private val ruleBuilderFactory: RuleBuilderFactory
 ) : ViewModel() {
 
-    val ruleList = ruleManager.getAll()
+    @OptIn(ExperimentalUuidApi::class)
+    val ruleList = ruleRepository.getAll()
         .map { list -> list.map { rule -> RuleListItem(rule.id, rule.name, rule.isValid) } }
         .stateIn(
             scope = viewModelScope,
@@ -36,11 +38,12 @@ class CreateRuleDialogFragmentViewModel @Inject constructor(
     val baseRuleItem: StateFlow<RuleListItem?>
         get() = _baseRuleItem.asStateFlow()
 
-    fun create() {
+    @OptIn(ExperimentalUuidApi::class)
+    suspend fun create() {
         val rule = baseRuleItem.value?.id?.let { id ->
-            ruleManager.get(id)?.copy(name.value)
+            ruleRepository.get(id)?.copy(name.value)
         } ?: ruleBuilderFactory.buildEmptyRule(name.value)
-        ruleManager.put(rule)
+        ruleRepository.put(rule)
     }
 
     fun setName(name: String) {

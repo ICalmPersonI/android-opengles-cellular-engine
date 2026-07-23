@@ -25,7 +25,6 @@ import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.NodeSele
 import com.google.android.flexbox.FlexboxLayout
 import com.google.android.material.button.MaterialButton
 import kotlin.collections.iterator
-import kotlin.reflect.full.createInstance
 import kotlin.toString
 
 class NodeSelectorPanel @JvmOverloads constructor(
@@ -39,9 +38,9 @@ class NodeSelectorPanel @JvmOverloads constructor(
 
     companion object {
 
-        private val initNodes = RuleNodeType.Initialization::class.sealedSubclasses.map { it.createInstance() }
-        private val actionNodes = RuleNodeType.Action::class.sealedSubclasses.map { it.createInstance() }
-        private val conditionNodes = RuleNodeType.Condition::class.sealedSubclasses.map { it.createInstance() }
+        private val initNodes = RuleNodeType.Initialization::class.sealedSubclasses.map { it.objectInstance!! }
+        private val actionNodes = RuleNodeType.Action::class.sealedSubclasses.map { it.objectInstance!!  }
+        private val conditionNodes = RuleNodeType.Condition::class.sealedSubclasses.map { it.objectInstance!!  }
 
         private val ARRAY_REGEX = Regex("^\\d+(,\\d+)*$")
 

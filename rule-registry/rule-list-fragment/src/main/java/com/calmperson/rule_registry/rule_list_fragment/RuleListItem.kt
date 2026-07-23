@@ -1,10 +1,11 @@
 package com.calmperson.rule_registry.rule_list_fragment
 
-import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 
-data class RuleListItem(
-    val id: UUID,
+data class RuleListItem @OptIn(ExperimentalUuidApi::class) constructor(
+    val id: Uuid,
     val name: String,
     val isValid: Boolean
 ) {

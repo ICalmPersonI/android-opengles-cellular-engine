@@ -1,9 +1,7 @@
 package com.calmperson.layout.impl
 
 import com.calmperson.layout.api.SpatialGridBounds
-import kotlinx.serialization.Serializable
 
-@Serializable
 internal class MutableSpatialGridBounds : SpatialGridBounds {
 
     override val id: Long
@@ -63,6 +61,12 @@ internal class MutableSpatialGridBounds : SpatialGridBounds {
             return MutableSpatialGridBounds(id, minX, minY, maxX, maxY)
         }
 
+        fun ofRawBounds(
+            id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int
+        ): MutableSpatialGridBounds {
+            return MutableSpatialGridBounds(id, minX, minY, maxX, maxY)
+        }
+
         fun of(bounds: SpatialGridBounds): MutableSpatialGridBounds {
             return MutableSpatialGridBounds(bounds.id, bounds.minX, bounds.minY, bounds.maxX, bounds.maxY)
         }
@@ -93,6 +97,10 @@ internal class MutableSpatialGridBounds : SpatialGridBounds {
 
     fun isCongruent(other: SpatialGridBounds): Boolean {
         return minX == other.minX && minY == other.minY && maxX == other.maxX && maxY == other.maxY
+    }
+
+    override fun copy(): SpatialGridBounds {
+        return MutableSpatialGridBounds(id, minX, minY, maxX, maxY)
     }
 
     override fun toString(): String {

@@ -99,6 +99,15 @@ class Color {
             return Color(r, g, b, a)
         }
 
+        fun argbToColor(value: Int): Color {
+            val a = ((value ushr 24) and 0xFF) / 255f
+            val r = ((value ushr 16) and 0xFF) / 255f
+            val g = ((value ushr 8) and 0xFF) / 255f
+            val b = (value and 0xFF) / 255f
+
+            return Color(r, g, b, a)
+        }
+
         fun red(value: Int): Float = ((value and 0xff000000.toInt()) ushr 24) / 255f
         fun green(value: Int): Float = ((value and 0x00ff0000) ushr 16) / 255f
         fun blue(value: Int): Float = ((value and 0x0000ff00) ushr 8) / 255f
@@ -114,7 +123,7 @@ class Color {
      * Layout of the resulting integer:
      * AAAAAAAA RRRRRRRR GGGGGGGG BBBBBBBB
      */
-    fun toArgb(): Int {
+    fun argb(): Int {
         return ((255 * a).toInt() shl 24) or ((255 * r).toInt() shl 16) or ((255 * g).toInt() shl 8) or (255 * b).toInt()
     }
 
@@ -124,8 +133,8 @@ class Color {
      *
      * Result format: [red, green, blue, alpha]
      */
-    fun rgba(): IntArray {
-        return intArrayOf((255 * r).toInt(), (255 * g).toInt(), (255 * b).toInt(), (255 * a).toInt())
+    fun rgba(): Int {
+        return ((255 * r).toInt() shl 24) or ((255 * g).toInt() shl 16) or ((255 * b).toInt() shl 8) or (255 * a).toInt()
     }
 
     /**

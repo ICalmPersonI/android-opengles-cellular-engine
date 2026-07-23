@@ -19,9 +19,10 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import java.util.UUID
 import kotlin.getValue
 import kotlin.text.isNotBlank
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @AndroidEntryPoint
 class CreateRuleDialogFragment : DialogFragment() {
@@ -63,7 +64,9 @@ class CreateRuleDialogFragment : DialogFragment() {
                 binding.ruleNameTextInputLayout.error = requireContext().resources.getString(R.string.empty_field_error)
                 return@setOnClickListener
             }
-            viewmodel.create()
+            viewLifecycleOwner.lifecycle.coroutineScope.launch {
+                viewmodel.create()
+            }
             dismiss()
         }
 
@@ -102,9 +105,10 @@ class CreateRuleDialogFragment : DialogFragment() {
         }
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     private val noBaseItem by lazy {
         RuleListItem(
-            id = UUID.randomUUID(),
+            id = Uuid.random(),
             name = requireContext().resources.getString(R.string.blank_rule),
             isValid = true
         )

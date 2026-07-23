@@ -14,5 +14,4 @@ kotlin {
 
 dependencies {
     implementation project(':cellular-engine:layout:dynamic-tree:api')
-    implementation project(':cellular-engine:local-storage:api')
 }

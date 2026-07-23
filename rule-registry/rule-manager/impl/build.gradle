@@ -35,6 +35,9 @@ dependencies {
     implementation project(':rule-registry:rule-manager:api')
     implementation project(':cellular-engine:rule:api')
 
+    implementation libs.androidx.room.runtime
+    kapt libs.androidx.room.compiler
+
     implementation libs.hilt.android
     kapt libs.hilt.compiler
 

@@ -1,7 +1,6 @@
 plugins {
     id 'java-library'
     alias(libs.plugins.jetbrains.kotlin.jvm)
-    alias(libs.plugins.kotlin.serialization)
 }
 java {
     sourceCompatibility JavaVersion.VERSION_11
@@ -16,12 +15,9 @@ kotlin {
 dependencies {
     implementation project(':cellular-engine:layout:api')
     implementation project(':cellular-engine:layout:dynamic-tree:api')
-    implementation project(':cellular-engine:local-storage:api')
 
     implementation libs.tinylog.api.kotlin
     implementation libs.tinylog.impl
-
-    implementation libs.kotlinx.serialization.json
 
     implementation libs.kotlinx.coroutines.core
     implementation libs.fastutil

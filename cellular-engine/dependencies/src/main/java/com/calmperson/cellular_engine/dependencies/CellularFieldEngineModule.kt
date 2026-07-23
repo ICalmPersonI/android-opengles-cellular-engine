@@ -10,8 +10,10 @@ import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessorFactory
 import com.calmperson.cellular_engine.rule.api.RuleAssembler
 import com.calmperson.cellular_engine.rule.api.RuleBuilderFactory
+import com.calmperson.cellular_engine.rule.api.RuleSerializer
 import com.calmperson.cellular_engine.rule.impl.assembler.RuleAssemblerFactory
 import com.calmperson.cellular_engine.rule.impl.builder.RuleBuilderFactoryImpl
+import com.calmperson.cellular_engine.rule.impl.serializer.RuleSerializerFactory
 import com.calmperson.gl.session.api.GlSession
 import com.calmperson.gl.session.api.GlSessionModule
 import com.calmperson.gl.session.impl.GlSessionImpl
@@ -24,8 +26,6 @@ import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.layout.dynamic_tree.impl.DynamicTreeFactory
 import com.calmperson.layout.dynamic_tree.impl.PlacementResolverImpl
 import com.calmperson.layout.impl.SpatialGridBoundsManagerFactory
-import com.calmperson.local_storage.impl.FileReaderImpl
-import com.calmperson.local_storage.impl.FileWriterImpl
 import com.calmperson.renderer.CellularFieldRendererFactory
 import com.calmperson.renderer.api.CellularFieldRenderer
 import com.calmperson.renderer.native_ops.impl.TextBuilderImpl
@@ -42,6 +42,9 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 class CellularFieldEngineModule {
 
+    @Provides
+    @Singleton
+    fun provideRuleSerializer(): RuleSerializer = RuleSerializerFactory.create()
     @Provides
     fun provideRuleAssembler(): RuleAssembler = RuleAssemblerFactory.create()
 
@@ -114,9 +117,7 @@ class CellularFieldEngineModule {
         ): SpatialGridManager = SpatialGridManagerFactory.create(
             offRenderProcessor = offRenderProcessor,
             offRenderGlContextScope = offRenderGlContextScope,
-            glObjectFactory = GlObjectFactoryImpl,
-            fileReader = FileReaderImpl,
-            fileWriter = FileWriterImpl
+            glObjectFactory = GlObjectFactoryImpl
         )
     }
 
@@ -126,9 +127,7 @@ class CellularFieldEngineModule {
     ): SpatialGridBoundsManagerCreator = object : SpatialGridBoundsManagerCreator {
         override fun create(): SpatialGridBoundsManager = SpatialGridBoundsManagerFactory.create(
             dynamicTree = DynamicTreeFactory.create(),
-            placementResolver = PlacementResolverImpl,
-            fileReader = FileReaderImpl,
-            fileWriter = FileWriterImpl
+            placementResolver = PlacementResolverImpl
         )
     }
 

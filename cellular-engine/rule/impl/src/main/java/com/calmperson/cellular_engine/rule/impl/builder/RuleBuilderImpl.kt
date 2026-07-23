@@ -2,8 +2,6 @@ package com.calmperson.cellular_engine.rule.impl.builder
 
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleBuilder
-import com.calmperson.cellular_engine.rule.api.RuleNodeView
-import com.calmperson.cellular_engine.rule.api.ValidationResult
 import com.calmperson.cellular_engine.rule.impl.RuleNode
 import com.calmperson.cellular_engine.rule.impl.RuleImpl
 import com.calmperson.cellular_engine.rule.impl.RuleNode.And
@@ -12,7 +10,8 @@ import com.calmperson.cellular_engine.rule.impl.RuleNode.IsIn
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Or
 import com.calmperson.cellular_engine.rule.impl.RuleNode.PlusSelf
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Shl
-import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 internal class RuleBuilderImpl : RuleBuilder {
 
@@ -35,11 +34,10 @@ internal class RuleBuilderImpl : RuleBuilder {
         thenBranch: RuleBuilder,
         elseBranch: RuleBuilder,
     ): RuleBuilderImpl {
-        curr.left = IsIn(
-            args = args,
-            thenBranch = thenBranch.assertType().root,
-            elseBranch = elseBranch.assertType().root
-        )
+        curr.left = IsIn(args = args).apply {
+            this.thenBranch = thenBranch.assertType().root
+            this.elseBranch = elseBranch.assertType().root
+        }
         curr = curr.left!!
         return this
     }
@@ -49,11 +47,10 @@ internal class RuleBuilderImpl : RuleBuilder {
         thenBranch: RuleBuilder,
         elseBranch: RuleBuilder
     ): RuleBuilder{
-        curr.left = Equals(
-            arg = arg,
-            thenBranch = thenBranch.assertType().root,
-            elseBranch = elseBranch.assertType().root
-        )
+        curr.left = Equals(arg = arg).apply {
+            this.thenBranch = thenBranch.assertType().root
+            this.elseBranch = elseBranch.assertType().root
+        }
         curr = curr.left!!
         return this
     }
@@ -76,27 +73,13 @@ internal class RuleBuilderImpl : RuleBuilder {
         return this
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     override fun build(name: String): Rule = RuleImpl(
-        id = UUID.randomUUID(),
+        id = Uuid.random(),
         name = name,
-        isValid = true,
-        view = root.toView(),
         tree = root,
     )
 
-    private fun RuleNode?.toView(): RuleNodeView? {
-        if (this == null) return null
-
-        return RuleNodeView(
-            id = id,
-            version = 0,
-            type = type,
-            data = data,
-            validation = ValidationResult.Ok(),
-            left = left.toView(),
-            right = right.toView()
-        )
-    }
 
     private fun RuleBuilder.assertType(): RuleBuilderImpl {
         if (this !is RuleBuilderImpl) {

@@ -4,8 +4,10 @@ import com.calmperson.cellular_engine.dependencies.CellularFieldRendererCreator
 import com.calmperson.cellular_engine.dependencies.SpatialGridBoundsManagerCreator
 import com.calmperson.cellular_engine.dependencies.SpatialGridManagerCreator
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule
-import com.calmperson.rule_registry.rule_manager.api.RuleManager
-import com.calmperson.simulation.api.SimulationManager
+import com.calmperson.rule_registry.rule_manager.api.RuleRepository
+import com.calmperson.simulation.api.data.SimulationRepository
+import com.calmperson.simulation.api.state.SimulationStateStorage
+import com.calmperson.simulation.api.statistics.SimulationStatisticsManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,16 +21,20 @@ class CellularFieldFragmentModule {
     @Singleton
     @Provides
     fun provideCellularFieldGlSession(
-        simulationManager: SimulationManager,
+        simulationStatisticsManager: SimulationStatisticsManager,
+        simulationRepository: SimulationRepository,
+        simulationStateStorage: SimulationStateStorage,
         spatialGridManagerFactory: SpatialGridManagerCreator,
         spatialGridBoundsManagerFactory: SpatialGridBoundsManagerCreator,
         cellularFieldRendererFactory: CellularFieldRendererCreator,
-        ruleManager: RuleManager
+        ruleManager: RuleRepository
     ): CellularFieldGlSessionModule = CellularFieldGlSessionModule(
         spatialGridManagerFactory = spatialGridManagerFactory,
         spatialGridBoundsManagerFactory = spatialGridBoundsManagerFactory,
         cellularFieldRendererFactory = cellularFieldRendererFactory,
-        simulationManager = simulationManager,
+        simulationStatisticsManager = simulationStatisticsManager,
+        simulationRepository = simulationRepository,
+        simulationStateStorage = simulationStateStorage,
         ruleManager = ruleManager
     )
 

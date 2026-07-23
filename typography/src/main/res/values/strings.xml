@@ -36,6 +36,7 @@
     <string name="rule">Rule</string>
     <string name="field_initial_content">Initial field content</string>
 
+    <string name="id">Id</string>
     <string name="name">Name</string>
     <string name="size">Size</string>
 

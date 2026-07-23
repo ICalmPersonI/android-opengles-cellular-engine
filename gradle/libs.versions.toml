@@ -21,6 +21,7 @@ activity = "1.10.1"
 constraintlayout = "2.2.1"
 dagger = "2.55"
 mpandroidchart = "v3.1.0"
+roomRuntime = "2.8.4"
 tinylogApiKotlin = "2.7.0"
 navigation = "2.9.7"
 asynclayoutinflater = "1.1.0"
@@ -28,6 +29,8 @@ asynclayoutinflater = "1.1.0"
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomRuntime" }
+androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomRuntime" }
 fastutil = { module = "it.unimi.dsi:fastutil", version.ref = "fastutil" }
 flexbox = { module = "com.google.android.flexbox:flexbox", version.ref = "flexbox" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "dagger" }

@@ -89,9 +89,6 @@ include ':cellular-engine:gl:impl'
 include ':cellular-engine:gl:session:api'
 include ':cellular-engine:gl:session:impl'
 
-include ':cellular-engine:local-storage:api'
-include ':cellular-engine:local-storage:impl'
-
 include ':cellular-engine:uint8-buffer:api'
 include ':cellular-engine:uint8-buffer:impl'
 
@@ -117,9 +114,6 @@ project(':cellular-engine:gl:api').projectDir = new File('cellular-engine/gl/api
 project(':cellular-engine:gl:impl').projectDir = new File('cellular-engine/gl/impl')
 project(':cellular-engine:gl:session:api').projectDir = new File('cellular-engine/gl/session/api')
 project(':cellular-engine:gl:session:impl').projectDir = new File('cellular-engine/gl/session/impl')
-
-project(':cellular-engine:local-storage:api').projectDir = new File('cellular-engine/local-storage/api')
-project(':cellular-engine:local-storage:impl').projectDir = new File('cellular-engine/local-storage/impl')
 
 project(':cellular-engine:uint8-buffer:api').projectDir = new File('cellular-engine/uint8-buffer/api')
 project(':cellular-engine:uint8-buffer:impl').projectDir = new File('cellular-engine/uint8-buffer/impl')

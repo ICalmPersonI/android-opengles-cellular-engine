@@ -11,9 +11,11 @@ import com.calmperson.cellular_engine.dependencies.SpatialGridManagerCreator
 import com.calmperson.gl.session.api.GlSessionModule
 import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.renderer.api.CellularFieldRenderer
-import com.calmperson.rule_registry.rule_manager.api.RuleManager
-import com.calmperson.simulation.api.SimulationManager
+import com.calmperson.rule_registry.rule_manager.api.RuleRepository
+import com.calmperson.simulation.api.data.SimulationRepository
 import com.calmperson.simulation.api.SimulationRuntimeController
+import com.calmperson.simulation.api.state.SimulationStateStorage
+import com.calmperson.simulation.api.statistics.SimulationStatisticsManager
 import com.calmperson.simulation.impl.SimulationRuntimeControllerImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.tile.TileSize
@@ -22,9 +24,11 @@ import kotlinx.coroutines.withContext
 class CellularFieldGlSessionModule(
     private val spatialGridManagerFactory: SpatialGridManagerCreator,
     private val spatialGridBoundsManagerFactory: SpatialGridBoundsManagerCreator,
+    private val simulationStatisticsManager: SimulationStatisticsManager,
     private val cellularFieldRendererFactory: CellularFieldRendererCreator,
-    private val simulationManager: SimulationManager,
-    private val ruleManager: RuleManager
+    private val simulationRepository: SimulationRepository,
+    private val simulationStateStorage: SimulationStateStorage,
+    private val ruleManager: RuleRepository
 ) : GlSessionModule {
 
     companion object {
@@ -69,7 +73,9 @@ class CellularFieldGlSessionModule(
             offRenderProcessor = offRenderProcessor,
             spatialGridManager = spatialGridManager!!,
             spatialGridBoundsManager = spatialGridBoundsManager!!,
-            simulationManager = simulationManager,
+            simulationStatisticsManager = simulationStatisticsManager,
+            simulationRepository = simulationRepository,
+            simulationStateStorage = simulationStateStorage,
             ruleManager = ruleManager,
             tileSize = DEFAULT_TILE_SIZE
         )

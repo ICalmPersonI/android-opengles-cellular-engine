@@ -49,15 +49,22 @@ dependencies {
     implementation project(':typography')
 
     implementation project(':cellular-field:cellular-field-fragment')
+    implementation project(':cellular-field:simulation:api')
 
     implementation project(':rule-registry:rule-list-fragment')
     implementation project(':rule-registry:rule-view-fragment:api')
     implementation project(':rule-registry:rule-view-fragment:impl')
 
+    implementation project(':rule-registry:rule-manager:api')
+    implementation project(':rule-registry:rule-manager:impl')
+
     implementation project(':cellular-engine:dependencies')
 
     implementation project(':cellular-engine:gl:api')
     implementation project(':cellular-engine:gl:session:api')
+
+    implementation project(':cellular-engine:spatial-grid:api')
+    implementation project(':cellular-engine:rule:api')
 
     implementation libs.androidx.core.ktx
     implementation libs.androidx.appcompat
@@ -66,6 +73,9 @@ dependencies {
     implementation libs.androidx.constraintlayout
     implementation libs.androidx.navigation.fragment
     implementation libs.androidx.navigation.ui
+
+    implementation libs.androidx.room.runtime
+    kapt libs.androidx.room.compiler
 
     implementation libs.hilt.android
     kapt libs.hilt.compiler

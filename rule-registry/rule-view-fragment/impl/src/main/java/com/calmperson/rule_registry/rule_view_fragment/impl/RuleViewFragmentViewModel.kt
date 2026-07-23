@@ -5,21 +5,25 @@ import androidx.lifecycle.viewModelScope
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleAssembler
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
-import com.calmperson.rule_registry.rule_manager.api.RuleManager
+import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.rule_registry.rule_view.RuleViewClickEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import java.util.UUID
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @HiltViewModel
 class RuleViewFragmentViewModel @Inject constructor(
     private val ruleAssembler: RuleAssembler,
-    private val ruleManager: RuleManager
+    private val ruleManager: RuleRepository
 ) : ViewModel() {
 
     companion object {
@@ -62,8 +66,9 @@ class RuleViewFragmentViewModel @Inject constructor(
         _status.value = status
     }
 
-    fun setRule(ruleId: UUID) {
-        val rule = ruleManager.get(ruleId) ?: throw IllegalStateException()
+    @OptIn(ExperimentalUuidApi::class)
+    suspend fun setRule(ruleId: Uuid) {
+        val rule = withContext(Dispatchers.IO) { ruleManager.get(ruleId) } ?: throw IllegalStateException()
         rulePrimaryState = rule
         ruleAssembler.set(rule)
         snapshotHolder.clear()
@@ -112,7 +117,9 @@ class RuleViewFragmentViewModel @Inject constructor(
 
     fun applyChanges() {
         val rule = ruleAssembler.assemble()
-        ruleManager.put(rule)
+        viewModelScope.launch(Dispatchers.IO) {
+            ruleManager.put(rule)
+        }
         snapshotHolder.clear()
     }
 

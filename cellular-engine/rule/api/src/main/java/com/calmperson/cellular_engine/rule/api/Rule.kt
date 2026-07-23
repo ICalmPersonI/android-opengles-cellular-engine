@@ -1,9 +1,11 @@
 package com.calmperson.cellular_engine.rule.api
 
-import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 interface Rule {
-    val id: UUID
+    @OptIn(ExperimentalUuidApi::class)
+    val id: Uuid
     val name: String
     val isValid: Boolean
     val fragmentShader: String

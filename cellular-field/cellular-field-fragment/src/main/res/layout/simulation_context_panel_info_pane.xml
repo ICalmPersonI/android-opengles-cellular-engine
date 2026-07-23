@@ -15,6 +15,14 @@
         android:text="@string/about" />
 
     <com.calmperson.resources.TwoLineListItem
+        android:id="@+id/simulation_id_container"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/clickable_item_default_size"
+        android:clickable="false"
+        android:focusable="false"
+        app:twoLineListItem_title="@string/id" />
+
+    <com.calmperson.resources.TwoLineListItem
         android:id="@+id/simulation_name_container"
         android:layout_width="match_parent"
         android:layout_height="@dimen/clickable_item_default_size"

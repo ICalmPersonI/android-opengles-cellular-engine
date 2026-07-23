@@ -49,9 +49,6 @@ dependencies {
     implementation project(':cellular-engine:renderer:native-ops:api')
     implementation project(':cellular-engine:renderer:native-ops:impl')
 
-    implementation project(':cellular-engine:local-storage:api')
-    implementation project(':cellular-engine:local-storage:impl')
-
     implementation libs.kotlinx.coroutines.core
 
     testImplementation libs.junit

@@ -1,6 +1,8 @@
 package com.calmperson.spatial_grid.impl.cell_state_color_table
 
 import com.calmperson.api.gl.color.Color
+import com.calmperson.api.gl.color.Color.Companion.argbToColor
+import com.calmperson.api.gl.color.Color.Companion.rgba8888ToColor
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable.Companion.EMPTY_CELL_COLOR_ID
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable.Companion.STATES_NUMBER
@@ -19,8 +21,32 @@ internal class CellStateColorTableImpl() : CellStateColorTable {
     constructor(bytes: ByteArray) : this() {
         val intBuffer = ByteBuffer.wrap(bytes)
         for (i in table.indices) {
-            table[i] = Color.rgba8888ToColor(intBuffer.int)
+            table[i] = rgba8888ToColor(intBuffer.int)
         }
+    }
+
+    override fun setAsRgba(colors: IntArray) {
+        if (colors.size != STATES_NUMBER) throw IllegalStateException()
+
+        val clone = Array(STATES_NUMBER) { i -> table[i].cpy() }
+
+        for (i in 0 until STATES_NUMBER - 1) {
+            clone[i] = rgba8888ToColor(colors[i])
+        }
+
+        table = clone
+    }
+
+    override fun setAsArgb(colors: IntArray) {
+        if (colors.size != STATES_NUMBER) throw IllegalStateException()
+
+        val clone = Array(STATES_NUMBER) { i -> table[i].cpy() }
+
+        for (i in 0 until STATES_NUMBER - 1) {
+            clone[i] = argbToColor(colors[i])
+        }
+
+        table = clone
     }
 
     override fun edit(cellStateId: UByte, color: Color) {
@@ -65,9 +91,16 @@ internal class CellStateColorTableImpl() : CellStateColorTable {
 
     private val rawColorsArr: IntArray = IntArray(STATES_NUMBER)
 
-    override fun getRawColors(): IntArray {
+    override fun getAsArgb(): IntArray {
         for (i in 0 until STATES_NUMBER) {
-            rawColorsArr[i] = table[i].toArgb()
+            rawColorsArr[i] = table[i].argb()
+        }
+        return rawColorsArr
+    }
+
+    override fun getAsRgba(): IntArray {
+        for (i in 0 until STATES_NUMBER) {
+            rawColorsArr[i] = table[i].rgba()
         }
         return rawColorsArr
     }
@@ -82,7 +115,7 @@ internal class CellStateColorTableImpl() : CellStateColorTable {
 
     fun serialize(): ByteArray {
         val byteBuffer = ByteBuffer.allocate(table.size * 4)
-        table.forEach { byteBuffer.putInt(it.toArgb()) }
+        table.forEach { byteBuffer.putInt(it.argb()) }
         return byteBuffer.array()
     }
 

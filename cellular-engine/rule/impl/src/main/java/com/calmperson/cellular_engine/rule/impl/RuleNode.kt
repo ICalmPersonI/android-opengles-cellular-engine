@@ -2,15 +2,18 @@ package com.calmperson.cellular_engine.rule.impl
 
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.cellular_engine.rule.impl.RuleNodeIdGenerator.nextId
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
-internal sealed class RuleNode(
-    val id: Int = nextId(),
-    var version: Int = 0,
-    val template: String,
-    val type: RuleNodeType,
-    var left: RuleNode? = null,
-    var right: RuleNode? = null
-) {
+@Serializable
+internal sealed class RuleNode() {
+
+    abstract val id: Int
+    abstract var version: Int
+    abstract val template: String
+    abstract val nodeType: RuleNodeType
+    abstract var left: RuleNode?
+    abstract var right: RuleNode?
 
     val data: String
         get() = when (this) {
@@ -29,58 +32,26 @@ internal sealed class RuleNode(
             is IsIn -> args.joinToString()
         }
 
-    sealed class Initialization(
-        id: Int,
-        version: Int = 0,
-        template: String,
-        type: RuleNodeType,
-        next: RuleNode? = null
-    ) : RuleNode(
-        id = id,
-        version = version,
-        template = template,
-        type = type,
-        left = next
-    ) {
+    @Serializable
+    sealed class Initialization() : RuleNode() {
         var next: RuleNode?
             get() = left
             set(value) { left = value }
-    }
 
-    sealed class Action(
-        id: Int,
-        version: Int = 0,
-        template: String,
-        type: RuleNodeType,
-        next: RuleNode? = null
-    ) : RuleNode(
-        id = id,
-        version = version,
-        template = template,
-        type = type,
-        left = next
-    ) {
+        override var left: RuleNode? = null
+        override var right: RuleNode? = null
+    }
+    @Serializable
+    sealed class Action() : RuleNode() {
         var next: RuleNode?
             get() = left
             set(value) { left = value }
+
+        override var left: RuleNode? = null
+        override var right: RuleNode? = null
     }
-
-    sealed class Condition(
-        id: Int,
-        version: Int = 0,
-        condition: String,
-        type: RuleNodeType,
-        thenBranch: RuleNode? = null,
-        elseBranch: RuleNode? = null,
-    ) : RuleNode(
-        id = id,
-        version = version,
-        template = "if ($condition) { %s } else { %s }",
-        type = type,
-        left = thenBranch,
-        right = elseBranch
-    ) {
-
+    @Serializable
+    sealed class Condition() : RuleNode() {
         var thenBranch: RuleNode?
             get() = left
             set(value) { left = value }
@@ -88,26 +59,37 @@ internal sealed class RuleNode(
         var elseBranch: RuleNode?
             get() = right
             set(value) { right = value }
+
+        override var left: RuleNode? = null
+        override var right: RuleNode? = null
     }
 
-    class WithSelf(id: Int = nextId(), version: Int = 0) : Initialization(id = id, version = version, template = "result = self;", type = RuleNodeType.WithSelf())
-    class CountNeighbors(id: Int = nextId(), version: Int = 0) : Initialization(id = id, version = version, template = "result = (nw & 1u) + (n & 1u) + (ne & 1u) + (w & 1u) + (e & 1u) + (sw & 1u) + (s & 1u) + (se & 1u);", type = RuleNodeType.CountNeighbors())
-    class SumNeighbors(id: Int = nextId(), version: Int = 0) : Initialization(id = id, version = version, template = "result = nw + n + ne + w + e + sw + s + se;", type = RuleNodeType.SumNeighbors())
+    @Serializable
+    data class WithSelf(@Transient override val id: Int = nextId(), override var version: Int = 0) : Initialization() {
+        override val template: String = "result = self;"
+        override val nodeType: RuleNodeType = RuleNodeType.WithSelf
+    }
+    @Serializable
+    data class CountNeighbors(@Transient override val id: Int = nextId(), override var version: Int = 0) : Initialization() {
+        override val template: String = "result = (nw & 1u) + (n & 1u) + (ne & 1u) + (w & 1u) + (e & 1u) + (sw & 1u) + (s & 1u) + (se & 1u);"
+        override val nodeType: RuleNodeType = RuleNodeType.CountNeighbors
+    }
+    @Serializable
+    data class SumNeighbors(@Transient override val id: Int = nextId(), override var version: Int = 0) : Initialization() {
+        override val template: String = "result = nw + n + ne + w + e + sw + s + se;"
+        override val nodeType: RuleNodeType = RuleNodeType.SumNeighbors
+    }
 
-    class IsIn(
-        id: Int = nextId(),
-        version: Int = 0,
-        val args: List<UByte>,
-        thenBranch: RuleNode? = null,
-        elseBranch: RuleNode? = null
-    ) : Condition(
-        id = id,
-        version = version,
-        condition = buildCondition(args),
-        type = RuleNodeType.IsIn(),
-        thenBranch = thenBranch,
-        elseBranch = elseBranch
-    ) {
+    @Serializable
+    data class IsIn(
+        @Transient override val id: Int = nextId(),
+        override var version: Int = 0,
+        val args: List<UByte>
+    ) : Condition() {
+
+        override val template: String = "if (${buildCondition(args)}) { %s } else { %s }"
+        override val nodeType: RuleNodeType = RuleNodeType.IsIn
+
         companion object {
             fun buildCondition(args: List<UByte>): String {
                 val sb = StringBuilder()
@@ -119,29 +101,56 @@ internal sealed class RuleNode(
             }
         }
     }
-    class Equals(
-        id: Int = nextId(),
-        version: Int = 0,
-        val arg: UByte,
-        thenBranch: RuleNode? = null,
-        elseBranch: RuleNode? = null
-    ) : Condition(
-        id = id,
-        version = version,
-        condition = "result == ${arg}u",
-        type = RuleNodeType.Equals(),
-        thenBranch = thenBranch,
-        elseBranch = elseBranch
-    )
+    @Serializable
+    data class Equals(
+        @Transient override val id: Int = nextId(),
+        override var version: Int = 0,
+        val arg: UByte
+    ) : Condition() {
+        override val template: String = "if (result == ${arg}u) { %s } else { %s }"
+        override val nodeType: RuleNodeType = RuleNodeType.Equals
+    }
 
-    class Returns(id: Int = nextId(), version: Int = 0, val arg: UByte) : Action(id = id, version = version, template = "result = ${arg}u;", type = RuleNodeType.Returns())
-    class PlusSelf(id: Int = nextId(), version: Int = 0) : Action(id = id, version = version, template = "result += self & 1u;", type = RuleNodeType.PlusSelf())
-    class Shl(id: Int = nextId(), version: Int = 0, val arg: UByte) : Action(id = id, version = version, template = "result <<= ${arg}u;", type = RuleNodeType.Shl())
-    class Shr(id: Int = nextId(), version: Int = 0, val arg: UByte) : Action(id = id, version = version, template = "result >>= ${arg}u;", type = RuleNodeType.Shr())
-    class And(id: Int = nextId(), version: Int = 0, val arg: UByte): Action(id = id, version = version, template = "result &= ${arg}u;", type = RuleNodeType.And())
-    class Or(id: Int = nextId(), version: Int = 0, val arg: UByte) : Action(id = id, version = version, template = "result |= ${arg}u;", type = RuleNodeType.Or())
-    class Xor(id: Int = nextId(), version: Int = 0, val arg: UByte): Action(id = id, version = version, template = "result ^= ${arg}u;", type = RuleNodeType.Xor())
-    class Not(id: Int = nextId(), version: Int = 0): Action(id = id, version = version, template = "result ~= result;", type = RuleNodeType.Not())
+    @Serializable
+    data class Returns(@Transient override val id: Int = nextId(), override var version: Int = 0, val arg: UByte) : Action() {
+        override val template: String = "result = ${arg}u;"
+        override val nodeType: RuleNodeType = RuleNodeType.Returns
+    }
+    @Serializable
+    data class PlusSelf(@Transient override val id: Int = nextId(), override var version: Int = 0) : Action() {
+        override val template: String = "result += self & 1u;"
+        override val nodeType: RuleNodeType = RuleNodeType.PlusSelf
+    }
+    @Serializable
+    data class Shl(@Transient override val id: Int = nextId(), override var version: Int = 0, val arg: UByte) : Action() {
+        override val template: String = "result <<= ${arg}u;"
+        override val nodeType: RuleNodeType = RuleNodeType.Shl
+    }
+    @Serializable
+    data class Shr(@Transient override val id: Int = nextId(), override var version: Int = 0, val arg: UByte) : Action() {
+        override val template: String = "result >>= ${arg}u;"
+        override val nodeType: RuleNodeType = RuleNodeType.Shr
+    }
+    @Serializable
+    data class And(@Transient override val id: Int = nextId(), override var version: Int = 0, val arg: UByte): Action() {
+        override val template: String = "result &= ${arg}u;"
+        override val nodeType: RuleNodeType = RuleNodeType.And
+    }
+    @Serializable
+    data class Or(@Transient override val id: Int = nextId(), override var version: Int = 0, val arg: UByte) : Action() {
+        override val template: String = "result |= ${arg}u;"
+        override val nodeType: RuleNodeType = RuleNodeType.Or
+    }
+    @Serializable
+    data class Xor(@Transient override val id: Int = nextId(), override var version: Int = 0, val arg: UByte): Action() {
+        override val template: String = "result ^= ${arg}u;"
+        override val nodeType: RuleNodeType = RuleNodeType.Xor
+    }
+    @Serializable
+    data class Not(@Transient override val id: Int = nextId(), override var version: Int = 0): Action() {
+        override val template: String = "result ~= result;"
+        override val nodeType: RuleNodeType = RuleNodeType.Not
+    }
 
     internal companion object {
 

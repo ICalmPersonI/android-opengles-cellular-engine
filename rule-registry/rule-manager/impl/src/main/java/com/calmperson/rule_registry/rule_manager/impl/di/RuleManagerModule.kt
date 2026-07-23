@@ -1,8 +1,10 @@
 package com.calmperson.rule_registry.rule_manager.impl.di
 
-import com.calmperson.cellular_engine.rule.api.RuleBuilderFactory
-import com.calmperson.rule_registry.rule_manager.api.RuleManager
-import com.calmperson.rule_registry.rule_manager.impl.RuleManagerImpl
+import com.calmperson.cellular_engine.rule.api.RuleSerializer
+import com.calmperson.rule_registry.rule_manager.api.RuleDao
+import com.calmperson.rule_registry.rule_manager.api.RuleRepository
+import com.calmperson.rule_registry.rule_manager.impl.RuleMapperImpl
+import com.calmperson.rule_registry.rule_manager.impl.RuleRepositoryImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -15,8 +17,8 @@ class RuleManagerModule {
 
     @Singleton
     @Provides
-    fun provideRuleManager(ruleBuilderFactory: RuleBuilderFactory): RuleManager {
-        return RuleManagerImpl(ruleBuilderFactory)
+    fun provideRuleRepository(ruleDao: RuleDao, ruleSerializer: RuleSerializer): RuleRepository {
+        return RuleRepositoryImpl(ruleDao, RuleMapperImpl(ruleSerializer))
     }
 
 }

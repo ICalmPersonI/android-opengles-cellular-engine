@@ -1,23 +1,28 @@
 package com.calmperson.cellular_engine.rule.api
 
-sealed class RuleNodeType(val dataType: DataType, val name: String) {
+import kotlinx.serialization.Serializable
+
+@Serializable
+sealed class RuleNodeType() {
+    abstract val dataType: DataType
+    abstract val name: String
 
     companion object {
 
         fun fromName(name: String): RuleNodeType = when (name) {
-            WithSelf::class.simpleName!! -> WithSelf()
-            CountNeighbors::class.simpleName!! -> CountNeighbors()
-            SumNeighbors::class.simpleName!! -> SumNeighbors()
-            Returns::class.simpleName!! -> Returns()
-            IsIn::class.simpleName!! -> IsIn()
-            Equals::class.simpleName!! -> Equals()
-            PlusSelf::class.simpleName!! -> PlusSelf()
-            Shl::class.simpleName!! -> Shl()
-            Shr::class.simpleName!! -> Shr()
-            And::class.simpleName!! -> And()
-            Or::class.simpleName!! -> Or()
-            Xor::class.simpleName!! -> Xor()
-            Not::class.simpleName!! -> Not()
+            WithSelf::class.simpleName!! -> WithSelf
+            CountNeighbors::class.simpleName!! -> CountNeighbors
+            SumNeighbors::class.simpleName!! -> SumNeighbors
+            Returns::class.simpleName!! -> Returns
+            IsIn::class.simpleName!! -> IsIn
+            Equals::class.simpleName!! -> Equals
+            PlusSelf::class.simpleName!! -> PlusSelf
+            Shl::class.simpleName!! -> Shl
+            Shr::class.simpleName!! -> Shr
+            And::class.simpleName!! -> And
+            Or::class.simpleName!! -> Or
+            Xor::class.simpleName!! -> Xor
+            Not::class.simpleName!! -> Not
             else -> throw IllegalStateException()
         }
 
@@ -26,25 +31,80 @@ sealed class RuleNodeType(val dataType: DataType, val name: String) {
         ARRAY, VALUE, NONE
     }
 
-    sealed class Initialization(dataType: DataType, name: String) : RuleNodeType(dataType, name)
-    sealed class Action(dataType: DataType, name: String) : RuleNodeType(dataType, name)
-    sealed class Condition(dataType: DataType, name: String) : RuleNodeType(dataType, name)
+    @Serializable
+    sealed class Initialization() : RuleNodeType()
+    @Serializable
+    sealed class Action() : RuleNodeType()
+    @Serializable
+    sealed class Condition() : RuleNodeType()
 
-    class WithSelf() : Initialization(DataType.NONE, WithSelf::class.simpleName!!)
-    class CountNeighbors() : Initialization(DataType.NONE, CountNeighbors::class.simpleName!!)
-    class SumNeighbors() : Initialization(DataType.NONE, SumNeighbors::class.simpleName!!)
+    @Serializable
+    data object WithSelf : Initialization() {
+        override val dataType: DataType = DataType.NONE
+        override val name: String = WithSelf::class.simpleName!!
+    }
+    @Serializable
+    data object CountNeighbors : Initialization() {
+        override val dataType: DataType = DataType.NONE
+        override val name: String = CountNeighbors::class.simpleName!!
+    }
+    @Serializable
+    data object SumNeighbors : Initialization(){
+        override val dataType: DataType = DataType.NONE
+        override val name: String = SumNeighbors::class.simpleName!!
+    }
 
-    class IsIn() : Condition(DataType.ARRAY, IsIn::class.simpleName!!)
-    class Equals() : Condition(DataType.VALUE, Equals::class.simpleName!!)
+    @Serializable
+    data object IsIn : Condition() {
+        override val dataType: DataType = DataType.ARRAY
+        override val name: String = IsIn::class.simpleName!!
+    }
+    @Serializable
+    data object Equals : Condition() {
+        override val dataType: DataType = DataType.VALUE
+        override val name: String = Equals::class.simpleName!!
+    }
 
-    class Returns() : Action(DataType.VALUE, Returns::class.simpleName!!)
-    class PlusSelf() : Action(DataType.NONE, PlusSelf::class.simpleName!!)
-    class Shl() : Action(DataType.VALUE, Shl::class.simpleName!!)
-    class Shr() : Action(DataType.VALUE, Shr::class.simpleName!!)
-    class And(): Action(DataType.VALUE, And::class.simpleName!!)
-    class Or() : Action(DataType.VALUE, Or::class.simpleName!!)
-    class Xor(): Action(DataType.VALUE, Xor::class.simpleName!!)
-    class Not(): Action(DataType.NONE, Not::class.simpleName!!)
+    @Serializable
+    data object Returns : Action() {
+        override val dataType: DataType = DataType.VALUE
+        override val name: String = Returns::class.simpleName!!
+    }
+    @Serializable
+    data object PlusSelf : Action() {
+        override val dataType: DataType = DataType.NONE
+        override val name: String = PlusSelf::class.simpleName!!
+    }
+    @Serializable
+    data object Shl : Action() {
+        override val dataType: DataType = DataType.VALUE
+        override val name: String = Shl::class.simpleName!!
+    }
+    @Serializable
+    data object Shr : Action() {
+        override val dataType: DataType = DataType.VALUE
+        override val name: String = Shr::class.simpleName!!
+    }
+    @Serializable
+    data object And : Action() {
+        override val dataType: DataType = DataType.VALUE
+        override val name: String = And::class.simpleName!!
+    }
+    @Serializable
+    data object Or : Action() {
+        override val dataType: DataType = DataType.VALUE
+        override val name: String = Or::class.simpleName!!
+    }
+    @Serializable
+    data object Xor : Action() {
+        override val dataType: DataType = DataType.VALUE
+        override val name: String = Xor::class.simpleName!!
+    }
+    @Serializable
+    data object Not : Action() {
+        override val dataType: DataType = DataType.NONE
+        override val name: String = Not::class.simpleName!!
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

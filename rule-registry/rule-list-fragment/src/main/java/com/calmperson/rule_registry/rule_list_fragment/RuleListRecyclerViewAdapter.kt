@@ -7,17 +7,19 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.calmperson.resources.TwoLineListItem
 import com.calmperson.resources.R
-import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-class RuleListRecyclerViewAdapter(
-    private val onItemClick: (ruleId: UUID) -> Unit
+class RuleListRecyclerViewAdapter @OptIn(ExperimentalUuidApi::class) constructor(
+    private val onItemClick: (ruleId: Uuid) -> Unit
 ) : ListAdapter<RuleListItem, RuleListRecyclerViewAdapter.ViewHolder>(diff) {
 
     class ViewHolder(
         private val view: TwoLineListItem
     ) : RecyclerView.ViewHolder(view) {
 
-        fun bind(item: RuleListItem, onItemClick: (ruleId: UUID) -> Unit) = with(view) {
+        @OptIn(ExperimentalUuidApi::class)
+        fun bind(item: RuleListItem, onItemClick: (ruleId: Uuid) -> Unit) = with(view) {
             setOnClickListener { onItemClick.invoke(item.id) }
             settwoLineListItem_title(item.name)
             setTwoLineListItem_content(
@@ -30,6 +32,7 @@ class RuleListRecyclerViewAdapter(
     }
 
     companion object {
+        @OptIn(ExperimentalUuidApi::class)
         val diff = object : DiffUtil.ItemCallback<RuleListItem>() {
 
             override fun areItemsTheSame(oldItem: RuleListItem, newItem: RuleListItem): Boolean {
@@ -53,6 +56,7 @@ class RuleListRecyclerViewAdapter(
         return ViewHolder(binding)
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = currentList[position]
         holder.bind(item, onItemClick)

@@ -3,8 +3,9 @@ package com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simul
 import android.animation.ArgbEvaluator
 import android.graphics.Color
 import androidx.lifecycle.ViewModel
-import com.calmperson.rule_registry.rule_manager.api.RuleManager
-import com.calmperson.simulation.api.SimulationManager
+import com.calmperson.rule_registry.rule_manager.api.RuleRepository
+import com.calmperson.simulation.api.SimulationFactory
+import com.calmperson.simulation.api.data.SimulationRepository
 import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable.Companion.STATES_NUMBER
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -13,11 +14,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import kotlin.uuid.ExperimentalUuidApi
 
 @HiltViewModel
 class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
-    private val simulationManager: SimulationManager,
-    private val ruleManager: RuleManager
+    private val simulationRepository: SimulationRepository,
+    private val ruleManager: RuleRepository,
+    private val simulationFactory: SimulationFactory
 ) : ViewModel() {
 
     companion object {
@@ -127,14 +130,16 @@ class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
         return Pair(startColor, endColor)
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     suspend fun createSimulation(x: Int, y: Int) {
-        simulationManager.create(
+        val simulation = simulationFactory.create(
             name = _name.value,
             width = _width.value, height = _height.value,
             spatialGridContent = _fieldSpatialGridContent.value,
             ruleId = ruleManager.findByName(_rule.value)!!.id,
             initPosition = Pair(x, y)
         )
+        simulationRepository.put(simulation)
     }
 
 }

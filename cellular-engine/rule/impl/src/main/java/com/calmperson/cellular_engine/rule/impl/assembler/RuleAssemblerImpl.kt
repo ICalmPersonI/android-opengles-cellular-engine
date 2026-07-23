@@ -2,11 +2,9 @@ package com.calmperson.cellular_engine.rule.impl.assembler
 
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleAssembler
-import com.calmperson.cellular_engine.rule.api.RuleNodeView
 import com.calmperson.cellular_engine.rule.impl.RuleImpl
 import com.calmperson.cellular_engine.rule.impl.RuleNode
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
-import com.calmperson.cellular_engine.rule.api.ValidationResult
 import com.calmperson.cellular_engine.rule.impl.RuleNode.And
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Companion.copyNode
 import com.calmperson.cellular_engine.rule.impl.RuleNode.CountNeighbors
@@ -21,16 +19,20 @@ import com.calmperson.cellular_engine.rule.impl.RuleNode.Shr
 import com.calmperson.cellular_engine.rule.impl.RuleNode.SumNeighbors
 import com.calmperson.cellular_engine.rule.impl.RuleNode.WithSelf
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Xor
-import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 internal class RuleAssemblerImpl : RuleAssembler {
 
-    private var id: UUID = UUID.randomUUID()
+    @OptIn(ExperimentalUuidApi::class)
+    private var id: Uuid = Uuid.random()
     private var name: String = ""
     private val linkedTree = DoublyLinkedBinaryTree<RuleNode>()
 
+    @OptIn(ExperimentalUuidApi::class)
     override fun set(rule: Rule?) {
-        if (rule !is RuleImpl) return
+        if (rule == null) return
+        if (rule !is RuleImpl) throw IllegalStateException()
 
         id = rule.id
         name = rule.name
@@ -51,7 +53,7 @@ internal class RuleAssemblerImpl : RuleAssembler {
             helper(node.right)
         }
 
-        helper(rule.detailedTree)
+        helper(rule.tree)
 
         linkedTree.set(list)
     }
@@ -124,88 +126,27 @@ internal class RuleAssemblerImpl : RuleAssembler {
 
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     override fun assemble(): Rule {
         val list = linkedTree.toList()
-        val tree = list.iterator().assembleDetailedTree()
-        val view = tree.toView()
+        val tree = list.iterator().assembleTree()
 
         return RuleImpl(
             id = id,
             name = name,
-            isValid = view.isRuleValid(),
-            view = view,
-            tree = tree,
+            tree = tree
         )
     }
 
 
-    private fun Iterator<RuleNode?>.assembleDetailedTree(): RuleNode? {
+    private fun Iterator<RuleNode?>.assembleTree(): RuleNode? {
         if (!hasNext()) return null
         val node = next().copyNode() ?: return null
 
-        node.left = assembleDetailedTree()
-        node.right = assembleDetailedTree()
+        node.left = assembleTree()
+        node.right = assembleTree()
+
         return node
-    }
-
-    private fun RuleNode?.toView(): RuleNodeView? {
-        if (this == null) return null
-
-        return RuleNodeView(
-            id = id,
-            type = type,
-            version = version,
-            data = data,
-            validation = validateNode(),
-            left = left.toView(),
-            right = right.toView()
-        )
-    }
-
-    private fun RuleNode.validateNode(): ValidationResult {
-        val parentType = linkedTree.getParent(this.id)?.type
-
-        val expectedTypes = when (parentType) {
-            is RuleNodeType.Initialization -> listOf(
-                RuleNodeType.Action::class,
-                RuleNodeType.Condition::class
-            )
-
-            is RuleNodeType.Action -> listOf(
-                RuleNodeType.Action::class,
-                RuleNodeType.Condition::class
-            )
-
-            is RuleNodeType.Condition -> listOf(
-                RuleNodeType.Initialization::class,
-                RuleNodeType.Condition::class,
-                RuleNodeType.Action::class
-            )
-
-            null -> listOf(
-                RuleNodeType.Initialization::class
-            )
-        }
-
-        var i = 0
-        while (i < expectedTypes.size) {
-            val type = expectedTypes[i++]
-            if (type.isInstance(this.type)) {
-                return ValidationResult.Ok()
-            }
-        }
-
-        return ValidationResult.Error(expectedTypes)
-    }
-
-    private fun RuleNodeView?.isRuleValid(): Boolean {
-        if (this == null) return true
-        if (validation is ValidationResult.Error) return false
-
-        val left = left.isRuleValid()
-        if (!left) return false
-
-        return right.isRuleValid()
     }
 
     private fun RuleNodeType.createNode(value: List<UByte>): RuleNode = when (this) {

@@ -25,7 +25,8 @@ import com.calmperson.resources.R
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
 import com.calmperson.rule_registry.rule_view_fragment.impl.edit_name_dialog.EditRuleNameDialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @AndroidEntryPoint
 class RuleViewFragment : Fragment() {
@@ -44,6 +45,7 @@ class RuleViewFragment : Fragment() {
         }
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -54,8 +56,10 @@ class RuleViewFragment : Fragment() {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backCallback)
 
         arguments?.getString(RuleViewFragmentLauncher.Args.RULE_ID)?.let { stringUUID ->
-            val ruleId = UUID.fromString(stringUUID)
-            viewmodel.setRule(ruleId)
+            val ruleId = Uuid.parse(stringUUID)
+            viewLifecycleOwner.lifecycleScope.launch {
+                viewmodel.setRule(ruleId)
+            }
         } ?: throw IllegalStateException()
 
         binding.ruleContextPanel.setOnEditButtonClickListener {

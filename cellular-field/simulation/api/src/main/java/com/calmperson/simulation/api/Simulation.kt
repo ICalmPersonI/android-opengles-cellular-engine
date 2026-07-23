@@ -1,18 +1,19 @@
 package com.calmperson.simulation.api
 
-import com.calmperson.simulation.api.statistics.SimulationStatisticsBroadcast
 import com.calmperson.spatial_grid.api.SpatialGridContent
-import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 interface Simulation {
     val id: Long
     val name: String
     val width: Int
     val height: Int
-    val statisticsBroadcast: SimulationStatisticsBroadcast
-    val ruleId: UUID
+
+    val ruleId: Uuid
 
     val initFieldContent: SpatialGridContent
-    val initPositions: Pair<Int, Int>
+    val initPosition: Pair<Int, Int>
 
 }

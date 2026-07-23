@@ -3,8 +3,11 @@ package com.calmperson.cellular_engine.rule.impl
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleNodeView
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.impl.RuleNodeValidator.validateNode
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Companion.copyNode
-import java.util.UUID
+import com.calmperson.cellular_engine.rule.impl.RuleNodeValidator.isValid
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 internal class RuleImpl : Rule {
 
@@ -19,28 +22,32 @@ internal class RuleImpl : Rule {
         private const val FRAGMENT_SHADER_TEMPLATE_BODY_KEY = "//rule_block"
     }
 
-    override val id: UUID
+    @OptIn(ExperimentalUuidApi::class)
+    override val id: Uuid
     override val name: String
     override val isValid: Boolean
     override val fragmentShader: String
     override val view: RuleNodeView?
     override val nodeCount: Int
 
-    val detailedTree: RuleNode?
+    val tree: RuleNode?
     val nodeTypeLookup: Map<Int, RuleNodeType>
 
-    constructor(id: UUID, name: String, isValid: Boolean, view: RuleNodeView?, tree: RuleNode?) {
+    @OptIn(ExperimentalUuidApi::class)
+    constructor(id: Uuid, name: String, tree: RuleNode?) {
         this.id = id
         this.name = name
-        this.isValid = isValid
 
         val shaderBody = tree.assembleShaderBody()
         this.fragmentShader = FRAGMENT_SHADER_TEMPLATE.replace(
             FRAGMENT_SHADER_TEMPLATE_BODY_KEY, shaderBody
         )
 
-        this.view = view
-        this.detailedTree = tree
+        this.tree = tree
+
+        this.view = this.tree.toView(null)
+
+        this.isValid = this.view.isRuleValid()
 
         this.nodeCount = countNodes(tree)
         this.nodeTypeLookup = extractTypes(tree)
@@ -48,39 +55,24 @@ internal class RuleImpl : Rule {
 
     override fun getNodeType(nodeId: Int): RuleNodeType? = nodeTypeLookup[nodeId]
 
+    @OptIn(ExperimentalUuidApi::class)
     override fun copy(name: String?): Rule {
-        val newIds = hashMapOf<Int, Int>()
-
         fun RuleNode?.copyTree(): RuleNode? {
             if (this == null) return null
 
             val newId = RuleNodeIdGenerator.nextId()
-            newIds[this.id] = newId
-
             val node = this.copyNode(id = newId)
+
             node?.left = this.left.copyTree()
             node?.right = this.right.copyTree()
 
             return node
         }
 
-        fun RuleNodeView?.copyView(): RuleNodeView? {
-            if (this == null) return null
-
-            val newId = newIds.getValue(this.id)
-            return this.copy(
-                id = newId,
-                left = this.left.copyView(),
-                right = this.right.copyView()
-            )
-        }
-
         return RuleImpl(
-            id = UUID.randomUUID(),
+            id = Uuid.random(),
             name = name ?: this.name,
-            isValid = this.isValid,
-            tree = detailedTree.copyTree(),
-            view = view.copyView()
+            tree = tree.copyTree()
         )
     }
 
@@ -95,23 +87,47 @@ internal class RuleImpl : Rule {
         else -> ""
     }
 
+    private fun countNodes(node: RuleNode?): Int {
+        if (node == null) return 0
+        return 1 + countNodes(node.left) + countNodes(node.right)
+    }
+
+    private fun RuleNode?.toView(parent: RuleNode?): RuleNodeView? {
+        if (this == null) return null
+
+        return RuleNodeView(
+            id = id,
+            type = nodeType,
+            version = version,
+            data = data,
+            validation = validateNode(this.nodeType, parent?.nodeType),
+            left = left.toView(this),
+            right = right.toView(this)
+        )
+    }
+
+    private fun RuleNodeView?.isRuleValid(): Boolean {
+        if (this == null) return true
+        if (!isValid(validation)) return false
+
+        val left = left.isRuleValid()
+        if (!left) return false
+
+        return right.isRuleValid()
+    }
+
     private fun extractTypes(tree: RuleNode?): HashMap<Int, RuleNodeType> {
         val map = hashMapOf<Int, RuleNodeType>()
 
         fun RuleNode?.helper() {
             if (this == null) return
-            map[id] = type
+            map[id] = nodeType
             left?.helper()
             right?.helper()
         }
 
         tree.helper()
         return map
-    }
-
-    private fun countNodes(node: RuleNode?): Int {
-        if (node == null) return 0
-        return 1 + countNodes(node.left) + countNodes(node.right)
     }
 
 }

@@ -17,7 +17,7 @@ internal class ComputeTask(
 
     private val spatialGridDoubleBufferView: SpatialGridDoubleBufferView,
     private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
-    private val afterEnd: suspend (Long) -> Unit
+    private val afterEnd: suspend (Int) -> Unit
 ) : OffRenderProcessorTask(id) {
 
     private companion object {
@@ -74,7 +74,7 @@ internal class ComputeTask(
         spatialGridDoubleBufferView.unlockBackBuffer()
         startTimestamp?.let { timestamp ->
             val computeDuration = System.currentTimeMillis() - timestamp
-            afterEnd.invoke(computeDuration)
+            afterEnd.invoke(computeDuration.toInt())
         }
     }
 
