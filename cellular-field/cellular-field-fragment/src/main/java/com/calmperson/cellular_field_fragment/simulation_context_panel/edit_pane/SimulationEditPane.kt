@@ -5,11 +5,21 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.transition.Fade
+import androidx.transition.TransitionManager
+import androidx.transition.TransitionSet
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelEditPaneBinding
 
-class SimulationEditPane constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {
+class SimulationEditPane(
+    context: Context, attrs: AttributeSet? = null
+) : ConstraintLayout(context, attrs) {
 
-    private val binding: SimulationContextPanelEditPaneBinding = SimulationContextPanelEditPaneBinding.inflate(LayoutInflater.from(context), this)
+    private val transitionSet = TransitionSet().apply {
+        addTransition(Fade())
+        duration = 250L
+    }
+
+    private val binding = SimulationContextPanelEditPaneBinding.inflate(LayoutInflater.from(context), this)
 
     fun setOnResetSimulationButtonClickListener(listener: (View) -> Unit) {
         binding.resetButton.setOnClickListener(listener)
@@ -25,6 +35,18 @@ class SimulationEditPane constructor(context: Context, attrs: AttributeSet? = nu
 
     fun setOnEditButtonClickListener(listener: (View) -> Unit) {
         binding.editButton.setOnClickListener(listener)
+    }
+
+    fun lockSaveButton() {
+        TransitionManager.beginDelayedTransition(binding.saveButtonContainer, transitionSet)
+        binding.saveButton.visibility = GONE
+        binding.saveProgressIndicator.visibility = VISIBLE
+    }
+
+    fun unlockSaveButton() {
+        TransitionManager.beginDelayedTransition(binding.saveButtonContainer, transitionSet)
+        binding.saveButton.visibility = VISIBLE
+        binding.saveProgressIndicator.visibility = GONE
     }
 
 }

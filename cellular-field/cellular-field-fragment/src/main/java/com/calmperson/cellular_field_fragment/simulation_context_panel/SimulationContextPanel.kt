@@ -22,7 +22,7 @@ class SimulationContextPanel @JvmOverloads constructor(
         addTransition(Fade())
         addTransition(ChangeBounds())
         ordering = TransitionSet.ORDERING_TOGETHER
-        duration = 600L
+        duration = 300L
     }
 
     private val binding = SimulationContextPanelBinding.inflate(LayoutInflater.from(context), this)

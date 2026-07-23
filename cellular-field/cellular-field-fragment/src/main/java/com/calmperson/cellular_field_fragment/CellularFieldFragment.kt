@@ -2,6 +2,8 @@ package com.calmperson.cellular_field_fragment
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import androidx.transition.Fade
+import androidx.transition.TransitionSet
 import android.util.Log
 import android.view.GestureDetector
 import android.view.LayoutInflater
@@ -10,11 +12,13 @@ import android.view.ScaleGestureDetector
 import android.view.SurfaceHolder
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.transition.TransitionManager
 import com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page.SimulationListPageRecyclerViewItem
 import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
@@ -50,6 +54,11 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
     companion object {
         val TAG = CellularFieldFragment::class.simpleName!!
+    }
+
+    private val dataSyncTransitionSet = TransitionSet().apply {
+        addTransition(Fade())
+        duration = 250L
     }
 
     @Inject
@@ -132,7 +141,17 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
     private fun syncSimulationList() {
         viewModel.simulationList
-            .onEach(cellularFieldGlSessionModule.simulationRuntimeController::sync)
+            .onEach { list ->
+                TransitionManager.beginDelayedTransition(binding.root, dataSyncTransitionSet)
+                binding.loadingBackground.visibility = View.VISIBLE
+                binding.loadingProgressIndicator.visibility = View.VISIBLE
+
+                cellularFieldGlSessionModule.simulationRuntimeController.sync(list)
+
+                TransitionManager.beginDelayedTransition(binding.root, dataSyncTransitionSet)
+                binding.loadingBackground.visibility = View.GONE
+                binding.loadingProgressIndicator.visibility = View.GONE
+            }
             .onEach { list ->
                 val id = viewModel.selectedSimulation.value?.id ?: return@onEach
                 if (list.none { it.id == id } ) {
@@ -370,8 +389,17 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         pane.setOnSaveSimulationButtonClickListener {
             viewLifecycleOwner.lifecycle.coroutineScope.launch {
                 val id = viewModel.selectedSimulation.value?.id ?: return@launch
+
+                pane.lockSaveButton()
+
                 val controller = cellularFieldGlSessionModule.simulationRuntimeController
                 controller.saveState(id)
+
+                val context = requireContext()
+                val text = context.resources.getText(com.calmperson.resources.R.string.simulation_state_has_been_saved)
+                Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+
+                pane.unlockSaveButton()
             }
         }
 

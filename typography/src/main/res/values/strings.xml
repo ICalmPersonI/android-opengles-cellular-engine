@@ -128,5 +128,6 @@
     <string name="active_states">Active states</string>
 
     <string name="display_threshold">Display Threshold</string>
+    <string name="simulation_state_has_been_saved">Simulation state has been saved</string>
 
 </resources>
