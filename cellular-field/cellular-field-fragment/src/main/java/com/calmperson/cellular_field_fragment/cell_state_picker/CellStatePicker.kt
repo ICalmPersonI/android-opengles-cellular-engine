@@ -10,6 +10,7 @@ import android.graphics.Rect
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.MotionEvent
+import android.view.SoundEffectConstants
 import android.view.View
 import androidx.core.graphics.ColorUtils
 import com.calmperson.resources.R
@@ -57,6 +58,13 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
     private var onItemClickListener: (id: Int, color: Int) -> Unit = { _, _ -> }
     private var pressedItemIndex: Int? = null
     private var rippleAnimator: ValueAnimator? = null
+
+    init {
+        isClickable = false
+        isFocusable = false
+
+        isSoundEffectsEnabled = true
+    }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -153,33 +161,20 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val currentIndex = findItemAt(event.x, event.y)
-        if (currentIndex != pressedItemIndex || currentIndex == null) {
-            resetRippleState()
-            pressedItemIndex = null
-        }
 
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
+                if (currentIndex == null) return true
+                val item = items[currentIndex]
+                startRippleAnimation(item)
                 pressedItemIndex = currentIndex
-                if (currentIndex != null) {
-                    val item = items[currentIndex]
-                    startRippleAnimation(item)
-                }
-                return true
             }
 
             MotionEvent.ACTION_UP -> {
-                if (currentIndex != null && currentIndex == pressedItemIndex) {
-                    val item = items[currentIndex]
-                    onItemClickListener.invoke(item.id, item.color)
-                    finishRippleAnimation(item)
-                }
+                if (pressedItemIndex == null) return true
+                performClick()
+                resetRippleState()
                 pressedItemIndex = null
-                return true
-            }
-
-            MotionEvent.ACTION_MOVE -> {
-                return true
             }
 
             else -> {
@@ -188,14 +183,28 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
             }
         }
 
-        return super.onTouchEvent(event)
+        return true
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+
+        val currentIndex = pressedItemIndex ?: return false
+
+        val item = items[currentIndex]
+        onItemClickListener.invoke(item.id, item.color)
+        finishRippleAnimation(item)
+
+        playSoundEffect(SoundEffectConstants.CLICK)
+
+        return true
     }
 
     private fun startRippleAnimation(item: CellStatePickerItem) {
         rippleAnimator?.cancel()
 
-        rippleAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 150
+        rippleAnimator = ValueAnimator.ofFloat(item.rippleProgress, 1f).apply {
+            duration = 200
             addUpdateListener {
                 item.rippleProgress = it.animatedValue as Float
                 invalidate()
@@ -207,8 +216,8 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
     private fun finishRippleAnimation(item: CellStatePickerItem) {
         rippleAnimator?.cancel()
 
-        rippleAnimator = ValueAnimator.ofFloat(1f, 0f).apply {
-            duration = 300
+        rippleAnimator = ValueAnimator.ofFloat(item.rippleProgress, 0f).apply {
+            duration = 150
             addUpdateListener {
                 item.rippleProgress = it.animatedValue as Float
                 invalidate()
