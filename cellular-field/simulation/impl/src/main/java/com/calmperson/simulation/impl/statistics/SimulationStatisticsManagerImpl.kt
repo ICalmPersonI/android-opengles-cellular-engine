@@ -2,21 +2,34 @@ package com.calmperson.simulation.impl.statistics
 
 import com.calmperson.simulation.api.statistics.SimulationStatistics
 import com.calmperson.simulation.api.statistics.SimulationStatisticsManager
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.ConcurrentHashMap
 
 class SimulationStatisticsManagerImpl : SimulationStatisticsManager {
 
-    private val data = Long2ObjectOpenHashMap<SimulationStatisticsImpl>()
+    private val statistics = ConcurrentHashMap<Long, MutableStateFlow<SimulationStatisticsImpl?>>()
 
     override suspend fun create(id: Long) {
-        data.put(id, SimulationStatisticsImpl(id))
+        val newStats = SimulationStatisticsImpl(id)
+
+        statistics.getOrPut(id) { MutableStateFlow(null) }.value = newStats
     }
 
-    override suspend fun get(id: Long): SimulationStatistics = data.get(id)
-    override suspend fun getAll(): List<SimulationStatistics> = data.values.toList()
+    override fun getAsFlow(id: Long): Flow<SimulationStatistics?> {
+        return statistics.getOrPut(id) { MutableStateFlow(null) }.asStateFlow()
+    }
+
+    override suspend fun get(id: Long): SimulationStatistics? {
+        return statistics.getOrPut(id) { MutableStateFlow(null) }.value
+    }
+
+    override suspend fun getAll(): List<SimulationStatistics> = statistics.values.mapNotNull { it.value }
 
     override suspend fun remove(id: Long) {
-        data.remove(id)
-    }
+        statistics[id]?.value = null
 
+        statistics.remove(id)
+    }
 }

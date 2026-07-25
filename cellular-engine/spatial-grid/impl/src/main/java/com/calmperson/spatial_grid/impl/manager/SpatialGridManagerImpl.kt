@@ -6,6 +6,7 @@ import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.SpatialGridInstance
+import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.spatial_grid.impl.instance.SpatialGridContentHelper.createBuffer
 import com.calmperson.spatial_grid.impl.instance.SpatialGridInstanceImpl
@@ -66,6 +67,11 @@ internal class SpatialGridManagerImpl(
         val instance = storage.remove(id)
         instance?.release()
         Unit
+    }
+
+    override suspend fun setCellStateColorTable(id: Long, table: CellStateColorTable) {
+        val instance = storage.get(id) ?: return
+        instance.setCellStateColorTable(table)
     }
 
     override suspend fun fillWith(id: Long, spatialGridContent: SpatialGridContent) {

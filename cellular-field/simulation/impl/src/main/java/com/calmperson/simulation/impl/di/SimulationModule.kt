@@ -12,6 +12,7 @@ import com.calmperson.simulation.impl.repository.SimulationMapperImpl
 import com.calmperson.simulation.impl.repository.SimulationRepositoryImpl
 import com.calmperson.simulation.impl.state.SimulationStateStorageImpl
 import com.calmperson.simulation.impl.statistics.SimulationStatisticsManagerImpl
+import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTableFactory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -29,14 +30,19 @@ class SimulationModule {
 
     @Singleton
     @Provides
-    fun provideSimulationConverter(): SimulationMapper {
-        return SimulationMapperImpl()
+    fun provideSimulationConverter(
+        cellStateColorTableFactory: CellStateColorTableFactory
+    ): SimulationMapper {
+        return SimulationMapperImpl(cellStateColorTableFactory)
     }
 
     @Singleton
     @Provides
-    fun provideSimulationRepository(simulationDao: SimulationDao): SimulationRepository {
-        return SimulationRepositoryImpl(simulationDao, SimulationMapperImpl())
+    fun provideSimulationRepository(
+        simulationDao: SimulationDao,
+        simulationMapper: SimulationMapper
+    ): SimulationRepository {
+        return SimulationRepositoryImpl(simulationDao, simulationMapper)
     }
 
     @Singleton

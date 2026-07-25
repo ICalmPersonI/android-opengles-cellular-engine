@@ -5,6 +5,7 @@ import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.simulation.api.SimulationFactory
 import com.calmperson.simulation.api.data.SimulationRepository
 import com.calmperson.spatial_grid.api.SpatialGridContent
+import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTableFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -15,7 +16,8 @@ class AppDatabaseInitializer(
     private val ruleBuilder: RuleBuilderFactory,
     private val simulationFactory: SimulationFactory,
     private val ruleRepository: RuleRepository,
-    private val simulationRepository: SimulationRepository
+    private val simulationRepository: SimulationRepository,
+    private val cellStateColorTableFactory: CellStateColorTableFactory
 ) {
 
     private val coroutineScope = CoroutineScope(Dispatchers.IO)
@@ -73,7 +75,9 @@ class AppDatabaseInitializer(
             width = 4096, height = 4096,
             ruleId = ruleRepository.findByName("Vote")!!.id,
             spatialGridContent = SpatialGridContent.RANDOM,
-            initPosition = Pair(0, 0)
+            initPositionX = 0,
+            initPositionY = 0,
+            cellStateColorTable = cellStateColorTableFactory.create()
         )
 
         val sim2 = simulationFactory.create(
@@ -81,7 +85,9 @@ class AppDatabaseInitializer(
             width = 4096, height = 4096,
             ruleId = ruleRepository.findByName("Vote")!!.id,
             spatialGridContent = SpatialGridContent.RANDOM,
-            initPosition = Pair(0, 0)
+            initPositionX = 0,
+            initPositionY = 0,
+            cellStateColorTable = cellStateColorTableFactory.create()
         )
 
         simulationRepository.put(sim1)

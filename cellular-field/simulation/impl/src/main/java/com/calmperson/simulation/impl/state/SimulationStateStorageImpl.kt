@@ -9,7 +9,6 @@ import com.calmperson.simulation.api.state.SpatialGridState
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.nio.ByteBuffer
 
 class SimulationStateStorageImpl(
     context: Context
@@ -21,7 +20,6 @@ class SimulationStateStorageImpl(
         private const val DIR_NAME = "simulation_state_storage"
 
         private const val SPATIAL_GRID_FIELD_STATE = "spatial_grid_state_%d.bin"
-        private const val SPATIAL_GRID_CELL_STATE_COLOR_TABLE_STATE = "spatial_grid_cell_state_color_table_state_%d.bin"
         private const val SPATIAL_GRID_BOUNDS_STATE = "spatial_grid_bounds_state_%d.bin"
         private const val SIMULATION_STATISTICS_STATE = "simulation_statistics_state_%d.bin"
 
@@ -33,10 +31,8 @@ class SimulationStateStorageImpl(
 
     override suspend fun putSpatialGridState(state: SpatialGridState) {
         val field = SPATIAL_GRID_FIELD_STATE.format(state.id)
-        val table = SPATIAL_GRID_CELL_STATE_COLOR_TABLE_STATE.format(state.id)
 
         write(field, state.field, SpatialGridState::class.simpleName!!)
-        write(table, state.cellStateColorTable.toByteArray(), SpatialGridState::class.simpleName!!)
     }
 
     override suspend fun putSpatialGridBoundsState(state: SpatialGridBoundsState) {
@@ -59,15 +55,12 @@ class SimulationStateStorageImpl(
 
     override suspend fun getSpatialGridState(id: Long): SpatialGridState? {
         val field = SPATIAL_GRID_FIELD_STATE.format(id)
-        val table = SPATIAL_GRID_CELL_STATE_COLOR_TABLE_STATE.format(id)
 
         val fieldContent = read(field, SpatialGridState::class.simpleName!!) ?: return null
-        val tableContent = read(table, SpatialGridState::class.simpleName!!)?.toIntArray() ?: return null
 
         return SpatialGridStateImpl(
             id = id,
-            field = fieldContent,
-            cellStateColorTable = tableContent
+            field = fieldContent
         )
     }
 
@@ -99,10 +92,8 @@ class SimulationStateStorageImpl(
 
     override suspend fun deleteSpatialGridState(id: Long) {
         val field = SPATIAL_GRID_FIELD_STATE.format(id)
-        val table = SPATIAL_GRID_CELL_STATE_COLOR_TABLE_STATE.format(id)
 
         file(field).takeIf(File::exists)?.delete()
-        file(table).takeIf(File::exists)?.delete()
     }
 
     override suspend fun deleteSpatialGridBoundsState(id: Long) {
@@ -189,19 +180,6 @@ class SimulationStateStorageImpl(
     } catch (e: Exception) {
         Log.w(TAG, "Failed to decode for ${T::class.simpleName!!}", e)
         null
-    }
-
-    private fun IntArray.toByteArray(): ByteArray {
-        val buffer = ByteBuffer.allocate(this.size * 4)
-        buffer.asIntBuffer().put(this)
-        return buffer.array()
-    }
-
-    private fun ByteArray.toIntArray(): IntArray {
-        val buffer = ByteBuffer.wrap(this)
-        val intArray = IntArray(this.size / 4)
-        buffer.asIntBuffer().get(intArray)
-        return intArray
     }
 
 }

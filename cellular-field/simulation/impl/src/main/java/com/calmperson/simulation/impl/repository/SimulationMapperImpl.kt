@@ -5,10 +5,15 @@ import com.calmperson.simulation.api.data.SimulationMapper
 import com.calmperson.simulation.api.data.SimulationEntity
 import com.calmperson.simulation.impl.SimulationImpl
 import com.calmperson.spatial_grid.api.SpatialGridContent
+import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTableFactory
+import java.nio.ByteBuffer
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-class SimulationMapperImpl : SimulationMapper {
+class SimulationMapperImpl(
+    private val cellStateColorTableFactory: CellStateColorTableFactory
+) : SimulationMapper {
+
     @OptIn(ExperimentalUuidApi::class)
     override fun toSimulation(entity: SimulationEntity): Simulation {
         return with(entity) {
@@ -17,9 +22,11 @@ class SimulationMapperImpl : SimulationMapper {
                 name = name,
                 width = width,
                 height = height,
-                initFieldContent = SpatialGridContent.valueOf(initFieldContent),
-                initPosition = Pair(initPositionX, initPositionY),
-                _ruleId = Uuid.parse(ruleUUID)
+                initialFieldContent = SpatialGridContent.valueOf(initFieldContent),
+                initPositionX = initPositionX,
+                initPositionY = initPositionY,
+                cellStateColorTable = cellStateColorTableFactory.create(cellStateColorTableArray.toIntArray()),
+                ruleId = Uuid.parse(ruleUUID)
             )
         }
     }
@@ -32,11 +39,26 @@ class SimulationMapperImpl : SimulationMapper {
                 name = name,
                 width = width,
                 height = height,
-                initFieldContent = initFieldContent.toString(),
-                initPositionX = initPosition.first,
-                initPositionY = initPosition.second,
+                initFieldContent = initialFieldContent.toString(),
+                initPositionX = initPositionX,
+                initPositionY = initPositionY,
+                cellStateColorTableArray = cellStateColorTable.getAsArgb().toByteArray(),
                 ruleUUID = ruleId.toString()
             )
         }
     }
+
+    private fun IntArray.toByteArray(): ByteArray {
+        val buffer = ByteBuffer.allocate(this.size * 4)
+        buffer.asIntBuffer().put(this)
+        return buffer.array()
+    }
+
+    private fun ByteArray.toIntArray(): IntArray {
+        val buffer = ByteBuffer.wrap(this)
+        val intArray = IntArray(this.size / 4)
+        buffer.asIntBuffer().get(intArray)
+        return intArray
+    }
+
 }

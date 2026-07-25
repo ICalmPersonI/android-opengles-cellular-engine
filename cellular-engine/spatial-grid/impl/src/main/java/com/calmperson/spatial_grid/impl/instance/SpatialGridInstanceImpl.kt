@@ -5,6 +5,7 @@ import com.calmperson.api.gl.gl_object.texture.Texture
 import com.calmperson.api.gl.gl_object.texture.TextureReadBuffer
 import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
 import com.calmperson.spatial_grid.api.SpatialGridInstance
+import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.spatial_grid.impl.cell_state_color_table.CellStateColorTableImpl
 import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBuffer
@@ -17,12 +18,17 @@ internal class SpatialGridInstanceImpl(
     override val id: Long,
     override val spatialGridDoubleBufferView: SpatialGridDoubleBufferView,
     override val inputDoubleBufferView: SpatialGridInputDoubleBufferView,
-    override val cellStateColorTable: CellStateColorTableImpl,
     val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
     val inputBuffer: SpatialGridInputBufferImpl,
     val writeBuffer: TextureWriteBuffer,
     val readBuffer: TextureReadBuffer,
 ) : SpatialGridInstance {
+
+    override val cellStateColorTable: CellStateColorTable
+        get() = _cellStateColorTable
+
+    @Volatile
+    private var _cellStateColorTable: CellStateColorTable = CellStateColorTableImpl()
 
     companion object {
 
@@ -30,8 +36,7 @@ internal class SpatialGridInstanceImpl(
 
         fun create(
             id: Long, width: Int, height: Int, tileSize: TileSize,
-            glObjectFactory: GlObjectFactory,
-            cellStateColorTableContent: ByteArray? = null
+            glObjectFactory: GlObjectFactory
         ): SpatialGridInstanceImpl {
             val widthInTiles = tileSize.sizeInTiles(width)
             val heightInTiles = tileSize.sizeInTiles(height)
@@ -51,7 +56,6 @@ internal class SpatialGridInstanceImpl(
                     back = SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, INPUT_BUFFER_CAPACITY),
                 ),
                 inputBuffer = SpatialGridInputBufferImpl(tileSize, widthInTiles, heightInTiles, INPUT_BUFFER_CAPACITY),
-                cellStateColorTable = cellStateColorTableContent?.let { CellStateColorTableImpl(it) } ?: CellStateColorTableImpl(),
                 writeBuffer = glObjectFactory.createTextureWriteBuffer(width, height, Texture.Format.GL_RED_INTEGER),
                 readBuffer = glObjectFactory.createTextureReadBuffer(width, height, Texture.Format.GL_RED_INTEGER)
             )
@@ -64,4 +68,9 @@ internal class SpatialGridInstanceImpl(
         writeBuffer.destroy()
         readBuffer.destroy()
     }
+
+    fun setCellStateColorTable(table: CellStateColorTable) {
+        this._cellStateColorTable = table
+    }
+
 }

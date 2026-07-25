@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/text_view"
     style="@style/Widget.App.TextView.Body.Large"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/clickable_item_default_size"
+    android:layout_height="wrap_content"
+    android:gravity="start|center"
     android:paddingStart="@dimen/spacing_xs"
     android:paddingTop="@dimen/spacing_xs"
     android:paddingEnd="@dimen/spacing_xs"

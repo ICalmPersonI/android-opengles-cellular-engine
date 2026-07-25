@@ -69,8 +69,12 @@ class CellularFieldFragmentViewModel @Inject constructor(
         ruleManager.get(ruleId)?.name
     }
 
-    suspend fun getStatistics(id: Long): SimulationStatistics {
-        return simulationStatisticsManager.get(id) ?: throw IllegalStateException()
+    fun getStatistics(id: Long): Flow<SimulationStatistics?> = simulationStatisticsManager.getAsFlow(id)
+
+    suspend fun deleteSimulation(id: Long) {
+        withContext(Dispatchers.IO) {
+            simulationRepository.remove(id)
+        }
     }
 
 }

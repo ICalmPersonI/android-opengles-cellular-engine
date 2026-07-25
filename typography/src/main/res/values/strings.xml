@@ -42,13 +42,12 @@
 
     <string name="empty_field_error">Empty field</string>
 
-    <string name="reset_simulation">Reset Simulation</string>
-    <string name="rest_simulation_with">Reset simulation with</string>
+    <string name="reset_simulation_dialog_title">Reset simulation?</string>
+    <string name="reset_simulation_dialog_content">Are you sure you want to reset the state of the "%1$s" simulation?</string>
+    <string name="reset">Reset</string>
 
-    <string name="delete_simulation">Delete Simulation</string>
-    <string name="delete_simulation_message">
-    Are you sure you want to delete %s? This action is irreversible.
-    </string>
+    <string name="delete_simulation_dialog_title">Delete Simulation</string>
+    <string name="delete_simulation_dialog_content">Are you sure you want to delete %s? This action is irreversible.</string>
 
     <string name="begin_root">Begin</string>
 
@@ -129,5 +128,8 @@
 
     <string name="display_threshold">Display Threshold</string>
     <string name="simulation_state_has_been_saved">Simulation state has been saved</string>
+
+    <string name="random">Random</string>
+    <string name="radial_waves">Radial waves</string>
 
 </resources>

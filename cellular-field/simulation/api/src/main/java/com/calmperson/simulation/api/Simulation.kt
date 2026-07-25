@@ -1,6 +1,7 @@
 package com.calmperson.simulation.api
 
 import com.calmperson.spatial_grid.api.SpatialGridContent
+import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -13,7 +14,17 @@ interface Simulation {
 
     val ruleId: Uuid
 
-    val initFieldContent: SpatialGridContent
-    val initPosition: Pair<Int, Int>
+    val initialFieldContent: SpatialGridContent
+    val initPositionX: Int
+    val initPositionY: Int
+
+    val cellStateColorTable: CellStateColorTable
+
+    fun copy(
+        name: String,
+        initialFieldContent: SpatialGridContent,
+        ruleId: Uuid,
+        cellStateColorTable: CellStateColorTable,
+    ): Simulation
 
 }

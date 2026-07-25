@@ -3,6 +3,7 @@ package com.calmperson.simulation.impl
 import com.calmperson.simulation.api.Simulation
 import com.calmperson.simulation.api.SimulationFactory
 import com.calmperson.spatial_grid.api.SpatialGridContent
+import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -14,7 +15,9 @@ class SimulationFactoryImpl : SimulationFactory {
         height: Int,
         ruleId: Uuid,
         spatialGridContent: SpatialGridContent,
-        initPosition: Pair<Int, Int>
+        initPositionX: Int,
+        initPositionY: Int,
+        cellStateColorTable: CellStateColorTable
     ): Simulation {
         val id = SimulationIdGenerator.generateId()
 
@@ -23,9 +26,11 @@ class SimulationFactoryImpl : SimulationFactory {
             name = name,
             width = width,
             height = height,
-            initFieldContent = spatialGridContent,
-            initPosition = initPosition,
-            _ruleId = ruleId
+            initialFieldContent = spatialGridContent,
+            initPositionX = initPositionX,
+            initPositionY = initPositionY,
+            cellStateColorTable = cellStateColorTable,
+            ruleId = ruleId
         )
     }
 }

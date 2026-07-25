@@ -4,8 +4,7 @@ import com.calmperson.simulation.api.state.SpatialGridState
 
 data class SpatialGridStateImpl(
     override val id: Long,
-    override val field: ByteArray,
-    override val cellStateColorTable: IntArray
+    override val field: ByteArray
 ) : SpatialGridState {
 
     override fun equals(other: Any?): Boolean {
@@ -16,7 +15,6 @@ data class SpatialGridStateImpl(
 
         if (id != other.id) return false
         if (!field.contentEquals(other.field)) return false
-        if (!cellStateColorTable.contentEquals(other.cellStateColorTable)) return false
 
         return true
     }
@@ -24,7 +22,6 @@ data class SpatialGridStateImpl(
     override fun hashCode(): Int {
         var result = id.hashCode()
         result = 31 * result + field.contentHashCode()
-        result = 31 * result + cellStateColorTable.contentHashCode()
         return result
     }
 

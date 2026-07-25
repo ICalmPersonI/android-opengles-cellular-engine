@@ -16,6 +16,7 @@ import androidx.core.graphics.ColorUtils
 import com.calmperson.resources.R
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable.Companion.STATES_NUMBER
 import androidx.core.graphics.withClip
+import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 
 class CellStatePicker @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
@@ -252,11 +253,10 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
         onItemClickListener = listener
     }
 
-    fun update(items: List<Pair<Int, Int>>) {
-        if (this.items.size != items.size) return
-        for (i in 0 until this.items.size) {
-            val (id, color) = items[i]
-            this.items[i] = this.items[i].copy(id = id, color = color)
+    fun update(table: CellStateColorTable) {
+        val colors = table.getAsArgb()
+        for (i in 0 until colors.size) {
+            this.items[i] = this.items[i].copy(id = i, color = colors[i])
         }
         invalidate()
     }

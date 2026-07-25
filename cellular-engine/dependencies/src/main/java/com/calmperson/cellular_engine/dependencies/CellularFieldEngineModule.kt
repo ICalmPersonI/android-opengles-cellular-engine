@@ -30,7 +30,9 @@ import com.calmperson.renderer.CellularFieldRendererFactory
 import com.calmperson.renderer.api.CellularFieldRenderer
 import com.calmperson.renderer.native_ops.impl.TextBuilderImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
+import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTableFactory
 import com.calmperson.spatial_grid.api.tile.TileSize
+import com.calmperson.spatial_grid.impl.cell_state_color_table.CellStateColorTableFactoryImpl
 import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 import dagger.Module
 import dagger.Provides
@@ -41,6 +43,10 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 class CellularFieldEngineModule {
+
+    @Provides
+    @Singleton
+    fun provideCellStateColorTableFactory(): CellStateColorTableFactory = CellStateColorTableFactoryImpl
 
     @Provides
     @Singleton

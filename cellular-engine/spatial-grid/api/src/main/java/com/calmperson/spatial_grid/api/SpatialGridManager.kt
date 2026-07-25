@@ -1,5 +1,6 @@
 package com.calmperson.spatial_grid.api
 
+import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.tile.TileSize
 import java.util.UUID
 
@@ -22,6 +23,7 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
         onEnd: suspend (Int) -> Unit
     ): UUID?
     suspend fun delete(id: Long)
+    suspend fun setCellStateColorTable(id: Long, table: CellStateColorTable)
     suspend fun fillWith(id: Long, spatialGridContent: SpatialGridContent)
     suspend fun applyByteArray(id: Long, byteArray: ByteArray)
     suspend fun toByteArray(id: Long): ByteArray?

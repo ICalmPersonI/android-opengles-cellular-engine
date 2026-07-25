@@ -1,7 +1,6 @@
 package com.calmperson.simulation.impl
 
 import android.util.Log
-import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.layout.api.SpatialGridBoundsManager
@@ -17,7 +16,6 @@ import com.calmperson.simulation.impl.state.SimulationStatisticsStateImpl
 import com.calmperson.simulation.impl.state.SpatialGridBoundsStateImpl
 import com.calmperson.simulation.impl.state.SpatialGridStateImpl
 import com.calmperson.simulation.impl.statistics.SimulationStatisticsImpl
-import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
@@ -77,8 +75,7 @@ class SimulationRuntimeControllerImpl(
         tasks.remove(id)
     }
 
-    override suspend fun isActive(id: Long): Boolean =
-        tasks[id]?.let { id -> offRenderProcessor.isTaskActive(id) } ?: false
+    override suspend fun isActive(id: Long): Boolean = tasks[id]?.let { id -> offRenderProcessor.isTaskActive(id) } ?: false
 
     override suspend fun sync(simulations: List<Simulation>) {
         syncGrids(simulations, spatialGridManager.getAll())
@@ -90,6 +87,7 @@ class SimulationRuntimeControllerImpl(
         val expectedIds = expected.mapTo(HashSet()) { it.id }
         val actualIds = actual.mapTo(HashSet()) { it.id }
 
+        // Delete
         for (grid in actual) {
             if (grid.id in expectedIds) continue
 
@@ -98,27 +96,37 @@ class SimulationRuntimeControllerImpl(
         }
 
         for (simulation in expected) {
-            if (simulation.id in actualIds) continue
+            if (simulation.id in actualIds) {
+                // Update
+                spatialGridManager.setCellStateColorTable(simulation.id, simulation.cellStateColorTable)
 
+                // Invalidate the GPU simulation if the source rule changed.
+                // The GPU scheduler is isolated from the domain state, so the already
+                // compiled shader may continue execution with an obsolete rule snapshot.
+                // This is not UB, but the result would no longer correspond to the current model.
+                stop(simulation.id)
+
+                continue
+            }
+
+            // Create
             val widthInTiles = tileSize.sizeInTiles(simulation.width)
             val heightInTiles = tileSize.sizeInTiles(simulation.height)
 
-            val instance = spatialGridManager.create(
+            spatialGridManager.create(
                 id = simulation.id,
                 tileSize = tileSize,
                 widthInTiles = widthInTiles,
                 heightInTiles = heightInTiles,
-                spatialGridInitialContent = simulation.initFieldContent
+                spatialGridInitialContent = simulation.initialFieldContent
             )
 
-            instance.cellStateColorTable.fillWithRandomColors()
-            instance.cellStateColorTable.edit(1u, Color.WHITE)
+            spatialGridManager.setCellStateColorTable(simulation.id, simulation.cellStateColorTable)
 
             val savedState = withContext(Dispatchers.IO) {
                 simulationStateStorage.getSpatialGridState(simulation.id)
             } ?: continue
             spatialGridManager.applyByteArray(simulation.id, savedState.field)
-            instance.cellStateColorTable.setAsRgba(savedState.cellStateColorTable)
         }
     }
 
@@ -126,6 +134,7 @@ class SimulationRuntimeControllerImpl(
         val expectedIds = expected.mapTo(HashSet()) { it.id }
         val actualIds = actual.mapTo(HashSet()) { it.id }
 
+        // Delete
         for (bounds in actual) {
             if (bounds.id in expectedIds) continue
 
@@ -136,15 +145,14 @@ class SimulationRuntimeControllerImpl(
         for (simulation in expected) {
             if (simulation.id in actualIds) continue
 
-            val (x, y) = simulation.initPosition
-
+            // Create
             val widthInTiles = tileSize.sizeInTiles(simulation.width)
             val heightInTiles = tileSize.sizeInTiles(simulation.height)
 
             spatialGridBoundsManager.create(
                 id = simulation.id,
-                x = x shr tileSize.log2,
-                y = y shr tileSize.log2,
+                x = simulation.initPositionX shr tileSize.log2,
+                y = simulation.initPositionY shr tileSize.log2,
                 width = widthInTiles,
                 height = heightInTiles
             )
@@ -166,6 +174,7 @@ class SimulationRuntimeControllerImpl(
         val expectedIds = expected.mapTo(HashSet()) { it.id }
         val actualIds = actual.mapTo(HashSet()) { it.id }
 
+        // Delete
         for (statistics in actual) {
             if (statistics.id in expectedIds) continue
 
@@ -176,6 +185,7 @@ class SimulationRuntimeControllerImpl(
         for (simulation in expected) {
             if (simulation.id in actualIds) continue
 
+            // Create
             simulationStatisticsManager.create(simulation.id)
 
             val savedState = withContext(Dispatchers.IO) {
@@ -255,10 +265,6 @@ class SimulationRuntimeControllerImpl(
         return spatialGridBoundsManager.get(id) ?: throw IllegalStateException("getBounds: No SpatialGrid found for id=$id")
     }
 
-    override suspend fun fillWith(id: Long, spatialGridContent: SpatialGridContent) {
-        spatialGridManager.fillWith(id, spatialGridContent)
-    }
-
     override fun getCellStateColorTable(id: Long): CellStateColorTable {
         return spatialGridManager.get(id)?.cellStateColorTable ?: throw IllegalStateException("getCellStateColorTable: No SpatialGrid found for id=$id")
     }
@@ -266,13 +272,11 @@ class SimulationRuntimeControllerImpl(
     override suspend fun saveState(id: Long) {
         val bounds = spatialGridBoundsManager.get(id)?.copy() ?: throw IllegalStateException("saveState: No SpatialGrid found for id=$id")
         val field = spatialGridManager.toByteArray(id) ?: throw IllegalStateException("saveState: No SpatialGrid found for id=$id")
-        val colors = spatialGridManager.get(id)?.cellStateColorTable?.getAsRgba() ?: throw IllegalStateException("saveState: No SpatialGrid found for id=$id")
         val statistics = simulationStatisticsManager.get(id) ?: throw IllegalStateException("saveState: No SimulationStatistics found for id=$id")
 
         val spatialGridState = SpatialGridStateImpl(
             id = id,
-            field = field,
-            cellStateColorTable = colors
+            field = field
         )
         val spatialGridBoundsState = SpatialGridBoundsStateImpl(
             id = id,
@@ -292,6 +296,25 @@ class SimulationRuntimeControllerImpl(
             simulationStateStorage.putSpatialGridState(spatialGridState)
             simulationStateStorage.putSpatialGridBoundsState(spatialGridBoundsState)
             simulationStateStorage.putSimulationStatisticsState(simulationStatisticsState)
+        }
+    }
+
+    override suspend fun reset(id: Long) {
+        val simulation = withContext(Dispatchers.IO) {
+            simulationRepository.get(id)
+        } ?: throw IllegalStateException()
+
+        stop(id)
+
+        spatialGridManager.fillWith(id, simulation.initialFieldContent)
+
+        // Recreate statistics to avoid updating stale instances
+        simulationStatisticsManager.create(id)
+
+        withContext(Dispatchers.IO) {
+            simulationStateStorage.deleteSpatialGridState(id)
+            simulationStateStorage.deleteSpatialGridBoundsState(id)
+            simulationStateStorage.deleteSimulationStatisticsState(id)
         }
     }
 

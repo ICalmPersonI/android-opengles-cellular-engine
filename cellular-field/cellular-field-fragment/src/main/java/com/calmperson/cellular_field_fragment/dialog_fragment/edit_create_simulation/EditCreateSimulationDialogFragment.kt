@@ -13,20 +13,28 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.calmperson.cellular_field_fragment.no_filter_array_adapter.NoFilterArrayAdapter
 import com.calmperson.cellular_field_fragment.dialog_fragment.color_picker.ColorPickerDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.EditCreateSimulationDialogFragmentBinding
 import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.AVAILABLE_SIMULATION_HEIGHTS
 import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.AVAILABLE_SIMULATION_WIDTHS
+import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.SPATIAL_GRID_FIELD_CONTENTS
 import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.LINEAR_GRADIENT_VALUE_FROM
 import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.LINEAR_GRADIENT_VALUE_STEP_SIZE
 import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.LINEAR_GRADIENT_VALUE_TO
+import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.selector_item.FieldInitialContentSelectorItem
+import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.selector_item.HeightSelectorItem
+import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.selector_item.RuleSelectorItem
+import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.selector_item.WidthSelectorItem
 import com.calmperson.resources.R
-import com.calmperson.spatial_grid.api.SpatialGridContent
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlin.uuid.ExperimentalUuidApi
 
 @AndroidEntryPoint
 class EditCreateSimulationDialogFragment : DialogFragment() {
@@ -34,6 +42,9 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
     object Args {
         const val TOUCH_X = "touch_x"
         const val TOUCH_Y = "touch_y"
+
+        const val SIMULATION_ID = "simulation_id"
+        const val RUN_AS_EDIT_SIMULATION = "run_as_edit_simulation"
     }
 
     companion object {
@@ -41,7 +52,9 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
     }
 
     private val viewmodel: EditCreateSimulationDialogFragmentViewModel by viewModels()
-    private lateinit var binding: EditCreateSimulationDialogFragmentBinding
+    private var _binding: EditCreateSimulationDialogFragmentBinding? = null
+    private val binding: EditCreateSimulationDialogFragmentBinding
+        get() = _binding ?: throw IllegalStateException()
 
     override fun onStart() {
         super.onStart()
@@ -56,7 +69,17 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        binding = EditCreateSimulationDialogFragmentBinding.inflate(inflater, container, false)
+        _binding = EditCreateSimulationDialogFragmentBinding.inflate(inflater, container, false)
+
+        val args = requireArguments()
+        if (args.getBoolean(Args.RUN_AS_EDIT_SIMULATION)) {
+            val simulationId = args.getLong(Args.SIMULATION_ID)
+            viewLifecycleOwner.lifecycle.coroutineScope.launch {
+                viewmodel.setAll(simulationId)
+            }
+            binding.simulationWidthSelector.isEnabled = false
+            binding.simulationHeightSelector.isEnabled = false
+        }
 
         childFragmentManager.setFragmentResultListener(ColorPickerDialogFragment.TAG, viewLifecycleOwner) { _, bundle ->
             val colorId = bundle.getInt(ColorPickerDialogFragment.Args.COLOR_ID)
@@ -65,13 +88,14 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
         }
 
         observeName()
-        observeHeight()
-        observeWidth()
-        observeFieldInitialContent()
+        observeHeightSelectorItem()
+        observeWidthSelectorItem()
+        observeFieldInitialContentSelectorItem()
         observeLinearGradientSliderFirstValue()
         observeLinearGradientSliderSecondValue()
         observeCellStateTable()
-        observeRuleList()
+        observeRuleSelectorItemList()
+        observeRuleSelectorItem()
 
         setupSimulationNameTextInputLayout()
         setupSimulationWidthSelector()
@@ -85,6 +109,11 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
         return binding.root
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        _binding = null
+    }
+
     private fun observeName() {
         viewLifecycleOwner.lifecycle.coroutineScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -96,53 +125,55 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
         }
     }
 
-    private fun observeWidth() {
+    private fun observeWidthSelectorItem() {
         viewLifecycleOwner.lifecycle.coroutineScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.width.onEach { width ->
-                    val curr =
-                        binding.simulationWidthSelectorAutoCompleteTextView.toString().toIntOrNull()
-                    if (curr == null || curr != width) {
-                        binding.simulationWidthSelectorAutoCompleteTextView.setText(
-                            width.toString(),
-                            false
-                        )
-                    }
-                }.catch { Log.e(TAG, "", it) }.launchIn(this)
+                viewmodel.widthSelectorItem
+                    .map { item -> item.text.asString(requireContext()) }
+                    .onEach { text ->
+                        if (binding.simulationWidthSelectorAutoCompleteTextView.text.toString() == text) return@onEach
+                        binding.simulationWidthSelectorAutoCompleteTextView.setText(text)
+                    }.catch { Log.e(TAG, "", it) }.launchIn(this)
             }
         }
     }
 
-    private fun observeHeight() {
+    private fun observeHeightSelectorItem() {
         viewLifecycleOwner.lifecycle.coroutineScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.height.onEach { height ->
-                    val curr = binding.simulationHeightSelectorAutoCompleteTextView.toString()
-                        .toIntOrNull()
-                    if (curr == null || curr != height) {
-                        binding.simulationHeightSelectorAutoCompleteTextView.setText(
-                            height.toString(),
-                            false
-                        )
-                    }
-                }.catch { Log.e(TAG, "", it) }.launchIn(this)
+                viewmodel.heightSelectorItem
+                    .map { item -> item.text.asString(requireContext()) }
+                    .onEach { text ->
+                        if (binding.simulationHeightSelectorAutoCompleteTextView.text.toString() == text) return@onEach
+                        binding.simulationHeightSelectorAutoCompleteTextView.setText(text)
+                    }.catch { Log.e(TAG, "", it) }.launchIn(this)
             }
         }
     }
 
-    private fun observeFieldInitialContent() {
+    private fun observeFieldInitialContentSelectorItem() {
         viewLifecycleOwner.lifecycle.coroutineScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.fieldSpatialGridContent.onEach { content ->
-                    val curr =
-                        SpatialGridContent.findOrNull(binding.fieldInitialContentSelectorAutoCompleteTextView.toString())
-                    if (curr == null || curr != content) {
-                        binding.fieldInitialContentSelectorAutoCompleteTextView.setText(
-                            content.toString(),
-                            false
-                        )
-                    }
-                }.catch { Log.e(TAG, "", it) }.launchIn(this)
+                viewmodel.fieldInitialContentSelectorItem
+                    .map { item -> item.text.asString(requireContext()) }
+                    .onEach { text ->
+                        if (binding.fieldInitialContentSelectorAutoCompleteTextView.text.toString() == text) return@onEach
+                        binding.fieldInitialContentSelectorAutoCompleteTextView.setText(text)
+                    }.catch { Log.e(TAG, "", it) }.launchIn(this)
+            }
+        }
+    }
+
+    private fun observeRuleSelectorItem() {
+        viewLifecycleOwner.lifecycle.coroutineScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewmodel.ruleSelectorCurrentItem
+                    .filterNotNull()
+                    .map { item -> item.text.asString(requireContext()) }
+                    .onEach { text ->
+                        if (binding.ruleSelectorAutoCompleteTextView.text.toString() == text) return@onEach
+                        binding.ruleSelectorAutoCompleteTextView.setText(text)
+                    }.catch { Log.e(TAG, "", it) }.launchIn(this)
             }
         }
     }
@@ -203,10 +234,10 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
         }
     }
 
-    private fun observeRuleList() {
+    private fun observeRuleSelectorItemList() {
         viewLifecycleOwner.lifecycle.coroutineScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.ruleList.onEach { list ->
+                viewmodel.rules.onEach { list ->
                     val adapter = NoFilterArrayAdapter(
                         requireContext(),
                         R.layout.drop_down_menu_item,
@@ -232,50 +263,60 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
     }
 
     private fun setupSimulationWidthSelector() {
+        binding.simulationWidthSelectorAutoCompleteTextView.setOnItemClickListener { parent, _, position, _ ->
+            val item = parent.adapter.getItem(position) as WidthSelectorItem
+            viewmodel.setWidthSelectorItem(item)
+            binding.simulationWidthSelectorAutoCompleteTextView.setText(item.text.asString(requireContext()))
+        }
         val adapter = NoFilterArrayAdapter(
             requireContext(),
             R.layout.drop_down_menu_item,
             AVAILABLE_SIMULATION_WIDTHS
         )
         binding.simulationWidthSelectorAutoCompleteTextView.setAdapter(adapter)
-        binding.simulationWidthSelectorAutoCompleteTextView.doOnTextChanged { text, _, _, _ ->
-            val width = text.toString().toInt()
-            viewmodel.setWidth(width)
-        }
     }
 
     private fun setupSimulationHeightSelector() {
+        binding.simulationHeightSelectorAutoCompleteTextView.setOnItemClickListener { parent, _, position, _ ->
+            val item = parent.adapter.getItem(position) as HeightSelectorItem
+            viewmodel.setHeightSelectorItem(item)
+            binding.simulationHeightSelectorAutoCompleteTextView.setText(item.text.asString(requireContext()))
+        }
         val adapter = NoFilterArrayAdapter(
             requireContext(),
             R.layout.drop_down_menu_item,
             AVAILABLE_SIMULATION_HEIGHTS
         )
         binding.simulationHeightSelectorAutoCompleteTextView.setAdapter(adapter)
-        binding.simulationHeightSelectorAutoCompleteTextView.doOnTextChanged { text, _, _, _ ->
-            val height = text.toString().toInt()
-            viewmodel.setHeight(height)
-        }
     }
 
     private fun setupFieldInitialContentSelector() {
-        binding.fieldInitialContentSelectorAutoCompleteTextView.doOnTextChanged { text, _, _, _ ->
-            val value = SpatialGridContent.valueOf(text.toString())
-            viewmodel.setInitialContent(value)
-
+        binding.fieldInitialContentSelectorAutoCompleteTextView.setOnItemClickListener { parent, _, position, _ ->
+            val item = parent.adapter.getItem(position) as FieldInitialContentSelectorItem
+            viewmodel.setFieldInitialContentSelectorItem(item)
+            binding.fieldInitialContentSelectorAutoCompleteTextView.setText(item.text.asString(requireContext()))
         }
 
-        val items = SpatialGridContent.entries.map(SpatialGridContent::toString)
         val adapter = NoFilterArrayAdapter(
             requireContext(),
             R.layout.drop_down_menu_item,
-            items
+            SPATIAL_GRID_FIELD_CONTENTS
         )
         binding.fieldInitialContentSelectorAutoCompleteTextView.setAdapter(adapter)
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     private fun setupRuleSelector() {
-        binding.ruleSelectorAutoCompleteTextView.doOnTextChanged { text, _, _, _ ->
-            viewmodel.setRule(text.toString())
+        binding.ruleSelectorAutoCompleteTextView.setOnItemClickListener { parent, _, position, _ ->
+            if (binding.ruleSelector.isErrorEnabled) {
+                TransitionManager.beginDelayedTransition(binding.root)
+                binding.ruleSelector.isErrorEnabled = false
+                binding.ruleSelector.error = null
+            }
+
+            val item = parent.adapter.getItem(position) as RuleSelectorItem
+            viewmodel.setRuleSelectorItem(item)
+            binding.ruleSelectorAutoCompleteTextView.setText(item.text.asString(requireContext()))
         }
     }
 
@@ -312,19 +353,35 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
 
     private fun setupButtons() {
         binding.confirmButton.setOnClickListener {
-            val name = binding.simulationNameTextInputEditText.text
-            if (name == null || name.isBlank()) {
+            val name = viewmodel.name.value
+            if (name.isBlank()) {
                 TransitionManager.beginDelayedTransition(binding.root)
                 binding.simulationNameTextInputLayout.isErrorEnabled = true
-                binding.simulationNameTextInputLayout.error = requireContext().resources.getString(R.string.empty_field_error)
+                binding.simulationNameTextInputLayout.error = resources.getString(R.string.empty_field_error)
+                return@setOnClickListener
+            }
+
+            val rule = viewmodel.ruleSelectorCurrentItem.value
+            if (rule == null) {
+                TransitionManager.beginDelayedTransition(binding.root)
+                binding.ruleSelector.isErrorEnabled = true
+                binding.ruleSelector.error = resources.getString(R.string.empty_field_error)
                 return@setOnClickListener
             }
 
             val args = requireArguments()
-            val x = args.getInt(Args.TOUCH_X)
-            val y = args.getInt(Args.TOUCH_Y)
-            viewLifecycleOwner.lifecycle.coroutineScope.launch {
-                viewmodel.createSimulation(x, y)
+
+            if (args.getBoolean(Args.RUN_AS_EDIT_SIMULATION)) {
+                val simId = args.getLong(Args.SIMULATION_ID)
+                viewLifecycleOwner.lifecycle.coroutineScope.launch {
+                    viewmodel.updateSimulation(simId)
+                }
+            } else {
+                val x = args.getInt(Args.TOUCH_X)
+                val y = args.getInt(Args.TOUCH_Y)
+                viewLifecycleOwner.lifecycle.coroutineScope.launch {
+                    viewmodel.createSimulation(x, y)
+                }
             }
 
             dismiss()

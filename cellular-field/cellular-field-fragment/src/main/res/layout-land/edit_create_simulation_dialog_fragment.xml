@@ -122,14 +122,14 @@
 
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/rule_selector_text_input_layout"
+                android:id="@+id/rule_selector"
                 style="@style/Widget.App.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_content"
                 android:layout_marginBottom="@dimen/spacing_content"
                 android:hint="@string/rule"
-                app:layout_constraintBottom_toTopOf="@id/field_initial_content_selector_text_input_layout"
+                app:layout_constraintBottom_toTopOf="@id/field_initial_content_selector"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/simulation_dimensions_selectors_bottom_barrier">
@@ -144,7 +144,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/field_initial_content_selector_text_input_layout"
+                android:id="@+id/field_initial_content_selector"
                 style="@style/Widget.App.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -152,7 +152,7 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/rule_selector_text_input_layout">
+                app:layout_constraintTop_toBottomOf="@id/rule_selector">
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/field_initial_content_selector_auto_complete_text_view"

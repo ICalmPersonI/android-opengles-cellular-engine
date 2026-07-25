@@ -15,6 +15,7 @@ import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLaunc
 import com.calmperson.simulation.api.SimulationFactory
 import com.calmperson.simulation.api.data.SimulationDao
 import com.calmperson.simulation.api.data.SimulationRepository
+import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTableFactory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -43,13 +44,15 @@ class AppModule {
         ruleBuilder: RuleBuilderFactory,
         simulationFactory: SimulationFactory,
         ruleRepository: RuleRepository,
-        simulationRepository: SimulationRepository
+        simulationRepository: SimulationRepository,
+        cellStateColorTableFactory: CellStateColorTableFactory
     ): AppDatabaseInitializer {
         return AppDatabaseInitializer(
             ruleBuilder = ruleBuilder,
             simulationFactory = simulationFactory,
             ruleRepository = ruleRepository,
-            simulationRepository = simulationRepository
+            simulationRepository = simulationRepository,
+            cellStateColorTableFactory = cellStateColorTableFactory
         )
     }
 
