@@ -7,23 +7,33 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
+import android.os.Bundle
 import android.util.AttributeSet
 import android.util.TypedValue
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.SoundEffectConstants
 import android.view.View
+import android.view.accessibility.AccessibilityEvent
 import androidx.core.graphics.ColorUtils
 import com.calmperson.resources.R
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable.Companion.STATES_NUMBER
 import androidx.core.graphics.withClip
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.customview.widget.ExploreByTouchHelper
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 
-class CellStatePicker @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+class CellStatePicker @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : View(context, attrs) {
 
     companion object {
         private const val ROWS = 3
-        private val COLUMNS: Int = STATES_NUMBER / ROWS
+        private const val COLUMNS: Int = STATES_NUMBER / ROWS
     }
+
+    private val accessibilityHelper = CellStatePickerAccessibilityHelper()
 
     private var rippleColor: Int = Color.DKGRAY
     private val gap = context.resources.getDimensionPixelSize(com.calmperson.cellular_field_fragment.R.dimen.cell_state_picker_item_gap)
@@ -65,6 +75,9 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
         isFocusable = false
 
         isSoundEffectsEnabled = true
+
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+        ViewCompat.setAccessibilityDelegate(this, accessibilityHelper)
     }
 
     override fun onAttachedToWindow() {
@@ -161,7 +174,7 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val currentIndex = findItemAt(event.x, event.y)
+        val currentIndex = findItemIndexAt(event.x, event.y)
 
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
@@ -238,7 +251,7 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
     }
 
 
-    private fun findItemAt(x: Float, y: Float): Int? {
+    private fun findItemIndexAt(x: Float, y: Float): Int? {
         val col = (x / itemWidth).toInt()
         val row = (y / itemHeight).toInt()
 
@@ -259,6 +272,98 @@ class CellStatePicker @JvmOverloads constructor(context: Context, attrs: Attribu
             this.items[i] = this.items[i].copy(id = i, color = colors[i])
         }
         invalidate()
+    }
+
+    inner class CellStatePickerAccessibilityHelper : ExploreByTouchHelper(this) {
+
+        private val viewLocationOnScreen = IntArray(2)
+
+        private val itemBounds = Rect()
+
+        override fun getVirtualViewAt(x: Float, y: Float): Int {
+            return findItemIndexAt(x, y) ?: return INVALID_ID
+        }
+
+        override fun getVisibleVirtualViews(ids: MutableList<Int>) {
+            ids.addAll(0 until STATES_NUMBER)
+        }
+
+        override fun onPopulateNodeForVirtualView(
+            index: Int,
+            nodeInfo: AccessibilityNodeInfoCompat
+        ) {
+            if (index == INVALID_ID) throw IllegalStateException("Unexpected INVALID_ID received.")
+
+            val item = items[index]
+
+            nodeInfo.isClickable = true
+            nodeInfo.isFocusable = true
+            nodeInfo.isScreenReaderFocusable = true
+            nodeInfo.isVisibleToUser = true
+            nodeInfo.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
+
+            this@CellStatePicker.getLocationOnScreen(viewLocationOnScreen)
+            val offsetX = viewLocationOnScreen[0]
+            val offsetY = viewLocationOnScreen[1]
+
+            val bounds = item.bounds
+
+            itemBounds.set(
+                bounds.left + offsetX,
+                bounds.top + offsetY,
+                bounds.right + offsetX,
+                bounds.bottom + offsetY
+            )
+
+            nodeInfo.setBoundsInScreen(itemBounds)
+
+            nodeInfo.contentDescription = resources.getString(R.string.cell_state_number, index)
+        }
+
+        override fun onPopulateEventForVirtualView(index: Int, event: AccessibilityEvent) {
+            if (index == INVALID_ID) throw IllegalStateException("Unexpected INVALID_ID received.")
+
+            super.onPopulateEventForVirtualView(index, event)
+
+            val item = items[index]
+            itemBounds.set(item.bounds.left, item.bounds.top, item.bounds.right, item.bounds.bottom)
+
+            this@CellStatePicker.requestRectangleOnScreen(itemBounds, false)
+        }
+
+        override fun onPerformActionForVirtualView(
+            index: Int,
+            action: Int,
+            arguments: Bundle?
+        ): Boolean {
+            if (index == INVALID_ID) throw IllegalStateException("Unexpected INVALID_ID received.")
+
+            return when (action) {
+                AccessibilityNodeInfoCompat.ACTION_CLICK -> {
+                    pressedItemIndex = index
+                    performClick()
+                    pressedItemIndex = null
+
+                    sendEventForVirtualView(index, AccessibilityEvent.TYPE_VIEW_CLICKED)
+                    true
+                }
+
+                else -> false
+            }
+        }
+    }
+
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean {
+        return accessibilityHelper.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        return accessibilityHelper.dispatchKeyEvent(event) || super.dispatchKeyEvent(event)
+    }
+
+    override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+        accessibilityHelper.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
     }
 
 }

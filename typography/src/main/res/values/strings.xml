@@ -132,4 +132,6 @@
     <string name="random">Random</string>
     <string name="radial_waves">Radial waves</string>
 
+    <string name="cell_state_number">Cell state %1$d</string>
+
 </resources>
