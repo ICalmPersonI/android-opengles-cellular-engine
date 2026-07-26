@@ -82,7 +82,7 @@ class AppDatabaseInitializer(
 
         val sim2 = simulationFactory.create(
             name = "Simulation №2",
-            width = 4096, height = 4096,
+            width = 2048, height = 2048,
             ruleId = ruleRepository.findByName("Vote")!!.id,
             spatialGridContent = SpatialGridContent.RANDOM,
             initPositionX = 0,

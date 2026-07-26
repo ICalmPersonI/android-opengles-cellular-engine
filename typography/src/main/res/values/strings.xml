@@ -134,4 +134,17 @@
 
     <string name="cell_state_number">Cell state %1$d</string>
 
+    <string name="play_simulation_button_content_description">Play simulation</string>
+    <string name="stop_simulation_button_content_description">Stop simulation</string>
+    <string name="step_forward_simulation_button_content_description">Advance simulation by one step</string>
+    <string name="draw_mode_button_content_description">Drawing mode</string>
+
+    <string name="update_simulation_inspector_chart_progress_indicator_content_description">Updating simulation inspector chart</string>
+
+    <string name="delete_simulation_button_content_description">Delete simulation</string>
+    <string name="save_simulation_progress_indicator_content_description">Saving simulation progress</string>
+    <string name="save_simulation_button_content_description">Save simulation</string>
+    <string name="reset_simulation_button_content_description">Reset simulation</string>
+    <string name="edit_simulation_button_content_description">Edit simulation</string>
+
 </resources>

@@ -1,10 +1,14 @@
 package com.calmperson.cellularautomaton
 
+import android.content.res.Configuration.ORIENTATION_LANDSCAPE
+import android.content.res.Configuration.ORIENTATION_PORTRAIT
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
 import androidx.navigation.ui.setupWithNavController
@@ -23,16 +27,26 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         glSession.onCreate()
 
-        enableEdgeToEdge()
-
         setContentView(R.layout.activity_main)
 
         val navController = findNavController(R.id.nav_host_fragment)
         setupNavigationBarView(navController)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
+
+        val navView = findViewById<View>(R.id.nav_view)
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.nav_host_fragment)) { view, windowInsets ->
+            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+
+            val orientation = resources.configuration.orientation
+            view.updateLayoutParams<CoordinatorLayout.LayoutParams> {
+                if (orientation == ORIENTATION_LANDSCAPE) {
+                    leftMargin = navView.width
+                } else if (orientation == ORIENTATION_PORTRAIT) {
+                    bottomMargin = navView.height + insets.bottom
+                }
+            }
+
+            windowInsets
         }
     }
 

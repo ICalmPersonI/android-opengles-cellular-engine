@@ -17,7 +17,8 @@
         android:layout_height="match_parent"
         android:layout_weight="0.7"
         android:checkable="true"
-        app:icon="@drawable/pencil_draw" />
+        app:icon="@drawable/pencil_draw"
+        android:contentDescription="@string/draw_mode_button_content_description"/>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/step_forward_button"
@@ -25,14 +26,16 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        app:icon="@drawable/step_forward" />
+        app:icon="@drawable/step_forward"
+        android:contentDescription="@string/step_forward_simulation_button_content_description"/>
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/play_pause_button"
+        android:id="@+id/play_stop_button"
         style="@style/Widget.App.IconButton.Filled.Tonal"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        app:icon="@drawable/play" />
+        app:icon="@drawable/play"
+        android:contentDescription="@string/play_simulation_button_content_description"/>
 
 </com.google.android.material.button.MaterialButtonGroup>

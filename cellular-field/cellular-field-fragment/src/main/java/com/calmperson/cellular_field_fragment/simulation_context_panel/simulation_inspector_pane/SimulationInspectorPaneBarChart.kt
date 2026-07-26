@@ -20,6 +20,8 @@ class SimulationInspectorPaneBarChart @JvmOverloads constructor(
 ) : BarChart(context, attrs)  {
 
     init {
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+
         this.setDrawBarShadow(false)
         this.setDrawValueAboveBar(true)
 
@@ -37,22 +39,11 @@ class SimulationInspectorPaneBarChart @JvmOverloads constructor(
 
         this.legend.isEnabled = false
 
-        /*
-        val offsetTop = resources.getDimension(R.dimen.)
-        val offsetLeft = resources.getDimension(R.dimen.)
-        val offsetRight = resources.getDimension(R.dimen.)
-        val offsetBottom = resources.getDimension(R.dimen.)
+        val offsetTop = resources.getDimension(R.dimen.spacing_s)
+        val offsetLeft = resources.getDimension(R.dimen.spacing_s)
+        val offsetRight = resources.getDimension(R.dimen.spacing_s)
+        val offsetBottom = resources.getDimension(R.dimen.spacing_s)
         this.setExtraOffsets(offsetLeft, offsetTop, offsetRight, offsetBottom)
-         */
-        this.setExtraOffsets(10f, 10f, 10f, 10f)
-        /*
-        val roundedBarChartRenderer = RoundedBarChartRenderer(
-            this, this.animator, this.viewPortHandler,
-            resources.getDimension(R.dimen.material_card_view_corner_radius).toInt()
-        )
-        this.renderer = roundedBarChartRenderer
-
-         */
 
 
         val font = ResourcesCompat.getFont(context, R.font.jost_medium)
@@ -77,8 +68,6 @@ class SimulationInspectorPaneBarChart @JvmOverloads constructor(
         xAxis.textSize = fontSize
         xAxis.setDrawGridLines(false)
         xAxis.granularity = 1f
-        //xAxis.setLabelCount(5)
-        //xAxis.valueFormatter
         xAxis.axisLineWidth = gridLineWidth
         xAxis.axisLineColor = gridLineColor.data
         xAxis.spaceMin = 1f
@@ -88,7 +77,6 @@ class SimulationInspectorPaneBarChart @JvmOverloads constructor(
         val leftAxis: YAxis = this.axisLeft
         leftAxis.typeface = font
         leftAxis.textSize = fontSize
-        //leftAxis.valueFormatter = leftAxisFormatter
         leftAxis.setPosition(YAxis.YAxisLabelPosition.OUTSIDE_CHART)
         leftAxis.axisMinimum = 0f
         leftAxis.gridLineWidth = gridLineWidth
@@ -111,7 +99,6 @@ class SimulationInspectorPaneBarChart @JvmOverloads constructor(
         set.colors = colors
 
         set.setDrawValues(false)
-        //set.valueFormatter = BarDataValueFormatter()
 
         val borderColor = TypedValue()
         context.theme.resolveAttribute(
@@ -137,10 +124,12 @@ class SimulationInspectorPaneBarChart @JvmOverloads constructor(
         this.setData(data)
         this.data.notifyDataChanged()
         this.notifyDataSetChanged()
+
     }
 
     private fun Resources.asSp(@DimenRes id: Int): Float {
         val px = getDimension(id)
         return px / resources.displayMetrics.scaledDensity
     }
+
 }

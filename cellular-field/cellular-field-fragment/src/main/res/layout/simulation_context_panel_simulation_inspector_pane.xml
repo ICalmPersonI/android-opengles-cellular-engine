@@ -50,7 +50,8 @@
         <com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.SimulationInspectorPaneBarChart
             android:id="@+id/bar_chart"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:layout_marginEnd="@dimen/spacing_l"/>
 
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/chart_container_progress_indicator"
@@ -59,7 +60,8 @@
             android:layout_height="match_parent"
             android:layout_gravity="center"
             android:visibility="gone"
-            android:indeterminate="true"/>
+            android:indeterminate="true"
+            android:contentDescription="@string/update_simulation_inspector_chart_progress_indicator_content_description"/>
 
     </FrameLayout>
 

@@ -6,15 +6,27 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import androidx.core.content.res.ResourcesCompat
-import com.calmperson.resources.R
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelActionPaneBinding
+import com.calmperson.resources.R
 
-class SimulationActionPane @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
+class SimulationActionPane @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : FrameLayout(context, attrs) {
 
     private val binding = SimulationContextPanelActionPaneBinding.inflate(LayoutInflater.from(context), this, true)
 
-    fun setOnPausePlayButtonClickListener(listener: (View) -> Unit) {
-        binding.playPauseButton.setOnClickListener(listener)
+    sealed class PlayState {
+        object Play : PlayState()
+        object Stop : PlayState()
+    }
+
+    sealed class DrawState {
+        object Enable : DrawState()
+        object Disable : DrawState()
+    }
+
+    fun setOnPlayStopButtonClickListener(listener: (View) -> Unit) {
+        binding.playStopButton.setOnClickListener(listener)
     }
 
     fun setOnStepForwardButtonClickListener(listener: (View) -> Unit) {
@@ -25,17 +37,25 @@ class SimulationActionPane @JvmOverloads constructor(context: Context, attrs: At
         binding.drawModeButton.setOnClickListener(listener)
     }
 
-    fun updatePlayPauseIcon(play: Boolean) = with(binding.playPauseButton) {
-        icon = if (play) {
-            ResourcesCompat.getDrawable(resources, R.drawable.play, null)
-        } else {
-            ResourcesCompat.getDrawable(resources, R.drawable.pause, null)
+    fun setDrawState(state: DrawState) {
+        binding.drawModeButton.isChecked = when (state) {
+            DrawState.Enable -> false
+            DrawState.Disable -> true
         }
     }
 
-    fun isDrawModeChecked(checked: Boolean) {
-        binding.drawModeButton.isChecked = !checked
-    }
+    fun setPlayState(state: PlayState) {
+        when (state) {
+            PlayState.Play -> {
+                binding.playStopButton.contentDescription = resources.getString(R.string.play_simulation_button_content_description)
+                binding.playStopButton.icon = ResourcesCompat.getDrawable(resources, R.drawable.play, null)
+            }
 
+            PlayState.Stop -> {
+                binding.playStopButton.contentDescription = resources.getString(R.string.stop_simulation_button_content_description)
+                binding.playStopButton.icon = ResourcesCompat.getDrawable(resources, R.drawable.pause, null)
+            }
+        }
+    }
 
 }

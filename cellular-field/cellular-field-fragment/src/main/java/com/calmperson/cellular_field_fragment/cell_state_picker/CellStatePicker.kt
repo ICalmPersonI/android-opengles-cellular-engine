@@ -281,7 +281,7 @@ class CellStatePicker @JvmOverloads constructor(
         private val itemBounds = Rect()
 
         override fun getVirtualViewAt(x: Float, y: Float): Int {
-            return findItemIndexAt(x, y) ?: return INVALID_ID
+            return findItemIndexAt(x, y) ?: INVALID_ID
         }
 
         override fun getVisibleVirtualViews(ids: MutableList<Int>) {

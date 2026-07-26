@@ -9,6 +9,7 @@
         style="@style/Widget.App.IconButton"
         android:layout_width="@dimen/default_icon_size"
         android:layout_height="match_parent"
+        android:contentDescription="@string/edit_simulation_button_content_description"
         app:icon="@drawable/pencil_edit"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -21,6 +22,7 @@
         android:layout_width="@dimen/default_icon_size"
         android:layout_height="match_parent"
         android:layout_marginEnd="@dimen/spacing_content"
+        android:contentDescription="@string/reset_simulation_button_content_description"
         app:icon="@drawable/reset"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/edit_button"
@@ -42,14 +44,16 @@
             style="@style/Widget.Material3.CircularProgressIndicator"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:visibility="gone"
-            android:indeterminate="true"/>
+            android:contentDescription="@string/save_simulation_progress_indicator_content_description"
+            android:indeterminate="true"
+            android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/save_button"
             style="@style/Widget.App.IconButton"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:contentDescription="@string/save_simulation_button_content_description"
             app:icon="@drawable/save" />
 
     </FrameLayout>
@@ -70,6 +74,7 @@
         android:layout_width="@dimen/default_icon_size"
         android:layout_height="match_parent"
         android:layout_marginEnd="@dimen/spacing_content"
+        android:contentDescription="@string/delete_simulation_button_content_description"
         app:icon="@drawable/trash"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/space"

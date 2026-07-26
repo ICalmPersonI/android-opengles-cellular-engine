@@ -1,8 +1,10 @@
 package com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
@@ -62,6 +64,20 @@ class SimulationInspectorPane @JvmOverloads constructor(
             val (min, max) = binding.displayThresholdPercentageSlider.values
             _viewModel?.setMin(linearToLog(min))
             _viewModel?.setMax(linearToLog(max))
+
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        binding.barChart.setOnTouchListener { view, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                    view.parent.requestDisallowInterceptTouchEvent(true)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    view.parent.requestDisallowInterceptTouchEvent(false)
+                }
+            }
+            false
         }
     }
 

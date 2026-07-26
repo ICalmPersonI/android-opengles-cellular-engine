@@ -23,6 +23,7 @@ import com.calmperson.cellular_field_fragment.cellular_field_context_panel.simul
 import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule.Companion.DEFAULT_TILE_SIZE
+import com.calmperson.cellular_field_fragment.simulation_context_panel.action_pane.SimulationActionPane
 import com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.SimulationInspectorPaneBarChartData
 import com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.SimulationInspectorPaneViewModel
 import com.calmperson.gl.session.api.GlSession
@@ -183,7 +184,9 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     width = simulation.width.toString(), height = simulation.height.toString(),
                     ruleName = ruleName.toString()
                 )
-                contextPanel.simulationActionPane.updatePlayPauseIcon(play = !isActive)
+                contextPanel.simulationActionPane.setPlayState(
+                    state = if (isActive) SimulationActionPane.PlayState.Stop else SimulationActionPane.PlayState.Play
+                )
                 contextPanel.drawModePane.cellStatePicker.update(colors)
             }
 
@@ -252,11 +255,11 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.isDrawModeEnabled.onEach { isEnabled ->
                     val contextPanel = binding.simulationContextPanel
-
-                    contextPanel.simulationActionPane.isDrawModeChecked(isEnabled)
                     if (isEnabled) {
+                        contextPanel.simulationActionPane.setDrawState(SimulationActionPane.DrawState.Enable)
                         contextPanel.showDrawModePane()
                     } else {
+                        contextPanel.simulationActionPane.setDrawState(SimulationActionPane.DrawState.Disable)
                         contextPanel.hideDrawModePane()
                     }
                 }.catch { Log.e(TAG, "", it) }.launchIn(this)
@@ -320,18 +323,18 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     private fun setupSimulationActionPane() {
         val pane = binding.simulationContextPanel.simulationActionPane
 
-        pane.setOnPausePlayButtonClickListener {
-            val simId = viewModel.selectedSimulation.value?.id ?: return@setOnPausePlayButtonClickListener
+        pane.setOnPlayStopButtonClickListener {
+            val simId = viewModel.selectedSimulation.value?.id ?: return@setOnPlayStopButtonClickListener
             val controller = cellularFieldGlSessionModule.simulationRuntimeController
 
             viewLifecycleOwner.lifecycle.coroutineScope.launch {
                 val isActive = controller.isActive(simId)
                 if (isActive) {
                     controller.stop(simId)
-                    pane.updatePlayPauseIcon(play = true)
+                    pane.setPlayState(SimulationActionPane.PlayState.Play)
                 } else {
                     controller.start(simId, DEFAULT_TILE_SIZE)
-                    pane.updatePlayPauseIcon(play = false)
+                    pane.setPlayState(SimulationActionPane.PlayState.Stop)
                 }
             }
         }

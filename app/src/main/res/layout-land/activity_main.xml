@@ -13,7 +13,6 @@
         android:name="androidx.navigation.fragment.NavHostFragment"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginStart="78dp"
         app:defaultNavHost="true"
         app:layout_anchor="@id/nav_view"
         app:navGraph="@navigation/nav_graph" />
