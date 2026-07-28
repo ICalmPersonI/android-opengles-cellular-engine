@@ -7,16 +7,17 @@ import android.transition.Fade
 import android.transition.TransitionManager
 import android.transition.TransitionSet
 import android.util.AttributeSet
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.graphics.ColorUtils
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelDrawModePaneBinding
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
@@ -43,13 +44,27 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
     val isCellStatePickerOpen: Boolean
         get() = _isCellStatePickerOpen
 
+    private var _lifecycleOwner: LifecycleOwner? = null
+    private val lifecycleOwner: LifecycleOwner
+        get() = _lifecycleOwner ?: throw IllegalStateException()
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        this._lifecycleOwner = findViewTreeLifecycleOwner()
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        this._lifecycleOwner = null
+    }
+
     fun bindCellBrushValue(stateFlow: MutableStateFlow<Pair<Int, Int>>) {
         val container = binding.cellBrushValueContainer
         val textView = binding.cellBrushSizeValue
         post {
-            val viewLifecycleOwner = container.findViewTreeLifecycleOwner()?.lifecycleScope
-            viewLifecycleOwner?.let { owner ->
-                stateFlow.onEach { value ->
+            stateFlow
+                .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+                .onEach { value ->
                     val (state, color) = value
                     container.setCardBackgroundColor(color)
 
@@ -60,12 +75,7 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
                     textView.setTextColor(textColor)
 
                     binding.cellBrushSizeSlider.cellBrushSizeViewColor(color)
-                }.catch {
-                    Log.e(TAG, "", it)
-                }.launchIn(owner)
-            } ?: run {
-                throw IllegalStateException("ViewLifecycleOwner is null")
-            }
+                }.launchIn(lifecycleOwner.lifecycleScope)
         }
     }
 

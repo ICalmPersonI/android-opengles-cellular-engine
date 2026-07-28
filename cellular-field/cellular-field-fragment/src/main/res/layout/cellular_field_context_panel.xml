@@ -11,7 +11,8 @@
         android:background="#80000000"
         android:clickable="true"
         android:focusable="true"
-        android:visibility="gone" />
+        android:visibility="gone"
+        android:contentDescription="@string/cellular_field_context_panel_scrim_content_description"/>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/content"
@@ -53,7 +54,7 @@
         android:layout_height="@dimen/clickable_item_default_size"
         android:layout_marginTop="@dimen/spacing_l"
         android:layout_marginEnd="@dimen/spacing_l"
-        android:contentDescription="TODO"
+        android:contentDescription="@string/cellular_field_context_panel_reveal_panel_fab_content_description"
         app:fabCustomSize="@dimen/clickable_item_default_size"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"

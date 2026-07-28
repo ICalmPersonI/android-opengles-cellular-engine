@@ -4,4 +4,8 @@
         <attr name="twoLineListItem_title" format="string" />
         <attr name="twoLineListItem_content" format="string" />
     </declare-styleable>
+
+    <declare-styleable name="OneLineListItem">
+        <attr name="oneLineListItem_title" format="string" />
+    </declare-styleable>
 </resources>

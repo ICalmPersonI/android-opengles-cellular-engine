@@ -604,33 +604,42 @@ class RuleView @JvmOverloads constructor(
 
         }
 
-        private val src = RectF()
-        private val dst = RectF()
+        private val focusedBounds = RectF()
+        private val viewportBounds = RectF()
 
+        /**
+         * Handles camera movement when a virtual node is selected during accessibility navigation.
+         */
         override fun onPopulateEventForVirtualView(index: Int, event: AccessibilityEvent) {
             if (index == INVALID_ID) throw IllegalStateException("Unexpected INVALID_ID received.")
 
             super.onPopulateEventForVirtualView(index, event)
 
-            val node = ruleTree.nodes[index]
-            val bounds = node.bounds()
-
+            // Only update the viewport when the node gains accessibility focus
             if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
-                val paddingX = width.toFloat() * 0.25f
-                val paddingY = height.toFloat() * 0.25f
+                val node = ruleTree.nodes[index]
+                val bounds = node.bounds()
 
-                src.set(
+                val viewWidth = width.toFloat()
+                val viewHeight = height.toFloat()
+
+                // Expand the source area by adding 25% of the view's dimensions as padding
+                val paddingX = viewWidth * 0.25f
+                val paddingY = viewHeight * 0.25f
+
+                focusedBounds.set(
                     bounds.left - paddingX,
                     bounds.top - paddingY,
                     bounds.right + paddingX,
                     bounds.bottom + paddingY
                 )
-                dst.set(0f, 0f, width.toFloat(), height.toFloat())
-                projMat.setRectToRect(src, dst, Matrix.ScaleToFit.CENTER)
+
+                // Map the padded node bounds to fit the entire view
+                viewportBounds.set(0f, 0f, viewWidth, viewHeight)
+                projMat.setRectToRect(focusedBounds, viewportBounds, Matrix.ScaleToFit.CENTER)
 
                 invalidate()
             }
-
         }
 
         override fun onPerformActionForVirtualView(

@@ -1,7 +1,6 @@
 package com.calmperson.rule_registry.rule_list_fragment.create_rule_dialog
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,12 +9,12 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.flowWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.calmperson.resources.R
 import com.calmperson.rule_registry.rule_list_fragment.RuleListItem
 import com.calmperson.rule_registry.rule_list_fragment.databinding.CreateRuleDialogFragmentBinding
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -83,14 +82,12 @@ class CreateRuleDialogFragment : DialogFragment() {
     }
 
     private fun observeRuleName() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.name.onEach { name ->
-                    if (name == binding.ruleNameTextInputEditText.text.toString()) return@onEach
-                    binding.ruleNameTextInputEditText.setText(name)
-                }.catch { Log.e(TAG, "", it) }.launchIn(this)
-            }
-        }
+        viewmodel.name
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { name ->
+                if (name == binding.ruleNameTextInputEditText.text.toString()) return@onEach
+                binding.ruleNameTextInputEditText.setText(name)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun setupRuleNameTextInputLayout() {
@@ -115,18 +112,16 @@ class CreateRuleDialogFragment : DialogFragment() {
     }
 
     private fun observeRuleList() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.ruleList.onEach { list ->
-                    val adapter = RuleListItemArrayAdapter(
-                        requireContext(),
-                        R.layout.drop_down_menu_item,
-                        listOf(noBaseItem) + list
-                    )
-                    binding.baseOnRuleAutoCompleteTextView.setAdapter(adapter)
-                }.catch { Log.e(TAG, "", it) }.launchIn(this)
-            }
-        }
+        viewmodel.ruleList
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { list ->
+                val adapter = RuleListItemArrayAdapter(
+                    requireContext(),
+                    R.layout.drop_down_menu_item,
+                    listOf(noBaseItem) + list
+                )
+                binding.baseOnRuleAutoCompleteTextView.setAdapter(adapter)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun setupRuleSelector() {

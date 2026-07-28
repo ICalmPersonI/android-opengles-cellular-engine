@@ -21,7 +21,7 @@ class RuleListRecyclerViewAdapter @OptIn(ExperimentalUuidApi::class) constructor
         @OptIn(ExperimentalUuidApi::class)
         fun bind(item: RuleListItem, onItemClick: (ruleId: Uuid) -> Unit) = with(view) {
             setOnClickListener { onItemClick.invoke(item.id) }
-            settwoLineListItem_title(item.name)
+            setTwoLineListItem_title(item.name)
             setTwoLineListItem_content(
                 view.context.resources.getString(
                     if (item.isValid) R.string.status_valid else R.string.status_invalid

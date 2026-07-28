@@ -87,6 +87,7 @@ class CellularFieldContextPanel @JvmOverloads constructor(context: Context, attr
             collapsePanel()
         }
 
+        contentDescription = resources.getString(R.string.cellular_field_context_panel_content_description)
     }
 
     private fun revealPanel() {

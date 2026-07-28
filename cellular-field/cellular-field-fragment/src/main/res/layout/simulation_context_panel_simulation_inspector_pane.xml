@@ -30,11 +30,26 @@
     <com.google.android.material.slider.RangeSlider
         android:id="@+id/display_threshold_percentage_slider"
         style="@style/Widget.App.Slider"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="@dimen/clickable_item_default_size"
+        android:layout_marginEnd="@dimen/spacing_internal"
+        app:layout_constraintEnd_toStartOf="@id/show_chart_data_as_list_button"
         app:layout_constraintTop_toBottomOf="@id/display_threshold_percentage_slider_title"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toTopOf="@id/chart_container"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/show_chart_data_as_list_button"
+        android:layout_width="@dimen/default_icon_size"
+        android:layout_height="@dimen/default_icon_size"
+        android:contentDescription="@string/show_chart_data_as_list_button_content_description"
+        style="@style/Widget.App.IconButton"
+        app:icon="@drawable/document"
+        app:layout_constraintStart_toEndOf="@id/display_threshold_percentage_slider"
+        app:layout_constraintTop_toTopOf="@id/display_threshold_percentage_slider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/display_threshold_percentage_slider"/>
+
 
     <FrameLayout
         android:id="@+id/chart_container"
@@ -42,16 +57,16 @@
         android:layout_height="@dimen/simulation_context_panel_details_statistics_pane_chart_height"
         android:layout_marginTop="@dimen/spacing_m"
         android:layout_marginBottom="@dimen/spacing_content"
+        android:layout_marginEnd="@dimen/default_icon_size"
         app:layout_constraintBottom_toTopOf="@id/refresh_button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/display_threshold_percentage_slider">
 
-        <com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.SimulationInspectorPaneBarChart
+        <com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.bar_chart.SimulationInspectorPaneBarChart
             android:id="@+id/bar_chart"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="@dimen/spacing_l"/>
+            android:layout_height="match_parent" />
 
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/chart_container_progress_indicator"
@@ -68,11 +83,11 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/refresh_button"
         style="@style/Widget.App.Button.TextButton"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="@dimen/clickable_item_default_size"
         android:text="@string/refresh_chart_data"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/chart_container"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/chart_container" />
 

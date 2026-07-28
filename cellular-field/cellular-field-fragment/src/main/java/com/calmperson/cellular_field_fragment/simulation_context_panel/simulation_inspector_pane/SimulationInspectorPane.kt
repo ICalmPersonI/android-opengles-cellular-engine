@@ -10,16 +10,19 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.findViewTreeViewModelStoreOwner
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelSimulationInspectorPaneBinding
+import com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.bar_chart.SimulationInspectorPaneBarChartData
+import com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.chart_data_list.BarChartDataListDialogBody
+import com.calmperson.resources.R
 import com.github.mikephil.charting.components.AxisBase
 import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.ln
 import kotlin.math.pow
@@ -64,7 +67,10 @@ class SimulationInspectorPane @JvmOverloads constructor(
             val (min, max) = binding.displayThresholdPercentageSlider.values
             _viewModel?.setMin(linearToLog(min))
             _viewModel?.setMax(linearToLog(max))
+        }
 
+        binding.showChartDataAsListButton.setOnClickListener {
+            openChartDataListDialog()
         }
 
         @SuppressLint("ClickableViewAccessibility")
@@ -84,8 +90,8 @@ class SimulationInspectorPane @JvmOverloads constructor(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
 
-        val lifecycleOwner = findViewTreeLifecycleOwner() ?: return
-        val viewModelStoreOwner = findViewTreeViewModelStoreOwner() ?: return
+        val lifecycleOwner = findViewTreeLifecycleOwner() ?: throw IllegalStateException()
+        val viewModelStoreOwner = findViewTreeViewModelStoreOwner() ?: throw IllegalStateException()
         _viewModel = ViewModelProvider(viewModelStoreOwner)[SimulationInspectorPaneViewModel::class.java]
 
         binding.displayThresholdPercentageSlider.setValues(
@@ -93,13 +99,11 @@ class SimulationInspectorPane @JvmOverloads constructor(
             logToLinear(viewModel.max.value)
         )
 
-        lifecycleOwner.lifecycleScope.launch {
-            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.actualData
-                    .onEach(::updateChartData)
-                    .launchIn(lifecycleOwner.lifecycleScope)
-            }
-        }
+        viewModel.actualData
+            .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach(::updateChartData)
+            .onEach { data -> binding.showChartDataAsListButton.isEnabled = data.isNotEmpty() }
+            .launchIn(lifecycleOwner.lifecycleScope)
     }
 
     override fun onDetachedFromWindow() {
@@ -151,6 +155,17 @@ class SimulationInspectorPane @JvmOverloads constructor(
         binding.barChart.setDataSet(entries, colors)
         binding.barChart.animateY(DATA_CHANGE_ANIMATION_DURATION)
         binding.barChart.invalidate()
+    }
+
+    private fun openChartDataListDialog() {
+        val dataTextView = BarChartDataListDialogBody(context)
+        dataTextView.setData(viewModel.actualData.value)
+
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.chart_data)
+            .setView(dataTextView)
+            .setNegativeButton(R.string.close) { _, _ -> }
+            .show()
     }
 
 }

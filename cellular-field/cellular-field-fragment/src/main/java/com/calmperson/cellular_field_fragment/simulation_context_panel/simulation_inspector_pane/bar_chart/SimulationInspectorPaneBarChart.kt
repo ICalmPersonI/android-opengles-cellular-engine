@@ -1,4 +1,4 @@
-package com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane
+package com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.bar_chart
 
 import android.content.Context
 import android.content.res.Resources
@@ -39,12 +39,8 @@ class SimulationInspectorPaneBarChart @JvmOverloads constructor(
 
         this.legend.isEnabled = false
 
-        val offsetTop = resources.getDimension(R.dimen.spacing_s)
-        val offsetLeft = resources.getDimension(R.dimen.spacing_s)
-        val offsetRight = resources.getDimension(R.dimen.spacing_s)
-        val offsetBottom = resources.getDimension(R.dimen.spacing_s)
-        this.setExtraOffsets(offsetLeft, offsetTop, offsetRight, offsetBottom)
-
+        val offsetBottom = resources.getDimension(R.dimen.spacing_xs)
+        this.setExtraOffsets(0f, 0f, 0f, offsetBottom)
 
         val font = ResourcesCompat.getFont(context, R.font.jost_medium)
         val fontSize = resources.asSp(R.dimen.text_label_small)
@@ -67,10 +63,9 @@ class SimulationInspectorPaneBarChart @JvmOverloads constructor(
         xAxis.typeface = font
         xAxis.textSize = fontSize
         xAxis.setDrawGridLines(false)
-        xAxis.granularity = 1f
         xAxis.axisLineWidth = gridLineWidth
         xAxis.axisLineColor = gridLineColor.data
-        xAxis.spaceMin = 1f
+        xAxis.spaceMin = 0f
         xAxis.spaceMax = 1f
         xAxis.textColor = fontColor.data
 

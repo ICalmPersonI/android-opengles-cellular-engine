@@ -2,16 +2,17 @@ package com.calmperson.cellular_field_fragment.cellular_field_context_panel.sett
 
 import android.content.Context
 import android.util.AttributeSet
-import android.util.Log
 import android.view.LayoutInflater
 import androidx.core.widget.NestedScrollView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.calmperson.resources.R
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldContextPanelSettingsPageBinding
 import com.google.android.material.slider.Slider
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
@@ -41,6 +42,20 @@ class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attr
         binding.slider.value = 1f
     }
 
+    private var _lifecycleOwner: LifecycleOwner? = null
+    private val lifecycleOwner: LifecycleOwner
+        get() = _lifecycleOwner ?: throw IllegalStateException()
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        this._lifecycleOwner = findViewTreeLifecycleOwner()
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        this._lifecycleOwner = null
+    }
+
     fun bindCellularFieldProcessorFrequencyStateFlow(stateFlow: MutableStateFlow<Float>) {
         val slider = binding.slider
         slider.addOnChangeListener { _: Slider?, value: Float, _: Boolean ->
@@ -48,16 +63,12 @@ class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attr
         }
 
         post {
-            slider.findViewTreeLifecycleOwner()?.lifecycleScope?.let { owner ->
-                stateFlow.onEach { value ->
+            stateFlow
+                .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+                .onEach { value ->
                     if (slider.value == value) return@onEach
                     slider.value = value
-                }.catch {
-                    Log.e(TAG, "", it)
-                }.launchIn(owner)
-            } ?: run {
-                throw IllegalStateException("ViewLifecycleOwner is null")
-            }
+                }.launchIn(lifecycleOwner.lifecycleScope)
         }
     }
 
@@ -68,16 +79,12 @@ class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attr
         }
 
         post {
-            switch.findViewTreeLifecycleOwner()?.lifecycleScope?.let { owner ->
-                stateFlow.onEach { value ->
+            stateFlow
+                .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+                .onEach { value ->
                     if (switch.isChecked == value) return@onEach
                     switch.isChecked = value
-                }.catch {
-                    Log.e(TAG, "", it)
-                }.launchIn(owner)
-            } ?: run {
-                throw IllegalStateException("ViewLifecycleOwner is null")
-            }
+                }.launchIn(lifecycleOwner.lifecycleScope)
         }
     }
 
@@ -88,16 +95,12 @@ class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attr
         }
 
         post {
-            switch.findViewTreeLifecycleOwner()?.lifecycleScope?.let { owner ->
-                stateFlow.onEach { value ->
+            stateFlow
+                .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+                .onEach { value ->
                     if (switch.isChecked == value) return@onEach
                     switch.isChecked = value
-                }.catch {
-                    Log.e(TAG, "", it)
-                }.launchIn(owner)
-            } ?: run {
-                throw IllegalStateException("ViewLifecycleOwner is null")
-            }
+                }.launchIn(lifecycleOwner.lifecycleScope)
         }
     }
 
@@ -108,16 +111,12 @@ class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attr
         }
 
         post {
-            switch.findViewTreeLifecycleOwner()?.lifecycleScope?.let { owner ->
-                stateFlow.onEach { value ->
+            stateFlow
+                .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+                .onEach { value ->
                     if (switch.isChecked == value) return@onEach
                     switch.isChecked = value
-                }.catch {
-                    Log.e(TAG, "", it)
-                }.launchIn(owner)
-            } ?: run {
-                throw IllegalStateException("ViewLifecycleOwner is null")
-            }
+                }.launchIn(lifecycleOwner.lifecycleScope)
         }
     }
 

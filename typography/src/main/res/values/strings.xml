@@ -10,6 +10,7 @@
 
     <string name="confirm">Confirm</string>
     <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
 
     <string name="refresh_chart_data">Refresh chart data</string>
     <string name="simulation_inspector">Simulation inspector</string>
@@ -133,6 +134,8 @@
     <string name="radial_waves">Radial waves</string>
 
     <string name="cell_state_number">Cell state %1$d</string>
+    
+    <string name="chart_data">Chart data</string>
 
     <string name="play_simulation_button_content_description">Play simulation</string>
     <string name="stop_simulation_button_content_description">Stop simulation</string>
@@ -146,5 +149,24 @@
     <string name="save_simulation_button_content_description">Save simulation</string>
     <string name="reset_simulation_button_content_description">Reset simulation</string>
     <string name="edit_simulation_button_content_description">Edit simulation</string>
+
+    <string name="sync_cellular_field_progress_indicator_content_description">Sync in progress</string>
+
+    <string name="color_view_content_description">Preview of the mixed color. Double tap to hear color components</string>
+    <string name="color_view_details_description">
+    Alpha %1$d percent, red %2$d percent, green %3$d percent, blue %4$d percent
+    </string>
+
+    <string name="cellular_field_context_panel_reveal_panel_fab_content_description">Reveal cellular field context panel button</string>
+    <string name="cellular_field_context_panel_content_description">Cellular field context panel</string>
+    <string name="cellular_field_context_panel_scrim_content_description">Tap to close the cellular field context pane</string>
+
+    <string name="simulation_inspector_pane_chart_text_view_item_title">State %1$d</string>
+    <string name="simulation_inspector_pane_chart_text_view_item_content">%1$d cells • %2$.5f%% of field</string>
+    
+    <string name="node_selector_panel_content_description">Node selector panel</string>
+    <string name="node_selector_panel_scrim_content_description">Tap to close the Node selector panel</string>
+
+    <string name="show_chart_data_as_list_button_content_description">Opens a dialog with chart data as a list</string>
 
 </resources>

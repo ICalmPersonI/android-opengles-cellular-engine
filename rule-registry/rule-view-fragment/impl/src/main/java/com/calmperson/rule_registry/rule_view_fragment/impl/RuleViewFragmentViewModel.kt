@@ -27,6 +27,7 @@ class RuleViewFragmentViewModel @Inject constructor(
 ) : ViewModel() {
 
     companion object {
+        private val TAG = RuleViewFragmentViewModel::class.simpleName!!
         const val MAX_NODES_LIMIT = 100
     }
 

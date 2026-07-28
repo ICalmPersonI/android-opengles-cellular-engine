@@ -13,7 +13,8 @@
         android:background="#80000000"
         android:clickable="true"
         android:focusable="true"
-        android:visibility="gone" />
+        android:visibility="gone"
+        android:contentDescription="@string/node_selector_panel_scrim_content_description"/>
 
     <LinearLayout
         android:id="@+id/content"

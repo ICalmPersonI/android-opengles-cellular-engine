@@ -150,7 +150,6 @@ class CellStatePicker @JvmOverloads constructor(
 
     }
 
-
     private fun Canvas.drawText(item: CellStatePickerItem) {
         val isDark = ColorUtils.calculateLuminance(item.color) < 0.5
         val textColor = if (!isDark || item.color == Color.TRANSPARENT) Color.BLACK else Color.WHITE
@@ -307,14 +306,12 @@ class CellStatePicker @JvmOverloads constructor(
             val offsetY = viewLocationOnScreen[1]
 
             val bounds = item.bounds
-
             itemBounds.set(
                 bounds.left + offsetX,
                 bounds.top + offsetY,
                 bounds.right + offsetX,
                 bounds.bottom + offsetY
             )
-
             nodeInfo.setBoundsInScreen(itemBounds)
 
             nodeInfo.contentDescription = resources.getString(R.string.cell_state_number, index)

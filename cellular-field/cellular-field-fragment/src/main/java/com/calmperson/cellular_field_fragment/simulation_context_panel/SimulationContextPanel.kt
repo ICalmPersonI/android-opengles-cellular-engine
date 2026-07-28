@@ -38,8 +38,8 @@ class SimulationContextPanel @JvmOverloads constructor(
         visibility = INVISIBLE
         orientation = VERTICAL
 
-        isClickable = true
-        isFocusable = true
+        binding.dragHandle.isClickable = false
+        binding.dragHandle.isFocusable = true
 
         drawModePane.cellBrushStateValueContainer.setOnClickListener {
             if (drawModePane.isCellStatePickerOpen) {
@@ -48,6 +48,7 @@ class SimulationContextPanel @JvmOverloads constructor(
                 drawModePane.showCellStatePicker(this)
             }
         }
+
     }
 
     override fun onAttachedToWindow() {
@@ -57,6 +58,8 @@ class SimulationContextPanel @JvmOverloads constructor(
 
         val behavior = BottomSheetBehavior.from(this)
         behavior.isFitToContents = false
+        behavior.isDraggable = true
+
         behavior.state = BottomSheetBehavior.STATE_HIDDEN
 
         this.visibility = VISIBLE

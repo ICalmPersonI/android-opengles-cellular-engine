@@ -3,11 +3,12 @@ package com.calmperson.cellular_field_fragment.cellular_field_context_panel.simu
 import android.view.ViewGroup
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
 import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.calmperson.resources.TwoLineListItem
 
 class SimulationListPageRecyclerViewAdapter(
-) : androidx.recyclerview.widget.ListAdapter<SimulationListPageRecyclerViewItem, SimulationListPageRecyclerViewAdapter.VH>(diffUtil) {
+) : ListAdapter<SimulationListPageRecyclerViewItem, SimulationListPageRecyclerViewAdapter.VH>(diffUtil) {
 
 
     private var onItemClickListener: ((simulationId: Long) -> Unit)? = null
@@ -53,7 +54,7 @@ class SimulationListPageRecyclerViewAdapter(
     ) : RecyclerView.ViewHolder(view) {
 
         fun bind(item: SimulationListPageRecyclerViewItem) {
-            view.settwoLineListItem_title(item.title)
+            view.setTwoLineListItem_title(item.title)
             view.setTwoLineListItem_content(item.content)
         }
 

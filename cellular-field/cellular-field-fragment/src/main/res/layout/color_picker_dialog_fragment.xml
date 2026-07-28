@@ -26,6 +26,7 @@
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/spacing_section"
         android:layout_marginBottom="@dimen/spacing_content"
+        android:contentDescription="@string/color_view_content_description"
         app:cardCornerRadius="@dimen/radius_m"
         app:layout_constraintBottom_toTopOf="@id/sliders_container"
         app:layout_constraintEnd_toEndOf="parent"

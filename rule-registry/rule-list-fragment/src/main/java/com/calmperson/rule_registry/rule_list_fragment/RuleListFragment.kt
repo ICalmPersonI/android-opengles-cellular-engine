@@ -1,21 +1,18 @@
 package com.calmperson.rule_registry.rule_list_fragment
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.calmperson.rule_registry.rule_list_fragment.create_rule_dialog.CreateRuleDialogFragment
 import com.calmperson.rule_registry.rule_list_fragment.databinding.RuleListFragmentBinding
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -49,14 +46,10 @@ class RuleListFragment : Fragment() {
             ruleViewFragmentLauncher.launch(requireActivity(), ruleId)
         }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.rules
-                    .onEach { list -> adapter.submitList(list) }
-                    .catch { Log.e(TAG, "", it) }
-                    .launchIn(this)
-            }
-        }
+        viewmodel.rules
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { list -> adapter.submitList(list) }
+            .launchIn(viewLifecycleOwner.lifecycleScope)
 
         binding.ruleList.adapter = adapter
 

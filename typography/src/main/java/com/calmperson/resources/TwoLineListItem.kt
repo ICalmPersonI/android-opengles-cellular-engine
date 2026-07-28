@@ -4,14 +4,18 @@ import android.content.Context
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.LayoutInflater
-import androidx.constraintlayout.widget.ConstraintLayout
+import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import com.calmperson.resources.databinding.TwoLineListItemBinding
 
-class TwoLineListItem @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {
+class TwoLineListItem @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : LinearLayout(context, attrs) {
     private val binding = TwoLineListItemBinding.inflate(LayoutInflater.from(context), this)
 
     init {
+        orientation = VERTICAL
+
         val typedValue = TypedValue()
         context.theme.resolveAttribute(
             android.R.attr.selectableItemBackground,
@@ -35,7 +39,7 @@ class TwoLineListItem @JvmOverloads constructor(context: Context, attrs: Attribu
         setPadding(start, top, end, bottom)
     }
 
-    fun settwoLineListItem_title(label: String?) {
+    fun setTwoLineListItem_title(label: String?) {
         binding.titleTextView.text = label
     }
 

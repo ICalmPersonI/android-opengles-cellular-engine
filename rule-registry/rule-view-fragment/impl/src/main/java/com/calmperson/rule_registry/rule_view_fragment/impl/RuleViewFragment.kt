@@ -10,8 +10,8 @@ import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.rule_registry.rule_view.RuleViewClickEvent
 import com.calmperson.rule_registry.rule_view_fragment.impl.RuleViewFragmentViewModel.Companion.MAX_NODES_LIMIT
@@ -98,61 +98,51 @@ class RuleViewFragment : Fragment() {
             viewmodel.redo()
         }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.canRedo.onEach { can ->
-                    val panel = binding.ruleSnapshotControlPanel
-                    if (can) panel.showRedoButton() else panel.hideRedoButton()
+        viewmodel.canRedo
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { can ->
+                val panel = binding.ruleSnapshotControlPanel
+                if (can) panel.showRedoButton() else panel.hideRedoButton()
 
-                    backCallback.isEnabled = can || viewmodel.canUndo.value
-                }.launchIn(this)
-            }
-        }
+                backCallback.isEnabled = can || viewmodel.canUndo.value
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.canUndo.onEach { can ->
-                    val panel = binding.ruleSnapshotControlPanel
-                    if (can) panel.showUndoButton() else panel.hideUndoButton()
+        viewmodel.canUndo
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { can ->
+                val panel = binding.ruleSnapshotControlPanel
+                if (can) panel.showUndoButton() else panel.hideUndoButton()
 
-                    backCallback.isEnabled = can || viewmodel.canRedo.value
-                }.launchIn(this)
-            }
-        }
+                backCallback.isEnabled = can || viewmodel.canRedo.value
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.ruleViewClickEvent.onEach {
-                    binding.nodeSelector.hide()
-                }.filterNotNull().onEach {
-                    binding.nodeSelector.show()
-                }.launchIn(this)
-            }
-        }
+        viewmodel.ruleViewClickEvent
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach {
+                binding.nodeSelector.hide()
+            }.filterNotNull().onEach {
+                binding.nodeSelector.show()
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.rule.onEach { rule ->
-                    binding.ruleView.update(rule)
-                }.filterNotNull().onEach { rule ->
-                    val status = if (rule.nodeCount >= MAX_NODES_LIMIT) RuleStatus.LimitReached()
-                    else if (rule.isValid) RuleStatus.Valid()
-                    else RuleStatus.Invalid()
+        viewmodel.rule
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { rule ->
+                binding.ruleView.update(rule)
+            }.filterNotNull().onEach { rule ->
+                val status = if (rule.nodeCount >= MAX_NODES_LIMIT) RuleStatus.LimitReached()
+                else if (rule.isValid) RuleStatus.Valid()
+                else RuleStatus.Invalid()
 
-                    viewmodel.setStatus(status)
-                    binding.ruleStatusPanel.setCurrNodeCount(rule.nodeCount, MAX_NODES_LIMIT)
-                    binding.ruleContextPanel.setRuleName(rule.name)
-                }.launchIn(this)
-            }
-        }
+                viewmodel.setStatus(status)
+                binding.ruleStatusPanel.setCurrNodeCount(rule.nodeCount, MAX_NODES_LIMIT)
+                binding.ruleContextPanel.setRuleName(rule.name)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.status.onEach { status ->
-                    binding.ruleStatusPanel.setState(status)
-                }.launchIn(this)
-            }
-        }
+        viewmodel.status
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { status ->
+                binding.ruleStatusPanel.setState(status)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
 
         return binding.root
     }

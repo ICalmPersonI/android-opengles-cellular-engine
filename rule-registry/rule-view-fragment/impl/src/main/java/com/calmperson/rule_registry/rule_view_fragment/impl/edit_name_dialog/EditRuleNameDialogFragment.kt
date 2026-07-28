@@ -1,7 +1,6 @@
 package com.calmperson.rule_registry.rule_view_fragment.impl.edit_name_dialog
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,16 +8,14 @@ import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.coroutineScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.flowWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.calmperson.resources.R
 import com.calmperson.rule_registry.rule_view_fragment.impl.RuleViewFragmentViewModel
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.EditRuleNameDialogFragmentBinding
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class EditRuleNameDialogFragment : DialogFragment() {
@@ -50,14 +47,12 @@ class EditRuleNameDialogFragment : DialogFragment() {
     ): View {
         _binding = EditRuleNameDialogFragmentBinding.inflate(inflater, container, false)
 
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewmodel.name.onEach { name ->
-                    if (name == binding.ruleNameTextInputEditText.text.toString()) return@onEach
-                    binding.ruleNameTextInputEditText.setText(name)
-                }.catch { Log.e(TAG, "", it) }.launchIn(this)
-            }
-        }
+        viewmodel.name
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { name ->
+                if (name == binding.ruleNameTextInputEditText.text.toString()) return@onEach
+                binding.ruleNameTextInputEditText.setText(name)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
 
         binding.ruleNameTextInputEditText.doOnTextChanged { text, _, _, _ ->
             viewmodel.setName(text.toString())

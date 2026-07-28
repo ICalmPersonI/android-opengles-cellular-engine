@@ -3,7 +3,6 @@ package com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simul
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.transition.TransitionManager
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,7 +11,8 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.flowWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.calmperson.cellular_field_fragment.no_filter_array_adapter.NoFilterArrayAdapter
 import com.calmperson.cellular_field_fragment.dialog_fragment.color_picker.ColorPickerDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.EditCreateSimulationDialogFragmentBinding
@@ -28,7 +28,6 @@ import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simula
 import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.selector_item.WidthSelectorItem
 import com.calmperson.resources.R
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -115,138 +114,116 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
     }
 
     private fun observeName() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.name.onEach { name ->
-                    if (name == binding.simulationNameTextInputEditText.text.toString()) return@onEach
-                    binding.simulationNameTextInputEditText.setText(name)
-                }.catch { Log.e(TAG, "", it) }.launchIn(this)
-            }
-        }
+        viewmodel.name
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { name ->
+                if (name == binding.simulationNameTextInputEditText.text.toString()) return@onEach
+                binding.simulationNameTextInputEditText.setText(name)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun observeWidthSelectorItem() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.widthSelectorItem
-                    .map { item -> item.text.asString(requireContext()) }
-                    .onEach { text ->
-                        if (binding.simulationWidthSelectorAutoCompleteTextView.text.toString() == text) return@onEach
-                        binding.simulationWidthSelectorAutoCompleteTextView.setText(text)
-                    }.catch { Log.e(TAG, "", it) }.launchIn(this)
-            }
-        }
+        viewmodel.widthSelectorItem
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .map { item -> item.text.asString(requireContext()) }
+            .onEach { text ->
+                if (binding.simulationWidthSelectorAutoCompleteTextView.text.toString() == text) return@onEach
+                binding.simulationWidthSelectorAutoCompleteTextView.setText(text)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun observeHeightSelectorItem() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.heightSelectorItem
-                    .map { item -> item.text.asString(requireContext()) }
-                    .onEach { text ->
-                        if (binding.simulationHeightSelectorAutoCompleteTextView.text.toString() == text) return@onEach
-                        binding.simulationHeightSelectorAutoCompleteTextView.setText(text)
-                    }.catch { Log.e(TAG, "", it) }.launchIn(this)
-            }
-        }
+        viewmodel.heightSelectorItem
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .map { item -> item.text.asString(requireContext()) }
+            .onEach { text ->
+                if (binding.simulationHeightSelectorAutoCompleteTextView.text.toString() == text) return@onEach
+                binding.simulationHeightSelectorAutoCompleteTextView.setText(text)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun observeFieldInitialContentSelectorItem() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.fieldInitialContentSelectorItem
-                    .map { item -> item.text.asString(requireContext()) }
-                    .onEach { text ->
-                        if (binding.fieldInitialContentSelectorAutoCompleteTextView.text.toString() == text) return@onEach
-                        binding.fieldInitialContentSelectorAutoCompleteTextView.setText(text)
-                    }.catch { Log.e(TAG, "", it) }.launchIn(this)
-            }
-        }
+        viewmodel.fieldInitialContentSelectorItem
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .map { item -> item.text.asString(requireContext()) }
+            .onEach { text ->
+                if (binding.fieldInitialContentSelectorAutoCompleteTextView.text.toString() == text) return@onEach
+                binding.fieldInitialContentSelectorAutoCompleteTextView.setText(text)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun observeRuleSelectorItem() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.ruleSelectorCurrentItem
-                    .filterNotNull()
-                    .map { item -> item.text.asString(requireContext()) }
-                    .onEach { text ->
-                        if (binding.ruleSelectorAutoCompleteTextView.text.toString() == text) return@onEach
-                        binding.ruleSelectorAutoCompleteTextView.setText(text)
-                    }.catch { Log.e(TAG, "", it) }.launchIn(this)
-            }
-        }
+        viewmodel.ruleSelectorCurrentItem
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .filterNotNull()
+            .map { item -> item.text.asString(requireContext()) }
+            .onEach { text ->
+                if (binding.ruleSelectorAutoCompleteTextView.text.toString() == text) return@onEach
+                binding.ruleSelectorAutoCompleteTextView.setText(text)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun observeLinearGradientSliderFirstValue() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.linearGradientRangeSliderFirstValue.onEach { value ->
-                    val first = binding.linearGradientRangeSlider.slider.values[0]
-                    val second = binding.linearGradientRangeSlider.slider.values[1]
+        viewmodel.linearGradientRangeSliderFirstValue
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { value ->
+                val first = binding.linearGradientRangeSlider.slider.values[0]
+                val second = binding.linearGradientRangeSlider.slider.values[1]
 
-                    if (first != value) {
-                        binding.linearGradientRangeSlider.slider.values[0] = value
-                    }
+                if (first != value) {
+                    binding.linearGradientRangeSlider.slider.values[0] = value
+                }
 
-                    val (startColor, endColor) = viewmodel.lerp(first, second)
-                    binding.linearGradientRangeSlider.setTrackBackground(
-                        GradientDrawable(
-                            GradientDrawable.Orientation.LEFT_RIGHT,
-                            intArrayOf(startColor, endColor)
-                        )
+                val (startColor, endColor) = viewmodel.lerp(first, second)
+                binding.linearGradientRangeSlider.setTrackBackground(
+                    GradientDrawable(
+                        GradientDrawable.Orientation.LEFT_RIGHT,
+                        intArrayOf(startColor, endColor)
                     )
-                }.catch { Log.e(TAG, "", it) }.launchIn(this)
-            }
-        }
+                )
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun observeLinearGradientSliderSecondValue() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.linearGradientRangeSliderSecondValue.onEach { value ->
-                    val first = binding.linearGradientRangeSlider.slider.values[0]
-                    val second = binding.linearGradientRangeSlider.slider.values[1]
+        viewmodel.linearGradientRangeSliderSecondValue
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { value ->
+                val first = binding.linearGradientRangeSlider.slider.values[0]
+                val second = binding.linearGradientRangeSlider.slider.values[1]
 
-                    if (second != value) {
-                        binding.linearGradientRangeSlider.slider.values[1] = value
-                    }
+                if (second != value) {
+                    binding.linearGradientRangeSlider.slider.values[1] = value
+                }
 
-                    val (startColor, endColor) = viewmodel.lerp(first, second)
-                    binding.linearGradientRangeSlider.setTrackBackground(
-                        GradientDrawable(
-                            GradientDrawable.Orientation.LEFT_RIGHT,
-                            intArrayOf(startColor, endColor)
-                        )
+                val (startColor, endColor) = viewmodel.lerp(first, second)
+                binding.linearGradientRangeSlider.setTrackBackground(
+                    GradientDrawable(
+                        GradientDrawable.Orientation.LEFT_RIGHT,
+                        intArrayOf(startColor, endColor)
                     )
-                }.catch { Log.e(TAG, "", it) }.launchIn(this)
-            }
-        }
+                )
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun observeCellStateTable() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.cellStateTable.onEach { table ->
-                    binding.cellStatePicker.update(table)
-                }.catch { Log.e(TAG, "", it) }.launchIn(this)
-            }
-        }
+        viewmodel.cellStateTable
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { table ->
+                binding.cellStatePicker.update(table)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun observeRuleSelectorItemList() {
-        viewLifecycleOwner.lifecycle.coroutineScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewmodel.rules.onEach { list ->
-                    val adapter = NoFilterArrayAdapter(
-                        requireContext(),
-                        R.layout.drop_down_menu_item,
-                        list
-                    )
-                    binding.ruleSelectorAutoCompleteTextView.setAdapter(adapter)
-                }.catch { Log.e(TAG, "", it) }.launchIn(this)
-            }
-        }
+        viewmodel.rules
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { list ->
+                val adapter = NoFilterArrayAdapter(
+                    requireContext(),
+                    R.layout.drop_down_menu_item,
+                    list
+                )
+                binding.ruleSelectorAutoCompleteTextView.setAdapter(adapter)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun setupSimulationNameTextInputLayout() {

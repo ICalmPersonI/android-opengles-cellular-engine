@@ -2,6 +2,7 @@ package com.calmperson.cellular_field_fragment.simulation_context_panel.simulati
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.bar_chart.SimulationInspectorPaneBarChartData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -9,6 +10,10 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
 class SimulationInspectorPaneViewModel : ViewModel() {
+
+    companion object {
+        private val TAG = SimulationInspectorPaneViewModel::class.simpleName!!
+    }
 
     private val _min: MutableStateFlow<Float> = MutableStateFlow(0f)
     private val _max: MutableStateFlow<Float> = MutableStateFlow(1f)
