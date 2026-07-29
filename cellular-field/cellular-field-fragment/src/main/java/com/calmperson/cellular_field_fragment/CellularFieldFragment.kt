@@ -2,8 +2,6 @@ package com.calmperson.cellular_field_fragment
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import androidx.transition.Fade
-import androidx.transition.TransitionSet
 import android.util.Log
 import android.view.GestureDetector
 import android.view.LayoutInflater
@@ -19,31 +17,32 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.transition.TransitionManager
-import com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page.SimulationListPageRecyclerViewItem
 import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simulation.EditCreateSimulationDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule.Companion.DEFAULT_TILE_SIZE
+import com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePickerValue
+import com.calmperson.cellular_field_fragment.cellular_field_context_panel.settings_page.CellularFieldSettingsPageViewModel
+import com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page.SimulationListPageViewModel
 import com.calmperson.cellular_field_fragment.simulation_context_panel.action_pane.SimulationActionPane
+import com.calmperson.cellular_field_fragment.simulation_context_panel.draw_mode_pane.DrawModePaneViewModel
 import com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.bar_chart.SimulationInspectorPaneBarChartData
 import com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.SimulationInspectorPaneViewModel
+import com.calmperson.cellular_field_fragment.sync_overlay.SyncOverlay
 import com.calmperson.gl.session.api.GlSession
 import com.calmperson.resources.R
+import com.calmperson.simulation.api.Simulation
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.ExperimentalUuidApi
@@ -56,19 +55,17 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         val TAG = CellularFieldFragment::class.simpleName!!
     }
 
-    private val dataSyncTransitionSet = TransitionSet().apply {
-        addTransition(Fade())
-        duration = 250L
-    }
-
     @Inject
     lateinit var glSession: GlSession
 
     @Inject
     lateinit var cellularFieldGlSessionModule: CellularFieldGlSessionModule
 
-    private val viewModel: CellularFieldFragmentViewModel by viewModels()
     private val simulationInspectorPaneViewModel: SimulationInspectorPaneViewModel by viewModels()
+    private val settingsPageViewModel: CellularFieldSettingsPageViewModel by viewModels()
+    private val simulationListPageViewModel: SimulationListPageViewModel by viewModels()
+    private val drawModePaneViewModel: DrawModePaneViewModel by viewModels()
+    private val viewModel: CellularFieldFragmentViewModel by viewModels()
 
     private var _binding: CellularFieldFragmentBinding? = null
     private val binding: CellularFieldFragmentBinding
@@ -82,6 +79,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         savedInstanceState: Bundle?
     ): View {
         _binding = CellularFieldFragmentBinding.inflate(inflater, container, false)
+
         binding.surfaceViewContainer.setOnTouchListener(this)
         binding.surfaceView.holder.addCallback(this)
 
@@ -90,16 +88,13 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         setupDrawModePane()
         setupSimulationEditPane()
         setupSimulationList()
-        setupCellularFieldSettingsPage()
 
         syncSimulationContextPanelVisibility()
-        syncSimulationListPage()
-        syncSimulationList()
-        syncSimulationContextPanel()
+        syncCellularField()
 
-        observeIsDrawModeEnabled()
+        observeSelectedSimulation()
         observeSelectedSimulationStatistics()
-        observeCellularFieldFrequencyScale()
+        observeCellularFieldFrequencyScaleFactor()
         observeIsSimulationFramesEnabled()
         observeIsGridEnabled()
         observeIsDebugInformationEnabled()
@@ -118,7 +113,6 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         cellularFieldGlSessionModule.cellularFieldRenderer.start()
     }
 
-    @SuppressLint("ClickableViewAccessibility")
     override fun surfaceDestroyed(holder: SurfaceHolder) {
         runBlocking {
             cellularFieldGlSessionModule.cellularFieldRenderer.stop()
@@ -138,73 +132,60 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
     }
 
-    private fun syncSimulationList() {
+    private fun syncCellularField() {
         viewModel.simulationList
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { list ->
-                TransitionManager.beginDelayedTransition(
-                    binding.root,
-                    dataSyncTransitionSet
-                )
-                binding.loadingBackground.visibility = View.VISIBLE
-                binding.loadingProgressIndicator.visibility = View.VISIBLE
-
+                binding.syncOverlay.setState(SyncOverlay.State.Syncing)
                 cellularFieldGlSessionModule.simulationRuntimeController.sync(list)
-
-                TransitionManager.beginDelayedTransition(
-                    binding.root,
-                    dataSyncTransitionSet
-                )
-                binding.loadingBackground.visibility = View.GONE
-                binding.loadingProgressIndicator.visibility = View.GONE
-            }
-            .onEach { list ->
+                binding.syncOverlay.setState(SyncOverlay.State.Ready)
+            }.onEach { list ->
                 val id = viewModel.selectedSimulation.value?.id ?: return@onEach
-                if (list.none { it.id == id }) {
+                val selectedSimulation = list.firstOrNull { sim -> sim.id == id }
+                if (selectedSimulation == null) {
                     viewModel.selectSimulation(null)
+                } else {
+                   updateSimulationContextPanel(selectedSimulation)
                 }
             }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
-    @OptIn(ExperimentalUuidApi::class)
-    private fun syncSimulationContextPanel() {
+    private fun observeSelectedSimulation() {
         viewModel.selectedSimulation
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .filterNotNull().onEach { simulation ->
-                val controller = cellularFieldGlSessionModule.simulationRuntimeController
-                val contextPanel = binding.simulationContextPanel
+            .filterNotNull()
+            .onEach(::updateSimulationContextPanel)
+            .launchIn(viewLifecycleOwner.lifecycleScope)
+    }
 
-                if (!controller.isExist(simulation.id)) {
-                    viewModel.selectSimulation(null)
-                    Log.e(
-                        TAG,
-                        "Previously existing simulation with id ${simulation.id} was not found."
-                    )
-                    return@onEach
-                }
+    @OptIn(ExperimentalUuidApi::class)
+    private suspend fun updateSimulationContextPanel(simulation: Simulation) {
+        val controller = cellularFieldGlSessionModule.simulationRuntimeController
+        val contextPanel = binding.simulationContextPanel
 
-                val isActive = controller.isActive(simulation.id)
-                val colors = controller.getCellStateColorTable(simulation.id)
+        contextPanel.setSimulationName(simulation.name)
 
-                withContext(Dispatchers.Main) {
-                    contextPanel.setSimulationName(simulation.name)
-                    val ruleName = viewModel.getRuleName(simulation.ruleId)
-                    contextPanel.infoPane.update(
-                        id = simulation.id.toString(),
-                        name = simulation.name,
-                        width = simulation.width.toString(),
-                        height = simulation.height.toString(),
-                        ruleName = ruleName.toString()
-                    )
-                    contextPanel.simulationActionPane.setPlayState(
-                        state = if (isActive) SimulationActionPane.PlayState.Stop else SimulationActionPane.PlayState.Play
-                    )
-                    contextPanel.drawModePane.cellStatePicker.update(colors)
-                }
+        contextPanel.simulationActionPane.setPlayState(
+            state = if (controller.isActive(simulation.id)) {
+                SimulationActionPane.PlayState.Stop
+            } else {
+                SimulationActionPane.PlayState.Play
+            }
+        )
 
-                viewModel.drawModeCellStatePickerValue.value = Pair(0, colors.get(0u))
-            }.launchIn(viewLifecycleOwner.lifecycleScope)
+        val colors = controller.getCellStateColorTable(simulation.id)
+        contextPanel.drawModePane.cellStatePicker.update(colors)
+        drawModePaneViewModel.setCellStatePickerValue(
+            value = CellStatePickerValue(0, colors.get(0u))
+        )
 
+        contextPanel.infoPane.set(
+            id = simulation.id.toString(),
+            name = simulation.name,
+            width = simulation.width.toString(),
+            height = simulation.height.toString(),
+            ruleName = viewModel.getRuleName(simulation.ruleId).toString()
+        )
 
     }
 
@@ -219,14 +200,6 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             }.onEach(
                 binding.simulationContextPanel.simpleStatisticsPane::updateSimpleStatistics
             ).launchIn(viewLifecycleOwner.lifecycleScope)
-    }
-
-    private fun observeCellularFieldFrequencyScale() {
-        viewModel.cellularFieldFrequencyScaleFactor
-            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .onEach { scaleFactor ->
-                glSession.scaleOffRenderProcessorFrequency(scaleFactor)
-            }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun syncSimulationContextPanelVisibility() {
@@ -244,53 +217,30 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
-    private fun syncSimulationListPage() {
-        viewModel.simulationList
+    private fun observeCellularFieldFrequencyScaleFactor() {
+        settingsPageViewModel.cellularFieldFrequencyScaleFactor
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .map { list ->
-                list.map { simulation ->
-                    SimulationListPageRecyclerViewItem(
-                        simulationId = simulation.id,
-                        title = simulation.name,
-                        content = "${simulation.width} x ${simulation.height}"
-                    )
-                }
-            }.onEach { list ->
-                binding.cellularFieldContextPanel.simulationListPage.submitList(list)
-            }.launchIn(viewLifecycleOwner.lifecycleScope)
-    }
-
-    private fun observeIsDrawModeEnabled() {
-        viewModel.isDrawModeEnabled
-            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .onEach { isEnabled ->
-                val contextPanel = binding.simulationContextPanel
-                if (isEnabled) {
-                    contextPanel.simulationActionPane.setDrawState(SimulationActionPane.DrawState.Enable)
-                    contextPanel.showDrawModePane()
-                } else {
-                    contextPanel.simulationActionPane.setDrawState(SimulationActionPane.DrawState.Disable)
-                    contextPanel.hideDrawModePane()
-                }
+            .onEach { scaleFactor ->
+                glSession.scaleOffRenderProcessorFrequency(scaleFactor)
             }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun observeIsSimulationFramesEnabled() {
-        viewModel.isSimulationFramesEnabled
+        settingsPageViewModel.isSimulationFramesEnabled
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach(cellularFieldGlSessionModule.cellularFieldRenderer::enableSpatialGridFrames)
             .launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun observeIsGridEnabled() {
-        viewModel.isGridEnabled
+        settingsPageViewModel.isGridEnabled
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach(cellularFieldGlSessionModule.cellularFieldRenderer::enableGrid)
             .launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun observeIsDebugInformationEnabled() {
-        viewModel.isDebugInformationEnabled
+        settingsPageViewModel.isDebugInformationEnabled
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach(cellularFieldGlSessionModule.cellularFieldRenderer::enableDebugInformation)
             .launchIn(viewLifecycleOwner.lifecycleScope)
@@ -308,14 +258,14 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
     private fun setupDrawModePane() {
         val pane = binding.simulationContextPanel.drawModePane
-        pane.cellBrushSizeSlider.bindCellBrushSize(viewModel.drawModeCellBrushSize)
-        pane.bindCellBrushValue(viewModel.drawModeCellStatePickerValue)
         pane.cellStatePicker.setOnItemClickListener { cellState, _ ->
             val simController = cellularFieldGlSessionModule.simulationRuntimeController
             val simId = viewModel.selectedSimulation.value?.id ?: return@setOnItemClickListener
             val colors = simController.getCellStateColorTable(simId).getColors()
             val color = colors[cellState]
-            viewModel.drawModeCellStatePickerValue.value = Pair(cellState, color.argb())
+            drawModePaneViewModel.setCellStatePickerValue(
+                value = CellStatePickerValue(cellState, color.argb())
+            )
         }
     }
 
@@ -339,11 +289,9 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
 
         pane.setOnDrawModeButtonClickListener {
-            if (viewModel.isDrawModeEnabled.value) {
-                viewModel.disableDrawMode()
-            } else {
-                viewModel.enableDrawMode()
-            }
+            drawModePaneViewModel.isDrawModeEnabled(
+                value = !drawModePaneViewModel.isDrawModeEnabled.value
+            )
         }
 
         pane.setOnStepForwardButtonClickListener {
@@ -409,14 +357,6 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
     }
 
-    private fun setupCellularFieldSettingsPage() {
-        val page = binding.cellularFieldContextPanel.settingsPage
-        page.bindCellularFieldProcessorFrequencyStateFlow(viewModel.cellularFieldFrequencyScaleFactor)
-        page.bindShowFramesSwitch(viewModel.isSimulationFramesEnabled)
-        page.bindShowGridSwitch(viewModel.isGridEnabled)
-        page.bindShowDebugInfoSwitch(viewModel.isDebugInformationEnabled)
-    }
-
     private fun updateInspectorPaneChart(simId: Long) {
         val controller = cellularFieldGlSessionModule.simulationRuntimeController
 
@@ -441,6 +381,62 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             binding.simulationContextPanel.simulationInspectorPane.isDataUpdating(false)
         }
     }
+
+    private fun openCreateSimulationDialogFragment(touchX: Int, touchY: Int) {
+        val dialog = EditCreateSimulationDialogFragment()
+        dialog.arguments = Bundle().apply {
+            putInt(EditCreateSimulationDialogFragment.Args.TOUCH_X, touchX)
+            putInt(EditCreateSimulationDialogFragment.Args.TOUCH_Y, touchY)
+        }
+        dialog.show(childFragmentManager, EditCreateSimulationDialogFragment.TAG)
+    }
+
+    private fun openEditSimulationDialogFragment(simulationId: Long) {
+        val dialog = EditCreateSimulationDialogFragment()
+        dialog.arguments = Bundle().apply {
+            putLong(EditCreateSimulationDialogFragment.Args.SIMULATION_ID, simulationId)
+            putBoolean(EditCreateSimulationDialogFragment.Args.RUN_AS_EDIT_SIMULATION, true)
+        }
+        dialog.show(childFragmentManager, EditCreateSimulationDialogFragment.TAG)
+    }
+
+    private fun openResetSimulationDialog(simulationId: Long, simulationName: String) {
+        val controller = cellularFieldGlSessionModule.simulationRuntimeController
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.reset_simulation_dialog_title)
+            .setMessage(
+                resources.getString(
+                    R.string.reset_simulation_dialog_content,
+                    simulationName
+                )
+            )
+            .setNeutralButton(R.string.cancel) { _, _ -> }
+            .setNegativeButton(R.string.discard) { _, _ -> }
+            .setPositiveButton(R.string.reset) { _, _ ->
+                viewLifecycleOwner.lifecycle.coroutineScope.launch {
+                    controller.reset(simulationId)
+                }
+            }.show()
+    }
+
+    private fun openDeleteSimulationDialog(simulationId: Long, simulationName: String) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.delete_simulation_dialog_title)
+            .setMessage(resources.getString(
+                    R.string.delete_simulation_dialog_content,
+                    simulationName
+                ))
+            .setNeutralButton(R.string.cancel) { _, _ -> }
+            .setNegativeButton(R.string.discard) { _, _ -> }
+            .setPositiveButton(R.string.reset) { _, _ ->
+                viewLifecycleOwner.lifecycle.coroutineScope.launch {
+                    viewModel.deleteSimulation(simulationId)
+                }
+            }.show()
+    }
+
+
 
     private var draggedSimulationId: Long? = null
 
@@ -470,7 +466,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                     dX: Float,
                     dY: Float
                 ): Boolean {
-                    if (viewModel.isDrawModeEnabled.value) return false
+                    if (drawModePaneViewModel.isDrawModeEnabled.value) return false
                     viewLifecycleOwner.lifecycle.coroutineScope.launch {
                         cellularFieldGlSessionModule.cellularFieldRenderer.move(dX, -dY)
                     }
@@ -546,15 +542,17 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             }
 
             val (x, y) = session.cellularFieldRenderer.screenToWorld(screenX, screenY)
+            val (colorId, _) = drawModePaneViewModel.cellStatePickerValue.value
+            val radius = drawModePaneViewModel.cellBrushSizeSliderValue.value
             session.simulationRuntimeController.putCells(
                 x = x.toInt(),
                 y = y.toInt(),
-                cellStateId = viewModel.drawModeCellStatePickerValue.value.first.toUByte(),
-                radius = viewModel.drawModeCellBrushSize.value.toInt()
+                cellStateId = colorId.toUByte(),
+                radius = radius.toInt()
             )
         }
 
-        if (viewModel.isDrawModeEnabled.value) {
+        if (drawModePaneViewModel.isDrawModeEnabled.value) {
             viewLifecycleOwner.lifecycle.coroutineScope.launch {
                 when (event.actionMasked) {
                     MotionEvent.ACTION_UP,
@@ -588,61 +586,6 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         gestureDetector.onTouchEvent(event)
 
         return true
-    }
-
-
-    private fun openCreateSimulationDialogFragment(touchX: Int, touchY: Int) {
-        val dialog = EditCreateSimulationDialogFragment()
-        dialog.arguments = Bundle().apply {
-            putInt(EditCreateSimulationDialogFragment.Args.TOUCH_X, touchX)
-            putInt(EditCreateSimulationDialogFragment.Args.TOUCH_Y, touchY)
-        }
-        dialog.show(childFragmentManager, EditCreateSimulationDialogFragment.TAG)
-    }
-
-    private fun openEditSimulationDialogFragment(simulationId: Long) {
-        val dialog = EditCreateSimulationDialogFragment()
-        dialog.arguments = Bundle().apply {
-            putLong(EditCreateSimulationDialogFragment.Args.SIMULATION_ID, simulationId)
-            putBoolean(EditCreateSimulationDialogFragment.Args.RUN_AS_EDIT_SIMULATION, true)
-        }
-        dialog.show(childFragmentManager, EditCreateSimulationDialogFragment.TAG)
-    }
-
-    private fun openResetSimulationDialog(simulationId: Long, simulationName: String) {
-        val controller = cellularFieldGlSessionModule.simulationRuntimeController
-
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.reset_simulation_dialog_title)
-            .setMessage(
-                resources.getString(
-                    R.string.reset_simulation_dialog_content,
-                    simulationName
-                )
-            )
-            .setNeutralButton(R.string.cancel) { _, _ -> }
-            .setNegativeButton(R.string.discard) { _, _ -> }
-            .setPositiveButton(R.string.reset) { _, _ ->
-                viewLifecycleOwner.lifecycle.coroutineScope.launch {
-                    controller.reset(simulationId)
-                }
-            }.show()
-    }
-
-    private fun openDeleteSimulationDialog(simulationId: Long, simulationName: String) {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.delete_simulation_dialog_title)
-            .setMessage(resources.getString(
-                    R.string.delete_simulation_dialog_content,
-                    simulationName
-                ))
-            .setNeutralButton(R.string.cancel) { _, _ -> }
-            .setNegativeButton(R.string.discard) { _, _ -> }
-            .setPositiveButton(R.string.reset) { _, _ ->
-                viewLifecycleOwner.lifecycle.coroutineScope.launch {
-                    viewModel.deleteSimulation(simulationId)
-                }
-            }.show()
     }
 
 }

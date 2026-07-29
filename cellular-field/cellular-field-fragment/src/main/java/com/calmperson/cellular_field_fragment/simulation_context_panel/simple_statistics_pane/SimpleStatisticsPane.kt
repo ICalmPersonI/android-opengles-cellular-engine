@@ -8,7 +8,9 @@ import com.calmperson.resources.R
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelSimpleStatisticsPaneBinding
 import com.calmperson.simulation.api.statistics.SimulationStatisticsData
 
-class SimpleStatisticsPane @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {
+class SimpleStatisticsPane @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : ConstraintLayout(context, attrs) {
 
     private val binding = SimulationContextPanelSimpleStatisticsPaneBinding.inflate(LayoutInflater.from(context), this)
 

@@ -12,9 +12,9 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.calmperson.cellular_field_fragment.colorful_slider.ColorfulSlider
 import com.calmperson.cellular_field_fragment.databinding.ColorPickerDialogFragmentBinding
 import com.calmperson.resources.R
-import com.google.android.material.slider.Slider
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -63,6 +63,10 @@ class ColorPickerDialogFragment : DialogFragment() {
                 Color.valueOf(0f, 0f, 0f, 1f).toArgb()
             )
         )
+
+        private const val VALUE_FROM = 0f
+        private const val VALUE_TO = 1f
+        private const val STEP_SIZE = 0.01f
     }
 
     private val viewModel: ColorPickerDialogFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
@@ -90,25 +94,25 @@ class ColorPickerDialogFragment : DialogFragment() {
         binding.colorView.setOnClickListener {
             val description = context?.getString(
                 R.string.color_view_details_description,
-                (binding.alphaSlider.slider.value * 100).toInt(),
-                (binding.redSlider.slider.value * 100).toInt(),
-                (binding.greenSlider.slider.value * 100).toInt(),
-                (binding.blueSlider.slider.value * 100).toInt()
+                (binding.alphaSlider.value * 100).toInt(),
+                (binding.redSlider.value * 100).toInt(),
+                (binding.greenSlider.value * 100).toInt(),
+                (binding.blueSlider.value * 100).toInt()
             )
 
             binding.colorView.announceForAccessibility(description)
         }
 
-        binding.redSlider.slider.setup()
+        binding.redSlider.setup()
         binding.redSlider.setTrackBackground(RED_SLIDER_TRACK_COLOR)
 
-        binding.greenSlider.slider.setup()
+        binding.greenSlider.setup()
         binding.greenSlider.setTrackBackground(GREEN_SLIDER_TACK_COLOR)
 
-        binding.blueSlider.slider.setup()
+        binding.blueSlider.setup()
         binding.blueSlider.setTrackBackground(BLUE_SLIDER_TACK_COLOR)
 
-        binding.alphaSlider.slider.setup()
+        binding.alphaSlider.setup()
         binding.alphaSlider.setTrackBackground(ALPHA_SLIDER_TACK_COLOR)
 
         viewModel.color
@@ -118,10 +122,10 @@ class ColorPickerDialogFragment : DialogFragment() {
 
                 binding.colorView.setCardBackgroundColor(color.toArgb())
 
-                binding.redSlider.slider.value = color.red().roundToStep(0.01f)
-                binding.greenSlider.slider.value = color.green().roundToStep(0.01f)
-                binding.blueSlider.slider.value = color.blue().roundToStep(0.01f)
-                binding.alphaSlider.slider.value = color.alpha().roundToStep(0.01f)
+                binding.redSlider.setValue(color.red().roundToStep(STEP_SIZE))
+                binding.greenSlider.setValue(color.green().roundToStep(STEP_SIZE))
+                binding.blueSlider.setValue(color.blue().roundToStep(STEP_SIZE))
+                binding.alphaSlider.setValue(color.alpha().roundToStep(STEP_SIZE))
             }.launchIn(viewLifecycleOwner.lifecycleScope)
 
         binding.cancelButton.setOnClickListener {
@@ -144,18 +148,20 @@ class ColorPickerDialogFragment : DialogFragment() {
         return binding.root
     }
 
-    private fun Slider.setup() {
-        valueFrom = 0f
-        valueTo = 1f
-        stepSize = 0.01f
+    private fun ColorfulSlider.setup() {
+        setBounds(
+            valueFrom = VALUE_FROM,
+            valueTo = VALUE_TO,
+            stepSize = STEP_SIZE
+        )
 
-        addOnChangeListener { _, _, fromUser ->
+        addOnChangeListener { _, fromUser ->
             if (!fromUser) return@addOnChangeListener
 
-            val r = binding.redSlider.slider.value
-            val g = binding.greenSlider.slider.value
-            val b = binding.blueSlider.slider.value
-            val a = binding.alphaSlider.slider.value
+            val r = binding.redSlider.value
+            val g = binding.greenSlider.value
+            val b = binding.blueSlider.value
+            val a = binding.alphaSlider.value
 
             val color = Color.valueOf(r, g, b, a).toArgb()
             viewModel.setColor(color)

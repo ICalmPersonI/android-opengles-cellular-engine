@@ -6,7 +6,9 @@ import android.view.LayoutInflater
 import android.widget.LinearLayout
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelInfoPaneBinding
 
-class SimulationInfoPane @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
+class SimulationInfoPane @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : LinearLayout(context, attrs) {
 
     private val binding = SimulationContextPanelInfoPaneBinding.inflate(LayoutInflater.from(context), this)
 
@@ -17,7 +19,7 @@ class SimulationInfoPane @JvmOverloads constructor(context: Context, attrs: Attr
         orientation = VERTICAL
     }
 
-    fun update(
+    fun set(
         id: String,
         name: String,
         width: String, height: String,

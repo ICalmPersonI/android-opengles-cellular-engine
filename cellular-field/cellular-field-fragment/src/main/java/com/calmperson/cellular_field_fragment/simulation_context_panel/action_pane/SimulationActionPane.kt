@@ -15,14 +15,14 @@ class SimulationActionPane @JvmOverloads constructor(
 
     private val binding = SimulationContextPanelActionPaneBinding.inflate(LayoutInflater.from(context), this, true)
 
-    sealed class PlayState {
-        object Play : PlayState()
-        object Stop : PlayState()
+    sealed interface PlayState {
+        object Play : PlayState
+        object Stop : PlayState
     }
 
-    sealed class DrawState {
-        object Enable : DrawState()
-        object Disable : DrawState()
+    sealed interface DrawState {
+        object Enable : DrawState
+        object Disable : DrawState
     }
 
     fun setOnPlayStopButtonClickListener(listener: (View) -> Unit) {

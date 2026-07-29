@@ -13,6 +13,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePicker
+import com.calmperson.cellular_field_fragment.colorful_slider.ColorfulRangeSlider
 import com.calmperson.cellular_field_fragment.no_filter_array_adapter.NoFilterArrayAdapter
 import com.calmperson.cellular_field_fragment.dialog_fragment.color_picker.ColorPickerDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.EditCreateSimulationDialogFragmentBinding
@@ -90,8 +92,8 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
         observeHeightSelectorItem()
         observeWidthSelectorItem()
         observeFieldInitialContentSelectorItem()
-        observeLinearGradientSliderFirstValue()
-        observeLinearGradientSliderSecondValue()
+        observeLinearGradientSliderLeftValue()
+        observeLinearGradientSliderRightValue()
         observeCellStateTable()
         observeRuleSelectorItemList()
         observeRuleSelectorItem()
@@ -101,8 +103,8 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
         setupSimulationHeightSelector()
         setupFieldInitialContentSelector()
         setupRuleSelector()
-        setupLinearGradientRangeSlider()
-        setupCellStatePicker()
+        binding.linearGradientRangeSlider.setup()
+        binding.cellStatePicker.setup()
         setupButtons()
 
         return binding.root
@@ -163,18 +165,17 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
             }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
-    private fun observeLinearGradientSliderFirstValue() {
-        viewmodel.linearGradientRangeSliderFirstValue
+    private fun observeLinearGradientSliderLeftValue() {
+        viewmodel.linearGradientRangeSliderLeftValue
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { value ->
-                val first = binding.linearGradientRangeSlider.slider.values[0]
-                val second = binding.linearGradientRangeSlider.slider.values[1]
+                val (left, right) = binding.linearGradientRangeSlider.values
 
-                if (first != value) {
-                    binding.linearGradientRangeSlider.slider.values[0] = value
+                if (left != value) {
+                    binding.linearGradientRangeSlider.setLeftValue(value)
                 }
 
-                val (startColor, endColor) = viewmodel.lerp(first, second)
+                val (startColor, endColor) = viewmodel.lerp(left, right)
                 binding.linearGradientRangeSlider.setTrackBackground(
                     GradientDrawable(
                         GradientDrawable.Orientation.LEFT_RIGHT,
@@ -184,18 +185,17 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
             }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
-    private fun observeLinearGradientSliderSecondValue() {
-        viewmodel.linearGradientRangeSliderSecondValue
+    private fun observeLinearGradientSliderRightValue() {
+        viewmodel.linearGradientRangeSliderRightValue
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { value ->
-                val first = binding.linearGradientRangeSlider.slider.values[0]
-                val second = binding.linearGradientRangeSlider.slider.values[1]
+                val (left, right) = binding.linearGradientRangeSlider.values
 
-                if (second != value) {
-                    binding.linearGradientRangeSlider.slider.values[1] = value
+                if (right != value) {
+                    binding.linearGradientRangeSlider.setRightValue(value)
                 }
 
-                val (startColor, endColor) = viewmodel.lerp(first, second)
+                val (startColor, endColor) =  viewmodel.lerp(left, right)
                 binding.linearGradientRangeSlider.setTrackBackground(
                     GradientDrawable(
                         GradientDrawable.Orientation.LEFT_RIGHT,
@@ -297,28 +297,30 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
         }
     }
 
-    private fun setupLinearGradientRangeSlider() = with(binding.linearGradientRangeSlider.slider) {
-        valueFrom = LINEAR_GRADIENT_VALUE_FROM
-        valueTo = LINEAR_GRADIENT_VALUE_TO
-        stepSize = LINEAR_GRADIENT_VALUE_STEP_SIZE
-        values = listOf(LINEAR_GRADIENT_VALUE_FROM, LINEAR_GRADIENT_VALUE_TO)
+    private fun ColorfulRangeSlider.setup(){
+        setBounds(
+            valueFrom = LINEAR_GRADIENT_VALUE_FROM,
+            valueTo = LINEAR_GRADIENT_VALUE_TO,
+            stepSize = LINEAR_GRADIENT_VALUE_STEP_SIZE
+        )
 
-        addOnChangeListener { _, _, fromUser ->
+        setLeftValue(LINEAR_GRADIENT_VALUE_FROM)
+        setRightValue(LINEAR_GRADIENT_VALUE_TO)
+
+        addOnChangeListener { _, fromUser ->
             if (!fromUser) return@addOnChangeListener
 
-            val values = values
-            val first = values[0]
-            val second = values[1]
-            viewmodel.setLinearGradientRangeSliderFirstValue(first)
-            viewmodel.setLinearGradientRangeSliderSecondValue(second)
+            val (left, right) = values
+            viewmodel.setLinearGradientRangeSliderLeftValue(left)
+            viewmodel.setLinearGradientRangeSliderRightValue(right)
 
-            val (startColor, endColor) = viewmodel.lerp(first, second)
+            val (startColor, endColor) = viewmodel.lerp(left, right)
             viewmodel.updateCellStateTable(startColor, endColor)
         }
     }
 
-    private fun setupCellStatePicker() {
-        binding.cellStatePicker.setOnItemClickListener { id, color ->
+    private fun CellStatePicker.setup() {
+        setOnItemClickListener { id, color ->
             val dialog = ColorPickerDialogFragment()
             dialog.arguments = Bundle().apply {
                 putInt(ColorPickerDialogFragment.Args.COLOR_ID, id)

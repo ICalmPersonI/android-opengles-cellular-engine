@@ -1,6 +1,5 @@
 package com.calmperson.cellular_field_fragment
 
-import android.graphics.Color
 import androidx.lifecycle.ViewModel
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.simulation.api.Simulation
@@ -28,20 +27,7 @@ class CellularFieldFragmentViewModel @Inject constructor(
         private val TAG = CellularFieldFragmentViewModel::class.simpleName
     }
 
-    val isSimulationFramesEnabled: MutableStateFlow<Boolean> = MutableStateFlow(true)
-    val isGridEnabled: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val isDebugInformationEnabled: MutableStateFlow<Boolean> = MutableStateFlow(true)
-
     val simulationList: Flow<List<Simulation>> = simulationRepository.getAll()
-
-    val drawModeCellBrushSize: MutableStateFlow<Float> = MutableStateFlow(1f)
-    val drawModeCellStatePickerValue: MutableStateFlow<Pair<Int, Int>> = MutableStateFlow(Pair(5, Color.RED))
-
-    val cellularFieldFrequencyScaleFactor: MutableStateFlow<Float> = MutableStateFlow(1f)
-
-    private val _isDrawModeEnabled: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val isDrawModeEnabled: StateFlow<Boolean>
-        get() = _isDrawModeEnabled
 
     private val _selectedSimulation: MutableStateFlow<Simulation?> = MutableStateFlow(null)
     val selectedSimulation: StateFlow<Simulation?>
@@ -56,20 +42,12 @@ class CellularFieldFragmentViewModel @Inject constructor(
         _selectedSimulation.value = simulation
     }
 
-    fun enableDrawMode() {
-        _isDrawModeEnabled.value = true
-    }
-
-    fun disableDrawMode() {
-        _isDrawModeEnabled.value = false
-    }
+    fun getStatistics(id: Long): Flow<SimulationStatistics?> = simulationStatisticsManager.getAsFlow(id)
 
     @OptIn(ExperimentalUuidApi::class)
     suspend fun getRuleName(ruleId: Uuid): String? = withContext(Dispatchers.IO) {
         ruleManager.get(ruleId)?.name
     }
-
-    fun getStatistics(id: Long): Flow<SimulationStatistics?> = simulationStatisticsManager.getAsFlow(id)
 
     suspend fun deleteSimulation(id: Long) {
         withContext(Dispatchers.IO) {

@@ -9,23 +9,20 @@ import com.calmperson.cellular_field_fragment.cellular_field_context_panel.setti
 class CellularFieldContextPanelViewPagerAdapter(
     private val settingsPage: CellularFieldSettingsPage,
     private val simulationListPage: SimulationListPage,
-) : RecyclerView.Adapter<CellularFieldContextPanelViewPagerAdapter.PageVH>() {
+) : RecyclerView.Adapter<CellularFieldContextPanelViewPagerAdapter.VH>() {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PageVH {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val view = when (viewType) {
             0 -> settingsPage
             else -> simulationListPage
         }
 
-        return PageVH(view)
+        return VH(view)
     }
 
     override fun getItemCount() = 2
-
     override fun getItemViewType(position: Int) = position
+    override fun onBindViewHolder(holder: VH, position: Int) { }
 
-    override fun onBindViewHolder(holder: PageVH, position: Int) {
-    }
-
-    class PageVH(root: View) : RecyclerView.ViewHolder(root)
+    class VH(root: View) : RecyclerView.ViewHolder(root)
 }

@@ -14,7 +14,9 @@ import com.calmperson.cellular_field_fragment.cellular_field_context_panel.simul
 import com.calmperson.cellular_field_fragment.cellular_field_context_panel.settings_page.CellularFieldSettingsPage
 import com.google.android.material.tabs.TabLayoutMediator
 
-class CellularFieldContextPanel @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {
+class CellularFieldContextPanel @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : ConstraintLayout(context, attrs) {
 
     private val binding = CellularFieldContextPanelBinding.inflate(LayoutInflater.from(context), this)
 

@@ -12,12 +12,12 @@ import android.view.ViewGroup
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.findViewTreeViewModelStoreOwner
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelDrawModePaneBinding
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
@@ -44,39 +44,28 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
     val isCellStatePickerOpen: Boolean
         get() = _isCellStatePickerOpen
 
-    private var _lifecycleOwner: LifecycleOwner? = null
-    private val lifecycleOwner: LifecycleOwner
-        get() = _lifecycleOwner ?: throw IllegalStateException()
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        this._lifecycleOwner = findViewTreeLifecycleOwner()
-    }
 
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
-        this._lifecycleOwner = null
-    }
+        val lifecycleOwner = findViewTreeLifecycleOwner() ?: throw IllegalStateException()
+        val viewModelStoreOwner = findViewTreeViewModelStoreOwner() ?: throw IllegalStateException()
+        val viewModel = ViewModelProvider(viewModelStoreOwner)[DrawModePaneViewModel::class.java]
 
-    fun bindCellBrushValue(stateFlow: MutableStateFlow<Pair<Int, Int>>) {
-        val container = binding.cellBrushValueContainer
-        val textView = binding.cellBrushSizeValue
-        post {
-            stateFlow
-                .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-                .onEach { value ->
-                    val (state, color) = value
-                    container.setCardBackgroundColor(color)
+        viewModel.cellStatePickerValue
+            .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { value ->
+                val (state, color) = value
+                binding.cellBrushValueContainer.setCardBackgroundColor(color)
 
-                    textView.text = state.toString()
+                binding.cellBrushSizeValue.text = state.toString()
 
-                    val isDark = ColorUtils.calculateLuminance(color) < 0.5
-                    val textColor = if (!isDark || color == Color.TRANSPARENT) Color.BLACK else Color.WHITE
-                    textView.setTextColor(textColor)
+                val isDark = ColorUtils.calculateLuminance(color) < 0.5
+                val textColor = if (!isDark || color == Color.TRANSPARENT) Color.BLACK else Color.WHITE
+                binding.cellBrushSizeValue.setTextColor(textColor)
 
-                    binding.cellBrushSizeSlider.cellBrushSizeViewColor(color)
-                }.launchIn(lifecycleOwner.lifecycleScope)
-        }
+                binding.cellBrushSizeSlider.cellBrushSizeViewColor(color)
+            }.launchIn(lifecycleOwner.lifecycleScope)
     }
 
     fun showCellStatePicker(root: ViewGroup) {

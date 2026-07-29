@@ -5,20 +5,26 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.findViewTreeViewModelStoreOwner
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelDrawModePaneCellBrushSizeSliderBinding
 import com.google.android.material.slider.Slider
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
-class CellBrushSizeSlider @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {
+class CellBrushSizeSlider @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : ConstraintLayout(context, attrs) {
 
     companion object {
         private val TAG = CellBrushSizeSlider::class.simpleName
+
+        private const val CELL_BRUSH_SIZE_SLIDER_VALUE_FROM = 1f
+        private const val CELL_BRUSH_SIZE_SLIDER_VALUE_TO = 10f
+        private const val CELL_BRUSH_SIZE_SLIDER_VALUE_STEP_SIZE = 1f
     }
 
     private val binding = SimulationContextPanelDrawModePaneCellBrushSizeSliderBinding.inflate(
@@ -27,42 +33,34 @@ class CellBrushSizeSlider @JvmOverloads constructor(context: Context, attrs: Att
     )
 
     init {
-        binding.cellBrushSizeSlider.valueFrom = 1f
-        binding.cellBrushSizeSlider.valueTo = 10f
-        binding.cellBrushSizeSlider.stepSize = 1f
-        binding.cellBrushSizeSlider.value = 1f
+        binding.cellBrushSizeSlider.valueFrom = CELL_BRUSH_SIZE_SLIDER_VALUE_FROM
+        binding.cellBrushSizeSlider.valueTo = CELL_BRUSH_SIZE_SLIDER_VALUE_TO
+        binding.cellBrushSizeSlider.stepSize = CELL_BRUSH_SIZE_SLIDER_VALUE_STEP_SIZE
+        binding.cellBrushSizeSlider.value = CELL_BRUSH_SIZE_SLIDER_VALUE_FROM
     }
-
-    private var _lifecycleOwner: LifecycleOwner? = null
-    private val lifecycleOwner: LifecycleOwner
-        get() = _lifecycleOwner ?: throw IllegalStateException()
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        this._lifecycleOwner = findViewTreeLifecycleOwner()
+
+        val lifecycleOwner = findViewTreeLifecycleOwner() ?: throw IllegalStateException()
+        val viewModelStoreOwner = findViewTreeViewModelStoreOwner() ?: throw IllegalStateException()
+        val viewModel = ViewModelProvider(viewModelStoreOwner)[DrawModePaneViewModel::class.java]
+
+        binding.cellBrushSizeSlider.addOnChangeListener { _: Slider?, value: Float, _: Boolean ->
+            viewModel.setCellBrushSizeSliderValue(value)
+        }
+        viewModel.cellBrushSizeSliderValue
+            .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { value ->
+                scaleCellBrushSizeView()
+                if (binding.cellBrushSizeSlider.value != value) {
+                    binding.cellBrushSizeSlider.value = value
+                }
+            }.launchIn(lifecycleOwner.lifecycleScope)
     }
 
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
-        this._lifecycleOwner = null
-    }
-
-    fun bindCellBrushSize(stateFlow: MutableStateFlow<Float>) {
-        val slider = binding.cellBrushSizeSlider
-        slider.addOnChangeListener { _: Slider?, value: Float, _: Boolean ->
-            stateFlow.value = value
-        }
-
-        post {
-            stateFlow
-                .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-                .onEach { value ->
-                    scaleCellBrushSizeView()
-                    if (slider.value != value) {
-                        slider.value = value
-                    }
-                }.launchIn(lifecycleOwner.lifecycleScope)
-        }
+    fun cellBrushSizeViewColor(color: Int) {
+        binding.cellBrushSizeView.setCardBackgroundColor(color)
     }
 
     private fun scaleCellBrushSizeView() {
@@ -71,10 +69,6 @@ class CellBrushSizeSlider @JvmOverloads constructor(context: Context, attrs: Att
         val scaleFactor = ((binding.cellBrushSizeSlider.value - min) / (max - min))
         binding.cellBrushSizeView.scaleX = scaleFactor
         binding.cellBrushSizeView.scaleY = scaleFactor
-    }
-
-    fun cellBrushSizeViewColor(color: Int) {
-        binding.cellBrushSizeView.setCardBackgroundColor(color)
     }
 
 }

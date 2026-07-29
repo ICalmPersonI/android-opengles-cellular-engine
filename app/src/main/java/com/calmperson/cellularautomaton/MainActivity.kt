@@ -55,13 +55,13 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+    }
+
     private fun setupNavigationBarView(navController: NavController) {
         val navView: NavigationBarView = findViewById(R.id.nav_view)
         navView.setupWithNavController(navController)
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
     }
 
 }

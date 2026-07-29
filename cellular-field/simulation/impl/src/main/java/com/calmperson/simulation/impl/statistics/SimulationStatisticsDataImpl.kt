@@ -7,5 +7,4 @@ internal data class SimulationStatisticsDataImpl(
     override val lastGenDuration: Int,
     override val averageGenDuration: Float,
     override val generationsPerSecond: Int
-) : SimulationStatisticsData {
-}
+) : SimulationStatisticsData

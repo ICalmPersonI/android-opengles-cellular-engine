@@ -11,8 +11,18 @@ import android.view.View
 import android.widget.LinearLayout
 import androidx.core.view.marginBottom
 import androidx.core.view.marginTop
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.findViewTreeViewModelStoreOwner
+import androidx.lifecycle.flowWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelBinding
+import com.calmperson.cellular_field_fragment.simulation_context_panel.action_pane.SimulationActionPane
+import com.calmperson.cellular_field_fragment.simulation_context_panel.draw_mode_pane.DrawModePaneViewModel
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 class SimulationContextPanel @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
@@ -84,6 +94,23 @@ class SimulationContextPanel @JvmOverloads constructor(
                 else -> behavior.halfExpandedRatio = ratio
             }
         }
+
+
+        val lifecycleOwner = findViewTreeLifecycleOwner() ?: throw IllegalStateException()
+        val viewModelStoreOwner = findViewTreeViewModelStoreOwner() ?: throw IllegalStateException()
+        val viewModel = ViewModelProvider(viewModelStoreOwner)[DrawModePaneViewModel::class.java]
+
+        viewModel.isDrawModeEnabled
+            .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { isEnabled ->
+                if (isEnabled) {
+                    simulationActionPane.setDrawState(SimulationActionPane.DrawState.Enable)
+                    showDrawModePane()
+                } else {
+                    simulationActionPane.setDrawState(SimulationActionPane.DrawState.Disable)
+                    hideDrawModePane()
+                }
+            }.launchIn(lifecycleOwner.lifecycleScope)
     }
 
     fun setSimulationName(name: String) {
@@ -112,12 +139,12 @@ class SimulationContextPanel @JvmOverloads constructor(
         return behavior.state != BottomSheetBehavior.STATE_HIDDEN
     }
 
-    fun showDrawModePane() {
+    private fun showDrawModePane() {
         TransitionManager.beginDelayedTransition(this, transitionSet)
         binding.drawModePane.visibility = VISIBLE
     }
 
-    fun hideDrawModePane() {
+    private fun hideDrawModePane() {
         TransitionManager.beginDelayedTransition(this, transitionSet)
         binding.drawModePane.visibility = GONE
     }

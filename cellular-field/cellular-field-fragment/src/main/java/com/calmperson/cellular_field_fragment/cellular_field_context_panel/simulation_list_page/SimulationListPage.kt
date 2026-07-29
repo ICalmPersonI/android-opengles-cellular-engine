@@ -4,12 +4,22 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.FrameLayout
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.findViewTreeViewModelStoreOwner
+import androidx.lifecycle.flowWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldContextPanelSimulationListPageBinding
 import com.calmperson.resources.R
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
-class SimulationListPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
+class SimulationListPage @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : FrameLayout(context, attrs) {
 
     private val binding = CellularFieldContextPanelSimulationListPageBinding.inflate(LayoutInflater.from(context), this, true)
 
@@ -32,8 +42,17 @@ class SimulationListPage @JvmOverloads constructor(context: Context, attrs: Attr
         binding.recyclerView.layoutManager = layoutManager
     }
 
-    fun submitList(list: List<SimulationListPageRecyclerViewItem>) {
-        adapter.submitList(list)
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+
+        val lifecycleOwner = findViewTreeLifecycleOwner() ?: throw IllegalStateException()
+        val viewModelStoreOwner = findViewTreeViewModelStoreOwner() ?: throw IllegalStateException()
+        val viewModel = ViewModelProvider(viewModelStoreOwner)[SimulationListPageViewModel::class.java]
+
+        viewModel.simulationsList
+            .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach(adapter::submitList)
+            .launchIn(lifecycleOwner.lifecycleScope)
     }
 
     fun setOnItemClickListener(listener: (simulationId: Long) -> Unit) {

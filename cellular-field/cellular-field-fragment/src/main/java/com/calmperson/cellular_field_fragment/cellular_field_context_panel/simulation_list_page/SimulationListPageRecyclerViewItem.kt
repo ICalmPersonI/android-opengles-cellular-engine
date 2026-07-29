@@ -4,5 +4,4 @@ data class SimulationListPageRecyclerViewItem(
     val simulationId: Long,
     val title: String,
     val content: String
-) {
-}
+)

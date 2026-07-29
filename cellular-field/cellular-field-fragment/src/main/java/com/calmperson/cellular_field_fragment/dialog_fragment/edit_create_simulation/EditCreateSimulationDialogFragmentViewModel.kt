@@ -79,18 +79,18 @@ class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
         )
 
 
-    private val _linearGradientRangeSliderFirstValue: MutableStateFlow<Float> = MutableStateFlow(LINEAR_GRADIENT_VALUE_FROM)
-    val linearGradientRangeSliderFirstValue: StateFlow<Float>
-        get() = _linearGradientRangeSliderFirstValue
+    private val _linearGradientRangeSliderLeftValue: MutableStateFlow<Float> = MutableStateFlow(LINEAR_GRADIENT_VALUE_FROM)
+    val linearGradientRangeSliderLeftValue: StateFlow<Float>
+        get() = _linearGradientRangeSliderLeftValue
 
-    private val _linearGradientRangeSliderSecondValue: MutableStateFlow<Float> = MutableStateFlow(LINEAR_GRADIENT_VALUE_TO)
-    val linearGradientRangeSliderSecondValue: StateFlow<Float>
-        get() = _linearGradientRangeSliderSecondValue
+    private val _linearGradientRangeSliderRightValue: MutableStateFlow<Float> = MutableStateFlow(LINEAR_GRADIENT_VALUE_TO)
+    val linearGradientRangeSliderRightValue: StateFlow<Float>
+        get() = _linearGradientRangeSliderRightValue
 
     private val _cellStateTable: MutableStateFlow<CellStateColorTable> = run {
         val (startColor, endColor) = lerp(
-            _linearGradientRangeSliderFirstValue.value,
-            _linearGradientRangeSliderSecondValue.value
+            _linearGradientRangeSliderLeftValue.value,
+            _linearGradientRangeSliderRightValue.value
         )
         MutableStateFlow(cellStateColorTableFactory.create(startColor, endColor))
     }
@@ -146,12 +146,12 @@ class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
         _ruleSelectorCurrentItem.value = item
     }
 
-    fun setLinearGradientRangeSliderFirstValue(value: Float) {
-        _linearGradientRangeSliderFirstValue.value = value
+    fun setLinearGradientRangeSliderLeftValue(value: Float) {
+        _linearGradientRangeSliderLeftValue.value = value
     }
 
-    fun setLinearGradientRangeSliderSecondValue(value: Float) {
-        _linearGradientRangeSliderSecondValue.value = value
+    fun setLinearGradientRangeSliderRightValue(value: Float) {
+        _linearGradientRangeSliderRightValue.value = value
     }
 
     fun updateCellStateTableAt(id: Int, color: Int) {

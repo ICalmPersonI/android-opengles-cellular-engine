@@ -61,10 +61,8 @@ internal class CellStateColorTableImpl : CellStateColorTable {
      */
     constructor(start: Int, end: Int) {
         this.table = Array<Color>(STATES_NUMBER) { Color.BLACK }
-        table[0] = Color.BLACK
-        table[EMPTY_CELL_COLOR_ID.toInt()] = Color.TRANSPARENT
 
-        for (i in 1 until STATES_NUMBER - 1) {
+        for (i in 0 until STATES_NUMBER - 1) {
             this.table[i] = lerpColor(
                 c1 = argbToColor(start),
                 c2 = argbToColor(end),

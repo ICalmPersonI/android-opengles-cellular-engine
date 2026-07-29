@@ -30,7 +30,7 @@ internal class SimulationStatisticsImpl(
     override val lastGenDuration: Int
         get() = _lastGenDuration
     override val generationsPerSecond: Int
-        get() = (1000f / _averageGenDuration).toInt()
+        get() = if (_averageGenDuration <= 0f) 0 else (1000f / _averageGenDuration).toInt()
 
     override val flow: SharedFlow<SimulationStatisticsData>
         get() = _flow
@@ -40,7 +40,7 @@ internal class SimulationStatisticsImpl(
             this._genNumber++
         }
 
-        this._averageGenDuration = ((_averageGenDuration * (_genNumber - 1)) + genDuration) / _genNumber
+        _averageGenDuration = ((_averageGenDuration * (_genNumber - 1)) + genDuration) / _genNumber
         _lastGenDuration = genDuration
 
         _flow.tryEmit(

@@ -9,7 +9,7 @@
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/slider_title"
+            android:id="@+id/cellular_field_frequency_rate_slider_title"
             style="@style/Widget.App.TextView.Title.Medium"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -17,7 +17,7 @@
             android:text="@string/cellular_field_processor_frequency" />
 
         <com.google.android.material.slider.Slider
-            android:id="@+id/slider"
+            android:id="@+id/cellular_field_frequency_rate_slider"
             style="@style/Widget.App.Slider"
             android:layout_width="match_parent"
             android:layout_height="@dimen/clickable_item_default_size" />

@@ -5,21 +5,26 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.findViewTreeViewModelStoreOwner
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.calmperson.resources.R
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldContextPanelSettingsPageBinding
-import com.google.android.material.slider.Slider
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
-class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : NestedScrollView(context, attrs) {
+class CellularFieldSettingsPage @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : NestedScrollView(context, attrs) {
 
     companion object {
         private val TAG = CellularFieldSettingsPage::class.simpleName
+
+        private const val FREQUENCY_RATE_SLIDER_VALUE_FROM = 1f
+        private const val FREQUENCY_RATE_SLIDER_VALUE_TO = 10f
+        private const val FREQUENCY_RATE_SLIDER_VALUE_STEP_SIZE = 1f
     }
 
     private val binding = CellularFieldContextPanelSettingsPageBinding.inflate(LayoutInflater.from(context), this)
@@ -36,88 +41,59 @@ class CellularFieldSettingsPage @JvmOverloads constructor(context: Context, attr
         val bottom = context.resources.getDimensionPixelSize(R.dimen.spacing_section)
         setPadding(start, top, end, bottom)
 
-        binding.slider.valueFrom = 1f
-        binding.slider.valueTo = 10f
-        binding.slider.stepSize = 1f
-        binding.slider.value = 1f
+        binding.cellularFieldFrequencyRateSlider.valueFrom = FREQUENCY_RATE_SLIDER_VALUE_FROM
+        binding.cellularFieldFrequencyRateSlider.valueTo = FREQUENCY_RATE_SLIDER_VALUE_TO
+        binding.cellularFieldFrequencyRateSlider.stepSize = FREQUENCY_RATE_SLIDER_VALUE_STEP_SIZE
+        binding.cellularFieldFrequencyRateSlider.value = FREQUENCY_RATE_SLIDER_VALUE_FROM
     }
-
-    private var _lifecycleOwner: LifecycleOwner? = null
-    private val lifecycleOwner: LifecycleOwner
-        get() = _lifecycleOwner ?: throw IllegalStateException()
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        this._lifecycleOwner = findViewTreeLifecycleOwner()
-    }
 
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
-        this._lifecycleOwner = null
-    }
+        val lifecycleOwner = findViewTreeLifecycleOwner() ?: throw IllegalStateException()
+        val viewModelStoreOwner = findViewTreeViewModelStoreOwner() ?: throw IllegalStateException()
+        val viewModel = ViewModelProvider(viewModelStoreOwner)[CellularFieldSettingsPageViewModel::class.java]
 
-    fun bindCellularFieldProcessorFrequencyStateFlow(stateFlow: MutableStateFlow<Float>) {
-        val slider = binding.slider
-        slider.addOnChangeListener { _: Slider?, value: Float, _: Boolean ->
-            stateFlow.value = value
+        binding.cellularFieldFrequencyRateSlider.addOnChangeListener { _, _, _ ->
+            val factor = binding.cellularFieldFrequencyRateSlider.value
+            viewModel.setCellularFieldFrequencyScale(factor)
         }
+        viewModel.cellularFieldFrequencyScaleFactor
+            .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { value ->
+                if (binding.cellularFieldFrequencyRateSlider.value == value) return@onEach
+                binding.cellularFieldFrequencyRateSlider.value = value
+            }.launchIn(lifecycleOwner.lifecycleScope)
 
-        post {
-            stateFlow
-                .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-                .onEach { value ->
-                    if (slider.value == value) return@onEach
-                    slider.value = value
-                }.launchIn(lifecycleOwner.lifecycleScope)
+        binding.showFramesSwitch.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.isSimulationFramesEnabled(isChecked)
         }
-    }
+        viewModel.isSimulationFramesEnabled
+            .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { value ->
+                if (binding.showFramesSwitch.isChecked == value) return@onEach
+                binding.showFramesSwitch.isChecked = value
+            }.launchIn(lifecycleOwner.lifecycleScope)
 
-    fun bindShowFramesSwitch(stateFlow: MutableStateFlow<Boolean>) {
-        val switch = binding.showFramesSwitch
-        switch.setOnCheckedChangeListener { _, isChecked ->
-            stateFlow.value = isChecked
+        binding.showGridSwitch.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.isGridEnabled(isChecked)
         }
+        viewModel.isGridEnabled
+            .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { value ->
+                if (binding.showGridSwitch.isChecked == value) return@onEach
+                binding.showGridSwitch.isChecked = value
+            }.launchIn(lifecycleOwner.lifecycleScope)
 
-        post {
-            stateFlow
-                .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-                .onEach { value ->
-                    if (switch.isChecked == value) return@onEach
-                    switch.isChecked = value
-                }.launchIn(lifecycleOwner.lifecycleScope)
+        binding.showDebugInfoSwitch.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.isDebugInformationEnabled(isChecked)
         }
-    }
-
-    fun bindShowGridSwitch(stateFlow: MutableStateFlow<Boolean>) {
-        val switch = binding.showGridSwitch
-        switch.setOnCheckedChangeListener { _, isChecked ->
-            stateFlow.value = isChecked
-        }
-
-        post {
-            stateFlow
-                .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-                .onEach { value ->
-                    if (switch.isChecked == value) return@onEach
-                    switch.isChecked = value
-                }.launchIn(lifecycleOwner.lifecycleScope)
-        }
-    }
-
-    fun bindShowDebugInfoSwitch(stateFlow: MutableStateFlow<Boolean>) {
-        val switch = binding.showDebugInfoSwitch
-        switch.setOnCheckedChangeListener { _, isChecked ->
-            stateFlow.value = isChecked
-        }
-
-        post {
-            stateFlow
-                .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-                .onEach { value ->
-                    if (switch.isChecked == value) return@onEach
-                    switch.isChecked = value
-                }.launchIn(lifecycleOwner.lifecycleScope)
-        }
+        viewModel.isDebugInformationEnabled
+            .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { value ->
+                if (binding.showDebugInfoSwitch.isChecked == value) return@onEach
+                binding.showDebugInfoSwitch.isChecked = value
+            }.launchIn(lifecycleOwner.lifecycleScope)
     }
 
 }

@@ -75,7 +75,9 @@ class SimulationRuntimeControllerImpl(
         tasks.remove(id)
     }
 
-    override suspend fun isActive(id: Long): Boolean = tasks[id]?.let { id -> offRenderProcessor.isTaskActive(id) } ?: false
+    override suspend fun isActive(id: Long): Boolean {
+        return tasks[id]?.let { id -> offRenderProcessor.isTaskActive(id) } ?: false
+    }
 
     override suspend fun sync(simulations: List<Simulation>) {
         syncGrids(simulations, spatialGridManager.getAll())
