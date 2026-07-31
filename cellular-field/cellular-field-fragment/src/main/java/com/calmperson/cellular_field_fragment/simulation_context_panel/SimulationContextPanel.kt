@@ -139,6 +139,10 @@ class SimulationContextPanel @JvmOverloads constructor(
         return behavior.state != BottomSheetBehavior.STATE_HIDDEN
     }
 
+    fun resetScrollView() {
+        binding.scrollView.fullScroll(FOCUS_UP)
+    }
+
     private fun showDrawModePane() {
         TransitionManager.beginDelayedTransition(this, transitionSet)
         binding.drawModePane.visibility = VISIBLE

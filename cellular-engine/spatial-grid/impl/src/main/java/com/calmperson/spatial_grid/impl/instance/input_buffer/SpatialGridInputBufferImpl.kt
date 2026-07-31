@@ -3,7 +3,6 @@ package com.calmperson.spatial_grid.impl.instance.input_buffer
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.SpatialGridInputBuffer
 import com.calmperson.spatial_grid.api.tile.TileSize
-import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridImpl
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap
 
 internal class SpatialGridInputBufferImpl(
@@ -17,8 +16,8 @@ internal class SpatialGridInputBufferImpl(
         private const val INPUT_BUFFER_LOAD_FACTOR = 0.75f
     }
 
-    private val width = tileSize.size * widthInTiles
-    private val height = tileSize.size * heightInTiles
+    private val width: Int = tileSize.size * widthInTiles
+    private val height: Int = tileSize.size * heightInTiles
 
     private val tiles = Int2ObjectLinkedOpenHashMap<ByteArray>(capacity, INPUT_BUFFER_LOAD_FACTOR)
     private val isDirty = BooleanArray(widthInTiles * heightInTiles)
@@ -32,17 +31,40 @@ internal class SpatialGridInputBufferImpl(
         return tiles.get(tileIndex)
     }
 
-    fun apply(spatialGrid: SpatialGridImpl) {
-        for (tileX in 0 until widthInTiles) {
-            for (tileY in 0 until heightInTiles) {
-                val tileIndex = tileY * widthInTiles + tileX
-                val tile: ByteArray = tiles[tileIndex] ?: continue
+    fun apply(buffer: ByteArray) {
+        val expectedSize = width * height
 
-                val xOffset = tileX * tileSize.size
-                val yOffset = tileY * tileSize.size
-                spatialGrid.put(xOffset, yOffset, tile)
+        if (buffer.size != expectedSize) {
+            throw IllegalStateException("Buffer size (${buffer.size}) does not match the expected size ($expectedSize).")
+        }
+
+        val tileSize = tileSize.size
+        val emptyColor = CellStateColorTable.EMPTY_CELL_COLOR_ID.toByte()
+
+        for (tileY in 0 until heightInTiles) {
+            val bufferStartY = tileY * tileSize
+
+            for (tileX in 0 until widthInTiles) {
+                val tileIndex = tileY * widthInTiles + tileX
+                val tile = tiles[tileIndex] ?: continue
+
+                val bufferStartX = tileX * tileSize
+
+                for (row in 0 until tileSize) {
+                    val tileRowOffset = row * tileSize
+                    val bufferRowOffset = (bufferStartY + row) * width
+
+                    for (column in 0 until tileSize) {
+                        val color = tile[tileRowOffset + column]
+
+                        if (color != emptyColor) {
+                            buffer[bufferRowOffset + bufferStartX + column] = color
+                        }
+                    }
+                }
             }
         }
+
     }
 
     fun put(x: Int, y: Int, value: UByte) {

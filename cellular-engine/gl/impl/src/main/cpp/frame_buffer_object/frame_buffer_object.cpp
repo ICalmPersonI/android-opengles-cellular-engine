@@ -23,7 +23,16 @@ Java_com_calmperson_impl_gl_gl_1object_frame_1buffer_1object_FrameBufferObjectIm
         jlong texture_handle, jint index
 ) {
     auto texture = utils::reinterpret_handle<open_gl::Texture>(texture_handle);
-    utils::reinterpret_handle<open_gl::FrameBufferObject>(handle)->attachTexture(texture, static_cast<GLint>(index));
+    utils::reinterpret_handle<open_gl::FrameBufferObject>(handle)->attach_texture(texture, static_cast<GLint>(index));
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_gl_1object_frame_1buffer_1object_FrameBufferObjectImpl_detachTexture(
+        JNIEnv *env, jobject thiz,
+        jlong handle, jint index
+) {
+    utils::reinterpret_handle<open_gl::FrameBufferObject>(handle)->detach_texture(static_cast<GLint>(index));
 }
 
 extern "C"
@@ -33,21 +42,6 @@ Java_com_calmperson_impl_gl_gl_1object_frame_1buffer_1object_FrameBufferObjectIm
         jint number
 ) {
     utils::reinterpret_handle<open_gl::FrameBufferObject>(handle)->set_active_texture_attachments(static_cast<GLint>(number));
-}
-
-extern "C"
-JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_gl_1object_frame_1buffer_1object_FrameBufferObjectImpl_copy(
-        JNIEnv *env, jobject thiz, jlong handle,
-        jint src_x, jint src_y,
-        jint dst_x, jint dst_y,
-        jint width, jint height
-) {
-    utils::reinterpret_handle<open_gl::FrameBufferObject>(handle)->copy(
-       static_cast<GLint>(src_x),static_cast<GLint>(src_y),
-       static_cast<GLint>(dst_x),static_cast<GLint>(dst_y),
-       static_cast<GLint>(width),static_cast<GLint>(height)
-    );
 }
 
 extern "C"

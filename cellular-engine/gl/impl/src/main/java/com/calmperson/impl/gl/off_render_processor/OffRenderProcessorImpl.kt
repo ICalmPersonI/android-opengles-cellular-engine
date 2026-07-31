@@ -67,14 +67,26 @@ internal class OffRenderProcessorImpl(
         return@withContext isTaskActive[id] ?: false
     }
 
-    override suspend fun release(): Unit = withContext(offRenderGlContextScope.coroutineContext) {
-        // Mark all tasks as inactive
-        for (id in isTaskActive.keys) {
-            isTaskActive[id] = false
+    override suspend fun shutdownQueue(
+        queueId: Long,
+        onComplete: suspend () -> Unit
+    ): Unit = withContext(offRenderGlContextScope.coroutineContext) {
+        val queue = queues[queueId]
+
+        if (queue == null) {
+            onComplete.invoke()
+            return@withContext
         }
-        // Release all queues
-        for ((_, queue) in queues) {
-            queue.release()
+
+        queue.shutdown(onComplete)
+    }
+
+    override suspend fun release(): Unit = withContext(offRenderGlContextScope.coroutineContext) {
+        if (queues.isNotEmpty()) {
+            throw IllegalStateException(
+                "Cannot release while task queues are not shutdown. " +
+                    "Each queue must be shutdown by the code that created it using shutdown(queueId: Long)."
+            )
         }
 
         loopJob?.cancelAndJoin()
@@ -118,6 +130,7 @@ internal class OffRenderProcessorImpl(
 
                 val (_, queue) = iterator.next()
                 if (queue.isEmpty()) {
+                    queue.release()
                     iterator.remove()
                     continue
                 }

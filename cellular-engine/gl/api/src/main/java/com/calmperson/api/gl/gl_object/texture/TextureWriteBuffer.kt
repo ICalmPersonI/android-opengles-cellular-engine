@@ -98,12 +98,5 @@ interface TextureWriteBuffer : Bindable {
      * @see OffRenderGlContextScope
      */
     fun write()
-    /**
-     * This method must only be invoked within
-     * [OffRenderGlContextScope] or [OnRenderGlContextScope].
-     *
-     * @see OnRenderGlContextScope
-     * @see OffRenderGlContextScope
-     */
-    fun destroy()
+
 }

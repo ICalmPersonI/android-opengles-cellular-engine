@@ -119,11 +119,5 @@ interface Texture : Bindable {
      * @see [OffRenderProcessor]
      */
     fun write(xOffset: Int, yOffset: Int, width: Int, height: Int, arr: ByteArray)
-    /**
-     * This method must only be invoked within [OffRenderGlContextScope] or [OnRenderGlContextScope].
-     *
-     * @see OnRenderGlContextScope
-     * @see OffRenderGlContextScope
-     */
-    fun destroy()
+
 }

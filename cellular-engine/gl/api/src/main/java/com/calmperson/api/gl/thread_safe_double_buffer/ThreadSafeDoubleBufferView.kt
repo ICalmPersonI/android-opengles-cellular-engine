@@ -13,5 +13,4 @@ import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 interface ThreadSafeDoubleBufferView<out T> {
     suspend fun swap()
     fun getFrontBuffer(): T
-    fun release()
 }

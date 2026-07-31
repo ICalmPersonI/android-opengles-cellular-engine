@@ -144,6 +144,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                 val selectedSimulation = list.firstOrNull { sim -> sim.id == id }
                 if (selectedSimulation == null) {
                     viewModel.selectSimulation(null)
+                    binding.simulationContextPanel.resetScrollView()
                 } else {
                    updateSimulationContextPanel(selectedSimulation)
                 }
@@ -412,7 +413,6 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                 )
             )
             .setNeutralButton(R.string.cancel) { _, _ -> }
-            .setNegativeButton(R.string.discard) { _, _ -> }
             .setPositiveButton(R.string.reset) { _, _ ->
                 viewLifecycleOwner.lifecycle.coroutineScope.launch {
                     controller.reset(simulationId)
@@ -423,13 +423,9 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     private fun openDeleteSimulationDialog(simulationId: Long, simulationName: String) {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.delete_simulation_dialog_title)
-            .setMessage(resources.getString(
-                    R.string.delete_simulation_dialog_content,
-                    simulationName
-                ))
+            .setMessage(resources.getString(R.string.delete_simulation_dialog_content, simulationName))
             .setNeutralButton(R.string.cancel) { _, _ -> }
-            .setNegativeButton(R.string.discard) { _, _ -> }
-            .setPositiveButton(R.string.reset) { _, _ ->
+            .setPositiveButton(R.string.delete) { _, _ ->
                 viewLifecycleOwner.lifecycle.coroutineScope.launch {
                     viewModel.deleteSimulation(simulationId)
                 }

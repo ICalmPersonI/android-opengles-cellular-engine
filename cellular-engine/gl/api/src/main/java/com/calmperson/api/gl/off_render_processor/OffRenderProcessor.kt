@@ -4,7 +4,6 @@ import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import java.util.UUID
-
 /**
  * Off-render context processor. Public methods automatically switch into [OffRenderGlContextScope].
  *
@@ -68,10 +67,33 @@ interface OffRenderProcessor {
      */
     suspend fun isTaskActive(id: UUID): Boolean
 
+
     /**
-     * Releases GL resources and cancels all [OffRenderProcessorTask].
+     * Shuts down a task queue and waits until all pending tasks are completed.
      *
-     * @see [OffRenderProcessorTask]
+     * Repeating tasks will be stopped after the current queue position is reached.
+     * The last tick of a repeating task may either be executed or skipped depending
+     * on the current queue state.
+     *
+     * The [onComplete] callback is invoked when the queue becomes empty and no tasks
+     * from this queue are being executed anymore. At this point it is safe to release
+     * resources used exclusively by tasks from this queue.
+     *
+     * Resources used by tasks are not managed by the queue and must be released by
+     * the component that created or scheduled those tasks.
+     */
+    suspend fun shutdownQueue(queueId: Long, onComplete: suspend () -> Unit)
+
+    /**
+     * Releases internal execution mechanisms.
+     *
+     * This method does not release resources used by tasks executed in queues.
+     * Any resources created for task execution must be released by the component
+     * that created or scheduled those tasks.
+     *
+     * All task queues must be shutdown before calling this method.
+     * If any queue still exists and has not been shutdown, this method throws
+     * IllegalStateException.
      */
     suspend fun release()
 }

@@ -1,5 +1,7 @@
 package com.calmperson.spatial_grid.impl.instance.grid
 
+import com.calmperson.api.gl.gl_object.GlObject
+
 internal class SpatialGridDoubleBuffer(
     private var read: SpatialGridImpl,
     private var write: SpatialGridImpl
@@ -19,8 +21,5 @@ internal class SpatialGridDoubleBuffer(
         write = temp
     }
 
-    fun release() {
-        read.release()
-        write.release()
-    }
+    fun release(): Array<GlObject> = read.release() + write.release()
 }

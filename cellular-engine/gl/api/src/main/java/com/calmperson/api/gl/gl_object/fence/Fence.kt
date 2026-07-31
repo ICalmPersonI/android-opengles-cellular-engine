@@ -32,11 +32,5 @@ interface Fence : NonBindable {
      * @see OffRenderGlContextScope
      */
     fun isComplete(timeout: Long = 0L): Boolean
-    /**
-     * This method must only be invoked within [OffRenderGlContextScope] or [OnRenderGlContextScope].
-     *
-     * @see OnRenderGlContextScope
-     * @see OffRenderGlContextScope
-     */
-    fun destroy()
+
 }

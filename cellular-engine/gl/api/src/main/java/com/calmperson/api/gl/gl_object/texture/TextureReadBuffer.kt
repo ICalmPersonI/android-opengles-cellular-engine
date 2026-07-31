@@ -74,14 +74,6 @@ interface TextureReadBuffer : Bindable {
      */
     fun unmap()
     /**
-     * This method must only be invoked within
-     * [OffRenderGlContextScope] or [OnRenderGlContextScope].
-     *
-     * @see OnRenderGlContextScope
-     * @see OffRenderGlContextScope
-     */
-    fun read()
-    /**
      * Initiates the GPU read operation into the underlying PBO.
      * The buffer must be bound before calling this method.
      *
@@ -91,5 +83,6 @@ interface TextureReadBuffer : Bindable {
      * @see OnRenderGlContextScope
      * @see OffRenderGlContextScope
      */
-    fun destroy()
+    fun read()
+
 }

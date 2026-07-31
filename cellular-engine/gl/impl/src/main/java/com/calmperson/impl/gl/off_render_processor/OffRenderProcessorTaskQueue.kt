@@ -19,6 +19,9 @@ internal class OffRenderProcessorTaskQueue(
     private val deque = ArrayDeque<OffRenderProcessorTask>()
     private var current: OffRenderProcessorTask? = null
 
+    private var isShuttingDown = false
+    private var onShutdownComplete: (suspend () -> Unit)? = null
+
     /**
      * Push a [OffRenderProcessorTask] into the queue. [OffRenderProcessorRepeatableTask] tasks have lower priority and are added to the end of the queue.
      * @see [OffRenderProcessorTask]
@@ -26,9 +29,9 @@ internal class OffRenderProcessorTaskQueue(
      */
     fun push(task: OffRenderProcessorTask) {
         if (task is OffRenderProcessorRepeatableTask) {
-            deque.addLast(task)
+            pushLast(task)
         } else {
-            deque.addFirst(task)
+            pushFirst(task)
         }
     }
 
@@ -68,7 +71,7 @@ internal class OffRenderProcessorTaskQueue(
                     val isActive = isTaskActive[task.id] ?: false
                     // Do not requeue the task if it is inactive or removed from active tasks.
                     if (isActive) {
-                        deque.addLast(task)
+                        pushLast(task)
                         return
                     }
                 }
@@ -85,25 +88,30 @@ internal class OffRenderProcessorTaskQueue(
             }
         }
 
-
     }
 
-    /**
-     * Check if the queue is empty
-     */
     fun isEmpty(): Boolean {
         return current == null && deque.isEmpty()
     }
 
-    /**
-     * Release all [OffRenderProcessorTask]
-     * @see [OffRenderProcessorTask]
-     */
-    fun release() {
-        current = null
-        for (task in deque) {
-            task.release()
-        }
+    fun shutdown(onComplete: suspend () -> Unit) {
+        this.isShuttingDown = true
+        this.onShutdownComplete = onComplete
+    }
+
+    suspend fun release() {
+        if (!isEmpty()) throw IllegalStateException("Cannot release a non-empty queue")
+        onShutdownComplete?.invoke()
+    }
+
+    private fun pushLast(task: OffRenderProcessorRepeatableTask) {
+        if (isShuttingDown) return
+        deque.addLast(task)
+    }
+
+    private fun pushFirst(task: OffRenderProcessorTask) {
+        if (isShuttingDown) return
+        deque.addFirst(task)
     }
 
 }

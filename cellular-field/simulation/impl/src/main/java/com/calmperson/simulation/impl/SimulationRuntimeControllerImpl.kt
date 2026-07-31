@@ -242,7 +242,7 @@ class SimulationRuntimeControllerImpl(
     }
 
     override suspend fun applyInputBuffer(id: Long) {
-        spatialGridManager.applyInputBuffer(id)
+        spatialGridManager.applyInputBuffer(id).await()
     }
 
     override suspend fun requestSimulationFieldStats(id: Long): List<CellStateStats> {

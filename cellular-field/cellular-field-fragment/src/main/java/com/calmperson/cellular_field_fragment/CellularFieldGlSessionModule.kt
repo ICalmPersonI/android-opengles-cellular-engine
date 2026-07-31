@@ -2,6 +2,7 @@ package com.calmperson.cellular_field_fragment
 
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
+import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
@@ -51,12 +52,12 @@ class CellularFieldGlSessionModule(
         offRenderGlContext: OffRenderGlContext,
         onRenderGlContextScope: OnRenderGlContextScope,
         offRenderGlContextScope: OffRenderGlContextScope,
-        offRenderProcessor: OffRenderProcessor
-
+        offRenderProcessor: OffRenderProcessor,
+        deferredDeletionQueue: DeferredDeletionQueue
     ) {
         spatialGridManager = spatialGridManagerFactory.create(
             offRenderProcessor = offRenderProcessor,
-            offRenderGlContextScope = offRenderGlContextScope
+            deferredDeletionQueue = deferredDeletionQueue
         )
 
         spatialGridBoundsManager = spatialGridBoundsManagerFactory.create()
@@ -64,6 +65,7 @@ class CellularFieldGlSessionModule(
         _cellularFieldRenderer = cellularFieldRendererFactory.create(
             onRenderGlContext = onRenderGlContext,
             onRenderGlContextScope = onRenderGlContextScope,
+            deferredDeletionQueue = deferredDeletionQueue,
             spatialGridManager = spatialGridManager!!,
             spatialGridBoundsManager = spatialGridBoundsManager!!,
             tileSize = DEFAULT_TILE_SIZE
@@ -86,8 +88,20 @@ class CellularFieldGlSessionModule(
         onRenderGlContextScope: OnRenderGlContextScope,
         offRenderGlContextScope: OffRenderGlContextScope
     ) {
-        withContext(onRenderGlContextScope.coroutineContext) { _cellularFieldRenderer?.release() }
-        withContext(offRenderGlContextScope.coroutineContext) { spatialGridManager?.release() }
+        withContext(onRenderGlContextScope.coroutineContext) {
+            // Objects outside the GL module are responsible for managing ownership of their GL resources.
+            // During release, they must shut down all active queues in OffRenderProcessor and enqueue their GL objects
+            // into DeferredDeletionQueue. The queue will be flushed later by CellularFieldRenderer.
+
+            // This call is executed from onRenderGlContextScope because release() waits for OffRenderProcessor,
+            // which operates on offRenderGlContextScope, to complete its shutdown before returning.
+            spatialGridManager?.release()?.await()
+
+            // It is now safe to release CellularFieldRenderer because it performs the final DeferredDeletionQueue flush.
+            // At this point, the queue should contain all GL objects created outside of CellularFieldRenderer.
+            _cellularFieldRenderer?.release()
+        }
+
         spatialGridBoundsManager?.release()
 
         spatialGridManager = null

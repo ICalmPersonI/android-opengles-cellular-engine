@@ -7,7 +7,7 @@ import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
  * Contract for lazy initialization of GL objects.
  * Implementations create the underlying GL object on the first [bind] call.
  */
-interface Bindable {
+interface Bindable : GlObject {
 
     /**
      * Performs lazy initialization and binds the GL object.

@@ -11,4 +11,4 @@ import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
  * @see OnRenderGlContextScope
  * @see OffRenderGlContextScope
  */
-interface NonBindable
+interface NonBindable : GlObject

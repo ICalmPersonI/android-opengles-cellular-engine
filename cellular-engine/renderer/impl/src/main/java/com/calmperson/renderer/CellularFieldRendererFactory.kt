@@ -3,6 +3,7 @@ package com.calmperson.renderer
 import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
+import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.api.gl.gl_object.texture.Texture
@@ -27,6 +28,7 @@ object CellularFieldRendererFactory {
     fun create(
         onRenderGlContext: OnRenderGlContext,
         onRenderGlContextScope: OnRenderGlContextScope,
+        deferredDeletionQueue: DeferredDeletionQueue,
         glObjectFactory: GlObjectFactory,
         worldCamera: OrthographicCamera,
         debugCamera: OrthographicCamera,
@@ -39,6 +41,7 @@ object CellularFieldRendererFactory {
     ): CellularFieldRenderer = CellularFieldRendererImpl(
         onRenderGlContext = onRenderGlContext,
         onRenderGlContextScope = onRenderGlContextScope,
+        deferredDeletionQueue = deferredDeletionQueue,
         glObjectFactory = glObjectFactory,
         worldCamera = worldCamera,
         debugCamera = debugCamera,

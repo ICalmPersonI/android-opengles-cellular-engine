@@ -5,6 +5,7 @@ import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
+import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.layout.api.SpatialGridBoundsProvider
@@ -29,6 +30,7 @@ import kotlin.system.measureTimeMillis
 internal class CellularFieldRendererImpl(
     private val onRenderGlContext: OnRenderGlContext,
     private val onRenderGlContextScope: OnRenderGlContextScope,
+    private val deferredDeletionQueue: DeferredDeletionQueue,
     private val glObjectFactory: GlObjectFactory,
     private val worldCamera: OrthographicCamera,
     private val debugCamera: OrthographicCamera,
@@ -88,6 +90,8 @@ internal class CellularFieldRendererImpl(
 
                     worldCamera.update()
                     debugCamera.update()
+
+                    deferredDeletionQueue.flush()
                 }
 
                 yield()

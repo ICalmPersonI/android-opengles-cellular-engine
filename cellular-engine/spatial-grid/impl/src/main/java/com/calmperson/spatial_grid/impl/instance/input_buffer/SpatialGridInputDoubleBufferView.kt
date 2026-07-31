@@ -8,7 +8,7 @@ internal class SpatialGridInputDoubleBufferView(
     private val back: SpatialGridInputBufferImpl
 ) : ThreadSafeDoubleBuffer<SpatialGridInputBuffer, SpatialGridInputBufferImpl>(front, back) {
 
-    override fun release() {
+    fun release() {
         front.clear()
         back.clear()
     }

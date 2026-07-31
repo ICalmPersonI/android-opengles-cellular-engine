@@ -25,11 +25,12 @@ internal class RequestUint8BufferTask<T>(
         val read = spatialGridDoubleBuffer.getReadBuffer()
 
         read.bind()
-        read.attach(fbo)
+        read.attach(fbo, 0)
         spatialGridReadBuffer.bind()
         spatialGridReadBuffer.read()
 
         spatialGridReadBuffer.unbind()
+        fbo.detachTexture(0)
     }
 
     override suspend fun onEnd() {

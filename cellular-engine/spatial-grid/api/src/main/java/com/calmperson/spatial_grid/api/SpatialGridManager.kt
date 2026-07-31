@@ -2,6 +2,7 @@ package com.calmperson.spatial_grid.api
 
 import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.tile.TileSize
+import kotlinx.coroutines.CompletableDeferred
 import java.util.UUID
 
 interface SpatialGridManager : SpatialGridInstanceProvider {
@@ -27,11 +28,11 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
     suspend fun fillWith(id: Long, spatialGridContent: SpatialGridContent)
     suspend fun applyByteArray(id: Long, byteArray: ByteArray)
     suspend fun toByteArray(id: Long): ByteArray?
-    suspend fun applyInputBuffer(id: Long)
+    suspend fun applyInputBuffer(id: Long): CompletableDeferred<Unit>
     suspend fun applyDirtyInputBuffers()
     suspend fun putCells(
         id: Long, centerX: Int, centerY: Int,
         cellStateId: UByte, radius: Int
     ): Boolean
-    suspend fun release()
+    suspend fun release(): CompletableDeferred<Unit>
 }

@@ -66,6 +66,8 @@ internal class ComputeTask(
             }
         }
 
+        fbo.detachTexture(0)
+        fbo.detachTexture(1)
         fbo.setActiveTextureAttachments(1)
     }
 

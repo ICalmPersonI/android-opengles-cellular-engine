@@ -3,6 +3,8 @@ package com.calmperson.gl.session.impl
 import com.calmperson.api.gl.coroutine_scope.GlContextScopeFactory
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
+import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
+import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueueFactory
 import com.calmperson.api.gl.gl_object.context.GlContextFactory
 import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
@@ -12,15 +14,16 @@ import com.calmperson.gl.session.api.GlSession
 import com.calmperson.gl.session.api.GlSessionModule
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import java.lang.IllegalStateException
 
 class GlSessionImpl(
     private val glContextFactory: GlContextFactory,
     private val glContextScopeFactory: GlContextScopeFactory,
     private val offRenderProcessorFactory: OffRenderProcessorFactory,
+    private val deferredDeletionQueueFactory: DeferredDeletionQueueFactory,
     private val modules: List<GlSessionModule>
 ) : GlSession {
 
+    private var deferredDeletionQueue: DeferredDeletionQueue? = null
     private var onRenderGlContext: OnRenderGlContext? = null
     private var offRenderGlContext: OffRenderGlContext? = null
     private var onRenderGlContextScope: OnRenderGlContextScope? = null
@@ -41,6 +44,8 @@ class GlSessionImpl(
     }
 
     override fun onCreate() = runBlocking {
+        val _deferredDeletionQueue = deferredDeletionQueueFactory.create()
+
         val _onRenderGlContextScope = glContextScopeFactory.createOnRenderGlContextScope()
         val _offRenderGlContextScope = glContextScopeFactory.createOffRenderGlContextScope()
 
@@ -65,10 +70,12 @@ class GlSessionImpl(
                 _offRenderGlContext,
                 _onRenderGlContextScope,
                 _offRenderGlContextScope,
-                _offRenderProcessor
+                _offRenderProcessor,
+                _deferredDeletionQueue
             )
         }
 
+        deferredDeletionQueue = _deferredDeletionQueue
 
         onRenderGlContextScope = _onRenderGlContextScope
         offRenderGlContextScope = _offRenderGlContextScope
@@ -80,6 +87,8 @@ class GlSessionImpl(
     }
 
     override fun onDestroy() = runBlocking {
+        val _deferredDeletionQueue = deferredDeletionQueue ?: throw IllegalStateException()
+
         val _onRenderGlContextScope = onRenderGlContextScope ?: throw IllegalStateException()
         val _offRenderGlContextScope = offRenderGlContextScope ?: throw IllegalStateException()
 
@@ -88,7 +97,10 @@ class GlSessionImpl(
 
         val _offRenderProcessor = offRenderProcessor ?: throw IllegalStateException()
 
-        withContext(_offRenderGlContextScope.coroutineContext) { _offRenderProcessor.release() }
+        withContext(_offRenderGlContextScope.coroutineContext) {
+            _offRenderProcessor.release()
+            _deferredDeletionQueue.flush()
+        }
 
         for (module in modules) {
             module.destroy(_onRenderGlContextScope, _offRenderGlContextScope)
