@@ -3,9 +3,11 @@ package com.calmperson.gl.session.api
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
+import com.calmperson.api.gl.gl_object.context.GlContextStatus
 import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
+import kotlinx.coroutines.flow.MutableSharedFlow
 
 /**
  * A container controlled by [GlSession] during its lifecycle.
@@ -25,7 +27,8 @@ interface GlSessionModule {
         onRenderGlContextScope: OnRenderGlContextScope,
         offRenderGlContextScope: OffRenderGlContextScope,
         offRenderProcessor: OffRenderProcessor,
-        deferredDeletionQueue: DeferredDeletionQueue
+        deferredDeletionQueue: DeferredDeletionQueue,
+        contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>
     )
 
     /**

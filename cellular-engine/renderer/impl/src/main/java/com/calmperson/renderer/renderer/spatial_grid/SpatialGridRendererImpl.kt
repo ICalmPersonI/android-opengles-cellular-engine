@@ -1,6 +1,7 @@
 package com.calmperson.renderer.renderer.spatial_grid
 
 import com.calmperson.api.gl.camera.OrthographicCamera
+import com.calmperson.api.gl.gl_object.GlObject
 import com.calmperson.api.gl.gl_object.geomenty.UnitQuad
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.layout.api.SpatialGridBounds
@@ -48,9 +49,6 @@ internal class SpatialGridRendererImpl(
         unitQuad.draw()
     }
 
-    override fun release() {
-        shaderProgram.destroy()
-        unitQuad.destroy()
-    }
+    override fun release(): Array<GlObject> = arrayOf(unitQuad, shaderProgram)
 
 }

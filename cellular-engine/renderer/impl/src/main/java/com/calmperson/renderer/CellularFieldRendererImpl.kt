@@ -6,6 +6,7 @@ import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
+import com.calmperson.api.gl.gl_object.context.GlContextStatus
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.layout.api.SpatialGridBoundsProvider
@@ -21,6 +22,8 @@ import com.calmperson.spatial_grid.api.SpatialGridInstanceProvider
 import com.calmperson.spatial_grid.api.tile.TileSize
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
@@ -45,16 +48,17 @@ internal class CellularFieldRendererImpl(
     private val spatialGridInputBufferRenderer: SpatialGridInputBufferRenderer,
     private val textRenderer: TextRenderer,
 
-    private val tileSize: TileSize
+    private val tileSize: TileSize,
+
+    private val contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>
 ) : CellularFieldRenderer {
 
     private companion object {
-        private const val DEBUG_INFO_SCALE = 2f
+        private const val DEBUG_INFO_TEXT_SCALE = 2f
     }
 
     private val gl3: Gl3 = glObjectFactory.getGl3Object()
 
-    private var isRunning = false
     private var job: Job? = null
 
     private var frameTimeMs: Long = 0
@@ -65,8 +69,7 @@ internal class CellularFieldRendererImpl(
 
     override fun start() {
         job = onRenderGlContextScope.launch {
-            isRunning = true
-            while (isRunning) {
+            while (isActive) {
 
                 frameTimeMs = measureTimeMillis {
                     gl3.glClear()
@@ -88,6 +91,10 @@ internal class CellularFieldRendererImpl(
 
                     swapBuffers(visibleGrids)
 
+                    if (!onRenderGlContext.eglSwapBuffers()) {
+                        contextStatusSharedFlow.emit(GlContextStatus.Lost)
+                    }
+
                     worldCamera.update()
                     debugCamera.update()
 
@@ -99,22 +106,20 @@ internal class CellularFieldRendererImpl(
         }
     }
 
-    override suspend fun stop(): Unit = withContext(onRenderGlContextScope.coroutineContext) {
-        isRunning = false
+    override suspend fun stop() {
         job?.cancelAndJoin()
     }
 
-    override suspend fun release() = withContext(onRenderGlContextScope.coroutineContext) {
-        isRunning = false
+    override suspend fun release() {
         job?.cancelAndJoin()
 
         worldCamera.destroy()
         debugCamera.destroy()
 
-        spatialGridRenderer.release()
-        spatialGridFrameRenderer.release()
-        proceduralGridRenderer.release()
-        textRenderer.release()
+        deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OnRender, *spatialGridRenderer.release())
+        deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OnRender, *spatialGridFrameRenderer.release())
+        deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OnRender, *proceduralGridRenderer.release())
+        deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OnRender, *textRenderer.release())
 
         Logger.info { "Has been released." }
     }
@@ -202,11 +207,11 @@ internal class CellularFieldRendererImpl(
         val y = -TextBuilder.CHAR_HEIGHT.toFloat() - 40f
 
         textRenderer.bind()
-        textRenderer.draw("FPS: ${1000 / frameTimeMs.coerceIn(1, 1000)}", x, y, DEBUG_INFO_SCALE, debugCamera, color)
-        textRenderer.draw("Frame time: ${frameTimeMs}ms", x, y - 40f, DEBUG_INFO_SCALE, debugCamera, color)
-        textRenderer.draw("Zoom: " + worldCamera.getZoom(), x, y - 80f, DEBUG_INFO_SCALE, debugCamera, color)
-        textRenderer.draw("x: " + worldCamera.getPositionX(), x, y - 120f, DEBUG_INFO_SCALE, debugCamera, color)
-        textRenderer.draw("y: " + worldCamera.getPositionY(), x, y - 160f, DEBUG_INFO_SCALE, debugCamera, color)
+        textRenderer.draw("FPS: ${1000 / frameTimeMs.coerceIn(1, 1000)}", x, y, DEBUG_INFO_TEXT_SCALE, debugCamera, color)
+        textRenderer.draw("Frame time: ${frameTimeMs}ms", x, y - 40f, DEBUG_INFO_TEXT_SCALE, debugCamera, color)
+        textRenderer.draw("Zoom: " + worldCamera.getZoom(), x, y - 80f, DEBUG_INFO_TEXT_SCALE, debugCamera, color)
+        textRenderer.draw("x: " + worldCamera.getPositionX(), x, y - 120f, DEBUG_INFO_TEXT_SCALE, debugCamera, color)
+        textRenderer.draw("y: " + worldCamera.getPositionY(), x, y - 160f, DEBUG_INFO_TEXT_SCALE, debugCamera, color)
     }
 
     private suspend fun swapBuffers(visibleGrids: List<SpatialGridBounds>) {
@@ -216,7 +221,6 @@ internal class CellularFieldRendererImpl(
             spatialGridInstance.spatialGridDoubleBufferView.swap()
             spatialGridInstance.inputDoubleBufferView.swap()
         }
-        onRenderGlContext.eglSwapBuffers()
     }
 
 }

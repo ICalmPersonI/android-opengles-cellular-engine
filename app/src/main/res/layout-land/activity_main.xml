@@ -26,5 +26,4 @@
         app:itemTextAppearanceInactive="@style/Widget.App.Tab"
         app:menu="@menu/navigation_menu_items" />
 
-
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

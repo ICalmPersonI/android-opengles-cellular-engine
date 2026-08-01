@@ -267,10 +267,6 @@ class SimulationRuntimeControllerImpl(
         return spatialGridBoundsManager.get(id) ?: throw IllegalStateException("getBounds: No SpatialGrid found for id=$id")
     }
 
-    override fun getCellStateColorTable(id: Long): CellStateColorTable {
-        return spatialGridManager.get(id)?.cellStateColorTable ?: throw IllegalStateException("getCellStateColorTable: No SpatialGrid found for id=$id")
-    }
-
     override suspend fun saveState(id: Long) {
         val bounds = spatialGridBoundsManager.get(id)?.copy() ?: throw IllegalStateException("saveState: No SpatialGrid found for id=$id")
         val field = spatialGridManager.toByteArray(id) ?: throw IllegalStateException("saveState: No SpatialGrid found for id=$id")

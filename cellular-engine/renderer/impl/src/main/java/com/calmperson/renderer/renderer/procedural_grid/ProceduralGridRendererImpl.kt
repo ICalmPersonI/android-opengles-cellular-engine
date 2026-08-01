@@ -2,6 +2,7 @@ package com.calmperson.renderer.renderer.procedural_grid
 
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
+import com.calmperson.api.gl.gl_object.GlObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 
@@ -40,9 +41,6 @@ internal class ProceduralGridRendererImpl(
         fullScreenQuad.draw()
     }
 
-    override fun release() {
-        fullScreenQuad.destroy()
-        shaderProgram.destroy()
-    }
+    override fun release(): Array<GlObject> = arrayOf(fullScreenQuad, shaderProgram)
 
 }

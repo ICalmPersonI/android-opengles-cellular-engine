@@ -26,12 +26,12 @@ Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_detachSurfa
 }
 
 extern "C"
-JNIEXPORT void JNICALL
+JNIEXPORT jboolean JNICALL
 Java_com_calmperson_impl_gl_gl_1object_context_OnRenderGlContextImpl_eglSwapBuffers(
         JNIEnv *env, jobject thiz,
         jlong handle
 ) {
-    utils::reinterpret_handle<open_gl::OnRenderGlContext>(handle)->egl_swap_buffers();
+    return utils::reinterpret_handle<open_gl::OnRenderGlContext>(handle)->egl_swap_buffers() ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C"

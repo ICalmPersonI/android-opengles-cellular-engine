@@ -3,7 +3,6 @@ package com.calmperson.simulation.api
 import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.simulation.api.statistics.CellStateStats
 import com.calmperson.spatial_grid.api.SpatialGridInstance
-import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.tile.TileSize
 
 interface SimulationRuntimeController {
@@ -19,7 +18,6 @@ interface SimulationRuntimeController {
     suspend fun applyInputBuffer(id: Long)
     suspend fun requestSimulationFieldStats(id: Long): List<CellStateStats>
     suspend fun getBounds(id: Long): SpatialGridBounds
-    fun getCellStateColorTable(id: Long): CellStateColorTable
     suspend fun saveState(id: Long)
     suspend fun reset(id: Long)
 }

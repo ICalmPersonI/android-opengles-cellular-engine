@@ -1,5 +1,8 @@
 package com.calmperson.gl.session.api
 
+import com.calmperson.api.gl.gl_object.context.GlContextStatus
+import kotlinx.coroutines.flow.SharedFlow
+
 /**
  * Provides a GL session with managed resources for GL operations.
  *
@@ -13,6 +16,8 @@ package com.calmperson.gl.session.api
  * @see GlSessionModule
  */
 interface GlSession {
+
+    val contextStatus: SharedFlow<GlContextStatus>
 
     fun attachSurface(surface: Any)
     fun detachSurface()

@@ -9,12 +9,18 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.coroutineScope
+import androidx.lifecycle.flowWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
 import androidx.navigation.ui.setupWithNavController
+import com.calmperson.api.gl.gl_object.context.GlContextStatus
 import com.calmperson.gl.session.api.GlSession
 import com.google.android.material.navigation.NavigationBarView
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -48,11 +54,20 @@ class MainActivity : AppCompatActivity() {
 
             windowInsets
         }
+
+        glSession.contextStatus
+            .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
+            .onEach { status ->
+                if (status is GlContextStatus.Lost) {
+                    recreate()
+                }
+            }.launchIn(lifecycle.coroutineScope)
+
     }
 
     override fun onDestroy() {
-        glSession.onDestroy()
         super.onDestroy()
+        glSession.onDestroy()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

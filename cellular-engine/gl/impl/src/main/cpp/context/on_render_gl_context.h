@@ -2,7 +2,6 @@
 #define CELLULARAUTOMATON_ON_RENDER_GL_CONTEXT_H
 
 #include <EGL/egl.h>
-#include <GLES3/gl3.h>
 #include <stdexcept>
 #include <string>
 #include <android/log.h>
@@ -105,8 +104,14 @@ namespace open_gl {
             release_window();
         }
 
-        void egl_swap_buffers() {
-            if (!eglSwapBuffers(display, surface)) { eglGetError(); }
+        bool egl_swap_buffers() {
+            if (eglSwapBuffers(display, surface)) {
+                return true;
+            }
+
+            EGLint err = eglGetError();
+            __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"eglSwapBuffers failed! Error: 0x%04x", err);
+            return false;
         }
 
         [[nodiscard]] EGLDisplay get_display() {

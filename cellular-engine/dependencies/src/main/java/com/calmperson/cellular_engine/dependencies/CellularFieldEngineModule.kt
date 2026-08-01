@@ -6,6 +6,7 @@ import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueueFactory
 import com.calmperson.api.gl.gl_object.context.GlContextFactory
+import com.calmperson.api.gl.gl_object.context.GlContextStatus
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessorFactory
@@ -40,6 +41,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.MutableSharedFlow
 import javax.inject.Singleton
 
 @Module
@@ -105,7 +107,8 @@ class CellularFieldEngineModule {
             deferredDeletionQueue: DeferredDeletionQueue,
             spatialGridManager: SpatialGridManager,
             spatialGridBoundsManager: SpatialGridBoundsManager,
-            tileSize: TileSize
+            tileSize: TileSize,
+            contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>
         ): CellularFieldRenderer = CellularFieldRendererFactory.create(
             onRenderGlContext = onRenderGlContext,
             onRenderGlContextScope = onRenderGlContextScope,
@@ -116,7 +119,8 @@ class CellularFieldEngineModule {
             textBuilder = TextBuilderImpl,
             spatialGridInstanceProvider = spatialGridManager,
             spatialGridBoundsProvider = spatialGridBoundsManager,
-            tileSize = tileSize
+            tileSize = tileSize,
+            contextStatusSharedFlow = contextStatusSharedFlow
         )
 
     }

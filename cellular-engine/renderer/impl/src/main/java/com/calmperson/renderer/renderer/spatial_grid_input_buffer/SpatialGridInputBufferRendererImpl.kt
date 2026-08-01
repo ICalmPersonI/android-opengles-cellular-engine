@@ -1,6 +1,7 @@
 package com.calmperson.renderer.renderer.spatial_grid_input_buffer
 
 import com.calmperson.api.gl.camera.OrthographicCamera
+import com.calmperson.api.gl.gl_object.GlObject
 import com.calmperson.api.gl.gl_object.geomenty.UnitQuad
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.api.gl.gl_object.texture.Texture
@@ -64,9 +65,6 @@ internal class SpatialGridInputBufferRendererImpl(
         }
     }
 
-    override fun release() {
-        unitQuad.destroy()
-        shaderProgram.destroy()
-        texture.destroy()
-    }
+    override fun release(): Array<GlObject> = arrayOf(unitQuad, texture, shaderProgram)
+
 }

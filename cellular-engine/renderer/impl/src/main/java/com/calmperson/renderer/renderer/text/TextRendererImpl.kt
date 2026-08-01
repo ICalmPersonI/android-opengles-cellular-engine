@@ -2,6 +2,7 @@ package com.calmperson.renderer.renderer.text
 
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
+import com.calmperson.api.gl.gl_object.GlObject
 import com.calmperson.api.gl.gl_object.geomenty.UnitQuad
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.api.gl.gl_object.texture.Texture
@@ -49,9 +50,6 @@ internal class TextRendererImpl(
         unitQuad.draw()
     }
 
-    override fun release() {
-        unitQuad.destroy()
-        shaderProgram.destroy()
-    }
+    override fun release(): Array<GlObject> = arrayOf(unitQuad, shaderProgram)
 
 }

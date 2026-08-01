@@ -65,10 +65,10 @@ internal class SpatialGridManagerImpl(
     override suspend fun delete(id: Long) {
         val instance = storage.remove(id) ?: throw IllegalStateException()
         offRenderProcessor.shutdownQueue(id) {
-            deferredDeletionQueue.enqueue(*instance.spatialGridDoubleBufferView.release())
-            deferredDeletionQueue.enqueue(*instance.spatialGridDoubleBuffer.release())
-            deferredDeletionQueue.enqueue(instance.writeBuffer)
-            deferredDeletionQueue.enqueue(instance.readBuffer)
+            deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, *instance.spatialGridDoubleBufferView.release())
+            deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender,*instance.spatialGridDoubleBuffer.release())
+            deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender,instance.writeBuffer)
+            deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender,instance.readBuffer)
         }
     }
 
@@ -226,10 +226,10 @@ internal class SpatialGridManagerImpl(
         val counter = AtomicInteger(storage.keys.size)
         storage.entries.forEach { (id, instance) ->
             offRenderProcessor.shutdownQueue(id) {
-                deferredDeletionQueue.enqueue(*instance.spatialGridDoubleBufferView.release())
-                deferredDeletionQueue.enqueue(*instance.spatialGridDoubleBuffer.release())
-                deferredDeletionQueue.enqueue(instance.writeBuffer)
-                deferredDeletionQueue.enqueue(instance.readBuffer)
+                deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, *instance.spatialGridDoubleBufferView.release())
+                deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, *instance.spatialGridDoubleBuffer.release())
+                deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, instance.writeBuffer)
+                deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, instance.readBuffer)
 
                 if (counter.decrementAndGet() == 0) {
                     done.complete(Unit)

@@ -24,8 +24,8 @@ internal class OnRenderGlContextImpl : NativeObject(), OnRenderGlContext {
         detachSurface(getHandle())
     }
 
-    override fun eglSwapBuffers() {
-        eglSwapBuffers(getHandle())
+    override fun eglSwapBuffers(): Boolean {
+        return eglSwapBuffers(getHandle())
     }
 
     override fun destroy() {
@@ -37,7 +37,7 @@ internal class OnRenderGlContextImpl : NativeObject(), OnRenderGlContext {
     private external fun initializeContext(handle: Long)
     private external fun attachSurface(handle: Long, surface: Any)
     private external fun detachSurface(handle: Long)
-    private external fun eglSwapBuffers(handle: Long)
+    private external fun eglSwapBuffers(handle: Long): Boolean
     private external fun create(): Long
     private external fun destroy(handle: Long)
 }

@@ -174,7 +174,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             }
         )
 
-        val colors = controller.getCellStateColorTable(simulation.id)
+        val colors = simulation.cellStateColorTable
         contextPanel.drawModePane.cellStatePicker.update(colors)
         drawModePaneViewModel.setCellStatePickerValue(
             value = CellStatePickerValue(0, colors.get(0u))
@@ -260,9 +260,8 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     private fun setupDrawModePane() {
         val pane = binding.simulationContextPanel.drawModePane
         pane.cellStatePicker.setOnItemClickListener { cellState, _ ->
-            val simController = cellularFieldGlSessionModule.simulationRuntimeController
-            val simId = viewModel.selectedSimulation.value?.id ?: return@setOnItemClickListener
-            val colors = simController.getCellStateColorTable(simId).getColors()
+            val simulation = viewModel.selectedSimulation.value ?: return@setOnItemClickListener
+            val colors = simulation.cellStateColorTable.getColors()
             val color = colors[cellState]
             drawModePaneViewModel.setCellStatePickerValue(
                 value = CellStatePickerValue(cellState, color.argb())
@@ -360,9 +359,10 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
     private fun updateInspectorPaneChart(simId: Long) {
         val controller = cellularFieldGlSessionModule.simulationRuntimeController
+        val simulation = viewModel.selectedSimulation.value ?: return
 
         val def = viewLifecycleOwner.lifecycle.coroutineScope.async {
-            val colors = controller.getCellStateColorTable(simId).getColors()
+            val colors = simulation.cellStateColorTable.getColors()
             val result = controller.requestSimulationFieldStats(simId)
             result.map { stateStats ->
                 SimulationInspectorPaneBarChartData(

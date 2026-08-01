@@ -2,6 +2,7 @@ package com.calmperson.renderer.renderer.spatial_grid_frame
 
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
+import com.calmperson.api.gl.gl_object.GlObject
 import com.calmperson.api.gl.gl_object.geomenty.RectFrame
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.layout.api.SpatialGridBounds
@@ -45,9 +46,6 @@ internal class SpatialGridFrameRendererImpl(
         rectFrame.draw()
     }
 
-    override fun release() {
-        rectFrame.destroy()
-        shaderProgram.destroy()
-    }
+    override fun release(): Array<GlObject> = arrayOf(rectFrame, shaderProgram)
 
 }

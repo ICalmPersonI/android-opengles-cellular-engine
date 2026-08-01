@@ -4,6 +4,7 @@ import android.util.Log
 import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
+import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.gl_object.fence.Fence
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
@@ -20,6 +21,7 @@ import java.util.UUID
 internal class OffRenderProcessorImpl(
     private val offRenderGlContextScope: OffRenderGlContextScope,
     glObjectFactory: GlObjectFactory,
+    private val deferredDeletionQueue: DeferredDeletionQueue
 ) : OffRenderProcessor {
 
     private companion object {
@@ -81,7 +83,7 @@ internal class OffRenderProcessorImpl(
         queue.shutdown(onComplete)
     }
 
-    override suspend fun release(): Unit = withContext(offRenderGlContextScope.coroutineContext) {
+    override suspend fun release() {
         if (queues.isNotEmpty()) {
             throw IllegalStateException(
                 "Cannot release while task queues are not shutdown. " +
@@ -91,8 +93,8 @@ internal class OffRenderProcessorImpl(
 
         loopJob?.cancelAndJoin()
 
-        fullscreenQuad.destroy()
-        fbo.destroy()
+        deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, fullscreenQuad)
+        deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, fbo)
 
         Log.i(TAG, "Has been released.")
     }

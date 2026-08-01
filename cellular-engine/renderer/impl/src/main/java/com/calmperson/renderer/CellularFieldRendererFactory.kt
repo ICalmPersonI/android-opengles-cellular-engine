@@ -4,6 +4,7 @@ import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
+import com.calmperson.api.gl.gl_object.context.GlContextStatus
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.api.gl.gl_object.texture.Texture
@@ -18,6 +19,7 @@ import com.calmperson.renderer.renderer.spatial_grid_input_buffer.SpatialGridInp
 import com.calmperson.renderer.renderer.text.TextRendererImpl
 import com.calmperson.spatial_grid.api.SpatialGridInstanceProvider
 import com.calmperson.spatial_grid.api.tile.TileSize
+import kotlinx.coroutines.flow.MutableSharedFlow
 
 object CellularFieldRendererFactory {
 
@@ -37,7 +39,9 @@ object CellularFieldRendererFactory {
 
         spatialGridInstanceProvider: SpatialGridInstanceProvider,
         spatialGridBoundsProvider: SpatialGridBoundsProvider,
-        tileSize: TileSize
+        tileSize: TileSize,
+
+        contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>
     ): CellularFieldRenderer = CellularFieldRendererImpl(
         onRenderGlContext = onRenderGlContext,
         onRenderGlContextScope = onRenderGlContextScope,
@@ -101,7 +105,8 @@ object CellularFieldRendererFactory {
                 format = Texture.Format.GL_RED_INTEGER
             )
         ),
-        tileSize = tileSize
+        tileSize = tileSize,
+        contextStatusSharedFlow = contextStatusSharedFlow
     )
 
     private fun GlObjectFactory.loadShaderProgram(

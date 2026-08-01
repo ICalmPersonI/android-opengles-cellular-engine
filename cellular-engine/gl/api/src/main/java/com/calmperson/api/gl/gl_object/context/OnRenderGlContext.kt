@@ -44,9 +44,14 @@ interface OnRenderGlContext {
      *
      * This method must only be invoked within [OnRenderGlContextScope].
      *
+     * If the GL context is lost or any error occurs during the buffer swap operation,
+     * this method returns `false`.
+     *
+     * @return `true` if the buffers were successfully swapped, `false` otherwise.
+     *
      * @see OnRenderGlContextScope
      */
-    fun eglSwapBuffers()
+    fun eglSwapBuffers(): Boolean
 
     /**
      * Should be called after [OffRenderGlContext] destruction.
