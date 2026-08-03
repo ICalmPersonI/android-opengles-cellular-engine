@@ -27,10 +27,10 @@ interface OrthographicCamera {
      * Calculates the bounds of tiles currently visible in the camera viewport.
      *
      * @param tileSize tile size in world units
-     * @return tile bounds in the following order:
+     * @param buffer tile bounds in the following order:
      * `[minTileX, maxTileX, minTileY, maxTileY]`
      */
-    fun getVisibleTiles(tileSize: Int): IntArray
+    fun getVisibleTiles(tileSize: Int, buffer: IntArray)
     fun getViewportWidth(): Float
     fun getViewportHeight(): Float
     fun getPositionX(): Float

@@ -61,6 +61,7 @@ internal class CellularFieldRendererImpl(
 
     private val boundsBuffer = ObjectArrayList<SpatialGridBounds>()
     private val instancesBuffer = ObjectArrayList<SpatialGridInstance>()
+    private val visibleTilesBoundsBuffer = intArrayOf(0, 0, 0, 0)
 
     override fun start() = onRenderGlContextScope.startMainLoop {
         val startTime = System.currentTimeMillis()
@@ -70,18 +71,14 @@ internal class CellularFieldRendererImpl(
         boundsBuffer.clear()
         instancesBuffer.clear()
 
-        val visibleTilesBounds = worldCamera.getVisibleTiles(tileSize.size)
-        spatialGridBoundsProvider.get(
-            minX = visibleTilesBounds[0],
-            maxX = visibleTilesBounds[1],
-            minY = visibleTilesBounds[2],
-            maxY = visibleTilesBounds[3],
-            buffer = boundsBuffer
-        )
+        worldCamera.getVisibleTiles(tileSize.size, visibleTilesBoundsBuffer)
+        val (minX, maxX, minY, maxY) = visibleTilesBoundsBuffer
+        spatialGridBoundsProvider.get(minX, minY, maxX, maxY, boundsBuffer)
+
         getSpatialGridInstances()
 
         drawSpatialGrids()
-        drawSpatialGridInputBuffers(visibleTilesBounds)
+        drawSpatialGridInputBuffers(visibleTilesBoundsBuffer)
         if (isSpatialGridFramesEnabled) {
             drawSpatialGridFrames(Color.WHITE)
         }
@@ -250,16 +247,59 @@ internal class CellularFieldRendererImpl(
         }
     }
 
+    private val debugText = StringBuilder()
+
     private fun drawDebugInfo(color: Color) {
         val x = 10f
         val y = -TextBuilder.CHAR_HEIGHT.toFloat() - 40f
 
         textRenderer.bind()
-        textRenderer.draw("FPS: ${1000 / frameTimeMs.coerceIn(1, 1000)}", x, y, DEBUG_INFO_TEXT_SCALE, debugCamera, color)
-        textRenderer.draw("Frame time: ${frameTimeMs}ms", x, y - 40f, DEBUG_INFO_TEXT_SCALE, debugCamera, color)
-        textRenderer.draw("Zoom: " + worldCamera.getZoom(), x, y - 80f, DEBUG_INFO_TEXT_SCALE, debugCamera, color)
-        textRenderer.draw("x: " + worldCamera.getPositionX(), x, y - 120f, DEBUG_INFO_TEXT_SCALE, debugCamera, color)
-        textRenderer.draw("y: " + worldCamera.getPositionY(), x, y - 160f, DEBUG_INFO_TEXT_SCALE, debugCamera, color)
+
+        debugText.setLength(0)
+        textRenderer.draw(
+            debugText
+                .append("FPS: ")
+                .append(1000 / frameTimeMs.coerceIn(1, 1000))
+                .toString(),
+            x, y, DEBUG_INFO_TEXT_SCALE, debugCamera, color
+        )
+
+        debugText.setLength(0)
+        textRenderer.draw(
+            debugText
+                .append("Frame time: ")
+                .append(frameTimeMs)
+                .append("ms")
+                .toString(),
+            x, y - 40f, DEBUG_INFO_TEXT_SCALE, debugCamera, color
+        )
+
+        debugText.setLength(0)
+        textRenderer.draw(
+            debugText
+                .append("Zoom: ")
+                .append(worldCamera.getZoom())
+                .toString(),
+            x, y - 80f, DEBUG_INFO_TEXT_SCALE, debugCamera, color
+        )
+
+        debugText.setLength(0)
+        textRenderer.draw(
+            debugText
+                .append("x: ")
+                .append(worldCamera.getPositionX())
+                .toString(),
+            x, y - 120f, DEBUG_INFO_TEXT_SCALE, debugCamera, color
+        )
+
+        debugText.setLength(0)
+        textRenderer.draw(
+            debugText
+                .append("y: ")
+                .append(worldCamera.getPositionY())
+                .toString(),
+            x, y - 160f, DEBUG_INFO_TEXT_SCALE, debugCamera, color
+        )
     }
 
     private fun swapBuffers() {

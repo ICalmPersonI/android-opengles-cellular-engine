@@ -124,6 +124,8 @@ internal class SpatialGridBoundsManagerImpl(
         return retrieved.map { id -> cache.get(id) as SpatialGridBounds }
     }
 
+
+
     override fun get(
         minX: Int, minY: Int, maxX: Int, maxY: Int,
         buffer: ObjectArrayList<SpatialGridBounds>

@@ -115,6 +115,13 @@ class Color {
 
     }
 
+    fun set(r: Float, g: Float, b: Float, a: Float) {
+        this._r = r
+        this._g = g
+        this._b = b
+        this._a = a
+    }
+
     /**
      * Packs the color components into a single 32-bit integer.
      * Each channel (r, g, b, a) is assumed to be in the 0.0–1.0 range,

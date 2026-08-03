@@ -58,17 +58,34 @@ Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_move(
 }
 
 extern "C"
-JNIEXPORT jintArray JNICALL
+JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getVisibleTiles(
-        JNIEnv *env, jobject thiz, jlong handle, jint tile_size
+        JNIEnv *env, jobject thiz, jlong handle, jint tile_size, jintArray jbuffer
 ) {
     auto* obj = utils::reinterpret_handle<open_gl::OrthographicCamera>(handle);
     auto bounds = obj->get_visible_tiles(static_cast<int32_t>(tile_size));
-    jint data[] = {bounds[0], bounds[1], bounds[2], bounds[3]};
 
-    jintArray arr = env->NewIntArray(4);
-    env->SetIntArrayRegion(arr, 0, 4, data);
-    return arr;
+    jsize jbuffer_len = env->GetArrayLength(jbuffer);
+    if (jbuffer_len != bounds.size()) {
+        __android_log_print(
+                ANDROID_LOG_ERROR,nullptr,
+                "%s:%d Buffer size mismatch. Expected %zu elements, got %d.",
+                __FILE__, __LINE__
+        );
+        abort();
+    }
+
+    jint *buffer = env->GetIntArrayElements(jbuffer, nullptr);
+
+    if (buffer == nullptr) {
+        return;
+    }
+
+    for (jsize i = 0; i < jbuffer_len; i++) {
+        buffer[i] = static_cast<jint>(bounds[i]);
+    }
+
+    env->ReleaseIntArrayElements(jbuffer, buffer, 0);
 }
 
 extern "C"

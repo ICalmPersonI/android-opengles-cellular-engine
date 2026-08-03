@@ -44,8 +44,8 @@ internal class OrthographicCameraImpl : NativeObject, OrthographicCamera {
         move(getHandle(), deltaX, deltaY)
     }
 
-    override fun getVisibleTiles(tileSize: Int): IntArray {
-        return getVisibleTiles(getHandle(), tileSize)
+    override fun getVisibleTiles(tileSize: Int, buffer: IntArray) {
+        return getVisibleTiles(getHandle(), tileSize, buffer)
     }
 
     override fun getViewportWidth(): Float {
@@ -91,7 +91,7 @@ internal class OrthographicCameraImpl : NativeObject, OrthographicCamera {
     private external fun setPosition(handle: Long, x: Float, y: Float)
     private external fun zoom(handle: Long, scaleFactor: Float)
     private external fun move(handle: Long, deltaX: Float, deltaY: Float)
-    private external fun getVisibleTiles(handle: Long, tileSize: Int): IntArray
+    private external fun getVisibleTiles(handle: Long, tileSize: Int, buffer: IntArray)
     private external fun getViewportWidth(handle: Long): Float
     private external fun getViewportHeight(handle: Long): Float
     private external fun getPositionX(handle: Long): Float
