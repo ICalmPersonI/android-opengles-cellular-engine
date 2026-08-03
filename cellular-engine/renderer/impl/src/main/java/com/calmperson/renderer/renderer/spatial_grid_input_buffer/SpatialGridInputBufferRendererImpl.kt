@@ -9,6 +9,8 @@ import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.renderer.lookup_color_texture.LookupColorTexture
 import com.calmperson.spatial_grid.api.SpatialGridInputBuffer
 import com.calmperson.spatial_grid.api.tile.TileSize
+import kotlin.math.max
+import kotlin.math.min
 
 internal class SpatialGridInputBufferRendererImpl(
     private val texture: Texture,
@@ -38,10 +40,10 @@ internal class SpatialGridInputBufferRendererImpl(
         unitQuad.bind()
         shaderProgram.bind()
 
-        val minTileX  = Integer.max(visibleTilesBounds[0] - bounds.minX, 0)
-        val maxTileX  = Integer.min(visibleTilesBounds[1] - bounds.minX, bounds.width - 1)
-        val minTileY  = Integer.max(visibleTilesBounds[2] - bounds.minY, 0)
-        val maxTileY  = Integer.min(visibleTilesBounds[3] - bounds.minY, bounds.height - 1)
+        val minTileX = max(visibleTilesBounds[0] - bounds.minX, 0)
+        val maxTileX = min(visibleTilesBounds[1] - bounds.minX, bounds.width - 1)
+        val minTileY = max(visibleTilesBounds[2] - bounds.minY, 0)
+        val maxTileY = min(visibleTilesBounds[3] - bounds.minY, bounds.height - 1)
 
         lookupColorTexture.bind(COLOR_LUT_TEXTURE_BIND_INDEX)
         texture.bind(COLOR_INDICES_TEXTURE_BIND_INDEX)
@@ -50,19 +52,28 @@ internal class SpatialGridInputBufferRendererImpl(
         shaderProgram.setUniform1i(U_COLOR_INDICES_TEXTURE, COLOR_INDICES_TEXTURE_BIND_INDEX)
         shaderProgram.setUniform1i(U_COLOR_LUT_TEXTURE, COLOR_LUT_TEXTURE_BIND_INDEX)
 
-        for (tileX in minTileX..maxTileX) {
-            for (tileY in minTileY..maxTileY) {
-                val tile = inputBuffer.getTile(tileX, tileY) ?: continue
+        var tileX = minTileX
+        while (tileX <= maxTileX) {
 
-                texture.write(0, 0, tileSize.size, tileSize.size, tile)
+            var tileY = minTileY
+            while (tileY <= maxTileY) {
+                val tile = inputBuffer.getTile(tileX, tileY)
 
-                val xOffset = (bounds.minX + tileX) * tileSize.size
-                val yOffset = (bounds.minY + tileY) * tileSize.size
-                shaderProgram.setUniform2f(U_OFFSET, xOffset.toFloat(), yOffset.toFloat())
-                shaderProgram.setUniform2f(U_SIZE, tileSize.size.toFloat(), tileSize.size.toFloat())
-                unitQuad.draw()
+                if (tile != null) {
+                    texture.write(0, 0, tileSize.size, tileSize.size, tile)
+
+                    val xOffset = (bounds.minX + tileX) * tileSize.size
+                    val yOffset = (bounds.minY + tileY) * tileSize.size
+                    shaderProgram.setUniform2f(U_OFFSET, xOffset.toFloat(), yOffset.toFloat())
+                    shaderProgram.setUniform2f(U_SIZE, tileSize.size.toFloat(), tileSize.size.toFloat())
+                    unitQuad.draw()
+                }
+                tileY++
             }
+            tileX++
+
         }
+
     }
 
     override fun release(): Array<GlObject> = arrayOf(unitQuad, texture, shaderProgram)

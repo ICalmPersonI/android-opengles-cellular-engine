@@ -12,7 +12,6 @@ interface SimulationRuntimeController {
     suspend fun isActive(id: Long): Boolean
     suspend fun sync(simulations: List<Simulation>)
     suspend fun move(id: Long, x: Int, y: Int)
-    suspend fun isExist(id: Long): Boolean
     suspend fun getAt(x: Int, y: Int): SpatialGridInstance?
     suspend fun putCells(x: Int, y: Int, cellStateId: UByte, radius: Int)
     suspend fun applyInputBuffer(id: Long)

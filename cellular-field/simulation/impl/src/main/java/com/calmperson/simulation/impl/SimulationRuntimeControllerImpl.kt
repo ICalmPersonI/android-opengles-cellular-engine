@@ -94,7 +94,9 @@ class SimulationRuntimeControllerImpl(
             if (grid.id in expectedIds) continue
 
             spatialGridManager.delete(grid.id)
-            simulationStateStorage.deleteSpatialGridState(grid.id)
+            withContext(Dispatchers.IO) {
+                simulationStateStorage.deleteSpatialGridState(grid.id)
+            }
         }
 
         for (simulation in expected) {
@@ -141,7 +143,9 @@ class SimulationRuntimeControllerImpl(
             if (bounds.id in expectedIds) continue
 
             spatialGridBoundsManager.delete(bounds.id)
-            simulationStateStorage.deleteSpatialGridBoundsState(bounds.id)
+            withContext(Dispatchers.IO) {
+                simulationStateStorage.deleteSpatialGridBoundsState(bounds.id)
+            }
         }
 
         for (simulation in expected) {
@@ -180,8 +184,10 @@ class SimulationRuntimeControllerImpl(
         for (statistics in actual) {
             if (statistics.id in expectedIds) continue
 
-            spatialGridBoundsManager.delete(statistics.id)
-            simulationStateStorage.deleteSimulationStatisticsState(statistics.id)
+            simulationStatisticsManager.remove(statistics.id)
+            withContext(Dispatchers.IO) {
+                simulationStateStorage.deleteSimulationStatisticsState(statistics.id)
+            }
         }
 
         for (simulation in expected) {
@@ -209,10 +215,6 @@ class SimulationRuntimeControllerImpl(
         spatialGridBoundsManager.move(id, tileX, tileY)
     }
 
-    override suspend fun isExist(id: Long): Boolean {
-        return spatialGridManager.get(id) != null && spatialGridBoundsManager.get(id) != null
-    }
-
     override suspend fun getAt(x: Int, y: Int): SpatialGridInstance? {
         val tileX: Int = x shr tileSize.log2
         val tileY: Int = y shr tileSize.log2
@@ -220,7 +222,7 @@ class SimulationRuntimeControllerImpl(
         return spatialGridBoundsManager.get(tileX, tileY)?.let { bounds ->
             spatialGridManager.get(bounds.id)
         } ?: run {
-            Log.e(TAG, "getAt: No SpatialGrid found at (x=$x, y=$y)"); null
+            Log.w(TAG, "getAt: No SpatialGrid found at (x=$x, y=$y)"); null
         }
     }
 
@@ -246,7 +248,7 @@ class SimulationRuntimeControllerImpl(
     }
 
     override suspend fun requestSimulationFieldStats(id: Long): List<CellStateStats> {
-        val arr = spatialGridManager.toByteArray(id) ?: throw IllegalStateException("requestSimulationFieldStats: No SpatialGrid found for id=$id")
+        val arr = spatialGridManager.toByteArray(id)
 
         val count = IntArray(CellStateColorTable.STATES_NUMBER)
         for (cellStateId in arr) {
@@ -264,13 +266,13 @@ class SimulationRuntimeControllerImpl(
     }
 
     override suspend fun getBounds(id: Long): SpatialGridBounds {
-        return spatialGridBoundsManager.get(id) ?: throw IllegalStateException("getBounds: No SpatialGrid found for id=$id")
+        return spatialGridBoundsManager.get(id)
     }
 
     override suspend fun saveState(id: Long) {
-        val bounds = spatialGridBoundsManager.get(id)?.copy() ?: throw IllegalStateException("saveState: No SpatialGrid found for id=$id")
-        val field = spatialGridManager.toByteArray(id) ?: throw IllegalStateException("saveState: No SpatialGrid found for id=$id")
-        val statistics = simulationStatisticsManager.get(id) ?: throw IllegalStateException("saveState: No SimulationStatistics found for id=$id")
+        val bounds = spatialGridBoundsManager.get(id).copy()
+        val field = spatialGridManager.toByteArray(id)
+        val statistics = simulationStatisticsManager.get(id)
 
         val spatialGridState = SpatialGridStateImpl(
             id = id,

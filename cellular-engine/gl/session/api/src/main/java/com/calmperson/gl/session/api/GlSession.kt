@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.SharedFlow
 interface GlSession {
 
     val contextStatus: SharedFlow<GlContextStatus>
+    val maxAvailableTextureSize: Int
 
     fun attachSurface(surface: Any)
     fun detachSurface()
@@ -43,6 +44,6 @@ interface GlSession {
      */
     fun onDestroy()
 
-    suspend fun scaleOffRenderProcessorFrequency(factorFactor: Float)
+    fun scaleOffRenderProcessorFrequency(factorFactor: Float)
 
 }

@@ -19,7 +19,7 @@ interface SimulationStatisticsManager {
      * Returns the current [SimulationStatistics] for the given ID,
      * or `null` if none exists.
      */
-    suspend fun get(id: Long): SimulationStatistics?
+    suspend fun get(id: Long): SimulationStatistics
 
     /**
      * Returns a [Flow] that emits the current [SimulationStatistics]

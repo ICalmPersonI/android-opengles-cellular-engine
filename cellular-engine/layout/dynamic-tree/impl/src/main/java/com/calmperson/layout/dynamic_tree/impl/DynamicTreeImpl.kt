@@ -1,7 +1,7 @@
 package com.calmperson.layout.dynamic_tree.impl
 
 import com.calmperson.layout.dynamic_tree.api.DynamicTree
-import java.util.concurrent.ConcurrentHashMap
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap
 
 internal class DynamicTreeImpl : DynamicTree {
 
@@ -12,7 +12,7 @@ internal class DynamicTreeImpl : DynamicTree {
     }
 
     private var handle: Long
-    private val proxyIdMap = ConcurrentHashMap<Long, Int>()
+    private val proxyIdMap = Long2IntOpenHashMap()
 
     constructor() {
         this.handle = create()
@@ -26,36 +26,36 @@ internal class DynamicTreeImpl : DynamicTree {
         return handle
     }
 
-    override suspend fun insert(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int) {
+    override fun insert(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int) {
         assertUseAfterFree()
         val proxyId = insert(handle, id, minX, minY, maxX, maxY)
-        proxyIdMap[id] = proxyId
+        proxyIdMap.put(id, proxyId)
     }
 
-    override suspend fun remove(id: Long) {
+    override fun remove(id: Long) {
         assertUseAfterFree()
-        proxyIdMap.remove(id)?.let { proxyId ->
-            remove(handle, proxyId)
-        }
+        if (!proxyIdMap.containsKey(id)) return
+        val proxyId = proxyIdMap.remove(id)
+        remove(handle, proxyId)
     }
 
-    override suspend fun move(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int) {
+    override fun move(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int) {
         assertUseAfterFree()
-        proxyIdMap[id]?.let { proxyId ->
-            move(handle, proxyId, minX, minY, maxX, maxY)
-        }
+        if (!proxyIdMap.containsKey(id)) return
+        val proxyId = proxyIdMap.get(id)
+        move(handle, proxyId, minX, minY, maxX, maxY)
     }
 
-    override suspend fun get(minX: Int, minY: Int, maxX: Int, maxY: Int): LongArray {
+    override fun get(minX: Int, minY: Int, maxX: Int, maxY: Int): LongArray {
         assertUseAfterFree()
         return get(handle, minX, minY, maxX, maxY)
     }
 
-    override suspend fun hasCollisionInRegion(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int): Boolean {
+    override fun hasCollisionInRegion(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int): Boolean {
         assertUseAfterFree()
-        return proxyIdMap[id]?.let { proxyId ->
-            hasCollisionInRegion(handle, proxyId, minX, minY, maxX, maxY)
-        } ?: false
+        if (!proxyIdMap.containsKey(id)) return false
+        val proxyId = proxyIdMap.get(id)
+        return hasCollisionInRegion(handle, proxyId, minX, minY, maxX, maxY)
     }
 
     override fun destroy() {

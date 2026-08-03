@@ -2,7 +2,6 @@ package com.calmperson.cellular_field_fragment
 
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
-import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.gl_object.context.GlContextStatus
 import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
@@ -54,12 +53,11 @@ class CellularFieldGlSessionModule(
         onRenderGlContextScope: OnRenderGlContextScope,
         offRenderGlContextScope: OffRenderGlContextScope,
         offRenderProcessor: OffRenderProcessor,
-        deferredDeletionQueue: DeferredDeletionQueue,
         contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>
     ) {
         spatialGridManager = spatialGridManagerFactory.create(
             offRenderProcessor = offRenderProcessor,
-            deferredDeletionQueue = deferredDeletionQueue
+            deferredDeletionQueue = onRenderGlContextScope.deferredDeletionQueue
         )
 
         spatialGridBoundsManager = spatialGridBoundsManagerFactory.create()
@@ -67,7 +65,6 @@ class CellularFieldGlSessionModule(
         _cellularFieldRenderer = cellularFieldRendererFactory.create(
             onRenderGlContext = onRenderGlContext,
             onRenderGlContextScope = onRenderGlContextScope,
-            deferredDeletionQueue = deferredDeletionQueue,
             spatialGridManager = spatialGridManager!!,
             spatialGridBoundsManager = spatialGridBoundsManager!!,
             tileSize = DEFAULT_TILE_SIZE,

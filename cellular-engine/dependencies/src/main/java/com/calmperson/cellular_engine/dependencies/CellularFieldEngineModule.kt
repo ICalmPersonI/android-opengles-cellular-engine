@@ -1,15 +1,11 @@
 package com.calmperson.cellular_engine.dependencies
 
 
-import com.calmperson.api.gl.coroutine_scope.GlContextScopeFactory
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
-import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueueFactory
-import com.calmperson.api.gl.gl_object.context.GlContextFactory
 import com.calmperson.api.gl.gl_object.context.GlContextStatus
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
-import com.calmperson.api.gl.off_render_processor.OffRenderProcessorFactory
 import com.calmperson.cellular_engine.rule.api.RuleAssembler
 import com.calmperson.cellular_engine.rule.api.RuleBuilderFactory
 import com.calmperson.cellular_engine.rule.api.RuleSerializer
@@ -21,7 +17,6 @@ import com.calmperson.gl.session.api.GlSessionModule
 import com.calmperson.gl.session.impl.GlSessionImpl
 import com.calmperson.impl.gl.camera.OrthographicCameraFactory
 import com.calmperson.impl.gl.coroutine_score.GlContextScopeFactoryImpl
-import com.calmperson.impl.gl.deferred_deletion_queue.DeferredDeletionQueueFactoryImpl
 import com.calmperson.impl.gl.gl_object.context.GlContextFactoryImpl
 import com.calmperson.impl.gl.gl_object.factory.GlObjectFactoryImpl
 import com.calmperson.impl.gl.off_render_processor.OffRenderProcessorFactoryImpl
@@ -53,46 +48,24 @@ class CellularFieldEngineModule {
     fun provideCellStateColorTableFactory(): CellStateColorTableFactory = CellStateColorTableFactoryImpl
 
     @Provides
+    fun provideRuleAssembler(): RuleAssembler = RuleAssemblerFactory.create()
+    @Provides
     @Singleton
     fun provideRuleSerializer(): RuleSerializer = RuleSerializerFactory.create()
     @Provides
-    fun provideRuleAssembler(): RuleAssembler = RuleAssemblerFactory.create()
-
-    @Provides
     @Singleton
     fun provideRuleBuilderFactory(): RuleBuilderFactory = RuleBuilderFactoryImpl
-
-
-    @Provides
-    @Singleton
-    fun provideGlContextFactory(): GlContextFactory = GlContextFactoryImpl
-
-    @Provides
-    @Singleton
-    fun provideGlContextScopeFactory(): GlContextScopeFactory = GlContextScopeFactoryImpl
-
-    @Provides
-    @Singleton
-    fun provideOffRenderProcessorFactory(): OffRenderProcessorFactory = OffRenderProcessorFactoryImpl
-
-    @Provides
-    @Singleton
-    fun provideDeferredDeletionQueueFactory(): DeferredDeletionQueueFactory = DeferredDeletionQueueFactoryImpl
 
     @Provides
     @Singleton
     fun provideGlSessionCreator(): GlSessionCreator = object : GlSessionCreator {
         override fun create(
-            glContextFactory: GlContextFactory,
-            glContextScopeFactory: GlContextScopeFactory,
-            offRenderProcessorFactory: OffRenderProcessorFactory,
-            deferredDeletionQueueFactory: DeferredDeletionQueueFactory,
             modules: List<GlSessionModule>
         ): GlSession = GlSessionImpl(
-            glContextFactory = glContextFactory,
-            glContextScopeFactory = glContextScopeFactory,
-            offRenderProcessorFactory = offRenderProcessorFactory,
-            deferredDeletionQueueFactory = deferredDeletionQueueFactory,
+            glContextFactory = GlContextFactoryImpl,
+            glContextScopeFactory = GlContextScopeFactoryImpl,
+            offRenderProcessorFactory = OffRenderProcessorFactoryImpl,
+            glObjectFactory = GlObjectFactoryImpl,
             modules = modules
         )
     }
@@ -104,7 +77,6 @@ class CellularFieldEngineModule {
         override fun create(
             onRenderGlContext: OnRenderGlContext,
             onRenderGlContextScope: OnRenderGlContextScope,
-            deferredDeletionQueue: DeferredDeletionQueue,
             spatialGridManager: SpatialGridManager,
             spatialGridBoundsManager: SpatialGridBoundsManager,
             tileSize: TileSize,
@@ -112,7 +84,6 @@ class CellularFieldEngineModule {
         ): CellularFieldRenderer = CellularFieldRendererFactory.create(
             onRenderGlContext = onRenderGlContext,
             onRenderGlContextScope = onRenderGlContextScope,
-            deferredDeletionQueue = deferredDeletionQueue,
             glObjectFactory = GlObjectFactoryImpl,
             worldCamera = OrthographicCameraFactory.create(),
             debugCamera = OrthographicCameraFactory.create(),

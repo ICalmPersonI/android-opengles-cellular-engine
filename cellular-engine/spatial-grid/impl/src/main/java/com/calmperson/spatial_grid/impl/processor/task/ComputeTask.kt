@@ -17,14 +17,14 @@ internal class ComputeTask(
 
     private val spatialGridDoubleBufferView: SpatialGridDoubleBufferView,
     private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
-    private val afterEnd: suspend (Int) -> Unit
+    private val afterEnd: (Int) -> Unit
 ) : OffRenderProcessorTask(id) {
 
     private companion object {
         private const val U_VALUES = "u_values"
     }
 
-    override suspend fun begin(
+    override fun begin(
         fbo: FrameBufferObject,
         fullscreenQuad: FullscreenQuad,
         gl3: Gl3
@@ -71,7 +71,7 @@ internal class ComputeTask(
         fbo.setActiveTextureAttachments(1)
     }
 
-    override suspend fun onEnd() {
+    override fun onEnd() {
         spatialGridDoubleBuffer.swap()
         spatialGridDoubleBufferView.unlockBackBuffer()
         startTimestamp?.let { timestamp ->

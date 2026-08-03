@@ -16,7 +16,8 @@ import com.calmperson.spatial_grid.impl.processor.task.RepeatableComputeTask
 import com.calmperson.spatial_grid.impl.processor.task.RequestUint8BufferTask
 import com.calmperson.spatial_grid.impl.utils.Utils.readResourceFile
 import com.calmperson.uint8_buffer.api.Uint8Buffer
-import kotlin.collections.HashMap
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 import kotlinx.coroutines.CompletableDeferred
 import org.tinylog.kotlin.Logger
 import java.util.UUID
@@ -28,7 +29,8 @@ internal class SpatialGridManagerImpl(
     private val deferredDeletionQueue: DeferredDeletionQueue,
 ) : SpatialGridManager {
 
-    private val storage = HashMap<Long, SpatialGridInstanceImpl>()
+    private val cache = Long2ObjectOpenHashMap<SpatialGridInstanceImpl>()
+    private val syncCache = Long2ObjectMaps.synchronize(cache)
 
     override suspend fun create(
         id: Long,
@@ -46,7 +48,7 @@ internal class SpatialGridManagerImpl(
             glObjectFactory = glObjectFactory,
         )
 
-        storage[id] = instance
+        syncCache[id] = instance
 
         val initialBuffer = createBuffer(spatialGridInitialContent, width, height)
         applyByteArray(instance, initialBuffer)
@@ -55,30 +57,25 @@ internal class SpatialGridManagerImpl(
     }
 
     override fun get(id: Long): SpatialGridInstance? {
-        return storage.get(id)
+        return syncCache.get(id)
     }
 
     override fun getAll(): List<SpatialGridInstance> {
-        return storage.values.toList()
+        return syncCache.values.toList()
     }
 
     override suspend fun delete(id: Long) {
-        val instance = storage.remove(id) ?: throw IllegalStateException()
+        val instance = syncCache.remove(id) ?: throw IllegalStateException()
         offRenderProcessor.shutdownQueue(id) {
-            deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, *instance.spatialGridDoubleBufferView.release())
-            deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender,*instance.spatialGridDoubleBuffer.release())
-            deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender,instance.writeBuffer)
-            deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender,instance.readBuffer)
+            deferredDeletionQueue.enqueue(*instance.spatialGridDoubleBufferView.release())
+            deferredDeletionQueue.enqueue(*instance.spatialGridDoubleBuffer.release())
+            deferredDeletionQueue.enqueue(instance.writeBuffer)
+            deferredDeletionQueue.enqueue(instance.readBuffer)
         }
     }
 
-    override suspend fun setCellStateColorTable(id: Long, table: CellStateColorTable) {
-        val instance = storage.get(id) ?: return
-        instance.setCellStateColorTable(table)
-    }
-
     override suspend fun fillWith(id: Long, spatialGridContent: SpatialGridContent) {
-        val instance = storage.get(id) ?: return
+        val instance = syncCache.get(id) ?: throw IllegalStateException()
 
         val width = instance.writeBuffer.width
         val height = instance.writeBuffer.height
@@ -91,9 +88,9 @@ internal class SpatialGridManagerImpl(
         id: Long,
         fragmentShader: String,
         tileSize: TileSize,
-        onEnd: suspend (Int) -> Unit
-    ): UUID? {
-        val spatialGridInstance = storage.get(id) ?: return null
+        onEnd: (Int) -> Unit
+    ): UUID {
+        val spatialGridInstance = syncCache.get(id) ?: throw IllegalStateException()
         val taskId = UUID.randomUUID()
         val task = ComputeTask(
             id = taskId,
@@ -117,9 +114,9 @@ internal class SpatialGridManagerImpl(
         id: Long,
         fragmentShader: String,
         tileSize: TileSize,
-        onEnd: suspend (Int) -> Unit
-    ): UUID? {
-        val spatialGridInstance = storage.get(id) ?: return null
+        onEnd: (Int) -> Unit
+    ): UUID {
+        val spatialGridInstance = syncCache.get(id) ?: throw IllegalStateException()
         val taskId = UUID.randomUUID()
         val task = RepeatableComputeTask(
             id = taskId,
@@ -140,7 +137,7 @@ internal class SpatialGridManagerImpl(
     }
 
     override suspend fun applyByteArray(id: Long, byteArray: ByteArray) {
-        val instance  = storage.get(id) ?: return
+        val instance  = syncCache.get(id) ?: throw IllegalStateException()
         val task = ApplyByteArrayTask(
             id = UUID.randomUUID(),
             spatialGridDoubleBufferView = instance.spatialGridDoubleBufferView,
@@ -153,15 +150,15 @@ internal class SpatialGridManagerImpl(
         offRenderProcessor.pushTask(queueId, task)
     }
 
-    override suspend fun toByteArray(id: Long): ByteArray? {
-        val spatialGridInstance = storage.get(id) ?: return null
+    override suspend fun toByteArray(id: Long): ByteArray {
+        val spatialGridInstance = syncCache.get(id) ?: throw IllegalStateException()
         return requestUint8Buffer(spatialGridInstance) { buffer ->
             buffer.toByteArray()
         }.await()
     }
 
     override suspend fun applyInputBuffer(id: Long): CompletableDeferred<Unit> {
-        val instance = storage.get(id) ?: throw IllegalStateException()
+        val instance = syncCache.get(id) ?: throw IllegalStateException()
 
         val inputBuffer = instance.inputBuffer.copy()
 
@@ -184,17 +181,22 @@ internal class SpatialGridManagerImpl(
     }
 
     override suspend fun applyDirtyInputBuffers() {
-        for (instance in storage.values) {
+        for (instance in syncCache.values) {
             if (instance.inputBuffer.isEmpty()) continue
             applyInputBuffer(instance.id).await()
         }
     }
 
-    override suspend fun putCells(
+    override fun setCellStateColorTable(id: Long, table: CellStateColorTable) {
+        val instance = syncCache.get(id) ?: throw IllegalStateException()
+        instance.setCellStateColorTable(table)
+    }
+
+    override fun putCells(
         id: Long, centerX: Int, centerY: Int,
         cellStateId: UByte, radius: Int
-    ): Boolean {
-        val spatialGridInstance = storage.get(id) ?: return false
+    ) {
+        val spatialGridInstance = syncCache.get(id) ?: throw IllegalStateException()
 
         val inputBuffer = spatialGridInstance.inputBuffer
 
@@ -217,26 +219,24 @@ internal class SpatialGridManagerImpl(
         val back = spatialGridInstance.inputDoubleBufferView.getBackBuffer()
         inputBuffer.copy(back)
         spatialGridInstance.inputDoubleBufferView.unlockBackBuffer()
-
-        return true
     }
 
     override suspend fun release(): CompletableDeferred<Unit> {
         val done = CompletableDeferred<Unit>()
-        val counter = AtomicInteger(storage.keys.size)
-        storage.entries.forEach { (id, instance) ->
+        val counter = AtomicInteger(syncCache.keys.size)
+        syncCache.long2ObjectEntrySet().forEach { (id, instance) ->
             offRenderProcessor.shutdownQueue(id) {
-                deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, *instance.spatialGridDoubleBufferView.release())
-                deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, *instance.spatialGridDoubleBuffer.release())
-                deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, instance.writeBuffer)
-                deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, instance.readBuffer)
+                deferredDeletionQueue.enqueue(*instance.spatialGridDoubleBufferView.release())
+                deferredDeletionQueue.enqueue(*instance.spatialGridDoubleBuffer.release())
+                deferredDeletionQueue.enqueue(instance.writeBuffer)
+                deferredDeletionQueue.enqueue(instance.readBuffer)
 
                 if (counter.decrementAndGet() == 0) {
                     done.complete(Unit)
                 }
             }
         }
-        storage.clear()
+        syncCache.clear()
 
         Logger.info { "All instances have been released." }
 
@@ -246,7 +246,7 @@ internal class SpatialGridManagerImpl(
     private suspend fun applyByteArray(
         instance: SpatialGridInstanceImpl,
         byteArray: ByteArray,
-        onEnd: (suspend () -> Unit)? = null
+        onEnd: (() -> Unit)? = null
     ) {
         val task = ApplyByteArrayTask(
             id = UUID.randomUUID(),
@@ -262,7 +262,7 @@ internal class SpatialGridManagerImpl(
     }
 
     private suspend fun <T> requestUint8Buffer(
-        instance: SpatialGridInstanceImpl, result: suspend (Uint8Buffer) -> T
+        instance: SpatialGridInstanceImpl, result: (Uint8Buffer) -> T
     ): CompletableDeferred<T> {
         val done = CompletableDeferred<T>()
         val task = RequestUint8BufferTask(

@@ -21,8 +21,8 @@ class SimulationStatisticsManagerImpl : SimulationStatisticsManager {
         return statistics.getOrPut(id) { MutableStateFlow(null) }.asStateFlow()
     }
 
-    override suspend fun get(id: Long): SimulationStatistics? {
-        return statistics.getOrPut(id) { MutableStateFlow(null) }.value
+    override suspend fun get(id: Long): SimulationStatistics {
+        return statistics.getOrPut(id) { MutableStateFlow(null) }.value ?: throw IllegalStateException()
     }
 
     override suspend fun getAll(): List<SimulationStatistics> = statistics.values.mapNotNull { it.value }

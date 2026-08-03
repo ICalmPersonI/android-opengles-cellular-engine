@@ -37,7 +37,7 @@ interface OffRenderProcessor {
      *
      * @see [OffRenderProcessorTask]
      */
-    suspend fun scaleDelay(scaleFactor: Float)
+    fun scaleDelay(scaleFactor: Float)
 
     /**
      * Pushes a [OffRenderProcessorTask] into the queue with the specified `queueId`.
@@ -82,7 +82,7 @@ interface OffRenderProcessor {
      * Resources used by tasks are not managed by the queue and must be released by
      * the component that created or scheduled those tasks.
      */
-    suspend fun shutdownQueue(queueId: Long, onComplete: suspend () -> Unit)
+    suspend fun shutdownQueue(queueId: Long, onComplete: () -> Unit)
 
     /**
      * Releases internal execution mechanisms.

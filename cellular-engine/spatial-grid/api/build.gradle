@@ -17,4 +17,6 @@ dependencies {
     implementation project(":cellular-engine:uint8-buffer:api")
 
     implementation libs.kotlinx.coroutines.core
+
+    implementation libs.fastutil
 }

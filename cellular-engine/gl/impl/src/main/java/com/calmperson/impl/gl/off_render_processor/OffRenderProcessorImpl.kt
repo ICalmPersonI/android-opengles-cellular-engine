@@ -1,27 +1,20 @@
 package com.calmperson.impl.gl.off_render_processor
 
 import android.util.Log
+import com.calmperson.api.gl.coroutine_scope.GlContextScope
 import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
-import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.gl_object.fence.Fence
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.yield
 import java.util.UUID
 
 internal class OffRenderProcessorImpl(
     private val offRenderGlContextScope: OffRenderGlContextScope,
-    glObjectFactory: GlObjectFactory,
-    private val deferredDeletionQueue: DeferredDeletionQueue
+    glObjectFactory: GlObjectFactory
 ) : OffRenderProcessor {
 
     private companion object {
@@ -32,23 +25,24 @@ internal class OffRenderProcessorImpl(
 
     private val fullscreenQuad: FullscreenQuad = glObjectFactory.createFullScreenQuad()
     private val fbo: FrameBufferObject = glObjectFactory.createFrameBufferObject()
-    private val gl3: Gl3 = glObjectFactory.getGl3Object()
+    private val gl3: Gl3 = glObjectFactory.getGl3()
     private val fenceFactory: () -> Fence = { glObjectFactory.createFence() }
 
     private val isTaskActive = HashMap<UUID, Boolean>()
     private val queues = HashMap<Long, OffRenderProcessorTaskQueue>()
-    private var loopJob: Job? = null
 
-    private var delayMs: Long = BASE_DELAY
-
-    override suspend fun scaleDelay(scaleFactor: Float) = withContext(offRenderGlContextScope.coroutineContext) {
-        if (scaleFactor !in DELAY_SCALE_FACTOR_RANGE) {
-            return@withContext
-        }
-        delayMs = (BASE_DELAY * scaleFactor).toLong()
+    init {
+        offRenderGlContextScope.setDelay(BASE_DELAY)
     }
 
-    override suspend fun pushTask(queueId: Long, task: OffRenderProcessorTask) = withContext(offRenderGlContextScope.coroutineContext) {
+    override fun scaleDelay(scaleFactor: Float) {
+        if (scaleFactor !in DELAY_SCALE_FACTOR_RANGE) return
+
+        val delay = (BASE_DELAY * scaleFactor).toLong()
+        offRenderGlContextScope.setDelay(delay)
+    }
+
+    override suspend fun pushTask(queueId: Long, task: OffRenderProcessorTask) = offRenderGlContextScope.execute {
         if (queues[queueId] == null) {
             createQueue(queueId)
         }
@@ -56,34 +50,37 @@ internal class OffRenderProcessorImpl(
         queues[queueId]?.push(task)
         isTaskActive[task.id] = true
 
-        if (loopJob == null || loopJob!!.isCompleted) {
-            loopJob = startLoop()
+        if (!offRenderGlContextScope.isMainLoopActive()) {
+            fullscreenQuad.bind()
+            fbo.bind()
+
+            startLoop()
         }
     }
 
-    override suspend fun cancelTask(id: UUID): Unit = withContext(offRenderGlContextScope.coroutineContext) {
+    override suspend fun cancelTask(id: UUID): Unit = offRenderGlContextScope.execute {
         isTaskActive.remove(id)
     }
 
-    override suspend fun isTaskActive(id: UUID): Boolean = withContext(offRenderGlContextScope.coroutineContext) {
-        return@withContext isTaskActive[id] ?: false
+    override suspend fun isTaskActive(id: UUID): Boolean = offRenderGlContextScope.execute {
+        return@execute isTaskActive[id] ?: false
     }
 
     override suspend fun shutdownQueue(
         queueId: Long,
-        onComplete: suspend () -> Unit
-    ): Unit = withContext(offRenderGlContextScope.coroutineContext) {
+        onComplete: () -> Unit
+    ): Unit = offRenderGlContextScope.execute {
         val queue = queues[queueId]
 
         if (queue == null) {
             onComplete.invoke()
-            return@withContext
+            return@execute
         }
 
         queue.shutdown(onComplete)
     }
 
-    override suspend fun release() {
+    override suspend fun release(): Unit = offRenderGlContextScope.execute {
         if (queues.isNotEmpty()) {
             throw IllegalStateException(
                 "Cannot release while task queues are not shutdown. " +
@@ -91,10 +88,7 @@ internal class OffRenderProcessorImpl(
             )
         }
 
-        loopJob?.cancelAndJoin()
-
-        deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, fullscreenQuad)
-        deferredDeletionQueue.enqueue(DeferredDeletionQueue.QueueType.OffRender, fbo)
+        offRenderGlContextScope.deferredDeletionQueue.enqueue(fullscreenQuad, fbo)
 
         Log.i(TAG, "Has been released.")
     }
@@ -112,20 +106,11 @@ internal class OffRenderProcessorImpl(
         )
     }
 
-    /**
-     * The logic is simple: it works like a real processor. The [delayMs] parameter
-     * can be considered the tick rate, as the processor polls all current tasks
-     * in all queues during each tick.
-     *
-     * If all queues are empty, the compute loop terminates.
-     * The next time a task is pushed, [pushTask] restarts the compute loop.
-     */
-    private fun startLoop(): Job = offRenderGlContextScope.launch {
-        fullscreenQuad.bind()
-        fbo.bind()
+    private fun startLoop() {
+        if (offRenderGlContextScope.isMainLoopActive()) throw IllegalStateException()
 
-        while (true) {
-            var breakLoop = true
+        offRenderGlContextScope.startMainLoop {
+            var loopStatus: GlContextScope.MainLoopStatus = GlContextScope.MainLoopStatus.Interrupt
 
             val iterator = queues.iterator()
             while (iterator.hasNext()) {
@@ -136,15 +121,12 @@ internal class OffRenderProcessorImpl(
                     iterator.remove()
                     continue
                 }
-                queue.execute()
-                breakLoop = false
 
+                queue.execute()
+                loopStatus = GlContextScope.MainLoopStatus.Ok
             }
 
-            if (breakLoop) break
-
-            yield()
-            delay(delayMs)
+            return@startMainLoop loopStatus
         }
 
     }

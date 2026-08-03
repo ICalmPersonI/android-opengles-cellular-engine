@@ -16,7 +16,7 @@
         app:layout_constraintEnd_toEndOf="@id/slider"
         app:layout_constraintStart_toStartOf="@id/slider"
         app:layout_constraintTop_toTopOf="@id/slider"
-        app:strokeColor="@color/primary"
+        app:strokeColor="?attr/colorPrimary"
         app:strokeWidth="@dimen/stroke_width_xl">
 
         <View

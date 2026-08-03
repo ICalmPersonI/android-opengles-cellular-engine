@@ -2,10 +2,6 @@ package com.calmperson.cellularautomaton
 
 import android.content.Context
 import androidx.room.Room
-import com.calmperson.api.gl.coroutine_scope.GlContextScopeFactory
-import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueueFactory
-import com.calmperson.api.gl.gl_object.context.GlContextFactory
-import com.calmperson.api.gl.off_render_processor.OffRenderProcessorFactory
 import com.calmperson.cellular_engine.dependencies.GlSessionCreator
 import com.calmperson.cellular_engine.rule.api.RuleBuilderFactory
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule
@@ -69,17 +65,9 @@ class AppModule {
     @Provides
     fun provideGlSession(
         glSessionCreator: GlSessionCreator,
-        glContextFactory: GlContextFactory,
-        glContextScopeFactory: GlContextScopeFactory,
-        offRenderProcessorFactory: OffRenderProcessorFactory,
-        deferredDeletionQueueFactory: DeferredDeletionQueueFactory,
         cellularFieldGlSessionModule: CellularFieldGlSessionModule
     ): GlSession {
         return glSessionCreator.create(
-            glContextFactory = glContextFactory,
-            glContextScopeFactory = glContextScopeFactory,
-            offRenderProcessorFactory = offRenderProcessorFactory,
-            deferredDeletionQueueFactory = deferredDeletionQueueFactory,
             modules = listOf(cellularFieldGlSessionModule)
         )
     }

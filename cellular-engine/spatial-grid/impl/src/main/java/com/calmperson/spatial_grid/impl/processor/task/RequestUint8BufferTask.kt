@@ -14,10 +14,10 @@ internal class RequestUint8BufferTask<T>(
 
     private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
     private val spatialGridReadBuffer: TextureReadBuffer,
-    private val result: suspend (Uint8Buffer) -> T
+    private val result: (Uint8Buffer) -> T
 ) : OffRenderProcessorTask(id) {
 
-    override suspend fun begin(
+    override fun begin(
         fbo: FrameBufferObject,
         fullscreenQuad: FullscreenQuad,
         gl3: Gl3
@@ -33,7 +33,7 @@ internal class RequestUint8BufferTask<T>(
         fbo.detachTexture(0)
     }
 
-    override suspend fun onEnd() {
+    override fun onEnd() {
         spatialGridReadBuffer.bind()
 
         val buffer = spatialGridReadBuffer.map()

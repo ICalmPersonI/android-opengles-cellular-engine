@@ -20,7 +20,7 @@ internal class OffRenderProcessorTaskQueue(
     private var current: OffRenderProcessorTask? = null
 
     private var isShuttingDown = false
-    private var onShutdownComplete: (suspend () -> Unit)? = null
+    private var onShutdownComplete: (() -> Unit)? = null
 
     /**
      * Push a [OffRenderProcessorTask] into the queue. [OffRenderProcessorRepeatableTask] tasks have lower priority and are added to the end of the queue.
@@ -43,7 +43,7 @@ internal class OffRenderProcessorTaskQueue(
      * @see [OffRenderProcessorTask]
      * @see [OffRenderProcessorRepeatableTask]
      */
-    suspend fun execute() {
+    fun execute() {
         // Take the task at the top of the queue. If the queue is empty, interrupt compute.
         if (current == null) {
             if (deque.isEmpty()) return
@@ -94,12 +94,12 @@ internal class OffRenderProcessorTaskQueue(
         return current == null && deque.isEmpty()
     }
 
-    fun shutdown(onComplete: suspend () -> Unit) {
+    fun shutdown(onComplete: () -> Unit) {
         this.isShuttingDown = true
         this.onShutdownComplete = onComplete
     }
 
-    suspend fun release() {
+    fun release() {
         if (!isEmpty()) throw IllegalStateException("Cannot release a non-empty queue")
         onShutdownComplete?.invoke()
     }

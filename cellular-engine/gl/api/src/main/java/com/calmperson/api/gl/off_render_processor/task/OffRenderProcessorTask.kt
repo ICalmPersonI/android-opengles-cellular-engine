@@ -60,7 +60,7 @@ abstract class OffRenderProcessorTask(
      *
      * @see [OffRenderProcessor]
      */
-    abstract suspend fun begin(fbo: FrameBufferObject, fullscreenQuad: FullscreenQuad, gl3: Gl3)
+    abstract fun begin(fbo: FrameBufferObject, fullscreenQuad: FullscreenQuad, gl3: Gl3)
 
     /**
      * Called when the fence is reached, meaning the GPU work started in begin() has completed.
@@ -68,7 +68,7 @@ abstract class OffRenderProcessorTask(
      *
      * @see [OffRenderProcessor]
      */
-    abstract suspend fun onEnd()
+    abstract fun onEnd()
 
     /**
      * Creates a fence and records the start timestamp.

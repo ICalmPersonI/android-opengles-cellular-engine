@@ -6,13 +6,15 @@ import com.calmperson.layout.api.SpatialGridBoundsProvider
 import com.calmperson.layout.dynamic_tree.api.DynamicTree
 import com.calmperson.layout.dynamic_tree.api.PlacementResolver
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import org.tinylog.kotlin.Logger
+import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.collections.component1
 import kotlin.collections.component2
 import kotlin.collections.component3
 import kotlin.collections.component4
+import kotlin.concurrent.read
+import kotlin.concurrent.write
 
 internal class SpatialGridBoundsManagerImpl(
     private val dynamicTree: DynamicTree,
@@ -23,15 +25,15 @@ internal class SpatialGridBoundsManagerImpl(
         private val TAG = SpatialGridBoundsManagerImpl::class.simpleName
     }
 
-    private val storage = Long2ObjectOpenHashMap<MutableSpatialGridBounds>()
+    private val lock = ReentrantReadWriteLock()
 
-    private val mutex = Mutex()
+    private val cache = Long2ObjectOpenHashMap<MutableSpatialGridBounds>()
 
-    override suspend fun create(
+    override fun create(
         id: Long,
         x: Int, y: Int,
         width: Int, height: Int,
-    ): SpatialGridBounds = mutex.withLock {
+    ): SpatialGridBounds = lock.write {
         val bounds = MutableSpatialGridBounds.of(
             id = id,
             x = x, y = y,
@@ -48,16 +50,16 @@ internal class SpatialGridBoundsManagerImpl(
 
         dynamicTree.insert(id, bounds.minX, bounds.minY, bounds.maxX, bounds.maxY)
 
-        storage.put(id, bounds)
+        cache.put(id, bounds)
 
         return bounds
     }
 
-    override suspend fun set(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int) = mutex.withLock {
+    override fun set(id: Long, minX: Int, minY: Int, maxX: Int, maxY: Int) = lock.write {
         val bounds = MutableSpatialGridBounds.ofRawBounds(
             id, minX, minY, maxX, maxY
         )
-        storage.put(id, MutableSpatialGridBounds.of(bounds))
+        cache.put(id, MutableSpatialGridBounds.of(bounds))
 
         dynamicTree.move(
             id = id,
@@ -66,11 +68,10 @@ internal class SpatialGridBoundsManagerImpl(
         )
     }
 
-    private val tempBounds = MutableSpatialGridBounds.of(-1L, -1, -1, -1, -1)
+    override fun move(id: Long, x: Int, y: Int, width: Int, height: Int) = lock.write {
+        val bounds = cache.get(id) ?: throw IllegalStateException()
 
-    override suspend fun move(id: Long, x: Int, y: Int, width: Int, height: Int) = mutex.withLock {
-        val bounds = storage.get(id) ?: return
-
+        val tempBounds = MutableSpatialGridBounds.of(-1L, -1, -1, -1, -1)
         tempBounds.moveTo(
             x, y,
             if (width <= 0) bounds.width else width,
@@ -98,39 +99,48 @@ internal class SpatialGridBoundsManagerImpl(
 
     }
 
-    override suspend fun delete(id: Long): Boolean = mutex.withLock {
-        storage.remove(id)
+    override fun delete(id: Long) = lock.write {
+        cache.remove(id)
         dynamicTree.remove(id)
-        return true
     }
 
-    override suspend fun get(id: Long): SpatialGridBounds? = mutex.withLock {
-        return storage.get(id)
+    override fun get(id: Long): SpatialGridBounds = lock.read {
+        return cache.get(id) ?: throw IllegalStateException()
     }
 
-    override suspend fun getAll(): List<SpatialGridBounds> {
-        return storage.values.toList()
+    override fun getAll(): List<SpatialGridBounds> = lock.read {
+        return cache.values.toList()
     }
 
-    override suspend fun get(x: Int, y: Int): SpatialGridBounds? = mutex.withLock {
+    override fun get(x: Int, y: Int): SpatialGridBounds? = lock.read {
         val retrieved = dynamicTree.get(x, y, x, y)
         if (retrieved.isEmpty()) return null
         val id = retrieved.first()
-        return storage.get(id)
+        return cache.get(id)
     }
 
-    override suspend fun get(minX: Int, minY: Int, maxX: Int, maxY: Int): List<SpatialGridBounds> = mutex.withLock {
+    override fun get(minX: Int, minY: Int, maxX: Int, maxY: Int): List<SpatialGridBounds> = lock.read {
         val retrieved = dynamicTree.get(minX, minY, maxX, maxY)
-        return retrieved.map { id -> storage.get(id) as SpatialGridBounds }
+        return retrieved.map { id -> cache.get(id) as SpatialGridBounds }
     }
 
-    override suspend fun get(bounds: IntArray): List<SpatialGridBounds> = mutex.withLock {
-        val (minX, maxX, minY, maxY) = bounds
+    override fun get(
+        minX: Int, minY: Int, maxX: Int, maxY: Int,
+        buffer: ObjectArrayList<SpatialGridBounds>
+    ): Unit = lock.read {
         val retrieved = dynamicTree.get(minX, minY, maxX, maxY)
-        return retrieved.map { id -> storage.get(id) as SpatialGridBounds }
+        val size = retrieved.size
+        var i = 0
+
+        while (i < size) {
+            val id = retrieved[i++]
+            val bounds = cache.get(id) as SpatialGridBounds
+            buffer.add(bounds)
+        }
     }
 
     override fun release() {
+        cache.clear()
         dynamicTree.destroy()
         Logger.info { "All instances have been released." }
     }

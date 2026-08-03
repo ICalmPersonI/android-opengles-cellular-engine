@@ -1,6 +1,5 @@
 package com.calmperson.api.gl.coroutine_scope
 
-import kotlinx.coroutines.CoroutineScope
 import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
 
 /**
@@ -9,6 +8,4 @@ import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
  *
  * @see [OffRenderGlContext]
  */
-interface OffRenderGlContextScope : CoroutineScope {
-    fun release()
-}
+interface OffRenderGlContextScope : GlContextScope

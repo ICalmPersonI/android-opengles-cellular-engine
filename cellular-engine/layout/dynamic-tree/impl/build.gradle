@@ -42,5 +42,8 @@ android {
 
 dependencies {
     implementation project(":cellular-engine:layout:dynamic-tree:api")
+    implementation libs.fastutil
+
     testImplementation libs.junit
+
 }

@@ -45,5 +45,5 @@ interface GlObjectFactory {
     fun createFullScreenQuad(): FullscreenQuad
     fun createUnitQuad(): UnitQuad
     fun createRectFrame(): RectFrame
-    fun getGl3Object(): Gl3
+    fun getGl3(): Gl3
 }

@@ -1,0 +1,63 @@
+package com.calmperson.impl.gl.coroutine_score
+
+import com.calmperson.api.gl.coroutine_scope.GlContextScope
+import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.atomic.AtomicLong
+import kotlin.coroutines.CoroutineContext
+
+internal abstract class GlContextScopeImpl(
+    private val executor: ExecutorService,
+    override val deferredDeletionQueue: DeferredDeletionQueue
+) : GlContextScope {
+    private val job = SupervisorJob()
+    private val coroutineContext: CoroutineContext = executor.asCoroutineDispatcher() + job
+
+    private var mainLoopJob: Job? = null
+
+    private val delayMs = AtomicLong(0L)
+
+    override fun startMainLoop(block: () -> GlContextScope.MainLoopStatus) {
+        mainLoopJob = CoroutineScope(coroutineContext).launch {
+            while (isActive) {
+                when (block.invoke()) {
+                    GlContextScope.MainLoopStatus.Ok -> { }
+                    GlContextScope.MainLoopStatus.Interrupt -> break
+                }
+                deferredDeletionQueue.flush()
+                yield()
+                delay(delayMs.get())
+            }
+        }
+    }
+
+    override suspend fun stopMainLoop() {
+        mainLoopJob?.cancelAndJoin()
+    }
+
+    override suspend fun <T> execute(block: () -> T): T = withContext(coroutineContext) {
+        block.invoke()
+    }
+
+    override fun isMainLoopActive(): Boolean = mainLoopJob?.isActive ?: false
+
+    override fun setDelay(ms: Long) {
+        delayMs.set(ms)
+    }
+
+    override fun shutdown() {
+        mainLoopJob?.cancel()
+        job.cancel()
+        executor.shutdown()
+    }
+}

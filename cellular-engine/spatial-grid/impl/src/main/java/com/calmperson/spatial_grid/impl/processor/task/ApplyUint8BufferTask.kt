@@ -19,7 +19,7 @@ internal class ApplyUint8BufferTask(
     private val buffer: Uint8Buffer
 ) : OffRenderProcessorTask(id) {
 
-    override suspend fun begin(
+    override fun begin(
         fbo: FrameBufferObject,
         fullscreenQuad: FullscreenQuad,
         gl3: Gl3
@@ -40,7 +40,7 @@ internal class ApplyUint8BufferTask(
         spatialGridWriteBuffer.unbind()
     }
 
-    override suspend fun onEnd() {
+    override fun onEnd() {
         buffer.destroy()
         spatialGridDoubleBuffer.swap()
         spatialGridDoubleBufferView.unlockBackBuffer()

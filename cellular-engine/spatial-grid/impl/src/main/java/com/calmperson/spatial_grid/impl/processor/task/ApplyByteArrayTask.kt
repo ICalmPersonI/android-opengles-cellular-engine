@@ -16,10 +16,10 @@ internal class ApplyByteArrayTask(
     private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
     private val spatialGridWriteBuffer: TextureWriteBuffer,
     private val byteArray: ByteArray,
-    private val onEnd: (suspend () -> Unit)? = null
+    private val onEnd: (() -> Unit)? = null
 ) : OffRenderProcessorTask(id) {
 
-    override suspend fun begin(
+    override fun begin(
         fbo: FrameBufferObject,
         fullscreenQuad: FullscreenQuad,
         gl3: Gl3
@@ -39,7 +39,7 @@ internal class ApplyByteArrayTask(
         spatialGridWriteBuffer.unbind()
     }
 
-    override suspend fun onEnd() {
+    override fun onEnd() {
         spatialGridDoubleBuffer.swap()
         spatialGridDoubleBufferView.unlockBackBuffer()
         onEnd?.invoke()

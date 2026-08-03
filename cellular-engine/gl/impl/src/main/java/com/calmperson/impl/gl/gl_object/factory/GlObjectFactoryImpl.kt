@@ -60,7 +60,7 @@ object GlObjectFactoryImpl : GlObjectFactory {
         return RectFrameImpl()
     }
 
-    override fun getGl3Object(): Gl3 {
+    override fun getGl3(): Gl3 {
         return Gl3Impl
     }
 

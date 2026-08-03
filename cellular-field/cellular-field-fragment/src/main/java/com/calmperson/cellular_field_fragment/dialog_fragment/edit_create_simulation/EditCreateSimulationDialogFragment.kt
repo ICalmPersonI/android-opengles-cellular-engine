@@ -46,6 +46,8 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
 
         const val SIMULATION_ID = "simulation_id"
         const val RUN_AS_EDIT_SIMULATION = "run_as_edit_simulation"
+
+        const val MAX_TEXTURE_SIZE = "max_texture_size"
     }
 
     companion object {
@@ -56,6 +58,10 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
     private var _binding: EditCreateSimulationDialogFragmentBinding? = null
     private val binding: EditCreateSimulationDialogFragmentBinding
         get() = _binding ?: throw IllegalStateException()
+
+    private var _maxTextureSize: Int? = null
+    private val maxTextureSize: Int
+        get() = _maxTextureSize ?: throw IllegalStateException()
 
     override fun onStart() {
         super.onStart()
@@ -73,6 +79,9 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
         _binding = EditCreateSimulationDialogFragmentBinding.inflate(inflater, container, false)
 
         val args = requireArguments()
+
+        _maxTextureSize = args.getInt(Args.MAX_TEXTURE_SIZE)
+
         if (args.getBoolean(Args.RUN_AS_EDIT_SIMULATION)) {
             val simulationId = args.getLong(Args.SIMULATION_ID)
             viewLifecycleOwner.lifecycle.coroutineScope.launch {
@@ -248,7 +257,7 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
         val adapter = NoFilterArrayAdapter(
             requireContext(),
             R.layout.drop_down_menu_item,
-            AVAILABLE_SIMULATION_WIDTHS
+            AVAILABLE_SIMULATION_WIDTHS.takeLastWhile { it.value <= maxTextureSize }
         )
         binding.simulationWidthSelectorAutoCompleteTextView.setAdapter(adapter)
     }
@@ -262,7 +271,7 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
         val adapter = NoFilterArrayAdapter(
             requireContext(),
             R.layout.drop_down_menu_item,
-            AVAILABLE_SIMULATION_HEIGHTS
+            AVAILABLE_SIMULATION_HEIGHTS.takeLastWhile { it.value <= maxTextureSize }
         )
         binding.simulationHeightSelectorAutoCompleteTextView.setAdapter(adapter)
     }

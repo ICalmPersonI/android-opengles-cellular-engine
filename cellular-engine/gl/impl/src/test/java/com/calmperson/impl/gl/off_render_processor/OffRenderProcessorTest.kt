@@ -1,7 +1,10 @@
 package com.calmperson.impl.gl.off_render_processor
 
+import com.calmperson.api.gl.coroutine_scope.GlContextScope
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
+import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.gl_object.Gl3
+import com.calmperson.api.gl.gl_object.GlObject
 import com.calmperson.api.gl.gl_object.fence.Fence
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
@@ -22,7 +25,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.rules.Timeout
 import java.util.UUID
-import kotlin.coroutines.CoroutineContext
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -49,8 +51,24 @@ class OffRenderProcessorTest {
         Dispatchers.setMain(testDispatcher)
 
         offRenderGlContextScope = object : OffRenderGlContextScope {
-            override val coroutineContext: CoroutineContext = testDispatcher
-            override fun release() {}
+            override val deferredDeletionQueue: DeferredDeletionQueue
+                get() = object : DeferredDeletionQueue {
+                    override fun enqueue(vararg glObject: GlObject) {}
+                    override fun flush() {}
+                }
+
+            override fun startMainLoop(block: () -> GlContextScope.MainLoopStatus) {}
+
+            override suspend fun stopMainLoop() {}
+
+            override suspend fun <T> execute(block: () -> T): T = block.invoke()
+
+            override fun isMainLoopActive(): Boolean = false
+
+            override fun setDelay(ms: Long) {}
+
+            override fun shutdown() {}
+
         }
 
         offRenderProcessor = OffRenderProcessorImpl(
@@ -76,10 +94,9 @@ class OffRenderProcessorTest {
                 createFrameBufferObject = {
                     object : FrameBufferObject {
                         override fun bind() {}
-                        override fun attachTexture(texture: Texture) {}
                         override fun attachTexture(texture: Texture, index: Int) {}
+                        override fun detachTexture(index: Int) {}
                         override fun setActiveTextureAttachments(number: Int) {}
-                        override fun copy(srcOffsetX: Int, srcOffsetY: Int, dstOffsetX: Int, dstOffsetY: Int, width: Int, height: Int) {}
                         override fun destroy() {
                             hasBeenFrameBufferObjectDestroyed = true
                         }
@@ -91,19 +108,19 @@ class OffRenderProcessorTest {
 
     private fun createTasks(
         number: Int,
-        onEnd: suspend (index: Int, taskId: UUID) -> Unit = { _, _ -> },
+        onEnd: (index: Int, taskId: UUID) -> Unit = { _, _ -> },
         release: (index: Int, taskId: UUID) -> Unit = { _, _ -> }
     ): Array<OffRenderProcessorTask> {
         return Array(number) { i ->
             object : OffRenderProcessorTask(
                 id = UUID.randomUUID()
             ) {
-                override suspend fun begin(
+                override fun begin(
                     fbo: FrameBufferObject,
                     fullscreenQuad: FullscreenQuad,
                     gl3: Gl3
                 ) { }
-                override suspend fun onEnd() {
+                override fun onEnd() {
                     onEnd.invoke(i, id)
                 }
                 override fun release() {
@@ -115,19 +132,19 @@ class OffRenderProcessorTest {
 
     private fun createRepeatableTasks(
         number: Int,
-        onEnd: suspend (index: Int, taskId: UUID) -> Unit = { _, _ -> },
+        onEnd: (index: Int, taskId: UUID) -> Unit = { _, _ -> },
         release: (index: Int, taskId: UUID) -> Unit = { _, _ -> }
     ): Array<OffRenderProcessorRepeatableTask> {
         return Array(number) { i ->
             object : OffRenderProcessorRepeatableTask(
                 id = UUID.randomUUID()
             ) {
-                override suspend fun begin(
+                override fun begin(
                     fbo: FrameBufferObject,
                     fullscreenQuad: FullscreenQuad,
                     gl3: Gl3
                 ) { }
-                override suspend fun onEnd() {
+                override fun onEnd() {
                     onEnd.invoke(i, id)
                 }
                 override fun release() {
@@ -160,7 +177,7 @@ class OffRenderProcessorTest {
             onEnd = { index, taskId ->
                 val newCount = ++repeatableCompletedCount[index]
                 if (newCount == repeatLimit) {
-                    offRenderProcessor.cancelTask(taskId)
+                    //offRenderProcessor.cancelTask(taskId)
                 }
             },
             release = { index, _ -> repeatableDestroyed[index] = true }
@@ -215,7 +232,7 @@ class OffRenderProcessorTest {
             onEnd = { index, taskId ->
                 val newCount = ++taskCompletedCount[index]
                 if (newCount == repeatLimit) {
-                    offRenderProcessor.cancelTask(taskId)
+                    //offRenderProcessor.cancelTask(taskId)
                 }
             },
             release = { index, _ -> taskDestroyed[index] = true }
@@ -259,7 +276,7 @@ class OffRenderProcessorTest {
             onEnd = { index, taskId ->
                 val newCount = ++taskCompletedCount[index]
                 if (newCount == repeatLimit) {
-                    offRenderProcessor.cancelTask(taskId)
+                    //offRenderProcessor.cancelTask(taskId)
                 }
             },
             release = { index, _ -> taskDestroyed[index] = true }

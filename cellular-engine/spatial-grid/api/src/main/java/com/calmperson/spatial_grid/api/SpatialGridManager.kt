@@ -15,24 +15,24 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
         id: Long,
         fragmentShader: String,
         tileSize: TileSize,
-        onEnd: suspend (Int) -> Unit
-    ): UUID?
+        onEnd: (Int) -> Unit
+    ): UUID
     suspend fun submitRepeatableTask(
         id: Long,
         fragmentShader: String,
         tileSize: TileSize,
-        onEnd: suspend (Int) -> Unit
-    ): UUID?
+        onEnd: (Int) -> Unit
+    ): UUID
     suspend fun delete(id: Long)
-    suspend fun setCellStateColorTable(id: Long, table: CellStateColorTable)
     suspend fun fillWith(id: Long, spatialGridContent: SpatialGridContent)
     suspend fun applyByteArray(id: Long, byteArray: ByteArray)
-    suspend fun toByteArray(id: Long): ByteArray?
+    suspend fun toByteArray(id: Long): ByteArray
     suspend fun applyInputBuffer(id: Long): CompletableDeferred<Unit>
     suspend fun applyDirtyInputBuffers()
-    suspend fun putCells(
+    suspend fun release(): CompletableDeferred<Unit>
+    fun setCellStateColorTable(id: Long, table: CellStateColorTable)
+    fun putCells(
         id: Long, centerX: Int, centerY: Int,
         cellStateId: UByte, radius: Int
-    ): Boolean
-    suspend fun release(): CompletableDeferred<Unit>
+    )
 }

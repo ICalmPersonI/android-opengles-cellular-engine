@@ -1,9 +1,11 @@
 package com.calmperson.layout.api
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
+
 interface SpatialGridBoundsProvider {
-    suspend fun get(id: Long): SpatialGridBounds?
-    suspend fun get(x: Int, y: Int): SpatialGridBounds?
-    suspend fun get(minX: Int, minY: Int, maxX: Int, maxY: Int): List<SpatialGridBounds>
-    suspend fun get(bounds: IntArray): List<SpatialGridBounds>
-    suspend fun getAll(): List<SpatialGridBounds>
+    fun get(id: Long): SpatialGridBounds
+    fun get(x: Int, y: Int): SpatialGridBounds?
+    fun get(minX: Int, minY: Int, maxX: Int, maxY: Int): List<SpatialGridBounds>
+    fun get(minX: Int, minY: Int, maxX: Int, maxY: Int, buffer: ObjectArrayList<SpatialGridBounds>)
+    fun getAll(): List<SpatialGridBounds>
 }

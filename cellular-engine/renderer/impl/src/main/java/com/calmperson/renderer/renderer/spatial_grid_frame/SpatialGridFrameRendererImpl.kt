@@ -25,8 +25,10 @@ internal class SpatialGridFrameRendererImpl(
     }
 
     override fun draw(bounds: SpatialGridBounds, orthographicCamera: OrthographicCamera, lineColor: Color, tileSize: Int) {
-        val lineThickness =
-            min(orthographicCamera.getZoom() / orthographicCamera.getMaxZoom(), MIN_LINE_THICKNESS)
+        val lineThickness = min(
+            orthographicCamera.getZoom() / orthographicCamera.getMaxZoom(),
+            MIN_LINE_THICKNESS
+        )
 
         val color = Color(lineColor.r, lineColor.g, lineColor.b, LINE_COLOR_ALPHA)
 

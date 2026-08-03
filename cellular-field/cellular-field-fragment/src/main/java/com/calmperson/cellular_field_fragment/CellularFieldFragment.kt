@@ -114,17 +114,13 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
-        runBlocking {
-            cellularFieldGlSessionModule.cellularFieldRenderer.stop()
-        }
+        runBlocking { cellularFieldGlSessionModule.cellularFieldRenderer.stop() }
         glSession.detachSurface()
         holder.surface.release()
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-        runBlocking {
-            cellularFieldGlSessionModule.cellularFieldRenderer.stop()
-        }
+        runBlocking { cellularFieldGlSessionModule.cellularFieldRenderer.stop() }
         glSession.attachSurface(holder.surface)
         runBlocking {
             cellularFieldGlSessionModule.cellularFieldRenderer.resize(width, height)
@@ -339,7 +335,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
         pane.setOnEditButtonClickListener {
             val id = viewModel.selectedSimulation.value?.id ?: return@setOnEditButtonClickListener
-            openEditSimulationDialogFragment(id)
+            openEditSimulationDialogFragment(id, glSession.maxAvailableTextureSize)
         }
     }
 
@@ -383,20 +379,22 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
     }
 
-    private fun openCreateSimulationDialogFragment(touchX: Int, touchY: Int) {
+    private fun openCreateSimulationDialogFragment(touchX: Int, touchY: Int, maxTextureSize: Int) {
         val dialog = EditCreateSimulationDialogFragment()
         dialog.arguments = Bundle().apply {
             putInt(EditCreateSimulationDialogFragment.Args.TOUCH_X, touchX)
             putInt(EditCreateSimulationDialogFragment.Args.TOUCH_Y, touchY)
+            putInt(EditCreateSimulationDialogFragment.Args.MAX_TEXTURE_SIZE, maxTextureSize)
         }
         dialog.show(childFragmentManager, EditCreateSimulationDialogFragment.TAG)
     }
 
-    private fun openEditSimulationDialogFragment(simulationId: Long) {
+    private fun openEditSimulationDialogFragment(simulationId: Long, maxTextureSize: Int) {
         val dialog = EditCreateSimulationDialogFragment()
         dialog.arguments = Bundle().apply {
             putLong(EditCreateSimulationDialogFragment.Args.SIMULATION_ID, simulationId)
             putBoolean(EditCreateSimulationDialogFragment.Args.RUN_AS_EDIT_SIMULATION, true)
+            putInt(EditCreateSimulationDialogFragment.Args.MAX_TEXTURE_SIZE, maxTextureSize)
         }
         dialog.show(childFragmentManager, EditCreateSimulationDialogFragment.TAG)
     }
@@ -483,7 +481,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                             x.toInt(),
                             y.toInt()
                         )?.id ?: run {
-                            openCreateSimulationDialogFragment(x.toInt(), y.toInt())
+                            openCreateSimulationDialogFragment(x.toInt(), y.toInt(), glSession.maxAvailableTextureSize)
                             return@launch
                         }
                         if (viewModel.selectedSimulation.value == null || viewModel.selectedSimulation.value!!.id != simId) {
