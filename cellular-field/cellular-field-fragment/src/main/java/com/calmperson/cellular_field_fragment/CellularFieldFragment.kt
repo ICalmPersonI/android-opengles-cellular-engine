@@ -481,6 +481,10 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                             x.toInt(),
                             y.toInt()
                         )?.id ?: run {
+                            if (viewModel.selectedSimulation.value != null) {
+                                viewModel.selectSimulation(null)
+                                return@launch
+                            }
                             openCreateSimulationDialogFragment(x.toInt(), y.toInt(), glSession.maxAvailableTextureSize)
                             return@launch
                         }

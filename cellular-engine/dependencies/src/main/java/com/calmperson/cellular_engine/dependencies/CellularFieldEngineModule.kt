@@ -16,7 +16,7 @@ import com.calmperson.gl.session.api.GlSession
 import com.calmperson.gl.session.api.GlSessionModule
 import com.calmperson.gl.session.impl.GlSessionImpl
 import com.calmperson.impl.gl.camera.OrthographicCameraFactory
-import com.calmperson.impl.gl.coroutine_score.GlContextScopeFactoryImpl
+import com.calmperson.impl.gl.coroutine_scope.GlContextScopeFactoryImpl
 import com.calmperson.impl.gl.gl_object.context.GlContextFactoryImpl
 import com.calmperson.impl.gl.gl_object.factory.GlObjectFactoryImpl
 import com.calmperson.impl.gl.off_render_processor.OffRenderProcessorFactoryImpl

@@ -1,4 +1,4 @@
-package com.calmperson.impl.gl.coroutine_score
+package com.calmperson.impl.gl.coroutine_scope
 
 import com.calmperson.api.gl.coroutine_scope.GlContextScope
 import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
@@ -35,8 +35,8 @@ internal abstract class GlContextScopeImpl(
                     GlContextScope.MainLoopStatus.Interrupt -> break
                 }
                 deferredDeletionQueue.flush()
-                yield()
                 delay(delayMs.get())
+                yield()
             }
         }
     }

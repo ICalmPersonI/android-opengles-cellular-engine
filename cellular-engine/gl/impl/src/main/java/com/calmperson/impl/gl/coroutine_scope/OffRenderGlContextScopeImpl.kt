@@ -1,4 +1,4 @@
-package com.calmperson.impl.gl.coroutine_score
+package com.calmperson.impl.gl.coroutine_scope
 
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import com.calmperson.impl.gl.deferred_deletion_queue.DeferredDeletionQueueImpl
