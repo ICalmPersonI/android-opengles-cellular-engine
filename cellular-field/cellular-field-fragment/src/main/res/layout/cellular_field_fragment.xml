@@ -17,11 +17,17 @@
 
     </FrameLayout>
 
-    <com.calmperson.cellular_field_fragment.cellular_field_context_panel.CellularFieldContextPanel
-        android:id="@+id/cellular_field_context_panel"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_gravity="top" />
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/open_simulation_list_dialog_fragment_fab"
+        android:layout_gravity="bottom|end"
+        style="@style/Widget.Material3.FloatingActionButton.Primary"
+        android:layout_width="@dimen/clickable_item_default_size"
+        android:layout_height="@dimen/clickable_item_default_size"
+        android:layout_marginBottom="@dimen/spacing_l"
+        android:layout_marginEnd="@dimen/spacing_l"
+        android:contentDescription="@string/open_simulation_list_dialog_fab"
+        app:fabCustomSize="@dimen/clickable_item_default_size"
+        android:src="@drawable/list" />
 
     <com.calmperson.cellular_field_fragment.simulation_context_panel.SimulationContextPanel
         android:id="@+id/simulation_context_panel"

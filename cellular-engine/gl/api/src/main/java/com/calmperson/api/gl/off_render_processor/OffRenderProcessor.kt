@@ -32,12 +32,8 @@ import java.util.UUID
  * @see [OffRenderProcessorRepeatableTask]
  */
 interface OffRenderProcessor {
-    /**
-     * Scales the processor's delay. This is the delay after polling all [OffRenderProcessorTask].
-     *
-     * @see [OffRenderProcessorTask]
-     */
-    fun scaleDelay(scaleFactor: Float)
+    suspend fun getDelayScaleFactor(queueId: Long): Float
+    suspend fun setDelayScaleFactor(queueId: Long, factor: Float)
 
     /**
      * Pushes a [OffRenderProcessorTask] into the queue with the specified `queueId`.

@@ -2,6 +2,9 @@ package com.calmperson.cellular_field_fragment
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.transition.Fade
+import android.transition.TransitionManager
+import android.transition.TransitionSet
 import android.util.Log
 import android.view.GestureDetector
 import android.view.LayoutInflater
@@ -21,10 +24,10 @@ import com.calmperson.cellular_field_fragment.dialog_fragment.edit_create_simula
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule.Companion.DEFAULT_TILE_SIZE
 import com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePickerValue
-import com.calmperson.cellular_field_fragment.cellular_field_context_panel.settings_page.CellularFieldSettingsPageViewModel
-import com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page.SimulationListPageViewModel
+import com.calmperson.cellular_field_fragment.dialog_fragment.simulation_list.SimulationListSideSheetDialog
 import com.calmperson.cellular_field_fragment.simulation_context_panel.action_pane.SimulationActionPane
 import com.calmperson.cellular_field_fragment.simulation_context_panel.draw_mode_pane.DrawModePaneViewModel
+import com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_frequency_pane.SimulationFrequencyPaneViewModel
 import com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.bar_chart.SimulationInspectorPaneBarChartData
 import com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_inspector_pane.SimulationInspectorPaneViewModel
 import com.calmperson.cellular_field_fragment.sync_overlay.SyncOverlay
@@ -55,6 +58,11 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         val TAG = CellularFieldFragment::class.simpleName!!
     }
 
+    private val transitionSet = TransitionSet().apply {
+        addTransition(Fade())
+        duration = 150L
+    }
+
     @Inject
     lateinit var glSession: GlSession
 
@@ -62,8 +70,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     lateinit var cellularFieldGlSessionModule: CellularFieldGlSessionModule
 
     private val simulationInspectorPaneViewModel: SimulationInspectorPaneViewModel by viewModels()
-    private val settingsPageViewModel: CellularFieldSettingsPageViewModel by viewModels()
-    private val simulationListPageViewModel: SimulationListPageViewModel by viewModels()
+    private val simulationFrequencyPaneViewModel: SimulationFrequencyPaneViewModel by viewModels()
     private val drawModePaneViewModel: DrawModePaneViewModel by viewModels()
     private val viewModel: CellularFieldFragmentViewModel by viewModels()
 
@@ -83,18 +90,21 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         binding.surfaceViewContainer.setOnTouchListener(this)
         binding.surfaceView.holder.addCallback(this)
 
+        binding.openSimulationListDialogFragmentFab.setOnClickListener {
+            val dialog = SimulationListSideSheetDialog()
+            dialog.show(childFragmentManager, SimulationListSideSheetDialog.TAG)
+        }
+
         setupSimulationInspectorPane()
         setupSimulationActionPane()
         setupDrawModePane()
         setupSimulationEditPane()
-        setupSimulationList()
 
         syncSimulationContextPanelVisibility()
         syncCellularField()
 
         observeSelectedSimulation()
         observeSelectedSimulationStatistics()
-        observeCellularFieldFrequencyScaleFactor()
         observeIsSimulationFramesEnabled()
         observeIsGridEnabled()
         observeIsDebugInformationEnabled()
@@ -150,8 +160,28 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     private fun observeSelectedSimulation() {
         viewModel.selectedSimulation
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .filterNotNull()
-            .onEach(::updateSimulationContextPanel)
+            .onEach { simulation ->
+                val fabVisibility = if (simulation == null) View.VISIBLE else View.GONE
+                TransitionManager.beginDelayedTransition(binding.root, transitionSet)
+                binding.openSimulationListDialogFragmentFab.visibility = fabVisibility
+            }.filterNotNull()
+            .onEach { simulation ->
+                val renderer = cellularFieldGlSessionModule.cellularFieldRenderer
+                if (renderer.isInViewport(simulation.id)) return@onEach
+                focusSimulation(simulation.id)
+            }.onEach { simulation ->
+                val id = simulation.id
+                val pane = binding.simulationContextPanel.simulationFrequencyPane
+                val controller = cellularFieldGlSessionModule.simulationRuntimeController
+                val value = controller.getSimulationFrequencyScaleFactor(id)
+                pane.setValue(value)
+                pane.setOnChangeListener { _, value, fromUser ->
+                    if (!fromUser) return@setOnChangeListener
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        controller.setSimulationFrequencyScaleFactor(id, value)
+                    }
+                }
+            }.onEach(::updateSimulationContextPanel)
             .launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
@@ -162,11 +192,11 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
         contextPanel.setSimulationName(simulation.name)
 
-        contextPanel.simulationActionPane.setPlayState(
+        contextPanel.simulationActionPane.setPlayStopToggleButtonState(
             state = if (controller.isActive(simulation.id)) {
-                SimulationActionPane.PlayState.Stop
+                SimulationActionPane.PlayStopToggleButtonState.Stop
             } else {
-                SimulationActionPane.PlayState.Play
+                SimulationActionPane.PlayStopToggleButtonState.Play
             }
         )
 
@@ -214,30 +244,22 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
-    private fun observeCellularFieldFrequencyScaleFactor() {
-        settingsPageViewModel.cellularFieldFrequencyScaleFactor
-            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .onEach { scaleFactor ->
-                glSession.scaleOffRenderProcessorFrequency(scaleFactor)
-            }.launchIn(viewLifecycleOwner.lifecycleScope)
-    }
-
     private fun observeIsSimulationFramesEnabled() {
-        settingsPageViewModel.isSimulationFramesEnabled
+        viewModel.isSimulationFramesEnabled
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach(cellularFieldGlSessionModule.cellularFieldRenderer::enableSpatialGridFrames)
             .launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun observeIsGridEnabled() {
-        settingsPageViewModel.isGridEnabled
+        viewModel.isGridEnabled
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach(cellularFieldGlSessionModule.cellularFieldRenderer::enableGrid)
             .launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
     private fun observeIsDebugInformationEnabled() {
-        settingsPageViewModel.isDebugInformationEnabled
+        viewModel.isDebugInfoEnabled
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach(cellularFieldGlSessionModule.cellularFieldRenderer::enableDebugInformation)
             .launchIn(viewLifecycleOwner.lifecycleScope)
@@ -268,23 +290,23 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     private fun setupSimulationActionPane() {
         val pane = binding.simulationContextPanel.simulationActionPane
 
-        pane.setOnPlayStopButtonClickListener {
-            val simId = viewModel.selectedSimulation.value?.id ?: return@setOnPlayStopButtonClickListener
+        pane.setOnPlayStopToggleButtonClickListener {
+            val simId = viewModel.selectedSimulation.value?.id ?: return@setOnPlayStopToggleButtonClickListener
             val controller = cellularFieldGlSessionModule.simulationRuntimeController
 
             viewLifecycleOwner.lifecycle.coroutineScope.launch {
                 val isActive = controller.isActive(simId)
                 if (isActive) {
                     controller.stop(simId)
-                    pane.setPlayState(SimulationActionPane.PlayState.Play)
+                    pane.setPlayStopToggleButtonState(SimulationActionPane.PlayStopToggleButtonState.Play)
                 } else {
                     controller.start(simId, DEFAULT_TILE_SIZE)
-                    pane.setPlayState(SimulationActionPane.PlayState.Stop)
+                    pane.setPlayStopToggleButtonState(SimulationActionPane.PlayStopToggleButtonState.Stop)
                 }
             }
         }
 
-        pane.setOnDrawModeButtonClickListener {
+        pane.setOnDrawModeToggleButtoClickListener {
             drawModePaneViewModel.isDrawModeEnabled(
                 value = !drawModePaneViewModel.isDrawModeEnabled.value
             )
@@ -296,6 +318,12 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             viewLifecycleOwner.lifecycle.coroutineScope.launch {
                 controller.stepForward(simId, DEFAULT_TILE_SIZE)
             }
+        }
+
+        pane.setOnSimulationFrequencyPaneToggleButtonClickListener {
+            simulationFrequencyPaneViewModel.isPaneOpen(
+                value = !simulationFrequencyPaneViewModel.isPaneOpen.value
+            )
         }
 
     }
@@ -339,18 +367,12 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
     }
 
-    private fun setupSimulationList() {
-        val page = binding.cellularFieldContextPanel.simulationListPage
-        page.setOnItemClickListener { simulationId ->
-            viewLifecycleOwner.lifecycle.coroutineScope.launch {
-                val controller = cellularFieldGlSessionModule.simulationRuntimeController
-                val bounds = controller.getBounds(simulationId)
-                val x = DEFAULT_TILE_SIZE.sizeInUnits(bounds.centerX)
-                val y = DEFAULT_TILE_SIZE.sizeInUnits(bounds.centerY)
-                cellularFieldGlSessionModule.cellularFieldRenderer.moveTo(x, y)
-                viewModel.selectSimulation(simulationId)
-            }
-        }
+    private suspend fun focusSimulation(simulationId: Long) {
+        val controller = cellularFieldGlSessionModule.simulationRuntimeController
+        val bounds = controller.getBounds(simulationId)
+        val x = DEFAULT_TILE_SIZE.sizeInUnits(bounds.centerX)
+        val y = DEFAULT_TILE_SIZE.sizeInUnits(bounds.centerY)
+        cellularFieldGlSessionModule.cellularFieldRenderer.moveTo(x, y)
     }
 
     private fun updateInspectorPaneChart(simId: Long) {

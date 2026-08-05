@@ -1,4 +1,4 @@
-package com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page
+package com.calmperson.cellular_field_fragment.dialog_fragment.simulation_list
 
 import androidx.lifecycle.ViewModel
 import com.calmperson.simulation.api.data.SimulationRepository
@@ -7,13 +7,13 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 @HiltViewModel
-class SimulationListPageViewModel @Inject constructor(
+class SimulationListSideSheetDialogViewModel @Inject constructor(
     simulationRepository: SimulationRepository
 ) : ViewModel() {
 
     val simulationsList = simulationRepository.getAll().map { list ->
         list.map { simulation ->
-            SimulationListPageRecyclerViewItem(
+            SimulationListSideSheetDialogRecyclerViewItem(
                 simulationId = simulation.id,
                 title = simulation.name,
                 content = "${simulation.width} x ${simulation.height}"

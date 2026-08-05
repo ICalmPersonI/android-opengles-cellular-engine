@@ -44,6 +44,4 @@ interface GlSession {
      */
     fun onDestroy()
 
-    fun scaleOffRenderProcessorFrequency(factorFactor: Float)
-
 }

@@ -8,8 +8,14 @@
 
     <item
         android:id="@+id/RuleListFragment"
-        android:icon="@drawable/list"
-        android:title="Rule List"
+        android:icon="@drawable/network"
+        android:title="Rule"
+        android:contentDescription="none"/>
+
+    <item
+        android:id="@+id/SettingsFragment"
+        android:icon="@drawable/settings"
+        android:title="Settings"
         android:contentDescription="none"/>
 
 

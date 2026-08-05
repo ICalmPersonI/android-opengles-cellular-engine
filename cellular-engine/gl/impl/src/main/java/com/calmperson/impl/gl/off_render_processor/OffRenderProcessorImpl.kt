@@ -19,8 +19,9 @@ internal class OffRenderProcessorImpl(
 
     private companion object {
         private val TAG = OffRenderProcessorImpl::class.simpleName
-        private const val BASE_DELAY = 10L
-        private val DELAY_SCALE_FACTOR_RANGE = 1f..10f
+
+        private const val DEFAULT_DELAY = 0L
+        private const val FACTOR_SCALE = 100f
     }
 
     private val fullscreenQuad: FullscreenQuad = glObjectFactory.createFullScreenQuad()
@@ -29,17 +30,25 @@ internal class OffRenderProcessorImpl(
     private val fenceFactory: () -> Fence = { glObjectFactory.createFence() }
 
     private val isTaskActive = HashMap<UUID, Boolean>()
+    private val queueExecutionDelay = HashMap<Long, QueueExecutionDelay>()
     private val queues = HashMap<Long, OffRenderProcessorTaskQueue>()
 
-    init {
-        offRenderGlContextScope.setDelay(BASE_DELAY)
+    override suspend fun getDelayScaleFactor(queueId: Long): Float = offRenderGlContextScope.execute {
+        val rawValue = queueExecutionDelay.computeIfAbsent(queueId) { _ ->
+            QueueExecutionDelay(DEFAULT_DELAY)
+        }.value
+
+        val factor = (rawValue - offRenderGlContextScope.minDelayMs).toFloat() / FACTOR_SCALE
+        return@execute factor.coerceIn(0.0f, 1.0f)
     }
 
-    override fun scaleDelay(scaleFactor: Float) {
-        if (scaleFactor !in DELAY_SCALE_FACTOR_RANGE) return
+    override suspend fun setDelayScaleFactor(queueId: Long, factor: Float) = offRenderGlContextScope.execute {
+        val delay = queueExecutionDelay.computeIfAbsent(queueId) { _ ->
+            QueueExecutionDelay(DEFAULT_DELAY)
+        }
 
-        val delay = (BASE_DELAY * scaleFactor).toLong()
-        offRenderGlContextScope.setDelay(delay)
+        val clampedFactor = factor.coerceIn(0.0f, 1.0f)
+        delay.value = offRenderGlContextScope.minDelayMs + (clampedFactor * FACTOR_SCALE).toLong()
     }
 
     override suspend fun pushTask(queueId: Long, task: OffRenderProcessorTask) = offRenderGlContextScope.execute {
@@ -88,6 +97,9 @@ internal class OffRenderProcessorImpl(
             )
         }
 
+        queueExecutionDelay.clear()
+        isTaskActive.clear()
+
         offRenderGlContextScope.deferredDeletionQueue.enqueue(fullscreenQuad, fbo)
 
         Log.i(TAG, "Has been released.")
@@ -99,6 +111,7 @@ internal class OffRenderProcessorImpl(
         queues[id] = OffRenderProcessorTaskQueue(
             id = id,
             isTaskActive = isTaskActive,
+            executionDelay = queueExecutionDelay.computeIfAbsent(id) { _ -> QueueExecutionDelay(DEFAULT_DELAY) },
             fullscreenQuad = fullscreenQuad,
             fbo = fbo,
             gl3 = gl3,

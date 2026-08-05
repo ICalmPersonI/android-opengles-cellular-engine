@@ -138,10 +138,13 @@
     
     <string name="chart_data">Chart data</string>
 
+    <string name="simulation_list">Simulation list</string>
+
     <string name="play_simulation_button_content_description">Play simulation</string>
     <string name="stop_simulation_button_content_description">Stop simulation</string>
     <string name="step_forward_simulation_button_content_description">Advance simulation by one step</string>
-    <string name="draw_mode_button_content_description">Drawing mode</string>
+    <string name="draw_mode_button_content_description">Toggle drawing mode</string>
+    <string name="simulation_frequency_toggle_button_content_description">Toggle simulation frequency pane</string>
 
     <string name="update_simulation_inspector_chart_progress_indicator_content_description">Updating simulation inspector chart</string>
 
@@ -158,9 +161,7 @@
     Alpha %1$d percent, red %2$d percent, green %3$d percent, blue %4$d percent
     </string>
 
-    <string name="cellular_field_context_panel_reveal_panel_fab_content_description">Reveal cellular field context panel button</string>
-    <string name="cellular_field_context_panel_content_description">Cellular field context panel</string>
-    <string name="cellular_field_context_panel_scrim_content_description">Tap to close the cellular field context pane</string>
+    <string name="open_simulation_list_dialog_fab">Open simulation list dialog</string>
 
     <string name="simulation_inspector_pane_chart_text_view_item_title">State %1$d</string>
     <string name="simulation_inspector_pane_chart_text_view_item_content">%1$d cells • %2$.5f%% of field</string>

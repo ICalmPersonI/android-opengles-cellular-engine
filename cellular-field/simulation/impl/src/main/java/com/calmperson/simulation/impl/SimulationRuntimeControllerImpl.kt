@@ -62,12 +62,13 @@ class SimulationRuntimeControllerImpl(
         val rule = withContext(Dispatchers.IO) { ruleManager.get(simulation.ruleId) } ?: throw IllegalStateException("start: No Rule found for id=${simulation.ruleId}")
         val statistics = simulationStatisticsManager.get(id) as SimulationStatisticsImpl
 
-        spatialGridManager.submitRepeatableTask(
+        val taskId = spatialGridManager.submitRepeatableTask(
             id = simulation.id,
             fragmentShader = rule.fragmentShader,
             tileSize = tileSize,
             onEnd = statistics::update
-        )?.let { taskId -> tasks[simulation.id] = taskId }
+        )
+        tasks[simulation.id] = taskId
     }
 
     override suspend fun stop(id: Long) {
@@ -316,6 +317,14 @@ class SimulationRuntimeControllerImpl(
             simulationStateStorage.deleteSpatialGridBoundsState(id)
             simulationStateStorage.deleteSimulationStatisticsState(id)
         }
+    }
+
+    override suspend fun setSimulationFrequencyScaleFactor(id: Long, factor: Float) {
+        offRenderProcessor.setDelayScaleFactor(id, factor)
+    }
+
+    override suspend fun getSimulationFrequencyScaleFactor(id: Long): Float {
+        return offRenderProcessor.getDelayScaleFactor(id)
     }
 
 }

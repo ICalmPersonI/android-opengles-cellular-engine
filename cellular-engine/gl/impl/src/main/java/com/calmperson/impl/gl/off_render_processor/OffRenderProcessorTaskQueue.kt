@@ -11,6 +11,7 @@ import java.util.UUID
 internal class OffRenderProcessorTaskQueue(
     private val id: Long,
     private val isTaskActive : HashMap<UUID, Boolean>,
+    private val executionDelay: QueueExecutionDelay,
     private val fullscreenQuad: FullscreenQuad,
     private val fbo: FrameBufferObject,
     private val gl3: Gl3,
@@ -60,7 +61,9 @@ internal class OffRenderProcessorTaskQueue(
                 return
             }
 
-            if (task.isComplete()) {
+            val startTimestamp = current?.startTimestamp
+            val executionTime = if (startTimestamp != null) System.currentTimeMillis() - startTimestamp else -1L
+            if (task.isComplete() && executionTime >= executionDelay.value) {
                 task.onEnd()
                 //Destroy fence to make task idle
                 task.destroyFence()

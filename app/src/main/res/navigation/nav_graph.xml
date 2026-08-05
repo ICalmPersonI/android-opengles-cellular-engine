@@ -28,4 +28,10 @@
         android:name="com.calmperson.rule_registry.rule_view_fragment.impl.RuleViewFragment"
         tools:layout="@layout/rule_view_fragment"/>
 
+    <fragment
+        android:label="Settings"
+        android:id="@+id/SettingsFragment"
+        android:name="com.calmperson.settings_fragment.SettingsFragment"
+        tools:layout="@layout/settings_fragment"/>
+
 </navigation>

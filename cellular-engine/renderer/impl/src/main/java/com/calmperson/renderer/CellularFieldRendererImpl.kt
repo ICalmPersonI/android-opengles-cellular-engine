@@ -174,6 +174,18 @@ internal class CellularFieldRendererImpl(
         isDebugInformationEnabled = enabled
     }
 
+    override suspend fun isInViewport(spatialGridBoundsId: Long): Boolean = onRenderGlContextScope.execute {
+        val size = boundsBuffer.size
+
+        var i = 0
+        while (i < size) {
+            val bounds = boundsBuffer[i++]
+            if (bounds.id == spatialGridBoundsId) return@execute true
+        }
+
+        return@execute false
+    }
+
     override suspend fun getZoom(): Float = onRenderGlContextScope.execute {
         return@execute worldCamera.getZoom()
     }

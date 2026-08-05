@@ -62,6 +62,9 @@ dependencies {
     implementation project(':rule-registry:rule-manager:api')
     implementation project(':rule-registry:rule-manager:impl')
 
+    implementation project(':settings:settings-store:api')
+
+
     implementation libs.mpandroidchart
 
     implementation libs.androidx.core.ktx

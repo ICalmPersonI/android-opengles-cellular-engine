@@ -11,7 +11,7 @@
     android:spacing="@dimen/spacing_2xs">
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/draw_mode_button"
+        android:id="@+id/draw_mode_toggle_button"
         style="@style/Widget.App.IconButton.Filled.Tonal"
         android:layout_width="0dp"
         android:layout_height="match_parent"
@@ -19,6 +19,16 @@
         android:checkable="true"
         app:icon="@drawable/pencil_draw"
         android:contentDescription="@string/draw_mode_button_content_description"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/simulation_frequency_pane_toggle_button"
+        style="@style/Widget.App.IconButton.Filled.Tonal"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.7"
+        android:checkable="true"
+        app:icon="@drawable/speed"
+        android:contentDescription="@string/simulation_frequency_toggle_button_content_description"/>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/step_forward_button"
@@ -30,7 +40,7 @@
         android:contentDescription="@string/step_forward_simulation_button_content_description"/>
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/play_stop_button"
+        android:id="@+id/play_stop_toggle_button"
         style="@style/Widget.App.IconButton.Filled.Tonal"
         android:layout_width="0dp"
         android:layout_height="match_parent"

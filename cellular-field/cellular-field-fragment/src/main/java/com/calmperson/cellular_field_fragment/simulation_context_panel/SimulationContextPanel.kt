@@ -20,6 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanelBinding
 import com.calmperson.cellular_field_fragment.simulation_context_panel.action_pane.SimulationActionPane
 import com.calmperson.cellular_field_fragment.simulation_context_panel.draw_mode_pane.DrawModePaneViewModel
+import com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_frequency_pane.SimulationFrequencyPaneViewModel
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -42,6 +43,7 @@ class SimulationContextPanel @JvmOverloads constructor(
     val infoPane = binding.infoPane
     val simulationActionPane = binding.simulationActionPane
     val drawModePane = binding.drawModePane
+    val simulationFrequencyPane = binding.simulationFrequencyPane
     val editPane = binding.editPane
 
     init {
@@ -98,17 +100,30 @@ class SimulationContextPanel @JvmOverloads constructor(
 
         val lifecycleOwner = findViewTreeLifecycleOwner() ?: throw IllegalStateException()
         val viewModelStoreOwner = findViewTreeViewModelStoreOwner() ?: throw IllegalStateException()
-        val viewModel = ViewModelProvider(viewModelStoreOwner)[DrawModePaneViewModel::class.java]
 
-        viewModel.isDrawModeEnabled
+        val drawModePaneViewModel = ViewModelProvider(viewModelStoreOwner)[DrawModePaneViewModel::class.java]
+        drawModePaneViewModel.isDrawModeEnabled
             .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { isEnabled ->
                 if (isEnabled) {
-                    simulationActionPane.setDrawState(SimulationActionPane.DrawState.Enable)
+                    simulationActionPane.setDrawModeToggleButtonState(SimulationActionPane.DrawingModeToggleButtonState.Enable)
                     showDrawModePane()
                 } else {
-                    simulationActionPane.setDrawState(SimulationActionPane.DrawState.Disable)
+                    simulationActionPane.setDrawModeToggleButtonState(SimulationActionPane.DrawingModeToggleButtonState.Disable)
                     hideDrawModePane()
+                }
+            }.launchIn(lifecycleOwner.lifecycleScope)
+
+        val simulationFrequencyPaneViewModel = ViewModelProvider(viewModelStoreOwner)[SimulationFrequencyPaneViewModel::class.java]
+        simulationFrequencyPaneViewModel.isPaneOpen
+            .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { isOpen ->
+                if (isOpen) {
+                    simulationActionPane.setSimulationFrequencyPaneState(SimulationActionPane.SimulationFrequencyPaneToggleButtonState.Open)
+                    showSimulationFrequencyPane()
+                } else {
+                    simulationActionPane.setSimulationFrequencyPaneState(SimulationActionPane.SimulationFrequencyPaneToggleButtonState.Close)
+                    hideSimulationFrequencyPane()
                 }
             }.launchIn(lifecycleOwner.lifecycleScope)
     }
@@ -151,6 +166,16 @@ class SimulationContextPanel @JvmOverloads constructor(
     private fun hideDrawModePane() {
         TransitionManager.beginDelayedTransition(this, transitionSet)
         binding.drawModePane.visibility = GONE
+    }
+
+    private fun showSimulationFrequencyPane() {
+        TransitionManager.beginDelayedTransition(this, transitionSet)
+        binding.simulationFrequencyPane.visibility = VISIBLE
+    }
+
+    private fun hideSimulationFrequencyPane() {
+        TransitionManager.beginDelayedTransition(this, transitionSet)
+        binding.simulationFrequencyPane.visibility = GONE
     }
 
 }

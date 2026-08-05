@@ -58,6 +58,12 @@
                     android:layout_height="@dimen/clickable_item_default_size"
                     android:layout_marginBottom="@dimen/spacing_content" />
 
+                <com.calmperson.cellular_field_fragment.simulation_context_panel.simulation_frequency_pane.SimulationFrequencyPane
+                    android:id="@+id/simulation_frequency_pane"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_content"/>
+
                 <com.calmperson.cellular_field_fragment.simulation_context_panel.draw_mode_pane.DrawModePane
                     android:id="@+id/draw_mode_pane"
                     android:layout_width="match_parent"

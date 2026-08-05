@@ -12,6 +12,7 @@ interface CellularFieldRenderer {
     suspend fun enableSpatialGridFrames(enabled: Boolean)
     suspend fun enableGrid(enabled: Boolean)
     suspend fun enableDebugInformation(enabled: Boolean)
+    suspend fun isInViewport(spatialGridBoundsId: Long): Boolean
     suspend fun release()
 
 }

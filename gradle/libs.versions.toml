@@ -1,4 +1,5 @@
 [versions]
+datastorePreferences = "1.2.1"
 flexbox = "3.0.0"
 kotlin = "2.1.21"
 jetbrainsKotlinJvm = "2.1.21"
@@ -28,6 +29,7 @@ asynclayoutinflater = "1.1.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }
 androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomRuntime" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomRuntime" }

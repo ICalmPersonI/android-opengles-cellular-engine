@@ -131,8 +131,4 @@ class GlSessionImpl(
         offRenderProcessor = null
     }
 
-    override fun scaleOffRenderProcessorFrequency(factorFactor: Float) {
-        offRenderProcessor?.scaleDelay(factorFactor)
-    }
-
 }

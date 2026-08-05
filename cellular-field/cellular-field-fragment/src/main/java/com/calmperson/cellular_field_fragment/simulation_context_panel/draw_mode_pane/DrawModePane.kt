@@ -21,7 +21,9 @@ import com.calmperson.cellular_field_fragment.databinding.SimulationContextPanel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
-class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {
+class DrawModePane @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : ConstraintLayout(context, attrs) {
 
     companion object {
         private val TAG = DrawModePane::class.simpleName
@@ -37,7 +39,6 @@ class DrawModePane @JvmOverloads constructor(context: Context, attrs: AttributeS
     private val binding = SimulationContextPanelDrawModePaneBinding.inflate(LayoutInflater.from(context), this)
 
     val cellStatePicker = binding.cellStatePicker
-    val cellBrushSizeSlider = binding.cellBrushSizeSlider
     val cellBrushStateValueContainer = binding.cellBrushValueContainer
 
     private var _isCellStatePickerOpen = false

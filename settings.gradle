@@ -66,6 +66,19 @@ project(':rule-registry:rule-manager:impl').projectDir = new File('rule-registry
 
 
 
+include 'settings:settings-fragment'
+
+include ':settings:settings-store:api'
+include ':settings:settings-store:impl'
+
+project(':settings:settings-fragment').projectDir = new File('settings/settings-fragment')
+
+project(':settings:settings-store:api').projectDir = new File('settings/settings-store/api')
+project(':settings:settings-store:impl').projectDir = new File('settings/settings-store/impl')
+
+
+
+
 include ':cellular-engine:dependencies'
 
 include ':cellular-engine:rule:api'

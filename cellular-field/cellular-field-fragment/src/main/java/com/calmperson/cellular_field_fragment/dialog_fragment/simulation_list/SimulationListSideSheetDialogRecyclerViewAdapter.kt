@@ -1,4 +1,4 @@
-package com.calmperson.cellular_field_fragment.cellular_field_context_panel.simulation_list_page
+package com.calmperson.cellular_field_fragment.dialog_fragment.simulation_list
 
 import android.view.ViewGroup
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
@@ -7,8 +7,8 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.calmperson.resources.TwoLineListItem
 
-class SimulationListPageRecyclerViewAdapter(
-) : ListAdapter<SimulationListPageRecyclerViewItem, SimulationListPageRecyclerViewAdapter.VH>(diffUtil) {
+class SimulationListSideSheetDialogRecyclerViewAdapter(
+) : ListAdapter<SimulationListSideSheetDialogRecyclerViewItem, SimulationListSideSheetDialogRecyclerViewAdapter.VH>(diffUtil) {
 
 
     private var onItemClickListener: ((simulationId: Long) -> Unit)? = null
@@ -35,15 +35,15 @@ class SimulationListPageRecyclerViewAdapter(
 
     companion object {
         val diffUtil =
-            object : DiffUtil.ItemCallback<SimulationListPageRecyclerViewItem>() {
+            object : DiffUtil.ItemCallback<SimulationListSideSheetDialogRecyclerViewItem>() {
                 override fun areItemsTheSame(
-                    oldItem: SimulationListPageRecyclerViewItem,
-                    newItem: SimulationListPageRecyclerViewItem
+                    oldItem: SimulationListSideSheetDialogRecyclerViewItem,
+                    newItem: SimulationListSideSheetDialogRecyclerViewItem
                 ): Boolean = oldItem == newItem
 
                 override fun areContentsTheSame(
-                    oldItem: SimulationListPageRecyclerViewItem,
-                    newItem: SimulationListPageRecyclerViewItem
+                    oldItem: SimulationListSideSheetDialogRecyclerViewItem,
+                    newItem: SimulationListSideSheetDialogRecyclerViewItem
                 ): Boolean = oldItem == newItem
             }
     }
@@ -53,7 +53,7 @@ class SimulationListPageRecyclerViewAdapter(
         val view: TwoLineListItem
     ) : RecyclerView.ViewHolder(view) {
 
-        fun bind(item: SimulationListPageRecyclerViewItem) {
+        fun bind(item: SimulationListSideSheetDialogRecyclerViewItem) {
             view.setTwoLineListItem_title(item.title)
             view.setTwoLineListItem_content(item.content)
         }

@@ -58,6 +58,11 @@ dependencies {
     implementation project(':rule-registry:rule-manager:api')
     implementation project(':rule-registry:rule-manager:impl')
 
+    implementation project(':settings:settings-fragment')
+
+    implementation project(':settings:settings-store:api')
+    implementation project(':settings:settings-store:impl')
+
     implementation project(':cellular-engine:dependencies')
 
     implementation project(':cellular-engine:gl:api')
