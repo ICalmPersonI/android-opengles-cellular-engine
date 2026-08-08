@@ -13,11 +13,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import java.util.concurrent.ExecutorService
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.CoroutineContext
 
 internal abstract class GlContextScopeImpl(
     private val executor: ExecutorService,
-    override val minDelayMs: Long,
+    private val mainLoopBaseDelayMs: Long,
     override val deferredDeletionQueue: DeferredDeletionQueue
 ) : GlContextScope {
     private val job = SupervisorJob()
@@ -25,21 +26,17 @@ internal abstract class GlContextScopeImpl(
 
     private var mainLoopJob: Job? = null
 
+    private var mainLoopDelayMs = AtomicLong(mainLoopBaseDelayMs)
+
     override fun startMainLoop(block: () -> GlContextScope.MainLoopStatus) {
         mainLoopJob = CoroutineScope(coroutineContext).launch {
             while (isActive) {
-                val start = System.currentTimeMillis()
                 when (block.invoke()) {
                     GlContextScope.MainLoopStatus.Ok -> { }
                     GlContextScope.MainLoopStatus.Interrupt -> break
                 }
                 deferredDeletionQueue.flush()
-                val end = System.currentTimeMillis()
-
-                if (end - start < minDelayMs) {
-                    delay(minDelayMs)
-                }
-
+                delay(mainLoopDelayMs.get())
                 yield()
             }
         }
@@ -55,9 +52,14 @@ internal abstract class GlContextScopeImpl(
 
     override fun isMainLoopActive(): Boolean = mainLoopJob?.isActive ?: false
 
+    override fun scaleMainLoopDelayMs(factor: Float) {
+        mainLoopDelayMs.set((mainLoopBaseDelayMs * factor).toLong())
+    }
+
     override fun shutdown() {
         mainLoopJob?.cancel()
         job.cancel()
         executor.shutdown()
     }
+
 }

@@ -67,7 +67,7 @@ internal class SpatialGridManagerImpl(
     override suspend fun delete(id: Long) {
         val instance = syncCache.remove(id) ?: throw IllegalStateException()
         offRenderProcessor.shutdownQueue(id) {
-            deferredDeletionQueue.enqueue(*instance.spatialGridDoubleBufferView.release())
+            deferredDeletionQueue.enqueue(*instance.spatialGridTripleBufferView.release())
             deferredDeletionQueue.enqueue(*instance.spatialGridDoubleBuffer.release())
             deferredDeletionQueue.enqueue(instance.writeBuffer)
             deferredDeletionQueue.enqueue(instance.readBuffer)
@@ -99,7 +99,7 @@ internal class SpatialGridManagerImpl(
                 fragmentShader = fragmentShader
             ),
             tileSize = tileSize.size,
-            spatialGridDoubleBufferView = spatialGridInstance.spatialGridDoubleBufferView,
+            spatialGridTripleBufferView = spatialGridInstance.spatialGridTripleBufferView,
             spatialGridDoubleBuffer = spatialGridInstance.spatialGridDoubleBuffer,
             afterEnd = onEnd
         )
@@ -125,7 +125,7 @@ internal class SpatialGridManagerImpl(
                 fragmentShader = fragmentShader
             ),
             tileSize = tileSize.size,
-            spatialGridDoubleBufferView = spatialGridInstance.spatialGridDoubleBufferView,
+            spatialGridTripleBufferView = spatialGridInstance.spatialGridTripleBufferView,
             spatialGridDoubleBuffer = spatialGridInstance.spatialGridDoubleBuffer,
             afterEnd = onEnd
         )
@@ -140,7 +140,7 @@ internal class SpatialGridManagerImpl(
         val instance  = syncCache.get(id) ?: throw IllegalStateException()
         val task = ApplyByteArrayTask(
             id = UUID.randomUUID(),
-            spatialGridDoubleBufferView = instance.spatialGridDoubleBufferView,
+            spatialGridTripleBufferView = instance.spatialGridTripleBufferView,
             spatialGridDoubleBuffer = instance.spatialGridDoubleBuffer,
             spatialGridWriteBuffer = instance.writeBuffer,
             byteArray = byteArray
@@ -226,7 +226,7 @@ internal class SpatialGridManagerImpl(
         val counter = AtomicInteger(syncCache.keys.size)
         syncCache.long2ObjectEntrySet().forEach { (id, instance) ->
             offRenderProcessor.shutdownQueue(id) {
-                deferredDeletionQueue.enqueue(*instance.spatialGridDoubleBufferView.release())
+                deferredDeletionQueue.enqueue(*instance.spatialGridTripleBufferView.release())
                 deferredDeletionQueue.enqueue(*instance.spatialGridDoubleBuffer.release())
                 deferredDeletionQueue.enqueue(instance.writeBuffer)
                 deferredDeletionQueue.enqueue(instance.readBuffer)
@@ -250,7 +250,7 @@ internal class SpatialGridManagerImpl(
     ) {
         val task = ApplyByteArrayTask(
             id = UUID.randomUUID(),
-            spatialGridDoubleBufferView = instance.spatialGridDoubleBufferView,
+            spatialGridTripleBufferView = instance.spatialGridTripleBufferView,
             spatialGridDoubleBuffer = instance.spatialGridDoubleBuffer,
             spatialGridWriteBuffer = instance.writeBuffer,
             byteArray = byteArray,

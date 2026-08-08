@@ -33,6 +33,7 @@
         android:layout_width="0dp"
         android:layout_height="@dimen/clickable_item_default_size"
         android:layout_marginEnd="@dimen/spacing_internal"
+        android:contentDescription="@string/display_threshold_percentage_slider_content_description"
         app:layout_constraintEnd_toStartOf="@id/show_chart_data_as_list_button"
         app:layout_constraintTop_toBottomOf="@id/display_threshold_percentage_slider_title"
         app:layout_constraintStart_toStartOf="parent"

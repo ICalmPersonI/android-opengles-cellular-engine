@@ -34,6 +34,12 @@ class SettingsFragmentViewModel @Inject constructor(
         initialValue = false
     )
 
+    val simulationProcessorFrequencyScaleFactor: StateFlow<Float> = settingStoreRepository.getSimulationProcessorFrequencyScaleFactor().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000L),
+        initialValue = 0f
+    )
+
     fun setDebugInfo(isEnabled: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         settingStoreRepository.setDebugInfo(isEnabled)
     }
@@ -44,6 +50,10 @@ class SettingsFragmentViewModel @Inject constructor(
 
     fun setSimulationFrames(isEnabled: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         settingStoreRepository.setSimulationFrames(isEnabled)
+    }
+
+    fun setSimulationProcessorFrequencyScaleFactor(scale: Float) = viewModelScope.launch(Dispatchers.IO) {
+        settingStoreRepository.setSimulationProcessorFrequencyScaleFactor(scale)
     }
 
 

@@ -31,6 +31,7 @@
         android:layout_width="0dp"
         android:layout_height="@dimen/clickable_item_default_size"
         android:layout_marginStart="@dimen/spacing_internal"
+        android:contentDescription="@string/cell_brush_size_slider_content_description"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/cell_brush_size_view_container"

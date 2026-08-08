@@ -11,6 +11,7 @@ import kotlin.concurrent.withLock
  * while the [back] buffer is being updated.
  *
  * @see [ReentrantLock]
+ * @see [unlockBackBuffer]
  * @see [lockBackBuffer]
  */
 abstract class ThreadSafeDoubleBuffer<T, E : T>(
@@ -27,10 +28,6 @@ abstract class ThreadSafeDoubleBuffer<T, E : T>(
 
     /**
      * This method is protected by [ReentrantLock].
-     *
-     * @see [unlockBackBuffer]
-     * @see [getBackBuffer]
-     * @see [swap]
      */
     fun lockBackBuffer() = lock.withLock {
         backBufferLocked = true
@@ -40,10 +37,6 @@ abstract class ThreadSafeDoubleBuffer<T, E : T>(
      * Unlocks the back buffer and marks it as changed.
      *
      * This method is protected by [ReentrantLock].
-     *
-     * @see [lockBackBuffer]
-     * @see [getBackBuffer]
-     * @see [swap]
      */
     fun unlockBackBuffer() = lock.withLock {
         backBufferLocked = false
@@ -52,15 +45,11 @@ abstract class ThreadSafeDoubleBuffer<T, E : T>(
 
     /**
      * This method is protected by [ReentrantLock].
-     *
-     * @see [lockBackBuffer]
-     * @see [unlockBackBuffer]
-     * @see [swap]
      */
     fun getBackBuffer(): E = lock.withLock { return@withLock back }
 
     /**
-     * Swap the [front] and [back] buffers.
+     * Swaps the [front] and [back] buffers only if the back buffer isn't locked and has been changed.
      *
      * This method is protected by [ReentrantLock].
      *

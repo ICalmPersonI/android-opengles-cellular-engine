@@ -25,11 +25,6 @@ class SimulationActionPane @JvmOverloads constructor(
         object Disable : DrawingModeToggleButtonState
     }
 
-    sealed interface SimulationFrequencyPaneToggleButtonState {
-        object Open : SimulationFrequencyPaneToggleButtonState
-        object Close : SimulationFrequencyPaneToggleButtonState
-    }
-
     fun setOnPlayStopToggleButtonClickListener(listener: (View) -> Unit) {
         binding.playStopToggleButton.setOnClickListener(listener)
     }
@@ -38,19 +33,8 @@ class SimulationActionPane @JvmOverloads constructor(
         binding.stepForwardButton.setOnClickListener(listener)
     }
 
-    fun setOnDrawModeToggleButtoClickListener(listener: (View) -> Unit) {
+    fun setOnDrawModeToggleButtonClickListener(listener: (View) -> Unit) {
         binding.drawModeToggleButton.setOnClickListener(listener)
-    }
-
-    fun setOnSimulationFrequencyPaneToggleButtonClickListener(listener: (View) -> Unit) {
-        binding.simulationFrequencyPaneToggleButton.setOnClickListener(listener)
-    }
-
-    fun setSimulationFrequencyPaneState(state: SimulationFrequencyPaneToggleButtonState) {
-        binding.simulationFrequencyPaneToggleButton.isChecked = when (state) {
-            SimulationFrequencyPaneToggleButtonState.Open -> false
-            SimulationFrequencyPaneToggleButtonState.Close -> true
-        }
     }
 
     fun setDrawModeToggleButtonState(state: DrawingModeToggleButtonState) {

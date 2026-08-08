@@ -16,6 +16,8 @@ internal class SettingsStoreRepositoryImpl(
 
     override fun isSimulationFramesEnabled(): Flow<Boolean> = getBoolean(IS_SIMULATION_FRAMES_ENABLED)
 
+    override fun getSimulationProcessorFrequencyScaleFactor(): Flow<Float> = getFloat(SIMULATION_PROCESSOR_FREQUENCY_SCALE_FACTOR)
+
     override suspend fun setDebugInfo(isEnabled: Boolean) {
         putBoolean(IS_DEBUG_INFO_ENABLED, isEnabled)
     }
@@ -28,6 +30,10 @@ internal class SettingsStoreRepositoryImpl(
         putBoolean(IS_SIMULATION_FRAMES_ENABLED, isEnabled)
     }
 
+    override suspend fun setSimulationProcessorFrequencyScaleFactor(scale: Float) {
+        putFloat(SIMULATION_PROCESSOR_FREQUENCY_SCALE_FACTOR, scale)
+    }
+
     private fun getBoolean(key: Preferences.Key<Boolean>): Flow<Boolean> {
         return context.settingsDataStore.data.map { preferences ->
             preferences[key] ?: true
@@ -35,6 +41,20 @@ internal class SettingsStoreRepositoryImpl(
     }
 
     private suspend fun putBoolean(key: Preferences.Key<Boolean>, value: Boolean) {
+        context.settingsDataStore.updateData {
+            it.toMutablePreferences().also { preferences ->
+                preferences[key] = value
+            }
+        }
+    }
+
+    private fun getFloat(key: Preferences.Key<Float>): Flow<Float> {
+        return context.settingsDataStore.data.map { preferences ->
+            preferences[key] ?: 0f
+        }
+    }
+
+    private suspend fun putFloat(key: Preferences.Key<Float>, value: Float) {
         context.settingsDataStore.updateData {
             it.toMutablePreferences().also { preferences ->
                 preferences[key] = value

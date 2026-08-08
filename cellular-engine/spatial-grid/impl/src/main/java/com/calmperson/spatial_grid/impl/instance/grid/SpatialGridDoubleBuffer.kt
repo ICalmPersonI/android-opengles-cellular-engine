@@ -7,13 +7,9 @@ internal class SpatialGridDoubleBuffer(
     private var write: SpatialGridImpl
 ) {
 
-    fun getReadBuffer(): SpatialGridImpl {
-        return read
-    }
+    fun getReadBuffer(): SpatialGridImpl = read
 
-    fun getWriteBuffer(): SpatialGridImpl {
-        return write
-    }
+    fun getWriteBuffer(): SpatialGridImpl = write
 
     fun swap() {
         val temp = read

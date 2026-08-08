@@ -21,7 +21,7 @@ interface OrthographicCamera {
      */
     fun setToOrtho(viewportWidth: Float, viewportHeight: Float)
     fun setPosition(x: Float, y: Float)
-    fun zoom(scaleFactor: Float)
+    fun zoom(scaleFactor: Float): Float
     fun move(deltaX: Float, deltaY: Float)
     /**
      * Calculates the bounds of tiles currently visible in the camera viewport.

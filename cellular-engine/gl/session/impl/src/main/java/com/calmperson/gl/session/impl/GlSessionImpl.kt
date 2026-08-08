@@ -131,4 +131,8 @@ class GlSessionImpl(
         offRenderProcessor = null
     }
 
+    override fun scaleOffRenderScopeMainLoopDelay(scale: Float) {
+        offRenderGlContextScope?.scaleMainLoopDelayMs(scale)
+    }
+
 }

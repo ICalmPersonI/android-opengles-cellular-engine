@@ -7,52 +7,45 @@ import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import java.util.UUID
 
-
 /**
- * All methods in this class are intended to be used only by [OffRenderProcessor].
- * Calling them manually may lead to undefined behavior.
+ * All methods in this class are intended to be used exclusively by [OffRenderProcessor].
+ * Calling them manually may result in unexpected behavior.
  *
  * To use this task system:
- * 1. Implement your own task logic in a subclass.
- * 2. Push the task into [OffRenderProcessor].
- * That’s all.
  *
- * ### [OffRenderProcessorTask] Lifecycle
+ * 1. Implement your task logic in a subclass.
+ * 2. Enqueue the task in [OffRenderProcessor].
  *
- * 1. **Idle**
- *    - `fence == null`
- *    - Processor calls `begin()` to execute the task and create the fence.
- *    - Task remains idle indefinitely if fence creation fails.
+ * That's all.
  *
- * 2. **GPU Submitted**
- *    - `begin()` executed, fence successfully created.
- *    - Task is submitted to the GPU.
+ * The task progresses from [TaskState.Idle] to [TaskState.Processing] and finally
+ * to [TaskState.Complete] as its GPU work is submitted and completed.
  *
- * 3. **Executing**
- *    - `task.isComplete() == false`
- *    - Task remains in queue; processor polls its status in subsequent iterations.
+ * Completed tasks are removed from the queue. Repeatable tasks are re-enqueued
+ * at the end of the queue.
  *
- * 4. **Complete**
- *    - `task.isComplete() == true`
- *    - Task removed from queue; if repeatable, re-pushed to the end of the queue.
- *
- * 5. **Finished**
- *    - Call `task.release()` to free any GL resources associated with the task.
+ * Call `release()` when the task is permanently removed from the queue to free
+ * any GL resources associated with it.
  *
  * @see [OffRenderProcessor]
  */
-abstract class OffRenderProcessorTask(
-    val id: UUID,
-    private var fence: Fence? = null,
-    private var _startTimestamp: Long? = null,
-) {
+
+abstract class OffRenderProcessorTask(val id: UUID) {
+
+    private var fence: Fence? = null
+    private var _startTimestamp: Long? = null
+    private var _state: TaskState = TaskState.Idle
+
 
     /**
      * Timestamp used to measure the time between fence creation and completion.
      * Set in createFence(), cleared in destroyFence().
      */
-    val startTimestamp: Long?
-        get() = _startTimestamp
+    val startTimestamp: Long
+        get() = _startTimestamp ?: throw IllegalStateException("${this::class.simpleName ?: "Undefine task"} has not been started yet")
+
+    val state: TaskState
+        get() = _state
 
     /**
      * Main task body. GPU work should be implemented here.
@@ -71,7 +64,7 @@ abstract class OffRenderProcessorTask(
     abstract fun onEnd()
 
     /**
-     * Creates a fence and records the start timestamp.
+     * Creates a fence and records the [startTimestamp].
      * Intended to be used only by [OffRenderProcessor]. Calling it manually may lead to undefined behavior.
      *
      * @see [OffRenderProcessor]
@@ -82,7 +75,7 @@ abstract class OffRenderProcessorTask(
     }
 
     /**
-     * Destroys the fence when the task is complete and clears the timestamp.
+     * Destroys the fence when the task is complete and clears [startTimestamp].
      * Intended to be used only by [OffRenderProcessor]. Calling it manually may lead to undefined behavior.
      *
      * @see [OffRenderProcessor]
@@ -93,18 +86,13 @@ abstract class OffRenderProcessorTask(
         fence = null
     }
 
-    /**
-     * Returns true if the GPU has reached the fence.
-     */
-    fun isComplete(): Boolean {
-        return fence?.isComplete() ?: false
-    }
-
-    /**
-     * If the fence is null, the task is idle and ready to start.
-     */
-    fun isIdle(): Boolean {
-        return fence == null
+    fun updateState() {
+        val isComplete = fence?.isComplete() ?: false
+        this._state = when {
+            isComplete -> TaskState.Complete
+            fence != null -> TaskState.Processing
+            else -> TaskState.Idle
+        }
     }
 
     /**

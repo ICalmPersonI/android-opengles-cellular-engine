@@ -6,7 +6,7 @@ import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBuffer
-import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBufferView
+import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridTripleBufferView
 import java.util.UUID
 
 internal class ComputeTask(
@@ -15,7 +15,7 @@ internal class ComputeTask(
     private val shaderProgram: ShaderProgram,
     private val tileSize: Int,
 
-    private val spatialGridDoubleBufferView: SpatialGridDoubleBufferView,
+    private val spatialGridTripleBufferView: SpatialGridTripleBufferView,
     private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
     private val afterEnd: (Int) -> Unit
 ) : OffRenderProcessorTask(id) {
@@ -32,8 +32,7 @@ internal class ComputeTask(
         val read = spatialGridDoubleBuffer.getReadBuffer()
         val write = spatialGridDoubleBuffer.getWriteBuffer()
 
-        spatialGridDoubleBufferView.lockBackBuffer()
-        val back = spatialGridDoubleBufferView.getBackBuffer()
+        val back = spatialGridTripleBufferView.getBackBuffer()
 
         val width = read.width
         val height = read.height
@@ -73,11 +72,10 @@ internal class ComputeTask(
 
     override fun onEnd() {
         spatialGridDoubleBuffer.swap()
-        spatialGridDoubleBufferView.unlockBackBuffer()
-        startTimestamp?.let { timestamp ->
-            val computeDuration = System.currentTimeMillis() - timestamp
-            afterEnd.invoke(computeDuration.toInt())
-        }
+        spatialGridTripleBufferView.updatePendingBuffer()
+
+        val computeDuration = System.currentTimeMillis() - startTimestamp
+        afterEnd.invoke(computeDuration.toInt())
     }
 
     override fun release() {

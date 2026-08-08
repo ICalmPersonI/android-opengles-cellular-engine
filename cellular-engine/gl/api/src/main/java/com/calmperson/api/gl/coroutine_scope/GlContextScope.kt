@@ -10,12 +10,12 @@ interface GlContextScope {
     }
 
     val deferredDeletionQueue: DeferredDeletionQueue
-    val minDelayMs: Long
 
     fun startMainLoop(block: () -> MainLoopStatus)
     suspend fun stopMainLoop()
     suspend fun <T> execute(block: () -> T): T
     fun isMainLoopActive(): Boolean
+    fun scaleMainLoopDelayMs(factor: Float)
 
     /**
      * Shutdown this GL context.

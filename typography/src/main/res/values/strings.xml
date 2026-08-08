@@ -23,7 +23,8 @@
     <string name="show_grid">Show grid</string>
     <string name="show_frames">Show frames</string>
     <string name="show_debug_info">Show debug information</string>
-    <string name="cellular_field_processor_frequency">Cellular field processor frequency</string>
+    <string name="cellular_field_processor_frequency_scale">Cellular field processor frequency scale</string>
+    <string name="cellular_field_processor_frequency_scale_slider_content_description">Cellular field processor frequency rate slider</string>
 
     <string name="color_picker">Color picker</string>
 
@@ -144,7 +145,6 @@
     <string name="stop_simulation_button_content_description">Stop simulation</string>
     <string name="step_forward_simulation_button_content_description">Advance simulation by one step</string>
     <string name="draw_mode_button_content_description">Toggle drawing mode</string>
-    <string name="simulation_frequency_toggle_button_content_description">Toggle simulation frequency pane</string>
 
     <string name="update_simulation_inspector_chart_progress_indicator_content_description">Updating simulation inspector chart</string>
 
@@ -170,5 +170,19 @@
     <string name="node_selector_panel_scrim_content_description">Tap to close the Node selector panel</string>
 
     <string name="show_chart_data_as_list_button_content_description">Opens a dialog with chart data as a list</string>
+
+    <string name="drawing_scale_limit">Drawing is not possible at a scale ratio larger than 1:1.</string>
+    <string name="scale_ratio">Scale ratio: 1:%1s</string>
+
+    <string name="red_color_slider_content_description">Red color intensity slider</string>
+    <string name="green_color_slider_content_description">Green color intensity slider</string>
+    <string name="blue_color_slider_content_description">Blue color intensity slider</string>
+    <string name="alpha_slider_content_description">Alpha transparency slider</string>
+
+    <string name="display_threshold_percentage_slider_content_description">Display threshold percentage slider</string>
+
+    <string name="linear_gradient_range_slider_content_description">Linear gradient range slider</string>
+
+    <string name="cell_brush_size_slider_content_description">Brush size slider</string>
 
 </resources>

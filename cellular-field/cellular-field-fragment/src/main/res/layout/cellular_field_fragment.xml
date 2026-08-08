@@ -17,17 +17,24 @@
 
     </FrameLayout>
 
+    <com.calmperson.cellular_field_fragment.status_panel.CellularFieldStatusPanel
+        android:id="@+id/status_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="?attr/colorSurface" />
+
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/open_simulation_list_dialog_fragment_fab"
-        android:layout_gravity="bottom|end"
         style="@style/Widget.Material3.FloatingActionButton.Primary"
         android:layout_width="@dimen/clickable_item_default_size"
         android:layout_height="@dimen/clickable_item_default_size"
-        android:layout_marginBottom="@dimen/spacing_l"
+        android:layout_gravity="bottom|end"
         android:layout_marginEnd="@dimen/spacing_l"
+        android:layout_marginBottom="@dimen/spacing_l"
         android:contentDescription="@string/open_simulation_list_dialog_fab"
-        app:fabCustomSize="@dimen/clickable_item_default_size"
-        android:src="@drawable/list" />
+        android:src="@drawable/list"
+        app:fabCustomSize="@dimen/clickable_item_default_size" />
 
     <com.calmperson.cellular_field_fragment.simulation_context_panel.SimulationContextPanel
         android:id="@+id/simulation_context_panel"
@@ -41,6 +48,6 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:elevation="@dimen/spacing_2xs"
-        android:visibility="gone"/>
+        android:visibility="gone" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

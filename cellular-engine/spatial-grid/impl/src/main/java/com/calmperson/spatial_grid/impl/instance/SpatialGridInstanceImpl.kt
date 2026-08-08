@@ -9,14 +9,14 @@ import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTabl
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.spatial_grid.impl.cell_state_color_table.CellStateColorTableImpl
 import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBuffer
-import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBufferView
+import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridTripleBufferView
 import com.calmperson.spatial_grid.impl.instance.input_buffer.SpatialGridInputBufferImpl
 import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridImpl
 import com.calmperson.spatial_grid.impl.instance.input_buffer.SpatialGridInputDoubleBufferView
 
 internal class SpatialGridInstanceImpl(
     override val id: Long,
-    override val spatialGridDoubleBufferView: SpatialGridDoubleBufferView,
+    override val spatialGridTripleBufferView: SpatialGridTripleBufferView,
     override val inputDoubleBufferView: SpatialGridInputDoubleBufferView,
     val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
     val inputBuffer: SpatialGridInputBufferImpl,
@@ -43,8 +43,9 @@ internal class SpatialGridInstanceImpl(
 
             return SpatialGridInstanceImpl(
                 id = id,
-                spatialGridDoubleBufferView = SpatialGridDoubleBufferView(
+                spatialGridTripleBufferView = SpatialGridTripleBufferView(
                     front = SpatialGridImpl(width, height, tileSize, glObjectFactory),
+                    pending = SpatialGridImpl(width, height, tileSize, glObjectFactory),
                     back = SpatialGridImpl(width, height, tileSize, glObjectFactory)
                 ),
                 spatialGridDoubleBuffer = SpatialGridDoubleBuffer(
@@ -63,7 +64,7 @@ internal class SpatialGridInstanceImpl(
     }
 
     override suspend fun release() {
-        spatialGridDoubleBufferView.release()
+        spatialGridTripleBufferView.release()
         spatialGridDoubleBuffer.release()
         writeBuffer.destroy()
         readBuffer.destroy()

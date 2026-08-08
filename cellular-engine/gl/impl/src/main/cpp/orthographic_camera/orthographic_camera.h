@@ -61,15 +61,16 @@ namespace open_gl {
             combined = projection() * view();
         }
 
-        void zoom(float scale_factor) {
+        float zoom(float scale_factor) {
             this->zoom_value = utils::coerce_in(zoom_value * scale_factor, MIN_ZOOM, MAX_ZOOM);
-        };
+            return this->zoom_value;
+        }
 
         void move(float delta_x, float delta_y) {
             float x = position.x + delta_x * zoom_value;
             float y = position.y + delta_y * zoom_value;
             set_position(x, y);
-        };
+        }
 
         void set_to_ortho(float width, float height) {
             viewport_width = utils::coerce_in(width, MIN_VIEWPORT_WIDTH, MAX_VIEWPORT_WIDTH);

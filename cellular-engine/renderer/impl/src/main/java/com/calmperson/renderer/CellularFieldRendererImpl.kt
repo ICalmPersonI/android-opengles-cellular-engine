@@ -158,8 +158,8 @@ internal class CellularFieldRendererImpl(
         worldCamera.setPosition(x.toFloat(), y.toFloat())
     }
 
-    override suspend fun zoom(scaleFactor: Float): Unit = onRenderGlContextScope.execute {
-        worldCamera.zoom(scaleFactor)
+    override suspend fun zoom(scaleFactor: Float): Float = onRenderGlContextScope.execute {
+        return@execute worldCamera.zoom(scaleFactor)
     }
 
     override suspend fun enableSpatialGridFrames(enabled: Boolean): Unit = onRenderGlContextScope.execute {
@@ -221,7 +221,7 @@ internal class CellularFieldRendererImpl(
             val colors = cellStateColorTable.getColors()
             lookupColorTexture.update(colors)
 
-            val front = instance.spatialGridDoubleBufferView.getFrontBuffer()
+            val front = instance.spatialGridTripleBufferView.getFrontBuffer()
             spatialGridRenderer.draw(bounds, front, worldCamera, lookupColorTexture, tileSize.size)
 
             i++
@@ -320,7 +320,7 @@ internal class CellularFieldRendererImpl(
         var i = 0
         while (i < size) {
             val instance = instancesBuffer[i]
-            instance.spatialGridDoubleBufferView.swap()
+            instance.spatialGridTripleBufferView.swap()
             instance.inputDoubleBufferView.swap()
 
             i++

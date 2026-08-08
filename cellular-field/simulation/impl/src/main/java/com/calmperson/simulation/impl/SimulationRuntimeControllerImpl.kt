@@ -319,12 +319,4 @@ class SimulationRuntimeControllerImpl(
         }
     }
 
-    override suspend fun setSimulationFrequencyScaleFactor(id: Long, factor: Float) {
-        offRenderProcessor.setDelayScaleFactor(id, factor)
-    }
-
-    override suspend fun getSimulationFrequencyScaleFactor(id: Long): Float {
-        return offRenderProcessor.getDelayScaleFactor(id)
-    }
-
 }

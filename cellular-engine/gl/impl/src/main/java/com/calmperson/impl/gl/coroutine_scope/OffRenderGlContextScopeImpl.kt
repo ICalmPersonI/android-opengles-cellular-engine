@@ -6,6 +6,6 @@ import java.util.concurrent.Executors
 
 internal class OffRenderGlContextScopeImpl : GlContextScopeImpl(
     executor = Executors.newSingleThreadExecutor { Thread(it, "OffRenderThread") },
-    minDelayMs = 10L,
+    mainLoopBaseDelayMs = 10L,
     deferredDeletionQueue = DeferredDeletionQueueImpl(OffRenderGlContextScope::class.simpleName!!)
 ), OffRenderGlContextScope

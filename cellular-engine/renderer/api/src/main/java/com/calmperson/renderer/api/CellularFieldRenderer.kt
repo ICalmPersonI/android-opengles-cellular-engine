@@ -7,7 +7,7 @@ interface CellularFieldRenderer {
     suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float>
     suspend fun move(deltaX: Float, deltaY: Float)
     suspend fun moveTo(x: Int, y: Int)
-    suspend fun zoom(scaleFactor: Float)
+    suspend fun zoom(scaleFactor: Float): Float
     suspend fun getZoom(): Float
     suspend fun enableSpatialGridFrames(enabled: Boolean)
     suspend fun enableGrid(enabled: Boolean)

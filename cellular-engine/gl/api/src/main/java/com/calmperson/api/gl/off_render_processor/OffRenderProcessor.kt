@@ -32,9 +32,6 @@ import java.util.UUID
  * @see [OffRenderProcessorRepeatableTask]
  */
 interface OffRenderProcessor {
-    suspend fun getDelayScaleFactor(queueId: Long): Float
-    suspend fun setDelayScaleFactor(queueId: Long, factor: Float)
-
     /**
      * Pushes a [OffRenderProcessorTask] into the queue with the specified `queueId`.
      * If no queue exists for this `queueId`, a new one is created.

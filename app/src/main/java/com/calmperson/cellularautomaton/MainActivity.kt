@@ -17,6 +17,7 @@ import androidx.navigation.findNavController
 import androidx.navigation.ui.setupWithNavController
 import com.calmperson.api.gl.gl_object.context.GlContextStatus
 import com.calmperson.gl.session.api.GlSession
+import com.calmperson.settings.settings_store.api.SettingsStoreRepository
 import com.google.android.material.navigation.NavigationBarView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.launchIn
@@ -28,6 +29,9 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var glSession: GlSession
+
+    @Inject
+    lateinit var settingsStoreRepository: SettingsStoreRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +66,11 @@ class MainActivity : AppCompatActivity() {
                     recreate()
                 }
             }.launchIn(lifecycle.coroutineScope)
+
+        settingsStoreRepository.getSimulationProcessorFrequencyScaleFactor()
+            .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
+            .onEach(glSession::scaleOffRenderScopeMainLoopDelay)
+            .launchIn(lifecycle.coroutineScope)
 
     }
 

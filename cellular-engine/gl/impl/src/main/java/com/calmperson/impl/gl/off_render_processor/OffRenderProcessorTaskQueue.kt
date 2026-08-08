@@ -6,12 +6,12 @@ import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
+import com.calmperson.api.gl.off_render_processor.task.TaskState
 import java.util.UUID
 
 internal class OffRenderProcessorTaskQueue(
     private val id: Long,
     private val isTaskActive : HashMap<UUID, Boolean>,
-    private val executionDelay: QueueExecutionDelay,
     private val fullscreenQuad: FullscreenQuad,
     private val fbo: FrameBufferObject,
     private val gl3: Gl3,
@@ -61,34 +61,41 @@ internal class OffRenderProcessorTaskQueue(
                 return
             }
 
-            val startTimestamp = current?.startTimestamp
-            val executionTime = if (startTimestamp != null) System.currentTimeMillis() - startTimestamp else -1L
-            if (task.isComplete() && executionTime >= executionDelay.value) {
-                task.onEnd()
-                //Destroy fence to make task idle
-                task.destroyFence()
-                // Set null to take a new task on the next iteration
-                current = null
-                // If the task is repeatable, push it to the end of the queue; non-repeatable tasks have higher priority
-                if (task is OffRenderProcessorRepeatableTask) {
-                    val isActive = isTaskActive[task.id] ?: false
-                    // Do not requeue the task if it is inactive or removed from active tasks.
-                    if (isActive) {
-                        pushLast(task)
-                        return
+            task.updateState()
+            when (task.state) {
+                TaskState.Complete -> {
+                    task.onEnd()
+
+                    task.destroyFence()
+
+                    // Set null to take a new task on the next iteration
+                    current = null
+                    // If the task is repeatable, push it to the end of the queue; non-repeatable tasks have higher priority
+                    if (task is OffRenderProcessorRepeatableTask) {
+                        val isActive = isTaskActive[task.id] ?: false
+                        // Do not requeue the task if it is inactive or removed from active tasks.
+                        if (isActive) {
+                            pushLast(task)
+                            return
+                        }
                     }
+                    // When the task ends, remove it from the active task map
+                    isTaskActive.remove(task.id)
+                    // Release GL resources
+                    task.release()
                 }
-                // When the task ends, remove it from the active task map
-                isTaskActive.remove(task.id)
-                // Release GL resources
-                task.release()
-            } else if (task.isIdle()) { // When the fence is null, the task is considered not started, meaning it is in an idle state.
-                task.begin(fbo, fullscreenQuad, gl3)
-                // After begin() creates fence to create a point where the GPU marks that
-                // all previously submitted commands for this task are finished,
-                // so the CPU can safely continue work without waiting for GPU results.
-                task.createFence(fenceFactory)
+
+                TaskState.Idle -> {
+                    task.begin(fbo, fullscreenQuad, gl3)
+                    // After begin() creates fence to create a point where the GPU marks that
+                    // all previously submitted commands for this task are finished,
+                    // so the CPU can safely continue work without waiting for GPU results.
+                    task.createFence(fenceFactory)
+                }
+
+                TaskState.Processing -> { }
             }
+
         }
 
     }

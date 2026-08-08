@@ -44,4 +44,6 @@ interface GlSession {
      */
     fun onDestroy()
 
+    fun scaleOffRenderScopeMainLoopDelay(scale: Float)
+
 }

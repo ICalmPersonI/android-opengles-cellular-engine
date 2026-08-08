@@ -19,6 +19,4 @@ interface SimulationRuntimeController {
     suspend fun getBounds(id: Long): SpatialGridBounds
     suspend fun saveState(id: Long)
     suspend fun reset(id: Long)
-    suspend fun setSimulationFrequencyScaleFactor(id: Long, factor: Float)
-    suspend fun getSimulationFrequencyScaleFactor(id: Long): Float
 }

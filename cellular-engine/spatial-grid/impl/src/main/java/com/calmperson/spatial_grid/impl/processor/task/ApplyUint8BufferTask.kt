@@ -6,14 +6,14 @@ import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
 import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBuffer
-import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBufferView
+import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridTripleBufferView
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 import java.util.UUID
 
 internal class ApplyUint8BufferTask(
     id: UUID,
 
-    private val spatialGridDoubleBufferView: SpatialGridDoubleBufferView,
+    private val spatialGridTripleBufferView: SpatialGridTripleBufferView,
     private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
     private val spatialGridWriteBuffer: TextureWriteBuffer,
     private val buffer: Uint8Buffer
@@ -25,8 +25,7 @@ internal class ApplyUint8BufferTask(
         gl3: Gl3
     ) {
         val write = spatialGridDoubleBuffer.getWriteBuffer()
-        spatialGridDoubleBufferView.lockBackBuffer()
-        val back = spatialGridDoubleBufferView.getBackBuffer()
+        val back = spatialGridTripleBufferView.getBackBuffer()
 
         write.bind()
         spatialGridWriteBuffer.bind()
@@ -43,7 +42,7 @@ internal class ApplyUint8BufferTask(
     override fun onEnd() {
         buffer.destroy()
         spatialGridDoubleBuffer.swap()
-        spatialGridDoubleBufferView.unlockBackBuffer()
+        spatialGridTripleBufferView.updatePendingBuffer()
     }
 
     override fun release() { }

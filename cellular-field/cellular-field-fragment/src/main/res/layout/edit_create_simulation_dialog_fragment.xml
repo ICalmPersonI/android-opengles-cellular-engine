@@ -183,6 +183,7 @@
                 android:layout_height="@dimen/clickable_item_default_size"
                 android:layout_marginBottom="@dimen/spacing_content"
                 app:cardCornerRadius="@dimen/radius_m"
+                android:contentDescription="@string/linear_gradient_range_slider_content_description"
                 app:layout_constraintBottom_toTopOf="@id/cell_state_picker_container"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"

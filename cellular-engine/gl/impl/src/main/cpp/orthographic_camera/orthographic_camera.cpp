@@ -40,12 +40,13 @@ Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_setPosition(
 }
 
 extern "C"
-JNIEXPORT void JNICALL
+JNIEXPORT jfloat JNICALL
 Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_zoom(
         JNIEnv *env, jobject thiz,
         jlong handle, jfloat scale_factor
 ) {
-    utils::reinterpret_handle<open_gl::OrthographicCamera>(handle)->zoom(static_cast<float>(scale_factor));
+    float result = utils::reinterpret_handle<open_gl::OrthographicCamera>(handle)->zoom(static_cast<float>(scale_factor));
+    return static_cast<jfloat>(result);
 }
 
 extern "C"
