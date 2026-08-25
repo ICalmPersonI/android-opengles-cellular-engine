@@ -10,5 +10,6 @@ import kotlin.uuid.Uuid
 internal data class RuleEntity(
     val id: Uuid,
     val name: String,
-    val tree: RuleNode?
+    val tree: RuleNode?,
+    val constants: Map<String, UByte>
 )

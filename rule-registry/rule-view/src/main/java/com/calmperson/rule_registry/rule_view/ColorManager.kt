@@ -28,6 +28,7 @@ internal class ColorManager(context: Context) {
         is RootBody -> primary
         is ShowErrorMessageButton -> error
         is IconButton -> primary
+        is TextButton -> primary
         is ConditionBody -> tertiary
         is ConditionPrefix -> tertiary
         is ConditionThenBranchRoot -> tertiary
@@ -40,6 +41,7 @@ internal class ColorManager(context: Context) {
         is RootBody -> onPrimary
         is ShowErrorMessageButton -> onError
         is IconButton -> onPrimary
+        is TextButton -> onPrimary
         is ConditionBody -> onTertiary
         is ConditionPrefix -> onTertiary
         is ConditionThenBranchRoot -> onTertiary

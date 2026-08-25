@@ -7,7 +7,7 @@ internal object RuleNodeValidator {
 
     fun validateNode(thisType: RuleNodeType, parentType: RuleNodeType?): ValidationResult {
         val expectedTypes = when (parentType) {
-            is RuleNodeType.Initialization -> listOf(
+            is RuleNodeType.Set -> listOf(
                 RuleNodeType.Action::class,
                 RuleNodeType.Condition::class
             )
@@ -18,13 +18,13 @@ internal object RuleNodeValidator {
             )
 
             is RuleNodeType.Condition -> listOf(
-                RuleNodeType.Initialization::class,
+                RuleNodeType.Set::class,
                 RuleNodeType.Condition::class,
                 RuleNodeType.Action::class
             )
 
             null -> listOf(
-                RuleNodeType.Initialization::class
+                RuleNodeType.Set::class
             )
         }
 

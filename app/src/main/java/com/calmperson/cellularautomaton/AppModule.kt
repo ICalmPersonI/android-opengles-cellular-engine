@@ -38,14 +38,14 @@ class AppModule {
     @Singleton
     @Provides
     fun provideAppDataBaseInitializer(
-        ruleBuilder: RuleBuilderFactory,
+        ruleBuilderFactory: RuleBuilderFactory,
         simulationFactory: SimulationFactory,
         ruleRepository: RuleRepository,
         simulationRepository: SimulationRepository,
         cellStateColorTableFactory: CellStateColorTableFactory
     ): AppDatabaseInitializer {
         return AppDatabaseInitializer(
-            ruleBuilder = ruleBuilder,
+            ruleBuilderFactory = ruleBuilderFactory,
             simulationFactory = simulationFactory,
             ruleRepository = ruleRepository,
             simulationRepository = simulationRepository,

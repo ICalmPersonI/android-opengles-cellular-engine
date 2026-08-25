@@ -90,9 +90,14 @@
 
     <style name="Widget.App.TextView.Label.Small" parent="Widget.AppCompat.TextView.OneLine">
         <item name="android:textSize">@dimen/text_label_small</item>
-        <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:fontFamily">@font/jost_regular</item>
     </style>
 
+    <style name="Widget.App.ErrorTextAppearance" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:textSize">@dimen/text_label_small</item>
+        <item name="android:fontFamily">@font/jost_regular</item>
+        <item name="fontFamily">@font/jost_regular</item>
+    </style>
 
     <style name="Widget.App.Button.TextButton" parent="Widget.Material3.Button.TextButton">
         <item name="android:textSize">@dimen/text_label_large</item>
@@ -134,7 +139,21 @@
         <item name="borderWidth">0dp</item>
     </style>
 
-    <style name="Widget.App.Chip" parent="Widget.Material3.Chip.Filter">
+    <style name="Widget.App.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textSize">@dimen/text_label_medium</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="Widget.App.Chip.Input" parent="Widget.Material3.Chip.Input">
+        <item name="android:textSize">@dimen/text_label_medium</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="Widget.App.Chip.Assist" parent="Widget.Material3.Chip.Assist">
         <item name="android:textSize">@dimen/text_label_medium</item>
         <item name="android:fontFamily">@font/jost_medium</item>
         <item name="android:maxLines">1</item>
@@ -189,6 +208,18 @@
         <item name="dropDownBackgroundTint">?attr/colorSurface</item>
     </style>
 
+    <style name="Widget.App.TextInputLayout.Formula" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="android:textSize">@dimen/text_label_small</item>
+        <item name="android:fontFamily">@font/jost_regular</item>
+    </style>
+
+    <style name="Widget.App.TextInputEditText.Formula" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+        <item name="android:textSize">@dimen/text_body_small</item>
+        <item name="android:fontFamily">@font/jet_brains_mono_regular</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
     <style name="Widget.App.TextInputLayout.OutlinedBox.ExposedDropdownMenu" parent="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
         <item name="hintTextAppearance">@style/Widget.App.TextView.Label.Medium</item>
     </style>
@@ -199,12 +230,6 @@
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="dropDownBackgroundTint">?attr/colorSurface</item>
-    </style>
-
-    <style name="Widget.App.TabLayout" parent="Widget.Material3.TabLayout">
-        <item name="tabMode">fixed</item>
-        <item name="tabGravity">fill</item>
-        <item name="tabMaxWidth">0dp</item>
     </style>
 
 

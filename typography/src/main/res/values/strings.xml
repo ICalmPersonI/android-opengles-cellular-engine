@@ -43,7 +43,7 @@
     <string name="name">Name</string>
     <string name="size">Size</string>
 
-    <string name="empty_field_error">Empty field</string>
+    <string name="empty_field_error">Empty</string>
 
     <string name="reset_simulation_dialog_title">Reset simulation?</string>
     <string name="reset_simulation_dialog_content">Are you sure you want to reset the state of the "%1$s" simulation?</string>
@@ -58,13 +58,18 @@
     <string name="then_branch">then</string>
     <string name="else_branch">else</string>
 
-    <string name="cond_is_in">is in %1$s</string>
-    <string name="cond_equals">equals %1$s</string>
-
-    <string name="op_with_self">with self</string>
+    <string name="op_set">set %1$s</string>
     <string name="op_count_neighbors">count neighbors</string>
     <string name="op_sum_neighbors">sum neighbors</string>
-    <string name="op_plus_self">add self</string>
+    <string name="op_plus">plus %1$s</string>
+    <string name="op_minus">minus %1$s</string>
+    <string name="op_divide">divide %1$s</string>
+    <string name="op_multiply">multiply %1$s</string>
+    <string name="op_mod">module %1$s</string>
+    <string name="op_lsb">Lsb %1$s</string>
+
+    <string name="cond_raw">%1$s</string>
+    <string name="action_raw">%1$s</string>
 
     <string name="op_returns">return %1$s</string>
 
@@ -77,12 +82,57 @@
 
     <string name="op_not">invert bits</string>
 
+    <string name="cond_equals">equals %1$s</string>
+    <string name="cond_not_equals">not equals %1$s</string>
+    <string name="cond_is_in">is in %1$s</string>
+    <string name="cond_greater">greater than %1$s</string>
+    <string name="cond_less">less than %1$s</string>
+
+    <string name="e">e</string>
+    <string name="n">n</string>
+    <string name="ne">ne</string>
+    <string name="nw">nw</string>
+    <string name="self">self</string>
+    <string name="result">result</string>
+    <string name="s">s</string>
+    <string name="se">se</string>
+    <string name="sw">sw</string>
+    <string name="w">w</string>
+
+    <string name="sum_moore">Sum Moore</string>
+    <string name="sum_von_neumann">Sum Von Neumann</string>
+    <string name="count_moore">Count Moore</string>
+    <string name="count_von_neumann">Count Von Neumann</string>
+    <string name="count_moore_lsb">Count Moore Lsb</string>
+    <string name="count_von_neumann_lsb">Count Von Neumann Lsb</string>
+
+    <string name="op_logic_or">or</string>
+    <string name="op_logic_and">and</string>
+
     <string name="op_unknown">null</string>
 
-    <string name="node_add_left">Add left child</string>
+    <string name="add_node_set_right">+ S</string>
+    <string name="add_node_condition_right">+ C</string>
+    <string name="add_node_action_right">+ A</string>
+
+    <string name="add_node_set_left">S +</string>
+    <string name="add_node_condition_left">C +</string>
+    <string name="add_node_action_left">A +</string>
+
+    <string name="node_add_right">Add Right</string>
+    <string name="node_add_left">Add Left</string>
+
+    <string name="node_add_left_set_node">Add left set node</string>
+    <string name="node_add_left_cond_node">Add left condition node</string>
+    <string name="node_add_left_action_node">Add left action node</string>
+
+    <string name="node_add_right_set_node">Add right set node</string>
+    <string name="node_add_right_cond_node">Add right condition node</string>
+    <string name="node_add_right_action_node">Add right action node</string>
+
     <string name="node_replace">Replace node</string>
     <string name="node_delete">Remove node</string>
-    <string name="node_add_right">Add right child</string>
+
     <string name="node_swap_branches">Swap branches</string>
     <string name="show_error_message">Show error message</string>
 
@@ -90,7 +140,7 @@
     <string name="action_nodes">Action nodes</string>
     <string name="condition_nodes">Condition nodes</string>
 
-    <string name="input_hint_digits">Enter value (0–255)</string>
+    <string name="constant_value_range_hint">0–255</string>
     <string name="error_digits_out_of_range">Value must be between 0 and 255</string>
 
     <string name="input_hint_array">Comma-separated values (e.g. 0,1,2,3)</string>
@@ -134,6 +184,8 @@
 
     <string name="random">Random</string>
     <string name="radial_waves">Radial waves</string>
+    <string name="square">Square</string>
+    <string name="random_binary">Random binary</string>
 
     <string name="cell_state_number">Cell state %1$d</string>
     
@@ -184,5 +236,17 @@
     <string name="linear_gradient_range_slider_content_description">Linear gradient range slider</string>
 
     <string name="cell_brush_size_slider_content_description">Brush size slider</string>
+
+    <string name="value">Value</string>
+    <string name="modification">Modification</string>
+
+    <string name="operation">Operation</string>
+    <string name="expression">Expression</string>
+    <string name="condition">Condition</string>
+
+    <string name="add_constant">Add constant</string>
+    <string name="constant_name_value">%1$s = %2$s</string>
+
+    <string name="already_exist">Already exist</string>
 
 </resources>

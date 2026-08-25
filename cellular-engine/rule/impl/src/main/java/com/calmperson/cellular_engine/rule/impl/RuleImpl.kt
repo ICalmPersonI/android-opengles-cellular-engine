@@ -19,6 +19,7 @@ internal class RuleImpl : Rule {
             resource.readText()
         }
 
+        private const val FRAGMENT_SHADER_TEMPLATE_CONSTANTS_KEY = "//constants_block"
         private const val FRAGMENT_SHADER_TEMPLATE_BODY_KEY = "//rule_block"
     }
 
@@ -31,15 +32,20 @@ internal class RuleImpl : Rule {
     override val nodeCount: Int
 
     val tree: RuleNode?
-    val nodeTypeLookup: Map<Int, RuleNodeType>
+
+    override val constants: Map<String, UByte>
 
     @OptIn(ExperimentalUuidApi::class)
-    constructor(id: Uuid, name: String, tree: RuleNode?) {
+    constructor(id: Uuid, name: String, tree: RuleNode?, constants: Map<String, UByte>) {
         this.id = id
         this.name = name
 
+        val constantsBody = constants.assembleConstants()
+        val shaderWithConstants = FRAGMENT_SHADER_TEMPLATE.replace(
+            FRAGMENT_SHADER_TEMPLATE_CONSTANTS_KEY, constantsBody
+        )
         val shaderBody = tree.assembleShaderBody()
-        this.fragmentShader = FRAGMENT_SHADER_TEMPLATE.replace(
+        this.fragmentShader = shaderWithConstants.replace(
             FRAGMENT_SHADER_TEMPLATE_BODY_KEY, shaderBody
         )
 
@@ -50,10 +56,9 @@ internal class RuleImpl : Rule {
         this.isValid = this.view.isRuleValid()
 
         this.nodeCount = countNodes(tree)
-        this.nodeTypeLookup = extractTypes(tree)
-    }
 
-    override fun getNodeType(nodeId: Int): RuleNodeType? = nodeTypeLookup[nodeId]
+        this.constants = constants
+    }
 
     @OptIn(ExperimentalUuidApi::class)
     override fun copy(name: String?): Rule {
@@ -72,7 +77,8 @@ internal class RuleImpl : Rule {
         return RuleImpl(
             id = Uuid.random(),
             name = name ?: this.name,
-            tree = tree.copyTree()
+            tree = tree.copyTree(),
+            constants = constants.toMap()
         )
     }
 
@@ -87,6 +93,14 @@ internal class RuleImpl : Rule {
         else -> ""
     }
 
+    private fun Map<String, UByte>.assembleConstants(): String {
+        val sb = StringBuilder()
+        for ((name, value) in this) {
+            sb.append("uint $name = ${value}u;\n")
+        }
+        return sb.toString()
+    }
+
     private fun countNodes(node: RuleNode?): Int {
         if (node == null) return 0
         return 1 + countNodes(node.left) + countNodes(node.right)
@@ -95,12 +109,29 @@ internal class RuleImpl : Rule {
     private fun RuleNode?.toView(parent: RuleNode?): RuleNodeView? {
         if (this == null) return null
 
+        val currentType = when (this) {
+            is RuleNode.Initialization -> RuleNodeType.Set
+            is RuleNode.Action -> RuleNodeType.Action
+            is RuleNode.Condition -> RuleNodeType.Condition
+        }
+
+        val parentType = when (parent) {
+            is RuleNode.Initialization -> RuleNodeType.Set
+            is RuleNode.Action -> RuleNodeType.Action
+            is RuleNode.Condition -> RuleNodeType.Condition
+            else -> null
+        }
+
         return RuleNodeView(
             id = id,
-            type = nodeType,
+            type = currentType,
             version = version,
-            data = data,
-            validation = validateNode(this.nodeType, parent?.nodeType),
+            expression = expression,
+            op = when (this) {
+                is RuleNode.Action -> op
+                else -> null
+            },
+            validation = validateNode(currentType, parentType),
             left = left.toView(this),
             right = right.toView(this)
         )
@@ -114,20 +145,6 @@ internal class RuleImpl : Rule {
         if (!left) return false
 
         return right.isRuleValid()
-    }
-
-    private fun extractTypes(tree: RuleNode?): HashMap<Int, RuleNodeType> {
-        val map = hashMapOf<Int, RuleNodeType>()
-
-        fun RuleNode?.helper() {
-            if (this == null) return
-            map[id] = nodeType
-            left?.helper()
-            right?.helper()
-        }
-
-        tree.helper()
-        return map
     }
 
 }

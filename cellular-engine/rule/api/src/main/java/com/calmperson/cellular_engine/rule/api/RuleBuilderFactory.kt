@@ -1,9 +1,8 @@
 package com.calmperson.cellular_engine.rule.api
 
+
+
 interface RuleBuilderFactory {
-    fun withSelf(): RuleBuilder
-    fun countNeighbors(): RuleBuilder
-    fun sumNeighbors(): RuleBuilder
-    fun returns(arg: UByte): RuleBuilder
+    fun set(value: RuleNodeValue.Primitive): RuleBuilder
     fun buildEmptyRule(name: String): Rule
 }

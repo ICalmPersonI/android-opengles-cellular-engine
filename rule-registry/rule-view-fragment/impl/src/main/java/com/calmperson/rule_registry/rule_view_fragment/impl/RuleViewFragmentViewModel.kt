@@ -2,11 +2,13 @@ package com.calmperson.rule_registry.rule_view_fragment.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.calmperson.cellular_engine.rule.api.ActionOp
+import com.calmperson.cellular_engine.rule.api.ArithmeticOp
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleAssembler
+import com.calmperson.cellular_engine.rule.api.RuleNodeSpec
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
-import com.calmperson.rule_registry.rule_view.RuleViewClickEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +30,8 @@ class RuleViewFragmentViewModel @Inject constructor(
 
     companion object {
         private val TAG = RuleViewFragmentViewModel::class.simpleName!!
-        const val MAX_NODES_LIMIT = 100
+        const val MAX_NODES_LIMIT = 50
+        const val DEFAULT_CONSTANT_NAME = "Const"
     }
 
     private val snapshotHolder = RuleSnapshotHolder(viewModelScope)
@@ -42,10 +45,6 @@ class RuleViewFragmentViewModel @Inject constructor(
     val canRedo: StateFlow<Boolean>
         get() = snapshotHolder.canRedo
 
-    private val _ruleViewClickEvent: MutableStateFlow<RuleViewClickEvent.Mutation?> = MutableStateFlow(null)
-    val ruleViewClickEvent: StateFlow<RuleViewClickEvent.Mutation?>
-        get() = _ruleViewClickEvent.asStateFlow()
-
     private val _status: MutableStateFlow<RuleStatus> = MutableStateFlow(RuleStatus.Valid())
     val status: StateFlow<RuleStatus>
         get() = _status.asStateFlow()
@@ -58,10 +57,6 @@ class RuleViewFragmentViewModel @Inject constructor(
 
     fun undo() = snapshotHolder.undo()
     fun redo() = snapshotHolder.redo()
-
-    fun captureEvent(event: RuleViewClickEvent.Mutation?) {
-        _ruleViewClickEvent.value = event
-    }
 
     fun setStatus(status: RuleStatus) {
         _status.value = status
@@ -81,28 +76,23 @@ class RuleViewFragmentViewModel @Inject constructor(
         commitChanges()
     }
 
-    fun setRoot(type: RuleNodeType, value: List<UByte>) {
-        ruleAssembler.setRoot(type, value, true)
+    fun setRoot(nodeType: RuleNodeType) {
+        ruleAssembler.setRoot(nodeType.createNodeSpec(), true)
         commitChanges()
     }
 
-    fun insertFront(targetId: Int, type: RuleNodeType, value: List<UByte>) {
-        ruleAssembler.insertFront(targetId, type, value, true)
+    fun insertFront(targetId: Int, nodeType: RuleNodeType) {
+        ruleAssembler.insertFront(targetId, nodeType.createNodeSpec(), true)
         commitChanges()
     }
 
-    fun insertLeft(targetId: Int, type: RuleNodeType, value: List<UByte>) {
-        ruleAssembler.insertLeft(targetId, type, value, true)
+    fun insertLeft(targetId: Int, nodeType: RuleNodeType) {
+        ruleAssembler.insertLeft(targetId, nodeType.createNodeSpec(), true)
         commitChanges()
     }
 
-    fun insertRight(targetId: Int, type: RuleNodeType, value: List<UByte>) {
-        ruleAssembler.insertRight(targetId, type, value, true)
-        commitChanges()
-    }
-
-    fun replaceWith(targetId: Int, type: RuleNodeType, value: List<UByte>) {
-        ruleAssembler.replace(targetId, type, value, true)
+    fun insertRight(targetId: Int, nodeType: RuleNodeType) {
+        ruleAssembler.insertRight(targetId, nodeType.createNodeSpec(), true)
         commitChanges()
     }
 
@@ -115,6 +105,39 @@ class RuleViewFragmentViewModel @Inject constructor(
         ruleAssembler.swapBranches(targetId)
         commitChanges()
     }
+
+    fun removeConstant(name: String) {
+        ruleAssembler.removeConstant(name)
+        commitChanges()
+    }
+
+    fun putConstant(name: String, value: UByte) {
+        ruleAssembler.putConstant(name, value)
+        commitChanges()
+    }
+
+    fun replace(targetId: Int, nodeType: RuleNodeType, expression: String, op: ActionOp? = null) {
+        ruleAssembler.replace(targetId, nodeType.createNodeSpec(expression, op), true)
+        commitChanges()
+    }
+
+    fun getConstatValue(name: String): UByte {
+        return ruleAssembler.getConstants().getValue(name)
+    }
+
+    fun createNewDefaultConstant() {
+        var counter = 1
+        val constants = ruleAssembler.getConstants()
+        while (constants.containsKey("$DEFAULT_CONSTANT_NAME$counter")) {
+            counter++
+        }
+        ruleAssembler.putConstant("$DEFAULT_CONSTANT_NAME$counter", 0u)
+        commitChanges()
+    }
+
+    fun getNodeType(targetId: Int): RuleNodeType = ruleAssembler.getNodeType(targetId)
+    fun getNodeExpression(targetId: Int): String = ruleAssembler.getNodeExpression(targetId)
+    fun getActionNodeOp(targetId: Int): ActionOp? = ruleAssembler.getActionNodeOp(targetId)
 
     fun applyChanges() {
         val rule = ruleAssembler.assemble()
@@ -132,6 +155,14 @@ class RuleViewFragmentViewModel @Inject constructor(
     private fun commitChanges() {
         val rule = ruleAssembler.assemble()
         snapshotHolder.updateState(rule)
+    }
+
+    private fun RuleNodeType.createNodeSpec(expression: String? = null, op: ActionOp? = null): RuleNodeSpec {
+        return when (this) {
+            RuleNodeType.Action -> RuleNodeSpec.Action(op ?: ArithmeticOp.Plus, expression ?: "0u")
+            RuleNodeType.Condition -> RuleNodeSpec.Condition(expression ?: "acc >= 0u")
+            RuleNodeType.Set -> RuleNodeSpec.Initialization(expression ?: "0u")
+        }
     }
 
 

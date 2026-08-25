@@ -12,6 +12,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.calmperson.cellular_engine.rule.api.ActionOp
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.rule_registry.rule_view.RuleViewClickEvent
 import com.calmperson.rule_registry.rule_view_fragment.impl.RuleViewFragmentViewModel.Companion.MAX_NODES_LIMIT
@@ -22,8 +23,14 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import com.calmperson.resources.R
+import com.calmperson.rule_registry.rule_view.RuleView
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
+import com.calmperson.rule_registry.rule_view_fragment.impl.constant_context_dialog.ConstantContextDialog
+import com.calmperson.rule_registry.rule_view_fragment.impl.constant_context_dialog.ConstantContextDialogViewModel
 import com.calmperson.rule_registry.rule_view_fragment.impl.edit_name_dialog.EditRuleNameDialogFragment
+import com.calmperson.rule_registry.rule_view_fragment.impl.rule_constants_panel.RuleConstantsPanel
+import com.calmperson.rule_registry.rule_view_fragment.impl.rule_node_context_dialog.RuleNodeContextDialog
+import com.calmperson.rule_registry.rule_view_fragment.impl.rule_node_context_dialog.RuleNodeContextDialogViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -32,6 +39,8 @@ import kotlin.uuid.Uuid
 class RuleViewFragment : Fragment() {
 
     private val viewmodel: RuleViewFragmentViewModel by viewModels()
+    private val constantContextDialogViewModel: ConstantContextDialogViewModel by viewModels()
+    private val nodeContextDialogViewModel: RuleNodeContextDialogViewModel by viewModels()
 
     private var _binding: RuleViewFragmentBinding? = null
     private val binding: RuleViewFragmentBinding
@@ -62,6 +71,10 @@ class RuleViewFragment : Fragment() {
             }
         } ?: throw IllegalStateException()
 
+        if (!isWithinNodeLimit()) {
+            viewmodel.setStatus(RuleStatus.LimitReached())
+        }
+
         binding.ruleContextPanel.setOnEditButtonClickListener {
             val dialog = EditRuleNameDialogFragment()
             dialog.show(childFragmentManager, EditRuleNameDialogFragment.TAG)
@@ -70,23 +83,9 @@ class RuleViewFragment : Fragment() {
         binding.ruleView.setOnClickListener { event ->
             cancelLastToast()
             when (event) {
-                is RuleViewClickEvent.Structural -> event.handle()
-                is RuleViewClickEvent.Mutation -> {
-                    if (event.isWithinNodeLimit()) {
-                        viewmodel.captureEvent(event)
-                    } else {
-                        viewmodel.setStatus(RuleStatus.LimitReached())
-                    }
-                }
+                is RuleViewClickEvent.Modification -> event.handle()
+                is RuleViewClickEvent.Expansion -> event.handle()
             }
-        }
-
-        binding.nodeSelector.setOnConfirmButtonClickListener { type, value ->
-            viewmodel.ruleViewClickEvent.value?.handle(type, value)
-            viewmodel.captureEvent(null)
-        }
-        binding.nodeSelector.setOnHideBottomSheetListener {
-            viewmodel.captureEvent(null)
         }
 
         binding.ruleSnapshotControlPanel.setOnUndoClickListener {
@@ -96,6 +95,17 @@ class RuleViewFragment : Fragment() {
         binding.ruleSnapshotControlPanel.setOnRedoClickListener {
             cancelLastToast()
             viewmodel.redo()
+        }
+
+        binding.ruleConstantsPanel.setOnConstantClickListener { name, bounds ->
+            val value = viewmodel.getConstatValue(name).toInt()
+            openConstantContextDialog(name, value, bounds)
+        }
+        binding.ruleConstantsPanel.setOnRemoveIconClickListener { name ->
+            viewmodel.removeConstant(name)
+        }
+        binding.ruleConstantsPanel.setOnAddNewConstantChipClickListener {
+            viewmodel.createNewDefaultConstant()
         }
 
         viewmodel.canRedo
@@ -116,18 +126,11 @@ class RuleViewFragment : Fragment() {
                 backCallback.isEnabled = can || viewmodel.canRedo.value
             }.launchIn(viewLifecycleOwner.lifecycleScope)
 
-        viewmodel.ruleViewClickEvent
-            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .onEach {
-                binding.nodeSelector.hide()
-            }.filterNotNull().onEach {
-                binding.nodeSelector.show()
-            }.launchIn(viewLifecycleOwner.lifecycleScope)
-
         viewmodel.rule
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { rule ->
                 binding.ruleView.update(rule)
+                binding.ruleConstantsPanel.update(rule?.constants)
             }.filterNotNull().onEach { rule ->
                 val status = if (rule.nodeCount >= MAX_NODES_LIMIT) RuleStatus.LimitReached()
                 else if (rule.isValid) RuleStatus.Valid()
@@ -153,23 +156,29 @@ class RuleViewFragment : Fragment() {
         super.onDestroyView()
     }
 
-    private fun RuleViewClickEvent.Mutation.isWithinNodeLimit(): Boolean {
+    private fun isWithinNodeLimit(): Boolean {
         val nodeCount = viewmodel.rule.value?.nodeCount ?: return true
-        return when (this) {
-            is RuleViewClickEvent.AddLeft -> nodeCount < MAX_NODES_LIMIT
-            is RuleViewClickEvent.RootAddRight -> nodeCount < MAX_NODES_LIMIT
-            is RuleViewClickEvent.ActionNodeAddRight -> nodeCount < MAX_NODES_LIMIT
-            is RuleViewClickEvent.ConditionNodeThenBranchAddRight -> nodeCount < MAX_NODES_LIMIT
-            is RuleViewClickEvent.ConditionNodeElseBranchAddRight -> nodeCount < MAX_NODES_LIMIT
-            is RuleViewClickEvent.Replace -> true
-        }
+        return nodeCount < MAX_NODES_LIMIT
     }
 
-    private fun RuleViewClickEvent.Structural.handle() {
+    private fun RuleViewClickEvent.Modification.handle() {
+        val nodeType = viewmodel.getNodeType(nodeId)
+
         when (val event = this) {
 
+            is RuleViewClickEvent.Edit -> {
+                binding.ruleView.focusOn(event.nodeId)
+                val nodeBounds = binding.ruleView.getNodeScreenBounds(event.nodeId)
+                openRuleNodeContextDialog(
+                    nodeId = nodeId,
+                    expression = viewmodel.getNodeExpression(nodeId),
+                    nodeType = nodeType,
+                    actionNodeOp = viewmodel.getActionNodeOp(nodeId),
+                    bounds = nodeBounds
+                )
+            }
+
             is RuleViewClickEvent.Delete -> {
-                val nodeType = viewmodel.rule.value?.getNodeType(event.nodeId) ?: throw NullPointerException()
                 viewmodel.remove(event.nodeId)
                 if (nodeType is RuleNodeType.Condition) {
                     notifyUser(R.string.else_branch_was_pruned)
@@ -183,35 +192,32 @@ class RuleViewFragment : Fragment() {
         }
     }
 
-    private fun RuleViewClickEvent.Mutation.handle(newNodeType: RuleNodeType, value: List<UByte>) {
-        when (val event = this) {
+    private fun RuleViewClickEvent.Expansion.handle() {
+        if (!isWithinNodeLimit()) {
+            viewmodel.setStatus(RuleStatus.LimitReached())
+            return
+        }
 
-            is RuleViewClickEvent.AddLeft -> {
-                viewmodel.insertFront(event.nodeId, newNodeType, value)
+        when (this) {
+
+            is RuleViewClickEvent.AddNodeLeft -> {
+                viewmodel.insertFront(nodeId, nodeType)
             }
 
-            is RuleViewClickEvent.RootAddRight -> {
-                viewmodel.setRoot(newNodeType, value)
+            is RuleViewClickEvent.RootAddNodeRight -> {
+                viewmodel.setRoot(nodeType)
             }
 
-            is RuleViewClickEvent.ActionNodeAddRight -> {
-                viewmodel.insertLeft(event.nodeId, newNodeType, value)
+            is RuleViewClickEvent.ConditionNodeThenBranchAddNodeRight -> {
+                viewmodel.insertLeft(nodeId, nodeType)
             }
 
-            is RuleViewClickEvent.ConditionNodeThenBranchAddRight -> {
-                viewmodel.insertLeft(event.nodeId, newNodeType, value)
+            is RuleViewClickEvent.ConditionNodeElseBranchAddNodeRight -> {
+                viewmodel.insertRight(nodeId, nodeType)
             }
 
-            is RuleViewClickEvent.ConditionNodeElseBranchAddRight -> {
-                viewmodel.insertRight(event.nodeId, newNodeType, value)
-            }
-
-            is RuleViewClickEvent.Replace -> {
-                val oldNodeType = viewmodel.rule.value?.getNodeType(event.nodeId) ?: throw NullPointerException()
-                viewmodel.replaceWith(event.nodeId, newNodeType, value)
-                if (oldNodeType is RuleNodeType.Condition && newNodeType !is RuleNodeType.Condition) {
-                    notifyUser(R.string.else_branch_was_pruned)
-                }
+            is RuleViewClickEvent.AddNodeRight -> {
+                viewmodel.insertLeft(nodeId, nodeType)
             }
 
         }
@@ -242,6 +248,56 @@ class RuleViewFragment : Fragment() {
     private fun cancelLastToast() {
         lastToast?.cancel()
         lastToast = null
+    }
+
+    private fun openRuleNodeContextDialog(
+        nodeId: Int,
+        nodeType: RuleNodeType,
+        expression: String,
+        actionNodeOp: ActionOp?,
+        bounds: RuleView.NodeScreenBounds
+    ) {
+        binding.spotlightOverlay.visibility = View.VISIBLE
+        binding.spotlightOverlay.setTarget(
+            screenPoints = bounds.points,
+            cornerRadius = bounds.cornerRadius
+        )
+
+        nodeContextDialogViewModel.setNodeId(nodeId)
+        nodeContextDialogViewModel.setNodeType(nodeType)
+        nodeContextDialogViewModel.setExpression(expression)
+        nodeContextDialogViewModel.setActionNodeOp(actionNodeOp)
+
+        val dialog = RuleNodeContextDialog()
+        dialog.onDismissCallback = {
+            binding.spotlightOverlay.visibility = View.GONE
+        }
+        dialog.show(childFragmentManager, RuleNodeContextDialog.TAG)
+    }
+
+    private fun openConstantContextDialog(
+        constantName: String,
+        constantValue: Int,
+        chipBounds: RuleConstantsPanel.ChipScreenBounds
+    ) {
+
+        binding.spotlightOverlay.visibility = View.VISIBLE
+        binding.spotlightOverlay.setTarget(
+            left = chipBounds.left,
+            top = chipBounds.top,
+            right = chipBounds.right,
+            bottom = chipBounds.bottom,
+            cornerRadius = chipBounds.cornerRadius
+        )
+
+        constantContextDialogViewModel.setName(constantName)
+        constantContextDialogViewModel.setValue(constantValue)
+
+        val dialog = ConstantContextDialog()
+        dialog.onDismissCallback = {
+            binding.spotlightOverlay.visibility = View.GONE
+        }
+        dialog.show(childFragmentManager, ConstantContextDialog.TAG)
     }
 
 }

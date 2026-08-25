@@ -76,6 +76,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        //TODO:: Sometimes glSession.onDestroy() is waiting too long
         glSession.onDestroy()
     }
 

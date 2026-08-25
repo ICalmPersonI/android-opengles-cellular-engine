@@ -52,11 +52,11 @@ internal class AnimationTransitionManager(view: RuleView) {
 
         clearAllBuffers()
 
-        old.getNodesByDomainIds(diff.removed, removed)
-        new.getNodesByDomainIds(diff.added, added)
+        old.getNodesByInternalIds(diff.removed, removed)
+        new.getNodesByInternalIds(diff.added, added)
 
-        old.getNodesByDomainIds(diff.unchanged, oldUnchanged)
-        new.getNodesByDomainIds(diff.unchanged, newUnchanged)
+        old.getNodesByInternalIds(diff.unchanged, oldUnchanged)
+        new.getNodesByInternalIds(diff.unchanged, newUnchanged)
 
         if (oldUnchanged.size != newUnchanged.size) throw IllegalStateException()
         val size = oldUnchanged.size

@@ -1,0 +1,10 @@
+package com.calmperson.rule_registry.rule_view_fragment.impl.rule_node_context_dialog
+
+import com.calmperson.cellular_engine.rule.api.ActionOp
+import com.calmperson.resources.Text
+import com.calmperson.resources.no_filter_array_adapter.NoFilterArrayAdapterItem
+
+class ActionNodeOperationSelectorItem(
+    val value: ActionOp,
+    override val text: Text
+) : NoFilterArrayAdapterItem

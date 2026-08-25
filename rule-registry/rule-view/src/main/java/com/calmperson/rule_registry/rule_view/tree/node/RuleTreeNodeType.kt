@@ -1,42 +1,59 @@
 package com.calmperson.rule_registry.rule_view.tree.node
 
-internal sealed class RuleTreeNodeType {
-    sealed class IconNode : RuleTreeNodeType()
-    sealed class TextNode : RuleTreeNodeType()
+import com.calmperson.cellular_engine.rule.api.RuleNodeType
 
-    sealed class NodeGroupBody : TextNode()
+internal sealed interface RuleTreeNodeType {
 
-    sealed class IconButton : IconNode() {
-        sealed class Internal : IconButton()
-        sealed class External : IconButton()
+    sealed interface Button : RuleTreeNodeType {
+        sealed interface Internal : Button
+        sealed interface External : Button
     }
 
-    sealed class AddRightIconButton : IconButton.External()
-    sealed class AddLeftIconButton : IconButton.External()
+    sealed interface IconNode : RuleTreeNodeType
+    sealed interface TextNode : RuleTreeNodeType
 
-    class ErrorMessage : TextNode()
-    class ShowErrorMessageButton : IconButton.Internal()
+    sealed interface NodeGroupBody : TextNode
 
-    class EditIconButton : IconButton.External()
-    class DeleteIconButton : IconButton.External()
-    class SwapBranchesIconButton : IconButton.External()
+    sealed interface IconButton : IconNode {
+        sealed interface Internal : IconButton, Button.Internal
+        sealed interface External :  IconButton, Button.External
+    }
 
-    class RootBody : NodeGroupBody()
-    class RootAddRightIconButton : AddRightIconButton()
+    sealed interface TextButton : TextNode {
+        sealed interface Internal : TextButton, Button.Internal
+        sealed interface External : TextButton, Button.External
+    }
 
-    class ActionAddLeftIconButton : AddLeftIconButton()
-    class ActionBody : NodeGroupBody()
-    class ActionAddRightIconButton : AddRightIconButton()
+    sealed interface AddNodeButton : TextButton.External {
+        val nodeType: RuleNodeType
+    }
 
-    class ConditionAddLeftIconButton : AddLeftIconButton()
-    class ConditionPrefix : TextNode()
-    class ConditionBody : NodeGroupBody()
-    class ConditionThenBranchRoot : TextNode()
-    class ConditionThenBranchRootAddRightIconButton : AddRightIconButton()
-    class ConditionElseBranchRoot : TextNode()
-    class ConditionElseBranchRootAddRightIconButton : AddRightIconButton()
+    object ErrorMessage : TextNode
+    object ShowErrorMessageButton : IconButton.Internal
 
-    class Space : RuleTreeNodeType()
-    class EndBranch : RuleTreeNodeType()
+    object EditButton : IconButton.External
+    object DeleteButton : IconButton.External
+    object SwapBranchesButton : IconButton.External
+
+    object RootBody : NodeGroupBody
+    class RootAddRightNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
+
+    object SetBody : NodeGroupBody
+    class SetAddRightNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
+
+    object ActionBody : NodeGroupBody
+    class ActionAddLeftNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
+    class ActionAddRightNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
+
+    class ConditionAddLeftNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
+    object ConditionPrefix : TextNode
+    object ConditionBody : NodeGroupBody
+    object ConditionThenBranchRoot : TextNode
+    class ConditionThenBranchRootAddRightNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
+    object ConditionElseBranchRoot : TextNode
+    class ConditionElseBranchRootAddRightNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
+
+    object Space : RuleTreeNodeType
+    object EndBranch : RuleTreeNodeType
 
 }

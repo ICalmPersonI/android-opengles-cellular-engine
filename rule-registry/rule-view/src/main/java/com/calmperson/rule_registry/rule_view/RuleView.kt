@@ -26,13 +26,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import com.calmperson.cellular_engine.rule.api.Rule
-import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.ActionNodeAddRight
-import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.AddLeft
-import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.ConditionNodeElseBranchAddRight
-import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.ConditionNodeThenBranchAddRight
+import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.*
 import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.Delete
-import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.Replace
-import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.RootAddRight
 import com.calmperson.rule_registry.rule_view.RuleViewClickEvent.SwapBranches
 import com.calmperson.rule_registry.rule_view.animation_transition.AnimationTransitionManager
 import com.calmperson.rule_registry.rule_view.cache.DrawableResCache
@@ -42,19 +37,8 @@ import com.calmperson.rule_registry.rule_view.tree.RuleTreeColorMask
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.unpackDomainId
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ActionAddLeftIconButton
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ActionAddRightIconButton
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ConditionAddLeftIconButton
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ConditionElseBranchRootAddRightIconButton
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ConditionThenBranchRootAddRightIconButton
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.DeleteIconButton
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.EditIconButton
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.IconButton
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.NodeGroupBody
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.RootAddRightIconButton
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.ShowErrorMessageButton
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.SwapBranchesIconButton
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.unpackExternalId
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleParser.parse
 import kotlin.math.roundToInt
@@ -73,7 +57,7 @@ class RuleView @JvmOverloads constructor(
         private const val DEFAULT_TREE_VERTICAL_GAP = 24f
         private const val DEFAULT_NODE_PADDING = 12f
         private const val DEFAULT_SPACE_NODE_WIDTH = 24f
-        private const val DEFAULT_CORNER_RADIUS = 8f
+        private const val DEFAULT_NODE_CORNER_RADIUS = 8f
         private const val DEFAULT_TEXT_SIZE = 14f
         private val DEFAULT_TYPEFACE = Typeface.DEFAULT
     }
@@ -86,6 +70,7 @@ class RuleView @JvmOverloads constructor(
     private var treeVerticalGap: Float = DEFAULT_TREE_VERTICAL_GAP
     private var nodePadding: Float = DEFAULT_NODE_PADDING
     private var spaceNodeWidth: Float = DEFAULT_SPACE_NODE_WIDTH
+    private var nodeCornerRadius: Float = DEFAULT_NODE_CORNER_RADIUS
     private var onClickListener: ((event: RuleViewClickEvent) -> Unit)? = null
 
     private val projMat = Matrix().apply {
@@ -93,7 +78,7 @@ class RuleView @JvmOverloads constructor(
     }
     private val treePaint = Paint().apply {
         isAntiAlias = true
-        pathEffect = CornerPathEffect(DEFAULT_CORNER_RADIUS)
+        pathEffect = CornerPathEffect(DEFAULT_NODE_CORNER_RADIUS)
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
     }
@@ -123,8 +108,8 @@ class RuleView @JvmOverloads constructor(
     )
 
     private var ruleTree: RuleTree
-    private var expandedNodeId: Long? = null
-    private var displayedErrorNodeId: Long? = null
+    private var expandedNodeInternalId: Long? = null
+    private var displayedErrorNodeInternalId: Long? = null
 
     init {
         setBackgroundColor(colorManager.backgroundColor)
@@ -163,12 +148,11 @@ class RuleView @JvmOverloads constructor(
                     DEFAULT_TEXT_SIZE
                 )
 
-                treePaint.pathEffect = CornerPathEffect(
-                    typedArray.getDimension(
-                        R.styleable.RuleView_ruleView_cornerRadius,
-                        DEFAULT_CORNER_RADIUS
-                    )
+                nodeCornerRadius = typedArray.getDimension(
+                    R.styleable.RuleView_ruleView_cornerRadius,
+                    DEFAULT_NODE_CORNER_RADIUS
                 )
+                treePaint.pathEffect = CornerPathEffect(nodeCornerRadius)
             } finally {
                 typedArray.recycle()
             }
@@ -177,7 +161,7 @@ class RuleView @JvmOverloads constructor(
         ruleTree = parse(null).apply {
             nodeMeasurer.measureNodes(
                 ruleTree = this,
-                buttonNodeWidth = textPaint.nodeHeight(),
+                iconWidth = textPaint.nodeHeight(),
                 spaceNodeWidth = spaceNodeWidth,
                 nodeHeight = textPaint.nodeHeight(),
                 nodePadding = nodePadding
@@ -190,7 +174,7 @@ class RuleView @JvmOverloads constructor(
         val new = parse(rule).apply {
             nodeMeasurer.measureNodes(
                 ruleTree = this,
-                buttonNodeWidth = textPaint.nodeHeight(),
+                iconWidth = textPaint.nodeHeight(),
                 spaceNodeWidth = spaceNodeWidth,
                 nodeHeight = textPaint.nodeHeight(),
                 nodePadding = nodePadding
@@ -200,12 +184,12 @@ class RuleView @JvmOverloads constructor(
         val oldCopy = old.copy()
         val newCopy = new.copy()
 
-        expandedNodeId?.let { id ->
+        this@RuleView.expandedNodeInternalId?.let { id ->
             new.groups[id]?.let(NodeGroup::expand)
             newCopy.groups[id]?.let(NodeGroup::expand)
         }
 
-        displayedErrorNodeId?.let { id ->
+        this@RuleView.displayedErrorNodeInternalId?.let { id ->
             new.groups[id]?.takeIf { !it.body.isValid }?.showErrorMessage()
             newCopy.groups[id]?.takeIf { !it.body.isValid }?.showErrorMessage()
         }
@@ -217,6 +201,61 @@ class RuleView @JvmOverloads constructor(
         invalidate()
     }
 
+    fun focusOn(externalId: Int) {
+        val tree = ruleTree
+        val group = tree.getNodeGroupByExternalId(externalId)
+
+        val viewWidth = width.toFloat()
+        val viewHeight = height.toFloat()
+        val bounds = group.body.bounds()
+
+        val paddingX = viewWidth * 0.05f
+        val paddingY = viewHeight * 0.05f
+
+        val availableWidth = viewWidth - paddingX * 2
+        val availableHeight = viewHeight - paddingY * 2
+
+        val scaleX = if (bounds.width > availableWidth) availableWidth / bounds.width else 1f
+        val scaleY = if (bounds.height > availableHeight) availableHeight / bounds.height else 1f
+        val scale = minOf(scaleX, scaleY)
+
+        val scaledWidth = bounds.width * scale
+
+        val dx = (viewWidth - scaledWidth) / 2f - (bounds.left * scale)
+        val dy = paddingY - (bounds.top * scale)
+
+        projMat.setScale(scale, scale)
+        projMat.postTranslate(dx, dy)
+
+        invalidate()
+    }
+
+    class NodeScreenBounds(
+        val points: FloatArray,
+        val cornerRadius: Float
+    )
+
+    fun getNodeScreenBounds(externalId: Int): NodeScreenBounds {
+        val tree = ruleTree
+        val group = tree.getNodeGroupByExternalId(externalId)
+
+        val location = IntArray(2)
+        getLocationOnScreen(location)
+        val windowOffsetX = location[0].toFloat()
+        val windowOffsetY = location[1].toFloat()
+
+        val globalMatrix = Matrix(projMat)
+        globalMatrix.postTranslate(windowOffsetX, windowOffsetY)
+
+        val points = group.body.points().copyOf()
+        globalMatrix.mapPoints(points)
+
+        return NodeScreenBounds(
+            points = points,
+            cornerRadius = nodeCornerRadius
+        )
+    }
+
     fun setOnClickListener(listener: (event: RuleViewClickEvent) -> Unit) {
         this.onClickListener = listener
     }
@@ -225,8 +264,8 @@ class RuleView @JvmOverloads constructor(
         val superState = super.onSaveInstanceState()
 
         val savedState = SavedState(superState)
-        savedState.expandedNodeId = expandedNodeId
-        savedState.displayedErrorNodeId = displayedErrorNodeId
+        savedState.expandedNodeInternalId = this@RuleView.expandedNodeInternalId
+        savedState.displayedErrorNodeInternalId = this@RuleView.displayedErrorNodeInternalId
 
         projMat.getValues(savedState.projMatValues)
 
@@ -240,14 +279,14 @@ class RuleView @JvmOverloads constructor(
         }
         super.onRestoreInstanceState(state.superState)
 
-        this.expandedNodeId = state.expandedNodeId
-        this.displayedErrorNodeId = state.displayedErrorNodeId
+        this.expandedNodeInternalId = state.expandedNodeInternalId
+        this.displayedErrorNodeInternalId = state.displayedErrorNodeInternalId
 
         val tree = ruleTree
-        this.expandedNodeId?.let { id ->
+        this.expandedNodeInternalId?.let { id ->
             tree.groups[id]?.let(NodeGroup::expand)
         }
-        this.displayedErrorNodeId?.let { id ->
+        this.displayedErrorNodeInternalId?.let { id ->
             tree.groups[id]?.let(NodeGroup::showErrorMessage)
         }
 
@@ -407,18 +446,24 @@ class RuleView @JvmOverloads constructor(
             }
             else -> {
                 animationTransitionManager.withAnimatedStateChange(tree) { resetAllRipples() }
-                if (node.type !is IconButton.External) return false
+                if (node.type !is Button.External) return false
 
                 val event = when (node.type) {
-                    is RootAddRightIconButton -> RootAddRight(node.unpackDomainId())
-                    is ActionAddRightIconButton -> ActionNodeAddRight(node.unpackDomainId())
-                    is ConditionThenBranchRootAddRightIconButton -> ConditionNodeThenBranchAddRight(node.unpackDomainId())
-                    is ConditionElseBranchRootAddRightIconButton -> ConditionNodeElseBranchAddRight(node.unpackDomainId())
-                    is EditIconButton -> Replace(node.unpackDomainId())
-                    is DeleteIconButton -> Delete(node.unpackDomainId())
-                    is SwapBranchesIconButton -> SwapBranches(node.unpackDomainId())
-                    is ActionAddLeftIconButton -> AddLeft(node.unpackDomainId())
-                    is ConditionAddLeftIconButton -> AddLeft(node.unpackDomainId())
+                    is RootAddRightNodeButton -> RootAddNodeRight(node.unpackExternalId(), node.type.nodeType)
+
+                    is SetAddRightNodeButton -> AddNodeRight(node.unpackExternalId(), node.type.nodeType)
+
+                    is ActionAddLeftNodeButton -> AddNodeLeft(node.unpackExternalId(), node.type.nodeType)
+                    is ActionAddRightNodeButton -> AddNodeRight(node.unpackExternalId(), node.type.nodeType)
+
+                    is ConditionAddLeftNodeButton -> AddNodeLeft(node.unpackExternalId(), node.type.nodeType)
+
+                    is ConditionThenBranchRootAddRightNodeButton -> ConditionNodeThenBranchAddNodeRight(node.unpackExternalId(), node.type.nodeType)
+                    is ConditionElseBranchRootAddRightNodeButton -> ConditionNodeElseBranchAddNodeRight(node.unpackExternalId(), node.type.nodeType)
+
+                    EditButton -> Edit(node.unpackExternalId())
+                    DeleteButton -> Delete(node.unpackExternalId())
+                    SwapBranchesButton -> SwapBranches(node.unpackExternalId())
                 }
 
                 onClickListener?.invoke(event)
@@ -462,16 +507,16 @@ class RuleView @JvmOverloads constructor(
             }
     }
 
-    private fun expandNodeGroup(domainId: Long) {
+    private fun expandNodeGroup(internalId: Long) {
         val tree = ruleTree
 
-        val group = tree.groups.getValue(domainId)
-        if (domainId == expandedNodeId) {
+        val group = tree.groups.getValue(internalId)
+        if (internalId == this@RuleView.expandedNodeInternalId) {
             group.collapse()
-            expandedNodeId = null
+            this@RuleView.expandedNodeInternalId = null
         } else {
             group.expand()
-            expandedNodeId = domainId
+            this@RuleView.expandedNodeInternalId = internalId
         }
     }
 
@@ -485,16 +530,16 @@ class RuleView @JvmOverloads constructor(
         }
     }
 
-    private fun showErrorMessage(domainId: Long) {
+    private fun showErrorMessage(internalId: Long) {
         val tree = ruleTree
 
-        val group = tree.groups.getValue(domainId)
-        if (domainId == displayedErrorNodeId) {
+        val group = tree.groups.getValue(internalId)
+        if (internalId == this@RuleView.displayedErrorNodeInternalId) {
             group.hideErrorMessage()
-            displayedErrorNodeId = null
+            this@RuleView.displayedErrorNodeInternalId = null
         } else {
             group.showErrorMessage()
-            displayedErrorNodeId = domainId
+            this@RuleView.displayedErrorNodeInternalId = internalId
         }
 
         invalidate()
@@ -604,9 +649,6 @@ class RuleView @JvmOverloads constructor(
 
         }
 
-        private val focusedBounds = RectF()
-        private val viewportBounds = RectF()
-
         /**
          * Handles camera movement when a virtual node is selected during accessibility navigation.
          */
@@ -618,27 +660,9 @@ class RuleView @JvmOverloads constructor(
             // Only update the viewport when the node gains accessibility focus
             if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
                 val node = ruleTree.nodes[index]
-                val bounds = node.bounds()
 
-                val viewWidth = width.toFloat()
-                val viewHeight = height.toFloat()
-
-                // Expand the source area by adding 25% of the view's dimensions as padding
-                val paddingX = viewWidth * 0.25f
-                val paddingY = viewHeight * 0.25f
-
-                focusedBounds.set(
-                    bounds.left - paddingX,
-                    bounds.top - paddingY,
-                    bounds.right + paddingX,
-                    bounds.bottom + paddingY
-                )
-
-                // Map the padded node bounds to fit the entire view
-                viewportBounds.set(0f, 0f, viewWidth, viewHeight)
-                projMat.setRectToRect(focusedBounds, viewportBounds, Matrix.ScaleToFit.CENTER)
-
-                invalidate()
+                val externalId = node.unpackExternalId()
+                focusOn(externalId)
             }
         }
 
@@ -681,16 +705,16 @@ class RuleView @JvmOverloads constructor(
 
     class SavedState : BaseSavedState {
 
-        var expandedNodeId: Long? = null
-        var displayedErrorNodeId: Long? = null
+        var expandedNodeInternalId: Long? = null
+        var displayedErrorNodeInternalId: Long? = null
 
         val projMatValues: FloatArray = FloatArray(9)
 
         constructor(superState: Parcelable?) : super(superState)
 
         constructor(source: Parcel) : super(source) {
-            expandedNodeId = source.readId()
-            displayedErrorNodeId = source.readId()
+            expandedNodeInternalId = source.readId()
+            displayedErrorNodeInternalId = source.readId()
 
             source.readFloatArray(projMatValues)
         }
@@ -698,8 +722,8 @@ class RuleView @JvmOverloads constructor(
         override fun writeToParcel(out: Parcel, flags: Int) {
             super.writeToParcel(out, flags)
 
-            expandedNodeId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
-            displayedErrorNodeId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
+            expandedNodeInternalId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
+            displayedErrorNodeInternalId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
 
             out.writeFloatArray(projMatValues)
         }

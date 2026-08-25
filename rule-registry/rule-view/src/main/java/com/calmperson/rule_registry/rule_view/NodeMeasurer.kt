@@ -8,7 +8,7 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 
 internal class NodeMeasurer(val textPaint: TextPaint, val stringCache: StringResCache) {
 
-    fun measureNodes(ruleTree: RuleTree, buttonNodeWidth: Float, spaceNodeWidth: Float, nodeHeight: Float, nodePadding: Float) {
+    fun measureNodes(ruleTree: RuleTree, iconWidth: Float, spaceNodeWidth: Float, nodeHeight: Float, nodePadding: Float) {
         val nodes = ruleTree.nodes
         val size = nodes.size
 
@@ -26,10 +26,11 @@ internal class NodeMeasurer(val textPaint: TextPaint, val stringCache: StringRes
                     )
 
                     val textWidth = textPaint.measureText(text)
+
                     node.textWidth = textWidth
                     textWidth
                 }
-                is IconButton -> buttonNodeWidth
+                is IconButton -> iconWidth
                 is Space -> spaceNodeWidth
                 is EndBranch -> 0f
             }

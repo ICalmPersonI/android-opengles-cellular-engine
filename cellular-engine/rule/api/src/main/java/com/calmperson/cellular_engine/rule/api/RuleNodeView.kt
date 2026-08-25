@@ -4,7 +4,8 @@ data class RuleNodeView(
     val id: Int,
     val version: Int,
     val type: RuleNodeType,
-    val data: String,
+    val op: ActionOp?,
+    val expression: String,
     val validation: ValidationResult,
     val left: RuleNodeView? = null,
     val right: RuleNodeView? = null

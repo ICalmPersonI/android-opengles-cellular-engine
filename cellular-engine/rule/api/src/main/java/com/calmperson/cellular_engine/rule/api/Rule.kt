@@ -8,10 +8,10 @@ interface Rule {
     val id: Uuid
     val name: String
     val isValid: Boolean
-    val fragmentShader: String
-    val view: RuleNodeView?
     val nodeCount: Int
+    val constants: Map<String, UByte>
+    val view: RuleNodeView?
+    val fragmentShader: String
 
-    fun getNodeType(nodeId: Int): RuleNodeType?
     fun copy(name: String?): Rule
 }

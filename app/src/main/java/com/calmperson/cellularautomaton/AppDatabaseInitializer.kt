@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 
 class AppDatabaseInitializer(
-    private val ruleBuilder: RuleBuilderFactory,
+    private val ruleBuilderFactory: RuleBuilderFactory,
     private val simulationFactory: SimulationFactory,
     private val ruleRepository: RuleRepository,
     private val simulationRepository: SimulationRepository,
@@ -34,36 +34,12 @@ class AppDatabaseInitializer(
     private suspend fun initRuleTable() {
         if (!ruleRepository.isEmpty()) return
 
-        val gameOfLife = ruleBuilder.withSelf().and(1u).equals(
-            arg = 1u,
-            thenBranch = ruleBuilder.countNeighbors().isIn(
-                args = listOf(2u, 3u),
-                thenBranch = ruleBuilder.returns(1u),
-                elseBranch = ruleBuilder.returns(0u)
-            ),
-            elseBranch = ruleBuilder.withSelf().and(1u).equals(
-                arg = 0u,
-                thenBranch = ruleBuilder.countNeighbors().equals(
-                    arg = 3u,
-                    thenBranch = ruleBuilder.returns(1u),
-                    elseBranch = ruleBuilder.returns(0u)
-                ),
-                elseBranch = ruleBuilder.returns(0u)
-            )
-        ).build(name = "GameOfLife")
-
-        val vote = ruleBuilder.countNeighbors().plusSelf().isIn(
-            args = listOf(0u, 1u, 2u, 3u, 5u),
-            thenBranch = ruleBuilder.withSelf().shl(1u).or(0u),
-            elseBranch = ruleBuilder.countNeighbors().plusSelf().isIn(
-                args = listOf(4u, 6u, 7u, 8u, 9u),
-                thenBranch = ruleBuilder.withSelf().shl(1u).or(1u),
-                elseBranch = ruleBuilder.returns(1u)
-            )
-        ).build(name = "Vote")
-
-        ruleRepository.put(gameOfLife)
-        ruleRepository.put(vote)
+        BuiltinCellularAutomatonRules.entries.forEach { rule ->
+            val builtRule = with(ruleBuilderFactory) {
+                with(rule) { build() }
+            }
+            ruleRepository.put(builtRule)
+        }
     }
 
     @OptIn(ExperimentalUuidApi::class)

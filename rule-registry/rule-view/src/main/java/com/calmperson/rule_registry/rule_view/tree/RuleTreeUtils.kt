@@ -1,37 +1,16 @@
 package com.calmperson.rule_registry.rule_view.tree
 
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
-import it.unimi.dsi.fastutil.Hash
+
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet
 import it.unimi.dsi.fastutil.longs.LongSet
 
 internal object RuleTreeUtils {
-    /*
-    class DiffResult(
-        val added: ObjectList<RuleTreeNode>,
-        val removed: ObjectList<RuleTreeNode>,
-        val changed: ObjectList<RuleTreeNode>,
-        val unchanged: ObjectList<RuleTreeNode>
-    )
-
-     */
 
     class DiffResult(
         val added: LongOpenHashSet,
         val removed: LongOpenHashSet,
         val unchanged: LongOpenHashSet
     )
-
-    private val strategy = object : Hash.Strategy<RuleTreeNode> {
-        override fun hashCode(node: RuleTreeNode?): Int {
-            return node?.id?.hashCode() ?: 0
-        }
-
-        override fun equals(a: RuleTreeNode?, b: RuleTreeNode?): Boolean {
-            if (a === b) return true
-            return a?.id == b?.id
-        }
-    }
 
     fun computeDiff(old: LongSet, new: LongSet): DiffResult = DiffResult(
         added = LongOpenHashSet(new).apply { removeAll(old) },

@@ -1,15 +1,12 @@
 package com.calmperson.cellular_engine.rule.impl.builder
 
+import com.calmperson.cellular_engine.rule.api.ActionOp
+import com.calmperson.cellular_engine.rule.api.RuleNodeValue
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleBuilder
 import com.calmperson.cellular_engine.rule.impl.RuleNode
+import com.calmperson.cellular_engine.rule.impl.RuleNode.*
 import com.calmperson.cellular_engine.rule.impl.RuleImpl
-import com.calmperson.cellular_engine.rule.impl.RuleNode.And
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Equals
-import com.calmperson.cellular_engine.rule.impl.RuleNode.IsIn
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Or
-import com.calmperson.cellular_engine.rule.impl.RuleNode.PlusSelf
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Shl
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -18,66 +15,45 @@ internal class RuleBuilderImpl : RuleBuilder {
     private val root: RuleNode
     private var curr: RuleNode
 
-    constructor(root: RuleNode) {
+    constructor(root: Initialization) {
         this.root = root
         this.curr = root
     }
 
-    override fun plusSelf(): RuleBuilder {
-        curr.left = PlusSelf()
+    override fun op(op: ActionOp, value: RuleNodeValue.Primitive): RuleBuilder {
+        curr.left = Action(op = op, expression = value.value)
         curr = curr.left!!
         return this
     }
 
-    override fun isIn(
-        args: List<UByte>,
-        thenBranch: RuleBuilder,
-        elseBranch: RuleBuilder,
-    ): RuleBuilderImpl {
-        curr.left = IsIn(args = args).apply {
-            this.thenBranch = thenBranch.assertType().root
-            this.elseBranch = elseBranch.assertType().root
+    override fun whenever(
+        condition: RuleNodeValue.Condition,
+        thenBranch: RuleBuilder.() -> RuleBuilder
+    ): RuleBuilder.ConditionalBuilder {
+        return ConditionalBuilderImpl(
+            condition = condition,
+            thenBranch = thenBranch.invoke(this)
+        )
+    }
+
+    override fun doIf(
+        condition: RuleNodeValue.Condition,
+        thenBranch: RuleBuilder.() -> RuleBuilder
+    ): RuleBuilder {
+        curr.left = Condition(expression = condition.condition).apply {
+            this.thenBranch = thenBranch.invoke(this@RuleBuilderImpl).assertType().root
+            this.elseBranch = null
         }
-        curr = curr.left!!
-        return this
-    }
-
-    override fun equals(
-        arg: UByte,
-        thenBranch: RuleBuilder,
-        elseBranch: RuleBuilder
-    ): RuleBuilder{
-        curr.left = Equals(arg = arg).apply {
-            this.thenBranch = thenBranch.assertType().root
-            this.elseBranch = elseBranch.assertType().root
-        }
-        curr = curr.left!!
-        return this
-    }
-
-    override fun shl(arg: UByte): RuleBuilder {
-        curr.left = Shl(arg = arg)
-        curr = curr.left!!
-        return this
-    }
-
-    override fun or(arg: UByte): RuleBuilder {
-        curr.left = Or(arg = arg)
-        curr = curr.left!!
-        return this
-    }
-
-    override fun and(arg: UByte): RuleBuilder {
-        curr.left = And(arg = arg)
         curr = curr.left!!
         return this
     }
 
     @OptIn(ExperimentalUuidApi::class)
-    override fun build(name: String): Rule = RuleImpl(
+    override infix fun buildWith(config: RuleBuilder.RuleConfig): Rule = RuleImpl(
         id = Uuid.random(),
-        name = name,
+        name = config.name,
         tree = root,
+        constants = config.constants.mapKeys { e -> e.key.name }.mapValues { e -> e.value.literal }
     )
 
 
@@ -89,6 +65,25 @@ internal class RuleBuilderImpl : RuleBuilder {
             )
         }
         return this
+    }
+
+
+    inner class ConditionalBuilderImpl(
+        private val condition: RuleNodeValue.Condition,
+        private val thenBranch: RuleBuilder
+    ) : RuleBuilder.ConditionalBuilder {
+
+        override fun otherwise(
+            branch: RuleBuilder.() -> RuleBuilder
+        ): RuleBuilder {
+            curr.left = Condition(expression = condition.condition).apply {
+                this.thenBranch = this@ConditionalBuilderImpl.thenBranch.assertType().root
+                this.elseBranch = branch.invoke(this@RuleBuilderImpl).assertType().root
+            }
+            curr = curr.left!!
+
+            return this@RuleBuilderImpl
+        }
     }
 
 }

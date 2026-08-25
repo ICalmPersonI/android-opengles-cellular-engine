@@ -7,7 +7,7 @@ internal class RuleTreeEndNode(
     id = id,
 
     index = index,
-    type = RuleTreeNodeType.EndBranch(),
+    type = RuleTreeNodeType.EndBranch,
 
     level = 0f,
 

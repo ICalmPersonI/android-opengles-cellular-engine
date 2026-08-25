@@ -1,24 +1,17 @@
 package com.calmperson.cellular_engine.rule.impl.assembler
 
+import com.calmperson.cellular_engine.rule.api.ActionOp
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleAssembler
+import com.calmperson.cellular_engine.rule.api.RuleNodeSpec
+import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.cellular_engine.rule.impl.RuleImpl
 import com.calmperson.cellular_engine.rule.impl.RuleNode
-import com.calmperson.cellular_engine.rule.api.RuleNodeType
-import com.calmperson.cellular_engine.rule.impl.RuleNode.And
+import com.calmperson.cellular_engine.rule.impl.RuleNode.*
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Companion.copyNode
-import com.calmperson.cellular_engine.rule.impl.RuleNode.CountNeighbors
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Equals
-import com.calmperson.cellular_engine.rule.impl.RuleNode.IsIn
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Not
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Or
-import com.calmperson.cellular_engine.rule.impl.RuleNode.PlusSelf
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Returns
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Shl
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Shr
-import com.calmperson.cellular_engine.rule.impl.RuleNode.SumNeighbors
-import com.calmperson.cellular_engine.rule.impl.RuleNode.WithSelf
-import com.calmperson.cellular_engine.rule.impl.RuleNode.Xor
+import kotlin.collections.component1
+import kotlin.collections.component2
+import kotlin.collections.iterator
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -27,6 +20,8 @@ internal class RuleAssemblerImpl : RuleAssembler {
     @OptIn(ExperimentalUuidApi::class)
     private var id: Uuid = Uuid.random()
     private var name: String = ""
+    private val constants = mutableMapOf<String, UByte>()
+
     private val linkedTree = DoublyLinkedBinaryTree<RuleNode>()
 
     @OptIn(ExperimentalUuidApi::class)
@@ -36,6 +31,11 @@ internal class RuleAssemblerImpl : RuleAssembler {
 
         id = rule.id
         name = rule.name
+
+        constants.clear()
+        for ((name, value) in rule.constants) {
+            constants[name] = value
+        }
 
         linkedTree.clear()
 
@@ -62,28 +62,28 @@ internal class RuleAssemblerImpl : RuleAssembler {
         this.name = name
     }
 
-    override fun setRoot(type: RuleNodeType, value: List<UByte>, attachOldRootToLeft: Boolean){
-        val node = type.createNode(value)
+    override fun setRoot(nodeSpec: RuleNodeSpec, attachOldRootToLeft: Boolean){
+        val node = nodeSpec.createNode()
         linkedTree.setRoot(node.id, node, attachOldRootToLeft)
     }
 
-    override fun insertFront(targetId: Int, type: RuleNodeType, value: List<UByte>, attachExistingToLeft: Boolean) {
-        val node = type.createNode(value)
+    override fun insertFront(targetId: Int, nodeSpec: RuleNodeSpec, attachExistingToLeft: Boolean) {
+        val node = nodeSpec.createNode()
         linkedTree.insertFront(targetId, node.id, node, attachExistingToLeft)
     }
 
-    override fun insertLeft(targetId: Int, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean) {
-        val node = type.createNode(value)
+    override fun insertLeft(targetId: Int, nodeSpec: RuleNodeSpec, shiftExistingToLeft: Boolean) {
+        val node = nodeSpec.createNode()
         linkedTree.insertLeft(targetId, node.id, node, shiftExistingToLeft)
     }
 
-    override fun insertRight(targetId: Int, type: RuleNodeType, value: List<UByte>, shiftExistingToLeft: Boolean) {
-        val node = type.createNode(value)
+    override fun insertRight(targetId: Int, nodeSpec: RuleNodeSpec, shiftExistingToLeft: Boolean) {
+        val node = nodeSpec.createNode()
         linkedTree.insertRight(targetId, node.id, node, shiftExistingToLeft)
     }
 
-    override fun replace(targetId: Int, type: RuleNodeType, value: List<UByte>, attachExistingToLeft: Boolean) {
-        val new = type.createNode(value)
+    override fun replace(targetId: Int, nodeSpec: RuleNodeSpec, attachExistingToLeft: Boolean) {
+        val new = nodeSpec.createNode()
         val old = linkedTree.get(targetId)
 
         linkedTree.replace(targetId, new.id, new)
@@ -103,7 +103,7 @@ internal class RuleAssemblerImpl : RuleAssembler {
 
     override fun swapBranches(targetId: Int) {
         val node = linkedTree.get(targetId)
-        if (node !is RuleNode.Condition) {
+        if (node !is Condition) {
             throw IllegalStateException("Branch swapping is only allowed for condition nodes")
         }
         linkedTree.swapBranches(targetId)
@@ -126,6 +126,36 @@ internal class RuleAssemblerImpl : RuleAssembler {
 
     }
 
+    override fun getNodeType(targetId: Int): RuleNodeType {
+        val node = linkedTree.get(targetId) ?: throw IllegalStateException()
+        return when (node) {
+            is Initialization -> RuleNodeType.Set
+            is Action -> RuleNodeType.Action
+            is Condition -> RuleNodeType.Condition
+        }
+    }
+
+    override fun getActionNodeOp(targetId: Int): ActionOp? {
+        val node = linkedTree.get(targetId) ?: throw IllegalStateException()
+        if (node !is Action) return null
+        return node.op
+    }
+
+    override fun getNodeExpression(targetId: Int): String {
+        val node = linkedTree.get(targetId) ?: throw IllegalStateException()
+        return node.expression
+    }
+
+    override fun getConstants(): Map<String, UByte> = constants.toMap()
+
+    override fun putConstant(name: String, value: UByte) {
+        constants[name] = value
+    }
+
+    override fun removeConstant(name: String) {
+        constants.remove(name)
+    }
+
     @OptIn(ExperimentalUuidApi::class)
     override fun assemble(): Rule {
         val list = linkedTree.toList()
@@ -134,7 +164,8 @@ internal class RuleAssemblerImpl : RuleAssembler {
         return RuleImpl(
             id = id,
             name = name,
-            tree = tree
+            tree = tree,
+            constants = constants.toMap()
         )
     }
 
@@ -149,20 +180,17 @@ internal class RuleAssemblerImpl : RuleAssembler {
         return node
     }
 
-    private fun RuleNodeType.createNode(value: List<UByte>): RuleNode = when (this) {
-        is RuleNodeType.And -> And(arg = value.first())
-        is RuleNodeType.Not -> Not()
-        is RuleNodeType.Or -> Or(arg = value.first())
-        is RuleNodeType.PlusSelf -> PlusSelf()
-        is RuleNodeType.Returns -> Returns(arg = value.first())
-        is RuleNodeType.Shl -> Shl(arg = value.first())
-        is RuleNodeType.Shr -> Shr(arg = value.first())
-        is RuleNodeType.Xor -> Xor(arg = value.first())
-        is RuleNodeType.Equals -> Equals(arg = value.first())
-        is RuleNodeType.IsIn -> IsIn(args = value)
-        is RuleNodeType.CountNeighbors -> CountNeighbors()
-        is RuleNodeType.SumNeighbors -> SumNeighbors()
-        is RuleNodeType.WithSelf -> WithSelf()
+    private fun RuleNodeSpec.createNode() = when (this) {
+        is RuleNodeSpec.Initialization -> Initialization(
+            expression = expression
+        )
+        is RuleNodeSpec.Condition -> Condition(
+            expression = condition
+        )
+        is RuleNodeSpec.Action -> Action(
+            expression = expression,
+            op = op
+        )
     }
 
 }

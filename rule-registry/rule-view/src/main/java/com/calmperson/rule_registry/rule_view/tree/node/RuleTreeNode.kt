@@ -6,7 +6,7 @@ import kotlin.Float
 import kotlin.math.exp
 
 /**
- * @param id Contains the domain ID in the upper 32 bits and the version in the lower 32 bits.
+ * @param id Contains the external ID in the upper 32 bits and the version in the lower 32 bits.
  */
 internal open class RuleTreeNode(
     val id: Long,
@@ -48,13 +48,13 @@ internal open class RuleTreeNode(
     companion object {
         const val NO_RES = -1
 
-        fun packNodeId(domainId: Int, version: Int): Long {
+        fun packNodeId(externalId: Int, version: Int): Long {
             val upper = version.toLong() shl 32
-            val lower = domainId.toLong() and 0xFFFFFFFFL
+            val lower = externalId.toLong() and 0xFFFFFFFFL
             return upper or lower
         }
 
-        fun RuleTreeNode.unpackDomainId(): Int {
+        fun RuleTreeNode.unpackExternalId(): Int {
             return id.toInt()
         }
 

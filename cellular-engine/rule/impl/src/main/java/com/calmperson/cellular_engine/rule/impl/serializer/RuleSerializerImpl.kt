@@ -14,7 +14,8 @@ class RuleSerializerImpl : RuleSerializer {
         val entity = RuleEntity(
             id = rule.id,
             name = rule.name,
-            tree = rule.tree
+            tree = rule.tree,
+            constants = rule.constants
         )
         return Json.encodeToString(entity)
     }
@@ -24,7 +25,8 @@ class RuleSerializerImpl : RuleSerializer {
         return RuleImpl(
             id = entity.id,
             name = entity.name,
-            tree = entity.tree
+            tree = entity.tree,
+            constants = entity.constants
         )
     }
 

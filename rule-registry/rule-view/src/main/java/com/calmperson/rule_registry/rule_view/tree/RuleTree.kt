@@ -4,15 +4,23 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
 import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
+import it.unimi.dsi.fastutil.ints.Int2LongMap
+import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.longs.LongSet
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import it.unimi.dsi.fastutil.objects.ObjectList
 
+/**
+ * @param nodes all [RuleTreeNode]
+ * @param groups internalId → [NodeGroup]
+ * @param groupIds externalId → internalId
+ */
 internal class RuleTree(
     val nodes: ObjectList<RuleTreeNode>,
-    val groups: Long2ObjectMap<NodeGroup>
+    val groups: Long2ObjectMap<NodeGroup>,
+    val groupIds: Int2LongMap
 ) {
 
     class Iterator(val nodes: ObjectList<RuleTreeNode>) {
@@ -49,8 +57,13 @@ internal class RuleTree(
         return null
     }
 
-    fun getNodesByDomainIds(domainIds: LongSet, list: ObjectArrayList<RuleTreeNode>): ObjectList<RuleTreeNode> {
-        val iterator = domainIds.longIterator()
+    fun getNodeGroupByExternalId(externalId: Int): NodeGroup {
+        val internalId = groupIds.getValue(externalId)
+        return groups.getValue(internalId)
+    }
+
+    fun getNodesByInternalIds(internalIds: LongSet, list: ObjectArrayList<RuleTreeNode>): ObjectList<RuleTreeNode> {
+        val iterator = internalIds.longIterator()
         while (iterator.hasNext()) {
             val id = iterator.nextLong()
             val group = groups.get(id)
@@ -71,7 +84,8 @@ internal class RuleTree(
 
         return RuleTree(
             nodes = newNodes,
-            groups = newGroups
+            groups = newGroups,
+            groupIds = Int2LongOpenHashMap(groupIds)
         )
     }
 

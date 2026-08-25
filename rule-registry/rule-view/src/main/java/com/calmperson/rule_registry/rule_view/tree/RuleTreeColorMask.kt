@@ -18,7 +18,7 @@ import androidx.core.graphics.withClip
 import androidx.core.graphics.withMatrix
 import com.calmperson.rule_registry.rule_view.ColorManager
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.unpackDomainId
+import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.unpackExternalId
 import kotlin.math.max
 
 internal class RuleTreeColorMask(
@@ -104,7 +104,7 @@ internal class RuleTreeColorMask(
 
             if (!node.hasBackgroundColor || node.targetHeight == 0f || node.targetWidth == 0f) continue
 
-            val backgroundSeed = node.unpackDomainId()
+            val backgroundSeed = node.unpackExternalId()
             val backgroundColor = colorManager.getBackgroundColor(node.type, backgroundSeed)
 
             val bounds = node.bounds()
