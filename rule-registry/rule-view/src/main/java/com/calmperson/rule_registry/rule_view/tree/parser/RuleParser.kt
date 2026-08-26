@@ -17,14 +17,16 @@ import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
 import com.calmperson.rule_registry.rule_view.tree.node.group.ConditionNodeGroup
 import com.calmperson.rule_registry.rule_view.tree.node.group.SetNodeGroup
 import com.calmperson.rule_registry.rule_view.tree.node.group.RootNodeGroup
-import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 internal object RuleParser {
 
-    private const val ROOT_DOMAIN_ID = -1L
-    private const val END_NODE_DOMAIN_ID = -2L
+    private val ROOT_DOMAIN_ID = Uuid.random()
+    private val END_NODE_DOMAIN_ID = Uuid.random()
 
     private var level = 0
 
@@ -35,20 +37,18 @@ internal object RuleParser {
         level = 0
 
         val groupsNumber = (rule?.nodeCount ?: 0) + 1
-        val groups = Long2ObjectOpenHashMap<NodeGroup>(groupsNumber)
-        val groupIds = Int2LongOpenHashMap(groupsNumber)
+        val groups = Object2ObjectOpenHashMap<Uuid, NodeGroup>(groupsNumber)
 
-        createRoot(groups, groupIds)
-        rule?.view?.parse(groups, groupIds)
+        createRoot(groups)
+        rule?.view?.parse(groups)
 
         return RuleTree(
             nodes = ObjectArrayList(buffer),
-            groups = groups,
-            groupIds = groupIds
+            groups = groups
         )
     }
 
-    private fun createRoot(groups: Long2ObjectOpenHashMap<NodeGroup>, groupIds: Int2LongOpenHashMap) {
+    private fun createRoot(groups: Object2ObjectOpenHashMap<Uuid, NodeGroup>) {
         val group = RootNodeGroup.create(
             id = ROOT_DOMAIN_ID,
             textResId = R.string.begin_root
@@ -60,24 +60,21 @@ internal object RuleParser {
         group.nodes.createAll(level, groupList)
 
         groups.put(ROOT_DOMAIN_ID, RootNodeGroup(groupList))
-        groupIds.put(ROOT_DOMAIN_ID.toInt(), ROOT_DOMAIN_ID)
     }
 
-    private fun RuleNodeView?.parse(groups: Long2ObjectOpenHashMap<NodeGroup>, groupIds: Int2LongOpenHashMap) {
+    private fun RuleNodeView?.parse(groups: Object2ObjectOpenHashMap<Uuid, NodeGroup>) {
         if (this == null) {
             buffer.add(RuleTreeEndNode(id = END_NODE_DOMAIN_ID, index = buffer.size))
             return
         }
 
-        val internalNodeId = RuleTreeNode.packNodeId(id, version)
-        groupIds.put(id, internalNodeId)
         val isValid = validation is ValidationResult.Ok
 
         when (this.type) {
 
             is RuleNodeType.Set -> {
                 val group = SetNodeGroup.create(
-                    id = internalNodeId,
+                    id = id,
                     textResId = R.string.op_set,
                     textArgs = expression,
                     isValid = isValid,
@@ -89,14 +86,14 @@ internal object RuleParser {
                 val groupList = ObjectArrayList<RuleTreeNode>(groupSize)
 
                 group.nodes.createAll(level, groupList)
-                left.parse(groups, groupIds)
+                left.parse(groups)
 
-                groups.put(internalNodeId, SetNodeGroup(groupList))
+                groups.put(id, SetNodeGroup(version, groupList))
             }
 
             is Action -> {
                 val group = ActionNodeGroup.create(
-                    id = internalNodeId,
+                    id = id,
                     textResId = op?.resId() ?: throw IllegalStateException(),
                     textArgs = expression,
                     isValid = isValid,
@@ -108,14 +105,14 @@ internal object RuleParser {
                 val groupList = ObjectArrayList<RuleTreeNode>(groupSize)
 
                 group.nodes.createAll(level, groupList)
-                left.parse(groups, groupIds)
+                left.parse(groups)
 
-                groups.put(internalNodeId, ActionNodeGroup(groupList))
+                groups.put(id, ActionNodeGroup(version, groupList))
             }
 
             is Condition -> {
                 val group = ConditionNodeGroup.create(
-                    id = internalNodeId,
+                    id = id,
                     conditionResId = R.string.cond_raw,
                     conditionArgs = expression,
                     isValid = isValid,
@@ -127,12 +124,12 @@ internal object RuleParser {
                 val groupList = ObjectArrayList<RuleTreeNode>(groupSize)
 
                 group.then.createAll(level, groupList)
-                left.parse(groups, groupIds)
+                left.parse(groups)
 
                 group.`else`.createAll(++level, groupList)
-                right.parse(groups, groupIds)
+                right.parse(groups)
 
-                groups.put(internalNodeId, ConditionNodeGroup(groupList))
+                groups.put(id, ConditionNodeGroup(version, groupList))
             }
 
         }

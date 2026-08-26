@@ -1,25 +1,27 @@
 package com.calmperson.rule_registry.rule_view
 
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
+sealed class RuleViewClickEvent(val nodeId: Uuid) {
 
-sealed class RuleViewClickEvent(val nodeId: Int) {
+    sealed class Modification(id: Uuid) : RuleViewClickEvent(id)
+    sealed class Expansion(id: Uuid) : RuleViewClickEvent(id)
 
-    sealed class Modification(id: Int) : RuleViewClickEvent(id)
-    sealed class Expansion(id: Int) : RuleViewClickEvent(id)
+    class AddNodeLeft(id: Uuid, val nodeType: RuleNodeType) : Expansion(id)
 
-    class AddNodeLeft(id: Int, val nodeType: RuleNodeType) : Expansion(id)
+    class RootAddNodeRight(id: Uuid, val nodeType: RuleNodeType): Expansion(id)
 
-    class RootAddNodeRight(id: Int, val nodeType: RuleNodeType): Expansion(id)
+    class ConditionNodeThenBranchAddNodeRight(id: Uuid, val nodeType: RuleNodeType) : Expansion(id)
 
-    class ConditionNodeThenBranchAddNodeRight(id: Int, val nodeType: RuleNodeType) : Expansion(id)
+    class ConditionNodeElseBranchAddNodeRight(id: Uuid, val nodeType: RuleNodeType) : Expansion(id)
 
-    class ConditionNodeElseBranchAddNodeRight(id: Int, val nodeType: RuleNodeType) : Expansion(id)
+    class AddNodeRight(id: Uuid, val nodeType: RuleNodeType): Expansion(id)
 
-    class AddNodeRight(id: Int, val nodeType: RuleNodeType): Expansion(id)
-
-    class Edit(id: Int): Modification(id)
-    class Delete(id: Int) : Modification(id)
-    class SwapBranches(id: Int) : Modification(id)
+    class Edit(id: Uuid): Modification(id)
+    class Delete(id: Uuid) : Modification(id)
+    class SwapBranches(id: Uuid) : Modification(id)
 
 }

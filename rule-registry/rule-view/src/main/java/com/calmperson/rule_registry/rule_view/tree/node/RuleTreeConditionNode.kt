@@ -4,9 +4,12 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.calmperson.rule_registry.rule_view.tree.node.group.LazyRef
 import it.unimi.dsi.fastutil.objects.ObjectList
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 internal class RuleTreeConditionNode(
-    id: Long,
+    id: Uuid,
     index: Int,
     type: RuleTreeNodeType,
     level: Float,

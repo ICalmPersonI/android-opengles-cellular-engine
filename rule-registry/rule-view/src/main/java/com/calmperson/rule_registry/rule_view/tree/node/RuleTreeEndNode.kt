@@ -1,7 +1,11 @@
 package com.calmperson.rule_registry.rule_view.tree.node
 
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+@OptIn(ExperimentalUuidApi::class)
 internal class RuleTreeEndNode(
-    id: Long,
+    id: Uuid,
     index: Int,
 ) : RuleTreeNode(
     id = id,

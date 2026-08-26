@@ -7,8 +7,13 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
 import it.unimi.dsi.fastutil.objects.ObjectList
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 internal class SetNodeGroup : NodeGroup {
+
+    override val version: Int
 
     override val nodes: ObjectList<RuleTreeNode>
     override val body: RuleTreeNode
@@ -25,7 +30,8 @@ internal class SetNodeGroup : NodeGroup {
     val addRightSetNodeButton: RuleTreeNode
     val marginEnd: RuleTreeNode
 
-    constructor(nodes: ObjectList<RuleTreeNode>) {
+    constructor(version: Int, nodes: ObjectList<RuleTreeNode>) {
+        this.version = version
         this.nodes = nodes
 
         this.marginStart = nodes[0]
@@ -86,7 +92,7 @@ internal class SetNodeGroup : NodeGroup {
         errorMessage.scaleWidth = 0f
     }
 
-    override fun copy(nodes: ObjectList<RuleTreeNode>): NodeGroup = SetNodeGroup(nodes)
+    override fun copy(nodes: ObjectList<RuleTreeNode>): NodeGroup = SetNodeGroup(version, nodes)
 
     companion object {
 
@@ -95,7 +101,7 @@ internal class SetNodeGroup : NodeGroup {
         )
 
         fun create(
-            id: Long,
+            id: Uuid,
             isValid: Boolean,
 
             @StringRes textResId: Int,

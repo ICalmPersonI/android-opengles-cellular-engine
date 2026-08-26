@@ -22,6 +22,7 @@ import javax.inject.Inject
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @HiltViewModel
 class RuleViewFragmentViewModel @Inject constructor(
     private val ruleAssembler: RuleAssembler,
@@ -81,27 +82,27 @@ class RuleViewFragmentViewModel @Inject constructor(
         commitChanges()
     }
 
-    fun insertFront(targetId: Int, nodeType: RuleNodeType) {
+    fun insertFront(targetId: Uuid, nodeType: RuleNodeType) {
         ruleAssembler.insertFront(targetId, nodeType.createNodeSpec(), true)
         commitChanges()
     }
 
-    fun insertLeft(targetId: Int, nodeType: RuleNodeType) {
+    fun insertLeft(targetId: Uuid, nodeType: RuleNodeType) {
         ruleAssembler.insertLeft(targetId, nodeType.createNodeSpec(), true)
         commitChanges()
     }
 
-    fun insertRight(targetId: Int, nodeType: RuleNodeType) {
+    fun insertRight(targetId: Uuid, nodeType: RuleNodeType) {
         ruleAssembler.insertRight(targetId, nodeType.createNodeSpec(), true)
         commitChanges()
     }
 
-    fun remove(targetId: Int) {
+    fun remove(targetId: Uuid) {
         ruleAssembler.remove(targetId, true)
         commitChanges()
     }
 
-    fun swapBranches(targetId: Int) {
+    fun swapBranches(targetId: Uuid) {
         ruleAssembler.swapBranches(targetId)
         commitChanges()
     }
@@ -116,7 +117,7 @@ class RuleViewFragmentViewModel @Inject constructor(
         commitChanges()
     }
 
-    fun replace(targetId: Int, nodeType: RuleNodeType, expression: String, op: ActionOp? = null) {
+    fun replace(targetId: Uuid, nodeType: RuleNodeType, expression: String, op: ActionOp? = null) {
         ruleAssembler.replace(targetId, nodeType.createNodeSpec(expression, op), true)
         commitChanges()
     }
@@ -135,9 +136,9 @@ class RuleViewFragmentViewModel @Inject constructor(
         commitChanges()
     }
 
-    fun getNodeType(targetId: Int): RuleNodeType = ruleAssembler.getNodeType(targetId)
-    fun getNodeExpression(targetId: Int): String = ruleAssembler.getNodeExpression(targetId)
-    fun getActionNodeOp(targetId: Int): ActionOp? = ruleAssembler.getActionNodeOp(targetId)
+    fun getNodeType(targetId: Uuid): RuleNodeType = ruleAssembler.getNodeType(targetId)
+    fun getNodeExpression(targetId: Uuid): String = ruleAssembler.getNodeExpression(targetId)
+    fun getActionNodeOp(targetId: Uuid): ActionOp? = ruleAssembler.getActionNodeOp(targetId)
 
     fun applyChanges() {
         val rule = ruleAssembler.assemble()

@@ -1,7 +1,11 @@
 package com.calmperson.cellular_engine.rule.api
 
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+@OptIn(ExperimentalUuidApi::class)
 data class RuleNodeView(
-    val id: Int,
+    val id: Uuid,
     val version: Int,
     val type: RuleNodeType,
     val op: ActionOp?,

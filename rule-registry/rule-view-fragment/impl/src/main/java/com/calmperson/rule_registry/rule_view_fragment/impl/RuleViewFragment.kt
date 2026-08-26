@@ -147,6 +147,7 @@ class RuleViewFragment : Fragment() {
                 binding.ruleStatusPanel.setState(status)
             }.launchIn(viewLifecycleOwner.lifecycleScope)
 
+
         return binding.root
     }
 
@@ -161,6 +162,7 @@ class RuleViewFragment : Fragment() {
         return nodeCount < MAX_NODES_LIMIT
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     private fun RuleViewClickEvent.Modification.handle() {
         val nodeType = viewmodel.getNodeType(nodeId)
 
@@ -192,6 +194,7 @@ class RuleViewFragment : Fragment() {
         }
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     private fun RuleViewClickEvent.Expansion.handle() {
         if (!isWithinNodeLimit()) {
             viewmodel.setStatus(RuleStatus.LimitReached())
@@ -250,8 +253,9 @@ class RuleViewFragment : Fragment() {
         lastToast = null
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     private fun openRuleNodeContextDialog(
-        nodeId: Int,
+        nodeId: Uuid,
         nodeType: RuleNodeType,
         expression: String,
         actionNodeOp: ActionOp?,

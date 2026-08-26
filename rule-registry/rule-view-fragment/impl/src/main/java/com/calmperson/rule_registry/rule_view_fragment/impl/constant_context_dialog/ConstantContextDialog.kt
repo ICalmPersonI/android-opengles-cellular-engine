@@ -41,6 +41,30 @@ class ConstantContextDialog : BottomSheetDialogFragment() {
     private val binding: ConstantContextDialogBinding
         get() = _binding ?: throw IllegalStateException()
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState != null) {
+            dismissAllowingStateLoss()
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        fun View.totalHeight(): Int = height + marginTop + marginBottom
+
+        val dialog = dialog as? BottomSheetDialog ?: return
+        val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
+        val behavior = BottomSheetBehavior.from(bottomSheet)
+
+        binding.root.post {
+            val desiredPeekHeight = binding.root.totalHeight()
+
+            behavior.peekHeight = desiredPeekHeight
+
+            behavior.state = BottomSheetBehavior.STATE_COLLAPSED
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -81,24 +105,6 @@ class ConstantContextDialog : BottomSheetDialogFragment() {
         }
 
         return dialog
-    }
-
-    override fun onStart() {
-        super.onStart()
-
-        fun View.totalHeight(): Int = height + marginTop + marginBottom
-
-        val dialog = dialog as? BottomSheetDialog ?: return
-        val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
-        val behavior = BottomSheetBehavior.from(bottomSheet)
-
-        binding.root.post {
-            val desiredPeekHeight = binding.root.totalHeight()
-
-            behavior.peekHeight = desiredPeekHeight
-
-            behavior.state = BottomSheetBehavior.STATE_COLLAPSED
-        }
     }
 
     override fun onDismiss(dialog: DialogInterface) {

@@ -10,6 +10,7 @@ import com.calmperson.cellular_engine.rule.impl.RuleImpl
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 internal class RuleBuilderImpl : RuleBuilder {
 
     private val root: RuleNode

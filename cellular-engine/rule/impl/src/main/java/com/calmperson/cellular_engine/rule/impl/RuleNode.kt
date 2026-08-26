@@ -1,14 +1,15 @@
 package com.calmperson.cellular_engine.rule.impl
 
 import com.calmperson.cellular_engine.rule.api.ActionOp
-import com.calmperson.cellular_engine.rule.impl.RuleNodeIdGenerator.nextId
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @Serializable
+@OptIn(ExperimentalUuidApi::class)
 internal sealed class RuleNode {
 
-    abstract val id: Int
+    abstract val id: Uuid
     abstract var version: Int
     abstract val expression: String
     abstract val template: String
@@ -17,7 +18,7 @@ internal sealed class RuleNode {
 
     @Serializable
     data class Initialization(
-        @Transient override val id: Int = nextId(),
+        override val id: Uuid = Uuid.random(),
         override var version: Int = 0,
         override val expression: String
     ) : RuleNode() {
@@ -33,7 +34,7 @@ internal sealed class RuleNode {
     }
     @Serializable
     data class Action(
-        @Transient override val id: Int = nextId(),
+        override val id: Uuid = Uuid.random(),
         override var version: Int = 0,
         val op: ActionOp,
         override val expression: String
@@ -49,7 +50,7 @@ internal sealed class RuleNode {
     }
     @Serializable
     data class Condition(
-        @Transient override val id: Int = nextId(),
+        override val id: Uuid = Uuid.random(),
         override var version: Int = 0,
         override val expression: String
     ) : RuleNode() {
@@ -69,7 +70,7 @@ internal sealed class RuleNode {
 
     internal companion object {
 
-        fun RuleNode?.copyNode(id: Int? = null): RuleNode? = when (this) {
+        fun RuleNode?.copyNode(id: Uuid? = null): RuleNode? = when (this) {
             is Initialization -> Initialization(id ?: this.id, version, expression)
             is Condition -> Condition(id ?: this.id, version, expression)
             is Action -> Action(id ?: this.id, version, op, expression)

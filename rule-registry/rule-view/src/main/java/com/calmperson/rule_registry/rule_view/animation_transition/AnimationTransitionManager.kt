@@ -6,6 +6,7 @@ import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import kotlin.uuid.ExperimentalUuidApi
 
 internal class AnimationTransitionManager(view: RuleView) {
 
@@ -44,19 +45,20 @@ internal class AnimationTransitionManager(view: RuleView) {
         ranges2.clear()
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     fun animateDataChangeTransition(old: RuleTree, new: RuleTree) {
         val diff = RuleTreeUtils.computeDiff(
-            old = old.groups.keys,
-            new = new.groups.keys
+            old = old.groups,
+            new = new.groups
         )
 
         clearAllBuffers()
 
-        old.getNodesByInternalIds(diff.removed, removed)
-        new.getNodesByInternalIds(diff.added, added)
+        old.getNodes(diff.removed, removed)
+        new.getNodes(diff.added, added)
 
-        old.getNodesByInternalIds(diff.unchanged, oldUnchanged)
-        new.getNodesByInternalIds(diff.unchanged, newUnchanged)
+        old.getNodes(diff.unchanged, oldUnchanged)
+        new.getNodes(diff.unchanged, newUnchanged)
 
         if (oldUnchanged.size != newUnchanged.size) throw IllegalStateException()
         val size = oldUnchanged.size

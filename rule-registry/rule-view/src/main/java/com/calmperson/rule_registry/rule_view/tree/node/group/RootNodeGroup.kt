@@ -7,10 +7,12 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
 import it.unimi.dsi.fastutil.objects.ObjectList
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-
+@OptIn(ExperimentalUuidApi::class)
 internal class RootNodeGroup : NodeGroup {
-
+    override val version: Int = 0
     override val nodes: ObjectList<RuleTreeNode>
     override val body: RuleTreeNode
     override val errorMessage: RuleTreeNode? = null
@@ -67,7 +69,7 @@ internal class RootNodeGroup : NodeGroup {
         )
 
         fun create(
-            id: Long,
+            id: Uuid,
             
             @StringRes textResId: Int,
             textArgs: Any? = null

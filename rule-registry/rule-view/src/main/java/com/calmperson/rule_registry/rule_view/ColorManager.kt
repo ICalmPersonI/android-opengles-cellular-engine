@@ -7,24 +7,23 @@ import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
-import com.google.android.material.R
 
 internal class ColorManager(context: Context) {
 
     val rippleColor = context.getColorFromAttr(android.R.attr.colorControlHighlight)
-    val backgroundColor = context.getColorFromAttr(R.attr.colorSurface)
+    val backgroundColor = context.getColorFromAttr(com.google.android.material.R.attr.colorSurface)
 
-    val primary = context.getColorFromAttr(R.attr.colorPrimarySurface)
-    val secondary = context.getColorFromAttr(R.attr.colorSecondary)
-    val tertiary = context.getColorFromAttr(R.attr.colorTertiary)
-    val error = context.getColorFromAttr(R.attr.colorErrorContainer)
+    val primary = context.getColorFromAttr(com.google.android.material.R.attr.colorPrimarySurface)
+    val secondary = context.getColorFromAttr(com.google.android.material.R.attr.colorSecondary)
+    val tertiary = context.getColorFromAttr(com.google.android.material.R.attr.colorTertiary)
+    val error = context.getColorFromAttr(com.google.android.material.R.attr.colorErrorContainer)
 
-    val onPrimary = context.getColorFromAttr(R.attr.colorOnPrimarySurface)
-    val onSecondary = context.getColorFromAttr(R.attr.colorOnSecondary)
-    val onTertiary = context.getColorFromAttr(R.attr.colorOnTertiary)
-    val onError = context.getColorFromAttr(R.attr.colorOnErrorContainer)
+    val onPrimary = context.getColorFromAttr(com.google.android.material.R.attr.colorOnPrimarySurface)
+    val onSecondary = context.getColorFromAttr(com.google.android.material.R.attr.colorOnSecondary)
+    val onTertiary = context.getColorFromAttr(com.google.android.material.R.attr.colorOnTertiary)
+    val onError = context.getColorFromAttr(com.google.android.material.R.attr.colorOnErrorContainer)
 
-    fun getBackgroundColor(type: RuleTreeNodeType, seed: Int): Int = when (type) {
+    fun getBackgroundColor(type: RuleTreeNodeType, seed: Long): Int = when (type) {
         is RootBody -> primary
         is ShowErrorMessageButton -> error
         is IconButton -> primary
@@ -52,7 +51,7 @@ internal class ColorManager(context: Context) {
 
     private val hsl = FloatArray(3)
     private val contrastSteps = floatArrayOf(0f, 30f, 60f, 90f, 120f)
-    private fun generateUuIdShadedPalette(baseColor: Int, seed: Int): Int {
+    private fun generateUuIdShadedPalette(baseColor: Int, seed: Long): Int {
         ColorUtils.colorToHSL(baseColor, hsl)
 
         val step = contrastSteps[Math.floorMod(seed, contrastSteps.size)]

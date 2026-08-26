@@ -1,22 +1,58 @@
 package com.calmperson.rule_registry.rule_view.tree
 
 
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet
-import it.unimi.dsi.fastutil.longs.LongSet
+import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
+import it.unimi.dsi.fastutil.objects.Object2ObjectMap
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
+import it.unimi.dsi.fastutil.objects.ObjectSet
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 internal object RuleTreeUtils {
 
+    @OptIn(ExperimentalUuidApi::class)
     class DiffResult(
-        val added: LongOpenHashSet,
-        val removed: LongOpenHashSet,
-        val unchanged: LongOpenHashSet
+        val added: ObjectSet<Uuid>,
+        val removed: ObjectSet<Uuid>,
+        val unchanged: ObjectSet<Uuid>
     )
 
-    fun computeDiff(old: LongSet, new: LongSet): DiffResult = DiffResult(
-        added = LongOpenHashSet(new).apply { removeAll(old) },
-        removed = LongOpenHashSet(old).apply { removeAll(new) },
-        unchanged = LongOpenHashSet(old).apply { retainAll(new) }
-    )
+    @OptIn(ExperimentalUuidApi::class)
+    fun computeDiff(
+        old: Object2ObjectMap<Uuid, NodeGroup>,
+        new: Object2ObjectMap<Uuid, NodeGroup>
+    ): DiffResult {
+        val added = ObjectOpenHashSet<Uuid>()
+        val removed = ObjectOpenHashSet<Uuid>()
+        val unchanged = ObjectOpenHashSet<Uuid>()
+
+        val oldEntriesIterator = old.object2ObjectEntrySet().iterator()
+        while (oldEntriesIterator.hasNext()) {
+            val entry = oldEntriesIterator.next()
+
+            val key = entry.key
+            val oldNode = entry.value
+            val newNode = new[key]
+
+            if (newNode == null) {
+                removed.add(key)
+            } else if (oldNode.version == newNode.version) {
+                unchanged.add(key)
+            } else {
+                added.add(key)
+            }
+        }
+
+        val newKeysIterator = new.keys.iterator()
+        while (newKeysIterator.hasNext()) {
+            val key = newKeysIterator.next()
+            if (!old.containsKey(key)) {
+                added.add(key)
+            }
+        }
+
+        return DiffResult(added, removed, unchanged)
+    }
 
     /**
      * Determines if a point (x, y) is inside a polygon using the Ray Casting algorithm.

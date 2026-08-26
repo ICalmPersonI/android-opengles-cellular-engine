@@ -9,13 +9,13 @@ import com.calmperson.cellular_engine.rule.impl.RuleNode
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 object RuleBuilderFactoryImpl : RuleBuilderFactory {
 
     override fun set(value: RuleNodeValue.Primitive): RuleBuilder {
         return RuleBuilderImpl(RuleNode.Initialization(expression = value.value))
     }
 
-    @OptIn(ExperimentalUuidApi::class)
     override fun buildEmptyRule(name: String): Rule = RuleImpl(
         id = Uuid.random(),
         name = name,

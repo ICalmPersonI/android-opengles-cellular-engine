@@ -4,12 +4,15 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import kotlin.Float
 import kotlin.math.exp
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /**
  * @param id Contains the external ID in the upper 32 bits and the version in the lower 32 bits.
  */
+@OptIn(ExperimentalUuidApi::class)
 internal open class RuleTreeNode(
-    val id: Long,
+    val id: Uuid,
     val index: Int,
     val type: RuleTreeNodeType,
     val level: Float,
@@ -47,20 +50,6 @@ internal open class RuleTreeNode(
 
     companion object {
         const val NO_RES = -1
-
-        fun packNodeId(externalId: Int, version: Int): Long {
-            val upper = version.toLong() shl 32
-            val lower = externalId.toLong() and 0xFFFFFFFFL
-            return upper or lower
-        }
-
-        fun RuleTreeNode.unpackExternalId(): Int {
-            return id.toInt()
-        }
-
-        fun RuleTreeNode.unpackVersion(): Int {
-            return (id ushr 32).toInt()
-        }
 
     }
 

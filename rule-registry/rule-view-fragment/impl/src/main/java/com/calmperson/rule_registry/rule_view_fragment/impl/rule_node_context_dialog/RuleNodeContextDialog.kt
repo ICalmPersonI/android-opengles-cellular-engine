@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlin.uuid.ExperimentalUuidApi
 
 class RuleNodeContextDialog : BottomSheetDialogFragment() {
 
@@ -42,6 +43,13 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
     private var _binding: RuleNodeContextDialogBinding? = null
     private val binding: RuleNodeContextDialogBinding
         get() = _binding ?: throw IllegalStateException()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState != null) {
+            dismissAllowingStateLoss()
+        }
+    }
 
     override fun onStart() {
         super.onStart()
@@ -61,6 +69,7 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
         }
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,

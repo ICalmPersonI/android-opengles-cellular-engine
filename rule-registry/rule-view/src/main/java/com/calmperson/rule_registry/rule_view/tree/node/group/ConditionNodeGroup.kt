@@ -8,9 +8,12 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
 import it.unimi.dsi.fastutil.objects.ObjectList
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 internal class ConditionNodeGroup : NodeGroup {
-
+    override val version: Int
     override val nodes: ObjectList<RuleTreeNode>
     override val body: RuleTreeNode
     override val errorMessage: RuleTreeNode
@@ -39,7 +42,8 @@ internal class ConditionNodeGroup : NodeGroup {
     val elseBranchAddRightSetNodeButton: RuleTreeNode
     val elseBranchMarginEnd: RuleTreeNode
 
-    constructor(nodes: ObjectList<RuleTreeNode>) {
+    constructor(version: Int, nodes: ObjectList<RuleTreeNode>) {
+        this.version = version
         this.nodes = nodes
 
         this.marginStart = nodes[0]
@@ -143,7 +147,7 @@ internal class ConditionNodeGroup : NodeGroup {
         errorMessage.scaleWidth = 0f
     }
 
-    override fun copy(nodes: ObjectList<RuleTreeNode>): NodeGroup = ConditionNodeGroup(nodes)
+    override fun copy(nodes: ObjectList<RuleTreeNode>): NodeGroup = ConditionNodeGroup(version, nodes)
 
     class CreationResult(
         val then: List<RuleTreeNodeFactory>,
@@ -153,7 +157,7 @@ internal class ConditionNodeGroup : NodeGroup {
     companion object {
 
         fun create(
-            id: Long,
+            id: Uuid,
             isValid: Boolean,
 
             @StringRes conditionResId: Int,

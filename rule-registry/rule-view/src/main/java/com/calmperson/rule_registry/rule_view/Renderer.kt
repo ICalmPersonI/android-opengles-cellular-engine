@@ -49,7 +49,7 @@ internal class Renderer(
 
         val size = points.size
         treePath.rewind()
-        if (size < 2) return
+        if (size == 0 || size % 2 != 0) throw IllegalStateException()
 
         treePath.moveTo(points.getFloat(0), points.getFloat(1))
         var i = 2

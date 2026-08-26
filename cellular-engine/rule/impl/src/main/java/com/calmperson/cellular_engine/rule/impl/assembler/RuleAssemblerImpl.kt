@@ -15,6 +15,7 @@ import kotlin.collections.iterator
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 internal class RuleAssemblerImpl : RuleAssembler {
 
     @OptIn(ExperimentalUuidApi::class)
@@ -22,7 +23,7 @@ internal class RuleAssemblerImpl : RuleAssembler {
     private var name: String = ""
     private val constants = mutableMapOf<String, UByte>()
 
-    private val linkedTree = DoublyLinkedBinaryTree<RuleNode>()
+    private val linkedTree = DoublyLinkedBinaryTree<Uuid, RuleNode>()
 
     @OptIn(ExperimentalUuidApi::class)
     override fun set(rule: Rule?) {
@@ -39,7 +40,7 @@ internal class RuleAssemblerImpl : RuleAssembler {
 
         linkedTree.clear()
 
-        val list = mutableListOf<Pair<Int, RuleNode>?>()
+        val list = mutableListOf<Pair<Uuid, RuleNode>?>()
 
         fun helper(node: RuleNode?) {
             if (node == null) {
@@ -67,27 +68,27 @@ internal class RuleAssemblerImpl : RuleAssembler {
         linkedTree.setRoot(node.id, node, attachOldRootToLeft)
     }
 
-    override fun insertFront(targetId: Int, nodeSpec: RuleNodeSpec, attachExistingToLeft: Boolean) {
+    override fun insertFront(targetId: Uuid, nodeSpec: RuleNodeSpec, attachExistingToLeft: Boolean) {
         val node = nodeSpec.createNode()
         linkedTree.insertFront(targetId, node.id, node, attachExistingToLeft)
     }
 
-    override fun insertLeft(targetId: Int, nodeSpec: RuleNodeSpec, shiftExistingToLeft: Boolean) {
+    override fun insertLeft(targetId: Uuid, nodeSpec: RuleNodeSpec, shiftExistingToLeft: Boolean) {
         val node = nodeSpec.createNode()
         linkedTree.insertLeft(targetId, node.id, node, shiftExistingToLeft)
     }
 
-    override fun insertRight(targetId: Int, nodeSpec: RuleNodeSpec, shiftExistingToLeft: Boolean) {
+    override fun insertRight(targetId: Uuid, nodeSpec: RuleNodeSpec, shiftExistingToLeft: Boolean) {
         val node = nodeSpec.createNode()
         linkedTree.insertRight(targetId, node.id, node, shiftExistingToLeft)
     }
 
-    override fun replace(targetId: Int, nodeSpec: RuleNodeSpec, attachExistingToLeft: Boolean) {
+    override fun replace(targetId: Uuid, nodeSpec: RuleNodeSpec, attachExistingToLeft: Boolean) {
         val new = nodeSpec.createNode()
         val old = linkedTree.get(targetId)
 
         linkedTree.replace(targetId, new.id, new)
-        if (new is RuleNode.Condition && old is RuleNode.Condition) return
+        if (new is Condition && old is Condition) return
 
         if (attachExistingToLeft) {
             linkedTree.removeRightBranch(new.id)
@@ -97,11 +98,11 @@ internal class RuleAssemblerImpl : RuleAssembler {
         }
     }
 
-    override fun remove(targetId: Int, keepLeftSubtree: Boolean) {
+    override fun remove(targetId: Uuid, keepLeftSubtree: Boolean) {
         linkedTree.remove(targetId, keepLeftSubtree)
     }
 
-    override fun swapBranches(targetId: Int) {
+    override fun swapBranches(targetId: Uuid) {
         val node = linkedTree.get(targetId)
         if (node !is Condition) {
             throw IllegalStateException("Branch swapping is only allowed for condition nodes")
@@ -126,7 +127,7 @@ internal class RuleAssemblerImpl : RuleAssembler {
 
     }
 
-    override fun getNodeType(targetId: Int): RuleNodeType {
+    override fun getNodeType(targetId: Uuid): RuleNodeType {
         val node = linkedTree.get(targetId) ?: throw IllegalStateException()
         return when (node) {
             is Initialization -> RuleNodeType.Set
@@ -135,13 +136,13 @@ internal class RuleAssemblerImpl : RuleAssembler {
         }
     }
 
-    override fun getActionNodeOp(targetId: Int): ActionOp? {
+    override fun getActionNodeOp(targetId: Uuid): ActionOp? {
         val node = linkedTree.get(targetId) ?: throw IllegalStateException()
         if (node !is Action) return null
         return node.op
     }
 
-    override fun getNodeExpression(targetId: Int): String {
+    override fun getNodeExpression(targetId: Uuid): String {
         val node = linkedTree.get(targetId) ?: throw IllegalStateException()
         return node.expression
     }

@@ -9,7 +9,10 @@ import com.calmperson.resources.Text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class RuleNodeContextDialogViewModel : ViewModel() {
 
     companion object {
@@ -19,8 +22,8 @@ class RuleNodeContextDialogViewModel : ViewModel() {
         ).map { op -> ActionNodeOperationSelectorItem(op, Text.String(op.symbol)) }
     }
 
-    private val _nodeId: MutableStateFlow<Int?> = MutableStateFlow(null)
-    val nodeId: StateFlow<Int?>
+    private val _nodeId: MutableStateFlow<Uuid?> = MutableStateFlow(null)
+    val nodeId: StateFlow<Uuid?>
         get() = _nodeId.asStateFlow()
 
     private val _nodeType: MutableStateFlow<RuleNodeType?> = MutableStateFlow(null)
@@ -35,7 +38,7 @@ class RuleNodeContextDialogViewModel : ViewModel() {
     val actionNodeOpItem: StateFlow<ActionNodeOperationSelectorItem?>
         get() = _actionNodeOp.asStateFlow()
 
-    fun setNodeId(id: Int) {
+    fun setNodeId(id: Uuid) {
         _nodeId.value = id
     }
 

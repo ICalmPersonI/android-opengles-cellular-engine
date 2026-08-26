@@ -4,23 +4,22 @@ import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
 import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
-import it.unimi.dsi.fastutil.ints.Int2LongMap
-import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
-import it.unimi.dsi.fastutil.longs.LongSet
+import it.unimi.dsi.fastutil.objects.Object2ObjectMap
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import it.unimi.dsi.fastutil.objects.ObjectList
+import it.unimi.dsi.fastutil.objects.ObjectSet
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /**
  * @param nodes all [RuleTreeNode]
  * @param groups internalId → [NodeGroup]
- * @param groupIds externalId → internalId
  */
+@OptIn(ExperimentalUuidApi::class)
 internal class RuleTree(
     val nodes: ObjectList<RuleTreeNode>,
-    val groups: Long2ObjectMap<NodeGroup>,
-    val groupIds: Int2LongMap
+    val groups: Object2ObjectMap<Uuid, NodeGroup>,
 ) {
 
     class Iterator(val nodes: ObjectList<RuleTreeNode>) {
@@ -57,16 +56,13 @@ internal class RuleTree(
         return null
     }
 
-    fun getNodeGroupByExternalId(externalId: Int): NodeGroup {
-        val internalId = groupIds.getValue(externalId)
-        return groups.getValue(internalId)
-    }
+    fun getNodeGroup(id: Uuid): NodeGroup = groups.getValue(id)
 
-    fun getNodesByInternalIds(internalIds: LongSet, list: ObjectArrayList<RuleTreeNode>): ObjectList<RuleTreeNode> {
-        val iterator = internalIds.longIterator()
+    fun getNodes(internalIds: ObjectSet<Uuid>, list: ObjectArrayList<RuleTreeNode>): ObjectList<RuleTreeNode> {
+        val iterator = internalIds.iterator()
         while (iterator.hasNext()) {
-            val id = iterator.nextLong()
-            val group = groups.get(id)
+            val id = iterator.next()
+            val group = groups.getValue(id)
             list.addAll(group.nodes)
         }
 
@@ -85,12 +81,11 @@ internal class RuleTree(
         return RuleTree(
             nodes = newNodes,
             groups = newGroups,
-            groupIds = Int2LongOpenHashMap(groupIds)
         )
     }
 
-    private fun ObjectList<RuleTreeNode>.extractGroups(expectedSize: Int): Long2ObjectMap<NodeGroup> {
-        val map = Long2ObjectOpenHashMap<ObjectArrayList<RuleTreeNode>>(expectedSize)
+    private fun ObjectList<RuleTreeNode>.extractGroups(expectedSize: Int): Object2ObjectMap<Uuid, NodeGroup> {
+        val map = Object2ObjectOpenHashMap<Uuid, ObjectArrayList<RuleTreeNode>>(expectedSize)
 
         var i = 0
         while (i < size) {
@@ -107,12 +102,12 @@ internal class RuleTree(
             list.add(node)
         }
 
-        val newGroups = Long2ObjectOpenHashMap<NodeGroup>(expectedSize)
-        val iterator = map.long2ObjectEntrySet().iterator()
+        val newGroups = Object2ObjectOpenHashMap<Uuid, NodeGroup>(expectedSize)
+        val iterator = map.object2ObjectEntrySet().iterator()
         while (iterator.hasNext()) {
             val entry = iterator.next()
 
-            val key = entry.longKey
+            val key = entry.key
             val nodes = entry.value
 
             val cpy = groups.getValue(key).copy(nodes)

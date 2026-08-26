@@ -65,7 +65,7 @@ internal class RuleImpl : Rule {
         fun RuleNode?.copyTree(): RuleNode? {
             if (this == null) return null
 
-            val newId = RuleNodeIdGenerator.nextId()
+            val newId = Uuid.random()
             val node = this.copyNode(id = newId)
 
             node?.left = this.left.copyTree()
@@ -106,6 +106,7 @@ internal class RuleImpl : Rule {
         return 1 + countNodes(node.left) + countNodes(node.right)
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     private fun RuleNode?.toView(parent: RuleNode?): RuleNodeView? {
         if (this == null) return null
 

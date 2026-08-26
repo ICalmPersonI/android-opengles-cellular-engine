@@ -37,13 +37,15 @@ import com.calmperson.rule_registry.rule_view.tree.RuleTreeColorMask
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.unpackExternalId
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleParser.parse
 import kotlin.math.roundToInt
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 
+@OptIn(ExperimentalUuidApi::class)
 class RuleView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : View(context, attrs) {
@@ -108,8 +110,9 @@ class RuleView @JvmOverloads constructor(
     )
 
     private var ruleTree: RuleTree
-    private var expandedNodeInternalId: Long? = null
-    private var displayedErrorNodeInternalId: Long? = null
+
+    private var expandedNodeGroupId: Uuid? = null
+    private var displayedErrorNodeId: Uuid? = null
 
     init {
         setBackgroundColor(colorManager.backgroundColor)
@@ -184,12 +187,12 @@ class RuleView @JvmOverloads constructor(
         val oldCopy = old.copy()
         val newCopy = new.copy()
 
-        this@RuleView.expandedNodeInternalId?.let { id ->
+        this@RuleView.expandedNodeGroupId?.let { id ->
             new.groups[id]?.let(NodeGroup::expand)
             newCopy.groups[id]?.let(NodeGroup::expand)
         }
 
-        this@RuleView.displayedErrorNodeInternalId?.let { id ->
+        this@RuleView.displayedErrorNodeId?.let { id ->
             new.groups[id]?.takeIf { !it.body.isValid }?.showErrorMessage()
             newCopy.groups[id]?.takeIf { !it.body.isValid }?.showErrorMessage()
         }
@@ -201,9 +204,9 @@ class RuleView @JvmOverloads constructor(
         invalidate()
     }
 
-    fun focusOn(externalId: Int) {
+    fun focusOn(id: Uuid) {
         val tree = ruleTree
-        val group = tree.getNodeGroupByExternalId(externalId)
+        val group = tree.getNodeGroup(id)
 
         val viewWidth = width.toFloat()
         val viewHeight = height.toFloat()
@@ -235,9 +238,9 @@ class RuleView @JvmOverloads constructor(
         val cornerRadius: Float
     )
 
-    fun getNodeScreenBounds(externalId: Int): NodeScreenBounds {
+    fun getNodeScreenBounds(id: Uuid): NodeScreenBounds {
         val tree = ruleTree
-        val group = tree.getNodeGroupByExternalId(externalId)
+        val group = tree.getNodeGroup(id)
 
         val location = IntArray(2)
         getLocationOnScreen(location)
@@ -264,8 +267,8 @@ class RuleView @JvmOverloads constructor(
         val superState = super.onSaveInstanceState()
 
         val savedState = SavedState(superState)
-        savedState.expandedNodeInternalId = this@RuleView.expandedNodeInternalId
-        savedState.displayedErrorNodeInternalId = this@RuleView.displayedErrorNodeInternalId
+        savedState.expandedNodeGroupId = this@RuleView.expandedNodeGroupId
+        savedState.displayedErrorNodeId = this@RuleView.displayedErrorNodeId
 
         projMat.getValues(savedState.projMatValues)
 
@@ -279,14 +282,14 @@ class RuleView @JvmOverloads constructor(
         }
         super.onRestoreInstanceState(state.superState)
 
-        this.expandedNodeInternalId = state.expandedNodeInternalId
-        this.displayedErrorNodeInternalId = state.displayedErrorNodeInternalId
+        this.expandedNodeGroupId = state.expandedNodeGroupId
+        this.displayedErrorNodeId = state.displayedErrorNodeId
 
         val tree = ruleTree
-        this.expandedNodeInternalId?.let { id ->
+        this.expandedNodeGroupId?.let { id ->
             tree.groups[id]?.let(NodeGroup::expand)
         }
-        this.displayedErrorNodeInternalId?.let { id ->
+        this.displayedErrorNodeId?.let { id ->
             tree.groups[id]?.let(NodeGroup::showErrorMessage)
         }
 
@@ -448,22 +451,23 @@ class RuleView @JvmOverloads constructor(
                 animationTransitionManager.withAnimatedStateChange(tree) { resetAllRipples() }
                 if (node.type !is Button.External) return false
 
+                val id = node.id
                 val event = when (node.type) {
-                    is RootAddRightNodeButton -> RootAddNodeRight(node.unpackExternalId(), node.type.nodeType)
+                    is RootAddRightNodeButton -> RootAddNodeRight(id, node.type.nodeType)
 
-                    is SetAddRightNodeButton -> AddNodeRight(node.unpackExternalId(), node.type.nodeType)
+                    is SetAddRightNodeButton -> AddNodeRight(id, node.type.nodeType)
 
-                    is ActionAddLeftNodeButton -> AddNodeLeft(node.unpackExternalId(), node.type.nodeType)
-                    is ActionAddRightNodeButton -> AddNodeRight(node.unpackExternalId(), node.type.nodeType)
+                    is ActionAddLeftNodeButton -> AddNodeLeft(id, node.type.nodeType)
+                    is ActionAddRightNodeButton -> AddNodeRight(id, node.type.nodeType)
 
-                    is ConditionAddLeftNodeButton -> AddNodeLeft(node.unpackExternalId(), node.type.nodeType)
+                    is ConditionAddLeftNodeButton -> AddNodeLeft(id, node.type.nodeType)
 
-                    is ConditionThenBranchRootAddRightNodeButton -> ConditionNodeThenBranchAddNodeRight(node.unpackExternalId(), node.type.nodeType)
-                    is ConditionElseBranchRootAddRightNodeButton -> ConditionNodeElseBranchAddNodeRight(node.unpackExternalId(), node.type.nodeType)
+                    is ConditionThenBranchRootAddRightNodeButton -> ConditionNodeThenBranchAddNodeRight(id, node.type.nodeType)
+                    is ConditionElseBranchRootAddRightNodeButton -> ConditionNodeElseBranchAddNodeRight(id, node.type.nodeType)
 
-                    EditButton -> Edit(node.unpackExternalId())
-                    DeleteButton -> Delete(node.unpackExternalId())
-                    SwapBranchesButton -> SwapBranches(node.unpackExternalId())
+                    EditButton -> Edit(id)
+                    DeleteButton -> Delete(id)
+                    SwapBranchesButton -> SwapBranches(id)
                 }
 
                 onClickListener?.invoke(event)
@@ -507,39 +511,39 @@ class RuleView @JvmOverloads constructor(
             }
     }
 
-    private fun expandNodeGroup(internalId: Long) {
+    private fun expandNodeGroup(id: Uuid) {
         val tree = ruleTree
 
-        val group = tree.groups.getValue(internalId)
-        if (internalId == this@RuleView.expandedNodeInternalId) {
+        val group = tree.groups.getValue(id)
+        if (id == this@RuleView.expandedNodeGroupId) {
             group.collapse()
-            this@RuleView.expandedNodeInternalId = null
+            this@RuleView.expandedNodeGroupId = null
         } else {
             group.expand()
-            this@RuleView.expandedNodeInternalId = internalId
+            this@RuleView.expandedNodeGroupId = id
         }
     }
 
     private fun collapseAllNodes() {
         val tree = ruleTree
 
-        val iterator = tree.groups.long2ObjectEntrySet().iterator()
+        val iterator = tree.groups.object2ObjectEntrySet().iterator()
         while (iterator.hasNext()) {
             val entry = iterator.next()
             entry.value.collapse()
         }
     }
 
-    private fun showErrorMessage(internalId: Long) {
+    private fun showErrorMessage(id: Uuid) {
         val tree = ruleTree
 
-        val group = tree.groups.getValue(internalId)
-        if (internalId == this@RuleView.displayedErrorNodeInternalId) {
+        val group = tree.groups.getValue(id)
+        if (id == this@RuleView.displayedErrorNodeId) {
             group.hideErrorMessage()
-            this@RuleView.displayedErrorNodeInternalId = null
+            this@RuleView.displayedErrorNodeId = null
         } else {
             group.showErrorMessage()
-            this@RuleView.displayedErrorNodeInternalId = internalId
+            this@RuleView.displayedErrorNodeId = id
         }
 
         invalidate()
@@ -548,7 +552,7 @@ class RuleView @JvmOverloads constructor(
     private fun hideAllErrorMessages() {
         val tree = ruleTree
 
-        val iterator = tree.groups.long2ObjectEntrySet().iterator()
+        val iterator = tree.groups.object2ObjectEntrySet().iterator()
         while (iterator.hasNext()) {
             val entry = iterator.next()
             entry.value.hideErrorMessage()
@@ -661,8 +665,7 @@ class RuleView @JvmOverloads constructor(
             if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
                 val node = ruleTree.nodes[index]
 
-                val externalId = node.unpackExternalId()
-                focusOn(externalId)
+                focusOn(node.id)
             }
         }
 
@@ -705,16 +708,16 @@ class RuleView @JvmOverloads constructor(
 
     class SavedState : BaseSavedState {
 
-        var expandedNodeInternalId: Long? = null
-        var displayedErrorNodeInternalId: Long? = null
+        var expandedNodeGroupId: Uuid? = null
+        var displayedErrorNodeId: Uuid? = null
 
         val projMatValues: FloatArray = FloatArray(9)
 
         constructor(superState: Parcelable?) : super(superState)
 
         constructor(source: Parcel) : super(source) {
-            expandedNodeInternalId = source.readId()
-            displayedErrorNodeInternalId = source.readId()
+            expandedNodeGroupId = source.readString()?.let { uuid -> Uuid.parse(uuid) }
+            displayedErrorNodeId = source.readString()?.let { uuid -> Uuid.parse(uuid) }
 
             source.readFloatArray(projMatValues)
         }
@@ -722,8 +725,8 @@ class RuleView @JvmOverloads constructor(
         override fun writeToParcel(out: Parcel, flags: Int) {
             super.writeToParcel(out, flags)
 
-            expandedNodeInternalId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
-            displayedErrorNodeInternalId?.let(out::writeLong)?.run { out.writeLong(NO_ID) }
+            expandedNodeGroupId?.let { id -> out.writeString(id.toHexString()) }?.run { out.writeLong(NO_ID) }
+            displayedErrorNodeId?.let { id -> out.writeString(id.toHexString()) }?.run { out.writeLong(NO_ID) }
 
             out.writeFloatArray(projMatValues)
         }

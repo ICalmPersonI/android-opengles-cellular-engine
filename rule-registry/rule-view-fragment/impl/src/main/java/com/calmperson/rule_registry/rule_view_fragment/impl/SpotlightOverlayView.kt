@@ -11,15 +11,17 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.View
-import androidx.core.graphics.toColorInt
+import androidx.annotation.AttrRes
+import androidx.annotation.ColorInt
 
 class SpotlightOverlayView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
     private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = "#80000000".toColorInt()
+        color = context.getColorFromAttr(com.google.android.material.R.attr.scrimBackground)
     }
 
     private val transparentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -57,8 +59,6 @@ class SpotlightOverlayView @JvmOverloads constructor(
     }
 
     fun setTarget(screenPoints: FloatArray, cornerRadius: Float) {
-        if (screenPoints.size < 2) return
-
         transparentPaint.pathEffect = CornerPathEffect(cornerRadius)
 
         val location = IntArray(2)
@@ -71,10 +71,12 @@ class SpotlightOverlayView @JvmOverloads constructor(
         localMatrix.mapPoints(localPoints)
 
         targetPath.rewind()
+        val size = localPoints.size
+        if (size == 0 || size % 2 != 0) return
         targetPath.moveTo(localPoints[0], localPoints[1])
 
         var i = 2
-        while (i < localPoints.size - 1) {
+        while (i < size - 1) {
             targetPath.lineTo(localPoints[i], localPoints[i + 1])
             i += 2
         }
@@ -89,4 +91,12 @@ class SpotlightOverlayView @JvmOverloads constructor(
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backgroundPaint)
         canvas.drawPath(targetPath, transparentPaint)
     }
+
+    @ColorInt
+    private fun Context.getColorFromAttr(@AttrRes attr: Int): Int {
+        val typedValue = TypedValue()
+        theme.resolveAttribute(attr, typedValue, true)
+        return typedValue.data
+    }
+
 }
