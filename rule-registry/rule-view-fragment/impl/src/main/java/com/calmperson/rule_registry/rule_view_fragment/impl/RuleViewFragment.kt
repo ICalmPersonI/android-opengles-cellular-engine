@@ -25,12 +25,13 @@ import kotlinx.coroutines.launch
 import com.calmperson.resources.R
 import com.calmperson.rule_registry.rule_view.RuleView
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
-import com.calmperson.rule_registry.rule_view_fragment.impl.constant_context_dialog.ConstantContextDialog
-import com.calmperson.rule_registry.rule_view_fragment.impl.constant_context_dialog.ConstantContextDialogViewModel
-import com.calmperson.rule_registry.rule_view_fragment.impl.edit_name_dialog.EditRuleNameDialogFragment
-import com.calmperson.rule_registry.rule_view_fragment.impl.rule_constants_panel.RuleConstantsPanel
-import com.calmperson.rule_registry.rule_view_fragment.impl.rule_node_context_dialog.RuleNodeContextDialog
-import com.calmperson.rule_registry.rule_view_fragment.impl.rule_node_context_dialog.RuleNodeContextDialogViewModel
+import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.cell_state_color_picker.CellStateColorPickerDialog
+import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.constant_context.ConstantContextDialog
+import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.constant_context.ConstantContextDialogViewModel
+import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.edit_name.EditRuleNameDialogFragment
+import com.calmperson.rule_registry.rule_view_fragment.impl.panel.RuleConstantsPanel
+import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.rule_node_context.RuleNodeContextDialog
+import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.rule_node_context.RuleNodeContextDialogViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -76,8 +77,11 @@ class RuleViewFragment : Fragment() {
         }
 
         binding.ruleContextPanel.setOnEditButtonClickListener {
-            val dialog = EditRuleNameDialogFragment()
-            dialog.show(childFragmentManager, EditRuleNameDialogFragment.TAG)
+            openEditRuleNameDialog()
+        }
+
+        binding.ruleContextPanel.setOnOpenCellStateColorTableButton {
+            openCellStateColorTableDialog()
         }
 
         binding.ruleView.setOnClickListener { event ->
@@ -251,6 +255,16 @@ class RuleViewFragment : Fragment() {
     private fun cancelLastToast() {
         lastToast?.cancel()
         lastToast = null
+    }
+
+    private fun openEditRuleNameDialog() {
+        val dialog = EditRuleNameDialogFragment()
+        dialog.show(childFragmentManager, EditRuleNameDialogFragment.TAG)
+    }
+
+    private fun openCellStateColorTableDialog() {
+        val dialog = CellStateColorPickerDialog()
+        dialog.show(childFragmentManager, CellStateColorPickerDialog.TAG)
     }
 
     @OptIn(ExperimentalUuidApi::class)

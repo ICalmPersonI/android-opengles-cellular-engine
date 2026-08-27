@@ -1,6 +1,6 @@
 package com.calmperson.spatial_grid.impl.instance.input_buffer
 
-import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
+import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.SpatialGridInputBuffer
 import com.calmperson.spatial_grid.api.tile.TileSize
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap

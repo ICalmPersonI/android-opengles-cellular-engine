@@ -11,10 +11,8 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.util.AttributeSet
-import android.util.TypedValue
 import android.view.View
-import androidx.annotation.AttrRes
-import androidx.annotation.ColorInt
+import com.calmperson.resources.utils.Utils.getColorFromAttr
 
 class SpotlightOverlayView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
@@ -90,13 +88,6 @@ class SpotlightOverlayView @JvmOverloads constructor(
 
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backgroundPaint)
         canvas.drawPath(targetPath, transparentPaint)
-    }
-
-    @ColorInt
-    private fun Context.getColorFromAttr(@AttrRes attr: Int): Int {
-        val typedValue = TypedValue()
-        theme.resolveAttribute(attr, typedValue, true)
-        return typedValue.data
     }
 
 }

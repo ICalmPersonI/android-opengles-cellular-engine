@@ -3,6 +3,7 @@ package com.calmperson.cellular_engine.rule.impl
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleNodeView
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.cellular_engine.rule.impl.RuleNodeValidator.validateNode
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Companion.copyNode
 import com.calmperson.cellular_engine.rule.impl.RuleNodeValidator.isValid
@@ -30,13 +31,14 @@ internal class RuleImpl : Rule {
     override val fragmentShader: String
     override val view: RuleNodeView?
     override val nodeCount: Int
+    override val cellStateColorTable: CellStateColorTable
 
     val tree: RuleNode?
 
     override val constants: Map<String, UByte>
 
     @OptIn(ExperimentalUuidApi::class)
-    constructor(id: Uuid, name: String, tree: RuleNode?, constants: Map<String, UByte>) {
+    constructor(id: Uuid, name: String, tree: RuleNode?, constants: Map<String, UByte>, cellStateColorTable: CellStateColorTable) {
         this.id = id
         this.name = name
 
@@ -58,6 +60,8 @@ internal class RuleImpl : Rule {
         this.nodeCount = countNodes(tree)
 
         this.constants = constants
+
+        this.cellStateColorTable = cellStateColorTable
     }
 
     @OptIn(ExperimentalUuidApi::class)
@@ -78,7 +82,8 @@ internal class RuleImpl : Rule {
             id = Uuid.random(),
             name = name ?: this.name,
             tree = tree.copyTree(),
-            constants = constants.toMap()
+            constants = constants.toMap(),
+            cellStateColorTable = cellStateColorTable.copy()
         )
     }
 

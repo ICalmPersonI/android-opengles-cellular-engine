@@ -12,7 +12,6 @@ data class SimulationEntity(
     val initFieldContent: String,
     val initPositionX: Int,
     val initPositionY: Int,
-    val cellStateColorTableArray: ByteArray,
     val ruleUUID: String
 ) {
 
@@ -29,7 +28,6 @@ data class SimulationEntity(
         if (initPositionY != other.initPositionY) return false
         if (name != other.name) return false
         if (initFieldContent != other.initFieldContent) return false
-        if (!cellStateColorTableArray.contentEquals(other.cellStateColorTableArray)) return false
         if (ruleUUID != other.ruleUUID) return false
 
         return true
@@ -43,7 +41,6 @@ data class SimulationEntity(
         result = 31 * result + initPositionY
         result = 31 * result + name.hashCode()
         result = 31 * result + initFieldContent.hashCode()
-        result = 31 * result + cellStateColorTableArray.contentHashCode()
         result = 31 * result + ruleUUID.hashCode()
         return result
     }

@@ -28,7 +28,8 @@
             android:layout_marginStart="@dimen/spacing_2xs"
             android:text="@string/operation"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/action_node_operation_selector"/>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/action_node_operation_selector"
@@ -85,7 +86,8 @@
             android:layout_marginStart="@dimen/spacing_2xs"
             android:text="@string/expression"
             app:layout_constraintStart_toStartOf="@id/expression_input_layout"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/expression_input_layout"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/confirm_button"

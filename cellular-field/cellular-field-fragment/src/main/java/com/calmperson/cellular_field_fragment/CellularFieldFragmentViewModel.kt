@@ -2,6 +2,7 @@ package com.calmperson.cellular_field_fragment
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.settings.settings_store.api.SettingsStoreRepository
 import com.calmperson.simulation.api.Simulation
@@ -14,6 +15,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,11 +36,12 @@ class CellularFieldFragmentViewModel @Inject constructor(
         private val TAG = CellularFieldFragmentViewModel::class.simpleName
     }
 
-    val isDebugInfoEnabled: StateFlow<Boolean> = settingStoreRepository.isDebugInfoEnabled().stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000L),
-        initialValue = false
-    )
+    val isDebugInfoEnabled: StateFlow<Boolean> =
+        settingStoreRepository.isDebugInfoEnabled().stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000L),
+            initialValue = false
+        )
 
     val isGridEnabled: StateFlow<Boolean> = settingStoreRepository.isGridEnabled().stateIn(
         scope = viewModelScope,
@@ -45,17 +49,30 @@ class CellularFieldFragmentViewModel @Inject constructor(
         initialValue = false
     )
 
-    val isSimulationFramesEnabled: StateFlow<Boolean> = settingStoreRepository.isSimulationFramesEnabled().stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000L),
-        initialValue = false
-    )
+    val isSimulationFramesEnabled: StateFlow<Boolean> =
+        settingStoreRepository.isSimulationFramesEnabled().stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000L),
+            initialValue = false
+        )
 
     val simulationList: Flow<List<Simulation>> = simulationRepository.getAll()
 
     private val _selectedSimulation: MutableStateFlow<Simulation?> = MutableStateFlow(null)
     val selectedSimulation: StateFlow<Simulation?>
         get() = _selectedSimulation
+
+    @OptIn(ExperimentalUuidApi::class)
+    val selectedSimulationRule: StateFlow<Rule?> = _selectedSimulation.filterNotNull()
+        .map {
+            withContext(Dispatchers.IO) {
+                ruleManager.get(it.ruleId)
+            }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000L),
+            initialValue = null
+        )
 
     fun selectSimulation(id: Long?) {
 

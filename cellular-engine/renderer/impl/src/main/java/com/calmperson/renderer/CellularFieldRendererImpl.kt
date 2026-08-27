@@ -217,8 +217,7 @@ internal class CellularFieldRendererImpl(
             val instance = instancesBuffer[i]
             val bounds = boundsBuffer[i]
 
-            val cellStateColorTable = instance.cellStateColorTable
-            val colors = cellStateColorTable.getColors()
+            val colors = instance.colors
             lookupColorTexture.update(colors)
 
             val front = instance.spatialGridTripleBufferView.getFrontBuffer()
@@ -237,8 +236,7 @@ internal class CellularFieldRendererImpl(
             val instance = instancesBuffer[i]
             val bounds = boundsBuffer[i]
 
-            val cellStateColorTable = instance.cellStateColorTable
-            val colors = cellStateColorTable.getColors()
+            val colors = instance.colors
             lookupColorTexture.update(colors)
 
             val front = instance.inputDoubleBufferView.getFrontBuffer()

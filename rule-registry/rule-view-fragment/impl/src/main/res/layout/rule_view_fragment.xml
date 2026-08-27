@@ -20,7 +20,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/rule_context_panel" />
 
-    <com.calmperson.rule_registry.rule_view_fragment.impl.rule_constants_panel.RuleConstantsPanel
+    <com.calmperson.rule_registry.rule_view_fragment.impl.panel.RuleConstantsPanel
         android:id="@+id/rule_constants_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -48,7 +48,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/spacing_content"
-        app:cardCornerRadius="@dimen/rule_snapshot_control_panel_corner_radius"
+        app:cardCornerRadius="@dimen/radius_l"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:strokeWidth="0dp" />

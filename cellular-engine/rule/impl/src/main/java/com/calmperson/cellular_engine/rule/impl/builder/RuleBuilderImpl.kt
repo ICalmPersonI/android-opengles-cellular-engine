@@ -1,9 +1,9 @@
 package com.calmperson.cellular_engine.rule.impl.builder
 
 import com.calmperson.cellular_engine.rule.api.ActionOp
-import com.calmperson.cellular_engine.rule.api.RuleNodeValue
+import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue
 import com.calmperson.cellular_engine.rule.api.Rule
-import com.calmperson.cellular_engine.rule.api.RuleBuilder
+import com.calmperson.cellular_engine.rule.api.dsl.builder.RuleBuilder
 import com.calmperson.cellular_engine.rule.impl.RuleNode
 import com.calmperson.cellular_engine.rule.impl.RuleNode.*
 import com.calmperson.cellular_engine.rule.impl.RuleImpl
@@ -54,7 +54,8 @@ internal class RuleBuilderImpl : RuleBuilder {
         id = Uuid.random(),
         name = config.name,
         tree = root,
-        constants = config.constants.mapKeys { e -> e.key.name }.mapValues { e -> e.value.literal }
+        constants = config.constants.mapKeys { e -> e.key.name }.mapValues { e -> e.value.literal },
+        cellStateColorTable = config.cellStateColorTable
     )
 
 

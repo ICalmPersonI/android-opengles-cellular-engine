@@ -18,7 +18,7 @@ import com.calmperson.simulation.impl.state.SpatialGridStateImpl
 import com.calmperson.simulation.impl.statistics.SimulationStatisticsImpl
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.SpatialGridManager
-import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
+import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.tile.TileSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -48,6 +48,12 @@ class SimulationRuntimeControllerImpl(
         val simulation = withContext(Dispatchers.IO) { simulationRepository.get(id) } ?: throw IllegalStateException("stepForward: No Simulation found for id=$id")
         val rule = withContext(Dispatchers.IO) { ruleManager.get(simulation.ruleId) } ?: throw IllegalStateException()
         val statistics = simulationStatisticsManager.get(id) as SimulationStatisticsImpl
+
+        spatialGridManager.setColors(
+            id = simulation.id,
+            colors = rule.cellStateColorTable.getColors()
+        )
+
         spatialGridManager.submitTask(
             id = simulation.id,
             fragmentShader = rule.fragmentShader,
@@ -61,6 +67,11 @@ class SimulationRuntimeControllerImpl(
         val simulation = withContext(Dispatchers.IO) { simulationRepository.get(id) } ?: throw IllegalStateException("start: No Simulation found for id=$id")
         val rule = withContext(Dispatchers.IO) { ruleManager.get(simulation.ruleId) } ?: throw IllegalStateException("start: No Rule found for id=${simulation.ruleId}")
         val statistics = simulationStatisticsManager.get(id) as SimulationStatisticsImpl
+
+        spatialGridManager.setColors(
+            id = simulation.id,
+            colors = rule.cellStateColorTable.getColors()
+        )
 
         val taskId = spatialGridManager.submitRepeatableTask(
             id = simulation.id,
@@ -86,6 +97,7 @@ class SimulationRuntimeControllerImpl(
         syncStatistics(simulations, simulationStatisticsManager.getAll())
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     private suspend fun syncGrids(expected: List<Simulation>, actual: List<SpatialGridInstance>) {
         val expectedIds = expected.mapTo(HashSet()) { it.id }
         val actualIds = actual.mapTo(HashSet()) { it.id }
@@ -101,9 +113,12 @@ class SimulationRuntimeControllerImpl(
         }
 
         for (simulation in expected) {
+
+            val rule = withContext(Dispatchers.IO) { ruleManager.get(simulation.ruleId) } ?: throw IllegalStateException()
+            val colors = rule.cellStateColorTable.getColors()
+
             if (simulation.id in actualIds) {
-                // Update
-                spatialGridManager.setCellStateColorTable(simulation.id, simulation.cellStateColorTable)
+                spatialGridManager.setColors(simulation.id, colors)
 
                 // Invalidate the GPU simulation if the source rule changed.
                 // The GPU scheduler is isolated from the domain state, so the already
@@ -126,7 +141,7 @@ class SimulationRuntimeControllerImpl(
                 spatialGridInitialContent = simulation.initialFieldContent
             )
 
-            spatialGridManager.setCellStateColorTable(simulation.id, simulation.cellStateColorTable)
+            spatialGridManager.setColors(simulation.id, colors)
 
             val savedState = withContext(Dispatchers.IO) {
                 simulationStateStorage.getSpatialGridState(simulation.id)

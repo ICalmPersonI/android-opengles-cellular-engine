@@ -1,13 +1,12 @@
 package com.calmperson.spatial_grid.impl.instance
 
+import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.gl_object.texture.Texture
 import com.calmperson.api.gl.gl_object.texture.TextureReadBuffer
 import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
 import com.calmperson.spatial_grid.api.SpatialGridInstance
-import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.tile.TileSize
-import com.calmperson.spatial_grid.impl.cell_state_color_table.CellStateColorTableImpl
 import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBuffer
 import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridTripleBufferView
 import com.calmperson.spatial_grid.impl.instance.input_buffer.SpatialGridInputBufferImpl
@@ -24,11 +23,11 @@ internal class SpatialGridInstanceImpl(
     val readBuffer: TextureReadBuffer,
 ) : SpatialGridInstance {
 
-    override val cellStateColorTable: CellStateColorTable
-        get() = _cellStateColorTable
+    override val colors: List<Color>
+        get() = _colors
 
     @Volatile
-    private var _cellStateColorTable: CellStateColorTable = CellStateColorTableImpl()
+    private var _colors: List<Color> = List(255) { Color.TRANSPARENT }
 
     companion object {
 
@@ -70,8 +69,8 @@ internal class SpatialGridInstanceImpl(
         readBuffer.destroy()
     }
 
-    fun setCellStateColorTable(table: CellStateColorTable) {
-        this._cellStateColorTable = table
+    fun setColors(colors: List<Color>) {
+        _colors = colors
     }
 
 }

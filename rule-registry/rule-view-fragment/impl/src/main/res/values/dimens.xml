@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="node_selector_panel_item_height">32dp</dimen>
-    <dimen name="rule_snapshot_control_panel_corner_radius">24dp</dimen>
+    <dimen name="colorful_slider_track_height">28dp</dimen>
 </resources>

@@ -51,7 +51,7 @@
             android:layout_height="match_parent"
             android:fillViewport="true">
 
-            <com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePicker
+            <com.calmperson.cell_state_picker.CellStatePicker
                 android:id="@+id/cell_state_picker"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"

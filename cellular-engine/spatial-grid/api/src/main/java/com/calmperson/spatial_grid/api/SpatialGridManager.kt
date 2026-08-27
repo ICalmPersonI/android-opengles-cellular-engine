@@ -1,6 +1,6 @@
 package com.calmperson.spatial_grid.api
 
-import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
+import com.calmperson.api.gl.color.Color
 import com.calmperson.spatial_grid.api.tile.TileSize
 import kotlinx.coroutines.CompletableDeferred
 import java.util.UUID
@@ -11,6 +11,7 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
         tileSize: TileSize, widthInTiles: Int, heightInTiles: Int,
         spatialGridInitialContent: SpatialGridContent
     ): SpatialGridInstance
+    suspend fun setColors(id: Long, colors: List<Color>)
     suspend fun submitTask(
         id: Long,
         fragmentShader: String,
@@ -30,7 +31,6 @@ interface SpatialGridManager : SpatialGridInstanceProvider {
     suspend fun applyInputBuffer(id: Long): CompletableDeferred<Unit>
     suspend fun applyDirtyInputBuffers()
     suspend fun release(): CompletableDeferred<Unit>
-    fun setCellStateColorTable(id: Long, table: CellStateColorTable)
     fun putCells(
         id: Long, centerX: Int, centerY: Int,
         cellStateId: UByte, radius: Int

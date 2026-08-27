@@ -1,6 +1,5 @@
 package com.calmperson.cellular_field_fragment.dialog.edit_create_simulation
 
-import android.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.cellular_field_fragment.dialog.edit_create_simulation.selector_item.FieldInitialContentSelectorItem
@@ -12,9 +11,6 @@ import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.simulation.api.SimulationFactory
 import com.calmperson.simulation.api.data.SimulationRepository
 import com.calmperson.spatial_grid.api.SpatialGridContent
-import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
-import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable.Companion.STATES_NUMBER
-import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTableFactory
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,15 +26,10 @@ import kotlin.uuid.ExperimentalUuidApi
 class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
     private val simulationRepository: SimulationRepository,
     private val ruleRepository: RuleRepository,
-    private val simulationFactory: SimulationFactory,
-    private val cellStateColorTableFactory: CellStateColorTableFactory
+    private val simulationFactory: SimulationFactory
 ) : ViewModel() {
 
     companion object {
-        const val LINEAR_GRADIENT_VALUE_FROM = 0f
-        const val LINEAR_GRADIENT_VALUE_TO = 1f
-        const val LINEAR_GRADIENT_VALUE_STEP_SIZE = 0.01f
-
         val AVAILABLE_SIMULATION_WIDTHS = intArrayOf(16, 32, 64, 128, 256, 512, 1024, 2046, 4096, 8192, 16384).map { WidthSelectorItem(value = it, text = Text.String(it.toString())) }
         val AVAILABLE_SIMULATION_HEIGHTS = intArrayOf(16, 32, 64, 128, 256, 512, 1024, 2046, 4096, 8192, 16384).map { HeightSelectorItem(value = it, text = Text.String(it.toString())) }
         val SPATIAL_GRID_FIELD_CONTENTS = SpatialGridContent.entries.map { entry -> FieldInitialContentSelectorItem(entry) }
@@ -78,25 +69,6 @@ class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
-
-    private val _linearGradientRangeSliderLeftValue: MutableStateFlow<Float> = MutableStateFlow(LINEAR_GRADIENT_VALUE_FROM)
-    val linearGradientRangeSliderLeftValue: StateFlow<Float>
-        get() = _linearGradientRangeSliderLeftValue
-
-    private val _linearGradientRangeSliderRightValue: MutableStateFlow<Float> = MutableStateFlow(LINEAR_GRADIENT_VALUE_TO)
-    val linearGradientRangeSliderRightValue: StateFlow<Float>
-        get() = _linearGradientRangeSliderRightValue
-
-    private val _cellStateTable: MutableStateFlow<CellStateColorTable> = run {
-        val (startColor, endColor) = lerp(
-            _linearGradientRangeSliderLeftValue.value,
-            _linearGradientRangeSliderRightValue.value
-        )
-        MutableStateFlow(cellStateColorTableFactory.create(startColor, endColor))
-    }
-    val cellStateTable: StateFlow<CellStateColorTable>
-        get() = _cellStateTable
-
     @OptIn(ExperimentalUuidApi::class)
     suspend fun setAll(id: Long) {
         val simulation = withContext(Dispatchers.IO) {
@@ -122,7 +94,6 @@ class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
             id = rule.id,
                 text = Text.String(rule.name)
         )
-        _cellStateTable.value = simulation.cellStateColorTable
     }
 
     fun setName(name: String) {
@@ -146,30 +117,6 @@ class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
         _ruleSelectorCurrentItem.value = item
     }
 
-    fun setLinearGradientRangeSliderLeftValue(value: Float) {
-        _linearGradientRangeSliderLeftValue.value = value
-    }
-
-    fun setLinearGradientRangeSliderRightValue(value: Float) {
-        _linearGradientRangeSliderRightValue.value = value
-    }
-
-    fun updateCellStateTableAt(id: Int, color: Int) {
-        if (id !in 0..STATES_NUMBER) return
-
-        _cellStateTable.value = _cellStateTable.value.copy(id.toUByte(), color)
-    }
-
-    fun updateCellStateTable(startColor: Int, endColor: Int) {
-        _cellStateTable.value = cellStateColorTableFactory.create(startColor, endColor)
-    }
-
-    fun lerp(startFraction: Float, endFraction: Float): Pair<Int, Int> {
-        val startColor = Color.HSVToColor(floatArrayOf(startFraction * 360f, 1f, 1f))
-        val endColor = Color.HSVToColor(floatArrayOf(endFraction * 360f, 1f, 1f))
-        return Pair(startColor, endColor)
-    }
-
     @OptIn(ExperimentalUuidApi::class)
     suspend fun createSimulation(x: Int, y: Int) {
         val ruleId = _ruleSelectorCurrentItem.value?.id ?: throw IllegalStateException()
@@ -179,8 +126,7 @@ class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
             spatialGridContent = _fieldInitialContentSelectorItem.value.entry,
             ruleId = ruleId,
             initPositionX = x,
-            initPositionY = y,
-            cellStateColorTable = _cellStateTable.value
+            initPositionY = y
         )
         withContext(Dispatchers.IO) {
             simulationRepository.put(simulation)
@@ -196,8 +142,7 @@ class EditCreateSimulationDialogFragmentViewModel @Inject constructor(
                 simulation.copy(
                     name = _name.value,
                     initialFieldContent = fieldInitialContentSelectorItem.value.entry,
-                    ruleId = ruleId,
-                    cellStateColorTable = _cellStateTable.value
+                    ruleId = ruleId
                 )
             )
         }

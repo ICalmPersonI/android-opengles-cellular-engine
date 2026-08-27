@@ -1,12 +1,12 @@
 package com.calmperson.spatial_grid.impl.manager
 
+import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.SpatialGridInstance
-import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.spatial_grid.impl.instance.SpatialGridContentHelper.createBuffer
 import com.calmperson.spatial_grid.impl.instance.SpatialGridInstanceImpl
@@ -54,6 +54,11 @@ internal class SpatialGridManagerImpl(
         applyByteArray(instance, initialBuffer)
 
         return instance
+    }
+
+    override suspend fun setColors(id: Long, colors: List<Color>) {
+        val instance = syncCache.get(id) ?: throw IllegalStateException()
+        instance.setColors(colors)
     }
 
     override fun get(id: Long): SpatialGridInstance? {
@@ -185,11 +190,6 @@ internal class SpatialGridManagerImpl(
             if (instance.inputBuffer.isEmpty()) continue
             applyInputBuffer(instance.id).await()
         }
-    }
-
-    override fun setCellStateColorTable(id: Long, table: CellStateColorTable) {
-        val instance = syncCache.get(id) ?: throw IllegalStateException()
-        instance.setCellStateColorTable(table)
     }
 
     override fun putCells(

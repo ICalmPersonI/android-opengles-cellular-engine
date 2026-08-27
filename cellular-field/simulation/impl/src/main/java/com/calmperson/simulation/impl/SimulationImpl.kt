@@ -2,7 +2,6 @@ package com.calmperson.simulation.impl
 
 import com.calmperson.simulation.api.Simulation
 import com.calmperson.spatial_grid.api.SpatialGridContent
-import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTable
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -15,15 +14,13 @@ internal class SimulationImpl(
     override val initialFieldContent: SpatialGridContent,
     override val initPositionX: Int,
     override val initPositionY: Int,
-    override val cellStateColorTable: CellStateColorTable,
     override val ruleId: Uuid
 ) : Simulation {
 
     override fun copy(
         name: String,
         initialFieldContent: SpatialGridContent,
-        ruleId: Uuid,
-        cellStateColorTable: CellStateColorTable
+        ruleId: Uuid
     ): Simulation = SimulationImpl(
         id = id,
         name = name,
@@ -32,7 +29,6 @@ internal class SimulationImpl(
         initialFieldContent = initialFieldContent,
         initPositionX = initPositionX,
         initPositionY = initPositionY,
-        cellStateColorTable = cellStateColorTable,
         ruleId = ruleId
     )
 

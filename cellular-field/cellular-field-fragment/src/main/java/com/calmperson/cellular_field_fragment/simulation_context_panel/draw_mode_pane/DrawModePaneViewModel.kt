@@ -2,7 +2,7 @@ package com.calmperson.cellular_field_fragment.simulation_context_panel.draw_mod
 
 import android.graphics.Color
 import androidx.lifecycle.ViewModel
-import com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePickerValue
+import com.calmperson.cell_state_picker.CellStatePickerValue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

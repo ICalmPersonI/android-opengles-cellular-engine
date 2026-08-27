@@ -5,10 +5,12 @@ import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleAssembler
 import com.calmperson.cellular_engine.rule.api.RuleNodeSpec
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.cellular_engine.rule.impl.RuleImpl
 import com.calmperson.cellular_engine.rule.impl.RuleNode
 import com.calmperson.cellular_engine.rule.impl.RuleNode.*
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Companion.copyNode
+import com.calmperson.cellular_engine.rule.impl.cell_state_color_table.CellStateColorTableFactoryImpl
 import kotlin.collections.component1
 import kotlin.collections.component2
 import kotlin.collections.iterator
@@ -18,10 +20,23 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalUuidApi::class)
 internal class RuleAssemblerImpl : RuleAssembler {
 
+    override val id: Uuid
+        get() = _id
+
+    override val name: String
+        get() = _name
+
+    override val constants: Map<String, UByte>
+        get() = _constants.toMap()
+
+    override val cellStateColorTable: CellStateColorTable
+        get() = _cellStateColorTable
+
     @OptIn(ExperimentalUuidApi::class)
-    private var id: Uuid = Uuid.random()
-    private var name: String = ""
-    private val constants = mutableMapOf<String, UByte>()
+    private var _id: Uuid = Uuid.random()
+    private var _name: String = ""
+    private val _constants = mutableMapOf<String, UByte>()
+    private var _cellStateColorTable: CellStateColorTable = CellStateColorTableFactoryImpl.create()
 
     private val linkedTree = DoublyLinkedBinaryTree<Uuid, RuleNode>()
 
@@ -30,13 +45,15 @@ internal class RuleAssemblerImpl : RuleAssembler {
         if (rule == null) return
         if (rule !is RuleImpl) throw IllegalStateException()
 
-        id = rule.id
-        name = rule.name
+        _id = rule.id
+        _name = rule.name
 
-        constants.clear()
+        _constants.clear()
         for ((name, value) in rule.constants) {
-            constants[name] = value
+            _constants[name] = value
         }
+
+        _cellStateColorTable = rule.cellStateColorTable.copy()
 
         linkedTree.clear()
 
@@ -60,7 +77,11 @@ internal class RuleAssemblerImpl : RuleAssembler {
     }
 
     override fun setName(name: String) {
-        this.name = name
+        this._name = name
+    }
+
+    override fun cellStateTable(table: CellStateColorTable) {
+        this._cellStateColorTable = table
     }
 
     override fun setRoot(nodeSpec: RuleNodeSpec, attachOldRootToLeft: Boolean){
@@ -147,14 +168,12 @@ internal class RuleAssemblerImpl : RuleAssembler {
         return node.expression
     }
 
-    override fun getConstants(): Map<String, UByte> = constants.toMap()
-
     override fun putConstant(name: String, value: UByte) {
-        constants[name] = value
+        _constants[name] = value
     }
 
     override fun removeConstant(name: String) {
-        constants.remove(name)
+        _constants.remove(name)
     }
 
     @OptIn(ExperimentalUuidApi::class)
@@ -163,10 +182,11 @@ internal class RuleAssemblerImpl : RuleAssembler {
         val tree = list.iterator().assembleTree()
 
         return RuleImpl(
-            id = id,
-            name = name,
+            id = _id,
+            name = _name,
             tree = tree,
-            constants = constants.toMap()
+            constants = _constants.toMap(),
+            cellStateColorTable = _cellStateColorTable,
         )
     }
 

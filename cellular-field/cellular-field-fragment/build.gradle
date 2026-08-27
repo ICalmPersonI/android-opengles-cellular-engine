@@ -44,6 +44,7 @@ kotlin {
 
 
 dependencies {
+    implementation project(':cell-state-picker')
     implementation project(':typography')
 
     implementation project(':cellular-engine:dependencies')

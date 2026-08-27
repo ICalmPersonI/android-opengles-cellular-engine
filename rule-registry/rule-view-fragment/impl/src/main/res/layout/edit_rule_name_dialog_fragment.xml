@@ -6,28 +6,17 @@
     android:background="?attr/colorSurface"
     android:padding="@dimen/spacing_surface">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/dialog_title"
-        style="@style/Widget.App.TextView.Headline.Large"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/spacing_content"
-        android:text="@string/edit"
-        app:layout_constraintBottom_toTopOf="@id/rule_name_text_input_layout"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/rule_name_text_input_layout"
         style="@style/Widget.App.TextInputLayout.OutlinedBox"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/spacing_content"
+        android:layout_marginEnd="@dimen/spacing_internal"
         android:hint="@string/rule_name"
-        app:layout_constraintBottom_toTopOf="@id/bottom_buttons_barrier"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/confirm_button"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/dialog_title"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_chainStyle="packed">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -38,33 +27,16 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
-    <androidx.constraintlayout.widget.Barrier
-        android:id="@+id/bottom_buttons_barrier"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:barrierDirection="top"
-        app:constraint_referenced_ids="cancel_button, confirm_button" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/cancel_button"
-        style="@style/Widget.App.Button.TextButton.Dialog"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/clickable_item_default_size"
-        android:text="@string/cancel"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/confirm_button"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/bottom_buttons_barrier" />
-
     <com.google.android.material.button.MaterialButton
         android:id="@+id/confirm_button"
-        style="@style/Widget.App.Button.TextButton.Dialog"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/clickable_item_default_size"
-        android:text="@string/confirm"
-        app:layout_constraintBottom_toBottomOf="parent"
+        style="@style/Widget.App.IconButton"
+        android:layout_width="@dimen/min_clickable_item_size"
+        android:layout_height="match_parent"
+        app:icon="@drawable/check_mark"
+        app:iconTint="?attr/colorOnSurface"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/cancel_button"
-        app:layout_constraintTop_toBottomOf="@id/bottom_buttons_barrier" />
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBaseline_toBaselineOf="@id/rule_name_text_input_layout"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

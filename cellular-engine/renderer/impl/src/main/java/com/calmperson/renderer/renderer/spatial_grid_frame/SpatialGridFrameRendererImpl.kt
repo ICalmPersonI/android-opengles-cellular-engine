@@ -24,21 +24,16 @@ internal class SpatialGridFrameRendererImpl(
         const val U_SIZE = "u_size"
     }
 
-    private val color = Color(0f, 0f, 0f, 0f)
-
     override fun draw(bounds: SpatialGridBounds, orthographicCamera: OrthographicCamera, lineColor: Color, tileSize: Int) {
         val lineThickness = min(
             orthographicCamera.getZoom() / orthographicCamera.getMaxZoom(),
             MIN_LINE_THICKNESS
         )
 
-
-        color.set(lineColor.r, lineColor.g, lineColor.b, LINE_COLOR_ALPHA)
-
         shaderProgram.bind()
         shaderProgram.setUniformProjectMat(U_PROJ_TRANS, orthographicCamera)
         shaderProgram.setUniform1f(U_LINE_THICKNESS, lineThickness)
-        shaderProgram.setUniform4f(U_LINE_COLOR, color.r, color.g, color.b, color.a)
+        shaderProgram.setUniform4f(U_LINE_COLOR, lineColor.r, lineColor.g, lineColor.b, LINE_COLOR_ALPHA)
 
         val xOffset = (bounds.minX * tileSize).toFloat()
         val yOffset = (bounds.minY * tileSize).toFloat()

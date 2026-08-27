@@ -39,6 +39,7 @@
     <!-- Surface (Dialog/Card) → 24dp -->
 
     <!-- ========================= -->
+    <dimen name="spacing_3xs">2dp</dimen>
     <dimen name="spacing_2xs">4dp</dimen>
     <dimen name="spacing_xs">8dp</dimen>
     <dimen name="spacing_s">12dp</dimen>

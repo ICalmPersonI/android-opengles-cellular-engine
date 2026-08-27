@@ -7,10 +7,8 @@ import android.transition.Fade
 import android.transition.TransitionManager
 import android.transition.TransitionSet
 import android.util.AttributeSet
-import android.util.TypedValue
 import android.view.LayoutInflater
-import androidx.annotation.AttrRes
-import androidx.annotation.ColorInt
+import com.calmperson.resources.utils.Utils.getColorFromAttr
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.RuleSnapshotControlPanelBinding
 import com.google.android.material.R
 import com.google.android.material.card.MaterialCardView
@@ -62,13 +60,5 @@ class RuleSnapshotControlPanel  @JvmOverloads constructor(
     fun setOnRedoClickListener(listener: OnClickListener) {
         binding.redoButton.setOnClickListener(listener)
     }
-
-    @ColorInt
-    private fun Context.getColorFromAttr(@AttrRes attr: Int): Int {
-        val typedValue = TypedValue()
-        theme.resolveAttribute(attr, typedValue, true)
-        return typedValue.data
-    }
-
 
 }

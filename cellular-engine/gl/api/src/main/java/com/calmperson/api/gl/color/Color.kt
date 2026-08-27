@@ -3,18 +3,9 @@ package com.calmperson.api.gl.color
 class Color {
 
     val r: Float
-        get() = _r
     val g: Float
-        get() = _g
     val b: Float
-        get() = _b
     val a: Float
-        get() = _a
-
-    private var _r: Float
-    private var _g: Float
-    private var _b: Float
-    private var _a: Float
 
     /**
      * Creates a Color using normalized RGBA components.
@@ -23,17 +14,17 @@ class Color {
      * in the range 0.0–1.0, where:
      * 0.0 means no intensity and 1.0 means full intensity.
      *
-     * @param _r red component (0.0–1.0)
-     * @param _g green component (0.0–1.0)
-     * @param _b blue component (0.0–1.0)
-     * @param _a alpha (opacity) component (0.0–1.0),
+     * @param r red component (0.0–1.0)
+     * @param g green component (0.0–1.0)
+     * @param b blue component (0.0–1.0)
+     * @param a alpha (opacity) component (0.0–1.0),
      *           where 0.0 is fully transparent and 1.0 is fully opaque
      */
     constructor(r: Float, g: Float, b: Float, a: Float) {
-        this._r = r
-        this._g = g
-        this._b = b
-        this._a = a
+        this.r = r
+        this.g = g
+        this.b = b
+        this.a = a
     }
 
     companion object {
@@ -90,11 +81,20 @@ class Color {
          * @param value 32-bit integer containing packed RGBA8888 color data
          * @return Color instance with r, g, b, a components in the 0.0–1.0 range
          */
+
+        fun rgba888ToColor(value: Int): Color {
+            val r = ((value ushr 16) and 0xFF) / 255f
+            val g = ((value ushr 8) and 0xFF) / 255f
+            val b = (value and 0xFF) / 255f
+
+            return Color(r, g, b, 1f)
+        }
+
         fun rgba8888ToColor(value: Int): Color {
-            val r = red(value)
-            val g = green(value)
-            val b = blue(value)
-            val a = alpha(value)
+            val r = ((value ushr 24) and 0xFF) / 255f
+            val g = ((value ushr 16) and 0xFF) / 255f
+            val b = ((value ushr 8) and 0xFF) / 255f
+            val a = (value and 0xFF) / 255f
 
             return Color(r, g, b, a)
         }
@@ -108,18 +108,6 @@ class Color {
             return Color(r, g, b, a)
         }
 
-        fun red(value: Int): Float = ((value and 0xff000000.toInt()) ushr 24) / 255f
-        fun green(value: Int): Float = ((value and 0x00ff0000) ushr 16) / 255f
-        fun blue(value: Int): Float = ((value and 0x0000ff00) ushr 8) / 255f
-        fun alpha(value: Int): Float = ((value and 0x000000ff)) / 255f
-
-    }
-
-    fun set(r: Float, g: Float, b: Float, a: Float) {
-        this._r = r
-        this._g = g
-        this._b = b
-        this._a = a
     }
 
     /**
@@ -173,5 +161,7 @@ class Color {
         result = 31 * result + a.hashCode()
         return result
     }
+
+    override fun toString(): String = "Color(r=$r, g=$g, b=$b, a=$a)"
 
 }

@@ -1,10 +1,8 @@
 package com.calmperson.rule_registry.rule_view
 
 import android.content.Context
-import android.util.TypedValue
-import androidx.annotation.AttrRes
-import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
+import com.calmperson.resources.utils.Utils.getColorFromAttr
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 
@@ -57,13 +55,6 @@ internal class ColorManager(context: Context) {
         val step = contrastSteps[Math.floorMod(seed, contrastSteps.size)]
         hsl[0] = (hsl[0] + step) % 360f
         return ColorUtils.HSLToColor(hsl)
-    }
-
-    @ColorInt
-    private fun Context.getColorFromAttr(@AttrRes attr: Int): Int {
-        val typedValue = TypedValue()
-        theme.resolveAttribute(attr, typedValue, true)
-        return typedValue.data
     }
 
 }

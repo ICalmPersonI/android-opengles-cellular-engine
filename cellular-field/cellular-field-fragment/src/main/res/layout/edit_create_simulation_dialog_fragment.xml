@@ -139,7 +139,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:hint="@string/field_initial_content"
-                app:layout_constraintBottom_toTopOf="@id/divider"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/rule_selector">
@@ -153,66 +153,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.divider.MaterialDivider
-                android:id="@+id/divider"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/stroke_width_m"
-                android:layout_marginTop="@dimen/spacing_section"
-                android:layout_marginBottom="@dimen/spacing_section"
-                app:layout_constraintBottom_toTopOf="@id/cell_state_table_label"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/field_initial_content_selector" />
-
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/cell_state_table_label"
-                style="@style/Widget.App.TextView.Headline.Medium"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_content"
-                android:text="@string/cell_state_table"
-                app:layout_constraintBottom_toTopOf="@id/linear_gradient_range_slider"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/divider" />
-
-            <com.calmperson.cellular_field_fragment.colorful_slider.ColorfulRangeSlider
-                android:id="@+id/linear_gradient_range_slider"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/clickable_item_default_size"
-                android:layout_marginBottom="@dimen/spacing_content"
-                app:cardCornerRadius="@dimen/radius_m"
-                android:contentDescription="@string/linear_gradient_range_slider_content_description"
-                app:layout_constraintBottom_toTopOf="@id/cell_state_picker_container"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/cell_state_table_label" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cell_state_picker_container"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                app:cardCornerRadius="@dimen/radius_m"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/linear_gradient_range_slider">
-
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:fillViewport="true">
-
-                    <com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePicker
-                        android:id="@+id/cell_state_picker"
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        app:cardCornerRadius="@dimen/radius_m" />
-
-                </HorizontalScrollView>
-
-            </com.google.android.material.card.MaterialCardView>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

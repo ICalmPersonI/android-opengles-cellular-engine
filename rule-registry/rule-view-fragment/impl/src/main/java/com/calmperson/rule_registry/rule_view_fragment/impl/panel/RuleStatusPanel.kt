@@ -3,14 +3,12 @@ package com.calmperson.rule_registry.rule_view_fragment.impl.panel
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
-import android.util.TypedValue
 import android.view.LayoutInflater
-import androidx.annotation.AttrRes
-import androidx.annotation.ColorInt
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.calmperson.resources.R
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.setPadding
+import com.calmperson.resources.utils.Utils.getColorFromAttr
 import com.calmperson.rule_registry.rule_view_fragment.impl.RuleStatus
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.RuleStatusPanelBinding
 
@@ -74,13 +72,6 @@ class RuleStatusPanel @JvmOverloads constructor(
     fun setCurrNodeCount(count: Int, maxLimit: Int) {
         val text = context.getString(R.string.nodes, count, maxLimit)
         binding.nodeCount.text = text
-    }
-
-    @ColorInt
-    private fun Context.getColorFromAttr(@AttrRes attr: Int): Int {
-        val typedValue = TypedValue()
-        theme.resolveAttribute(attr, typedValue, true)
-        return typedValue.data
     }
 
 }

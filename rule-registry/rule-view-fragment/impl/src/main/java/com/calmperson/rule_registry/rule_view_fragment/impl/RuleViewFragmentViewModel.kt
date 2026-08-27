@@ -8,6 +8,7 @@ import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleAssembler
 import com.calmperson.cellular_engine.rule.api.RuleNodeSpec
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -73,7 +74,16 @@ class RuleViewFragmentViewModel @Inject constructor(
     }
 
     fun setName(name: String) {
+        if (ruleAssembler.name == name) return
+
         ruleAssembler.setName(name)
+        commitChanges()
+    }
+
+    fun setCellStateTable(table: CellStateColorTable) {
+        if (ruleAssembler.cellStateColorTable == table) return
+
+        ruleAssembler.cellStateTable(table)
         commitChanges()
     }
 
@@ -123,12 +133,12 @@ class RuleViewFragmentViewModel @Inject constructor(
     }
 
     fun getConstatValue(name: String): UByte {
-        return ruleAssembler.getConstants().getValue(name)
+        return ruleAssembler.constants.getValue(name)
     }
 
     fun createNewDefaultConstant() {
         var counter = 1
-        val constants = ruleAssembler.getConstants()
+        val constants = ruleAssembler.constants
         while (constants.containsKey("$DEFAULT_CONSTANT_NAME$counter")) {
             counter++
         }

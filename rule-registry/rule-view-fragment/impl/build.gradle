@@ -10,7 +10,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        minSdk 24
+        minSdk 26
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
@@ -35,9 +35,11 @@ android {
 }
 
 dependencies {
+    implementation project(':cell-state-picker')
     implementation project(':typography')
 
     implementation project(':cellular-engine:rule:api')
+    implementation project(':cellular-engine:gl:api')
 
     implementation project(':rule-registry:rule-view-fragment:api')
 

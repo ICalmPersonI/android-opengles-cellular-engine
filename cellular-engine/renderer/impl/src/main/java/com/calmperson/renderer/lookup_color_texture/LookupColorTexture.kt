@@ -4,7 +4,7 @@ import com.calmperson.api.gl.color.Color
 
 internal interface LookupColorTexture {
 
-    fun update(colors: Array<Color>)
+    fun update(colors: List<Color>)
     fun bind(index: Int)
 
     fun destroy()

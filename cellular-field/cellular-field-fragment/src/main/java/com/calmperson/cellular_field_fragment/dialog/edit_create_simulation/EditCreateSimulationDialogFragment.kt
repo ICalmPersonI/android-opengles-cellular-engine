@@ -1,6 +1,5 @@
 package com.calmperson.cellular_field_fragment.dialog.edit_create_simulation
 
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.transition.TransitionManager
 import android.view.LayoutInflater
@@ -13,17 +12,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePicker
-import com.calmperson.cellular_field_fragment.colorful_slider.ColorfulRangeSlider
 import com.calmperson.resources.no_filter_array_adapter.NoFilterArrayAdapter
-import com.calmperson.cellular_field_fragment.dialog.color_picker.ColorPickerDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.EditCreateSimulationDialogFragmentBinding
 import com.calmperson.cellular_field_fragment.dialog.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.AVAILABLE_SIMULATION_HEIGHTS
 import com.calmperson.cellular_field_fragment.dialog.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.AVAILABLE_SIMULATION_WIDTHS
 import com.calmperson.cellular_field_fragment.dialog.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.SPATIAL_GRID_FIELD_CONTENTS
-import com.calmperson.cellular_field_fragment.dialog.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.LINEAR_GRADIENT_VALUE_FROM
-import com.calmperson.cellular_field_fragment.dialog.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.LINEAR_GRADIENT_VALUE_STEP_SIZE
-import com.calmperson.cellular_field_fragment.dialog.edit_create_simulation.EditCreateSimulationDialogFragmentViewModel.Companion.LINEAR_GRADIENT_VALUE_TO
 import com.calmperson.cellular_field_fragment.dialog.edit_create_simulation.selector_item.FieldInitialContentSelectorItem
 import com.calmperson.cellular_field_fragment.dialog.edit_create_simulation.selector_item.HeightSelectorItem
 import com.calmperson.cellular_field_fragment.dialog.edit_create_simulation.selector_item.RuleSelectorItem
@@ -91,19 +84,10 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
             binding.simulationHeightSelector.isEnabled = false
         }
 
-        childFragmentManager.setFragmentResultListener(ColorPickerDialogFragment.TAG, viewLifecycleOwner) { _, bundle ->
-            val colorId = bundle.getInt(ColorPickerDialogFragment.Args.COLOR_ID)
-            val color = bundle.getInt(ColorPickerDialogFragment.Args.COLOR)
-            viewmodel.updateCellStateTableAt(colorId, color)
-        }
-
         observeName()
         observeHeightSelectorItem()
         observeWidthSelectorItem()
         observeFieldInitialContentSelectorItem()
-        observeLinearGradientSliderLeftValue()
-        observeLinearGradientSliderRightValue()
-        observeCellStateTable()
         observeRuleSelectorItemList()
         observeRuleSelectorItem()
 
@@ -112,8 +96,6 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
         setupSimulationHeightSelector()
         setupFieldInitialContentSelector()
         setupRuleSelector()
-        binding.linearGradientRangeSlider.setup()
-        binding.cellStatePicker.setup()
         setupButtons()
 
         return binding.root
@@ -171,54 +153,6 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
             .onEach { text ->
                 if (binding.ruleSelectorAutoCompleteTextView.text.toString() == text) return@onEach
                 binding.ruleSelectorAutoCompleteTextView.setText(text)
-            }.launchIn(viewLifecycleOwner.lifecycleScope)
-    }
-
-    private fun observeLinearGradientSliderLeftValue() {
-        viewmodel.linearGradientRangeSliderLeftValue
-            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .onEach { value ->
-                val (left, right) = binding.linearGradientRangeSlider.values
-
-                if (left != value) {
-                    binding.linearGradientRangeSlider.setLeftValue(value)
-                }
-
-                val (startColor, endColor) = viewmodel.lerp(left, right)
-                binding.linearGradientRangeSlider.setTrackBackground(
-                    GradientDrawable(
-                        GradientDrawable.Orientation.LEFT_RIGHT,
-                        intArrayOf(startColor, endColor)
-                    )
-                )
-            }.launchIn(viewLifecycleOwner.lifecycleScope)
-    }
-
-    private fun observeLinearGradientSliderRightValue() {
-        viewmodel.linearGradientRangeSliderRightValue
-            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .onEach { value ->
-                val (left, right) = binding.linearGradientRangeSlider.values
-
-                if (right != value) {
-                    binding.linearGradientRangeSlider.setRightValue(value)
-                }
-
-                val (startColor, endColor) =  viewmodel.lerp(left, right)
-                binding.linearGradientRangeSlider.setTrackBackground(
-                    GradientDrawable(
-                        GradientDrawable.Orientation.LEFT_RIGHT,
-                        intArrayOf(startColor, endColor)
-                    )
-                )
-            }.launchIn(viewLifecycleOwner.lifecycleScope)
-    }
-
-    private fun observeCellStateTable() {
-        viewmodel.cellStateTable
-            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .onEach { table ->
-                binding.cellStatePicker.update(table)
             }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
@@ -303,39 +237,6 @@ class EditCreateSimulationDialogFragment : DialogFragment() {
             val item = parent.adapter.getItem(position) as RuleSelectorItem
             viewmodel.setRuleSelectorItem(item)
             binding.ruleSelectorAutoCompleteTextView.setText(item.text.asString(requireContext()))
-        }
-    }
-
-    private fun ColorfulRangeSlider.setup(){
-        setBounds(
-            valueFrom = LINEAR_GRADIENT_VALUE_FROM,
-            valueTo = LINEAR_GRADIENT_VALUE_TO,
-            stepSize = LINEAR_GRADIENT_VALUE_STEP_SIZE
-        )
-
-        setLeftValue(LINEAR_GRADIENT_VALUE_FROM)
-        setRightValue(LINEAR_GRADIENT_VALUE_TO)
-
-        addOnChangeListener { _, fromUser ->
-            if (!fromUser) return@addOnChangeListener
-
-            val (left, right) = values
-            viewmodel.setLinearGradientRangeSliderLeftValue(left)
-            viewmodel.setLinearGradientRangeSliderRightValue(right)
-
-            val (startColor, endColor) = viewmodel.lerp(left, right)
-            viewmodel.updateCellStateTable(startColor, endColor)
-        }
-    }
-
-    private fun CellStatePicker.setup() {
-        setOnItemClickListener { id, color ->
-            val dialog = ColorPickerDialogFragment()
-            dialog.arguments = Bundle().apply {
-                putInt(ColorPickerDialogFragment.Args.COLOR_ID, id)
-                putInt(ColorPickerDialogFragment.Args.COLOR, color)
-            }
-            dialog.show(childFragmentManager, ColorPickerDialogFragment.TAG)
         }
     }
 

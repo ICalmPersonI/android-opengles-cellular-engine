@@ -19,10 +19,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.calmperson.cell_state_picker.CellStatePickerValue
 import com.calmperson.cellular_field_fragment.dialog.edit_create_simulation.EditCreateSimulationDialogFragment
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule.Companion.DEFAULT_TILE_SIZE
-import com.calmperson.cellular_field_fragment.cell_state_picker.CellStatePickerValue
 import com.calmperson.cellular_field_fragment.dialog.simulation_list.SimulationListSideSheetDialog
 import com.calmperson.cellular_field_fragment.simulation_context_panel.action_pane.SimulationActionPane
 import com.calmperson.cellular_field_fragment.simulation_context_panel.draw_mode_pane.DrawModePaneViewModel
@@ -101,6 +101,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         syncCellularField()
 
         observeSelectedSimulation()
+        observeSelectedSimulationRule()
         observeSelectedSimulationStatistics()
         observeIsSimulationFramesEnabled()
         observeIsGridEnabled()
@@ -167,6 +168,23 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             .launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
+    private fun observeSelectedSimulationRule() {
+        viewModel.selectedSimulationRule
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .filterNotNull()
+            .onEach { rule ->
+
+                val pane = binding.simulationContextPanel.drawModePane
+                val colors = rule.cellStateColorTable.getAsArgb()
+                pane.cellStatePicker.update(colors)
+                drawModePaneViewModel.setCellStatePickerValue(
+                    value = CellStatePickerValue(0, colors[0])
+                )
+
+            }
+            .launchIn(viewLifecycleOwner.lifecycleScope)
+    }
+
     private suspend fun syncCameraWithSimulation(simulation: Simulation) {
         val renderer = cellularFieldGlSessionModule.cellularFieldRenderer
         if (renderer.isInViewport(simulation.id)) return
@@ -192,12 +210,6 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             } else {
                 SimulationActionPane.PlayStopToggleButtonState.Play
             }
-        )
-
-        val colors = simulation.cellStateColorTable
-        contextPanel.drawModePane.cellStatePicker.update(colors)
-        drawModePaneViewModel.setCellStatePickerValue(
-            value = CellStatePickerValue(0, colors.get(0u))
         )
 
         contextPanel.infoPane.set(
@@ -272,8 +284,8 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     private fun setupDrawModePane() {
         val pane = binding.simulationContextPanel.drawModePane
         pane.cellStatePicker.setOnItemClickListener { cellState, _ ->
-            val simulation = viewModel.selectedSimulation.value ?: return@setOnItemClickListener
-            val colors = simulation.cellStateColorTable.getColors()
+            val rule = viewModel.selectedSimulationRule.value ?: return@setOnItemClickListener
+            val colors = rule.cellStateColorTable.getColors()
             val color = colors[cellState]
             drawModePaneViewModel.setCellStatePickerValue(
                 value = CellStatePickerValue(cellState, color.argb())
@@ -365,10 +377,9 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
     private fun updateInspectorPaneChart(simId: Long) {
         val controller = cellularFieldGlSessionModule.simulationRuntimeController
-        val simulation = viewModel.selectedSimulation.value ?: return
 
         val def = viewLifecycleOwner.lifecycle.coroutineScope.async {
-            val colors = simulation.cellStateColorTable.getColors()
+            val colors = viewModel.selectedSimulationRule.value?.cellStateColorTable?.getColors() ?: throw IllegalStateException()
             val result = controller.requestSimulationFieldStats(simId)
             result.map { stateStats ->
                 SimulationInspectorPaneBarChartData(

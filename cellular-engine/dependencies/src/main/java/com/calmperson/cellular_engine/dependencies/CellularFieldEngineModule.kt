@@ -7,7 +7,7 @@ import com.calmperson.api.gl.gl_object.context.GlContextStatus
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.cellular_engine.rule.api.RuleAssembler
-import com.calmperson.cellular_engine.rule.api.RuleBuilderFactory
+import com.calmperson.cellular_engine.rule.api.dsl.builder.RuleBuilderFactory
 import com.calmperson.cellular_engine.rule.api.RuleSerializer
 import com.calmperson.cellular_engine.rule.impl.assembler.RuleAssemblerFactory
 import com.calmperson.cellular_engine.rule.impl.builder.RuleBuilderFactoryImpl
@@ -28,9 +28,9 @@ import com.calmperson.renderer.CellularFieldRendererFactory
 import com.calmperson.renderer.api.CellularFieldRenderer
 import com.calmperson.renderer.native_ops.impl.TextBuilderImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
-import com.calmperson.spatial_grid.api.cell_state_color_table.CellStateColorTableFactory
+import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTableFactory
 import com.calmperson.spatial_grid.api.tile.TileSize
-import com.calmperson.spatial_grid.impl.cell_state_color_table.CellStateColorTableFactoryImpl
+import com.calmperson.cellular_engine.rule.impl.cell_state_color_table.CellStateColorTableFactoryImpl
 import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 import dagger.Module
 import dagger.Provides
