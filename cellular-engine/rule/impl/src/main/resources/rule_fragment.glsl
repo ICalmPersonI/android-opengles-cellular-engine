@@ -6,32 +6,34 @@ uniform lowp usampler2D u_values;
 layout(location = 0) out uvec4 fragColor0;
 layout(location = 1) out uvec4 fragColor1;
 
+//constants_block
+
 uint self;
 uint nw, n, ne;
 uint w, e;
 uint sw, s, se;
 
-uint countMoore(uint target) {
+uint cm(uint target) {
     return uint(nw == target) + uint(n == target) + uint(ne == target) + uint(w == target) + uint(e == target) + uint(sw == target) + uint(s == target) + uint(se == target);
 }
 
-uint countVonNeumann(uint target) {
+uint cvn(uint target) {
     return uint(n == target) + uint(w == target) + uint(e == target) + uint(s == target);
 }
 
-uint countMooreLsb() {
+uint cml() {
     return (nw & 1u) + (n & 1u) + (ne & 1u) + (w & 1u) + (e & 1u) + (sw & 1u) + (s & 1u) + (se & 1u);
 }
 
-uint countVonNeumannLsb() {
+uint cvnl() {
     return (n & 1u) + (w & 1u) + (e & 1u) + (s & 1u);
 }
 
-uint sumMoore() {
+uint sm() {
     return nw + n + ne + w + e + sw + s + se;
 }
 
-uint sumVonNeumann() {
+uint svn() {
     return n + w + e + s;
 }
 
@@ -52,8 +54,6 @@ void main() {
     se = texelFetch(u_values, ivec2(coord + ivec2(1, 1)), 0).r;
 
     uint acc = 0u;
-
-    //constants_block
 
     //rule_block
 

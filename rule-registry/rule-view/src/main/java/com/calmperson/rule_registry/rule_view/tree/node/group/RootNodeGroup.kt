@@ -1,8 +1,8 @@
 package com.calmperson.rule_registry.rule_view.tree.node.group
 
-import androidx.annotation.StringRes
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.resources.R
+import com.calmperson.resources.Text
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
@@ -71,8 +71,7 @@ internal class RootNodeGroup : NodeGroup {
         fun create(
             id: Uuid,
             
-            @StringRes textResId: Int,
-            textArgs: Any? = null
+            text: Text
         ): CreationResult {
             val body = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
@@ -81,11 +80,9 @@ internal class RootNodeGroup : NodeGroup {
                     type = RootBody,
                     level = level.toFloat(),
                     isClickable = true,
-                    textResId = textResId,
-                    textArgs = textArgs,
+                    text = text,
+                    contentDescription = text,
                     isValid = true,
-                    contentDescriptionResId = textResId,
-                    contentDescriptionArgs = textArgs,
                     hasBackgroundColor = true
                 )
             }
@@ -98,8 +95,8 @@ internal class RootNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_action_right,
-                    contentDescriptionResId = R.string.node_add_right_action_node
+                    text = Text.StringResource(R.string.add_node_action_right),
+                    contentDescription = Text.StringResource(R.string.node_add_right_action_node)
                 )
             }
 
@@ -111,8 +108,8 @@ internal class RootNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_condition_right,
-                    contentDescriptionResId = R.string.node_add_right_cond_node
+                    text = Text.StringResource(R.string.add_node_condition_right),
+                    contentDescription= Text.StringResource(R.string.node_add_right_cond_node)
                 )
             }
 
@@ -124,8 +121,8 @@ internal class RootNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_set_right,
-                    contentDescriptionResId = R.string.node_add_right_set_node,
+                    text = Text.StringResource(R.string.add_node_set_right),
+                    contentDescription = Text.StringResource(R.string.node_add_right_set_node),
                     isRightRounded = true
                 )
             }

@@ -54,9 +54,10 @@ class SimulationRuntimeControllerImpl(
             colors = rule.cellStateColorTable.getColors()
         )
 
+        val shader = rule.shader ?: return
         spatialGridManager.submitTask(
             id = simulation.id,
-            fragmentShader = rule.fragmentShader,
+            fragmentShader = shader.raw,
             tileSize = tileSize,
             onEnd = statistics::update
         )
@@ -73,9 +74,10 @@ class SimulationRuntimeControllerImpl(
             colors = rule.cellStateColorTable.getColors()
         )
 
+        val shader = rule.shader ?: return
         val taskId = spatialGridManager.submitRepeatableTask(
             id = simulation.id,
-            fragmentShader = rule.fragmentShader,
+            fragmentShader = shader.raw,
             tileSize = tileSize,
             onEnd = statistics::update
         )

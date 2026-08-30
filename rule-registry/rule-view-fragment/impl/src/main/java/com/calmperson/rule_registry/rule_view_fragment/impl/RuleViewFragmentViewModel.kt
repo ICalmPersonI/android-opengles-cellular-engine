@@ -8,6 +8,7 @@ import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleAssembler
 import com.calmperson.cellular_engine.rule.api.RuleNodeSpec
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.ValidationResult
 import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -149,6 +150,7 @@ class RuleViewFragmentViewModel @Inject constructor(
     fun getNodeType(targetId: Uuid): RuleNodeType = ruleAssembler.getNodeType(targetId)
     fun getNodeExpression(targetId: Uuid): String = ruleAssembler.getNodeExpression(targetId)
     fun getActionNodeOp(targetId: Uuid): ActionOp? = ruleAssembler.getActionNodeOp(targetId)
+    fun getNodeValidationResult(targetId: Uuid): ValidationResult = ruleAssembler.getValidationResult(targetId)
 
     fun applyChanges() {
         val rule = ruleAssembler.assemble()

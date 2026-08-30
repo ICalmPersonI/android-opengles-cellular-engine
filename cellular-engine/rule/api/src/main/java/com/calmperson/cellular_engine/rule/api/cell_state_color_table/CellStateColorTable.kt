@@ -17,7 +17,7 @@ interface CellStateColorTable {
      *
      * @param id color identifier (0-255)
      */
-    fun get(id: UByte): Color
+    fun get(id: Int): Color
     fun getColors(): List<Color>
     fun getAsArgb(): List<Int>
     fun getAsRgba(): List<Int>
@@ -28,6 +28,6 @@ interface CellStateColorTable {
      * @param id color identifier (0-255)
      * @return a new CellStateColorTable instance with the updated color
      */
-    fun set(id: UByte, color: Color): CellStateColorTable
+    fun set(id: Int, color: Color): CellStateColorTable
     fun copy(): CellStateColorTable
 }

@@ -2,6 +2,7 @@ package com.calmperson.cellular_engine.rule.impl.serializer
 
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleSerializer
+import com.calmperson.cellular_engine.rule.impl.RuleCompiler
 import com.calmperson.cellular_engine.rule.impl.RuleImpl
 import com.calmperson.cellular_engine.rule.impl.cell_state_color_table.CellStateColorTableImpl
 import kotlinx.serialization.json.Json
@@ -9,7 +10,9 @@ import java.nio.ByteBuffer
 import kotlin.uuid.ExperimentalUuidApi
 
 @OptIn(ExperimentalUuidApi::class)
-class RuleSerializerImpl : RuleSerializer {
+internal class RuleSerializerImpl(
+    private val ruleCompiler: RuleCompiler
+) : RuleSerializer {
 
     override fun serialize(rule: Rule): String {
         if (rule !is RuleImpl) throw IllegalStateException()
@@ -25,7 +28,7 @@ class RuleSerializerImpl : RuleSerializer {
 
     override fun deserialize(string: String): Rule {
         val entity = Json.decodeFromString<RuleEntity>(string)
-        return RuleImpl(
+        return ruleCompiler.compile(
             id = entity.id,
             name = entity.name,
             tree = entity.tree,

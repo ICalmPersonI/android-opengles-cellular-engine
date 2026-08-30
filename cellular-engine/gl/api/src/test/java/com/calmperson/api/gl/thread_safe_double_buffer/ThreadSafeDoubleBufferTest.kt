@@ -11,11 +11,7 @@ class ThreadSafeDoubleBufferTest {
     private class ThreadSafeDoubleBufferImpl : ThreadSafeDoubleBuffer<List<String>, MutableList<String>>(
         front = mutableListOf(),
         back = mutableListOf()
-    ) {
-        override fun release() {
-
-        }
-    }
+    )
 
     private lateinit var doubleBuffer: ThreadSafeDoubleBuffer<List<String>, MutableList<String>>
 

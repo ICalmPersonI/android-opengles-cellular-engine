@@ -48,7 +48,11 @@ class CellularFieldEngineModule {
     fun provideCellStateColorTableFactory(): CellStateColorTableFactory = CellStateColorTableFactoryImpl
 
     @Provides
-    fun provideRuleAssembler(): RuleAssembler = RuleAssemblerFactory.create()
+    fun provideRuleAssembler(
+        cellStateColorTableFactory: CellStateColorTableFactory
+    ): RuleAssembler = RuleAssemblerFactory.create(
+        cellStateColorTableFactory = cellStateColorTableFactory
+    )
     @Provides
     @Singleton
     fun provideRuleSerializer(): RuleSerializer = RuleSerializerFactory.create()

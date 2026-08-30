@@ -70,23 +70,23 @@ enum class BuiltinCellularAutomatonRules {
                     set(1.lit)
                 } otherwise {
                     set(Self).doIf(greater(1.lit)) {
-                        set("(self + 1u) % stateNumber".exp)
+                        set("(self + 1) % stateNumber".exp)
                     }
                 }
             } buildWith RuleBuilder.RuleConfig(
                 name = "B3/S23",
                 constants = constants,
                 cellStateColorTable = cellStateColorTableFactory.create()
-                    .set(0u, Color.BLACK)
-                    .set(1u, rgba888ToColor(0x800F2F))
-                    .set(2u, rgba888ToColor(0xA4133C))
-                    .set(3u, rgba888ToColor(0xC9184A))
-                    .set(4u, rgba888ToColor(0xFF4D6D))
-                    .set(5u, rgba888ToColor(0xFF758F))
-                    .set(6u, rgba888ToColor(0xFF8FA3))
-                    .set(7u, rgba888ToColor(0xFFB3C1))
-                    .set(8u, rgba888ToColor(0xFFCCD5))
-                    .set(9u, rgba888ToColor(0xFFF0F3))
+                    .set(0, Color.BLACK)
+                    .set(1, rgba888ToColor(0x800F2F))
+                    .set(2, rgba888ToColor(0xA4133C))
+                    .set(3, rgba888ToColor(0xC9184A))
+                    .set(4, rgba888ToColor(0xFF4D6D))
+                    .set(5, rgba888ToColor(0xFF758F))
+                    .set(6, rgba888ToColor(0xFF8FA3))
+                    .set(7, rgba888ToColor(0xFFB3C1))
+                    .set(8, rgba888ToColor(0xFFCCD5))
+                    .set(9, rgba888ToColor(0xFFF0F3))
 
             )
         }
@@ -97,10 +97,10 @@ enum class BuiltinCellularAutomatonRules {
             cellStateColorTableFactory: CellStateColorTableFactory
         ): Rule {
             return (set(CountMooreLsb) + Self.lsb).whenever(isIn(0.lit, 1.lit, 2.lit, 3.lit, 5.lit)) {
-                set("(self << 1u) | 0u".exp)
+                set("(self << 1) | 0".exp)
             } otherwise {
                 (set(CountMooreLsb) + Self.lsb).whenever(isIn(4.lit, 6.lit, 7.lit, 8.lit, 9.lit)) {
-                    set("(self << 1u) | 1u".exp)
+                    set("(self << 1) | 1".exp)
                 } otherwise {
                     set(1.lit)
                 }
@@ -136,22 +136,22 @@ enum class BuiltinCellularAutomatonRules {
                         set(2.lit)
                     }
                 } otherwise {
-                    set("(self + 1u) % stateNumber".exp)
+                    set("(self + 1) % stateNumber".exp)
                 }
             } buildWith RuleBuilder.RuleConfig(
                 name = "Star Wars",
                 constants = constants,
                 cellStateColorTable = cellStateColorTableFactory.create()
-                    .set(0u, Color.BLACK)
-                    .set(1u, rgba888ToColor(0xf94144))
-                    .set(2u, rgba888ToColor(0xf3722c))
-                    .set(3u, rgba888ToColor(0xf8961e))
-                    .set(4u, rgba888ToColor(0xf9844a))
-                    .set(5u, rgba888ToColor(0xf9c74f))
-                    .set(6u, rgba888ToColor(0x90be6d))
-                    .set(7u, rgba888ToColor(0x43aa8b))
-                    .set(8u, rgba888ToColor(0x4d908e))
-                    .set(9u, rgba888ToColor(0x577590))
+                    .set(0, Color.BLACK)
+                    .set(1, rgba888ToColor(0xf94144))
+                    .set(2, rgba888ToColor(0xf3722c))
+                    .set(3, rgba888ToColor(0xf8961e))
+                    .set(4, rgba888ToColor(0xf9844a))
+                    .set(5, rgba888ToColor(0xf9c74f))
+                    .set(6, rgba888ToColor(0x90be6d))
+                    .set(7, rgba888ToColor(0x43aa8b))
+                    .set(8, rgba888ToColor(0x4d908e))
+                    .set(9, rgba888ToColor(0x577590))
             )
         }
     },
@@ -174,7 +174,7 @@ enum class BuiltinCellularAutomatonRules {
                 set(Self).whenever(eq(31.lit)) {
                     set(0.lit)
                 } otherwise {
-                    set(0.lit).doIf("(self > 0u) && (self < 31u)".cond) {
+                    set(0.lit).doIf("(self > 0) && (self < 31)".cond) {
                         (((set(sm()) shr 3.lit) + 5.lit) and 255.lit).doIf(greater(31.lit)) {
                             set(31.lit)
                         }
@@ -183,37 +183,37 @@ enum class BuiltinCellularAutomatonRules {
             } buildWith RuleBuilder.RuleConfig(
                 name = "Hodge",
                 cellStateColorTable = cellStateColorTableFactory.create()
-                    .set(0u, rgba888ToColor(0x36566d))
-                    .set(1u, rgba888ToColor(0x357988))
-                    .set(2u, rgba888ToColor(0xafc5a1))
-                    .set(3u, rgba888ToColor(0xfdcd7b))
-                    .set(4u, rgba888ToColor(0x8f4953))
-                    .set(5u, rgba888ToColor(0x7a825d))
-                    .set(6u, rgba888ToColor(0x3a584a))
-                    .set(7u, rgba888ToColor(0x62808a))
-                    .set(8u, rgba888ToColor(0x203740))
-                    .set(9u, rgba888ToColor(0xaedbda))
-                    .set(10u, rgba888ToColor(0x4f6d7a))
-                    .set(11u, rgba888ToColor(0x5b8e7d))
-                    .set(12u, rgba888ToColor(0xd4a373))
-                    .set(13u, rgba888ToColor(0xc1666b))
-                    .set(14u, rgba888ToColor(0x6d597a))
-                    .set(15u, rgba888ToColor(0x457b9d))
-                    .set(16u, rgba888ToColor(0x2a9d8f))
-                    .set(17u, rgba888ToColor(0xe9c46a))
-                    .set(18u, rgba888ToColor(0xf4a261))
-                    .set(19u, rgba888ToColor(0xe76f51))
-                    .set(20u, rgba888ToColor(0x264653))
-                    .set(21u, rgba888ToColor(0x606c38))
-                    .set(22u, rgba888ToColor(0x283618))
-                    .set(23u, rgba888ToColor(0xbc6c25))
-                    .set(24u, rgba888ToColor(0xdda15e))
-                    .set(25u, rgba888ToColor(0x9b5de5))
-                    .set(26u, rgba888ToColor(0x00b4d8))
-                    .set(27u, rgba888ToColor(0x90be6d))
-                    .set(28u, rgba888ToColor(0xf9c74f))
-                    .set(29u, rgba888ToColor(0xf9844a))
-                    .set(30u, rgba888ToColor(0xf94144))
+                    .set(0, rgba888ToColor(0x36566d))
+                    .set(1, rgba888ToColor(0x357988))
+                    .set(2, rgba888ToColor(0xafc5a1))
+                    .set(3, rgba888ToColor(0xfdcd7b))
+                    .set(4, rgba888ToColor(0x8f4953))
+                    .set(5, rgba888ToColor(0x7a825d))
+                    .set(6, rgba888ToColor(0x3a584a))
+                    .set(7, rgba888ToColor(0x62808a))
+                    .set(8, rgba888ToColor(0x203740))
+                    .set(9, rgba888ToColor(0xaedbda))
+                    .set(10, rgba888ToColor(0x4f6d7a))
+                    .set(11, rgba888ToColor(0x5b8e7d))
+                    .set(12, rgba888ToColor(0xd4a373))
+                    .set(13, rgba888ToColor(0xc1666b))
+                    .set(14, rgba888ToColor(0x6d597a))
+                    .set(15, rgba888ToColor(0x457b9d))
+                    .set(16, rgba888ToColor(0x2a9d8f))
+                    .set(17, rgba888ToColor(0xe9c46a))
+                    .set(18, rgba888ToColor(0xf4a261))
+                    .set(19, rgba888ToColor(0xe76f51))
+                    .set(20, rgba888ToColor(0x264653))
+                    .set(21, rgba888ToColor(0x606c38))
+                    .set(22, rgba888ToColor(0x283618))
+                    .set(23, rgba888ToColor(0xbc6c25))
+                    .set(24, rgba888ToColor(0xdda15e))
+                    .set(25, rgba888ToColor(0x9b5de5))
+                    .set(26, rgba888ToColor(0x00b4d8))
+                    .set(27, rgba888ToColor(0x90be6d))
+                    .set(28, rgba888ToColor(0xf9c74f))
+                    .set(29, rgba888ToColor(0xf9844a))
+                    .set(30, rgba888ToColor(0xf94144))
             )
         }
     },
@@ -327,8 +327,8 @@ enum class BuiltinCellularAutomatonRules {
             } buildWith RuleBuilder.RuleConfig(
                 name = "Day and night",
                 cellStateColorTable = cellStateColorTableFactory.create()
-                    .set(0u, Color.BLACK)
-                    .set(1u, rgba888ToColor(0xfdffb6))
+                    .set(0, Color.BLACK)
+                    .set(1, rgba888ToColor(0xfdffb6))
             )
         }
     },
@@ -382,9 +382,9 @@ enum class BuiltinCellularAutomatonRules {
             } buildWith RuleBuilder.RuleConfig(
                 name = "Brain",
                 cellStateColorTable = cellStateColorTableFactory.create()
-                    .set(0u, rgba888ToColor(0x0a1045))
-                    .set(1u, rgba888ToColor(0xd91770))
-                    .set(2u, rgba888ToColor(0x1ac9b4))
+                    .set(0, rgba888ToColor(0x0a1045))
+                    .set(1, rgba888ToColor(0xd91770))
+                    .set(2, rgba888ToColor(0x1ac9b4))
             )
         }
     },
@@ -393,10 +393,10 @@ enum class BuiltinCellularAutomatonRules {
         override fun RuleBuilderFactory.build(
             cellStateColorTableFactory: CellStateColorTableFactory
         ): Rule {
-            return set("ne + nw + se + sw + ((self >> 1u) & 1u) & 1u".exp).whenever(eq(1.lit)) {
-                set(1.lit) or "((self & 1u) << 1u)".exp
+            return set("ne + nw + se + sw + ((self >> 1) & 1) & 1".exp).whenever(eq(1.lit)) {
+                set(1.lit) or "((self & 1) << 1)".exp
             } otherwise {
-                set(0.lit) or "((self & 1u) << 1u)".exp
+                set(0.lit) or "((self & 1) << 1)".exp
             } buildWith RuleBuilder.RuleConfig(
                 name = "Fractal",
                 cellStateColorTable = cellStateColorTableFactory.create()
@@ -408,7 +408,7 @@ enum class BuiltinCellularAutomatonRules {
         override fun RuleBuilderFactory.build(
             cellStateColorTableFactory: CellStateColorTableFactory
         ): Rule {
-            return (set(Self) shl 1.lit) or "(nw + n + ne + w + self + e + sw + s + se) & 1u".exp buildWith RuleBuilder.RuleConfig(
+            return (set(Self) shl 1.lit) or "(nw + n + ne + w + self + e + sw + s + se) & 1".exp buildWith RuleBuilder.RuleConfig(
                 name = "Fredmem",
                 cellStateColorTable = cellStateColorTableFactory.create()
             )
@@ -420,16 +420,16 @@ enum class BuiltinCellularAutomatonRules {
             cellStateColorTableFactory: CellStateColorTableFactory
         ): Rule {
             return set(Self).and(3.lit).whenever(eq(0.lit)) {
-                set("2u * ((nw & 1u) ^ (sw & 1u)) + (w & 1u)".exp)
+                set("2 * ((nw & 1) ^ (sw & 1)) + (w & 1)".exp)
             } otherwise {
                 set(Self).and(3.lit).whenever(eq(1.lit)) {
-                    set("2u * ((nw & 1u) ^ (ne & 1u)) + (n & 1u)".exp)
+                    set("2 * ((nw & 1) ^ (ne & 1)) + (n & 1)".exp)
                 } otherwise {
                     set(Self).and(3.lit).whenever(eq(2.lit)) {
-                        set("2u * ((ne & 1u) ^ (se & 1u)) + (e & 1u)".exp)
+                        set("2 * ((ne & 1) ^ (se & 1)) + (e & 1)".exp)
                     } otherwise {
                         set(Self).and(3.lit).whenever(eq(3.lit)) {
-                            set("2u * ((se & 1u) ^ (sw & 1u)) + (s & 1u)".exp)
+                            set("2 * ((se & 1) ^ (sw & 1)) + (s & 1)".exp)
                         } otherwise {
                             set(0.lit)
                         }
@@ -453,19 +453,19 @@ enum class BuiltinCellularAutomatonRules {
                 "stateNumber".const to 5.lit
             )
 
-            return set(cm("(self + 1u) % stateNumber".exp)).whenever(greater(0.lit)) {
-                set("(self + 1u) % stateNumber".exp)
+            return set(cm("(self + 1) % stateNumber".exp)).whenever(greater(0.lit)) {
+                set("(self + 1) % stateNumber".exp)
             } otherwise {
                 set(Self)
             } buildWith RuleBuilder.RuleConfig(
                 name = "Cyclic",
                 constants = constants,
                 cellStateColorTable = cellStateColorTableFactory.create()
-                    .set(0u, rgba888ToColor(0x40f99b))
-                    .set(1u, rgba888ToColor(0xd61707d))
-                    .set(2u, rgba888ToColor(0x9d69a3))
-                    .set(3u, rgba888ToColor(0xf5fbef))
-                    .set(4u, rgba888ToColor(0xe85d75))
+                    .set(0, rgba888ToColor(0x40f99b))
+                    .set(1, rgba888ToColor(0xd61707d))
+                    .set(2, rgba888ToColor(0x9d69a3))
+                    .set(3, rgba888ToColor(0xf5fbef))
+                    .set(4, rgba888ToColor(0xe85d75))
             )
         }
     },
@@ -485,41 +485,41 @@ enum class BuiltinCellularAutomatonRules {
                     set(0.lit)
                 }
             } otherwise {
-                set("(self + 1u) % stateNumber".exp)
+                set("(self + 1) % stateNumber".exp)
             } buildWith RuleBuilder.RuleConfig(
                 name = "Greenberg–Hastings",
                 constants = constants,
                 cellStateColorTable = cellStateColorTableFactory.create()
-                    .set(0u, rgba888ToColor(0x0a1045))
-                    .set(1u, rgba888ToColor(0x0c0b4f))
-                    .set(2u, rgba888ToColor(0x170c5a))
-                    .set(3u, rgba888ToColor(0x230e64))
-                    .set(4u, rgba888ToColor(0x320f6e))
-                    .set(5u, rgba888ToColor(0x431079))
-                    .set(6u, rgba888ToColor(0x561183))
-                    .set(7u, rgba888ToColor(0x6b128e))
-                    .set(8u, rgba888ToColor(0x831398))
-                    .set(9u, rgba888ToColor(0x9c13a3))
-                    .set(10u, rgba888ToColor(0xae14a3))
-                    .set(11u, rgba888ToColor(0xb8159a))
-                    .set(12u, rgba888ToColor(0xc3168e))
-                    .set(13u, rgba888ToColor(0xce1680))
-                    .set(14u, rgba888ToColor(0xd91770))
-                    .set(15u, rgba888ToColor(0xd91770))
-                    .set(16u, rgba888ToColor(0xd81794))
-                    .set(17u, rgba888ToColor(0xd717b8))
-                    .set(18u, rgba888ToColor(0xd018d6))
-                    .set(19u, rgba888ToColor(0xab18d4))
-                    .set(20u, rgba888ToColor(0x8718d3))
-                    .set(21u, rgba888ToColor(0x6318d2))
-                    .set(22u, rgba888ToColor(0x3f19d1))
-                    .set(23u, rgba888ToColor(0x1d19d0))
-                    .set(24u, rgba888ToColor(0x1938cf))
-                    .set(25u, rgba888ToColor(0x195ace))
-                    .set(26u, rgba888ToColor(0x197ccc))
-                    .set(27u, rgba888ToColor(0x1a9dcb))
-                    .set(28u, rgba888ToColor(0x1abeca))
-                    .set(29u, rgba888ToColor(0x1ac9b4))
+                    .set(0, rgba888ToColor(0x0a1045))
+                    .set(1, rgba888ToColor(0x0c0b4f))
+                    .set(2, rgba888ToColor(0x170c5a))
+                    .set(3, rgba888ToColor(0x230e64))
+                    .set(4, rgba888ToColor(0x320f6e))
+                    .set(5, rgba888ToColor(0x431079))
+                    .set(6, rgba888ToColor(0x561183))
+                    .set(7, rgba888ToColor(0x6b128e))
+                    .set(8, rgba888ToColor(0x831398))
+                    .set(9, rgba888ToColor(0x9c13a3))
+                    .set(10, rgba888ToColor(0xae14a3))
+                    .set(11, rgba888ToColor(0xb8159a))
+                    .set(12, rgba888ToColor(0xc3168e))
+                    .set(13, rgba888ToColor(0xce1680))
+                    .set(14, rgba888ToColor(0xd91770))
+                    .set(15, rgba888ToColor(0xd91770))
+                    .set(16, rgba888ToColor(0xd81794))
+                    .set(17, rgba888ToColor(0xd717b8))
+                    .set(18, rgba888ToColor(0xd018d6))
+                    .set(19, rgba888ToColor(0xab18d4))
+                    .set(20, rgba888ToColor(0x8718d3))
+                    .set(21, rgba888ToColor(0x6318d2))
+                    .set(22, rgba888ToColor(0x3f19d1))
+                    .set(23, rgba888ToColor(0x1d19d0))
+                    .set(24, rgba888ToColor(0x1938cf))
+                    .set(25, rgba888ToColor(0x195ace))
+                    .set(26, rgba888ToColor(0x197ccc))
+                    .set(27, rgba888ToColor(0x1a9dcb))
+                    .set(28, rgba888ToColor(0x1abeca))
+                    .set(29, rgba888ToColor(0x1ac9b4))
             )
         }
     },
@@ -529,7 +529,7 @@ enum class BuiltinCellularAutomatonRules {
             cellStateColorTableFactory: CellStateColorTableFactory
         ): Rule {
             return set(
-                "16u * (w & 1u) + 8u * (e & 1u) + 4u * (n & 1u) + 2u * (s & 1u) + (self & 1u)".exp
+                "16 * (w & 1) + 8 * (e & 1) + 4 * (n & 1) + 2 * (s & 1) + (self & 1)".exp
             ).whenever(isIn(
                 1.lit, 2.lit, 3.lit, 11.lit, 21.lit, 25.lit, 29.lit, 30.lit, 31.lit
             )) {
@@ -569,7 +569,7 @@ enum class BuiltinCellularAutomatonRules {
                         set(2.lit)
                     }
                 } otherwise {
-                    set(Self.lsb).whenever("(acc == 0u) && (0u < self) && (self < (2u * N))".cond) {
+                    set(Self.lsb).whenever("(acc == 0) && (0 < self) && (self < (2 * N))".cond) {
                         set(Self) + 2.lit
                     } otherwise {
                         set(0.lit)

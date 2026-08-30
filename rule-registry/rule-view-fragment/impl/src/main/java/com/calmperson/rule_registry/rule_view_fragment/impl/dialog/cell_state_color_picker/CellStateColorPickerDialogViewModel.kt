@@ -58,7 +58,7 @@ class CellStateColorPickerDialogViewModel @Inject constructor(
     fun updateCellStateTableAt(id: Int, color: Color) {
         if (id !in 0..STATES_NUMBER) return
 
-        _cellStateTable.value = _cellStateTable.value.set(id.toUByte(), color)
+        _cellStateTable.value = _cellStateTable.value.set(id, color)
     }
 
     fun updateCellStateTable(startColor: Color, endColor: Color) {

@@ -15,14 +15,12 @@ internal class RuleTreeEndNode(
 
     level = 0f,
 
-    textResId = NO_RES,
-    textArgs = null,
+    text = null,
     textWidth = 0f,
 
-    contentDescriptionResId = NO_RES,
-    contentDescriptionArgs = null,
+    contentDescription = null,
 
-    drawableResId = NO_RES,
+    drawableResId = null,
 
     hasBackgroundColor = false,
 

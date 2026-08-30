@@ -1,8 +1,8 @@
 package com.calmperson.rule_registry.rule_view.tree.node.group
 
-import androidx.annotation.StringRes
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.resources.R
+import com.calmperson.resources.Text
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleTreeNodeFactory
@@ -122,11 +122,8 @@ internal class ActionNodeGroup : NodeGroup {
             id: Uuid,
             isValid: Boolean,
 
-            @StringRes textResId: Int,
-            textArgs: Any? = null,
-
-            @StringRes errorResId: Int,
-            errorArgs: Any? = null
+            text: Text,
+            error: Text
         ): CreationResult {
 
             val marginStart = RuleTreeNodeFactory { level, index ->
@@ -150,8 +147,8 @@ internal class ActionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_set_left,
-                    contentDescriptionResId = R.string.node_add_left_set_node,
+                    text = Text.StringResource(R.string.add_node_set_left),
+                    contentDescription = Text.StringResource(R.string.node_add_left_set_node),
                     isLeftRounded = true
                 )
             }
@@ -163,8 +160,8 @@ internal class ActionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_condition_left,
-                    contentDescriptionResId = R.string.node_add_left_cond_node
+                    text = Text.StringResource(R.string.add_node_condition_left),
+                    contentDescription = Text.StringResource(R.string.node_add_left_cond_node)
                 )
             }
             val addLeftActionNode = RuleTreeNodeFactory { level, index ->
@@ -175,8 +172,8 @@ internal class ActionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_action_left,
-                    contentDescriptionResId = R.string.node_add_left_action_node
+                    text = Text.StringResource(R.string.add_node_action_left),
+                    contentDescription = Text.StringResource(R.string.node_add_left_action_node)
                 )
             }
 
@@ -189,7 +186,7 @@ internal class ActionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    contentDescriptionResId = R.string.node_replace,
+                    contentDescription = Text.StringResource(R.string.node_replace),
                     drawableResId = R.drawable.pencil,
                 )
             }
@@ -202,7 +199,7 @@ internal class ActionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    contentDescriptionResId = R.string.node_delete,
+                    contentDescription = Text.StringResource(R.string.node_delete),
                     drawableResId = R.drawable.trash,
                 )
             }
@@ -214,11 +211,9 @@ internal class ActionNodeGroup : NodeGroup {
                     index = index,
                     type = ActionBody,
                     level = level.toFloat(),
-                    textResId = textResId,
-                    textArgs = textArgs,
+                    text = text,
+                    contentDescription = text,
                     isValid = isValid,
-                    contentDescriptionResId = textResId,
-                    contentDescriptionArgs = textArgs,
                     invalidHighlightProgress = if (isValid) 0f else 1f
                 )
             }
@@ -231,8 +226,8 @@ internal class ActionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_action_right,
-                    contentDescriptionResId = R.string.node_add_right_action_node
+                    text = Text.StringResource(R.string.add_node_action_right),
+                    contentDescription = Text.StringResource(R.string.node_add_right_action_node)
                 )
             }
 
@@ -244,8 +239,8 @@ internal class ActionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_condition_right,
-                    contentDescriptionResId = R.string.node_add_right_cond_node
+                    text = Text.StringResource(R.string.add_node_condition_right),
+                    contentDescription = Text.StringResource(R.string.node_add_right_cond_node)
                 )
             }
 
@@ -257,8 +252,8 @@ internal class ActionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_set_right,
-                    contentDescriptionResId = R.string.node_add_right_set_node,
+                    text = Text.StringResource(R.string.add_node_set_right),
+                    contentDescription = Text.StringResource(R.string.node_add_right_set_node),
                     isRightRounded = true
                 )
             }
@@ -284,7 +279,7 @@ internal class ActionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = !isValid,
                     scaleWidth = if (isValid) 0f else 1f,
-                    contentDescriptionResId = R.string.show_error_message,
+                    contentDescription = Text.StringResource(R.string.show_error_message),
                     drawableResId = R.drawable.alert
                 )
             }
@@ -295,8 +290,7 @@ internal class ActionNodeGroup : NodeGroup {
                     index = index,
                     type = ErrorMessage,
                     level = level.toFloat(),
-                    textResId = errorResId,
-                    textArgs = errorArgs,
+                    text = error,
                     isClickable = false,
                     isVisible = false,
                     scaleWidth = 0f,

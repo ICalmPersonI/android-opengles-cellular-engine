@@ -1,4 +1,5 @@
 [versions]
+antlr4Runtime = "4.13.2"
 datastorePreferences = "1.2.1"
 flexbox = "3.0.0"
 kotlin = "2.1.21"
@@ -33,6 +34,8 @@ androidx-datastore-preferences = { module = "androidx.datastore:datastore-prefer
 androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomRuntime" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomRuntime" }
+antlr4 = { module = "org.antlr:antlr4", version.ref = "antlr4Runtime" }
+antlr4-runtime = { module = "org.antlr:antlr4-runtime", version.ref = "antlr4Runtime" }
 fastutil = { module = "it.unimi.dsi:fastutil", version.ref = "fastutil" }
 flexbox = { module = "com.google.android.flexbox:flexbox", version.ref = "flexbox" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "dagger" }

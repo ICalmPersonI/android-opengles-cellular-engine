@@ -87,15 +87,23 @@ internal class CellStateColorTableImpl : CellStateColorTable {
         return rawColorsArr.toList()
     }
 
-    override fun get(id: UByte): Color = table[id.toInt()]
+    override fun get(id: Int): Color {
+        if (id !in 0 until STATES_NUMBER) {
+            throw IndexOutOfBoundsException("Invalid color ID: $id. Expected value between 0 and ${STATES_NUMBER - 1}.")
+        }
+        return table[id]
+    }
 
     override fun getColors(): List<Color> {
         return table.toList()
     }
 
-    override fun set(id: UByte, color: Color): CellStateColorTable {
+    override fun set(id: Int, color: Color): CellStateColorTable {
+        if (id !in 0 until STATES_NUMBER) {
+            throw IndexOutOfBoundsException("Invalid color ID: $id. Expected value between 0 and ${STATES_NUMBER - 1}.")
+        }
         return CellStateColorTableImpl(getAsArgb(), true).apply {
-            this.table[id.toInt()] = color
+            this.table[id] = color
         }
     }
 

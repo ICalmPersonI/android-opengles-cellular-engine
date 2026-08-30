@@ -1,8 +1,8 @@
 package com.calmperson.rule_registry.rule_view.tree.node.group
 
-import androidx.annotation.StringRes
 import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.resources.R
+import com.calmperson.resources.Text
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
@@ -160,11 +160,8 @@ internal class ConditionNodeGroup : NodeGroup {
             id: Uuid,
             isValid: Boolean,
 
-            @StringRes conditionResId: Int,
-            conditionArgs: Any? = null,
-
-            @StringRes errorResId: Int,
-            errorArgs: Any? = null
+            condition: Text,
+            error: Text,
         ): CreationResult {
 
             val addLeftButtonMarginStart = RuleTreeNodeFactory { level, index ->
@@ -176,8 +173,6 @@ internal class ConditionNodeGroup : NodeGroup {
                     isClickable = false,
                     isVisible = false,
                     scaleWidth = 0f,
-                    textArgs = null,
-                    contentDescriptionArgs = null,
                     hasBackgroundColor = false
                 )
             }
@@ -190,8 +185,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_set_left,
-                    contentDescriptionResId = R.string.node_add_left_set_node,
+                    text = Text.StringResource(R.string.add_node_set_left),
+                    contentDescription = Text.StringResource(R.string.node_add_left_set_node),
                     isLeftRounded = true
                 )
             }
@@ -203,8 +198,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_condition_left,
-                    contentDescriptionResId = R.string.node_add_left_cond_node
+                    text = Text.StringResource(R.string.add_node_condition_left),
+                    contentDescription = Text.StringResource(R.string.node_add_left_cond_node)
                 )
             }
             val addLeftActionNode = RuleTreeNodeFactory { level, index ->
@@ -215,8 +210,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_action_left,
-                    contentDescriptionResId = R.string.node_add_left_action_node
+                    text = Text.StringResource(R.string.add_node_action_left),
+                    contentDescription = Text.StringResource(R.string.node_add_left_action_node)
                 )
             }
 
@@ -230,7 +225,7 @@ internal class ConditionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    contentDescriptionResId = R.string.node_replace,
+                    contentDescription = Text.StringResource(R.string.node_replace),
                     drawableResId = R.drawable.pencil,
                     hasBackgroundColor = true
                 )
@@ -244,7 +239,7 @@ internal class ConditionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    contentDescriptionResId = R.string.node_delete,
+                    contentDescription = Text.StringResource(R.string.node_delete),
                     drawableResId = R.drawable.trash,
                     hasBackgroundColor = true
                 )
@@ -258,7 +253,7 @@ internal class ConditionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    contentDescriptionResId = R.string.node_swap_branches,
+                    contentDescription = Text.StringResource(R.string.node_swap_branches),
                     drawableResId = R.drawable.swap_vertical,
                     hasBackgroundColor = true
                 )
@@ -275,8 +270,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     type = ConditionPrefix,
                     level = level.toFloat(),
                     isClickable = false,
-                    textResId = R.string.begin_condition_node,
-                    contentDescriptionResId = R.string.begin_condition_node,
+                    text = Text.StringResource(R.string.begin_condition_node),
+                    contentDescription = Text.StringResource(R.string.begin_condition_node),
                     hasBackgroundColor = false
                 )
             }
@@ -292,8 +287,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     type = ConditionThenBranchRoot,
                     level = level.toFloat(),
                     isClickable = false,
-                    textResId = R.string.then_branch,
-                    contentDescriptionResId = R.string.then_branch,
+                    text = Text.StringResource(R.string.then_branch),
+                    contentDescription = Text.StringResource(R.string.then_branch),
                     hasBackgroundColor = false
                 )
             }
@@ -307,8 +302,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_action_right,
-                    contentDescriptionResId = R.string.node_add_right_action_node
+                    text = Text.StringResource(R.string.add_node_action_right),
+                    contentDescription = Text.StringResource(R.string.node_add_right_action_node),
                 )
             }
 
@@ -320,8 +315,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_condition_right,
-                    contentDescriptionResId = R.string.node_add_right_cond_node
+                    text = Text.StringResource(R.string.add_node_condition_right),
+                    contentDescription = Text.StringResource(R.string.node_add_right_cond_node)
                 )
             }
 
@@ -333,8 +328,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_set_right,
-                    contentDescriptionResId = R.string.node_add_right_set_node,
+                    text = Text.StringResource(R.string.add_node_set_right),
+                    contentDescription = Text.StringResource(R.string.node_add_right_set_node),
                     isRightRounded = true
                 )
             }
@@ -363,8 +358,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     type = ConditionElseBranchRoot,
                     level = level.toFloat(),
                     isClickable = false,
-                    textResId = R.string.else_branch,
-                    contentDescriptionResId = R.string.else_branch,
+                    text = Text.StringResource(R.string.else_branch),
+                    contentDescription = Text.StringResource(R.string.else_branch),
                     hasBackgroundColor = false
                 )
             }
@@ -377,8 +372,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_action_right,
-                    contentDescriptionResId = R.string.node_add_right_action_node
+                    text = Text.StringResource(R.string.add_node_action_right),
+                    contentDescription = Text.StringResource(R.string.node_add_right_action_node)
                 )
             }
 
@@ -390,8 +385,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_condition_right,
-                    contentDescriptionResId = R.string.node_add_right_cond_node
+                    text = Text.StringResource(R.string.add_node_condition_right),
+                    contentDescription = Text.StringResource(R.string.node_add_right_cond_node)
                 )
             }
 
@@ -403,8 +398,8 @@ internal class ConditionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    textResId = R.string.add_node_set_right,
-                    contentDescriptionResId = R.string.node_add_right_set_node,
+                    text = Text.StringResource(R.string.add_node_set_right),
+                    contentDescription = Text.StringResource(R.string.node_add_right_set_node),
                     isRightRounded = true
                 )
             }
@@ -430,11 +425,9 @@ internal class ConditionNodeGroup : NodeGroup {
                     index = index,
                     type = ConditionBody,
                     level = level.toFloat(),
-                    textResId = conditionResId,
-                    textArgs = conditionArgs,
+                    text = condition,
                     isValid = isValid,
-                    contentDescriptionResId = conditionResId,
-                    contentDescriptionArgs = conditionArgs,
+                    contentDescription = condition,
                     invalidHighlightProgress = if (isValid) 0f else 1f,
 
                     prefixNodeIndex = prefixIndex,
@@ -451,7 +444,7 @@ internal class ConditionNodeGroup : NodeGroup {
                     level = level.toFloat(),
                     isVisible = !isValid,
                     scaleWidth = if (isValid) 0f else 1f,
-                    contentDescriptionResId = R.string.show_error_message,
+                    contentDescription = Text.StringResource(R.string.show_error_message),
                     drawableResId = R.drawable.alert
                 )
             }
@@ -462,8 +455,7 @@ internal class ConditionNodeGroup : NodeGroup {
                     index = index,
                     type = ErrorMessage,
                     level = level.toFloat(),
-                    textResId = errorResId,
-                    textArgs = errorArgs,
+                    text = error,
                     isClickable = false,
                     isVisible = false,
                     scaleWidth = 0f,

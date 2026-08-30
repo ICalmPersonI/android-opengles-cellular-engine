@@ -26,6 +26,7 @@ interface RuleAssembler {
     fun getNodeType(targetId: Uuid): RuleNodeType
     fun getNodeExpression(targetId: Uuid): String
     fun getActionNodeOp(targetId: Uuid): ActionOp?
+    fun getValidationResult(targetId: Uuid): ValidationResult
     fun putConstant(name: String, value: UByte)
     fun removeConstant(name: String)
     fun assemble(): Rule

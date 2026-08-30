@@ -36,7 +36,6 @@ import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeColorMask
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeUtils
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 import com.calmperson.rule_registry.rule_view.tree.node.group.NodeGroup
 import com.calmperson.rule_registry.rule_view.tree.parser.RuleParser.parse
@@ -643,14 +642,7 @@ class RuleView @JvmOverloads constructor(
             nodeInfo.setBoundsInScreen(screenBounds)
             nodeInfo.setBoundsInWindow(windowBounds)
 
-            nodeInfo.contentDescription = if (node.contentDescriptionResId != NO_RES) {
-                contentDescriptionCache.getString(
-                    node.index,
-                    node.contentDescriptionResId,
-                    node.contentDescriptionArgs
-                )
-            } else ""
-
+            nodeInfo.contentDescription = node.text?.asString(context) ?: ""
         }
 
         /**

@@ -2,155 +2,100 @@ package com.calmperson.cellular_engine.rule.impl
 
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleNodeView
-import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.RuleShader
 import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTable
-import com.calmperson.cellular_engine.rule.impl.RuleNodeValidator.validateNode
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Companion.copyNode
-import com.calmperson.cellular_engine.rule.impl.RuleNodeValidator.isValid
+import com.calmperson.cellular_engine.rule.impl.rule_shader.RuleShaderImpl
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 internal class RuleImpl : Rule {
 
-    companion object {
-        private val FRAGMENT_SHADER_TEMPLATE = run {
-            val path = "/rule_fragment.glsl"
-            val resource = object {}.javaClass.getResource(path)
-                ?: throw IllegalArgumentException("Resource not found: $path")
-            resource.readText()
-        }
-
-        private const val FRAGMENT_SHADER_TEMPLATE_CONSTANTS_KEY = "//constants_block"
-        private const val FRAGMENT_SHADER_TEMPLATE_BODY_KEY = "//rule_block"
-    }
-
     @OptIn(ExperimentalUuidApi::class)
     override val id: Uuid
     override val name: String
     override val isValid: Boolean
-    override val fragmentShader: String
     override val view: RuleNodeView?
     override val nodeCount: Int
     override val cellStateColorTable: CellStateColorTable
+    override val shader: RuleShader?
 
     val tree: RuleNode?
 
     override val constants: Map<String, UByte>
 
     @OptIn(ExperimentalUuidApi::class)
-    constructor(id: Uuid, name: String, tree: RuleNode?, constants: Map<String, UByte>, cellStateColorTable: CellStateColorTable) {
+    constructor(
+        id: Uuid, name: String, isValid: Boolean,
+        view: RuleNodeView?, tree: RuleNode?,
+        constants: Map<String, UByte>,
+        cellStateColorTable: CellStateColorTable,
+        shader: RuleShader?
+    ) {
         this.id = id
         this.name = name
-
-        val constantsBody = constants.assembleConstants()
-        val shaderWithConstants = FRAGMENT_SHADER_TEMPLATE.replace(
-            FRAGMENT_SHADER_TEMPLATE_CONSTANTS_KEY, constantsBody
-        )
-        val shaderBody = tree.assembleShaderBody()
-        this.fragmentShader = shaderWithConstants.replace(
-            FRAGMENT_SHADER_TEMPLATE_BODY_KEY, shaderBody
-        )
-
         this.tree = tree
-
-        this.view = this.tree.toView(null)
-
-        this.isValid = this.view.isRuleValid()
-
+        this.view = view
+        this.isValid = isValid
         this.nodeCount = countNodes(tree)
-
         this.constants = constants
-
         this.cellStateColorTable = cellStateColorTable
+        this.shader = shader
     }
 
     @OptIn(ExperimentalUuidApi::class)
     override fun copy(name: String?): Rule {
+        val newIds = HashMap<Uuid, Uuid>()
+
+        fun RuleNode?.generateNewIds() {
+            if (this == null) return
+
+            newIds[this.id] = Uuid.random()
+
+            this.left.generateNewIds()
+            this.right.generateNewIds()
+        }
+
+        tree.generateNewIds()
+
         fun RuleNode?.copyTree(): RuleNode? {
             if (this == null) return null
 
-            val newId = Uuid.random()
+            val newId = newIds.getValue(this.id)
             val node = this.copyNode(id = newId)
 
-            node?.left = this.left.copyTree()
-            node?.right = this.right.copyTree()
+            node.left = this.left.copyTree()
+            node.right = this.right.copyTree()
 
             return node
+        }
+
+        fun RuleNodeView?.copyView(): RuleNodeView? {
+            if (this == null) return null
+
+            val newId = newIds.getValue(this.id)
+            return this.copy(
+                id = newId,
+                left = this.left.copyView(),
+                right = this.right.copyView()
+            )
         }
 
         return RuleImpl(
             id = Uuid.random(),
             name = name ?: this.name,
+            isValid = isValid,
             tree = tree.copyTree(),
+            view = view.copyView(),
             constants = constants.toMap(),
-            cellStateColorTable = cellStateColorTable.copy()
+            cellStateColorTable = cellStateColorTable.copy(),
+            shader = shader?.let { RuleShaderImpl(it.raw) }
         )
-    }
-
-    private fun RuleNode?.assembleShaderBody(): String = when (this) {
-        is RuleNode.Condition -> {
-            val thenBranch: String = thenBranch?.assembleShaderBody() ?: ""
-            val elseBranch: String = elseBranch?.assembleShaderBody() ?: ""
-            String.format(template, thenBranch, elseBranch)
-        }
-        is RuleNode.Action -> template + next.assembleShaderBody()
-        is RuleNode.Initialization -> template + next.assembleShaderBody()
-        else -> ""
-    }
-
-    private fun Map<String, UByte>.assembleConstants(): String {
-        val sb = StringBuilder()
-        for ((name, value) in this) {
-            sb.append("uint $name = ${value}u;\n")
-        }
-        return sb.toString()
     }
 
     private fun countNodes(node: RuleNode?): Int {
         if (node == null) return 0
         return 1 + countNodes(node.left) + countNodes(node.right)
-    }
-
-    @OptIn(ExperimentalUuidApi::class)
-    private fun RuleNode?.toView(parent: RuleNode?): RuleNodeView? {
-        if (this == null) return null
-
-        val currentType = when (this) {
-            is RuleNode.Initialization -> RuleNodeType.Set
-            is RuleNode.Action -> RuleNodeType.Action
-            is RuleNode.Condition -> RuleNodeType.Condition
-        }
-
-        val parentType = when (parent) {
-            is RuleNode.Initialization -> RuleNodeType.Set
-            is RuleNode.Action -> RuleNodeType.Action
-            is RuleNode.Condition -> RuleNodeType.Condition
-            else -> null
-        }
-
-        return RuleNodeView(
-            id = id,
-            type = currentType,
-            version = version,
-            expression = expression,
-            op = when (this) {
-                is RuleNode.Action -> op
-                else -> null
-            },
-            validation = validateNode(currentType, parentType),
-            left = left.toView(this),
-            right = right.toView(this)
-        )
-    }
-
-    private fun RuleNodeView?.isRuleValid(): Boolean {
-        if (this == null) return true
-        if (!isValid(validation)) return false
-
-        val left = left.isRuleValid()
-        if (!left) return false
-
-        return right.isRuleValid()
     }
 
 }

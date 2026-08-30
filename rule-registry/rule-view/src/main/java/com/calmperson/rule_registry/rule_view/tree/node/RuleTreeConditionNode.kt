@@ -1,7 +1,7 @@
 package com.calmperson.rule_registry.rule_view.tree.node
 
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
+import com.calmperson.resources.Text
 import com.calmperson.rule_registry.rule_view.tree.node.group.LazyRef
 import it.unimi.dsi.fastutil.objects.ObjectList
 import kotlin.uuid.ExperimentalUuidApi
@@ -14,11 +14,9 @@ internal class RuleTreeConditionNode(
     type: RuleTreeNodeType,
     level: Float,
 
-    @set:StringRes textResId: Int = NO_RES,
-    textArgs: Any? = null,
-    @set:StringRes contentDescriptionResId: Int = NO_RES,
-    contentDescriptionArgs: Any? = null,
-    @set:DrawableRes drawableResId: Int = NO_RES,
+    text: Text? = null,
+    contentDescription: Text? = null,
+    @set:DrawableRes drawableResId: Int? = null,
 
     hasBackgroundColor: Boolean = true,
     isLeftRounded: Boolean = false,
@@ -53,10 +51,8 @@ internal class RuleTreeConditionNode(
     type = type,
     level = level,
 
-    textResId = textResId,
-    textArgs = textArgs,
-    contentDescriptionResId = contentDescriptionResId,
-    contentDescriptionArgs = contentDescriptionArgs,
+    text = text,
+    contentDescription = contentDescription,
     drawableResId = drawableResId,
 
     hasBackgroundColor = hasBackgroundColor,
@@ -170,10 +166,8 @@ internal class RuleTreeConditionNode(
         type = type,
         level = level,
 
-        textResId = textResId,
-        textArgs = textArgs,
-        contentDescriptionResId = contentDescriptionResId,
-        contentDescriptionArgs = contentDescriptionArgs,
+        text = text,
+        contentDescription = contentDescription,
         drawableResId = drawableResId,
 
         hasBackgroundColor = hasBackgroundColor,

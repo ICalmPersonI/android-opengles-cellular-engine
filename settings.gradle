@@ -29,6 +29,7 @@ rootProject.name = "CellularAutomaton"
 
 include ':app'
 include ':typography'
+include ':cell-state-picker'
 
 
 include ':cellular-field:cellular-field-fragment'
@@ -130,4 +131,3 @@ project(':cellular-engine:gl:session:impl').projectDir = new File('cellular-engi
 
 project(':cellular-engine:uint8-buffer:api').projectDir = new File('cellular-engine/uint8-buffer/api')
 project(':cellular-engine:uint8-buffer:impl').projectDir = new File('cellular-engine/uint8-buffer/impl')
-include ':cell-state-picker'

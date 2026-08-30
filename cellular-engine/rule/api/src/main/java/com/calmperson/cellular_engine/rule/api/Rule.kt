@@ -12,8 +12,8 @@ interface Rule {
     val nodeCount: Int
     val constants: Map<String, UByte>
     val view: RuleNodeView?
-    val fragmentShader: String
     val cellStateColorTable: CellStateColorTable
+    val shader: RuleShader?
 
     fun copy(name: String?): Rule
 }

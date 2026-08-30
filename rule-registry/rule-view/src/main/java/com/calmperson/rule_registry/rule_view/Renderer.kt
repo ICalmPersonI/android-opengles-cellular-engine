@@ -14,7 +14,6 @@ import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeColorMask
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeLayout.layoutTree
 import com.calmperson.rule_registry.rule_view.tree.RuleTreeLayout.traceTree
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType
 import it.unimi.dsi.fastutil.floats.FloatArrayList
 
@@ -92,16 +91,12 @@ internal class Renderer(
             when (node.type) {
 
                 is RuleTreeNodeType.TextNode -> {
-                    if (node.textResId == NO_RES) continue
+                    if (node.text == null) continue
 
                     textPaint.color = onBackgroundColor
                     textPaint.alpha = node.getAlphaAsInt()
 
-                    val text = stringCache.getString(
-                        node.index,
-                        node.textResId,
-                        node.textArgs
-                    )
+                    val text = stringCache.getString(node.index, node.text)
 
                     val x = node.centerX - node.textWidth / 2f
                     val y = node.centerY - (fontMetrics.ascent + fontMetrics.descent) / 2f
@@ -112,12 +107,9 @@ internal class Renderer(
                 }
 
                 is RuleTreeNodeType.IconNode -> {
-                    if (node.drawableResId == NO_RES) continue
+                    if (node.drawableResId == null) continue
 
-                    val drawable = drawableCache.get(
-                        node.index,
-                        node.drawableResId
-                    )
+                    val drawable = drawableCache.get(node.index, node.drawableResId)
 
                     val padding = node.padding.toInt()
                     drawable.setBounds(

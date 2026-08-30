@@ -64,6 +64,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/spacing_internal"
+            app:errorEnabled="true"
             app:errorTextAppearance="@style/Widget.App.ErrorTextAppearance"
             app:layout_constraintBottom_toBottomOf="@id/action_node_operation_selector"
             app:layout_constraintEnd_toStartOf="@id/confirm_button"
@@ -102,5 +103,14 @@
             app:layout_constraintTop_toTopOf="@id/expression_input_layout" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/validation_result"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/text_label_medium"
+        android:fontFamily="@font/jost_regular"
+        android:visibility="gone"
+        android:textColor="?attr/colorError" />
 
 </LinearLayout>

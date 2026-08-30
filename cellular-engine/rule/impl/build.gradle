@@ -1,5 +1,10 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 plugins {
     id 'java-library'
+    id 'antlr'
+
     alias(libs.plugins.jetbrains.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
 }
@@ -9,7 +14,7 @@ java {
 }
 kotlin {
     compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+        jvmTarget = JvmTarget.JVM_11
     }
 }
 
@@ -17,5 +22,26 @@ dependencies {
     implementation project(":cellular-engine:rule:api")
     implementation project(":cellular-engine:gl:api")
 
+    implementation libs.antlr4.runtime
     implementation libs.kotlinx.serialization.json
+
+    antlr libs.antlr4
+}
+
+generateGrammarSource {
+    arguments += ["-visitor", "-long-messages"]
+    arguments += ["-package", "com.calmperson.cellular_engine.rule.impl.parser"]
+}
+
+tasks.withType(KotlinCompile).configureEach {
+    dependsOn tasks.named("generateGrammarSource")
+}
+
+sourceSets {
+    main {
+        kotlin {
+            srcDirs += "build/generated-src/antlr/main"
+            srcDirs += "src/main/antlr"
+        }
+    }
 }

@@ -1,7 +1,7 @@
 package com.calmperson.rule_registry.rule_view.cache
 
 import android.content.Context
-import androidx.annotation.StringRes
+import com.calmperson.resources.Text
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 
@@ -9,7 +9,7 @@ internal class StringResCache(private val context: Context) {
 
     private val cache = ObjectArrayList<Int2ObjectOpenHashMap<String>>()
 
-    fun getString(id: Int, @StringRes resId: Int, vararg formatArgs: Any?): String {
+    fun getString(id: Int, text: Text): String {
         if (id >= cache.size || cache[id] == null) {
             cache.size(id + 1)
             cache.add(id, Int2ObjectOpenHashMap(5))
@@ -17,21 +17,12 @@ internal class StringResCache(private val context: Context) {
 
         val instanceCache = cache[id]
 
-        val hash = hashCode(resId, formatArgs)
+        val hash = text.hashCode()
         if (!instanceCache.containsKey(hash)) {
-            instanceCache.put(hash, loadString(resId, *formatArgs))
+            instanceCache.put(hash, text.asString(context))
         }
 
         return instanceCache.get(hash)
     }
-
-    private fun hashCode(resId: Int, args: Array<out Any?>): Int {
-        return 31 * resId + args.contentHashCode()
-    }
-
-    private fun loadString(@StringRes resId: Int, vararg formatArgs: Any?): String {
-        return context.resources.getString(resId, *formatArgs)
-    }
-
 
 }

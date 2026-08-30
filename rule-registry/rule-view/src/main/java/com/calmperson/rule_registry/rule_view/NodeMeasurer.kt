@@ -3,7 +3,6 @@ package com.calmperson.rule_registry.rule_view
 import android.text.TextPaint
 import com.calmperson.rule_registry.rule_view.cache.StringResCache
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
-import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode.Companion.NO_RES
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNodeType.*
 
 internal class NodeMeasurer(val textPaint: TextPaint, val stringCache: StringResCache) {
@@ -18,12 +17,7 @@ internal class NodeMeasurer(val textPaint: TextPaint, val stringCache: StringRes
 
             node.width = when (node.type) {
                 is TextNode -> {
-                    if (node.textResId == NO_RES) throw IllegalStateException()
-                    val text = stringCache.getString(
-                        node.index,
-                        node.textResId,
-                        node.textArgs
-                    )
+                    val text = stringCache.getString(node.index, node.text ?: throw IllegalStateException())
 
                     val textWidth = textPaint.measureText(text)
 

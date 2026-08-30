@@ -1,7 +1,7 @@
 package com.calmperson.rule_registry.rule_view.tree.node
 
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
+import com.calmperson.resources.Text
 import kotlin.Float
 import kotlin.math.exp
 import kotlin.uuid.ExperimentalUuidApi
@@ -17,11 +17,9 @@ internal open class RuleTreeNode(
     val type: RuleTreeNodeType,
     val level: Float,
 
-    @get:StringRes val textResId: Int = NO_RES,
-    val textArgs: Any? = null,
-    @get:StringRes val contentDescriptionResId: Int = NO_RES,
-    val contentDescriptionArgs: Any? = null,
-    @get:DrawableRes val drawableResId: Int = NO_RES,
+    val text: Text? = null,
+    val contentDescription: Text? = null,
+    @get:DrawableRes val drawableResId: Int? = null,
 
     val hasBackgroundColor: Boolean = true,
     val isLeftRounded: Boolean = false,
@@ -47,11 +45,6 @@ internal open class RuleTreeNode(
     var localPressedY: Float = 0f,
     var rippleProgress: Float = 0f,
 ) {
-
-    companion object {
-        const val NO_RES = -1
-
-    }
 
     data class Bounds(var left: Float, var top: Float, var right: Float, var bottom: Float) {
         val width: Float
@@ -134,10 +127,8 @@ internal open class RuleTreeNode(
         type = type,
         level = level,
 
-        textResId = textResId,
-        textArgs = textArgs,
-        contentDescriptionResId = contentDescriptionResId,
-        contentDescriptionArgs = contentDescriptionArgs,
+        text = text,
+        contentDescription = contentDescription,
         drawableResId = drawableResId,
 
         hasBackgroundColor = hasBackgroundColor,

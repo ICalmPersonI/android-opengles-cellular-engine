@@ -156,7 +156,7 @@
     <string name="else_branch_was_pruned">The \'else\' branch was pruned.</string>
     <string name="node_limit_was_reached">Node limit reached</string>
 
-    <string name="error_expected_nodes">Error: expected nodes like %1$s</string>
+    <string name="error">Error: %1$s</string>
 
     <string name="rule_is_invalid">Rule is invalid</string>
     <string name="rule_is_valid">Rule is valid</string>
@@ -240,9 +240,22 @@
     <string name="operation">Operation</string>
     <string name="expression">Expression</string>
     <string name="condition">Condition</string>
+    <string name="see_error_below">See error below</string>
 
     <string name="add_constant">Add constant</string>
     <string name="constant_name_value">%1$s = %2$s</string>
 
     <string name="already_exist">Already exist</string>
+
+    <string name="expression_error_syntax">Syntax error: %1$s</string>
+    <string name="expression_error_unknown_function">Unknown function: %1$s</string>
+    <string name="expression_error_argument_count">Function %1$s expects %2$d arguments, but %3$d were provided</string>
+    <string name="expression_error_unknown_constant">Unknown constant: %1$s</string>
+    <string name="expression_error_critical">An unexpected error occurred</string>
+    <string name="expression_value_out_of_range">Expected 0–255, got %1$d</string>
+
+    <string name="expression_error_unknown_symbol">Unknown symbol: %1$s</string>
+    <string name="expression_error_unexpected_symbol">Unexpected symbol: %1$s</string>
+    <string name="expression_error_incomplete_expression">Incomplete expression near: %1$s</string>
+
 </resources>

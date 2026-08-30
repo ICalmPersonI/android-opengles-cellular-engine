@@ -9,7 +9,23 @@ sealed class Text {
     class StringResource(
         @param:StringRes val resId: Int,
         vararg val args: Any
-    ) : Text()
+    ) : Text() {
+
+        override fun hashCode(): Int = 31 * resId + args.contentHashCode()
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) return true
+            if (javaClass != other?.javaClass) return false
+
+            other as StringResource
+
+            if (resId != other.resId) return false
+            if (!args.contentEquals(other.args)) return false
+
+            return true
+        }
+    }
+
 
     fun asString(context: Context): kotlin.String {
         return when (this) {
@@ -17,4 +33,5 @@ sealed class Text {
             is StringResource -> context.getString(resId, *args)
         }
     }
+
 }

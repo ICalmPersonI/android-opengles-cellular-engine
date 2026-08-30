@@ -4,15 +4,15 @@ sealed class RuleNodeValue(val value: String) {
 
     sealed class Primitive(value: String) : RuleNodeValue(value)
 
-    class Literal(val literal: UByte) : Primitive("${literal}u")
+    class Literal(val literal: UByte) : Primitive(literal.toString())
 
-    class CountMoore(target: Primitive) : Primitive("countMoore(${target.value})")
-    class CountVonNeumann(target: Primitive) : Primitive("countVonNeumann(${target.value})")
-    object CountMooreLsb : Primitive("countMooreLsb()")
-    object CountVonNeumannLsb : Primitive("countVonNeumannLsb()")
+    class CountMoore(target: Primitive) : Primitive("cm(${target.value})")
+    class CountVonNeumann(target: Primitive) : Primitive("cvn(${target.value})")
+    object CountMooreLsb : Primitive("cml()")
+    object CountVonNeumannLsb : Primitive("cvnl()")
 
-    object SumMoore : Primitive("sumMoore()")
-    object SumVonNeumann : Primitive("sumVonNeumann()")
+    object SumMoore : Primitive("sm()")
+    object SumVonNeumann : Primitive("svn()")
 
     class RawExp(expression: String) : Primitive(expression)
 
@@ -36,7 +36,7 @@ sealed class RuleNodeValue(val value: String) {
         class Declared(name: String) : Constant(name)
     }
 
-    class Lbs(const: Constant) : Primitive("(${const.name} & 1u)")
+    class Lbs(const: Constant) : Primitive("(${const.name} & 1)")
 
 
     sealed class Condition(val condition: String) : RuleNodeValue(condition) {

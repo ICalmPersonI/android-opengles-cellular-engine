@@ -8,7 +8,15 @@ import com.calmperson.cellular_engine.rule.api.RuleNodeType
 import com.calmperson.cellular_engine.rule.api.RuleNodeView
 import com.calmperson.cellular_engine.rule.api.RuleNodeType.*
 import com.calmperson.cellular_engine.rule.api.ValidationResult
+import com.calmperson.cellular_engine.rule.api.validator.ArgumentCountMismatchError
+import com.calmperson.cellular_engine.rule.api.validator.CriticalError
+import com.calmperson.cellular_engine.rule.api.validator.ExpressionError
+import com.calmperson.cellular_engine.rule.api.validator.SyntaxError
+import com.calmperson.cellular_engine.rule.api.validator.UnknownConstantError
+import com.calmperson.cellular_engine.rule.api.validator.UnknownFunctionError
+import com.calmperson.cellular_engine.rule.api.validator.ValueOutOfRange
 import com.calmperson.resources.R
+import com.calmperson.resources.Text
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeEndNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
@@ -51,7 +59,7 @@ internal object RuleParser {
     private fun createRoot(groups: Object2ObjectOpenHashMap<Uuid, NodeGroup>) {
         val group = RootNodeGroup.create(
             id = ROOT_DOMAIN_ID,
-            textResId = R.string.begin_root
+            text = Text.StringResource(R.string.begin_root)
         )
 
         val groupSize = group.nodes.size
@@ -75,11 +83,9 @@ internal object RuleParser {
             is RuleNodeType.Set -> {
                 val group = SetNodeGroup.create(
                     id = id,
-                    textResId = R.string.op_set,
-                    textArgs = expression,
+                    text = Text.StringResource(R.string.op_set, expression),
+                    error = validation.toText(),
                     isValid = isValid,
-                    errorResId = R.string.error_expected_nodes,
-                    errorArgs = (validation as? ValidationResult.Error)?.expectedTypes?.joinToString()
                 )
 
                 val groupSize = group.nodes.size
@@ -94,11 +100,12 @@ internal object RuleParser {
             is Action -> {
                 val group = ActionNodeGroup.create(
                     id = id,
-                    textResId = op?.resId() ?: throw IllegalStateException(),
-                    textArgs = expression,
+                    text = Text.StringResource(
+                        op?.resId() ?: throw IllegalStateException(),
+                        expression
+                    ),
+                    error = validation.toText(),
                     isValid = isValid,
-                    errorResId = R.string.error_expected_nodes,
-                    errorArgs = (validation as? ValidationResult.Error)?.expectedTypes?.joinToString()
                 )
 
                 val groupSize = group.nodes.size
@@ -113,11 +120,9 @@ internal object RuleParser {
             is Condition -> {
                 val group = ConditionNodeGroup.create(
                     id = id,
-                    conditionResId = R.string.cond_raw,
-                    conditionArgs = expression,
-                    isValid = isValid,
-                    errorResId = R.string.error_expected_nodes,
-                    errorArgs = (validation as? ValidationResult.Error)?.expectedTypes?.joinToString()
+                    condition = Text.StringResource(R.string.cond_raw, expression),
+                    error = validation.toText(),
+                    isValid = isValid
                 )
 
                 val groupSize = group.then.size + group.`else`.size
@@ -135,7 +140,10 @@ internal object RuleParser {
         }
     }
 
-    private fun List<RuleTreeNodeFactory>.createAll(level: Int, group: ObjectArrayList<RuleTreeNode>) {
+    private fun List<RuleTreeNodeFactory>.createAll(
+        level: Int,
+        group: ObjectArrayList<RuleTreeNode>
+    ) {
         var i = 0
         while (i < size) {
             val node = this[i++].create(level, buffer.size)
@@ -155,6 +163,57 @@ internal object RuleParser {
         BitwiseOp.Shl -> R.string.op_shl
         BitwiseOp.Shr -> R.string.op_shr
         BitwiseOp.Xor -> R.string.op_xor
+    }
+
+    private fun ValidationResult.toText(): Text = when (this) {
+        is ValidationResult.Invalid.Expression -> if (errors.isNotEmpty()) {
+            errors.first().toText()
+        } else {
+            throw IllegalStateException()
+        }
+        is ValidationResult.Invalid.UnexpectedType -> Text.String(expectedTypes.joinToString())
+        is ValidationResult.Ok -> Text.String("")
+    }
+
+    private fun ExpressionError.toText(): Text {
+        return when (this) {
+            is SyntaxError -> when (this.errorType) {
+                SyntaxError.Type.IncompleteExpression -> Text.StringResource(
+                    R.string.expression_error_incomplete_expression, badToken
+                )
+                SyntaxError.Type.UnexpectedSymbol -> Text.StringResource(
+                    R.string.expression_error_unexpected_symbol, badToken
+                )
+                SyntaxError.Type.UnknownSymbol -> Text.StringResource(
+                    R.string.expression_error_unknown_symbol, badToken
+                )
+            }
+
+            is UnknownFunctionError -> Text.StringResource(
+                R.string.expression_error_unknown_function,
+                functionName
+            )
+
+            is ArgumentCountMismatchError -> Text.StringResource(
+                R.string.expression_error_argument_count,
+                functionName,
+                expectedCount,
+                actualCount
+            )
+
+            is UnknownConstantError -> Text.StringResource(
+                R.string.expression_error_unknown_constant,
+                constantName
+            )
+
+            is ValueOutOfRange -> Text.StringResource(
+                R.string.expression_value_out_of_range,
+                value
+            )
+
+            CriticalError -> Text.StringResource(R.string.expression_error_critical)
+
+        }
     }
 
 }
