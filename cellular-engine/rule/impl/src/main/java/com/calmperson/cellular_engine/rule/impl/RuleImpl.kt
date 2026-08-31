@@ -1,24 +1,23 @@
 package com.calmperson.cellular_engine.rule.impl
 
 import com.calmperson.cellular_engine.rule.api.Rule
-import com.calmperson.cellular_engine.rule.api.RuleNodeView
-import com.calmperson.cellular_engine.rule.api.RuleShader
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeView
 import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTable
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeSpec
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Companion.copyNode
-import com.calmperson.cellular_engine.rule.impl.rule_shader.RuleShaderImpl
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 internal class RuleImpl : Rule {
 
-    @OptIn(ExperimentalUuidApi::class)
     override val id: Uuid
     override val name: String
     override val isValid: Boolean
     override val view: RuleNodeView?
     override val nodeCount: Int
     override val cellStateColorTable: CellStateColorTable
-    override val shader: RuleShader?
+    override val shader: String?
 
     val tree: RuleNode?
 
@@ -30,7 +29,7 @@ internal class RuleImpl : Rule {
         view: RuleNodeView?, tree: RuleNode?,
         constants: Map<String, UByte>,
         cellStateColorTable: CellStateColorTable,
-        shader: RuleShader?
+        shader: String?
     ) {
         this.id = id
         this.name = name
@@ -41,6 +40,32 @@ internal class RuleImpl : Rule {
         this.constants = constants
         this.cellStateColorTable = cellStateColorTable
         this.shader = shader
+    }
+
+    override fun preorder(): List<RuleNodeSpec?> {
+        val list = mutableListOf<RuleNodeSpec?>()
+
+        fun RuleNode?.toList() {
+            if (this == null) {
+                list.add(null)
+                return
+            }
+
+            val spec = when (this) {
+                is RuleNode.Action -> RuleNodeSpec.Action(id, op, expression, version)
+                is RuleNode.Condition -> RuleNodeSpec.Condition(id, expression, version)
+                is RuleNode.Set -> RuleNodeSpec.Set(id, expression, version)
+            }
+
+            list.add(spec)
+
+            this.left.toList()
+            this.right.toList()
+        }
+
+        tree.toList()
+
+        return list
     }
 
     @OptIn(ExperimentalUuidApi::class)
@@ -89,7 +114,7 @@ internal class RuleImpl : Rule {
             view = view.copyView(),
             constants = constants.toMap(),
             cellStateColorTable = cellStateColorTable.copy(),
-            shader = shader?.let { RuleShaderImpl(it.raw) }
+            shader = shader
         )
     }
 

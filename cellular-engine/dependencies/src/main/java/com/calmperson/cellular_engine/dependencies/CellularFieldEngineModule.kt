@@ -1,16 +1,13 @@
 package com.calmperson.cellular_engine.dependencies
 
 
+import com.calmperon.rule.assembler.impl.RuleAssemblerFactory
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.gl_object.context.GlContextStatus
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
-import com.calmperson.cellular_engine.rule.api.RuleAssembler
-import com.calmperson.cellular_engine.rule.api.dsl.builder.RuleBuilderFactory
-import com.calmperson.cellular_engine.rule.api.RuleSerializer
-import com.calmperson.cellular_engine.rule.impl.assembler.RuleAssemblerFactory
-import com.calmperson.cellular_engine.rule.impl.builder.RuleBuilderFactoryImpl
+import com.calmperson.cellular_engine.rule.api.serializer.RuleSerializer
 import com.calmperson.cellular_engine.rule.impl.serializer.RuleSerializerFactory
 import com.calmperson.gl.session.api.GlSession
 import com.calmperson.gl.session.api.GlSessionModule
@@ -29,8 +26,17 @@ import com.calmperson.renderer.api.CellularFieldRenderer
 import com.calmperson.renderer.native_ops.impl.TextBuilderImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTableFactory
+import com.calmperson.cellular_engine.rule.impl.RuleCompilerFactory
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.cellular_engine.rule.impl.cell_state_color_table.CellStateColorTableFactoryImpl
+import com.calmperson.cellular_engine.rule.api.shader.RuleShaderSpec
+import com.calmperson.cellular_engine.rule.impl.validator.RuleNodeValidatorFactory
+import com.calmperson.rule.assember.api.RuleAssembler
+import com.calmperson.rule.builder.api.RuleBuilderFactory
+import com.calmperson.rule.builder.impl.RuleBuilderFactoryImpl
+import com.calmperson.rule.expression.api.ExpressionValidator
+import com.calmperson.rule.expression.impl.ExpressionValidatorImpl
+import com.calmperson.rule.expression.impl.Int2UintExpressionReplacerImpl
 import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 import dagger.Module
 import dagger.Provides
@@ -43,22 +49,56 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 class CellularFieldEngineModule {
 
+    private fun createExpressionValidator(): ExpressionValidator = ExpressionValidatorImpl(
+        baseConstants = RuleShaderSpec.Constant::class.sealedSubclasses.map { it.objectInstance!! }.map { it.name }.toSet(),
+        baseFunctions = RuleShaderSpec.Function::class.sealedSubclasses.map { it.objectInstance!! }.associate { it.name to it.args },
+    )
+
     @Provides
     @Singleton
-    fun provideCellStateColorTableFactory(): CellStateColorTableFactory = CellStateColorTableFactoryImpl
+    fun provideCellStateColorTableFactory(): CellStateColorTableFactory =
+        CellStateColorTableFactoryImpl
 
     @Provides
     fun provideRuleAssembler(
         cellStateColorTableFactory: CellStateColorTableFactory
     ): RuleAssembler = RuleAssemblerFactory.create(
-        cellStateColorTableFactory = cellStateColorTableFactory
+        cellStateColorTableFactory = cellStateColorTableFactory,
+        ruleNodeValidator = RuleNodeValidatorFactory.create(
+            expressionValidator = createExpressionValidator()
+        ),
+        ruleCompiler = RuleCompilerFactory.create(
+            ruleNodeValidator = RuleNodeValidatorFactory.create(
+                expressionValidator = createExpressionValidator()
+            ),
+            int2UintExpressionReplacer = Int2UintExpressionReplacerImpl()
+        )
     )
+
     @Provides
     @Singleton
-    fun provideRuleSerializer(): RuleSerializer = RuleSerializerFactory.create()
+    fun provideRuleSerializer(): RuleSerializer = RuleSerializerFactory.create(
+        ruleCompiler = RuleCompilerFactory.create(
+            ruleNodeValidator = RuleNodeValidatorFactory.create(
+                expressionValidator = createExpressionValidator()
+            ),
+            int2UintExpressionReplacer = Int2UintExpressionReplacerImpl()
+        )
+    )
+
     @Provides
     @Singleton
-    fun provideRuleBuilderFactory(): RuleBuilderFactory = RuleBuilderFactoryImpl
+    fun provideRuleBuilderFactory(
+        cellStateColorTableFactory: CellStateColorTableFactory
+    ): RuleBuilderFactory = RuleBuilderFactoryImpl(
+        cellStateColorTableFactory = cellStateColorTableFactory,
+        ruleCompiler = RuleCompilerFactory.create(
+            ruleNodeValidator = RuleNodeValidatorFactory.create(
+                expressionValidator = createExpressionValidator()
+            ),
+            int2UintExpressionReplacer = Int2UintExpressionReplacerImpl()
+        )
+    )
 
     @Provides
     @Singleton

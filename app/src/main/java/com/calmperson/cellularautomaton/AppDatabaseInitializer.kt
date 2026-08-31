@@ -1,11 +1,11 @@
 package com.calmperson.cellularautomaton
 
-import com.calmperson.cellular_engine.rule.api.dsl.builder.RuleBuilderFactory
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.simulation.api.SimulationFactory
 import com.calmperson.simulation.api.data.SimulationRepository
 import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTableFactory
+import com.calmperson.rule.builder.api.RuleBuilderFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel

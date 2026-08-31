@@ -35,10 +35,12 @@ android {
 }
 
 dependencies {
-    implementation project(':cell-state-picker')
     implementation project(':typography')
+    implementation project(':cell-state-picker')
 
     implementation project(':cellular-engine:rule:api')
+    implementation project(':cellular-engine:rule:assembler:api')
+    implementation project(':cellular-engine:rule:expression:api')
     implementation project(':cellular-engine:gl:api')
 
     implementation project(':rule-registry:rule-view-fragment:api')
@@ -46,10 +48,6 @@ dependencies {
     implementation project(':rule-registry:rule-manager:api')
     implementation project(':rule-registry:rule-manager:impl')
     implementation project(':rule-registry:rule-view')
-
-    implementation libs.flexbox
-
-    implementation libs.kotlin.reflect
 
     implementation libs.androidx.core.ktx
     implementation libs.androidx.fragment.ktx

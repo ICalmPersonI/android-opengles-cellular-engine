@@ -1,10 +1,10 @@
 package com.calmperson.rule_registry.rule_view_fragment.impl.dialog.rule_node_context
 
 import androidx.lifecycle.ViewModel
-import com.calmperson.cellular_engine.rule.api.ActionOp
-import com.calmperson.cellular_engine.rule.api.ArithmeticOp
-import com.calmperson.cellular_engine.rule.api.BitwiseOp
-import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.action_op.ActionOp
+import com.calmperson.cellular_engine.rule.api.action_op.ArithmeticOp
+import com.calmperson.cellular_engine.rule.api.action_op.BitwiseOp
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
 import com.calmperson.resources.Text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -22,17 +22,17 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.calmperson.cellular_engine.rule.api.RuleNodeType
-import com.calmperson.cellular_engine.rule.api.ValidationResult
-import com.calmperson.cellular_engine.rule.api.validator.ArgumentCountMismatchError
-import com.calmperson.cellular_engine.rule.api.validator.CriticalError
-import com.calmperson.cellular_engine.rule.api.validator.ExpressionError
-import com.calmperson.cellular_engine.rule.api.validator.SyntaxError
-import com.calmperson.cellular_engine.rule.api.validator.UnknownConstantError
-import com.calmperson.cellular_engine.rule.api.validator.UnknownFunctionError
-import com.calmperson.cellular_engine.rule.api.validator.ValueOutOfRange
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeValidationResult
 import com.calmperson.resources.R
 import com.calmperson.resources.no_filter_array_adapter.NoFilterArrayAdapter
+import com.calmperson.rule.expression.api.ArgumentCountMismatchError
+import com.calmperson.rule.expression.api.CriticalError
+import com.calmperson.rule.expression.api.ExpressionError
+import com.calmperson.rule.expression.api.SyntaxError
+import com.calmperson.rule.expression.api.UnknownConstantError
+import com.calmperson.rule.expression.api.UnknownFunctionError
+import com.calmperson.rule.expression.api.ValueOutOfRange
 import com.calmperson.rule_registry.rule_view_fragment.impl.RuleViewFragmentViewModel
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.RuleNodeContextDialogBinding
 import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.rule_node_context.RuleNodeContextDialogViewModel.Companion.ACTION_NODE_OPERATIONS
@@ -99,7 +99,7 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
         val validationResult = parentViewmodel.getNodeValidationResult(nodeId)
         val expression = parentViewmodel.getNodeExpression(nodeId)
 
-        if (validationResult is ValidationResult.Invalid.Expression) {
+        if (validationResult is RuleNodeValidationResult.Invalid.Expression) {
             val errorReport = SpannableStringBuilder()
             val context = requireContext()
             validationResult.errors.map { error ->

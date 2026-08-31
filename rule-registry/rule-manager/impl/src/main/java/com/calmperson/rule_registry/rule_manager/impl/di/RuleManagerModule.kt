@@ -1,6 +1,6 @@
 package com.calmperson.rule_registry.rule_manager.impl.di
 
-import com.calmperson.cellular_engine.rule.api.RuleSerializer
+import com.calmperson.cellular_engine.rule.api.serializer.RuleSerializer
 import com.calmperson.rule_registry.rule_manager.api.RuleDao
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.rule_registry.rule_manager.impl.RuleMapperImpl

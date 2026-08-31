@@ -1,9 +1,8 @@
 package com.calmperson.cellular_engine.rule.impl.serializer
 
 import com.calmperson.cellular_engine.rule.api.Rule
-import com.calmperson.cellular_engine.rule.api.RuleSerializer
-import com.calmperson.cellular_engine.rule.impl.RuleCompiler
-import com.calmperson.cellular_engine.rule.impl.RuleImpl
+import com.calmperson.cellular_engine.rule.api.RuleCompiler
+import com.calmperson.cellular_engine.rule.api.serializer.RuleSerializer
 import com.calmperson.cellular_engine.rule.impl.cell_state_color_table.CellStateColorTableImpl
 import kotlinx.serialization.json.Json
 import java.nio.ByteBuffer
@@ -15,11 +14,10 @@ internal class RuleSerializerImpl(
 ) : RuleSerializer {
 
     override fun serialize(rule: Rule): String {
-        if (rule !is RuleImpl) throw IllegalStateException()
         val entity = RuleEntity(
             id = rule.id,
             name = rule.name,
-            tree = rule.tree,
+            preorder = rule.preorder(),
             constants = rule.constants,
             argbColors = rule.cellStateColorTable.getAsArgb().toIntArray().toByteArray()
         )
@@ -31,7 +29,7 @@ internal class RuleSerializerImpl(
         return ruleCompiler.compile(
             id = entity.id,
             name = entity.name,
-            tree = entity.tree,
+            preorder = entity.preorder,
             constants = entity.constants,
             cellStateColorTable = CellStateColorTableImpl(
                 colors = entity.argbColors.toIntArray().toList(),

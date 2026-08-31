@@ -1,6 +1,6 @@
 package com.calmperson.rule_registry.rule_view
 
-import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 

@@ -1,6 +1,6 @@
 package com.calmperson.rule_registry.rule_view.tree.node
 
-import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
 
 internal sealed interface RuleTreeNodeType {
 

@@ -1,6 +1,6 @@
 package com.calmperson.rule_registry.rule_view.tree.node.group
 
-import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
 import com.calmperson.resources.R
 import com.calmperson.resources.Text
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeConditionNode

@@ -1,12 +1,10 @@
 package com.calmperson.cellular_engine.rule.impl
 
-import com.calmperson.cellular_engine.rule.api.ActionOp
-import com.calmperson.cellular_engine.rule.api.RuleNodeType
-import kotlinx.serialization.Serializable
+import com.calmperson.cellular_engine.rule.api.action_op.ActionOp
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@Serializable
 @OptIn(ExperimentalUuidApi::class)
 internal sealed class RuleNode {
 
@@ -16,8 +14,7 @@ internal sealed class RuleNode {
     abstract var left: RuleNode?
     abstract var right: RuleNode?
 
-    @Serializable
-    data class Initialization(
+    data class Set(
         override val id: Uuid = Uuid.random(),
         override val version: Int = 0,
         override val expression: String
@@ -30,7 +27,7 @@ internal sealed class RuleNode {
         override var left: RuleNode? = null
         override var right: RuleNode? = null
     }
-    @Serializable
+
     data class Action(
         override val id: Uuid = Uuid.random(),
         override val version: Int = 0,
@@ -44,7 +41,7 @@ internal sealed class RuleNode {
         override var left: RuleNode? = null
         override var right: RuleNode? = null
     }
-    @Serializable
+
     data class Condition(
         override val id: Uuid = Uuid.random(),
         override val version: Int = 0,
@@ -65,13 +62,13 @@ internal sealed class RuleNode {
     internal companion object {
 
         fun RuleNode.copyNode(id: Uuid = this.id, version: Int = this.version): RuleNode = when (this) {
-            is Initialization -> Initialization(id, version, expression)
+            is Set -> Set(id, version, expression)
             is Condition -> Condition(id, version, expression)
             is Action -> Action(id, version, op, expression)
         }
 
         fun RuleNode.type(): RuleNodeType = when (this) {
-            is Initialization -> RuleNodeType.Set
+            is Set -> RuleNodeType.Set
             is Action -> RuleNodeType.Action
             is Condition -> RuleNodeType.Condition
         }

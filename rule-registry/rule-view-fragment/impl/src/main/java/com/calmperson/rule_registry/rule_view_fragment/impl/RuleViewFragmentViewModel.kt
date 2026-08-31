@@ -2,14 +2,14 @@ package com.calmperson.rule_registry.rule_view_fragment.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmperson.cellular_engine.rule.api.ActionOp
-import com.calmperson.cellular_engine.rule.api.ArithmeticOp
+import com.calmperson.cellular_engine.rule.api.action_op.ActionOp
+import com.calmperson.cellular_engine.rule.api.action_op.ArithmeticOp
 import com.calmperson.cellular_engine.rule.api.Rule
-import com.calmperson.cellular_engine.rule.api.RuleAssembler
-import com.calmperson.cellular_engine.rule.api.RuleNodeSpec
-import com.calmperson.cellular_engine.rule.api.RuleNodeType
-import com.calmperson.cellular_engine.rule.api.ValidationResult
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeSpec
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeValidationResult
 import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTable
+import com.calmperson.rule.assember.api.RuleAssembler
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -150,7 +150,7 @@ class RuleViewFragmentViewModel @Inject constructor(
     fun getNodeType(targetId: Uuid): RuleNodeType = ruleAssembler.getNodeType(targetId)
     fun getNodeExpression(targetId: Uuid): String = ruleAssembler.getNodeExpression(targetId)
     fun getActionNodeOp(targetId: Uuid): ActionOp? = ruleAssembler.getActionNodeOp(targetId)
-    fun getNodeValidationResult(targetId: Uuid): ValidationResult = ruleAssembler.getValidationResult(targetId)
+    fun getNodeValidationResult(targetId: Uuid): RuleNodeValidationResult = ruleAssembler.getValidationResult(targetId)
 
     fun applyChanges() {
         val rule = ruleAssembler.assemble()
@@ -172,9 +172,9 @@ class RuleViewFragmentViewModel @Inject constructor(
 
     private fun RuleNodeType.createNodeSpec(expression: String? = null, op: ActionOp? = null): RuleNodeSpec {
         return when (this) {
-            RuleNodeType.Action -> RuleNodeSpec.Action(op ?: ArithmeticOp.Plus, expression ?: "0u")
-            RuleNodeType.Condition -> RuleNodeSpec.Condition(expression ?: "acc >= 0u")
-            RuleNodeType.Set -> RuleNodeSpec.Initialization(expression ?: "0u")
+            RuleNodeType.Action -> RuleNodeSpec.Action(Uuid.random(), op ?: ArithmeticOp.Plus, expression ?: "0u")
+            RuleNodeType.Condition -> RuleNodeSpec.Condition(Uuid.random(), expression ?: "acc >= 0u")
+            RuleNodeType.Set -> RuleNodeSpec.Set(Uuid.random(), expression ?: "0u")
         }
     }
 

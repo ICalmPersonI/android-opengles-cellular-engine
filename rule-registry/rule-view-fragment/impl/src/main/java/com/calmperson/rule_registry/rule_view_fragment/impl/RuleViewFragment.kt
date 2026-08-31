@@ -12,8 +12,8 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.calmperson.cellular_engine.rule.api.ActionOp
-import com.calmperson.cellular_engine.rule.api.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.action_op.ActionOp
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
 import com.calmperson.rule_registry.rule_view.RuleViewClickEvent
 import com.calmperson.rule_registry.rule_view_fragment.impl.RuleViewFragmentViewModel.Companion.MAX_NODES_LIMIT
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.RuleViewFragmentBinding

@@ -1,22 +1,21 @@
 package com.calmperson.rule_registry.rule_view.tree.parser
 
-import com.calmperson.cellular_engine.rule.api.ArithmeticOp
-import com.calmperson.cellular_engine.rule.api.BitwiseOp
-import com.calmperson.cellular_engine.rule.api.ActionOp
+import com.calmperson.cellular_engine.rule.api.action_op.ArithmeticOp
+import com.calmperson.cellular_engine.rule.api.action_op.BitwiseOp
+import com.calmperson.cellular_engine.rule.api.action_op.ActionOp
 import com.calmperson.cellular_engine.rule.api.Rule
-import com.calmperson.cellular_engine.rule.api.RuleNodeType
-import com.calmperson.cellular_engine.rule.api.RuleNodeView
-import com.calmperson.cellular_engine.rule.api.RuleNodeType.*
-import com.calmperson.cellular_engine.rule.api.ValidationResult
-import com.calmperson.cellular_engine.rule.api.validator.ArgumentCountMismatchError
-import com.calmperson.cellular_engine.rule.api.validator.CriticalError
-import com.calmperson.cellular_engine.rule.api.validator.ExpressionError
-import com.calmperson.cellular_engine.rule.api.validator.SyntaxError
-import com.calmperson.cellular_engine.rule.api.validator.UnknownConstantError
-import com.calmperson.cellular_engine.rule.api.validator.UnknownFunctionError
-import com.calmperson.cellular_engine.rule.api.validator.ValueOutOfRange
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeView
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeValidationResult
 import com.calmperson.resources.R
 import com.calmperson.resources.Text
+import com.calmperson.rule.expression.api.ArgumentCountMismatchError
+import com.calmperson.rule.expression.api.CriticalError
+import com.calmperson.rule.expression.api.ExpressionError
+import com.calmperson.rule.expression.api.SyntaxError
+import com.calmperson.rule.expression.api.UnknownConstantError
+import com.calmperson.rule.expression.api.UnknownFunctionError
+import com.calmperson.rule.expression.api.ValueOutOfRange
 import com.calmperson.rule_registry.rule_view.tree.RuleTree
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeEndNode
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
@@ -76,7 +75,7 @@ internal object RuleParser {
             return
         }
 
-        val isValid = validation is ValidationResult.Ok
+        val isValid = validation is RuleNodeValidationResult.Ok
 
         when (this.type) {
 
@@ -97,7 +96,7 @@ internal object RuleParser {
                 groups.put(id, SetNodeGroup(version, groupList))
             }
 
-            is Action -> {
+            is RuleNodeType.Action -> {
                 val group = ActionNodeGroup.create(
                     id = id,
                     text = Text.StringResource(
@@ -117,7 +116,7 @@ internal object RuleParser {
                 groups.put(id, ActionNodeGroup(version, groupList))
             }
 
-            is Condition -> {
+            is RuleNodeType.Condition -> {
                 val group = ConditionNodeGroup.create(
                     id = id,
                     condition = Text.StringResource(R.string.cond_raw, expression),
@@ -165,14 +164,14 @@ internal object RuleParser {
         BitwiseOp.Xor -> R.string.op_xor
     }
 
-    private fun ValidationResult.toText(): Text = when (this) {
-        is ValidationResult.Invalid.Expression -> if (errors.isNotEmpty()) {
+    private fun RuleNodeValidationResult.toText(): Text = when (this) {
+        is RuleNodeValidationResult.Invalid.Expression -> if (errors.isNotEmpty()) {
             errors.first().toText()
         } else {
             throw IllegalStateException()
         }
-        is ValidationResult.Invalid.UnexpectedType -> Text.String(expectedTypes.joinToString())
-        is ValidationResult.Ok -> Text.String("")
+        is RuleNodeValidationResult.Invalid.UnexpectedType -> Text.String(expectedTypes.joinToString())
+        is RuleNodeValidationResult.Ok -> Text.String("")
     }
 
     private fun ExpressionError.toText(): Text {

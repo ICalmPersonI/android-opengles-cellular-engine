@@ -57,7 +57,7 @@ class SimulationRuntimeControllerImpl(
         val shader = rule.shader ?: return
         spatialGridManager.submitTask(
             id = simulation.id,
-            fragmentShader = shader.raw,
+            fragmentShader = shader,
             tileSize = tileSize,
             onEnd = statistics::update
         )
@@ -77,7 +77,7 @@ class SimulationRuntimeControllerImpl(
         val shader = rule.shader ?: return
         val taskId = spatialGridManager.submitRepeatableTask(
             id = simulation.id,
-            fragmentShader = shader.raw,
+            fragmentShader = shader,
             tileSize = tileSize,
             onEnd = statistics::update
         )

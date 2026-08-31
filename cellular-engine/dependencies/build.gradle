@@ -48,6 +48,14 @@ dependencies {
     implementation project(':cellular-engine:spatial-grid:impl')
     implementation project(':cellular-engine:rule:api')
     implementation project(':cellular-engine:rule:impl')
+    implementation project(':cellular-engine:rule:builder:api')
+    implementation project(':cellular-engine:rule:builder:impl')
+    implementation project(':cellular-engine:rule:assembler:api')
+    implementation project(':cellular-engine:rule:assembler:impl')
+    implementation project(':cellular-engine:rule:expression:api')
+    implementation project(':cellular-engine:rule:expression:impl')
+
+    implementation libs.kotlin.reflect
 
     implementation libs.hilt.android
     kapt libs.hilt.compiler

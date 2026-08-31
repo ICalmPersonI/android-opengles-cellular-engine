@@ -3,7 +3,6 @@ package com.calmperson.cellularautomaton
 import android.content.Context
 import androidx.room.Room
 import com.calmperson.cellular_engine.dependencies.GlSessionCreator
-import com.calmperson.cellular_engine.rule.api.dsl.builder.RuleBuilderFactory
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule
 import com.calmperson.gl.session.api.GlSession
 import com.calmperson.rule_registry.rule_manager.api.RuleDao
@@ -13,6 +12,7 @@ import com.calmperson.simulation.api.SimulationFactory
 import com.calmperson.simulation.api.data.SimulationDao
 import com.calmperson.simulation.api.data.SimulationRepository
 import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTableFactory
+import com.calmperson.rule.builder.api.RuleBuilderFactory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

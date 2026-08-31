@@ -2,29 +2,29 @@ package com.calmperson.cellularautomaton
 
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.color.Color.Companion.rgba888ToColor
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.*
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.Constant.*
+import com.calmperson.rule.builder.api.RuleBuilderValue.*
+import com.calmperson.rule.builder.api.RuleBuilderValue.Constant.*
 import com.calmperson.cellular_engine.rule.api.Rule
-import com.calmperson.cellular_engine.rule.api.dsl.builder.RuleBuilder
-import com.calmperson.cellular_engine.rule.api.dsl.builder.RuleBuilderFactory
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.Companion.cond
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.Companion.const
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.Companion.lsb
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.Companion.lit
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.Companion.cm
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.Companion.cmLsb
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.Companion.eq
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.Companion.exp
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.Companion.greater
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.Companion.isIn
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.Companion.less
-import com.calmperson.cellular_engine.rule.api.dsl.RuleNodeValue.Companion.sm
-import com.calmperson.cellular_engine.rule.api.dsl.builder.and
+import com.calmperson.rule.builder.api.RuleBuilderValue.Companion.cond
+import com.calmperson.rule.builder.api.RuleBuilderValue.Companion.const
+import com.calmperson.rule.builder.api.RuleBuilderValue.Companion.lsb
+import com.calmperson.rule.builder.api.RuleBuilderValue.Companion.lit
+import com.calmperson.rule.builder.api.RuleBuilderValue.Companion.cm
+import com.calmperson.rule.builder.api.RuleBuilderValue.Companion.cmLsb
+import com.calmperson.rule.builder.api.RuleBuilderValue.Companion.eq
+import com.calmperson.rule.builder.api.RuleBuilderValue.Companion.exp
+import com.calmperson.rule.builder.api.RuleBuilderValue.Companion.greater
+import com.calmperson.rule.builder.api.RuleBuilderValue.Companion.isIn
+import com.calmperson.rule.builder.api.RuleBuilderValue.Companion.less
+import com.calmperson.rule.builder.api.RuleBuilderValue.Companion.sm
 import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTableFactory
-import com.calmperson.cellular_engine.rule.api.dsl.builder.plus
-import com.calmperson.cellular_engine.rule.api.dsl.builder.shl
-import com.calmperson.cellular_engine.rule.api.dsl.builder.or
-import com.calmperson.cellular_engine.rule.api.dsl.builder.shr
+import com.calmperson.rule.builder.api.RuleBuilder
+import com.calmperson.rule.builder.api.RuleBuilderFactory
+import com.calmperson.rule.builder.api.and
+import com.calmperson.rule.builder.api.or
+import com.calmperson.rule.builder.api.plus
+import com.calmperson.rule.builder.api.shl
+import com.calmperson.rule.builder.api.shr
 
 enum class BuiltinCellularAutomatonRules {
 
