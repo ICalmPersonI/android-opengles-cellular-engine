@@ -3,7 +3,6 @@ package com.calmperson.rule_registry.rule_view_fragment.impl.dialog.constant_con
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.transition.TransitionManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,9 +14,8 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.calmperson.resources.R
 import com.calmperson.rule_registry.rule_view_fragment.impl.RuleViewFragmentViewModel
-import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.ConstantContextDialogBinding
+import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.RuleConstantContextDialogBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -37,8 +35,8 @@ class ConstantContextDialog : BottomSheetDialogFragment() {
     private val viewmodel: ConstantContextDialogViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val parentViewmodel: RuleViewFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
 
-    private var _binding: ConstantContextDialogBinding? = null
-    private val binding: ConstantContextDialogBinding
+    private var _binding: RuleConstantContextDialogBinding? = null
+    private val binding: RuleConstantContextDialogBinding
         get() = _binding ?: throw IllegalStateException()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,28 +69,13 @@ class ConstantContextDialog : BottomSheetDialogFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = ConstantContextDialogBinding.inflate(inflater, container, false)
+        _binding = RuleConstantContextDialogBinding.inflate(inflater, container, false)
 
         observeName()
         observeValue()
 
         setupNameTextInputLayout()
         setupValueTextInputLayout()
-
-        binding.confirmButton.setOnClickListener {
-            if (binding.constantNameInputEditText.text.toString().isBlank()) {
-                TransitionManager.beginDelayedTransition(binding.root)
-                binding.constantNameInputLayout.error = requireContext().getString(R.string.empty_field_error)
-                return@setOnClickListener
-            }
-
-            parentViewmodel.putConstant(
-                name = viewmodel.name.value,
-                value = viewmodel.value.value
-            )
-
-            dismiss()
-        }
 
         return binding.root
     }
@@ -109,6 +92,12 @@ class ConstantContextDialog : BottomSheetDialogFragment() {
 
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
+
+        parentViewmodel.putConstant(
+            name = viewmodel.name.value,
+            value = viewmodel.value.value
+        )
+
         onDismissCallback?.invoke()
     }
 
@@ -120,11 +109,6 @@ class ConstantContextDialog : BottomSheetDialogFragment() {
     private fun setupNameTextInputLayout() {
         binding.constantNameInputEditText.doOnTextChanged { name, _, _, _ ->
             viewmodel.setName(name.toString())
-
-            if (binding.constantNameInputLayout.isErrorEnabled) {
-                TransitionManager.beginDelayedTransition(binding.root)
-                binding.constantNameInputLayout.error = null
-            }
         }
     }
 

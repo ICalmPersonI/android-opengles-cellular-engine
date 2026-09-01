@@ -22,6 +22,7 @@ internal class ColorManager(context: Context) {
     val onError = context.getColorFromAttr(com.google.android.material.R.attr.colorOnErrorContainer)
 
     fun getBackgroundColor(type: RuleTreeNodeType, seed: Long): Int = when (type) {
+        is ErrorMessage -> error
         is RootBody -> primary
         is ShowErrorMessageButton -> error
         is IconButton -> primary
@@ -30,11 +31,11 @@ internal class ColorManager(context: Context) {
         is ConditionPrefix -> tertiary
         is ConditionThenBranchRoot -> tertiary
         is ConditionElseBranchRoot -> tertiary
-        is ErrorMessage -> error
         else -> generateUuIdShadedPalette(secondary, seed)
     }
 
     fun getOnBackgroundColor(type: RuleTreeNodeType): Int = when (type) {
+        is ErrorMessage -> onError
         is RootBody -> onPrimary
         is ShowErrorMessageButton -> onError
         is IconButton -> onPrimary
@@ -43,7 +44,6 @@ internal class ColorManager(context: Context) {
         is ConditionPrefix -> onTertiary
         is ConditionThenBranchRoot -> onTertiary
         is ConditionElseBranchRoot -> onTertiary
-        is ErrorMessage -> onError
         else -> onSecondary
     }
 

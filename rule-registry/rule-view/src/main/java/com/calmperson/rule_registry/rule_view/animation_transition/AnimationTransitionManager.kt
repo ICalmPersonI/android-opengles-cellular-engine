@@ -11,7 +11,7 @@ import kotlin.uuid.ExperimentalUuidApi
 internal class AnimationTransitionManager(view: RuleView) {
 
     companion object {
-        private const val ANIMATION_DURATION_MS = 250L
+        private const val ANIMATION_DURATION_MS = 200L
     }
 
     private val executor = AnimationTransitionExecutor(view)

@@ -240,7 +240,10 @@
     <string name="operation">Operation</string>
     <string name="expression">Expression</string>
     <string name="condition">Condition</string>
-    <string name="see_error_below">See error below</string>
+    <string name="swip_up_for_error_details">Swipe up for error details</string>
+
+    <string name="functions">Functions</string>
+    <string name="constants">Constants</string>
 
     <string name="add_constant">Add constant</string>
     <string name="constant_name_value">%1$s = %2$s</string>
@@ -257,5 +260,26 @@
     <string name="expression_error_unknown_symbol">Unknown symbol: %1$s</string>
     <string name="expression_error_unexpected_symbol">Unexpected symbol: %1$s</string>
     <string name="expression_error_incomplete_expression">Incomplete expression near: %1$s</string>
+
+    <string name="acc_description">The accumulator, updated during rule execution.</string>
+    <string name="self_description">The current cell value.</string>
+    <string name="nw_description">North-west neighbor value.</string>
+    <string name="n_description">North neighbor value.</string>
+    <string name="ne_description">North-east neighbor value.</string>
+    <string name="w_description">West neighbor value.</string>
+    <string name="e_description">East neighbor value.</string>
+    <string name="sw_description">South-west neighbor value.</string>
+    <string name="s_description">South neighbor value.</string>
+    <string name="se_description">South-east neighbor value.</string>
+
+    <string name="cm_description">Counts Moore neighbors equal to the target.</string>
+    <string name="cvn_description">Counts Von Neumann neighbors equal to the target.</string>
+    <string name="cml_description">Counts Moore neighbors with the least significant bit set.</string>
+    <string name="cvnl_description">Counts Von Neumann neighbors with the least significant bit set.</string>
+    <string name="sm_description">Sums all Moore neighbor values.</string>
+    <string name="svn_description">Sums all Von Neumann neighbor values.</string>
+
+    <string name="target_arg_description">Value to match when counting neighbors.</string>
+
 
 </resources>

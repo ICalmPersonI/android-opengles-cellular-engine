@@ -4,36 +4,43 @@ object RuleShaderSpec {
 
     sealed interface Function {
         val name: String
-        val args: Int
+        val args: List<Arg>
+
+        sealed interface Arg {
+            val name: String
+            data object Target : Arg {
+                override val name: String = "target"
+            }
+        }
 
         data object CountMoore : Function {
             override val name = "cm"
-            override val args = 1
+            override val args: List<Arg> = listOf(Arg.Target)
         }
 
         data object CountVonNeumann : Function {
             override val name = "cvn"
-            override val args = 1
+            override val args: List<Arg> = listOf(Arg.Target)
         }
 
         data object CountMooreLsb : Function {
             override val name = "cml"
-            override val args = 0
+            override val args: List<Arg> = emptyList()
         }
 
         data object CountVonNeumannLsb : Function {
             override val name = "cvnl"
-            override val args = 0
+            override val args: List<Arg> = emptyList()
         }
 
         data object SumMoore : Function {
             override val name = "sm"
-            override val args = 0
+            override val args: List<Arg> = emptyList()
         }
 
         data object SumVonNeumann : Function {
             override val name = "svn"
-            override val args = 0
+            override val args: List<Arg> = emptyList()
         }
     }
 

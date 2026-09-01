@@ -107,9 +107,9 @@ internal class Renderer(
                 }
 
                 is RuleTreeNodeType.IconNode -> {
-                    if (node.drawableResId == null) continue
+                    val dResId = node.drawableResId ?: continue
 
-                    val drawable = drawableCache.get(node.index, node.drawableResId)
+                    val drawable = drawableCache.get(node.index, dResId)
 
                     val padding = node.padding.toInt()
                     drawable.setBounds(

@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:baselineAligned="false"
     android:orientation="horizontal"
     android:padding="@dimen/spacing_surface">
 
@@ -26,7 +27,6 @@
             style="@style/Widget.App.TextInputLayout.Formula"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            app:errorEnabled="true"
             app:errorTextAppearance="@style/Widget.App.ErrorTextAppearance">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -36,6 +36,14 @@
                 android:layout_height="match_parent" />
 
         </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/constant_name_input_hint"
+            style="@style/Widget.App.TextView.Label.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_2xs"
+            android:layout_marginTop="@dimen/spacing_2xs" />
 
     </LinearLayout>
 
@@ -81,13 +89,5 @@
             android:text="@string/constant_value_range_hint" />
 
     </LinearLayout>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/confirm_button"
-        style="@style/Widget.App.IconButton"
-        android:layout_width="@dimen/min_clickable_item_size"
-        android:layout_height="match_parent"
-        app:icon="@drawable/check_mark"
-        app:iconTint="?attr/colorOnSurface" />
 
 </LinearLayout>

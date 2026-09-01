@@ -456,7 +456,7 @@ internal class ConditionNodeGroup : NodeGroup {
                     type = ErrorMessage,
                     level = level.toFloat(),
                     text = error,
-                    isClickable = false,
+                    isClickable = true,
                     isVisible = false,
                     scaleWidth = 0f,
                 )

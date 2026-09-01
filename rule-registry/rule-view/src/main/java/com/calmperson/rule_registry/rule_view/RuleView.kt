@@ -467,6 +467,8 @@ class RuleView @JvmOverloads constructor(
                     EditButton -> Edit(id)
                     DeleteButton -> Delete(id)
                     SwapBranchesButton -> SwapBranches(id)
+
+                    ErrorMessage -> Edit(id)
                 }
 
                 onClickListener?.invoke(event)

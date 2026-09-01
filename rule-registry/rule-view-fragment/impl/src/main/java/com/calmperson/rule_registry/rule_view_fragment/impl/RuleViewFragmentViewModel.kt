@@ -124,11 +124,18 @@ class RuleViewFragmentViewModel @Inject constructor(
     }
 
     fun putConstant(name: String, value: UByte) {
+        if (name.isBlank()) return
+
         ruleAssembler.putConstant(name, value)
         commitChanges()
     }
 
     fun replace(targetId: Uuid, nodeType: RuleNodeType, expression: String, op: ActionOp? = null) {
+        val actualType = ruleAssembler.getNodeType(targetId)
+        val actualExpression = ruleAssembler.getNodeExpression(targetId)
+        val actualOp = ruleAssembler.getActionNodeOp(targetId)
+        if (nodeType == actualType && expression == actualExpression && op == actualOp) return
+
         ruleAssembler.replace(targetId, nodeType.createNodeSpec(expression, op), true)
         commitChanges()
     }

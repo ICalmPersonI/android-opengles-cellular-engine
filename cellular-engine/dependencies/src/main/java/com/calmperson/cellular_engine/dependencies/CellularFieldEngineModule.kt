@@ -51,7 +51,7 @@ class CellularFieldEngineModule {
 
     private fun createExpressionValidator(): ExpressionValidator = ExpressionValidatorImpl(
         baseConstants = RuleShaderSpec.Constant::class.sealedSubclasses.map { it.objectInstance!! }.map { it.name }.toSet(),
-        baseFunctions = RuleShaderSpec.Function::class.sealedSubclasses.map { it.objectInstance!! }.associate { it.name to it.args },
+        baseFunctions = RuleShaderSpec.Function::class.sealedSubclasses.map { it.objectInstance!! }.associate { it.name to it.args.size },
     )
 
     @Provides

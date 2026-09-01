@@ -28,7 +28,7 @@ internal sealed interface RuleTreeNodeType {
         val nodeType: RuleNodeType
     }
 
-    object ErrorMessage : TextNode
+    object ErrorMessage : TextButton.External
     object ShowErrorMessageButton : IconButton.Internal
 
     object EditButton : IconButton.External

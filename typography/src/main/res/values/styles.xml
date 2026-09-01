@@ -220,6 +220,11 @@
         <item name="android:singleLine">true</item>
     </style>
 
+    <style name="FormulaTextAppearance">
+        <item name="android:textSize">@dimen/text_body_small</item>
+        <item name="android:fontFamily">@font/jet_brains_mono_regular</item>
+    </style>
+
     <style name="Widget.App.TextInputLayout.OutlinedBox.ExposedDropdownMenu" parent="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
         <item name="hintTextAppearance">@style/Widget.App.TextView.Label.Medium</item>
     </style>

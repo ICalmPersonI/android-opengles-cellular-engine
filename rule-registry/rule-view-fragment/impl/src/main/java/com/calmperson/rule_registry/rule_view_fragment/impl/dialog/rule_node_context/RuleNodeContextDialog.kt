@@ -1,16 +1,9 @@
 package com.calmperson.rule_registry.rule_view_fragment.impl.dialog.rule_node_context
 
 import android.app.Dialog
-import android.content.Context
 import android.content.DialogInterface
-import android.graphics.Color
-import android.graphics.Typeface
 import android.os.Bundle
-import android.text.SpannableString
 import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.BackgroundColorSpan
-import android.text.style.StyleSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -24,15 +17,9 @@ import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
 import com.calmperson.cellular_engine.rule.api.node.RuleNodeValidationResult
+import com.calmperson.cellular_engine.rule.api.shader.RuleShaderSpec
 import com.calmperson.resources.R
 import com.calmperson.resources.no_filter_array_adapter.NoFilterArrayAdapter
-import com.calmperson.rule.expression.api.ArgumentCountMismatchError
-import com.calmperson.rule.expression.api.CriticalError
-import com.calmperson.rule.expression.api.ExpressionError
-import com.calmperson.rule.expression.api.SyntaxError
-import com.calmperson.rule.expression.api.UnknownConstantError
-import com.calmperson.rule.expression.api.UnknownFunctionError
-import com.calmperson.rule.expression.api.ValueOutOfRange
 import com.calmperson.rule_registry.rule_view_fragment.impl.RuleViewFragmentViewModel
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.RuleNodeContextDialogBinding
 import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.rule_node_context.RuleNodeContextDialogViewModel.Companion.ACTION_NODE_OPERATIONS
@@ -49,6 +36,14 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
 
     companion object {
         val TAG = RuleNodeContextDialog::class.simpleName
+    }
+
+    private val expressionErrorFormatter: ExpressionErrorFormatter by lazy {
+        ExpressionErrorFormatter(requireContext())
+    }
+
+    private val expressionReferenceBuilder: ExpressionReferenceBuilder by lazy {
+        ExpressionReferenceBuilder(requireContext())
     }
 
     var onDismissCallback: (() -> Unit)? = null
@@ -73,11 +68,14 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
         fun View.totalHeight(): Int = height + marginTop + marginBottom
 
         val dialog = dialog as? BottomSheetDialog ?: return
-        val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
+        val bottomSheet =
+            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                ?: return
         val behavior = BottomSheetBehavior.from(bottomSheet)
 
         binding.peekPanel.post {
-            val desiredPeekHeight = binding.dragHandle.totalHeight() + binding.peekPanel.totalHeight()
+            val desiredPeekHeight =
+                binding.dragHandle.totalHeight() + binding.peekPanel.totalHeight()
 
             behavior.peekHeight = desiredPeekHeight
 
@@ -100,19 +98,14 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
         val expression = parentViewmodel.getNodeExpression(nodeId)
 
         if (validationResult is RuleNodeValidationResult.Invalid.Expression) {
-            val errorReport = SpannableStringBuilder()
-            val context = requireContext()
-            validationResult.errors.map { error ->
-                formatError(expression, error.column, error.toLocalizedString(context))
-            }.forEach { formated ->
-                errorReport.append(formated).append("\n")
-            }
-            binding.validationResult.text = errorReport
-            binding.validationResult.visibility = View.VISIBLE
+            binding.expressionError.text =
+                expressionErrorFormatter.format(expression, validationResult.errors)
+            binding.expressionErrorContainer.visibility = View.VISIBLE
 
-            binding.expressionInputLayout.error = requireContext().getString(R.string.see_error_below)
+            binding.expressionInputLayout.error =
+                requireContext().getString(R.string.swip_up_for_error_details)
         } else {
-            binding.validationResult.visibility = View.GONE
+            binding.expressionErrorContainer.visibility = View.GONE
             binding.expressionInputLayout.error = null
         }
 
@@ -120,33 +113,27 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
             RuleNodeType.Action -> {
                 binding.actionNodeOperationSelectorLabel.visibility = View.VISIBLE
                 binding.actionNodeOperationSelector.visibility = View.VISIBLE
-                binding.expressionInputLayoutLabel.text = requireContext().getString(R.string.expression)
+                binding.expressionInputLayoutLabel.text =
+                    requireContext().getString(R.string.expression)
             }
 
             RuleNodeType.Condition -> {
                 binding.actionNodeOperationSelectorLabel.visibility = View.GONE
                 binding.actionNodeOperationSelector.visibility = View.GONE
-                binding.expressionInputLayoutLabel.text = requireContext().getString(R.string.condition)
+                binding.expressionInputLayoutLabel.text =
+                    requireContext().getString(R.string.condition)
             }
 
             RuleNodeType.Set -> {
                 binding.actionNodeOperationSelectorLabel.visibility = View.GONE
                 binding.actionNodeOperationSelector.visibility = View.GONE
-                binding.expressionInputLayoutLabel.text = requireContext().getString(R.string.expression)
+                binding.expressionInputLayoutLabel.text =
+                    requireContext().getString(R.string.expression)
             }
 
         }
 
-
-        binding.confirmButton.setOnClickListener {
-            parentViewmodel.replace(
-                targetId = nodeId,
-                nodeType = type,
-                expression = viewmodel.expression.value,
-                op = viewmodel.actionNodeOpItem.value?.value
-            )
-            dismiss()
-        }
+        setupExpressionReferenceContainer()
 
         setupExpressionTextInputLayout()
         setupActionNodeOperationSelector()
@@ -167,8 +154,18 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
         return dialog
     }
 
+
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
+
+        @OptIn(ExperimentalUuidApi::class)
+        parentViewmodel.replace(
+            targetId = viewmodel.nodeId.value ?: throw IllegalStateException(),
+            nodeType = viewmodel.nodeType.value ?: throw IllegalStateException(),
+            expression = viewmodel.expression.value,
+            op = viewmodel.actionNodeOpItem.value?.value
+        )
+
         onDismissCallback?.invoke()
     }
 
@@ -187,7 +184,11 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
         binding.actionNodeOperationAutoCompleteTextView.setOnItemClickListener { parent, _, position, _ ->
             val item = parent.adapter.getItem(position) as ActionNodeOperationSelectorItem
             viewmodel.setActionNodeOp(item.value)
-            binding.actionNodeOperationAutoCompleteTextView.setText(item.text.asString(requireContext()))
+            binding.actionNodeOperationAutoCompleteTextView.setText(
+                item.text.asString(
+                    requireContext()
+                )
+            )
         }
 
         val adapter = NoFilterArrayAdapter(
@@ -196,6 +197,69 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
             ACTION_NODE_OPERATIONS
         )
         binding.actionNodeOperationAutoCompleteTextView.setAdapter(adapter)
+    }
+
+    private fun setupExpressionReferenceContainer() {
+        val context = requireContext()
+
+        val constants = SpannableStringBuilder()
+        RuleShaderSpec.Constant::class.sealedSubclasses
+            .map { it.objectInstance!! }
+            .forEachIndexed { index, constant ->
+                if (index > 0) {
+                    constants.append('\n')
+                }
+
+                constants.append(
+                    expressionReferenceBuilder.buildConstant(
+                        name = constant.name,
+                        description = when (constant) {
+                            RuleShaderSpec.Constant.Acc -> context.getString(R.string.acc_description)
+                            RuleShaderSpec.Constant.E -> context.getString(R.string.e_description)
+                            RuleShaderSpec.Constant.N -> context.getString(R.string.n_description)
+                            RuleShaderSpec.Constant.Ne -> context.getString(R.string.ne_description)
+                            RuleShaderSpec.Constant.Nw -> context.getString(R.string.nw_description)
+                            RuleShaderSpec.Constant.S -> context.getString(R.string.s_description)
+                            RuleShaderSpec.Constant.Se -> context.getString(R.string.se_description)
+                            RuleShaderSpec.Constant.Self -> context.getString(R.string.self_description)
+                            RuleShaderSpec.Constant.Sw -> context.getString(R.string.sw_description)
+                            RuleShaderSpec.Constant.W -> context.getString(R.string.w_description)
+                        }
+                    )
+                )
+            }
+        binding.constants.text = constants
+
+        val functions = SpannableStringBuilder()
+        RuleShaderSpec.Function::class.sealedSubclasses
+            .map { it.objectInstance!! }
+            .forEachIndexed { index, function ->
+                if (index > 0) {
+                    functions.append('\n')
+                }
+                functions.append(
+                    expressionReferenceBuilder.buildFunction(
+                        name = function.name,
+                        description = when (function) {
+                            RuleShaderSpec.Function.CountMoore -> context.getString(R.string.cm_description)
+                            RuleShaderSpec.Function.CountMooreLsb -> context.getString(R.string.cml_description)
+                            RuleShaderSpec.Function.CountVonNeumann -> context.getString(R.string.cvn_description)
+                            RuleShaderSpec.Function.CountVonNeumannLsb -> context.getString(R.string.cvnl_description)
+                            RuleShaderSpec.Function.SumMoore -> context.getString(R.string.sm_description)
+                            RuleShaderSpec.Function.SumVonNeumann -> context.getString(R.string.svn_description)
+                        },
+                        arguments = function.args.map { arg ->
+                            ExpressionReferenceBuilder.Argument(
+                                name = arg.name,
+                                description = when (arg) {
+                                    RuleShaderSpec.Function.Arg.Target -> context.getString(R.string.target_arg_description)
+                                }
+                            )
+                        }
+                    )
+                )
+            }
+        binding.functions.text = functions
     }
 
     private fun observeExpression() {
@@ -219,70 +283,5 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
             }.launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
-    private fun formatError(
-        expression: String,
-        column: Int,
-        message: String,
-    ): SpannableString {
-        val result = SpannableString("$expression\n$message")
-
-        val index = column.coerceIn(0, expression.length - 1)
-
-        result.setSpan(
-            BackgroundColorSpan(Color.YELLOW),
-            index,
-            index + 1,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-        )
-
-        result.setSpan(
-            StyleSpan(Typeface.BOLD),
-            index,
-            index + 1,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-        )
-
-        return result
-    }
-
-    private fun ExpressionError.toLocalizedString(context: Context): String {
-        return when (this) {
-            is SyntaxError -> when (this.errorType) {
-                SyntaxError.Type.IncompleteExpression -> context.getString(
-                    R.string.expression_error_incomplete_expression, badToken
-                )
-                SyntaxError.Type.UnexpectedSymbol -> context.getString(
-                    R.string.expression_error_unexpected_symbol, badToken
-                )
-                SyntaxError.Type.UnknownSymbol -> context.getString(
-                    R.string.expression_error_unknown_symbol, badToken
-                )
-            }
-
-            is UnknownFunctionError -> context.getString(
-                R.string.expression_error_unknown_function,
-                functionName
-            )
-
-            is ArgumentCountMismatchError -> context.getString(
-                R.string.expression_error_argument_count,
-                functionName,
-                expectedCount,
-                actualCount
-            )
-
-            is UnknownConstantError -> context.getString(
-                R.string.expression_error_unknown_constant,
-                constantName
-            )
-
-            is ValueOutOfRange -> context.getString(
-                R.string.expression_value_out_of_range,
-                value
-            )
-
-            CriticalError -> context.getString(R.string.expression_error_critical)
-        }
-    }
 
 }

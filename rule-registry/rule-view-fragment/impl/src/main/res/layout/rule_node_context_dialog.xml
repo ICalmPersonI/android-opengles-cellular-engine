@@ -27,9 +27,9 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/spacing_2xs"
             android:text="@string/operation"
+            app:layout_constraintBottom_toTopOf="@id/action_node_operation_selector"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/action_node_operation_selector"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/action_node_operation_selector"
@@ -67,7 +67,7 @@
             app:errorEnabled="true"
             app:errorTextAppearance="@style/Widget.App.ErrorTextAppearance"
             app:layout_constraintBottom_toBottomOf="@id/action_node_operation_selector"
-            app:layout_constraintEnd_toStartOf="@id/confirm_button"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/expression_input_layout_barrier"
             app:layout_constraintTop_toTopOf="@id/action_node_operation_selector">
 
@@ -86,31 +86,85 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/spacing_2xs"
             android:text="@string/expression"
+            app:layout_constraintBottom_toTopOf="@id/expression_input_layout"
             app:layout_constraintStart_toStartOf="@id/expression_input_layout"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/expression_input_layout"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/confirm_button"
-            style="@style/Widget.App.IconButton"
-            android:layout_width="@dimen/min_clickable_item_size"
-            android:layout_height="match_parent"
-            app:icon="@drawable/check_mark"
-            app:iconTint="?attr/colorOnSurface"
-            app:layout_constraintBottom_toBottomOf="@id/expression_input_layout"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/expression_input_layout"
-            app:layout_constraintTop_toTopOf="@id/expression_input_layout" />
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/validation_result"
-        android:layout_width="wrap_content"
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="@dimen/text_label_medium"
-        android:fontFamily="@font/jost_regular"
-        android:visibility="gone"
-        android:textColor="?attr/colorError" />
+        android:layout_marginBottom="@dimen/spacing_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/expression_error_container"
+                style="@style/Widget.Material3.CardView.Filled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_xs"
+                android:layout_marginEnd="@dimen/spacing_xs"
+                android:layout_marginBottom="@dimen/spacing_content"
+                android:padding="@dimen/spacing_l"
+                android:visibility="gone"
+                app:cardCornerRadius="@dimen/radius_s"
+                app:strokeColor="?attr/colorError"
+                app:strokeWidth="1dp">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/expression_error"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="@dimen/spacing_internal"
+                    android:fontFamily="@font/jost_regular"
+                    android:textColor="?attr/colorError"
+                    android:textSize="@dimen/text_label_medium" />
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:id="@+id/expression_reference_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/constants_title"
+                    style="@style/Widget.App.TextView.Title.Medium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_internal"
+                    android:text="@string/constants" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/constants"
+                    style="@style/Widget.App.TextView.Body.Medium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_content" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/functions_title"
+                    style="@style/Widget.App.TextView.Title.Medium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_internal"
+                    android:text="@string/functions" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/functions"
+                    style="@style/Widget.App.TextView.Body.Medium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+            </LinearLayout>
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
 
 </LinearLayout>

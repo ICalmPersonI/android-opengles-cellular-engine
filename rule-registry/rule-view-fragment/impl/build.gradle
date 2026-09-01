@@ -55,6 +55,8 @@ dependencies {
     implementation libs.androidx.asynclayoutinflater
     implementation libs.material
 
+    implementation libs.kotlin.reflect
+
     implementation libs.hilt.android
     kapt libs.hilt.compiler
 
