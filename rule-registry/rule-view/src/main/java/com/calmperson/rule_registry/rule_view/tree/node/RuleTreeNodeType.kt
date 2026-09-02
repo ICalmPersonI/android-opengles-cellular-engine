@@ -1,7 +1,5 @@
 package com.calmperson.rule_registry.rule_view.tree.node
 
-import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
-
 internal sealed interface RuleTreeNodeType {
 
     sealed interface Button : RuleTreeNodeType {
@@ -24,9 +22,7 @@ internal sealed interface RuleTreeNodeType {
         sealed interface External : TextButton, Button.External
     }
 
-    sealed interface AddNodeButton : TextButton.External {
-        val nodeType: RuleNodeType
-    }
+    sealed interface AddNodeButton : IconButton.External
 
     object ErrorMessage : TextButton.External
     object ShowErrorMessageButton : IconButton.Internal
@@ -36,22 +32,22 @@ internal sealed interface RuleTreeNodeType {
     object SwapBranchesButton : IconButton.External
 
     object RootBody : NodeGroupBody
-    class RootAddRightNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
+    object RootAddRightNodeButton : AddNodeButton
 
     object SetBody : NodeGroupBody
-    class SetAddRightNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
+    object SetAddRightNodeButton : AddNodeButton
 
     object ActionBody : NodeGroupBody
-    class ActionAddLeftNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
-    class ActionAddRightNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
+    object ActionAddLeftNodeButton : AddNodeButton
+    object ActionAddRightNodeButton : AddNodeButton
 
-    class ConditionAddLeftNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
+    object ConditionAddLeftNodeButton : AddNodeButton
     object ConditionPrefix : TextNode
     object ConditionBody : NodeGroupBody
     object ConditionThenBranchRoot : TextNode
-    class ConditionThenBranchRootAddRightNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
+    object ConditionThenBranchRootAddRightNodeButton : AddNodeButton
     object ConditionElseBranchRoot : TextNode
-    class ConditionElseBranchRootAddRightNodeButton(override val nodeType: RuleNodeType) : AddNodeButton
+    object ConditionElseBranchRootAddRightNodeButton : AddNodeButton
 
     object Space : RuleTreeNodeType
     object EndBranch : RuleTreeNodeType

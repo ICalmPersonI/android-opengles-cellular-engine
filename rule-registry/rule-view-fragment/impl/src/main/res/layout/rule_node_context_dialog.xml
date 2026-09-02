@@ -134,16 +134,92 @@
                 android:orientation="vertical">
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/constants_title"
+                    android:id="@+id/operators_title"
                     style="@style/Widget.App.TextView.Title.Medium"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/spacing_internal"
+                    android:text="@string/operators" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/arithmetic_title"
+                    style="@style/Widget.App.TextView.Title.Small"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_s"
+                    android:layout_marginBottom="@dimen/spacing_2xs"
+                    android:text="@string/arithmetic" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/arithmetic"
+                    style="@style/Widget.App.TextView.Body.Small"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_s"
+                    android:layout_marginBottom="@dimen/spacing_internal" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/comparison_title"
+                    style="@style/Widget.App.TextView.Title.Small"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_s"
+                    android:layout_marginBottom="@dimen/spacing_2xs"
+                    android:text="@string/comparison" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/comparison"
+                    style="@style/Widget.App.TextView.Body.Small"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_s"
+                    android:layout_marginBottom="@dimen/spacing_internal"  />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/logical_title"
+                    style="@style/Widget.App.TextView.Title.Small"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_s"
+                    android:layout_marginBottom="@dimen/spacing_2xs"
+                    android:text="@string/logical" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/logical"
+                    style="@style/Widget.App.TextView.Body.Small"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_s"
+                    android:layout_marginBottom="@dimen/spacing_internal"  />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/bitwise_title"
+                    style="@style/Widget.App.TextView.Title.Small"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_s"
+                    android:layout_marginBottom="@dimen/spacing_2xs"
+                    android:text="@string/bitwise" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/bitwise"
+                    style="@style/Widget.App.TextView.Body.Small"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_s"
+                    android:layout_marginBottom="@dimen/spacing_content"  />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/constants_title"
+                    style="@style/Widget.App.TextView.Title.Medium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_2xs"
                     android:text="@string/constants" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/constants"
-                    style="@style/Widget.App.TextView.Body.Medium"
+                    style="@style/Widget.App.TextView.Body.Small"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/spacing_content" />
@@ -153,12 +229,12 @@
                     style="@style/Widget.App.TextView.Title.Medium"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/spacing_internal"
+                    android:layout_marginBottom="@dimen/spacing_2xs"
                     android:text="@string/functions" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/functions"
-                    style="@style/Widget.App.TextView.Body.Medium"
+                    style="@style/Widget.App.TextView.Body.Small"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 

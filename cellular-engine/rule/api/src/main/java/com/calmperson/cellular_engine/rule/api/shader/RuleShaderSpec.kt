@@ -88,4 +88,98 @@ object RuleShaderSpec {
         }
     }
 
+    sealed interface Operator {
+        val name: String
+
+        sealed interface Arithmetic : Operator {
+
+            data object Plus : Arithmetic {
+                override val name = "+"
+            }
+
+            data object Minus : Arithmetic {
+                override val name = "-"
+            }
+
+            data object Multiply : Arithmetic {
+                override val name = "*"
+            }
+
+            data object Divide : Arithmetic {
+                override val name = "/"
+            }
+
+            data object Modulo : Arithmetic {
+                override val name = "%"
+            }
+
+        }
+        sealed interface Comparison : Operator {
+
+            data object Less : Comparison {
+                override val name = "<"
+            }
+
+            data object LessEqual : Comparison {
+                override val name = "<="
+            }
+
+            data object Greater : Comparison {
+                override val name = ">"
+            }
+
+            data object GreaterEqual : Comparison {
+                override val name = ">="
+            }
+
+            data object Equal : Comparison {
+                override val name = "=="
+            }
+
+            data object NotEqual : Comparison {
+                override val name = "!="
+            }
+
+        }
+        sealed interface Logical : Operator {
+
+            data object LogicalAnd : Logical {
+                override val name = "&&"
+            }
+
+            data object LogicalOr : Logical {
+                override val name = "||"
+            }
+
+        }
+        sealed interface Bitwise : Operator {
+
+            data object And : Bitwise {
+                override val name = "&"
+            }
+
+            data object Xor : Bitwise {
+                override val name = "^"
+            }
+
+            data object Or : Bitwise {
+                override val name = "|"
+            }
+
+            data object BitwiseNot : Bitwise {
+                override val name = "~"
+            }
+
+            data object ShiftLeft : Bitwise {
+                override val name = "<<"
+            }
+
+            data object ShiftRight : Bitwise {
+                override val name = ">>"
+            }
+
+        }
+
+    }
+
 }

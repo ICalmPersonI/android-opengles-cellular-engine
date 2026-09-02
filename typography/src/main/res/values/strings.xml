@@ -68,9 +68,6 @@
     <string name="op_mod">module %1$s</string>
     <string name="op_lsb">Lsb %1$s</string>
 
-    <string name="cond_raw">%1$s</string>
-    <string name="action_raw">%1$s</string>
-
     <string name="op_returns">return %1$s</string>
 
     <string name="op_and">and with %1$s</string>
@@ -111,24 +108,11 @@
 
     <string name="op_unknown">null</string>
 
-    <string name="add_node_set_right">+ S</string>
-    <string name="add_node_condition_right">+ C</string>
-    <string name="add_node_action_right">+ A</string>
+    <string name="content_description_node_add_node_right">Add node to the right</string>
+    <string name="content_description_node_add_node_left">Add node to the left</string>
+    <string name="content_description_node_then_branch_add_node_right">Add node to the right of the then branch</string>
+    <string name="content_description_node_else_branch_add_node_right">Add node to the right of the else branch</string>
 
-    <string name="add_node_set_left">S +</string>
-    <string name="add_node_condition_left">C +</string>
-    <string name="add_node_action_left">A +</string>
-
-    <string name="node_add_right">Add Right</string>
-    <string name="node_add_left">Add Left</string>
-
-    <string name="node_add_left_set_node">Add left set node</string>
-    <string name="node_add_left_cond_node">Add left condition node</string>
-    <string name="node_add_left_action_node">Add left action node</string>
-
-    <string name="node_add_right_set_node">Add right set node</string>
-    <string name="node_add_right_cond_node">Add right condition node</string>
-    <string name="node_add_right_action_node">Add right action node</string>
 
     <string name="node_replace">Replace node</string>
     <string name="node_delete">Remove node</string>
@@ -237,18 +221,30 @@
     <string name="value">Value</string>
     <string name="modification">Modification</string>
 
+    <string name="set_node">Set</string>
+    <string name="condition_node">Condition</string>
+    <string name="action_node">Action</string>
+
     <string name="operation">Operation</string>
     <string name="expression">Expression</string>
     <string name="condition">Condition</string>
     <string name="swip_up_for_error_details">Swipe up for error details</string>
 
-    <string name="functions">Functions</string>
+    <string name="operators">Operators</string>
+    <string name="arithmetic">Arithmetic</string>
+    <string name="comparison">Comparison</string>
+    <string name="logical">Logical</string>
+    <string name="bitwise">Bitwise</string>
+
     <string name="constants">Constants</string>
+    <string name="functions">Functions</string>
 
     <string name="add_constant">Add constant</string>
     <string name="constant_name_value">%1$s = %2$s</string>
 
     <string name="already_exist">Already exist</string>
+
+    <string name="expression_error_unexpected_type">Unexpected type. Expected: %1$s</string>
 
     <string name="expression_error_syntax">Syntax error: %1$s</string>
     <string name="expression_error_unknown_function">Unknown function: %1$s</string>
@@ -281,5 +277,32 @@
 
     <string name="target_arg_description">Value to match when counting neighbors.</string>
 
+
+    <string name="plus_description">Adds values or leaves a value unchanged when used as a unary operator.</string>
+    <string name="minus_description">Subtracts values or negates a value when used as a unary operator.</string>
+    <string name="not_description">Logical NOT of a value.</string>
+    <string name="bitwise_not_description">Bitwise NOT of a value.</string>
+
+    <string name="multiply_description">Multiplies values.</string>
+    <string name="divide_description">Divides values.</string>
+    <string name="modulo_description">Returns the remainder of division.</string>
+
+    <string name="shift_left_description">Shifts bits to the left.</string>
+    <string name="shift_right_description">Shifts bits to the right.</string>
+
+    <string name="less_description">Tests whether the left value is less than the right.</string>
+    <string name="less_equal_description">Tests whether the left value is less than or equal to the right.</string>
+    <string name="greater_description">Tests whether the left value is greater than the right.</string>
+    <string name="greater_equal_description">Tests whether the left value is greater than or equal to the right.</string>
+
+    <string name="equal_description">Tests whether two values are equal.</string>
+    <string name="not_equal_description">Tests whether two values are different.</string>
+
+    <string name="and_description">Bitwise AND of two values.</string>
+    <string name="xor_description">Bitwise XOR of two values.</string>
+    <string name="or_description">Bitwise OR of two values.</string>
+
+    <string name="logical_and_description">Logical AND of two values.</string>
+    <string name="logical_or_description">Logical OR of two values.</string>
 
 </resources>

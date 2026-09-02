@@ -452,17 +452,17 @@ class RuleView @JvmOverloads constructor(
 
                 val id = node.id
                 val event = when (node.type) {
-                    is RootAddRightNodeButton -> RootAddNodeRight(id, node.type.nodeType)
+                    is RootAddRightNodeButton -> RootAddNodeRight(id)
 
-                    is SetAddRightNodeButton -> AddNodeRight(id, node.type.nodeType)
+                    is SetAddRightNodeButton -> AddNodeRight(id)
 
-                    is ActionAddLeftNodeButton -> AddNodeLeft(id, node.type.nodeType)
-                    is ActionAddRightNodeButton -> AddNodeRight(id, node.type.nodeType)
+                    is ActionAddLeftNodeButton -> AddNodeLeft(id)
+                    is ActionAddRightNodeButton -> AddNodeRight(id)
 
-                    is ConditionAddLeftNodeButton -> AddNodeLeft(id, node.type.nodeType)
+                    is ConditionAddLeftNodeButton -> AddNodeLeft(id)
 
-                    is ConditionThenBranchRootAddRightNodeButton -> ConditionNodeThenBranchAddNodeRight(id, node.type.nodeType)
-                    is ConditionElseBranchRootAddRightNodeButton -> ConditionNodeElseBranchAddNodeRight(id, node.type.nodeType)
+                    is ConditionThenBranchRootAddRightNodeButton -> ConditionNodeThenBranchAddNodeRight(id)
+                    is ConditionElseBranchRootAddRightNodeButton -> ConditionNodeElseBranchAddNodeRight(id)
 
                     EditButton -> Edit(id)
                     DeleteButton -> Delete(id)

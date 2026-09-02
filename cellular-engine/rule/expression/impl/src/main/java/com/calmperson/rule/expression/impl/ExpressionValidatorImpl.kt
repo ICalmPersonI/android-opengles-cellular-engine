@@ -74,7 +74,7 @@ class ExpressionValidatorImpl(
         override fun visitIntExpr(ctx: ExpressionParser.IntExprContext?): Unit? {
             val int = ctx?.INT()?.toString()?.toInt() ?: return null
 
-            if (int !in 0 until UByte.MAX_VALUE.toInt()) {
+            if (int !in 0..UByte.MAX_VALUE.toInt()) {
                 errors.add(
                     ValueOutOfRange(
                         line = ctx.start.line,

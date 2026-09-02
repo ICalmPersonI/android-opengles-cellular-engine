@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.button.MaterialButtonGroup xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/material_button_group"
+    style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="horizontal"
+    android:spacing="@dimen/spacing_2xs">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/set_node_button"
+        style="@style/Widget.App.TextButton.Filled.Tonal"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:text="@string/set_node" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/condition_node_button"
+        style="@style/Widget.App.TextButton.Filled.Tonal"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:text="@string/condition_node" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/action_node_button"
+        style="@style/Widget.App.TextButton.Filled.Tonal"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:text="@string/action_node" />
+
+</com.google.android.material.button.MaterialButtonGroup>

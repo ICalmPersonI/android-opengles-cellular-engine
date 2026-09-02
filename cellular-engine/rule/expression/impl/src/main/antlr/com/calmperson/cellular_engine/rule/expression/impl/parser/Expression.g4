@@ -7,7 +7,6 @@ parse
 expr
     : ID '(' exprList? ')'                          # CallExpr
     | '(' expr ')'                                  # ParensExpr
-    | ('+' | '-' | '!' | '~') expr                  # UnaryExpr
     | expr ('*' | '/' | '%') expr                   # MulDivExpr
     | expr ('+' | '-') expr                         # AddSubExpr
     | expr ('<<' | '>>') expr                       # ShiftExpr

@@ -29,6 +29,7 @@ import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.cell_state_co
 import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.constant_context.ConstantContextDialog
 import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.constant_context.ConstantContextDialogViewModel
 import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.edit_name.EditRuleNameDialogFragment
+import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.node_type_selector.NodeTypeSelectorDialogFragment
 import com.calmperson.rule_registry.rule_view_fragment.impl.panel.RuleConstantsPanel
 import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.rule_node_context.RuleNodeContextDialog
 import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.rule_node_context.RuleNodeContextDialogViewModel
@@ -208,23 +209,23 @@ class RuleViewFragment : Fragment() {
         when (this) {
 
             is RuleViewClickEvent.AddNodeLeft -> {
-                viewmodel.insertFront(nodeId, nodeType)
+                openNodeTypeSelectorDialog { nodeType -> viewmodel.insertFront(nodeId, nodeType) }
             }
 
             is RuleViewClickEvent.RootAddNodeRight -> {
-                viewmodel.setRoot(nodeType)
+                openNodeTypeSelectorDialog { nodeType -> viewmodel.setRoot(nodeType) }
             }
 
             is RuleViewClickEvent.ConditionNodeThenBranchAddNodeRight -> {
-                viewmodel.insertLeft(nodeId, nodeType)
+                openNodeTypeSelectorDialog { nodeType -> viewmodel.insertLeft(nodeId, nodeType) }
             }
 
             is RuleViewClickEvent.ConditionNodeElseBranchAddNodeRight -> {
-                viewmodel.insertRight(nodeId, nodeType)
+                openNodeTypeSelectorDialog { nodeType -> viewmodel.insertRight(nodeId, nodeType) }
             }
 
             is RuleViewClickEvent.AddNodeRight -> {
-                viewmodel.insertLeft(nodeId, nodeType)
+                openNodeTypeSelectorDialog { nodeType -> viewmodel.insertLeft(nodeId, nodeType) }
             }
 
         }
@@ -316,6 +317,14 @@ class RuleViewFragment : Fragment() {
             binding.spotlightOverlay.visibility = View.GONE
         }
         dialog.show(childFragmentManager, ConstantContextDialog.TAG)
+    }
+
+    private fun openNodeTypeSelectorDialog(
+        onDismissCallback: ((RuleNodeType) -> Unit)? = null
+    ) {
+        val dialog = NodeTypeSelectorDialogFragment()
+        dialog.onDismissCallback = onDismissCallback
+        dialog.show(childFragmentManager, NodeTypeSelectorDialogFragment.TAG)
     }
 
 }

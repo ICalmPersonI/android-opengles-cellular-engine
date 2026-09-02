@@ -36,7 +36,7 @@ import com.calmperson.rule.builder.api.RuleBuilderFactory
 import com.calmperson.rule.builder.impl.RuleBuilderFactoryImpl
 import com.calmperson.rule.expression.api.ExpressionValidator
 import com.calmperson.rule.expression.impl.ExpressionValidatorImpl
-import com.calmperson.rule.expression.impl.Int2UintExpressionReplacerImpl
+import com.calmperson.rule.expression.impl.ExpressionCompilerImpl
 import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 import dagger.Module
 import dagger.Provides
@@ -71,7 +71,7 @@ class CellularFieldEngineModule {
             ruleNodeValidator = RuleNodeValidatorFactory.create(
                 expressionValidator = createExpressionValidator()
             ),
-            int2UintExpressionReplacer = Int2UintExpressionReplacerImpl()
+            int2UintExpressionReplacer = ExpressionCompilerImpl()
         )
     )
 
@@ -82,7 +82,7 @@ class CellularFieldEngineModule {
             ruleNodeValidator = RuleNodeValidatorFactory.create(
                 expressionValidator = createExpressionValidator()
             ),
-            int2UintExpressionReplacer = Int2UintExpressionReplacerImpl()
+            int2UintExpressionReplacer = ExpressionCompilerImpl()
         )
     )
 
@@ -96,7 +96,7 @@ class CellularFieldEngineModule {
             ruleNodeValidator = RuleNodeValidatorFactory.create(
                 expressionValidator = createExpressionValidator()
             ),
-            int2UintExpressionReplacer = Int2UintExpressionReplacerImpl()
+            int2UintExpressionReplacer = ExpressionCompilerImpl()
         )
     )
 

@@ -3,12 +3,12 @@ package com.calmperson.cellular_engine.rule.impl
 import com.calmperson.cellular_engine.rule.api.RuleCompiler
 import com.calmperson.cellular_engine.rule.api.RuleNodeValidator
 import com.calmperson.cellular_engine.rule.impl.shader.RuleShaderGeneratorImpl
-import com.calmperson.rule.expression.api.Int2UintExpressionReplacer
+import com.calmperson.rule.expression.api.ExpressionCompiler
 
 object RuleCompilerFactory {
     fun create(
         ruleNodeValidator: RuleNodeValidator,
-        int2UintExpressionReplacer: Int2UintExpressionReplacer,
+        int2UintExpressionReplacer: ExpressionCompiler,
     ): RuleCompiler {
         return RuleCompilerImpl(
             ruleNodeValidator = ruleNodeValidator,

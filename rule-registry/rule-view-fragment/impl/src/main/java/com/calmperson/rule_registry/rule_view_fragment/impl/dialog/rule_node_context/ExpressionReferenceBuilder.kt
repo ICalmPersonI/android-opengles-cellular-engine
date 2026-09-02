@@ -13,6 +13,39 @@ import com.calmperson.resources.R
 
 class ExpressionReferenceBuilder(private val context: Context) {
 
+    fun buildOperator(
+        name: String,
+        description: CharSequence
+    ): Spannable {
+        return SpannableStringBuilder().apply {
+
+            val nameStart = length
+            append(name)
+            setSpan(
+                TextAppearanceSpan(context, R.style.FormulaTextAppearance),
+                nameStart,
+                length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            setSpan(
+                StyleSpan(Typeface.BOLD),
+                nameStart,
+                length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+
+            append(" — ")
+            append(description)
+
+            setSpan(
+                BulletSpan(16),
+                0,
+                length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+    }
+
     fun buildConstant(
         name: String,
         description: CharSequence
@@ -53,17 +86,19 @@ class ExpressionReferenceBuilder(private val context: Context) {
     ): Spannable {
         return SpannableStringBuilder().apply {
 
-            val nameStart = length
+            // Function signature
+            val signatureStart = length
+
             append(name)
             setSpan(
                 TextAppearanceSpan(context, R.style.FormulaTextAppearance),
-                nameStart,
+                signatureStart,
                 length,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
             setSpan(
                 StyleSpan(Typeface.BOLD),
-                nameStart,
+                signatureStart,
                 length,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
@@ -71,16 +106,14 @@ class ExpressionReferenceBuilder(private val context: Context) {
             append("(")
 
             arguments.forEachIndexed { index, argument ->
-                if (index > 0) {
-                    append(", ")
-                }
+                if (index > 0) append(", ")
 
-                val argumentStart = length
+                val start = length
                 append(argument.name)
 
                 setSpan(
                     TextAppearanceSpan(context, R.style.FormulaTextAppearance),
-                    argumentStart,
+                    start,
                     length,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
@@ -88,11 +121,22 @@ class ExpressionReferenceBuilder(private val context: Context) {
 
             append(")")
 
-            append(" — ")
+            // Function description
+            append("\n")
+
+            val descriptionStart = length
             append(description)
 
+            setSpan(
+                LeadingMarginSpan.Standard(24),
+                descriptionStart,
+                length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+
+            // Arguments
             if (arguments.isNotEmpty()) {
-                append("\n")
+                append("\n\n")
 
                 val argumentsStart = length
 
@@ -101,13 +145,21 @@ class ExpressionReferenceBuilder(private val context: Context) {
                         append("\n")
                     }
 
-                    val lineStart = length
-
+                    val argumentStart = length
                     append(argument.name)
 
                     setSpan(
-                        TextAppearanceSpan(context, R.style.FormulaTextAppearance),
-                        lineStart,
+                        TextAppearanceSpan(
+                            context,
+                            R.style.FormulaTextAppearance
+                        ),
+                        argumentStart,
+                        length,
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                    setSpan(
+                        StyleSpan(Typeface.BOLD),
+                        argumentStart,
                         length,
                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                     )
@@ -123,6 +175,8 @@ class ExpressionReferenceBuilder(private val context: Context) {
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
             }
+
+            append('\n')
 
             setSpan(
                 BulletSpan(16),

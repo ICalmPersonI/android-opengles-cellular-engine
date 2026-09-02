@@ -53,7 +53,7 @@ void main() {
     s = texelFetch(u_values, ivec2(coord + ivec2(0, 1)), 0).r;
     se = texelFetch(u_values, ivec2(coord + ivec2(1, 1)), 0).r;
 
-    uint acc = 0u;
+    uint acc = self; // keep self alive; otherwise u_values may be optimized out
 
     //rule_block
 

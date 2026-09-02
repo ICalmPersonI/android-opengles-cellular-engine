@@ -1,6 +1,5 @@
 package com.calmperson.rule_registry.rule_view.tree.node.group
 
-import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
 import com.calmperson.resources.R
 import com.calmperson.resources.Text
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
@@ -21,16 +20,12 @@ internal class ActionNodeGroup : NodeGroup {
     override val showErrorMessageButton: RuleTreeNode
 
     val marginStart: RuleTreeNode
-    val addLeftSetNodeButton: RuleTreeNode
-    val addLeftCondNodeButton: RuleTreeNode
-    val addLeftActionNodeButton: RuleTreeNode
+    val addLeftNodeButton: RuleTreeNode
 
     val editButton: RuleTreeNode
     val deleteButton: RuleTreeNode
 
-    val addRightActionNodeButton: RuleTreeNode
-    val addRightCondNodeButton: RuleTreeNode
-    val addRightSetNodeButton: RuleTreeNode
+    val addRightNodeButton: RuleTreeNode
     val marginEnd: RuleTreeNode
 
     constructor(version: Int, nodes: ObjectList<RuleTreeNode>) {
@@ -38,65 +33,45 @@ internal class ActionNodeGroup : NodeGroup {
         this.nodes = nodes
 
         this.marginStart = nodes[0]
-        this.addLeftSetNodeButton = nodes[1]
-        this.addLeftCondNodeButton = nodes[2]
-        this.addLeftActionNodeButton = nodes[3]
-        this.editButton = nodes[4]
-        this.deleteButton = nodes[5]
-        this.showErrorMessageButton = nodes[6]
-        this.errorMessage = nodes[7]
-        this.body = nodes[8]
-        this.addRightActionNodeButton = nodes[9]
-        this.addRightCondNodeButton = nodes[10]
-        this.addRightSetNodeButton = nodes[11]
-        this.marginEnd = nodes[12]
+        this.addLeftNodeButton = nodes[1]
+        this.editButton = nodes[2]
+        this.deleteButton = nodes[3]
+        this.showErrorMessageButton = nodes[4]
+        this.errorMessage = nodes[5]
+        this.body = nodes[6]
+        this.addRightNodeButton = nodes[7]
+        this.marginEnd = nodes[8]
     }
 
     override fun expand() {
         marginStart.isVisible = true
-        addLeftSetNodeButton.isVisible = true
-        addLeftCondNodeButton.isVisible = true
-        addLeftActionNodeButton.isVisible = true
+        addLeftNodeButton.isVisible = true
         editButton.isVisible = true
         deleteButton.isVisible = true
-        addRightActionNodeButton.isVisible = true
-        addRightCondNodeButton.isVisible = true
-        addRightSetNodeButton.isVisible = true
+        addRightNodeButton.isVisible = true
         marginEnd.isVisible = true
 
         marginStart.scaleWidth = 1f
-        addLeftSetNodeButton.scaleWidth = 1f
-        addLeftCondNodeButton.scaleWidth = 1f
-        addLeftActionNodeButton.scaleWidth = 1f
+        addLeftNodeButton.scaleWidth = 1f
         editButton.scaleWidth = 1f
         deleteButton.scaleWidth = 1f
-        addRightActionNodeButton.scaleWidth = 1f
-        addRightCondNodeButton.scaleWidth = 1f
-        addRightSetNodeButton.scaleWidth = 1f
+        addRightNodeButton.scaleWidth = 1f
         marginEnd.scaleWidth = 1f
     }
 
     override fun collapse() {
         marginStart.isVisible = false
-        addLeftSetNodeButton.isVisible = false
-        addLeftCondNodeButton.isVisible = false
-        addLeftActionNodeButton.isVisible = false
+        addLeftNodeButton.isVisible = false
         editButton.isVisible = false
         deleteButton.isVisible = false
-        addRightActionNodeButton.isVisible = false
-        addRightCondNodeButton.isVisible = false
-        addRightSetNodeButton.isVisible = false
+        addRightNodeButton.isVisible = false
         marginEnd.isVisible = false
 
         marginStart.scaleWidth = 0f
-        addLeftSetNodeButton.scaleWidth = 0f
-        addLeftCondNodeButton.scaleWidth = 0f
-        addLeftActionNodeButton.scaleWidth = 0f
+        addLeftNodeButton.scaleWidth = 0f
         editButton.scaleWidth = 0f
         deleteButton.scaleWidth = 0f
-        addRightActionNodeButton.scaleWidth = 0f
-        addRightCondNodeButton.scaleWidth = 0f
-        addRightSetNodeButton.scaleWidth = 0f
+        addRightNodeButton.scaleWidth = 0f
         marginEnd.scaleWidth = 0f
     }
 
@@ -123,7 +98,9 @@ internal class ActionNodeGroup : NodeGroup {
             isValid: Boolean,
 
             text: Text,
-            error: Text
+            error: Text,
+
+            isErrorMessageClickable: Boolean
         ): CreationResult {
 
             val marginStart = RuleTreeNodeFactory { level, index ->
@@ -139,44 +116,19 @@ internal class ActionNodeGroup : NodeGroup {
                 )
             }
 
-            val addLeftSetNode = RuleTreeNodeFactory { level, index ->
+            val addLeftNodeButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     id = id,
-                    type = ActionAddLeftNodeButton(RuleNodeType.Set),
+                    type = ActionAddLeftNodeButton,
                     index = index,
                     level = level.toFloat(),
                     isVisible = false,
+                    isLeftRounded = true,
                     scaleWidth = 0f,
-                    text = Text.StringResource(R.string.add_node_set_left),
-                    contentDescription = Text.StringResource(R.string.node_add_left_set_node),
-                    isLeftRounded = true
+                    drawableResId = R.drawable.plus,
+                    contentDescription = Text.StringResource(R.string.content_description_node_add_node_left),
                 )
             }
-            val addLeftCondNode = RuleTreeNodeFactory { level, index ->
-                RuleTreeNode(
-                    id = id,
-                    type = ActionAddLeftNodeButton(RuleNodeType.Condition),
-                    index = index,
-                    level = level.toFloat(),
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    text = Text.StringResource(R.string.add_node_condition_left),
-                    contentDescription = Text.StringResource(R.string.node_add_left_cond_node)
-                )
-            }
-            val addLeftActionNode = RuleTreeNodeFactory { level, index ->
-                RuleTreeNode(
-                    id = id,
-                    type = ActionAddLeftNodeButton(RuleNodeType.Action),
-                    index = index,
-                    level = level.toFloat(),
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    text = Text.StringResource(R.string.add_node_action_left),
-                    contentDescription = Text.StringResource(R.string.node_add_left_action_node)
-                )
-            }
-
 
             val editButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
@@ -218,43 +170,17 @@ internal class ActionNodeGroup : NodeGroup {
                 )
             }
 
-            val addRightActionNode = RuleTreeNodeFactory { level, index ->
+            val addRightNodeButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     id = id,
-                    type = ActionAddRightNodeButton(RuleNodeType.Action),
+                    type = ActionAddRightNodeButton,
                     index = index,
                     level = level.toFloat(),
                     isVisible = false,
                     scaleWidth = 0f,
-                    text = Text.StringResource(R.string.add_node_action_right),
-                    contentDescription = Text.StringResource(R.string.node_add_right_action_node)
-                )
-            }
-
-            val addRightCondNode = RuleTreeNodeFactory { level, index ->
-                RuleTreeNode(
-                    id = id,
-                    type = ActionAddRightNodeButton(RuleNodeType.Condition),
-                    index = index,
-                    level = level.toFloat(),
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    text = Text.StringResource(R.string.add_node_condition_right),
-                    contentDescription = Text.StringResource(R.string.node_add_right_cond_node)
-                )
-            }
-
-            val addRightSetNode = RuleTreeNodeFactory { level, index ->
-                RuleTreeNode(
-                    id = id,
-                    type = ActionAddRightNodeButton(RuleNodeType.Set),
-                    index = index,
-                    level = level.toFloat(),
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    text = Text.StringResource(R.string.add_node_set_right),
-                    contentDescription = Text.StringResource(R.string.node_add_right_set_node),
-                    isRightRounded = true
+                    isRightRounded = true,
+                    drawableResId = R.drawable.plus,
+                    contentDescription = Text.StringResource(R.string.content_description_node_add_node_right)
                 )
             }
 
@@ -291,7 +217,7 @@ internal class ActionNodeGroup : NodeGroup {
                     type = ErrorMessage,
                     level = level.toFloat(),
                     text = error,
-                    isClickable = true,
+                    isClickable = isErrorMessageClickable,
                     isVisible = false,
                     scaleWidth = 0f,
                 )
@@ -300,12 +226,10 @@ internal class ActionNodeGroup : NodeGroup {
             return CreationResult(
                 nodes = listOf(
                     marginStart,
-                    addLeftSetNode, addLeftCondNode, addLeftActionNode,
-                    editButton, deleteButton,
+                    addLeftNodeButton, editButton, deleteButton,
                     showErrorMessageButton, errorMessage,
                     body,
-                    addRightActionNode, addRightCondNode, addRightSetNode,
-                    marginEnd
+                    addRightNodeButton, marginEnd
                 )
             )
         }

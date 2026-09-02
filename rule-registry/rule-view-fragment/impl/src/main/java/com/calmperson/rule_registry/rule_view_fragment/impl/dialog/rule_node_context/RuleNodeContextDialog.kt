@@ -113,22 +113,19 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
             RuleNodeType.Action -> {
                 binding.actionNodeOperationSelectorLabel.visibility = View.VISIBLE
                 binding.actionNodeOperationSelector.visibility = View.VISIBLE
-                binding.expressionInputLayoutLabel.text =
-                    requireContext().getString(R.string.expression)
+                binding.expressionInputLayoutLabel.text = requireContext().getString(R.string.expression)
             }
 
             RuleNodeType.Condition -> {
                 binding.actionNodeOperationSelectorLabel.visibility = View.GONE
                 binding.actionNodeOperationSelector.visibility = View.GONE
-                binding.expressionInputLayoutLabel.text =
-                    requireContext().getString(R.string.condition)
+                binding.expressionInputLayoutLabel.text = requireContext().getString(R.string.condition)
             }
 
             RuleNodeType.Set -> {
                 binding.actionNodeOperationSelectorLabel.visibility = View.GONE
                 binding.actionNodeOperationSelector.visibility = View.GONE
-                binding.expressionInputLayoutLabel.text =
-                    requireContext().getString(R.string.expression)
+                binding.expressionInputLayoutLabel.text = requireContext().getString(R.string.expression)
             }
 
         }
@@ -167,10 +164,11 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
         )
 
         onDismissCallback?.invoke()
+        onDismissCallback = null
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
+    override fun onDestroyView()  {
+        super.onDestroyView()
         _binding = null
     }
 
@@ -202,10 +200,145 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
     private fun setupExpressionReferenceContainer() {
         val context = requireContext()
 
+        val arithmeticOperators = SpannableStringBuilder()
+        RuleShaderSpec.Operator.Arithmetic::class.sealedSubclasses
+            .map { it.objectInstance!! }.sortedBy { operator ->
+                when (operator) {
+                    is RuleShaderSpec.Operator.Arithmetic.Plus -> 0
+                    is RuleShaderSpec.Operator.Arithmetic.Minus -> 1
+                    is RuleShaderSpec.Operator.Arithmetic.Multiply -> 2
+                    is RuleShaderSpec.Operator.Arithmetic.Divide -> 3
+                    is RuleShaderSpec.Operator.Arithmetic.Modulo -> 4
+                }
+            }
+            .forEachIndexed { index, operator ->
+                if (index > 0) {
+                    arithmeticOperators.append('\n')
+                }
+
+                arithmeticOperators.append(
+                    expressionReferenceBuilder.buildOperator(
+                        name = operator.name,
+                        description = when (operator) {
+                            RuleShaderSpec.Operator.Arithmetic.Plus -> context.getString(R.string.plus_description)
+                            RuleShaderSpec.Operator.Arithmetic.Minus -> context.getString(R.string.minus_description)
+                            RuleShaderSpec.Operator.Arithmetic.Multiply -> context.getString(R.string.multiply_description)
+                            RuleShaderSpec.Operator.Arithmetic.Divide -> context.getString(R.string.divide_description)
+                            RuleShaderSpec.Operator.Arithmetic.Modulo -> context.getString(R.string.modulo_description)
+                        }
+                    )
+                )
+            }
+        binding.arithmetic.text = arithmeticOperators
+
+        val comparisonOperators = SpannableStringBuilder()
+        RuleShaderSpec.Operator.Comparison::class.sealedSubclasses
+            .map { it.objectInstance!! }
+            .sortedBy { operator ->
+                when (operator) {
+                    RuleShaderSpec.Operator.Comparison.Equal -> 0
+                    RuleShaderSpec.Operator.Comparison.NotEqual -> 1
+                    RuleShaderSpec.Operator.Comparison.Greater -> 2
+                    RuleShaderSpec.Operator.Comparison.GreaterEqual -> 3
+                    RuleShaderSpec.Operator.Comparison.Less -> 4
+                    RuleShaderSpec.Operator.Comparison.LessEqual -> 5
+                }
+            }.forEachIndexed { index, operator ->
+                if (index > 0) {
+                    comparisonOperators.append('\n')
+                }
+
+                comparisonOperators.append(
+                    expressionReferenceBuilder.buildOperator(
+                        name = operator.name,
+                        description = when (operator) {
+                            RuleShaderSpec.Operator.Comparison.Equal -> context.getString(R.string.equal_description)
+                            RuleShaderSpec.Operator.Comparison.NotEqual -> context.getString(R.string.not_equal_description)
+                            RuleShaderSpec.Operator.Comparison.Greater -> context.getString(R.string.greater_description)
+                            RuleShaderSpec.Operator.Comparison.GreaterEqual -> context.getString(R.string.greater_equal_description)
+                            RuleShaderSpec.Operator.Comparison.Less -> context.getString(R.string.less_description)
+                            RuleShaderSpec.Operator.Comparison.LessEqual -> context.getString(R.string.less_equal_description)
+                        }
+                    )
+                )
+            }
+        binding.comparison.text = comparisonOperators
+
+        val logicalOperators = SpannableStringBuilder()
+        RuleShaderSpec.Operator.Logical::class.sealedSubclasses
+            .map { it.objectInstance!! }
+            .sortedBy { operator ->
+                when (operator) {
+                    RuleShaderSpec.Operator.Logical.LogicalAnd -> 0
+                    RuleShaderSpec.Operator.Logical.LogicalOr -> 1
+                }
+            }.forEachIndexed { index, operator ->
+                if (index > 0) {
+                    logicalOperators.append('\n')
+                }
+
+                logicalOperators.append(
+                    expressionReferenceBuilder.buildOperator(
+                        name = operator.name,
+                        description = when (operator) {
+                            RuleShaderSpec.Operator.Logical.LogicalAnd -> context.getString(R.string.logical_and_description)
+                            RuleShaderSpec.Operator.Logical.LogicalOr -> context.getString(R.string.logical_or_description)
+                        }
+                    )
+                )
+            }
+        binding.logical.text = logicalOperators
+
+        val bitwiseOperators = SpannableStringBuilder()
+        RuleShaderSpec.Operator.Bitwise::class.sealedSubclasses
+            .map { it.objectInstance!! }
+            .sortedBy { operator ->
+                when (operator) {
+                    RuleShaderSpec.Operator.Bitwise.And -> 0
+                    RuleShaderSpec.Operator.Bitwise.Or -> 1
+                    RuleShaderSpec.Operator.Bitwise.Xor -> 2
+                    RuleShaderSpec.Operator.Bitwise.ShiftLeft -> 3
+                    RuleShaderSpec.Operator.Bitwise.ShiftRight -> 4
+                    RuleShaderSpec.Operator.Bitwise.BitwiseNot -> 5
+                }
+            }.forEachIndexed { index, operator ->
+                if (index > 0) {
+                    bitwiseOperators.append('\n')
+                }
+
+                bitwiseOperators.append(
+                    expressionReferenceBuilder.buildOperator(
+                        name = operator.name,
+                        description = when (operator) {
+                            RuleShaderSpec.Operator.Bitwise.And -> context.getString(R.string.and_description)
+                            RuleShaderSpec.Operator.Bitwise.Or -> context.getString(R.string.or_description)
+                            RuleShaderSpec.Operator.Bitwise.Xor -> context.getString(R.string.xor_description)
+                            RuleShaderSpec.Operator.Bitwise.ShiftLeft -> context.getString(R.string.shift_left_description)
+                            RuleShaderSpec.Operator.Bitwise.ShiftRight -> context.getString(R.string.shift_right_description)
+                            RuleShaderSpec.Operator.Bitwise.BitwiseNot -> context.getString(R.string.bitwise_not_description)
+                        }
+                    )
+                )
+            }
+        binding.bitwise.text = bitwiseOperators
+
         val constants = SpannableStringBuilder()
         RuleShaderSpec.Constant::class.sealedSubclasses
             .map { it.objectInstance!! }
-            .forEachIndexed { index, constant ->
+            .sortedBy { constant ->
+                when (constant) {
+                    RuleShaderSpec.Constant.Acc -> 0
+                    RuleShaderSpec.Constant.Nw -> 1
+                    RuleShaderSpec.Constant.N -> 2
+                    RuleShaderSpec.Constant.Ne -> 3
+                    RuleShaderSpec.Constant.W -> 4
+                    RuleShaderSpec.Constant.Self -> 5
+                    RuleShaderSpec.Constant.E -> 6
+                    RuleShaderSpec.Constant.Sw -> 7
+                    RuleShaderSpec.Constant.S -> 8
+                    RuleShaderSpec.Constant.Se -> 9
+                }
+            }.forEachIndexed { index, constant ->
                 if (index > 0) {
                     constants.append('\n')
                 }
@@ -215,15 +348,15 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
                         name = constant.name,
                         description = when (constant) {
                             RuleShaderSpec.Constant.Acc -> context.getString(R.string.acc_description)
-                            RuleShaderSpec.Constant.E -> context.getString(R.string.e_description)
+                            RuleShaderSpec.Constant.Nw -> context.getString(R.string.nw_description)
                             RuleShaderSpec.Constant.N -> context.getString(R.string.n_description)
                             RuleShaderSpec.Constant.Ne -> context.getString(R.string.ne_description)
-                            RuleShaderSpec.Constant.Nw -> context.getString(R.string.nw_description)
+                            RuleShaderSpec.Constant.W -> context.getString(R.string.w_description)
+                            RuleShaderSpec.Constant.Self -> context.getString(R.string.self_description)
+                            RuleShaderSpec.Constant.E -> context.getString(R.string.e_description)
+                            RuleShaderSpec.Constant.Sw -> context.getString(R.string.sw_description)
                             RuleShaderSpec.Constant.S -> context.getString(R.string.s_description)
                             RuleShaderSpec.Constant.Se -> context.getString(R.string.se_description)
-                            RuleShaderSpec.Constant.Self -> context.getString(R.string.self_description)
-                            RuleShaderSpec.Constant.Sw -> context.getString(R.string.sw_description)
-                            RuleShaderSpec.Constant.W -> context.getString(R.string.w_description)
                         }
                     )
                 )
@@ -233,7 +366,16 @@ class RuleNodeContextDialog : BottomSheetDialogFragment() {
         val functions = SpannableStringBuilder()
         RuleShaderSpec.Function::class.sealedSubclasses
             .map { it.objectInstance!! }
-            .forEachIndexed { index, function ->
+            .sortedBy { function ->
+                when (function) {
+                    RuleShaderSpec.Function.CountMoore -> 0
+                    RuleShaderSpec.Function.CountMooreLsb -> 1
+                    RuleShaderSpec.Function.CountVonNeumann -> 2
+                    RuleShaderSpec.Function.CountVonNeumannLsb -> 3
+                    RuleShaderSpec.Function.SumMoore -> 4
+                    RuleShaderSpec.Function.SumVonNeumann -> 5
+                }
+            }.forEachIndexed { index, function ->
                 if (index > 0) {
                     functions.append('\n')
                 }

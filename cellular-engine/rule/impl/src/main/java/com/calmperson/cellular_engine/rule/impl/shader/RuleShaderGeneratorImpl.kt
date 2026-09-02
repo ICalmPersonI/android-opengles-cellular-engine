@@ -1,11 +1,11 @@
 package com.calmperson.cellular_engine.rule.impl.shader
 
 import com.calmperson.cellular_engine.rule.impl.RuleNode
-import com.calmperson.rule.expression.api.Int2UintExpressionReplacer
+import com.calmperson.rule.expression.api.ExpressionCompiler
 import kotlin.collections.iterator
 
 internal class RuleShaderGeneratorImpl(
-    private val int2UintExpressionReplacer: Int2UintExpressionReplacer
+    private val int2UintExpressionReplacer: ExpressionCompiler
 ) : RuleShaderGenerator {
 
     companion object {
@@ -48,12 +48,12 @@ internal class RuleShaderGeneratorImpl(
     }
 
     private fun normalize(expression: String): String {
-        return int2UintExpressionReplacer.replace(expression)
+        return int2UintExpressionReplacer.compile(expression)
     }
 
     private fun RuleNode.template() = when (this) {
         is RuleNode.Action -> "acc ${op.symbol}= ${normalize(expression)};"
-        is RuleNode.Condition -> "if (${normalize(expression)}) { %s } else { %s }"
+        is RuleNode.Condition -> "if ((${normalize(expression)}) >= 1u) { %s } else { %s }"
         is RuleNode.Set -> "acc = ${normalize(expression)};"
     }
 

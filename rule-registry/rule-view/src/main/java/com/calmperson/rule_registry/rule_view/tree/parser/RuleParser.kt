@@ -85,6 +85,7 @@ internal object RuleParser {
                     text = Text.StringResource(R.string.op_set, expression),
                     error = validation.toText(),
                     isValid = isValid,
+                    isErrorMessageClickable = validation is RuleNodeValidationResult.Invalid.Expression
                 )
 
                 val groupSize = group.nodes.size
@@ -105,6 +106,7 @@ internal object RuleParser {
                     ),
                     error = validation.toText(),
                     isValid = isValid,
+                    isErrorMessageClickable = validation is RuleNodeValidationResult.Invalid.Expression
                 )
 
                 val groupSize = group.nodes.size
@@ -119,9 +121,10 @@ internal object RuleParser {
             is RuleNodeType.Condition -> {
                 val group = ConditionNodeGroup.create(
                     id = id,
-                    condition = Text.StringResource(R.string.cond_raw, expression),
+                    condition = Text.String(expression),
                     error = validation.toText(),
-                    isValid = isValid
+                    isValid = isValid,
+                    isErrorMessageClickable = validation is RuleNodeValidationResult.Invalid.Expression
                 )
 
                 val groupSize = group.then.size + group.`else`.size
@@ -170,7 +173,10 @@ internal object RuleParser {
         } else {
             throw IllegalStateException()
         }
-        is RuleNodeValidationResult.Invalid.UnexpectedType -> Text.String(expectedTypes.joinToString())
+        is RuleNodeValidationResult.Invalid.UnexpectedType -> Text.StringResource(
+            R.string.expression_error_unexpected_type,
+            expectedTypes.joinToString()
+        )
         is RuleNodeValidationResult.Ok -> Text.String("")
     }
 

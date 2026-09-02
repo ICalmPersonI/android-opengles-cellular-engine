@@ -179,9 +179,9 @@ class RuleViewFragmentViewModel @Inject constructor(
 
     private fun RuleNodeType.createNodeSpec(expression: String? = null, op: ActionOp? = null): RuleNodeSpec {
         return when (this) {
-            RuleNodeType.Action -> RuleNodeSpec.Action(Uuid.random(), op ?: ArithmeticOp.Plus, expression ?: "0u")
-            RuleNodeType.Condition -> RuleNodeSpec.Condition(Uuid.random(), expression ?: "acc >= 0u")
-            RuleNodeType.Set -> RuleNodeSpec.Set(Uuid.random(), expression ?: "0u")
+            RuleNodeType.Action -> RuleNodeSpec.Action(Uuid.random(), op ?: ArithmeticOp.Plus, expression ?: "0")
+            RuleNodeType.Condition -> RuleNodeSpec.Condition(Uuid.random(), expression ?: "acc >= 0")
+            RuleNodeType.Set -> RuleNodeSpec.Set(Uuid.random(), expression ?: "0")
         }
     }
 

@@ -1,6 +1,5 @@
 package com.calmperson.rule_registry.rule_view.tree.node.group
 
-import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
 import com.calmperson.resources.R
 import com.calmperson.resources.Text
 import com.calmperson.rule_registry.rule_view.tree.node.RuleTreeNode
@@ -18,42 +17,30 @@ internal class RootNodeGroup : NodeGroup {
     override val errorMessage: RuleTreeNode? = null
     override val showErrorMessageButton: RuleTreeNode? = null
 
-    val addRightActionNodeButton: RuleTreeNode
-    val addRightCondNodeButton: RuleTreeNode
-    val addRightSetNodeButton: RuleTreeNode
+    val addRightNodeButton: RuleTreeNode
     val marginEnd: RuleTreeNode
 
     constructor(nodes: ObjectList<RuleTreeNode>) {
         this.nodes = nodes
 
         this.body = nodes[0]
-        this.addRightActionNodeButton = nodes[1]
-        this.addRightCondNodeButton = nodes[2]
-        this.addRightSetNodeButton = nodes[3]
-        this.marginEnd = nodes[4]
+        this.addRightNodeButton = nodes[1]
+        this.marginEnd = nodes[2]
     }
 
     override fun expand() {
-        addRightActionNodeButton.isVisible = true
-        addRightCondNodeButton.isVisible = true
-        addRightSetNodeButton.isVisible = true
+        addRightNodeButton.isVisible = true
         marginEnd.isVisible = true
 
-        addRightActionNodeButton.scaleWidth = 1f
-        addRightCondNodeButton.scaleWidth = 1f
-        addRightSetNodeButton.scaleWidth = 1f
+        addRightNodeButton.scaleWidth = 1f
         marginEnd.scaleWidth = 1f
     }
 
     override fun collapse() {
-        addRightActionNodeButton.isVisible = true
-        addRightCondNodeButton.isVisible = true
-        addRightSetNodeButton.isVisible = true
+        addRightNodeButton.isVisible = true
         marginEnd.isVisible = false
 
-        addRightActionNodeButton.scaleWidth = 0f
-        addRightCondNodeButton.scaleWidth = 0f
-        addRightSetNodeButton.scaleWidth = 0f
+        addRightNodeButton.scaleWidth = 0f
         marginEnd.scaleWidth = 0f
     }
 
@@ -87,43 +74,17 @@ internal class RootNodeGroup : NodeGroup {
                 )
             }
 
-            val addRightActionNode = RuleTreeNodeFactory { level, index ->
+            val addRightNodeButton = RuleTreeNodeFactory { level, index ->
                 RuleTreeNode(
                     id = id,
-                    type = RootAddRightNodeButton(RuleNodeType.Action),
+                    type = RootAddRightNodeButton,
                     index = index,
                     level = level.toFloat(),
                     isVisible = false,
+                    isRightRounded = true,
                     scaleWidth = 0f,
-                    text = Text.StringResource(R.string.add_node_action_right),
-                    contentDescription = Text.StringResource(R.string.node_add_right_action_node)
-                )
-            }
-
-            val addRightCondNode = RuleTreeNodeFactory { level, index ->
-                RuleTreeNode(
-                    id = id,
-                    type = RootAddRightNodeButton(RuleNodeType.Condition),
-                    index = index,
-                    level = level.toFloat(),
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    text = Text.StringResource(R.string.add_node_condition_right),
-                    contentDescription= Text.StringResource(R.string.node_add_right_cond_node)
-                )
-            }
-
-            val addRightSetNode = RuleTreeNodeFactory { level, index ->
-                RuleTreeNode(
-                    id = id,
-                    type = RootAddRightNodeButton(RuleNodeType.Set),
-                    index = index,
-                    level = level.toFloat(),
-                    isVisible = false,
-                    scaleWidth = 0f,
-                    text = Text.StringResource(R.string.add_node_set_right),
-                    contentDescription = Text.StringResource(R.string.node_add_right_set_node),
-                    isRightRounded = true
+                    drawableResId = R.drawable.plus,
+                    contentDescription = Text.StringResource(R.string.content_description_node_add_node_right)
                 )
             }
 
@@ -143,9 +104,7 @@ internal class RootNodeGroup : NodeGroup {
 
             return CreationResult(
                 nodes = listOf(
-                    body,
-                    addRightActionNode, addRightCondNode, addRightSetNode,
-                    addRightButtonMarginEnd
+                    body, addRightNodeButton, addRightButtonMarginEnd
                 )
             )
         }
