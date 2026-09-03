@@ -7,9 +7,9 @@ import com.calmperson.cellular_engine.rule.api.action_op.ArithmeticOp
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.node.RuleNodeSpec
 import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
-import com.calmperson.cellular_engine.rule.api.node.RuleNodeValidationResult
+import com.calmperson.cellular_engine.rule.api.node.validator.RuleNodeValidationResult
 import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTable
-import com.calmperson.rule.assember.api.RuleAssembler
+import com.calmperson.cellular_engine.rule.assember.api.RuleAssembler
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers

@@ -88,8 +88,7 @@ include ':cellular-engine:rule:builder:api'
 include ':cellular-engine:rule:builder:impl'
 include ':cellular-engine:rule:assembler:api'
 include ':cellular-engine:rule:assembler:impl'
-include ':cellular-engine:rule:expression:api'
-include ':cellular-engine:rule:expression:impl'
+include ':cellular-engine:rule:expression'
 
 include ':cellular-engine:layout:api'
 include ':cellular-engine:layout:impl'
@@ -120,8 +119,7 @@ project(':cellular-engine:rule:builder:api').projectDir = new File('cellular-eng
 project(':cellular-engine:rule:builder:impl').projectDir = new File('cellular-engine/rule/builder/impl')
 project(':cellular-engine:rule:assembler:api').projectDir = new File('cellular-engine/rule/assembler/api')
 project(':cellular-engine:rule:assembler:impl').projectDir = new File('cellular-engine/rule/assembler/impl')
-project(':cellular-engine:rule:expression:api').projectDir = new File('cellular-engine/rule/expression/api')
-project(':cellular-engine:rule:expression:impl').projectDir = new File('cellular-engine/rule/expression/impl')
+project(':cellular-engine:rule:expression').projectDir = new File('cellular-engine/rule/expression')
 
 project(':cellular-engine:layout:api').projectDir = new File('cellular-engine/layout/api')
 project(':cellular-engine:layout:impl').projectDir = new File('cellular-engine/layout/impl')

@@ -1,7 +1,7 @@
 package com.calmperson.cellular_engine.rule.api
 
 import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
-import com.calmperson.cellular_engine.rule.api.node.RuleNodeValidationResult
+import com.calmperson.cellular_engine.rule.api.node.validator.RuleNodeValidationResult
 
 interface RuleNodeValidator {
     fun validateNode(

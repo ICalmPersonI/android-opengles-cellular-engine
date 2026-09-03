@@ -33,7 +33,6 @@ dependencies {
     implementation project(':typography')
 
     implementation project(':cellular-engine:rule:api')
-    implementation project(':cellular-engine:rule:expression:api')
 
     implementation libs.fastutil
 

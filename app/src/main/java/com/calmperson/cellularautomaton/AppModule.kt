@@ -12,7 +12,7 @@ import com.calmperson.simulation.api.SimulationFactory
 import com.calmperson.simulation.api.data.SimulationDao
 import com.calmperson.simulation.api.data.SimulationRepository
 import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTableFactory
-import com.calmperson.rule.builder.api.RuleBuilderFactory
+import com.calmperson.cellular_engine.rule.builder.api.RuleBuilderFactory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

@@ -12,13 +12,13 @@ import android.text.Spanned
 import android.text.style.ReplacementSpan
 import android.text.style.StyleSpan
 import com.calmperson.resources.R
-import com.calmperson.rule.expression.api.ArgumentCountMismatchError
-import com.calmperson.rule.expression.api.CriticalError
-import com.calmperson.rule.expression.api.ExpressionError
-import com.calmperson.rule.expression.api.SyntaxError
-import com.calmperson.rule.expression.api.UnknownConstantError
-import com.calmperson.rule.expression.api.UnknownFunctionError
-import com.calmperson.rule.expression.api.ValueOutOfRange
+import com.calmperson.cellular_engine.rule.api.node.validator.expression_error.ArgumentCountMismatchError
+import com.calmperson.cellular_engine.rule.api.node.validator.expression_error.CriticalError
+import com.calmperson.cellular_engine.rule.api.node.validator.expression_error.ExpressionError
+import com.calmperson.cellular_engine.rule.api.node.validator.expression_error.SyntaxError
+import com.calmperson.cellular_engine.rule.api.node.validator.expression_error.UnknownConstantError
+import com.calmperson.cellular_engine.rule.api.node.validator.expression_error.UnknownFunctionError
+import com.calmperson.cellular_engine.rule.api.node.validator.expression_error.ValueOutOfRange
 
 class ExpressionErrorFormatter(private val context: Context) {
 

@@ -7,7 +7,7 @@ import com.calmperson.cellular_engine.rule.api.node.RuleNodeView
 import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.cellular_engine.rule.api.node.RuleNodeSpec
 import com.calmperson.cellular_engine.rule.api.node.RuleNodeSpec.Companion.copySpec
-import com.calmperson.cellular_engine.rule.api.node.RuleNodeValidationResult
+import com.calmperson.cellular_engine.rule.api.node.validator.RuleNodeValidationResult
 import com.calmperson.cellular_engine.rule.impl.RuleNode.Companion.type
 import com.calmperson.cellular_engine.rule.impl.shader.RuleShaderGenerator
 import kotlin.uuid.ExperimentalUuidApi

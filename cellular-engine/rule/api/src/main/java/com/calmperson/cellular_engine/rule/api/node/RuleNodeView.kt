@@ -1,6 +1,7 @@
 package com.calmperson.cellular_engine.rule.api.node
 
 import com.calmperson.cellular_engine.rule.api.action_op.ActionOp
+import com.calmperson.cellular_engine.rule.api.node.validator.RuleNodeValidationResult
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 

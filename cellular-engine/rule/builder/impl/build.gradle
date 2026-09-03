@@ -14,5 +14,4 @@ kotlin {
 dependencies {
     implementation project(":cellular-engine:rule:api")
     implementation project(":cellular-engine:rule:builder:api")
-    implementation project(":cellular-engine:rule:expression:api")
 }

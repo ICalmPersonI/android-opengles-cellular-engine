@@ -2,8 +2,7 @@ package com.calmperson.cellular_engine.rule.impl.validator
 
 import com.calmperson.cellular_engine.rule.api.RuleNodeValidator
 import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
-import com.calmperson.cellular_engine.rule.api.node.RuleNodeValidationResult
-import com.calmperson.rule.expression.api.ExpressionValidator
+import com.calmperson.cellular_engine.rule.api.node.validator.RuleNodeValidationResult
 
 internal class RuleNodeValidatorImpl(
     private val expressionValidator: ExpressionValidator

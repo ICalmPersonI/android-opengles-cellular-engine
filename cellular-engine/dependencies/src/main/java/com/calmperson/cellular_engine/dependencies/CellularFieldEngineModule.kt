@@ -1,7 +1,7 @@
 package com.calmperson.cellular_engine.dependencies
 
 
-import com.calmperon.rule.assembler.impl.RuleAssemblerFactory
+import com.calmperson.cellular_engine.rule.assembler.impl.RuleAssemblerFactory
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.gl_object.context.GlContextStatus
@@ -29,14 +29,14 @@ import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateC
 import com.calmperson.cellular_engine.rule.impl.RuleCompilerFactory
 import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.cellular_engine.rule.impl.cell_state_color_table.CellStateColorTableFactoryImpl
-import com.calmperson.cellular_engine.rule.api.shader.RuleShaderSpec
+import com.calmperson.cellular_engine.rule.api.node.RuleNodeExpressionSpec
+import com.calmperson.cellular_engine.rule.impl.shader.ExpressionCompilerImpl
 import com.calmperson.cellular_engine.rule.impl.validator.RuleNodeValidatorFactory
-import com.calmperson.rule.assember.api.RuleAssembler
-import com.calmperson.rule.builder.api.RuleBuilderFactory
-import com.calmperson.rule.builder.impl.RuleBuilderFactoryImpl
-import com.calmperson.rule.expression.api.ExpressionValidator
-import com.calmperson.rule.expression.impl.ExpressionValidatorImpl
-import com.calmperson.rule.expression.impl.ExpressionCompilerImpl
+import com.calmperson.cellular_engine.rule.assember.api.RuleAssembler
+import com.calmperson.cellular_engine.rule.builder.api.RuleBuilderFactory
+import com.calmperson.cellular_engine.rule.builder.impl.RuleBuilderFactoryImpl
+import com.calmperson.cellular_engine.rule.impl.validator.ExpressionValidator
+import com.calmperson.cellular_engine.rule.impl.validator.ExpressionValidatorImpl
 import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 import dagger.Module
 import dagger.Provides
@@ -50,8 +50,8 @@ import javax.inject.Singleton
 class CellularFieldEngineModule {
 
     private fun createExpressionValidator(): ExpressionValidator = ExpressionValidatorImpl(
-        baseConstants = RuleShaderSpec.Constant::class.sealedSubclasses.map { it.objectInstance!! }.map { it.name }.toSet(),
-        baseFunctions = RuleShaderSpec.Function::class.sealedSubclasses.map { it.objectInstance!! }.associate { it.name to it.args.size },
+        baseConstants = RuleNodeExpressionSpec.Constant::class.sealedSubclasses.map { it.objectInstance!! }.map { it.name }.toSet(),
+        baseFunctions = RuleNodeExpressionSpec.Function::class.sealedSubclasses.map { it.objectInstance!! }.associate { it.name to it.args.size },
     )
 
     @Provides
@@ -71,7 +71,7 @@ class CellularFieldEngineModule {
             ruleNodeValidator = RuleNodeValidatorFactory.create(
                 expressionValidator = createExpressionValidator()
             ),
-            int2UintExpressionReplacer = ExpressionCompilerImpl()
+            expressionCompiler = ExpressionCompilerImpl()
         )
     )
 
@@ -82,7 +82,7 @@ class CellularFieldEngineModule {
             ruleNodeValidator = RuleNodeValidatorFactory.create(
                 expressionValidator = createExpressionValidator()
             ),
-            int2UintExpressionReplacer = ExpressionCompilerImpl()
+            expressionCompiler = ExpressionCompilerImpl()
         )
     )
 
@@ -96,7 +96,7 @@ class CellularFieldEngineModule {
             ruleNodeValidator = RuleNodeValidatorFactory.create(
                 expressionValidator = createExpressionValidator()
             ),
-            int2UintExpressionReplacer = ExpressionCompilerImpl()
+            expressionCompiler = ExpressionCompilerImpl()
         )
     )
 

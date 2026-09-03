@@ -2,7 +2,7 @@ package com.calmperson.rule_registry.rule_list_fragment.create_rule_dialog
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmperson.rule.builder.api.RuleBuilderFactory
+import com.calmperson.cellular_engine.rule.builder.api.RuleBuilderFactory
 import com.calmperson.rule_registry.rule_list_fragment.RuleListItem
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel

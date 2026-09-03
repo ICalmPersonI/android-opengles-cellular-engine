@@ -40,7 +40,6 @@ dependencies {
 
     implementation project(':cellular-engine:rule:api')
     implementation project(':cellular-engine:rule:assembler:api')
-    implementation project(':cellular-engine:rule:expression:api')
     implementation project(':cellular-engine:gl:api')
 
     implementation project(':rule-registry:rule-view-fragment:api')

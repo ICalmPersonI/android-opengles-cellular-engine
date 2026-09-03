@@ -14,7 +14,6 @@ kotlin {
 }
 dependencies {
     implementation project(":cellular-engine:gl:api")
-    implementation project(":cellular-engine:rule:expression:api")
 
     implementation libs.kotlinx.serialization.json
 }

@@ -134,6 +134,8 @@
         <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
         <item name="iconTint">?attr/colorOnSecondaryContainer</item>
         <item name="rippleColor">?attr/colorOnSecondaryContainer</item>
+        <item name="android:textSize">@dimen/text_label_large</item>
+        <item name="android:fontFamily">@font/jost_medium</item>
     </style>
 
     <style name="Widget.App.IconButton" parent="Widget.Material3.Button.IconButton">

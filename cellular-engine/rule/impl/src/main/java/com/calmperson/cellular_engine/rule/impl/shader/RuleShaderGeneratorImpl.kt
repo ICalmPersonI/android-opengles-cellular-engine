@@ -1,11 +1,10 @@
 package com.calmperson.cellular_engine.rule.impl.shader
 
 import com.calmperson.cellular_engine.rule.impl.RuleNode
-import com.calmperson.rule.expression.api.ExpressionCompiler
 import kotlin.collections.iterator
 
 internal class RuleShaderGeneratorImpl(
-    private val int2UintExpressionReplacer: ExpressionCompiler
+    private val expressionCompiler: ExpressionCompiler
 ) : RuleShaderGenerator {
 
     companion object {
@@ -24,22 +23,11 @@ internal class RuleShaderGeneratorImpl(
 
     override fun generate(constants: Map<String, UByte>, tree: RuleNode?): String {
         return SHADER_BODY
-            .replace(CONSTANTS_KEY, constants.assembleConstants())
-            .replace(BODY_KEY, tree.assembleShaderBody())
+            .replace(CONSTANTS_KEY, constants.compileConstants())
+            .replace(BODY_KEY, tree.compileShaderBody())
     }
 
-    private fun RuleNode?.assembleShaderBody(): String = when (this) {
-        is RuleNode.Condition -> {
-            val thenBranch: String = thenBranch?.assembleShaderBody() ?: ""
-            val elseBranch: String = elseBranch?.assembleShaderBody() ?: ""
-            String.format(template(), thenBranch, elseBranch)
-        }
-        is RuleNode.Action -> template() + next.assembleShaderBody()
-        is RuleNode.Set -> template() + next.assembleShaderBody()
-        else -> ""
-    }
-
-    private fun Map<String, UByte>.assembleConstants(): String {
+    private fun Map<String, UByte>.compileConstants(): String {
         val sb = StringBuilder()
         for ((name, value) in this) {
             sb.append("const uint $name = ${value}u;\n")
@@ -47,14 +35,24 @@ internal class RuleShaderGeneratorImpl(
         return sb.toString()
     }
 
-    private fun normalize(expression: String): String {
-        return int2UintExpressionReplacer.compile(expression)
+    private fun RuleNode?.compileShaderBody(): String = when (this) {
+        is RuleNode.Condition -> {
+            val thenBranch: String = thenBranch?.compileShaderBody() ?: ""
+            val elseBranch: String = elseBranch?.compileShaderBody() ?: ""
+            String.format(compile(), thenBranch, elseBranch)
+        }
+        is RuleNode.Action -> compile() + next.compileShaderBody()
+        is RuleNode.Set -> compile() + next.compileShaderBody()
+        else -> ""
     }
 
-    private fun RuleNode.template() = when (this) {
-        is RuleNode.Action -> "acc ${op.symbol}= ${normalize(expression)};"
-        is RuleNode.Condition -> "if ((${normalize(expression)}) >= 1u) { %s } else { %s }"
-        is RuleNode.Set -> "acc = ${normalize(expression)};"
+    private fun RuleNode.compile(): String {
+        val compiledExp = expressionCompiler.compile(expression)
+        return when (this) {
+            is RuleNode.Action -> "acc ${op.symbol}= ${compiledExp};"
+            is RuleNode.Condition -> "if ((${compiledExp}) >= 1u) { %s } else { %s }"
+            is RuleNode.Set -> "acc = ${compiledExp};"
+        }
     }
 
 }
