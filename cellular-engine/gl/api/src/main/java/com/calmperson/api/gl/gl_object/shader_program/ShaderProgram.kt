@@ -21,6 +21,16 @@ interface ShaderProgram : Bindable {
      * This method must only be invoked within [OffRenderGlContextScope] or [OnRenderGlContextScope].
      * Ensure that the [ShaderProgram] is bound before invoking this method.
      *
+     * Unlike [setUniform1ui], this method does not throw if the uniform is not found.
+     *
+     * @see OnRenderGlContextScope
+     * @see OffRenderGlContextScope
+     */
+    fun setUniform1iOptional(key: String, v1: Int)
+    /**
+     * This method must only be invoked within [OffRenderGlContextScope] or [OnRenderGlContextScope].
+     * Ensure that the [ShaderProgram] is bound before invoking this method.
+     *
      * @see OnRenderGlContextScope
      * @see OffRenderGlContextScope
      */
@@ -33,6 +43,16 @@ interface ShaderProgram : Bindable {
      * @see OffRenderGlContextScope
      */
     fun setUniform1ui(key: String, v1: Int)
+    /**
+     * This method must only be invoked within [OffRenderGlContextScope] or [OnRenderGlContextScope].
+     * Ensure that the [ShaderProgram] is bound before invoking this method.
+     *
+     * Unlike [setUniform1ui], this method does not throw if the uniform is not found.
+     *
+     * @see OnRenderGlContextScope
+     * @see OffRenderGlContextScope
+     */
+    fun setUniform1uiOptional(key: String, v1: Int)
     /**
      * This method must only be invoked within [OffRenderGlContextScope] or [OnRenderGlContextScope].
      * Ensure that the [ShaderProgram] is bound before invoking this method.

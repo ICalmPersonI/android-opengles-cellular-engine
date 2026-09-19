@@ -6,6 +6,5 @@ import androidx.room.PrimaryKey
 @Entity
 data class RuleEntity(
     @PrimaryKey val uuid: String,
-    val name: String,
     val rule: String
 )

@@ -1,0 +1,32 @@
+struct:
+state:uint(2);
+
+definitions:
+ACTIVE_NEIGHBOR_COUNT:
+(nw.state & 1) + (n.state & 1) + (ne.state & 1) +
+(w.state & 1) + (e.state & 1) +
+(sw.state & 1) + (s.state & 1) + (se.state & 1);
+
+SELF_IS_DYING:
+self.state == 2;
+
+SELF_IS_ACTIVE:
+self.state == 1;
+
+BIRTH:
+ACTIVE_NEIGHBOR_COUNT == 2;
+
+states:
+NEXT_STATE:
+state = SELF_IS_DYING -> 0;
+        SELF_IS_ACTIVE -> 2;
+        BIRTH -> 1;
+        default -> 0;
+
+output:
+NEXT_STATE;
+
+color_scheme:
+colors[0] = #0a1045;
+colors[1] = #d91770;
+colors[1] = #1ac9b4;

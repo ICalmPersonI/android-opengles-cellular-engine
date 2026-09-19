@@ -1,0 +1,40 @@
+struct:
+state:uint(8);
+
+definitions:
+N: 8;
+L: 2;
+U: 3;
+K: 2;
+Y: 2;
+
+NEIGHBOR_SUM:
+nw.state + n.state + ne.state +
+w.state + e.state +
+sw.state + s.state + se.state;
+
+IS_BIRTH:
+(self.state == 0) && (L <= NEIGHBOR_SUM) && (NEIGHBOR_SUM <= U);
+
+ACTIVE_SURVIVES:
+(self.state == 1) && (K <= NEIGHBOR_SUM) && (NEIGHBOR_SUM <= Y);
+
+ACTIVE_DIES:
+(self.state == 1) && !((K <= NEIGHBOR_SUM) && (NEIGHBOR_SUM <= Y));
+
+EVEN_ACTIVE:
+((self.state & 1) == 0) && (self.state > 0) && (self.state < (2 * N));
+
+states:
+NEXT_STATE:
+state = IS_BIRTH -> 1;
+        ACTIVE_SURVIVES -> 1;
+        ACTIVE_DIES -> 2;
+        EVEN_ACTIVE -> self.state + 2;
+        default -> 0;
+
+output:
+NEXT_STATE;
+
+color_scheme:
+colors.gradient(#FF0000, #FF7F00, #FFFF00, #00FF00, #00FFFF, #0000FF, #8B00FF);

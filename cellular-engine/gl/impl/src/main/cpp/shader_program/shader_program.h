@@ -77,10 +77,24 @@ namespace open_gl {
             glUniform1i(loc, v);
         }
 
+        inline void set_uniform_i_optional(const std::string& key, GLint v) const {
+            GLint loc = glGetUniformLocation(program, key.c_str());
+            if (loc != -1) {
+                glUniform1i(loc, v);
+            }
+        }
+
         inline void set_uniform_ui(const std::string& key, GLuint v) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             assert_location(loc, key);
             glUniform1ui(loc, v);
+        }
+
+        inline void set_uniform_ui_optional(const std::string& key, GLuint v) const {
+            GLint loc = glGetUniformLocation(program, key.c_str());
+            if (loc != -1) {
+                glUniform1ui(loc, v);
+            }
         }
 
         inline void set_uniform_f(const std::string& key, GLfloat v) const {

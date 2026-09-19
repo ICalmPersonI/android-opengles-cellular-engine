@@ -1,0 +1,52 @@
+struct:
+ant:uint(1);
+state:uint(1);
+direction:uint(2);
+
+definitions:
+INBOUND:
+n.ant != 0 && n.direction == 3 -> 1;
+e.ant != 0 && e.direction == 2 -> 2;
+s.ant != 0 && s.direction == 0 -> 3;
+w.ant != 0 && w.direction == 1 -> 4;
+default -> 0;
+
+OUTBOUND_STATE_0:
+INBOUND == 1 -> 1;
+INBOUND == 2 -> 3;
+INBOUND == 3 -> 2;
+INBOUND == 4 -> 0;
+default -> 0;
+
+OUTBOUND_STATE_1:
+INBOUND == 1 -> 2;
+INBOUND == 2 -> 0;
+INBOUND == 3 -> 1;
+INBOUND == 4 -> 3;
+default -> 0;
+
+OUTBOUND_DIRECTION:
+(self.state == 0) -> OUTBOUND_STATE_0;
+default -> OUTBOUND_STATE_1;
+
+states:
+TURN_STATE:
+ant = 0;
+direction = 0;
+state = self.state ^ 1;
+
+UPDATE_STATE:
+ant = INBOUND != 0;
+direction = OUTBOUND_DIRECTION;
+state = self.state;
+
+output:
+self.ant != 0 -> TURN_STATE;
+default -> UPDATE_STATE;
+
+color_scheme:
+colors[0][0].fill(#FFFFFF);
+colors[0][1].fill(#000000);
+
+colors[1][0].fill(#FFB703);
+colors[1][1].fill(#FFB703);

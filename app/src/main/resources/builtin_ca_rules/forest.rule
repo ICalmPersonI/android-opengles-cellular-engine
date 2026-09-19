@@ -1,0 +1,66 @@
+struct:
+tree:uint(1);
+burning:uint(1);
+age:uint(4);
+
+definitions:
+BURNING_NEIGHBOR:
+(nw.burning != 0) ||
+(n.burning != 0) ||
+(ne.burning != 0) ||
+(w.burning != 0) ||
+(e.burning != 0) ||
+(sw.burning != 0) ||
+(s.burning != 0) ||
+(se.burning != 0);
+
+LIGHTNING:
+randomChance(20);
+
+GROWTH:
+randomChance(2000);
+
+IGNITION:
+BURNING_NEIGHBOR != 0 || LIGHTNING != 0;
+
+NEXT_AGE:
+min(15, self.age + 1);
+
+ASH_AGE:
+self.age > 0 -> min(15, self.age + 1);
+default -> 0;
+
+TREE_EVENT:
+self.tree == 0 -> GROWTH;
+default -> IGNITION;
+
+ACTION_PHASE:
+self.burning != 0 || TREE_EVENT != 0;
+
+states:
+ACTION:
+tree = self.burning != 0 -> 0;
+       default -> 1;
+burning = self.burning != 0 -> 0;
+          self.tree != 0 -> 1;
+          default -> 0;
+age = self.burning != 0 -> 1;
+      default -> 0;
+
+IDLE:
+tree = self.tree;
+burning = 0;
+age = self.tree != 0 -> NEXT_AGE;
+      default -> ASH_AGE;
+
+output:
+ACTION_PHASE -> ACTION;
+default -> IDLE;
+
+color_scheme:
+colors[1][0].gradient(#243B20,#94E589);
+
+colors[0][0].gradient(#F04A24,#2A5C4F);
+
+colors[0][0][0] = #000000;
+colors[1][1][0] = #FF5A1F;

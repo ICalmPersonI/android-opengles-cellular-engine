@@ -22,7 +22,11 @@ internal class RepeatableComputeTask(
 
     private companion object {
         private const val U_VALUES = "u_values"
+        private const val U_FRAME = "u_frame"
+
+        private var frame: Int = 0
     }
+
 
     override fun begin(
         fbo: FrameBufferObject,
@@ -45,7 +49,8 @@ internal class RepeatableComputeTask(
 
         read.bind()
         shaderProgram.bind()
-        shaderProgram.setUniform1i(U_VALUES, 0)
+        shaderProgram.setUniform1iOptional(U_VALUES, 0)
+        shaderProgram.setUniform1uiOptional(U_FRAME, frame)
 
         val tileSize = tileSize
         val tilesWidth = (width + tileSize - 1) / tileSize
@@ -73,6 +78,7 @@ internal class RepeatableComputeTask(
     override fun onEnd() {
         spatialGridDoubleBuffer.swap()
         spatialGridTripleBufferView.updatePendingBuffer()
+        frame++
 
         val computeDuration = System.currentTimeMillis() - startTimestamp
         afterEnd.invoke(computeDuration.toInt())

@@ -2,7 +2,7 @@ package com.calmperson.cellular_field_fragment.simulation_context_panel.draw_mod
 
 import android.graphics.Color
 import androidx.lifecycle.ViewModel
-import com.calmperson.cell_state_picker.CellStatePickerValue
+import com.calmperson.color_scheme_view.ColorSchemeViewValue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,10 +17,10 @@ class DrawModePaneViewModel : ViewModel() {
     val cellBrushSizeSliderValue: StateFlow<Float>
         get() = _cellBrushSizeSliderValue.asStateFlow()
 
-    private val _cellStatePickerValue: MutableStateFlow<CellStatePickerValue> = MutableStateFlow(
-        CellStatePickerValue(0, Color.WHITE)
+    private val _cellStatePickerValue: MutableStateFlow<ColorSchemeViewValue> = MutableStateFlow(
+        ColorSchemeViewValue(0, Color.WHITE)
     )
-    val cellStatePickerValue: StateFlow<CellStatePickerValue>
+    val cellStatePickerValue: StateFlow<ColorSchemeViewValue>
         get() = _cellStatePickerValue.asStateFlow()
 
 
@@ -32,7 +32,7 @@ class DrawModePaneViewModel : ViewModel() {
         _cellBrushSizeSliderValue.value = value
     }
 
-    fun setCellStatePickerValue(value: CellStatePickerValue) {
+    fun setCellStatePickerValue(value: ColorSchemeViewValue) {
         _cellStatePickerValue.value = value
     }
 

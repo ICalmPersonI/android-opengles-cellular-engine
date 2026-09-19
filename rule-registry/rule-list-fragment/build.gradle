@@ -38,7 +38,7 @@ dependencies {
     implementation project(':typography')
 
     implementation project(':cellular-engine:rule:api')
-    implementation project(':cellular-engine:rule:builder:api')
+    implementation project(':cellular-engine:rule:compiler:api')
 
     implementation project(':rule-registry:rule-view-fragment:api')
 

@@ -1,0 +1,65 @@
+struct:
+state:uint(5);
+
+definitions:
+ACTIVE_STATE: 2;
+HIGH_STATE: 3;
+STATE_COUNT: 32;
+BIRTH_THRESHOLD: 5;
+HIGH_THRESHOLD: 100;
+SHIFT: 3;
+OFFSET: 5;
+MAX_STATE: 31;
+
+NEIGHBOR_SUM:
+nw.state + n.state + ne.state +
+w.state + e.state +
+sw.state + s.state + se.state;
+
+RAW_NEXT_STATE:
+((NEIGHBOR_SUM >> SHIFT) + OFFSET) & 255;
+
+states:
+NEXT_STATE:
+state = self.state == 31 -> 0;
+        self.state == 0 && NEIGHBOR_SUM < BIRTH_THRESHOLD -> 0;
+        self.state == 0 && NEIGHBOR_SUM < HIGH_THRESHOLD -> ACTIVE_STATE;
+        self.state == 0 -> HIGH_STATE;
+        self.state > 0 && self.state < MAX_STATE -> min(MAX_STATE, RAW_NEXT_STATE);
+        default -> 0;
+
+output:
+NEXT_STATE;
+
+color_scheme:
+colors[0] = #36566d;
+colors[1] = #357988;
+colors[2] = #afc5a1;
+colors[3] = #fdcd7b;
+colors[4] = #8f4953;
+colors[5] = #7a825d;
+colors[6] = #3a584a;
+colors[7] = #62808a;
+colors[8] = #203740;
+colors[9] = #aedbda;
+colors[10] = #4f6d7a;
+colors[11] = #5b8e7d;
+colors[12] = #d4a373;
+colors[13] = #c1666b;
+colors[14] = #6d597a;
+colors[15] = #457b9d;
+colors[16] = #2a9d8f;
+colors[17] = #e9c46a;
+colors[18] = #f4a261;
+colors[19] = #e76f51;
+colors[20] = #264653;
+colors[21] = #606c38;
+colors[22] = #283618;
+colors[23] = #bc6c25;
+colors[24] = #dda15e;
+colors[25] = #9b5de5;
+colors[26] = #00b4d8;
+colors[27] = #90be6d;
+colors[28] = #f9c74f;
+colors[29] = #f9844a;
+colors[30] = #f94144;

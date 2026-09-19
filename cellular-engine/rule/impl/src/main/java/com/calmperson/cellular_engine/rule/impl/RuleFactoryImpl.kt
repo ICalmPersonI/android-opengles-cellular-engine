@@ -1,0 +1,40 @@
+package com.calmperson.cellular_engine.rule.impl
+
+import com.calmperson.cellular_engine.rule.api.Rule
+import com.calmperson.cellular_engine.rule.api.RuleFactory
+import com.calmperson.cellular_engine.rule.api.color_scheme.ColorSchemeFactory
+import com.calmperson.cellular_engine.rule.compiler.api.RuleDefinition
+import com.calmperson.cellular_engine.rule.impl.shader.RuleShaderGenerator
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+@OptIn(ExperimentalUuidApi::class)
+class RuleFactoryImpl(
+    private val shaderGenerator: RuleShaderGenerator,
+    private val colorSchemeFactory: ColorSchemeFactory,
+) : RuleFactory {
+
+    override fun createCommited(
+        id: Uuid,
+        name: String,
+        source: String,
+        ruleDefinition: RuleDefinition
+    ): Rule.Commited = CommitedRule(
+        id = id,
+        name = name,
+        colorScheme = colorSchemeFactory.of(ruleDefinition.struct, ruleDefinition.colorScheme),
+        shader = shaderGenerator.generate(ruleDefinition),
+        source = ruleDefinition.source
+    )
+
+    override fun createDraft(
+        id: Uuid,
+        name: String,
+        source: String
+    ): Rule.Draft = DraftRule(
+        id = id,
+        name = name,
+        source = source
+    )
+
+}

@@ -36,17 +36,16 @@ android {
 
 dependencies {
     implementation project(':typography')
-    implementation project(':cell-state-picker')
+    implementation project(':color-scheme-view')
 
     implementation project(':cellular-engine:rule:api')
-    implementation project(':cellular-engine:rule:assembler:api')
+    implementation project(':cellular-engine:rule:compiler:api')
     implementation project(':cellular-engine:gl:api')
 
     implementation project(':rule-registry:rule-view-fragment:api')
 
     implementation project(':rule-registry:rule-manager:api')
     implementation project(':rule-registry:rule-manager:impl')
-    implementation project(':rule-registry:rule-view')
 
     implementation libs.androidx.core.ktx
     implementation libs.androidx.fragment.ktx

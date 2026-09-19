@@ -1,0 +1,77 @@
+struct:
+firing:uint(1);
+refractory:uint(1);
+vote:uint(1);
+memory:uint(1);
+visible:uint(1);
+
+definitions:
+CYCLE:
+u_frame % 2;
+
+NEIGHBORS:
+nw.visible + n.visible + ne.visible +
+w.visible + e.visible +
+sw.visible + s.visible + se.visible;
+
+TOTAL:
+NEIGHBORS + self.visible;
+
+VOTE:
+TOTAL == 4 || TOTAL > 5;
+
+MEMORY:
+self.vote;
+
+BRAIN:
+self.refractory == 0 && self.firing == 0 && NEIGHBORS == 2;
+
+LIFE:
+NEIGHBORS == 3 || (self.firing != 0 && NEIGHBORS == 2);
+
+EDGE:
+NEIGHBORS == 1 || NEIGHBORS == 4;
+
+states:
+VOTE_PHASE:
+visible = self.firing;
+firing = self.firing;
+refractory = self.refractory;
+vote = VOTE;
+memory = MEMORY;
+
+BRAIN_PHASE:
+visible = 0;
+firing = BRAIN;
+refractory = self.firing;
+vote = 0;
+memory = self.memory;
+
+LIFE_PHASE:
+visible = 1;
+firing = LIFE;
+refractory = 0;
+vote = 1;
+memory = self.memory;
+
+EDGE_PHASE:
+visible = 1;
+firing = EDGE;
+refractory = 0;
+vote = 1;
+memory = 0;
+
+output:
+CYCLE == 0 -> VOTE_PHASE;
+self.vote == 0 -> BRAIN_PHASE;
+self.memory != 0 -> LIFE_PHASE;
+default -> EDGE_PHASE;
+
+color_scheme:
+colors[1][0].fill(#38A3C1); // Firing at sea
+colors[0][1].fill(#176B87); // Refractory at sea
+
+colors[0][0][1].fill(#D8D99A); // Dead on land
+colors[1][0][1].fill(#C1121F); // Live on land
+colors[0][1][1].fill(#B3C56A); // Live on land
+colors[1][1][1].fill(#9CAF60); // Active land edge

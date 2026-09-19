@@ -4,36 +4,27 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.calmperson.cellular_engine.rule.api.action_op.ActionOp
-import com.calmperson.cellular_engine.rule.api.node.RuleNodeType
-import com.calmperson.rule_registry.rule_view.RuleViewClickEvent
-import com.calmperson.rule_registry.rule_view_fragment.impl.RuleViewFragmentViewModel.Companion.MAX_NODES_LIMIT
+import com.calmperson.cellular_engine.rule.compiler.api.RuleCompilationResult
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.RuleViewFragmentBinding
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import com.calmperson.resources.R
-import com.calmperson.rule_registry.rule_view.RuleView
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
-import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.cell_state_color_picker.CellStateColorPickerDialog
-import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.constant_context.ConstantContextDialog
-import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.constant_context.ConstantContextDialogViewModel
+import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.color_scheme_view.ColorSchemeViewDialog
 import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.edit_name.EditRuleNameDialogFragment
-import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.node_type_selector.NodeTypeSelectorDialogFragment
-import com.calmperson.rule_registry.rule_view_fragment.impl.panel.RuleConstantsPanel
-import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.rule_node_context.RuleNodeContextDialog
-import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.rule_node_context.RuleNodeContextDialogViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -41,14 +32,12 @@ import kotlin.uuid.Uuid
 class RuleViewFragment : Fragment() {
 
     private val viewmodel: RuleViewFragmentViewModel by viewModels()
-    private val constantContextDialogViewModel: ConstantContextDialogViewModel by viewModels()
-    private val nodeContextDialogViewModel: RuleNodeContextDialogViewModel by viewModels()
 
     private var _binding: RuleViewFragmentBinding? = null
     private val binding: RuleViewFragmentBinding
         get() = _binding ?: throw IllegalStateException()
 
-    private var lastToast: Toast? = null
+    private var ruleEditorJob: Job? = null
 
     private val backCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
@@ -73,51 +62,63 @@ class RuleViewFragment : Fragment() {
             }
         } ?: throw IllegalStateException()
 
-        if (!isWithinNodeLimit()) {
-            viewmodel.setStatus(RuleStatus.LimitReached())
-        }
-
-        binding.ruleContextPanel.setOnEditButtonClickListener {
-            openEditRuleNameDialog()
-        }
-
-        binding.ruleContextPanel.setOnOpenCellStateColorTableButton {
-            openCellStateColorTableDialog()
-        }
-
-        binding.ruleView.setOnClickListener { event ->
-            cancelLastToast()
-            when (event) {
-                is RuleViewClickEvent.Modification -> event.handle()
-                is RuleViewClickEvent.Expansion -> event.handle()
+        binding.topAppBar.setOnMenuItemClickListener { menuItem ->
+            when (menuItem.itemId) {
+                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.undo -> {
+                    viewmodel.undo()
+                    true
+                }
+                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.redo -> {
+                    viewmodel.redo()
+                    true
+                }
+                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.edit_name -> {
+                    openEditRuleNameDialog()
+                    true
+                }
+                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.open_color_scheme_view_button -> {
+                    openCellStateColorTableDialog()
+                    true
+                }
+                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.info -> {
+                    true
+                }
+                else -> false
             }
         }
 
-        binding.ruleSnapshotControlPanel.setOnUndoClickListener {
-            cancelLastToast()
-            viewmodel.undo()
-        }
-        binding.ruleSnapshotControlPanel.setOnRedoClickListener {
-            cancelLastToast()
-            viewmodel.redo()
+        binding.ruleEditorPanel.setOnEditorSelectionChangeListener { selectionStart, selectionEnd ->
+            if (ruleEditorJob?.isActive == true) return@setOnEditorSelectionChangeListener
+            viewmodel.syncCursorSelection(selectionStart, selectionEnd)
         }
 
-        binding.ruleConstantsPanel.setOnConstantClickListener { name, bounds ->
-            val value = viewmodel.getConstatValue(name).toInt()
-            openConstantContextDialog(name, value, bounds)
+        binding.ruleEditorPanel.doAfterEditorTextChanged { text, selectionStart, selectionEnd ->
+            ruleEditorJob?.cancel()
+            if (text.contentEquals(viewmodel.current.value?.compilationResult?.source)) return@doAfterEditorTextChanged
+
+            ruleEditorJob = viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Default) {
+                delay(400L)
+                viewmodel.compile(text, selectionStart, selectionEnd)
+            }
         }
-        binding.ruleConstantsPanel.setOnRemoveIconClickListener { name ->
-            viewmodel.removeConstant(name)
-        }
-        binding.ruleConstantsPanel.setOnAddNewConstantChipClickListener {
-            viewmodel.createNewDefaultConstant()
-        }
+
+        viewmodel.name
+            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { name ->
+                binding.topAppBar.title = name
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
 
         viewmodel.canRedo
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { can ->
-                val panel = binding.ruleSnapshotControlPanel
-                if (can) panel.showRedoButton() else panel.hideRedoButton()
+                val button = binding.topAppBar.menu.findItem(com.calmperson.rule_registry.rule_view_fragment.impl.R.id.redo)
+                if (can) {
+                    button.isEnabled = true
+                    button.icon?.alpha = 255
+                } else {
+                    button.isEnabled = false
+                    button.icon?.alpha = 120
+                }
 
                 backCallback.isEnabled = can || viewmodel.canUndo.value
             }.launchIn(viewLifecycleOwner.lifecycleScope)
@@ -125,110 +126,61 @@ class RuleViewFragment : Fragment() {
         viewmodel.canUndo
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { can ->
-                val panel = binding.ruleSnapshotControlPanel
-                if (can) panel.showUndoButton() else panel.hideUndoButton()
+                val button = binding.topAppBar.menu.findItem(com.calmperson.rule_registry.rule_view_fragment.impl.R.id.undo)
+                if (can) {
+                    button.isEnabled = true
+                    button.icon?.alpha = 255
+                } else {
+                    button.isEnabled = false
+                    button.icon?.alpha = 120
+                }
 
                 backCallback.isEnabled = can || viewmodel.canRedo.value
             }.launchIn(viewLifecycleOwner.lifecycleScope)
 
-        viewmodel.rule
+        viewmodel.current
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .onEach { rule ->
-                binding.ruleView.update(rule)
-                binding.ruleConstantsPanel.update(rule?.constants)
-            }.filterNotNull().onEach { rule ->
-                val status = if (rule.nodeCount >= MAX_NODES_LIMIT) RuleStatus.LimitReached()
-                else if (rule.isValid) RuleStatus.Valid()
-                else RuleStatus.Invalid()
+            .filterNotNull()
+            .onEach { snapshot ->
+                val result = snapshot.compilationResult
+                val tokens = result.tokens
+                val source = result.source
+                val selectionStart = snapshot.selectionStart
+                val selectionEnd = snapshot.selectionEnd
+                val diagnostic = when (result) {
+                    is RuleCompilationResult.Failure -> result.diagnostic
+                    is RuleCompilationResult.Success -> emptyList()
+                }
+                binding.ruleEditorPanel.update(source, selectionStart, selectionEnd, tokens, diagnostic)
 
-                viewmodel.setStatus(status)
-                binding.ruleStatusPanel.setCurrNodeCount(rule.nodeCount, MAX_NODES_LIMIT)
-                binding.ruleContextPanel.setRuleName(rule.name)
+                val button = binding.topAppBar.menu.findItem(com.calmperson.rule_registry.rule_view_fragment.impl.R.id.open_color_scheme_view_button)
+                when (result) {
+                    is RuleCompilationResult.Failure -> {
+                        button.isEnabled = false
+                        button.icon?.alpha = 120
+                    }
+                    is RuleCompilationResult.Success -> {
+                        button.isEnabled = true
+                        button.icon?.alpha = 255
+                    }
+                }
+
+                when (result) {
+                    is RuleCompilationResult.Failure -> binding.ruleEditorPanel.showErrorLog()
+                    is RuleCompilationResult.Success -> binding.ruleEditorPanel.hideErrorLog()
+                }
             }.launchIn(viewLifecycleOwner.lifecycleScope)
-
-        viewmodel.status
-            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .onEach { status ->
-                binding.ruleStatusPanel.setState(status)
-            }.launchIn(viewLifecycleOwner.lifecycleScope)
-
 
         return binding.root
     }
 
     override fun onDestroyView() {
         _binding = null
-        lastToast = null
+
+        ruleEditorJob?.cancel()
+        ruleEditorJob = null
+
         super.onDestroyView()
-    }
-
-    private fun isWithinNodeLimit(): Boolean {
-        val nodeCount = viewmodel.rule.value?.nodeCount ?: return true
-        return nodeCount < MAX_NODES_LIMIT
-    }
-
-    @OptIn(ExperimentalUuidApi::class)
-    private fun RuleViewClickEvent.Modification.handle() {
-        val nodeType = viewmodel.getNodeType(nodeId)
-
-        when (val event = this) {
-
-            is RuleViewClickEvent.Edit -> {
-                binding.ruleView.focusOn(event.nodeId)
-                val nodeBounds = binding.ruleView.getNodeScreenBounds(event.nodeId)
-                openRuleNodeContextDialog(
-                    nodeId = nodeId,
-                    expression = viewmodel.getNodeExpression(nodeId),
-                    nodeType = nodeType,
-                    actionNodeOp = viewmodel.getActionNodeOp(nodeId),
-                    bounds = nodeBounds
-                )
-            }
-
-            is RuleViewClickEvent.Delete -> {
-                viewmodel.remove(event.nodeId)
-                if (nodeType is RuleNodeType.Condition) {
-                    notifyUser(R.string.else_branch_was_pruned)
-                }
-            }
-
-            is RuleViewClickEvent.SwapBranches -> {
-                viewmodel.swapBranches(event.nodeId)
-            }
-
-        }
-    }
-
-    @OptIn(ExperimentalUuidApi::class)
-    private fun RuleViewClickEvent.Expansion.handle() {
-        if (!isWithinNodeLimit()) {
-            viewmodel.setStatus(RuleStatus.LimitReached())
-            return
-        }
-
-        when (this) {
-
-            is RuleViewClickEvent.AddNodeLeft -> {
-                openNodeTypeSelectorDialog { nodeType -> viewmodel.insertFront(nodeId, nodeType) }
-            }
-
-            is RuleViewClickEvent.RootAddNodeRight -> {
-                openNodeTypeSelectorDialog { nodeType -> viewmodel.setRoot(nodeType) }
-            }
-
-            is RuleViewClickEvent.ConditionNodeThenBranchAddNodeRight -> {
-                openNodeTypeSelectorDialog { nodeType -> viewmodel.insertLeft(nodeId, nodeType) }
-            }
-
-            is RuleViewClickEvent.ConditionNodeElseBranchAddNodeRight -> {
-                openNodeTypeSelectorDialog { nodeType -> viewmodel.insertRight(nodeId, nodeType) }
-            }
-
-            is RuleViewClickEvent.AddNodeRight -> {
-                openNodeTypeSelectorDialog { nodeType -> viewmodel.insertLeft(nodeId, nodeType) }
-            }
-
-        }
     }
 
     private fun showApplyChangesDialog() {
@@ -247,84 +199,14 @@ class RuleViewFragment : Fragment() {
             .show()
     }
 
-    private fun notifyUser(@StringRes id: Int) {
-        val message = resources.getString(id)
-        lastToast = Toast.makeText(requireContext(), message, Toast.LENGTH_LONG)
-        lastToast?.show()
-    }
-
-    private fun cancelLastToast() {
-        lastToast?.cancel()
-        lastToast = null
+    private fun openCellStateColorTableDialog() {
+        val dialog = ColorSchemeViewDialog()
+        dialog.show(childFragmentManager, ColorSchemeViewDialog.TAG)
     }
 
     private fun openEditRuleNameDialog() {
         val dialog = EditRuleNameDialogFragment()
         dialog.show(childFragmentManager, EditRuleNameDialogFragment.TAG)
-    }
-
-    private fun openCellStateColorTableDialog() {
-        val dialog = CellStateColorPickerDialog()
-        dialog.show(childFragmentManager, CellStateColorPickerDialog.TAG)
-    }
-
-    @OptIn(ExperimentalUuidApi::class)
-    private fun openRuleNodeContextDialog(
-        nodeId: Uuid,
-        nodeType: RuleNodeType,
-        expression: String,
-        actionNodeOp: ActionOp?,
-        bounds: RuleView.NodeScreenBounds
-    ) {
-        binding.spotlightOverlay.visibility = View.VISIBLE
-        binding.spotlightOverlay.setTarget(
-            screenPoints = bounds.points,
-            cornerRadius = bounds.cornerRadius
-        )
-
-        nodeContextDialogViewModel.setNodeId(nodeId)
-        nodeContextDialogViewModel.setNodeType(nodeType)
-        nodeContextDialogViewModel.setExpression(expression)
-        nodeContextDialogViewModel.setActionNodeOp(actionNodeOp)
-
-        val dialog = RuleNodeContextDialog()
-        dialog.onDismissCallback = {
-            binding.spotlightOverlay.visibility = View.GONE
-        }
-        dialog.show(childFragmentManager, RuleNodeContextDialog.TAG)
-    }
-
-    private fun openConstantContextDialog(
-        constantName: String,
-        constantValue: Int,
-        chipBounds: RuleConstantsPanel.ChipScreenBounds
-    ) {
-
-        binding.spotlightOverlay.visibility = View.VISIBLE
-        binding.spotlightOverlay.setTarget(
-            left = chipBounds.left,
-            top = chipBounds.top,
-            right = chipBounds.right,
-            bottom = chipBounds.bottom,
-            cornerRadius = chipBounds.cornerRadius
-        )
-
-        constantContextDialogViewModel.setName(constantName)
-        constantContextDialogViewModel.setValue(constantValue)
-
-        val dialog = ConstantContextDialog()
-        dialog.onDismissCallback = {
-            binding.spotlightOverlay.visibility = View.GONE
-        }
-        dialog.show(childFragmentManager, ConstantContextDialog.TAG)
-    }
-
-    private fun openNodeTypeSelectorDialog(
-        onDismissCallback: ((RuleNodeType) -> Unit)? = null
-    ) {
-        val dialog = NodeTypeSelectorDialogFragment()
-        dialog.onDismissCallback = onDismissCallback
-        dialog.show(childFragmentManager, NodeTypeSelectorDialogFragment.TAG)
     }
 
 }

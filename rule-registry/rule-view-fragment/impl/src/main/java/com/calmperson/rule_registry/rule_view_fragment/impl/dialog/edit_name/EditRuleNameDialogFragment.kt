@@ -24,8 +24,7 @@ class EditRuleNameDialogFragment : DialogFragment() {
         val TAG = EditRuleNameDialogFragment::class.simpleName!!
     }
 
-    private val viewmodel: EditRuleNameDialogFragmentViewModel by viewModels()
-    private val parentViewModel: RuleViewFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private val viewmodel: RuleViewFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
 
     private var _binding: EditRuleNameDialogFragmentBinding? = null
     private val binding: EditRuleNameDialogFragmentBinding
@@ -47,7 +46,7 @@ class EditRuleNameDialogFragment : DialogFragment() {
     ): View {
         _binding = EditRuleNameDialogFragmentBinding.inflate(inflater, container, false)
 
-        viewmodel.setName(parentViewModel.rule.value?.name ?: throw IllegalStateException())
+        viewmodel.setName(viewmodel.name.value)
 
         viewmodel.name
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
@@ -72,7 +71,7 @@ class EditRuleNameDialogFragment : DialogFragment() {
                 binding.ruleNameTextInputLayout.error = requireContext().resources.getString(R.string.empty_field_error)
                 return@setOnClickListener
             }
-            parentViewModel.setName(viewmodel.name.value)
+            viewmodel.setName(viewmodel.name.value)
             dismiss()
         }
 

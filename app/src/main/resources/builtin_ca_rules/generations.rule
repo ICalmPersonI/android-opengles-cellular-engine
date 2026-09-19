@@ -1,0 +1,33 @@
+struct:
+state:uint(3);
+
+definitions:
+DEAD: self.state == 0;
+ALIVE: self.state == 1;
+ROTTEN: self.state > 1;
+
+ALIVE_NEIGHBORS:
+(nw.state == 1) + (n.state == 1) + (ne.state == 1) +
+(w.state == 1) + (e.state == 1) +
+(sw.state == 1) + (s.state == 1) + (se.state == 1);
+
+states:
+NEXT_STATE:
+state = ALIVE && (ALIVE_NEIGHBORS == 2 || ALIVE_NEIGHBORS == 3) -> 1;
+        ALIVE -> 2;
+        ALIVE_NEIGHBORS == 3 -> 1;
+        ROTTEN -> self.state + 1;
+        default -> self.state;
+
+output:
+NEXT_STATE;
+
+color_scheme:
+colors[0] = #000000;
+colors[1] = #800F2F;
+colors[2] = #A4133C;
+colors[3] = #C9184A;
+colors[4] = #FF4D6D;
+colors[5] = #FF758F;
+colors[6] = #FF8FA3;
+colors[7] = #FFB3C1;

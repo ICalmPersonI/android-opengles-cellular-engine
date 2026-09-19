@@ -1,0 +1,23 @@
+struct:
+state:uint(1);
+
+definitions:
+ALIVE: self.state != 0;
+
+ALIVE_NEIGHBORS:
+nw.state + n.state + ne.state +
+w.state + e.state +
+sw.state + s.state + se.state;
+
+states:
+NEXT_STATE:
+state = ALIVE && (ALIVE_NEIGHBORS == 2 || ALIVE_NEIGHBORS == 3) -> 1;
+        !ALIVE && ALIVE_NEIGHBORS == 3 -> 1;
+        default -> 0;
+
+output:
+NEXT_STATE;
+
+color_scheme:
+colors[0] = #000000;
+colors[1] = #FFFFFF;

@@ -1,0 +1,31 @@
+struct:
+state:uint(4);
+
+definitions:
+NW: nw.state & 1;
+SW: sw.state & 1;
+W: w.state & 1;
+NE: ne.state & 1;
+N: n.state & 1;
+SE: se.state & 1;
+E: e.state & 1;
+S: s.state & 1;
+
+OLD_STATE: self.state & 3;
+
+states:
+NEXT_STATE:
+state = OLD_STATE == 0 -> 2 * (NW ^ SW) + W;
+        OLD_STATE == 1 -> 2 * (NW ^ NE) + N;
+        OLD_STATE == 2 -> 2 * (NE ^ SE) + E;
+        OLD_STATE == 3 -> 2 * (SE ^ SW) + S;
+        default -> 0;
+
+output:
+NEXT_STATE;
+
+color_scheme:
+colors.fill(#FFF4C2);
+colors[1] = #D96B2B;
+colors[2] = #8E3030;
+colors[3] = #241B32;

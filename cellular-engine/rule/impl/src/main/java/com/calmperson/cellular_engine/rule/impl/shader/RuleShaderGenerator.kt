@@ -1,7 +1,9 @@
 package com.calmperson.cellular_engine.rule.impl.shader
 
-import com.calmperson.cellular_engine.rule.impl.RuleNode
+import com.calmperson.cellular_engine.rule.compiler.api.RuleDefinition
 
-internal interface RuleShaderGenerator {
-    fun generate(constants: Map<String, UByte>, tree: RuleNode?): String
+interface RuleShaderGenerator {
+    fun generate(
+        ruleDefinition: RuleDefinition
+    ): String
 }

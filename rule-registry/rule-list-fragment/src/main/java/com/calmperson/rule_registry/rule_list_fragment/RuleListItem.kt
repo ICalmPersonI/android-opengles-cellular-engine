@@ -6,8 +6,5 @@ import kotlin.uuid.Uuid
 
 data class RuleListItem @OptIn(ExperimentalUuidApi::class) constructor(
     val id: Uuid,
-    val name: String,
-    val isValid: Boolean
-) {
-    override fun toString(): String = name
-}
+    val name: String?
+)

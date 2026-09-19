@@ -17,7 +17,11 @@ class RuleListFragmentViewModel @Inject constructor(
 
     @OptIn(ExperimentalUuidApi::class)
     val rules = ruleManager.getAll()
-        .map { list -> list.map { rule -> RuleListItem(rule.id, rule.name, rule.isValid) } }
+        .map { list ->
+            list.map { rule ->
+                RuleListItem(rule.id, rule.name)
+            }
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),

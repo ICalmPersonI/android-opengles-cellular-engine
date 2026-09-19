@@ -4,61 +4,29 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.calmperson.rule_registry.rule_view_fragment.impl.panel.RuleContextPanel
-        android:id="@+id/rule_context_panel"
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/app_bar_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
 
-    <com.calmperson.rule_registry.rule_view_fragment.impl.panel.RuleStatusPanel
-        android:id="@+id/rule_status_panel"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/rule_context_panel" />
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/top_app_bar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:menu="@menu/top_app_bar"/>
 
-    <com.calmperson.rule_registry.rule_view_fragment.impl.panel.RuleConstantsPanel
-        android:id="@+id/rule_constants_panel"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/rule_status_panel"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+    </com.google.android.material.appbar.AppBarLayout>
 
-    <com.calmperson.rule_registry.rule_view.RuleView
-        android:id="@+id/rule_view"
+    <com.calmperson.rule_registry.rule_view_fragment.impl.panel.rule_editor.RuleEditorPanel
+        android:id="@+id/rule_editor_panel"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/rule_constants_panel"
-        app:ruleView_cornerRadius="@dimen/radius_m"
-        app:ruleView_font="@font/jost_medium"
-        app:ruleView_fontSize="@dimen/text_label_medium"
-        app:ruleView_nodePadding="@dimen/spacing_xs"
-        app:ruleView_spaceNodeWidth="@dimen/spacing_l"
-        app:ruleView_verticalGap="@dimen/spacing_xl" />
-
-    <com.calmperson.rule_registry.rule_view_fragment.impl.panel.RuleSnapshotControlPanel
-        android:id="@+id/rule_snapshot_control_panel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="@dimen/spacing_content"
-        app:cardCornerRadius="@dimen/radius_l"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:strokeWidth="0dp" />
-
-    <com.calmperson.rule_registry.rule_view_fragment.impl.SpotlightOverlayView
-        android:id="@+id/spotlight_overlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clickable="true"
-        android:focusable="true"
-        android:visibility="gone"/>
+        app:layout_constraintTop_toBottomOf="@id/app_bar_layout" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

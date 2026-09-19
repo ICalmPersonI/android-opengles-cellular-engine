@@ -3,6 +3,8 @@ package com.calmperson.cellularautomaton
 import android.content.Context
 import androidx.room.Room
 import com.calmperson.cellular_engine.dependencies.GlSessionCreator
+import com.calmperson.cellular_engine.rule.api.RuleFactory
+import com.calmperson.cellular_engine.rule.compiler.api.RuleCompiler
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule
 import com.calmperson.gl.session.api.GlSession
 import com.calmperson.rule_registry.rule_manager.api.RuleDao
@@ -11,8 +13,6 @@ import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLaunc
 import com.calmperson.simulation.api.SimulationFactory
 import com.calmperson.simulation.api.data.SimulationDao
 import com.calmperson.simulation.api.data.SimulationRepository
-import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTableFactory
-import com.calmperson.cellular_engine.rule.builder.api.RuleBuilderFactory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -38,18 +38,18 @@ class AppModule {
     @Singleton
     @Provides
     fun provideAppDataBaseInitializer(
-        ruleBuilderFactory: RuleBuilderFactory,
         simulationFactory: SimulationFactory,
         ruleRepository: RuleRepository,
         simulationRepository: SimulationRepository,
-        cellStateColorTableFactory: CellStateColorTableFactory
+        ruleFactory: RuleFactory,
+        ruleCompiler: RuleCompiler
     ): AppDatabaseInitializer {
         return AppDatabaseInitializer(
-            ruleBuilderFactory = ruleBuilderFactory,
             simulationFactory = simulationFactory,
             ruleRepository = ruleRepository,
             simulationRepository = simulationRepository,
-            cellStateColorTableFactory = cellStateColorTableFactory
+            ruleFactory = ruleFactory,
+            ruleCompiler = ruleCompiler,
         )
     }
 

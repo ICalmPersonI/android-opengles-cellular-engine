@@ -29,7 +29,7 @@ rootProject.name = "CellularAutomaton"
 
 include ':app'
 include ':typography'
-include ':cell-state-picker'
+include ':color-scheme-view'
 
 
 include ':cellular-field:cellular-field-fragment'
@@ -49,8 +49,6 @@ include ':rule-registry:rule-list-fragment'
 include ':rule-registry:rule-view-fragment:api'
 include ':rule-registry:rule-view-fragment:impl'
 
-include ':rule-registry:rule-view'
-
 include ':rule-registry:rule-manager:api'
 include ':rule-registry:rule-manager:impl'
 
@@ -59,7 +57,6 @@ project(':rule-registry:rule-list-fragment').projectDir = new File('rule-registr
 project(':rule-registry:rule-view-fragment:api').projectDir = new File('rule-registry/rule-view-fragment/api')
 project(':rule-registry:rule-view-fragment:impl').projectDir = new File('rule-registry/rule-view-fragment/impl')
 
-project(':rule-registry:rule-view').projectDir = new File('rule-registry/rule-view')
 
 project(':rule-registry:rule-manager:api').projectDir = new File('rule-registry/rule-manager/api')
 project(':rule-registry:rule-manager:impl').projectDir = new File('rule-registry/rule-manager/impl')
@@ -84,11 +81,8 @@ include ':cellular-engine:dependencies'
 
 include ':cellular-engine:rule:api'
 include ':cellular-engine:rule:impl'
-include ':cellular-engine:rule:builder:api'
-include ':cellular-engine:rule:builder:impl'
-include ':cellular-engine:rule:assembler:api'
-include ':cellular-engine:rule:assembler:impl'
-include ':cellular-engine:rule:expression'
+include ':cellular-engine:rule:compiler:api'
+include ':cellular-engine:rule:compiler:impl'
 
 include ':cellular-engine:layout:api'
 include ':cellular-engine:layout:impl'
@@ -115,11 +109,8 @@ project(':cellular-engine:dependencies').projectDir = new File('cellular-engine/
 
 project(':cellular-engine:rule:api').projectDir = new File('cellular-engine/rule/api')
 project(':cellular-engine:rule:impl').projectDir = new File('cellular-engine/rule/impl')
-project(':cellular-engine:rule:builder:api').projectDir = new File('cellular-engine/rule/builder/api')
-project(':cellular-engine:rule:builder:impl').projectDir = new File('cellular-engine/rule/builder/impl')
-project(':cellular-engine:rule:assembler:api').projectDir = new File('cellular-engine/rule/assembler/api')
-project(':cellular-engine:rule:assembler:impl').projectDir = new File('cellular-engine/rule/assembler/impl')
-project(':cellular-engine:rule:expression').projectDir = new File('cellular-engine/rule/expression')
+project(':cellular-engine:rule:compiler:api').projectDir = new File('cellular-engine/rule/compiler/api')
+project(':cellular-engine:rule:compiler:impl').projectDir = new File('cellular-engine/rule/compiler/impl')
 
 project(':cellular-engine:layout:api').projectDir = new File('cellular-engine/layout/api')
 project(':cellular-engine:layout:impl').projectDir = new File('cellular-engine/layout/impl')

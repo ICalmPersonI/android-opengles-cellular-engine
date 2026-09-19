@@ -51,7 +51,7 @@
             android:layout_height="match_parent"
             android:fillViewport="true">
 
-            <com.calmperson.cell_state_picker.CellStatePicker
+            <com.calmperson.color_scheme_view.ColorSchemeView
                 android:id="@+id/cell_state_picker"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"

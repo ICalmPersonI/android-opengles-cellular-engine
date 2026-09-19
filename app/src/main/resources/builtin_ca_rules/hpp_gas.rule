@@ -1,0 +1,87 @@
+struct:
+particle:uint(1);
+wall:uint(1);
+
+definitions:
+PHASE:
+u_frame % 2;
+
+BLOCK:
+((x + PHASE) % 2) + 2 * ((y + PHASE) % 2);
+
+CW_PARTICLE:
+BLOCK == 0 -> e.particle;
+BLOCK == 1 -> n.particle;
+BLOCK == 2 -> s.particle;
+default -> w.particle;
+
+CCW_PARTICLE:
+BLOCK == 0 -> s.particle;
+BLOCK == 1 -> e.particle;
+BLOCK == 2 -> w.particle;
+default -> n.particle;
+
+OPP_PARTICLE:
+BLOCK == 0 -> se.particle;
+BLOCK == 1 -> ne.particle;
+BLOCK == 2 -> sw.particle;
+default -> nw.particle;
+
+CW_WALL:
+BLOCK == 0 -> e.wall;
+BLOCK == 1 -> n.wall;
+BLOCK == 2 -> s.wall;
+default -> w.wall;
+
+CCW_WALL:
+BLOCK == 0 -> s.wall;
+BLOCK == 1 -> e.wall;
+BLOCK == 2 -> w.wall;
+default -> n.wall;
+
+OPP_WALL:
+BLOCK == 0 -> se.wall;
+BLOCK == 1 -> ne.wall;
+BLOCK == 2 -> sw.wall;
+default -> nw.wall;
+
+BLOCK_HAS_WALL:
+(self.wall != 0) ||
+(CW_WALL != 0) ||
+(CCW_WALL != 0) ||
+(OPP_WALL != 0);
+
+COLLISION:
+(self.particle == OPP_PARTICLE) &&
+(CW_PARTICLE == CCW_PARTICLE) &&
+(self.particle != CW_PARTICLE);
+
+NEXT_PARTICLE:
+BLOCK_HAS_WALL != 0 -> self.particle;
+COLLISION != 0 -> CW_PARTICLE;
+default -> OPP_PARTICLE;
+
+NEXT_WALL:
+self.wall;
+
+states:
+UPDATE:
+particle = NEXT_PARTICLE;
+wall = NEXT_WALL;
+
+output:
+UPDATE;
+
+color_scheme:
+
+// Empty
+colors[0][0] = #1a1a1a;
+
+// Gas particle
+colors[1][0] = #ffffff;
+
+// Wall
+colors[0][1] = #444444;
+
+// Invalid: particle inside wall
+colors[1][1] = #ff00ff;

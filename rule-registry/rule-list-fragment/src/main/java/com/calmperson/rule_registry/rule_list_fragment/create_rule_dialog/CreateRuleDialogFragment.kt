@@ -106,8 +106,7 @@ class CreateRuleDialogFragment : DialogFragment() {
     private val noBaseItem by lazy {
         RuleListItem(
             id = Uuid.random(),
-            name = requireContext().resources.getString(R.string.blank_rule),
-            isValid = true
+            name = requireContext().resources.getString(R.string.blank_rule)
         )
     }
 

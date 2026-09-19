@@ -1,0 +1,79 @@
+struct:
+cow:uint(1);
+grass:uint(2);
+
+definitions:
+GRASS_MIN: 3;
+GRASS_JUMP: 3;
+GRASS_MAX: 3;
+
+PHASE:
+u_frame % 2;
+
+IS_COW_PHASE:
+PHASE == 0;
+
+HAS_COW:
+self.cow != 0;
+
+HAS_GRASS:
+self.grass != 0;
+
+EMPTY_GRASS:
+self.grass == 0;
+
+MATURE_GRASS_COUNT:
+(nw.grass >= GRASS_MIN) +
+(n.grass >= GRASS_MIN) +
+(ne.grass >= GRASS_MIN) +
+(w.grass >= GRASS_MIN) +
+(e.grass >= GRASS_MIN) +
+(sw.grass >= GRASS_MIN) +
+(s.grass >= GRASS_MIN) +
+(se.grass >= GRASS_MIN);
+
+COW_COUNT:
+nw.cow + n.cow + ne.cow +
+w.cow + e.cow +
+sw.cow + s.cow + se.cow;
+
+COW_ARRIVAL:
+randomChance(COW_COUNT * 125000);
+
+COW_SURVIVES:
+HAS_COW && HAS_GRASS;
+
+COW_ARRIVES:
+!HAS_COW && HAS_GRASS && COW_ARRIVAL != 0;
+
+states:
+COW_UPDATE:
+cow = COW_SURVIVES || COW_ARRIVES;
+grass = self.grass;
+
+GRASS_UPDATE:
+cow = self.cow;
+grass = HAS_COW -> max(self.grass - 1, 0);
+        EMPTY_GRASS && MATURE_GRASS_COUNT >= GRASS_JUMP -> 1;
+        HAS_GRASS && self.grass < GRASS_MAX -> self.grass + 1;
+        default -> self.grass;
+
+output:
+IS_COW_PHASE -> COW_UPDATE;
+default -> GRASS_UPDATE;
+
+color_scheme:
+//No phase is stored, therefore there is no need
+//for duplicate colors for phase 0 / phase 1.
+
+// No cow — vegetation colors
+colors[0][0] = #1a1a1a; // empty
+colors[0][1] = #194d19; // growing
+colors[0][2] = #2d862d; // established
+colors[0][3] = #40bf40; // saturated
+
+// Cow present — predator colors
+colors[1][0] = #800000; // cow on empty
+colors[1][1] = #cc0000; // cow + low grass
+colors[1][2] = #ff3333; // cow + medium grass
+colors[1][3] = #ff6666; // cow + saturated grass

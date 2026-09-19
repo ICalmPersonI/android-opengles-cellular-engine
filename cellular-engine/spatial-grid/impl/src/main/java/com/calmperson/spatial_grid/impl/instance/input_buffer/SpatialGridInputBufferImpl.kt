@@ -1,6 +1,5 @@
 package com.calmperson.spatial_grid.impl.instance.input_buffer
 
-import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.SpatialGridInputBuffer
 import com.calmperson.spatial_grid.api.tile.TileSize
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap
@@ -39,7 +38,7 @@ internal class SpatialGridInputBufferImpl(
         }
 
         val tileSize = tileSize.size
-        val emptyColor = CellStateColorTable.EMPTY_CELL_COLOR_ID.toByte()
+        val emptyColor = 255.toByte()//CellStateColorTable.EMPTY_CELL_COLOR_ID.toByte()
 
         for (tileY in 0 until heightInTiles) {
             val bufferStartY = tileY * tileSize
@@ -105,7 +104,9 @@ internal class SpatialGridInputBufferImpl(
     }
 
     private fun createTile(): ByteArray {
-        return ByteArray(tileSize.flatSize) { CellStateColorTable.EMPTY_CELL_COLOR_ID.toByte() }
+        return ByteArray(tileSize.flatSize) {
+            255.toByte()//CellStateColorTable.EMPTY_CELL_COLOR_ID.toByte()
+        }
     }
 
 }

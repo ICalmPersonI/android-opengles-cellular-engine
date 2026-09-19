@@ -1,5 +1,9 @@
 package com.calmperson.api.gl.color
 
+import kotlinx.serialization.Serializable
+import kotlin.random.Random
+
+@Serializable
 class Color {
 
     val r: Float
@@ -17,8 +21,7 @@ class Color {
      * @param r red component (0.0–1.0)
      * @param g green component (0.0–1.0)
      * @param b blue component (0.0–1.0)
-     * @param a alpha (opacity) component (0.0–1.0),
-     *           where 0.0 is fully transparent and 1.0 is fully opaque
+     * @param a alpha (opacity) component (0.0–1.0), where 0.0 is fully transparent and 1.0 is fully opaque
      */
     constructor(r: Float, g: Float, b: Float, a: Float) {
         this.r = r
@@ -107,6 +110,13 @@ class Color {
 
             return Color(r, g, b, a)
         }
+
+        fun randomColor(): Color = Color(
+            r = Random.nextFloat(),
+            g = Random.nextFloat(),
+            b = Random.nextFloat(),
+            a = Random.nextFloat()
+        )
 
     }
 

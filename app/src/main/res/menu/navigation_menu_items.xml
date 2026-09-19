@@ -8,7 +8,7 @@
 
     <item
         android:id="@+id/RuleListFragment"
-        android:icon="@drawable/network"
+        android:icon="@drawable/code"
         android:title="Rule"
         android:contentDescription="none"/>
 
@@ -17,7 +17,5 @@
         android:icon="@drawable/settings"
         android:title="Settings"
         android:contentDescription="none"/>
-
-
 
 </menu>

@@ -27,12 +27,20 @@ internal class ShaderProgramImpl(
         setUniform1i(getHandle(), key, v1)
     }
 
+    override fun setUniform1iOptional(key: String, v1: Int) {
+        setUniform1iOptional(getHandle(), key, v1)
+    }
+
     override fun setUniform2i(key: String, v1: Int, v2: Int) {
         setUniform2i(getHandle(), key, v1, v2)
     }
 
     override fun setUniform1ui(key: String, v1: Int) {
         setUniform1ui(getHandle(), key, v1)
+    }
+
+    override fun setUniform1uiOptional(key: String, v1: Int) {
+        setUniform1uiOptional(getHandle(), key, v1)
     }
 
     override fun setUniform1f(key: String, v1: Float) {
@@ -60,8 +68,10 @@ internal class ShaderProgramImpl(
 
     private external fun bind(handle: Long)
     private external fun setUniform1i(handle: Long, key: String, v1: Int)
+    private external fun setUniform1iOptional(handle: Long, key: String, v1: Int)
     private external fun setUniform2i(handle: Long, key: String, v1: Int, v2: Int)
     private external fun setUniform1ui(handle: Long, key: String, v1: Int)
+    private external fun setUniform1uiOptional(handle: Long, key: String, v1: Int)
     private external fun setUniform1f(handle: Long, key: String, v1: Float)
     private external fun setUniform2f(handle: Long, key: String, v1: Float, v2: Float)
     private external fun setUniform4f(handle: Long, key: String, v1: Float, v2: Float, v3: Float, v4: Float)

@@ -2,6 +2,7 @@ package com.calmperson.simulation.impl
 
 import android.util.Log
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
+import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
@@ -18,7 +19,6 @@ import com.calmperson.simulation.impl.state.SpatialGridStateImpl
 import com.calmperson.simulation.impl.statistics.SimulationStatisticsImpl
 import com.calmperson.spatial_grid.api.SpatialGridInstance
 import com.calmperson.spatial_grid.api.SpatialGridManager
-import com.calmperson.cellular_engine.rule.api.cell_state_color_table.CellStateColorTable
 import com.calmperson.spatial_grid.api.tile.TileSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -51,10 +51,14 @@ class SimulationRuntimeControllerImpl(
 
         spatialGridManager.setColors(
             id = simulation.id,
-            colors = rule.cellStateColorTable.getColors()
+            colors = when (rule) {
+                is Rule.Commited -> rule.colorScheme.getColors()
+                is Rule.Draft -> emptyList()
+            }
+
         )
 
-        val shader = rule.shader ?: return
+        val shader = (rule as? Rule.Commited)?.shader ?: return
         spatialGridManager.submitTask(
             id = simulation.id,
             fragmentShader = shader,
@@ -71,10 +75,13 @@ class SimulationRuntimeControllerImpl(
 
         spatialGridManager.setColors(
             id = simulation.id,
-            colors = rule.cellStateColorTable.getColors()
+            colors = when (rule) {
+                is Rule.Commited -> rule.colorScheme.getColors()
+                is Rule.Draft -> emptyList()
+            }
         )
 
-        val shader = rule.shader ?: return
+        val shader = (rule as? Rule.Commited)?.shader ?: return
         val taskId = spatialGridManager.submitRepeatableTask(
             id = simulation.id,
             fragmentShader = shader,
@@ -117,7 +124,10 @@ class SimulationRuntimeControllerImpl(
         for (simulation in expected) {
 
             val rule = withContext(Dispatchers.IO) { ruleManager.get(simulation.ruleId) } ?: throw IllegalStateException()
-            val colors = rule.cellStateColorTable.getColors()
+            val colors = when (rule) {
+                is Rule.Commited -> rule.colorScheme.getColors()
+                is Rule.Draft -> emptyList()
+            }
 
             if (simulation.id in actualIds) {
                 spatialGridManager.setColors(simulation.id, colors)
@@ -268,7 +278,7 @@ class SimulationRuntimeControllerImpl(
     override suspend fun requestSimulationFieldStats(id: Long): List<CellStateStats> {
         val arr = spatialGridManager.toByteArray(id)
 
-        val count = IntArray(CellStateColorTable.STATES_NUMBER)
+        val count = IntArray(256)//IntArray(CellStateColorTable.STATES_NUMBER)
         for (cellStateId in arr) {
             count[cellStateId.toUByte().toInt()]++
         }

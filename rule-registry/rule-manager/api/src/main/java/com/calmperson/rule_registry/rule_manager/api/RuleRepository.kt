@@ -8,7 +8,6 @@ import kotlin.uuid.Uuid
 interface RuleRepository {
 
     suspend fun put(rule: Rule)
-    suspend fun findByName(name: String): Rule?
     @OptIn(ExperimentalUuidApi::class)
     suspend fun get(id: Uuid): Rule?
     fun getAll(): Flow<List<Rule>>

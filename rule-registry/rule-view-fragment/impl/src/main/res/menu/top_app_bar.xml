@@ -1,0 +1,39 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/undo"
+        android:title="@string/undo"
+        android:icon="@drawable/curve_arrow_left"
+        android:contentDescription="@string/content_description_undo"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/redo"
+        android:icon="@drawable/curve_arrow_right"
+        android:title="@string/redo"
+        android:contentDescription="@string/content_description_redo"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/edit_name"
+        android:title="@string/edit_name"
+        android:icon="@drawable/pencil_edit"
+        android:contentDescription="@string/content_description_edit_name"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/open_color_scheme_view_button"
+        android:title="@string/open_color_scheme_view"
+        android:icon="@drawable/colors_palette"
+        android:contentDescription="@string/content_description_open_color_scheme_view"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/info"
+        android:title="@string/info"
+        android:icon="@drawable/info"
+        android:contentDescription="@string/content_description_info"
+        app:showAsAction="ifRoom" />
+
+</menu>

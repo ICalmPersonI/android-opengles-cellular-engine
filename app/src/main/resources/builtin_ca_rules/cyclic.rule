@@ -1,0 +1,22 @@
+struct:
+state:uint(4);
+
+definitions:
+C: 4;
+NEXT_STATE: (self.state + 1) % C;
+
+NEIGHBOR_COUNT:
+(nw.state == NEXT_STATE) + (n.state == NEXT_STATE) + (ne.state == NEXT_STATE) +
+(w.state == NEXT_STATE) + (e.state == NEXT_STATE) +
+(sw.state == NEXT_STATE) + (s.state == NEXT_STATE) + (se.state == NEXT_STATE);
+
+states:
+UPDATE:
+state = NEIGHBOR_COUNT > 0 -> NEXT_STATE;
+        default -> self.state;
+
+output:
+UPDATE;
+
+color_scheme:
+colors.gradient(#80ffdb, #7400b8);

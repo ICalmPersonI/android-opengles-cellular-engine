@@ -21,8 +21,6 @@ class RuleRepositoryImpl(
         dao.insertAll(mapper.toEntity(rule))
     }
 
-    override suspend fun findByName(name: String): Rule? = dao.findByName(name)?.let(mapper::toRule)
-
     override suspend fun get(id: Uuid): Rule? = dao.findById(id.toString())?.let(mapper::toRule)
 
     override fun getAll(): Flow<List<Rule>> = rules.map { entities -> entities.map(mapper::toRule) }

@@ -19,12 +19,25 @@
 
     <string name="create">Create</string>
     <string name="edit">Edit</string>
-    <string name="cell_state_table">Cell state table</string>
+    <string name="color_scheme">Color Scheme</string>
     <string name="show_grid">Show grid</string>
     <string name="show_frames">Show frames</string>
     <string name="show_debug_info">Show debug information</string>
     <string name="cellular_field_processor_frequency_scale">Cellular field processor frequency scale</string>
     <string name="cellular_field_processor_frequency_scale_slider_content_description">Cellular field processor frequency rate slider</string>
+
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="open_color_scheme_view">Color Scheme</string>
+    <string name="edit_name">Edit name</string>
+    <string name="info">Info</string>
+
+    <string name="content_description_more">More actions</string>
+    <string name="content_description_undo">Undo the last change</string>
+    <string name="content_description_redo">Redo the last undone change</string>
+    <string name="content_description_edit_name">Edit rule name</string>
+    <string name="content_description_info">Open documentation</string>
+    <string name="content_description_open_color_scheme_view">Open color scheme settings</string>
 
     <string name="color_picker">Color picker</string>
 
