@@ -44,6 +44,14 @@ class ColorSchemeCompiler {
                 )
             }
 
+            ctx.randomColorsCall() != null -> {
+                val random = ctx.randomColorsCall()
+                RuleDefinition.ColorScheme.ColorOperation.Random(
+                    indices = indices,
+                    seed = random.INT().text.toInt()
+                )
+            }
+
             else -> throw IllegalStateException("Unknown color scheme operation")
         }
 

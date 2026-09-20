@@ -5,11 +5,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
+import androidx.core.view.doOnLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.slidingpanelayout.widget.SlidingPaneLayout
 import com.calmperson.cellular_engine.rule.compiler.api.RuleCompilationResult
 import com.calmperson.rule_registry.rule_view_fragment.impl.databinding.RuleViewFragmentBinding
 import dagger.hilt.android.AndroidEntryPoint
@@ -21,10 +23,12 @@ import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLaunc
 import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.color_scheme_view.ColorSchemeViewDialog
 import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.edit_name.EditRuleNameDialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import io.noties.markwon.Markwon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
+import java.io.InputStream
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -37,11 +41,13 @@ class RuleViewFragment : Fragment() {
     private val binding: RuleViewFragmentBinding
         get() = _binding ?: throw IllegalStateException()
 
-    private var ruleEditorJob: Job? = null
-
     private val backCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
-            showApplyChangesDialog()
+            if (binding.slidingPaneLayout.isSlideable && binding.slidingPaneLayout.isOpen) {
+                binding.slidingPaneLayout.closePane()
+            } else {
+                showApplyChangesDialog()
+            }
         }
     }
 
@@ -62,45 +68,10 @@ class RuleViewFragment : Fragment() {
             }
         } ?: throw IllegalStateException()
 
-        binding.topAppBar.setOnMenuItemClickListener { menuItem ->
-            when (menuItem.itemId) {
-                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.undo -> {
-                    viewmodel.undo()
-                    true
-                }
-                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.redo -> {
-                    viewmodel.redo()
-                    true
-                }
-                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.edit_name -> {
-                    openEditRuleNameDialog()
-                    true
-                }
-                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.open_color_scheme_view_button -> {
-                    openCellStateColorTableDialog()
-                    true
-                }
-                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.info -> {
-                    true
-                }
-                else -> false
-            }
-        }
-
-        binding.ruleEditorPanel.setOnEditorSelectionChangeListener { selectionStart, selectionEnd ->
-            if (ruleEditorJob?.isActive == true) return@setOnEditorSelectionChangeListener
-            viewmodel.syncCursorSelection(selectionStart, selectionEnd)
-        }
-
-        binding.ruleEditorPanel.doAfterEditorTextChanged { text, selectionStart, selectionEnd ->
-            ruleEditorJob?.cancel()
-            if (text.contentEquals(viewmodel.current.value?.compilationResult?.source)) return@doAfterEditorTextChanged
-
-            ruleEditorJob = viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Default) {
-                delay(400L)
-                viewmodel.compile(text, selectionStart, selectionEnd)
-            }
-        }
+        setupTopAppBar()
+        setupSlidingPaneLayout()
+        setupRuleEditor()
+        setupDocumentationPage()
 
         viewmodel.name
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
@@ -174,14 +145,82 @@ class RuleViewFragment : Fragment() {
         return binding.root
     }
 
-    override fun onDestroyView() {
-        _binding = null
+    private fun setupSlidingPaneLayout() {
+        binding.slidingPaneLayout.addPanelSlideListener(object : SlidingPaneLayout.PanelSlideListener {
+            override fun onPanelOpened(panel: View) {
+                backCallback.isEnabled = binding.slidingPaneLayout.isSlideable
+            }
 
-        ruleEditorJob?.cancel()
-        ruleEditorJob = null
+            override fun onPanelClosed(panel: View) {
+                backCallback.isEnabled = viewmodel.canUndo.value || viewmodel.canRedo.value
+            }
 
-        super.onDestroyView()
+            override fun onPanelSlide(panel: View, slideOffset: Float) {}
+        })
     }
+
+    private fun setupTopAppBar() {
+        binding.topAppBar.setOnMenuItemClickListener { menuItem ->
+            when (menuItem.itemId) {
+                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.undo -> {
+                    viewmodel.undo()
+                    true
+                }
+                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.redo -> {
+                    viewmodel.redo()
+                    true
+                }
+                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.edit_name -> {
+                    openEditRuleNameDialog()
+                    true
+                }
+                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.open_color_scheme_view_button -> {
+                    openCellStateColorTableDialog()
+                    true
+                }
+                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.open_documentation -> {
+                    binding.slidingPaneLayout.openPane()
+                    true
+                }
+                else -> false
+            }
+        }
+
+        val openDocButton = binding.topAppBar.menu.findItem(
+            com.calmperson.rule_registry.rule_view_fragment.impl.R.id.open_documentation
+        )
+        binding.slidingPaneLayout.doOnLayout {
+            openDocButton.isVisible = binding.slidingPaneLayout.isSlideable
+        }
+    }
+
+    private var ruleEditorJob: Job? = null
+
+    private fun setupRuleEditor() {
+        binding.ruleEditorPanel.setOnEditorSelectionChangeListener { selectionStart, selectionEnd ->
+            if (ruleEditorJob?.isActive == true) return@setOnEditorSelectionChangeListener
+            viewmodel.syncCursorSelection(selectionStart, selectionEnd)
+        }
+
+        binding.ruleEditorPanel.doAfterEditorTextChanged { text, selectionStart, selectionEnd ->
+            ruleEditorJob?.cancel()
+            if (text.contentEquals(viewmodel.current.value?.compilationResult?.source)) return@doAfterEditorTextChanged
+
+            ruleEditorJob = viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Default) {
+                delay(400L)
+                viewmodel.compile(text, selectionStart, selectionEnd)
+            }
+        }
+    }
+
+
+    private fun setupDocumentationPage() {
+        val inputStream: InputStream = resources.openRawResource(R.raw.rule_editor_documentation)
+        val markwon = Markwon.create(requireContext())
+        val text = inputStream.bufferedReader().use { it.readText() }
+        markwon.setMarkdown(binding.content, text)
+    }
+
 
     private fun showApplyChangesDialog() {
         MaterialAlertDialogBuilder(requireContext())
@@ -207,6 +246,15 @@ class RuleViewFragment : Fragment() {
     private fun openEditRuleNameDialog() {
         val dialog = EditRuleNameDialogFragment()
         dialog.show(childFragmentManager, EditRuleNameDialogFragment.TAG)
+    }
+
+    override fun onDestroyView() {
+        _binding = null
+
+        ruleEditorJob?.cancel()
+        ruleEditorJob = null
+
+        super.onDestroyView()
     }
 
 }

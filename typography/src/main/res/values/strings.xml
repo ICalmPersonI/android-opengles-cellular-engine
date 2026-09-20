@@ -30,13 +30,13 @@
     <string name="redo">Redo</string>
     <string name="open_color_scheme_view">Color Scheme</string>
     <string name="edit_name">Edit name</string>
-    <string name="info">Info</string>
+    <string name="documentation">Documentation</string>
 
     <string name="content_description_more">More actions</string>
     <string name="content_description_undo">Undo the last change</string>
     <string name="content_description_redo">Redo the last undone change</string>
     <string name="content_description_edit_name">Edit rule name</string>
-    <string name="content_description_info">Open documentation</string>
+    <string name="content_description_documentation">Open documentation</string>
     <string name="content_description_open_color_scheme_view">Open color scheme settings</string>
 
     <string name="color_picker">Color picker</string>

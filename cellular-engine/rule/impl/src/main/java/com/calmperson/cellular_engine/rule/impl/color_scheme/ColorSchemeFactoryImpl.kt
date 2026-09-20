@@ -40,6 +40,14 @@ object ColorSchemeFactoryImpl : ColorSchemeFactory {
         is RuleDefinition.ColorScheme.ColorOperation.Set -> {
             set(*op.indices.toIntArray(), value = rgba888ToColor(op.color))
         }
+
+        is RuleDefinition.ColorScheme.ColorOperation.Random -> {
+            if (op.indices.isEmpty()) {
+                randomColors(op.seed)
+            } else {
+                slice(*op.indices.toIntArray()).randomColors(op.seed)
+            }
+        }
     }
 
 }

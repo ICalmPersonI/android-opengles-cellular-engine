@@ -1,8 +1,9 @@
 #version 300 es
 precision highp int;
 
-uniform lowp usampler2D u_values;
-uniform lowp uint u_frame;
+uniform highp usampler2D u_values;
+uniform highp uint u_frame;
+uniform highp ivec2 u_sizeMask;
 
 // Two output targets for the main and view buffers; writing to both at once is cheaper than doing it separately.
 layout(location = 0) out uvec4 fragColor0;
@@ -16,6 +17,13 @@ struct CellState {
 
 //unpack_block
 
+uint x, y;
+
+CellState self;
+CellState nw, n, ne;
+CellState w, e;
+CellState sw, s, se;
+
 uint hash(uvec3 p) {
     p = ((p >> 16u) ^ p) * 0x45d9f3bu;
     p = ((p >> 16u) ^ p) * 0x45d9f3bu;
@@ -24,42 +32,41 @@ uint hash(uvec3 p) {
 }
 
 
-uint random32() {
-    return hash(uvec3(gl_FragCoord.xy, u_frame));
+uint random32(uint seed) {
+    return hash(uvec3(x, y, u_frame + seed));
 }
 
-uint random8() {
-    return random32() >> 24u;
+uint random8(uint seed) {
+    return random32(seed) >> 24u;
 }
 
-uint randomChance(uint ppm) {
-    return uint((random32() % 1000000u) < ppm);
+uint randomChance(uint ppm, uint seed) {
+    return uint((random32(seed) % 1000000u) < ppm);
 }
 
-uint x, y;
-
-CellState self;
-CellState nw, n, ne;
-CellState w, e;
-CellState sw, s, se;
+CellState get(int offsetX, int offsetY) {
+    ivec2 coord = (ivec2(x, y) - ivec2(offsetX, offsetY)) & u_sizeMask;
+    uint value = texelFetch(u_values, coord, 0).r;
+    return unpackCellState(value);
+}
 
 void main() {
     ivec2 coord = ivec2(gl_FragCoord.xy);
     x = uint(coord.x);
     y = uint(coord.y);
 
-    self = unpackCellState(texelFetch(u_values, coord, 0).r);
+    self = get(0, 0);
 
-    nw = unpackCellState(texelFetch(u_values, ivec2(coord + ivec2(-1, -1)), 0).r);
-    n = unpackCellState(texelFetch(u_values, ivec2(coord + ivec2(0, -1)), 0).r);
-    ne = unpackCellState(texelFetch(u_values, ivec2(coord + ivec2(1, -1)), 0).r);
+    nw = get(-1, -1);
+    n = get(0, -1);
+    ne = get(1, -1);
 
-    w = unpackCellState(texelFetch(u_values, ivec2(coord + ivec2(-1, 0)), 0).r);
-    e = unpackCellState(texelFetch(u_values, ivec2(coord + ivec2(1, 0)), 0).r);
+    w = get(-1, 0);
+    e = get(1, 0);
 
-    sw = unpackCellState(texelFetch(u_values, ivec2(coord + ivec2(-1, 1)), 0).r);
-    s = unpackCellState(texelFetch(u_values, ivec2(coord + ivec2(0, 1)), 0).r);
-    se = unpackCellState(texelFetch(u_values, ivec2(coord + ivec2(1, 1)), 0).r);
+    sw = get(-1, 1);
+    s = get(0, 1);
+    se = get(1, 1);
 
 //definitions_block
 

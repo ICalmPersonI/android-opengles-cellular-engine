@@ -37,8 +37,10 @@ nw.cow + n.cow + ne.cow +
 w.cow + e.cow +
 sw.cow + s.cow + se.cow;
 
+SEED: 12;
+
 COW_ARRIVAL:
-randomChance(COW_COUNT * 125000);
+randomChance(COW_COUNT * 125000, SEED);
 
 COW_SURVIVES:
 HAS_COW && HAS_GRASS;

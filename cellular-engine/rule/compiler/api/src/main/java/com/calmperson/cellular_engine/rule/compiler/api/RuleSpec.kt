@@ -26,15 +26,15 @@ object RuleSpec {
     val FUNCTIONS = mapOf(
         "random32" to FunctionDefinition(
             name = "random32",
-            argumentCount = FunctionDefinition.ArgumentCount.Exact(0)
+            argumentCount = FunctionDefinition.ArgumentCount.Exact(1)
         ),
         "random8" to FunctionDefinition(
             name = "random8",
-            argumentCount = FunctionDefinition.ArgumentCount.Exact(0)
+            argumentCount = FunctionDefinition.ArgumentCount.Exact(1)
         ),
         "randomChance" to FunctionDefinition(
             name = "randomChance",
-            argumentCount = FunctionDefinition.ArgumentCount.Exact(1)
+            argumentCount = FunctionDefinition.ArgumentCount.Exact(2)
         ),
         "min" to FunctionDefinition(
             name = "min",

@@ -128,6 +128,19 @@ class ColorSchemeValidator {
                     )
                 }
             }
+
+            ctx.randomColorsCall() != null -> {
+                if (depth >= dimensions) {
+                    diagnostics += RuleDiagnostic.ColorOperationRequiresSliceError(
+                        line = ctx.start.line,
+                        column = ctx.start.charPositionInLine,
+                        start = ctx.start.startIndex,
+                        endExclusive = ctx.start.stopIndex + 1,
+                        operation = "randomColors",
+                    )
+                }
+            }
+
         }
     }
 }

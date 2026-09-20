@@ -14,11 +14,13 @@ BURNING_NEIGHBOR:
 (s.burning != 0) ||
 (se.burning != 0);
 
+SEED: 12;
+
 LIGHTNING:
-randomChance(20);
+randomChance(20, SEED);
 
 GROWTH:
-randomChance(2000);
+randomChance(2000, SEED);
 
 IGNITION:
 BURNING_NEIGHBOR != 0 || LIGHTNING != 0;

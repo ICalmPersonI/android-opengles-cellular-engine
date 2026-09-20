@@ -1,23 +1,26 @@
 struct:
-state:uint(1);
+alive: uint(1);
 
 definitions:
-ALIVE: self.state != 0;
+NEIGHBORS:
+nw.alive + n.alive + ne.alive +
+w.alive + e.alive +
+sw.alive + s.alive + se.alive;
 
-ALIVE_NEIGHBORS:
-nw.state + n.state + ne.state +
-w.state + e.state +
-sw.state + s.state + se.state;
+WILL_SURVIVE:
+NEIGHBORS == 3 || (self.alive != 0 && NEIGHBORS == 2);
 
 states:
-NEXT_STATE:
-state = ALIVE && (ALIVE_NEIGHBORS == 2 || ALIVE_NEIGHBORS == 3) -> 1;
-        !ALIVE && ALIVE_NEIGHBORS == 3 -> 1;
-        default -> 0;
+ALIVE:
+alive = 1;
+
+DEAD:
+alive = 0;
 
 output:
-NEXT_STATE;
+WILL_SURVIVE -> ALIVE;
+default -> DEAD;
 
 color_scheme:
-colors[0] = #000000;
 colors[1] = #FFFFFF;
+colors[0] = #000000;

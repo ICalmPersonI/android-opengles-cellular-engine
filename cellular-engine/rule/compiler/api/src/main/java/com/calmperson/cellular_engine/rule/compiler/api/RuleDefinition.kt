@@ -9,10 +9,6 @@ data class RuleDefinition(
     val source: String
 ) {
 
-    data class Name(
-        val value: String
-    ) : RulePart
-
     data class Struct(
         val fields: List<Field>
     ) : RulePart {
@@ -127,6 +123,11 @@ data class RuleDefinition(
             data class Set(
                 val indices: List<Int>,
                 val color: Int
+            ) : ColorOperation
+
+            data class Random(
+                val indices: List<Int>,
+                val seed: Int,
             ) : ColorOperation
         }
     }

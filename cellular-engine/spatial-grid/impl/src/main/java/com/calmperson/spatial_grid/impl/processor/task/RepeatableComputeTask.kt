@@ -23,6 +23,7 @@ internal class RepeatableComputeTask(
     private companion object {
         private const val U_VALUES = "u_values"
         private const val U_FRAME = "u_frame"
+        private const val U_SIZE_MASK = "u_sizeMask"
 
         private var frame: Int = 0
     }
@@ -49,6 +50,7 @@ internal class RepeatableComputeTask(
 
         read.bind()
         shaderProgram.bind()
+        shaderProgram.setUniform2i(U_SIZE_MASK, width - 1, height - 1)
         shaderProgram.setUniform1iOptional(U_VALUES, 0)
         shaderProgram.setUniform1uiOptional(U_FRAME, frame)
 

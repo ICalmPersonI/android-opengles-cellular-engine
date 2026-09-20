@@ -3,6 +3,7 @@ package com.calmperson.cellular_engine.rule.impl.color_scheme
 import com.calmperson.api.gl.color.Color
 import com.calmperson.cellular_engine.rule.api.color_scheme.ColorScheme
 import com.calmperson.cellular_engine.rule.compiler.api.RuleDefinition
+import kotlin.random.Random
 
 
 /**
@@ -245,9 +246,11 @@ class ColorSchemeImpl(
      *
      * The first dimension changes fastest, matching the bit-packed layout.
      */
-    fun randomColors() {
+    fun randomColors(seed: Int) {
         val size = size()
         val indices = IntArray(bits.size)
+
+        val random = Random(seed)
 
         for (i in 0 until size) {
             var value = i
@@ -262,7 +265,7 @@ class ColorSchemeImpl(
                 value /= dimensionSize
             }
 
-            flatArray[indexOf(indices)] = Color.randomColor()
+            flatArray[indexOf(indices)] = Color.randomColor(random)
         }
     }
 

@@ -111,11 +111,11 @@ class Color {
             return Color(r, g, b, a)
         }
 
-        fun randomColor(): Color = Color(
-            r = Random.nextFloat(),
-            g = Random.nextFloat(),
-            b = Random.nextFloat(),
-            a = Random.nextFloat()
+        fun randomColor(random: Random): Color = Color(
+            r = random.nextFloat(),
+            g = random.nextFloat(),
+            b = random.nextFloat(),
+            a = random.nextFloat()
         )
 
     }

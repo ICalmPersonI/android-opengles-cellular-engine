@@ -30,10 +30,10 @@
         app:showAsAction="ifRoom" />
 
     <item
-        android:id="@+id/info"
-        android:title="@string/info"
+        android:id="@+id/open_documentation"
+        android:title="@string/documentation"
         android:icon="@drawable/info"
-        android:contentDescription="@string/content_description_info"
+        android:contentDescription="@string/content_description_documentation"
         app:showAsAction="ifRoom" />
 
 </menu>

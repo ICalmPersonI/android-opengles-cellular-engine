@@ -113,6 +113,7 @@ colorSchemeStatement
     : colorAccess ASSIGN colorValue SEMI
     | colorAccess DOT fillCall SEMI
     | colorAccess DOT gradientCall SEMI
+    | colorAccess DOT randomColorsCall SEMI
     ;
 
 colorAccess
@@ -129,6 +130,10 @@ fillCall
 
 gradientCall
     : GRADIENT LPAREN colorValue (COMMA colorValue)+ RPAREN
+    ;
+
+randomColorsCall
+    : RANDOM_COLORS LPAREN INT RPAREN
     ;
 
 colorValue
@@ -177,65 +182,66 @@ identifier
 // LEXER
 // ============================================================
 
-STRUCT       : 'struct';
-DEFINITIONS  : 'definitions';
-STATES       : 'states';
-OUTPUT       : 'output';
-UINT         : 'uint';
-DEFAULT      : 'default';
+STRUCT        : 'struct';
+DEFINITIONS   : 'definitions';
+STATES        : 'states';
+OUTPUT        : 'output';
+UINT          : 'uint';
+DEFAULT       : 'default';
 
-COLOR_SCHEME : 'color_scheme';
-COLORS       : 'colors';
-FILL         : 'fill';
-GRADIENT     : 'gradient';
+COLOR_SCHEME  : 'color_scheme';
+COLORS        : 'colors';
+FILL          : 'fill';
+GRADIENT      : 'gradient';
+RANDOM_COLORS : 'randomColors';
 
-LBRACK       : '[';
-RBRACK       : ']';
+LBRACK        : '[';
+RBRACK        : ']';
 
-ARROW        : '->';
+ARROW         : '->';
 
-LOGICAL_AND  : '&&';
-LOGICAL_OR   : '||';
+LOGICAL_AND   : '&&';
+LOGICAL_OR    : '||';
 
-SHIFT_LEFT   : '<<';
-SHIFT_RIGHT  : '>>';
+SHIFT_LEFT    : '<<';
+SHIFT_RIGHT   : '>>';
 
-LTE          : '<=';
-GTE          : '>=';
+LTE           : '<=';
+GTE           : '>=';
 
-EQ           : '==';
-NEQ          : '!=';
+EQ            : '==';
+NEQ           : '!=';
 
-NOT          : '!';
-BIT_AND      : '&';
-BIT_XOR      : '^';
-BIT_OR       : '|';
+NOT           : '!';
+BIT_AND       : '&';
+BIT_XOR       : '^';
+BIT_OR        : '|';
 
-PLUS         : '+';
-MINUS        : '-';
-MUL          : '*';
-DIV          : '/';
-MOD          : '%';
+PLUS          : '+';
+MINUS         : '-';
+MUL           : '*';
+DIV           : '/';
+MOD           : '%';
 
-LT           : '<';
-GT           : '>';
+LT            : '<';
+GT            : '>';
 
-ASSIGN       : '=';
-DOT          : '.';
-COLON        : ':';
-COMMA        : ',';
-LPAREN       : '(';
-RPAREN       : ')';
-SEMI         : ';';
+ASSIGN        : '=';
+DOT           : '.';
+COLON         : ':';
+COMMA         : ',';
+LPAREN        : '(';
+RPAREN        : ')';
+SEMI          : ';';
 
-ID           : [a-zA-Z_] [a-zA-Z0-9_]*;
+ID            : [a-zA-Z_] [a-zA-Z0-9_]*;
 
-INT          : [0-9]+;
+INT           : [0-9]+;
 
-COLOR        : '#' HEX HEX HEX HEX HEX HEX;
+COLOR         : '#' HEX HEX HEX HEX HEX HEX;
 
-fragment HEX : [0-9a-fA-F];
+fragment HEX  : [0-9a-fA-F];
 
-LINE_COMMENT : '//' ~[\r\n]* -> channel(HIDDEN);
+LINE_COMMENT  : '//' ~[\r\n]* -> channel(HIDDEN);
 
-WS           : [ \t\r\n]+ -> skip;
+WS            : [ \t\r\n]+ -> skip;

@@ -127,6 +127,7 @@ class RuleCompilerImpl : RuleCompiler {
             RuleDSLLexer.COLOR_SCHEME,
             RuleDSLLexer.COLORS,
             RuleDSLLexer.FILL,
+            RuleDSLLexer.RANDOM_COLORS,
             RuleDSLLexer.GRADIENT -> RuleToken.Keyword(start, endExclusive)
 
             // Identifiers / literals
