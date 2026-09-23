@@ -318,4 +318,11 @@
     <string name="logical_and_description">Logical AND of two values.</string>
     <string name="logical_or_description">Logical OR of two values.</string>
 
+    <string name="enter_color">Enter color</string>
+    <string name="enter_integer">Enter integer</string>
+    <string name="enter_field_name">Enter field name</string>
+    <string name="enter_definition_name">Enter definition name</string>
+    <string name="enter_state_name">Enter state name</string>
+
+
 </resources>

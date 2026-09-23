@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="androidx.constraintlayout.widget.ConstraintLayout">
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/track_background_container"
+        android:layout_width="0dp"
+        android:layout_height="28dp"
+        app:cardCornerRadius="@dimen/radius_l"
+        app:cardElevation="0dp"
+        app:layout_constraintBottom_toBottomOf="@id/slider"
+        app:layout_constraintEnd_toEndOf="@id/slider"
+        app:layout_constraintStart_toStartOf="@id/slider"
+        app:layout_constraintTop_toTopOf="@id/slider"
+        app:strokeColor="?attr/colorPrimary"
+        app:strokeWidth="@dimen/stroke_width_xl">
+
+        <View
+            android:id="@+id/track_background"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/slider"
+        style="@style/Widget.App.Slider"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/clickable_item_default_size"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tickColorInactive="@color/transparent"
+        app:trackColorActive="@color/transparent"
+        app:trackColorInactive="@color/transparent"
+        app:trackHeight="@dimen/spacing_m" />
+
+</merge>

@@ -10,7 +10,8 @@ import com.calmperson.cellular_engine.rule.compiler.impl.expression.ExpressionVa
 import com.calmperson.cellular_engine.rule.compiler.impl.parser.RuleDSLParser
 
 class DefinitionsValidator(
-    private val context: ValidationContext
+    private val context: ValidationContext,
+    private val expressionValidator: ExpressionValidator
 ) {
 
     private val diagnostics = mutableListOf<RuleDiagnostic.Validation>()
@@ -22,7 +23,7 @@ class DefinitionsValidator(
     }
 
     private fun validateDefinition(ctx: RuleDSLParser.DefinitionContext) {
-        val id = ctx.identifier()
+        val id = ctx.bindingDefinitionName()
         val name = id.text
         val body = ctx.definitionBody()
 
@@ -46,7 +47,7 @@ class DefinitionsValidator(
             )
         }
 
-        if (context.definitions.contains(name)) {
+        if (context.definitions.containsKey(name)) {
             diagnostics += RuleDiagnostic.DuplicateDefinitionError(
                 line = id.start.line,
                 column = id.start.charPositionInLine,
@@ -55,20 +56,22 @@ class DefinitionsValidator(
                 definitionName = name
             )
         } else {
-            context.definitions.add(name)
+            val startOffset = id.start.startIndex
+            val stopOffset = body.stop?.stopIndex ?: Int.MAX_VALUE
+            context.definitions[name] = startOffset..stopOffset
         }
 
         if (body.expr() != null) {
-            diagnostics += ExpressionValidator(context).validate(body.expr())
+            diagnostics += expressionValidator.validate(body.expr())
         } else {
             body.caseClause().map { caseCtx ->
                 val condition = caseCtx.expr(0)
                 val value = caseCtx.expr(1)
-                diagnostics += ExpressionValidator(context).validate(condition)
-                diagnostics += ExpressionValidator(context).validate(value)
+                diagnostics += expressionValidator.validate(condition)
+                diagnostics += expressionValidator.validate(value)
             }
 
-            diagnostics += ExpressionValidator(context).validate(body.defaultClause().expr())
+            diagnostics += expressionValidator.validate(body.defaultClause().expr())
         }
 
     }

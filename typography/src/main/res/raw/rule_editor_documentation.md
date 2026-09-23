@@ -17,7 +17,7 @@ The language operates exclusively on a unified 32-bit unsigned integer model (`U
     * Bitwise AND (`&`), OR (`|`), XOR (`^`), NOT (`~`), Left Shift (`<<`), Right Shift (`>>`).
 * **Arithmetic & Underflow**: Arithmetic operations are supported. Subtraction that yields a negative result (e.g., `0 - 1`) causes a standard unsigned integer underflow (wrapping to `4294967295`) without throwing a runtime exception.
 * **Field Truncation (Masking)**: When a 32-bit `Uint` value is assigned to a bit-packed struct field, a bitwise mask matching the field's declared bit size is applied automatically.
-    * *Example*: Assigning `0 - 1` (`4294967295`) to `age:uint(4)` (range `0..15`) applies the mask, truncating the value down to `15`.
+    * *Example*: Assigning `0 - 1` (`4294967295`) to `age(4)` (range `0..15`) applies the mask, truncating the value down to `15`.
 
 ---
 
@@ -122,7 +122,7 @@ The output section determines the final active state for the next generation. It
 * **Format 1 (Direct State)**:
   ```dsl
   output:
-  STATE_NAME;
+  default -> STATE_NAME;
   ```
 * **Format 2 (Conditional)**:
   ```dsl
@@ -134,13 +134,37 @@ The output section determines the final active state for the next generation. It
 ### 5.4 Color Scheme Structure (`color_scheme`)
 The `color_scheme` block maps cell state bit patterns to visual colors.
 
+#### Color Type
+The color is encoded in **ARGB** format:
+
+```dsl
+#AARRGGBB
+```
+
+Where:
+- `AA` — Alpha
+- `RR` — Red
+- `GG` — Green
+- `BB` — Blue
+
+Example:
+
+```dsl
+#FF130802
+```
+
+- Alpha: `FF`
+- Red: `13`
+- Green: `08`
+- Blue: `02`
+
 #### Multi-dimensional Mapping
 Fields declared in `struct` automatically form the dimensions of a conceptual multi-dimensional array `colors[...]` in the exact declaration order.
 * Given:
   ```dsl
-  tree:uint(1);     // 1 bit  -> range 0..1
-  burning:uint(1);  // 1 bit  -> range 0..1
-  age:uint(4);      // 4 bits -> range 0..15
+  tree(1);     // 1 bit  -> range 0..1
+  burning(1);  // 1 bit  -> range 0..1
+  age(4);      // 4 bits -> range 0..15
   ```
   The array accessor behaves as `colors[tree][burning][age]`.
 
@@ -150,7 +174,7 @@ Fixing leading dimensions creates a **slice** — a subset view over the remaini
 
 #### Modifiers & Assignments
 Operations can be called on full dimensions or specific slices:
-* **Direct Value Assignment**: `colors[1][1][0] = #FF5A1F;` sets a color for an exact field state combination.
+* **Direct Value Assignment**: `colors[1][1][0] = #FFFF5A1F;` sets a color for an exact field state combination.
 * **Linear Gradient**: `colors[1][0].gradient(#COLOR_A, #COLOR_B)` interpolates colors linearly across all states in the slice. The lowest bit dimension changes fastest.
 * **Uniform Fill**: `colors[1][0].fill(#COLOR)` sets every combination in the slice to a single color.
 * **Random Fill**: `colors[1][0].randomColors(seed)` fills the slice with random colors.
@@ -190,7 +214,7 @@ color_scheme:
 
 ```dsl
 struct:
-alive: uint(1);
+alive(1);
 
 definitions:
 NEIGHBORS:
@@ -213,6 +237,6 @@ WILL_SURVIVE -> ALIVE;
 default -> DEAD;
 
 color_scheme:
-colors[1] = #FFFFFF;
-colors[0] = #000000;
+colors[1] = #FFFFFFFF;
+colors[0] = #FF000000;
 ```

@@ -1,5 +1,5 @@
 struct:
-state:uint(4);
+state(4);
 
 definitions:
 NW: nw.state & 1;
@@ -22,10 +22,10 @@ state = OLD_STATE == 0 -> 2 * (NW ^ SW) + W;
         default -> 0;
 
 output:
-NEXT_STATE;
+default -> NEXT_STATE;
 
 color_scheme:
-colors.fill(#FFF4C2);
-colors[1] = #D96B2B;
-colors[2] = #8E3030;
-colors[3] = #241B32;
+colors.fill(#FFFFF4C2);
+colors[1] = #FFD96B2B;
+colors[2] = #FF8E3030;
+colors[3] = #FF241B32;

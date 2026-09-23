@@ -1,6 +1,6 @@
 struct:
-cow:uint(1);
-grass:uint(2);
+cow(1);
+grass(2);
 
 definitions:
 GRASS_MIN: 3;
@@ -69,13 +69,13 @@ color_scheme:
 //for duplicate colors for phase 0 / phase 1.
 
 // No cow — vegetation colors
-colors[0][0] = #1a1a1a; // empty
-colors[0][1] = #194d19; // growing
-colors[0][2] = #2d862d; // established
-colors[0][3] = #40bf40; // saturated
+colors[0][0] = #FF1A1A1A; // empty
+colors[0][1] = #FF194D19; // growing
+colors[0][2] = #FF2D862D; // established
+colors[0][3] = #FF40BF40; // saturated
 
 // Cow present — predator colors
-colors[1][0] = #800000; // cow on empty
-colors[1][1] = #cc0000; // cow + low grass
-colors[1][2] = #ff3333; // cow + medium grass
-colors[1][3] = #ff6666; // cow + saturated grass
+colors[1][0] = #FF800000; // cow on empty
+colors[1][1] = #FFCC0000; // cow + low grass
+colors[1][2] = #FFFF3333; // cow + medium grass
+colors[1][3] = #FFFF6666; // cow + saturated grass

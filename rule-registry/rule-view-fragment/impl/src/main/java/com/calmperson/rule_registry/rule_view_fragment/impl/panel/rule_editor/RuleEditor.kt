@@ -78,6 +78,15 @@ class RuleEditor @JvmOverloads constructor(
         onSelectionChangedListener = listener
     }
 
+    fun insertTextAtCursor(text: String) {
+        val editable = editableText ?: return
+
+        val start = selectionStart.coerceAtLeast(0)
+        val end = selectionEnd.coerceAtLeast(0)
+
+        editable.replace(minOf(start, end), maxOf(start, end), text)
+    }
+
     fun update(
         source: String, selectionStart: Int, selectionEnd: Int,
         tokens: List<RuleToken>, diagnostic: List<RuleDiagnostic>

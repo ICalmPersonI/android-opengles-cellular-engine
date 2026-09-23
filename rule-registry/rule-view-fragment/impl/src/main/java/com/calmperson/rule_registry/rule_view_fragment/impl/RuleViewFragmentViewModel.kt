@@ -7,6 +7,7 @@ import com.calmperson.cellular_engine.rule.api.color_scheme.ColorScheme
 import com.calmperson.cellular_engine.rule.api.color_scheme.ColorSchemeFactory
 import com.calmperson.cellular_engine.rule.compiler.api.RuleCompilationResult
 import com.calmperson.cellular_engine.rule.compiler.api.RuleCompiler
+import com.calmperson.cellular_engine.rule.compiler.api.RuleSuggestion
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -66,13 +67,15 @@ class RuleViewFragmentViewModel @Inject constructor(
     }
 
     fun compile(source: CharSequence?, selectionStart: Int, selectionEnd: Int) {
-        snapshotHolder.update(
-            RuleSnapshot(
-                compilationResult = ruleCompiler.compile(source.toString()),
-                selectionStart = selectionStart,
-                selectionEnd = selectionEnd
+        source?.let { src ->
+            snapshotHolder.update(
+                RuleSnapshot(
+                    compilationResult = ruleCompiler.compile(src),
+                    selectionStart = selectionStart,
+                    selectionEnd = selectionEnd
+                )
             )
-        )
+        }
     }
 
     fun syncCursorSelection(selectionStart: Int, selectionEnd: Int) {
@@ -90,6 +93,10 @@ class RuleViewFragmentViewModel @Inject constructor(
             )
             else -> null
         }
+    }
+
+    fun suggestTokensAt(source: CharSequence?, caretOffset: Int): RuleSuggestion? {
+        return source?.let { src -> ruleCompiler.suggestTokensAt(src, caretOffset) }
     }
 
     fun applyChanges() {

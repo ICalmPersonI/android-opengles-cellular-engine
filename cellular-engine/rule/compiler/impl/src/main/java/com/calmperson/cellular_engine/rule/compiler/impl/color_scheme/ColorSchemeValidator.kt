@@ -25,7 +25,7 @@ class ColorSchemeValidator {
     private fun validateStatement(
         ctx: RuleDSLParser.ColorSchemeStatementContext
     ) {
-        val indices = ctx.colorAccess().index().map { it.INT().text.toInt() }
+        val indices = ctx.colorAccess().index().map { it.integer().text.toInt() }
 
         validateIndices(
             ctx = ctx.colorAccess(),
@@ -59,7 +59,7 @@ class ColorSchemeValidator {
             val max = (1 shl field.bits) - 1
 
             if (value !in 0..max) {
-                val token = ctx.index(index).INT().symbol
+                val token = ctx.index(index).integer().INT().symbol
 
                 diagnostics += RuleDiagnostic.ColorIndexOutOfRangeError(
                     line = token.line,

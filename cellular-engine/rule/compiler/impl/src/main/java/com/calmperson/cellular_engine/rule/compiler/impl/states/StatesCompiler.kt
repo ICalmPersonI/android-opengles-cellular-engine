@@ -1,5 +1,7 @@
 package com.calmperson.cellular_engine.rule.compiler.impl.states
 
+import com.calmperson.cellular_engine.rule.compiler.api.Body
+import com.calmperson.cellular_engine.rule.compiler.api.Case
 import com.calmperson.cellular_engine.rule.compiler.api.RuleDefinition
 import com.calmperson.cellular_engine.rule.compiler.impl.expression.ExpressionCompiler
 import com.calmperson.cellular_engine.rule.compiler.impl.parser.RuleDSLParser
@@ -10,34 +12,32 @@ internal class StatesCompiler(
 
     fun compile(ctx: RuleDSLParser.StatesSectionContext): RuleDefinition.States {
         return RuleDefinition.States(
-            states = ctx.statesDefinition().map(::compileState)
+            states = ctx.stateDefinition().map(::compileState)
         )
     }
 
     private fun compileState(
-        ctx: RuleDSLParser.StatesDefinitionContext
+        ctx: RuleDSLParser.StateDefinitionContext
     ): RuleDefinition.States.State {
         return RuleDefinition.States.State(
-            name = ctx.identifier().text,
-            fields = ctx.statesField().map(::compileStateField)
+            name = ctx.bindingStateName().text,
+            fields = ctx.stateField().map(::compileStateField)
         )
     }
 
     private fun compileStateField(
-        ctx: RuleDSLParser.StatesFieldContext
+        ctx: RuleDSLParser.StateFieldContext
     ): RuleDefinition.States.State.Field {
-        val name = ctx.identifier().text
-        val body = ctx.statesFieldBody()
+        val name = ctx.stateFieldName().text
+        val body = ctx.stateFieldBody()
 
         val compiledBody =
             if (body.expr() != null) {
-                RuleDefinition.States.State.Field.Body.Formula(
-                    expression = expressionCompiler.compile(body.expr())
-                )
+                Body.Formula(expression = expressionCompiler.compile(body.expr()))
             } else {
-                RuleDefinition.States.State.Field.Body.Decision(
+                Body.Decision(
                     cases = body.caseClause().map { caseCtx ->
-                        RuleDefinition.States.State.Field.Case(
+                        Case(
                             condition = expressionCompiler.compile(caseCtx.expr(0)),
                             value = expressionCompiler.compile(caseCtx.expr(1))
                         )

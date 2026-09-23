@@ -27,6 +27,9 @@ class RuleEditorPanel @JvmOverloads constructor(
 
     private val binding = RuleEditorBinding.inflate(LayoutInflater.from(context), this)
 
+    val editorText: CharSequence?
+        get() = binding.editor.text
+
     init {
         orientation = VERTICAL
     }
@@ -58,6 +61,10 @@ class RuleEditorPanel @JvmOverloads constructor(
     fun hideErrorLog() {
         TransitionManager.beginDelayedTransition(this, transitionSet)
         binding.errorLog.visibility = GONE
+    }
+
+    fun insertTextAtCursor(text: String) {
+        binding.editor.insertTextAtCursor(text)
     }
 
 }

@@ -1,7 +1,7 @@
 struct:
-tree:uint(1);
-burning:uint(1);
-age:uint(4);
+tree(1);
+burning(1);
+age(4);
 
 definitions:
 BURNING_NEIGHBOR:
@@ -60,9 +60,9 @@ ACTION_PHASE -> ACTION;
 default -> IDLE;
 
 color_scheme:
-colors[1][0].gradient(#243B20,#94E589);
+colors[1][0].gradient(#FF243B20,#FF94E589);
 
-colors[0][0].gradient(#F04A24,#2A5C4F);
+colors[0][0].gradient(#FFF04A24,#FF2A5C4F);
 
-colors[0][0][0] = #000000;
-colors[1][1][0] = #FF5A1F;
+colors[0][0][0] = #FF000000;
+colors[1][1][0] = #FFFF5A1F;

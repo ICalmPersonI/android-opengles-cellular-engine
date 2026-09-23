@@ -1,5 +1,5 @@
 struct:
-state:uint(5);
+state(5);
 
 definitions:
 C: 30;
@@ -22,36 +22,36 @@ state = IS_QUIESCENT && BIRTH -> 1;
         default -> (self.state + 1) % C;
 
 output:
-NEXT_STATE;
+default -> NEXT_STATE;
 
 color_scheme:
-colors[0] = #0a1045;
-colors[1] = #0c0b4f;
-colors[2] = #170c5a;
-colors[3] = #230e64;
-colors[4] = #320f6e;
-colors[5] = #431079;
-colors[6] = #561183;
-colors[7] = #6b128e;
-colors[8] = #831398;
-colors[9] = #9c13a3;
-colors[10] = #ae14a3;
-colors[11] = #b8159a;
-colors[12] = #c3168e;
-colors[13] = #ce1680;
-colors[14] = #d91770;
-colors[15] = #d91770;
-colors[16] = #d81794;
-colors[17] = #d717b8;
-colors[18] = #d018d6;
-colors[19] = #ab18d4;
-colors[20] = #8718d3;
-colors[21] = #6318d2;
-colors[22] = #3f19d1;
-colors[23] = #1d19d0;
-colors[24] = #1938cf;
-colors[25] = #195ace;
-colors[26] = #197ccc;
-colors[27] = #1a9dcb;
-colors[28] = #1abeca;
-colors[29] = #1ac9b4;
+colors[0] = #FF0A1045;
+colors[1] = #FF0C0B4F;
+colors[2] = #FF170C5A;
+colors[3] = #FF230E64;
+colors[4] = #FF320F6E;
+colors[5] = #FF431079;
+colors[6] = #FF561183;
+colors[7] = #FF6B128E;
+colors[8] = #FF831398;
+colors[9] = #FF9C13A3;
+colors[10] = #FFAE14A3;
+colors[11] = #FFB8159A;
+colors[12] = #FFC3168E;
+colors[13] = #FFCE1680;
+colors[14] = #FFD91770;
+colors[15] = #FFD91770;
+colors[16] = #FFD81794;
+colors[17] = #FFD717B8;
+colors[18] = #FFD018D6;
+colors[19] = #FFAB18D4;
+colors[20] = #FF8718D3;
+colors[21] = #FF6318D2;
+colors[22] = #FF3F19D1;
+colors[23] = #FF1D19D0;
+colors[24] = #FF1938CF;
+colors[25] = #FF195ACE;
+colors[26] = #FF197CCC;
+colors[27] = #FF1A9DCB;
+colors[28] = #FF1ABECA;
+colors[29] = #FF1AC9B4;

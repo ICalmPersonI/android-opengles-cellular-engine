@@ -35,9 +35,9 @@ class StructValidator(
 
         var bitSum = 0
         fields.map { field ->
-            val id = field.identifier()
+            val id = field.bindingStructFieldName()
             val name = id.text
-            val bitsToken = field.INT().symbol
+            val bitsToken = field.integer().INT().symbol
             val bits = bitsToken.text.toInt()
 
             if (GLSL_KEYWORDS.contains(name) || GLSL_RESERVED_KEYWORDS.contains(name)) {

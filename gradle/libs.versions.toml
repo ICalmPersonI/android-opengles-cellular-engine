@@ -1,4 +1,5 @@
 [versions]
+antlr4C3Java = "1.2.0"
 antlr4Runtime = "4.13.2"
 markwon = "4.6.2"
 datastorePreferences = "1.2.1"
@@ -35,6 +36,7 @@ androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomRuntime" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomRuntime" }
 antlr4 = { module = "org.antlr:antlr4", version.ref = "antlr4Runtime" }
+antlr4-c3-java = { module = "com.strumenta.antlr4-c3:antlr4-c3-java", version.ref = "antlr4C3Java" }
 antlr4-runtime = { module = "org.antlr:antlr4-runtime", version.ref = "antlr4Runtime" }
 markwon = { module = "io.noties.markwon:core", version.ref = "markwon" }
 fastutil = { module = "it.unimi.dsi:fastutil", version.ref = "fastutil" }

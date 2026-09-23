@@ -1,7 +1,6 @@
 package com.calmperson.cellular_engine.rule.compiler.api
 
 sealed interface RuleToken {
-
     val start: Int
     val endExclusive: Int
 

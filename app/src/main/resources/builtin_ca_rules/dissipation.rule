@@ -1,5 +1,5 @@
 struct:
-acc:uint(8);
+acc(8);
 
 definitions:
 MAX_STATE: 31;
@@ -44,4 +44,4 @@ DIFFUSED > DECAY_THRESHOLD -> DECAY_STATE;
 default -> DIFFUSED_STATE;
 
 color_scheme:
-colors.gradient(#80ffdb, #7400b8);
+colors.gradient(#FF80FFDB, #FF7400B8);

@@ -42,7 +42,7 @@ class RuleEditorLogPanel @JvmOverloads constructor(
 
                     minHeightPx = binding.dragHandle.height
                     if (parent is View) {
-                        maxHeightPx = ((parent as View).height * 0.8).toInt()
+                        maxHeightPx = ((parent as View).height * 0.5).toInt()
                     }
 
                     true

@@ -24,7 +24,7 @@ class RuleFactoryImpl(
         name = name,
         colorScheme = colorSchemeFactory.of(ruleDefinition.struct, ruleDefinition.colorScheme),
         shader = shaderGenerator.generate(ruleDefinition),
-        source = ruleDefinition.source
+        source = source
     )
 
     override fun createDraft(

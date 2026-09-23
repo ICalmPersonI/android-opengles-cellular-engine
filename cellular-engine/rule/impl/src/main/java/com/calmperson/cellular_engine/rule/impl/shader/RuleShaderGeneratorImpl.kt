@@ -1,7 +1,7 @@
 package com.calmperson.cellular_engine.rule.impl.shader
 
+import com.calmperson.cellular_engine.rule.compiler.api.Body
 import com.calmperson.cellular_engine.rule.compiler.api.RuleDefinition
-
 
 class RuleShaderGeneratorImpl() : RuleShaderGenerator {
 
@@ -35,101 +35,130 @@ class RuleShaderGeneratorImpl() : RuleShaderGenerator {
     }
 
     private fun RuleDefinition.Struct.compileStruct(): String {
-        return fields.joinToString(separator = "\n") { field ->
-            "    uint ${field.name};"
+        val sb = StringBuilder()
+
+        for (field in fields) {
+            sb.append("    uint ${field.name};").append("\n")
         }
+
+        return sb.toString()
     }
 
     private fun RuleDefinition.Definitions.compileDefinitions(): String {
         val sb = StringBuilder()
-        for ((name, def) in this.definitions) {
-            when (def) {
-                is RuleDefinition.Definitions.Definition.Body.Decision -> {
-                    sb.append("uint $name;\n")
-                    sb.append(def.compile(name))
+
+        for ((name, body) in definitions) {
+            when (body) {
+                is Body.Decision -> {
+                    sb.append("uint $name;").append("\n")
+                    sb.append(body.compile(name))
                 }
-                is RuleDefinition.Definitions.Definition.Body.Formula -> {
-                    sb.append("uint $name = ${def.expression};\n")
+                is Body.Formula -> {
+                    sb.append("uint $name = ${body.expression};").append("\n")
                 }
             }
         }
+
         return sb.toString()
     }
 
     private fun RuleDefinition.States.compileStates(): String {
-        return states.joinToString(separator = "\n") { (stateName, fields) ->
-            "CellState $stateName;\n${
-                fields.joinToString(separator = ";\n", postfix = ";\n") { (name, value) ->
-                    when (value) {
-                        is RuleDefinition.States.State.Field.Body.Decision -> {
-                            value.compile("$stateName.$name")
-                        }
-                        is RuleDefinition.States.State.Field.Body.Formula -> {
-                            "$stateName.$name = ${value.expression}"
-                        }
-                    }
-                }
-            }"
+        val sb = StringBuilder()
+
+        for ((stateName, fields) in states) {
+            sb.append("CellState $stateName;").append("\n")
+
+            for ((name, body) in fields) {
+                sb.append(when (body) {
+                    is Body.Decision -> body.compile("$stateName.$name")
+                    is Body.Formula -> "$stateName.$name = ${body.expression}"
+                }).append(";\n")
+            }
+
         }
+
+        return sb.toString()
     }
 
-    private fun RuleDefinition.Output.compileOutput(): String {
-        return when (val output = this.output) {
-            is RuleDefinition.Output.Definition.Direct -> "result = ${output.state};\n"
-            is RuleDefinition.Output.Definition.Conditional -> {
-                if (output.cases.isEmpty()) {
-                    return "result = ${output.defaultState};\n"
-                }
-
-                val first = output.cases.first()
-                return "if (${first.condition} != 0u) { result = ${first.state}; }\n" +
-                        output.cases.drop(1).joinToString(separator = "") { selection ->
-                            "else if (${selection.condition} != 0u) { result = ${selection.state}; }\n"
-                        } + "else { result = ${output.defaultState}; }\n"
-            }
-        }
+    private fun RuleDefinition.Output.compileOutput(): String = when (val output = this.output) {
+        is RuleDefinition.Output.Definition.Direct -> "result = ${output.state};\n"
+        is RuleDefinition.Output.Definition.Conditional -> output.compile()
     }
 
     private fun generateUnpack(fields: List<RuleDefinition.Struct.Field>): String {
-        return "CellState unpackCellState(uint packedState) {\n" +
-                "CellState state;\n" +
-                fields.joinToString("\n") { field ->
-                    "state.${field.name} = (packedState >> ${field.offset}u) & ${field.mask}u;"
-                } + "\n" +
-                "return state;\n" +
-                "}\n"
+        val sb = StringBuilder()
+
+        sb.append("CellState unpackCellState(uint packedState) {").append("\n")
+        sb.append("CellState state;").append("\n")
+
+        for (field in fields) {
+            sb.append("state.${field.name} = (packedState >> ${field.offset}u) & ${field.mask}u;").append("\n")
+        }
+
+        sb.append("return state;").append("\n")
+        sb.append("}").append("\n")
+
+        return sb.toString()
     }
 
     private fun generatePack(fields: List<RuleDefinition.Struct.Field>): String {
-        return "uint packCellState(CellState state) {\n" +
-                "uint packedState = 0u;\n" +
-                fields.joinToString("\n") { field ->
-                    "packedState |= (state.${field.name} & ${field.mask}u) << ${field.offset}u;"
-                } + "\n" +
-                "return packedState;\n" +
-                "}\n"
+        val sb = StringBuilder()
+
+        sb.append("uint packCellState(CellState state) {").append("\n")
+        sb.append("uint packedState = 0u;").append("\n")
+
+        for (field in fields) {
+            sb.append("packedState |= (state.${field.name} & ${field.mask}u) << ${field.offset}u;").append("\n")
+        }
+
+        sb.append("return packedState;").append("\n")
+        sb.append("}").append("\n")
+
+        return sb.toString()
     }
 
-    private fun RuleDefinition.Definitions.Definition.Body.Decision.compile(name: String): String {
+    private fun Body.Decision.compile(name: String): String {
         if (cases.isEmpty()) {
             return "$name = ${default};\n"
         }
 
-        val first = cases.first()
-        return "if (${first.condition} != 0u) { $name = ${first.value}; }\n" +
-                cases.drop(1).joinToString(separator = "") { case -> "else if (${case.condition} != 0u) { $name = ${case.value}; }\n" } +
-                "else { $name = ${default}; }\n"
-    }
+        val sb = StringBuilder()
 
-    private fun RuleDefinition.States.State.Field.Body.Decision.compile(name: String): String {
-        if (cases.isEmpty()) {
-            return "$name = ${default};\n"
+        val first = cases.first()
+        sb.append("if (${first.condition} != 0u) { $name = ${first.value}; }")
+        sb.append("\n")
+
+        for (case in cases.drop(1)) {
+            sb.append("else if (${case.condition} != 0u) { $name = ${case.value}; }")
+            sb.append("\n")
         }
 
+        sb.append("else { $name = ${default}; }")
+        sb.append("\n")
+
+        return sb.toString()
+    }
+
+    private fun RuleDefinition.Output.Definition.Conditional.compile(): String {
+        if (cases.isEmpty()) {
+            return "result = ${defaultState};\n"
+        }
+
+        val sb = StringBuilder()
+
         val first = cases.first()
-        return "if (${first.condition} != 0u) { $name = ${first.value}; }\n" +
-                cases.drop(1).joinToString(separator = "") { case -> "else if (${case.condition} != 0u) { $name = ${case.value}; }\n" } +
-                "else { $name = ${default}; }\n"
+        sb.append("if (${first.condition} != 0u) { result = ${first.state}; }")
+        sb.append("\n")
+
+        for (case in cases.drop(1)) {
+            sb.append("else if (${case.condition} != 0u) { result = ${case.state}; }")
+            sb.append("\n")
+        }
+
+        sb.append("else { result = ${defaultState}; }")
+        sb.append("\n")
+
+        return sb.toString()
     }
 
 }

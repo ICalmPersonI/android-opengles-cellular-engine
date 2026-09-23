@@ -1,6 +1,6 @@
 struct:
-particle:uint(1);
-wall:uint(1);
+particle(1);
+wall(1);
 
 definitions:
 PHASE:
@@ -70,18 +70,18 @@ particle = NEXT_PARTICLE;
 wall = NEXT_WALL;
 
 output:
-UPDATE;
+default -> UPDATE;
 
 color_scheme:
 
 // Empty
-colors[0][0] = #1a1a1a;
+colors[0][0] = #FF1A1A1A;
 
 // Gas particle
-colors[1][0] = #ffffff;
+colors[1][0] = #FFFFFFFF;
 
 // Wall
-colors[0][1] = #444444;
+colors[0][1] = #FF444444;
 
 // Invalid: particle inside wall
-colors[1][1] = #ff00ff;
+colors[1][1] = #FFFF00FF;

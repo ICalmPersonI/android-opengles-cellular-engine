@@ -6,7 +6,8 @@ import com.calmperson.cellular_engine.rule.compiler.impl.expression.ExpressionVa
 import com.calmperson.cellular_engine.rule.compiler.impl.parser.RuleDSLParser
 
 class OutputValidator(
-    private val context: ValidationContext
+    private val context: ValidationContext,
+    private val expressionValidator: ExpressionValidator
 ) {
 
     private val diagnostics = mutableListOf<RuleDiagnostic.Validation>()
@@ -20,24 +21,25 @@ class OutputValidator(
     private fun validateOutput(
         ctx: RuleDSLParser.OutputBodyContext
     ) {
-        val id = ctx.identifier()
-        if (id != null) {
-            val stateName = id.text
+        val default = ctx.defaultOutput()
+        val cases = ctx.outputCase()
+        if (cases == null) {
+            val stateName = default.outputState().text
             if (!context.states.contains(stateName)) {
                 diagnostics += RuleDiagnostic.UnknownSateError(
-                    line = id.start.line,
-                    column = id.start.charPositionInLine,
-                    start = id.start.startIndex,
-                    endExclusive = id.start.stopIndex + 1,
+                    line = default.start.line,
+                    column = default.start.charPositionInLine,
+                    start = default.start.startIndex,
+                    endExclusive = default.start.stopIndex + 1,
                     stateName = stateName
                 )
             }
         } else {
-            ctx.outputCase().map { caseCtx ->
-                val caseId = caseCtx.identifier()
+            cases.map { caseCtx ->
+                val caseId = caseCtx.outputState()
                 val condition = caseCtx.expr()
                 val stateName = caseId.text
-                diagnostics += ExpressionValidator(context).validate(condition)
+                diagnostics += expressionValidator.validate(condition)
                 if (!context.states.contains(stateName)) {
                     diagnostics += RuleDiagnostic.UnknownSateError(
                         line = caseId.start.line,
@@ -48,18 +50,17 @@ class OutputValidator(
                     )
                 }
 
-            }
+                val defaultStateName = default.outputState().text
+                if (!context.states.contains(defaultStateName)) {
+                    diagnostics += RuleDiagnostic.UnknownSateError(
+                        line = default.start.line,
+                        column = default.start.charPositionInLine,
+                        start = default.start.startIndex,
+                        endExclusive = default.start.stopIndex + 1,
+                        stateName = defaultStateName
+                    )
+                }
 
-            val defaultId = ctx.defaultOutput().identifier()
-            val defaultStateName = defaultId.text
-            if (!context.states.contains(defaultStateName)) {
-                diagnostics += RuleDiagnostic.UnknownSateError(
-                    line = defaultId.start.line,
-                    column = defaultId.start.charPositionInLine,
-                    start = defaultId.start.startIndex,
-                    endExclusive = defaultId.start.stopIndex + 1,
-                    stateName = defaultStateName
-                )
             }
 
         }

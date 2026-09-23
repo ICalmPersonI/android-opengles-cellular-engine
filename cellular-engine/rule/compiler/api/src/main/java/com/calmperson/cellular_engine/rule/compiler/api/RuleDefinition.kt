@@ -5,8 +5,7 @@ data class RuleDefinition(
     val definitions: Definitions,
     val states: States,
     val output: Output,
-    val colorScheme: ColorScheme,
-    val source: String
+    val colorScheme: ColorScheme
 ) {
 
     data class Struct(
@@ -28,25 +27,7 @@ data class RuleDefinition(
         data class Definition(
             val name: String,
             val body: Body
-        ) {
-
-            sealed interface Body {
-
-                data class Formula(
-                    val expression: String
-                ) : Body
-
-                data class Decision(
-                    val cases: List<Case>,
-                    val default: String
-                ) : Body
-            }
-
-            data class Case(
-                val condition: String,
-                val value: String
-            )
-        }
+        )
     }
 
     data class States(
@@ -61,25 +42,7 @@ data class RuleDefinition(
             data class Field(
                 val name: String,
                 val body: Body
-            ) {
-
-                sealed interface Body {
-
-                    data class Formula(
-                        val expression: String
-                    ) : Body
-
-                    data class Decision(
-                        val cases: List<Case>,
-                        val default: String
-                    ) : Body
-                }
-
-                data class Case(
-                    val condition: String,
-                    val value: String
-                )
-            }
+            )
         }
     }
 
@@ -103,6 +66,7 @@ data class RuleDefinition(
             val condition: String,
             val state: String
         )
+
     }
 
     data class ColorScheme(
@@ -133,6 +97,23 @@ data class RuleDefinition(
     }
 
 }
+
+sealed interface Body {
+
+    data class Formula(
+        val expression: String
+    ) : Body
+
+    data class Decision(
+        val cases: List<Case>,
+        val default: String
+    ) : Body
+}
+
+data class Case(
+    val condition: String,
+    val value: String
+)
 
 sealed interface RulePart
 

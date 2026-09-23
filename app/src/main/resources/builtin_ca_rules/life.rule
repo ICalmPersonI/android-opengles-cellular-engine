@@ -1,5 +1,5 @@
 struct:
-alive: uint(1);
+alive(1);
 
 definitions:
 NEIGHBORS:
@@ -22,5 +22,5 @@ WILL_SURVIVE -> ALIVE;
 default -> DEAD;
 
 color_scheme:
-colors[1] = #FFFFFF;
-colors[0] = #000000;
+colors[1] = #FFFFFFFF;
+colors[0] = #FF000000;

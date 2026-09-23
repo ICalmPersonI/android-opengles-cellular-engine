@@ -10,21 +10,22 @@ import com.calmperson.cellular_engine.rule.compiler.impl.expression.ExpressionVa
 import com.calmperson.cellular_engine.rule.compiler.impl.parser.RuleDSLParser
 
 class StatesValidator(
-    private val context: ValidationContext
+    private val context: ValidationContext,
+    private val expressionValidator: ExpressionValidator
 ) {
 
     private val diagnostics = mutableListOf<RuleDiagnostic.Validation>()
 
     fun validate(ctx: RuleDSLParser.StatesSectionContext): List<RuleDiagnostic.Validation> {
         diagnostics.clear()
-        ctx.statesDefinition().map(::validateState)
+        ctx.stateDefinition().map(::validateState)
         return diagnostics.toList()
     }
 
     private fun validateState(
-        ctx: RuleDSLParser.StatesDefinitionContext
+        ctx: RuleDSLParser.StateDefinitionContext
     ) {
-        val id = ctx.identifier()
+        val id = ctx.bindingStateName()
         val name = id.text
 
         if (GLSL_KEYWORDS.contains(name) || GLSL_RESERVED_KEYWORDS.contains(name)) {
@@ -59,15 +60,17 @@ class StatesValidator(
             context.states.add(name)
         }
 
-        ctx.statesField().forEach(::validateStateField)
+        val fieldsMemory = hashSetOf<String>()
+        ctx.stateField().forEach { field -> validateStateField(field, fieldsMemory) }
     }
 
     private fun validateStateField(
-        ctx: RuleDSLParser.StatesFieldContext
+        ctx: RuleDSLParser.StateFieldContext,
+        fieldsMemory: HashSet<String>
     ) {
-        val id = ctx.identifier()
+        val id = ctx.stateFieldName()
         val name = id.text
-        val body = ctx.statesFieldBody()
+        val body = ctx.stateFieldBody()
 
         if (!context.structFields.contains(name)) {
             diagnostics += RuleDiagnostic.UnknownStructFieldError(
@@ -79,17 +82,29 @@ class StatesValidator(
             )
         }
 
+        if (fieldsMemory.contains(name)) {
+            diagnostics += RuleDiagnostic.DuplicateStateFieldError(
+                line = id.start.line,
+                column = id.start.charPositionInLine,
+                start = id.start.startIndex,
+                endExclusive = id.start.stopIndex + 1,
+                fieldName = name
+            )
+        } else {
+            fieldsMemory.add(name)
+        }
+
         if (body.expr() != null) {
-            diagnostics += ExpressionValidator(context).validate(body.expr())
+            diagnostics += expressionValidator.validate(body.expr())
         } else {
             body.caseClause().map { caseCtx ->
                 val condition = caseCtx.expr(0)
                 val value = caseCtx.expr(1)
 
-                diagnostics += ExpressionValidator(context).validate(condition)
-                diagnostics += ExpressionValidator(context).validate(value)
+                diagnostics += expressionValidator.validate(condition)
+                diagnostics += expressionValidator.validate(value)
             }
-            diagnostics += ExpressionValidator(context).validate(body.defaultClause().expr())
+            diagnostics += expressionValidator.validate(body.defaultClause().expr())
         }
     }
 }

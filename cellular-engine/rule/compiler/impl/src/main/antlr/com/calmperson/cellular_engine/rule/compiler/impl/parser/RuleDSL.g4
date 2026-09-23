@@ -18,7 +18,11 @@ structSection
     ;
 
 structField
-    : identifier COLON UINT LPAREN INT RPAREN SEMI
+    : bindingStructFieldName LPAREN integer RPAREN SEMI
+    ;
+
+bindingStructFieldName
+    : bindingName
     ;
 
 
@@ -31,12 +35,16 @@ definitionsSection
     ;
 
 definition
-    : identifier COLON definitionBody
+    : bindingDefinitionName COLON definitionBody
     ;
 
 definitionBody
     : expr SEMI
     | caseClause+ defaultClause
+    ;
+
+bindingDefinitionName
+    : bindingName
     ;
 
 
@@ -45,20 +53,28 @@ definitionBody
 // ============================================================
 
 statesSection
-    : STATES COLON statesDefinition*
+    : STATES COLON stateDefinition*
     ;
 
-statesDefinition
-    : identifier COLON statesField+
+stateDefinition
+    : bindingStateName COLON stateField+
     ;
 
-statesField
-    : identifier ASSIGN statesFieldBody
+stateField
+    : stateFieldName ASSIGN stateFieldBody
     ;
 
-statesFieldBody
+stateFieldName
+    : identifier
+    ;
+
+stateFieldBody
     : expr SEMI
     | caseClause+ defaultClause
+    ;
+
+bindingStateName
+    : bindingName
     ;
 
 
@@ -71,10 +87,8 @@ outputSection
     ;
 
 outputBody
-    : identifier SEMI
-    | outputCase+ defaultOutput
-    ;
-
+     : outputCase* defaultOutput
+     ;
 
 // ============================================================
 // CASES
@@ -89,17 +103,16 @@ defaultClause
     ;
 
 outputCase
-    : expr ARROW identifier SEMI
+    : expr ARROW outputState SEMI
     ;
 
 defaultOutput
-    : DEFAULT ARROW identifier SEMI
+    : DEFAULT ARROW outputState SEMI
     ;
 
-
-// ============================================================
-// COLOR_SCHEME
-// ============================================================
+outputState
+    : identifier
+    ;
 
 // ============================================================
 // COLOR_SCHEME
@@ -121,7 +134,7 @@ colorAccess
     ;
 
 index
-    : LBRACK INT RBRACK
+    : LBRACK integer RBRACK
     ;
 
 fillCall
@@ -133,20 +146,33 @@ gradientCall
     ;
 
 randomColorsCall
-    : RANDOM_COLORS LPAREN INT RPAREN
+    : RANDOM_COLORS LPAREN integer RPAREN
     ;
 
 colorValue
     : COLOR
     ;
 
+// ============================================================
+// BINDING_NAME
+// ============================================================
+bindingName
+    : identifier
+    ;
+
+// ============================================================
+// INTEGER
+// ============================================================
+integer
+    : INT
+    ;
 
 // ============================================================
 // EXPRESSION
 // ============================================================
 
 expr
-    : expr DOT identifier                         # MemberAccessExpr
+    : expr DOT memberName                         # MemberAccessExpr
     | identifier LPAREN exprList? RPAREN          # CallExpr
     | NOT expr                                    # LogicalNotExpr
     | LPAREN expr RPAREN                          # ParensExpr
@@ -168,6 +194,12 @@ exprList
     : expr (COMMA expr)*
     ;
 
+// ============================================================
+// MEMBER_NAME
+// ============================================================
+memberName
+    : identifier
+    ;
 
 // ============================================================
 // IDENTIFIER
@@ -177,7 +209,6 @@ identifier
     : ID
     ;
 
-
 // ============================================================
 // LEXER
 // ============================================================
@@ -186,7 +217,6 @@ STRUCT        : 'struct';
 DEFINITIONS   : 'definitions';
 STATES        : 'states';
 OUTPUT        : 'output';
-UINT          : 'uint';
 DEFAULT       : 'default';
 
 COLOR_SCHEME  : 'color_scheme';
@@ -238,7 +268,7 @@ ID            : [a-zA-Z_] [a-zA-Z0-9_]*;
 
 INT           : [0-9]+;
 
-COLOR         : '#' HEX HEX HEX HEX HEX HEX;
+COLOR         : '#' HEX HEX HEX HEX HEX HEX HEX HEX;
 
 fragment HEX  : [0-9a-fA-F];
 

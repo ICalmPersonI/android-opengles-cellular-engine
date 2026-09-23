@@ -1,5 +1,5 @@
 struct:
-state:uint(8);
+state(8);
 
 definitions:
 NEIGHBOR_SUM:
@@ -21,8 +21,8 @@ NEXT_STATE:
 state = ((self.state << 1) | VOTE_RESULT);
 
 output:
-NEXT_STATE;
+default -> NEXT_STATE;
 
 color_scheme:
-colors.gradient(#f72585, #4cc9f0);
-colors[255] = #000000;
+colors.gradient(#FFF72585, #FF4CC9f0);
+colors[255] = #00000000; // Transparent

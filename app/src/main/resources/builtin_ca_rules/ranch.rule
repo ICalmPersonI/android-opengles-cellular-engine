@@ -1,9 +1,9 @@
 struct:
-firing:uint(1);
-refractory:uint(1);
-vote:uint(1);
-memory:uint(1);
-visible:uint(1);
+firing(1);
+refractory(1);
+vote(1);
+memory(1);
+visible(1);
 
 definitions:
 CYCLE:
@@ -68,10 +68,10 @@ self.memory != 0 -> LIFE_PHASE;
 default -> EDGE_PHASE;
 
 color_scheme:
-colors[1][0].fill(#38A3C1); // Firing at sea
-colors[0][1].fill(#176B87); // Refractory at sea
+colors[1][0].fill(#FF38A3C1); // Firing at sea
+colors[0][1].fill(#FF176B87); // Refractory at sea
 
-colors[0][0][1].fill(#D8D99A); // Dead on land
-colors[1][0][1].fill(#C1121F); // Live on land
-colors[0][1][1].fill(#B3C56A); // Live on land
-colors[1][1][1].fill(#9CAF60); // Active land edge
+colors[0][0][1].fill(#FFD8D99A); // Dead on land
+colors[1][0][1].fill(#FFC1121F); // Live on land
+colors[0][1][1].fill(#FFB3C56A); // Live on land
+colors[1][1][1].fill(#FF9CAF60); // Active land edge

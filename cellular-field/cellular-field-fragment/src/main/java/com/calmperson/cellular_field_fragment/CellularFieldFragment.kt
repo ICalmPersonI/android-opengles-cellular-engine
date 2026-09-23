@@ -86,7 +86,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     ): View {
         _binding = CellularFieldFragmentBinding.inflate(inflater, container, false)
 
-        binding.surfaceViewContainer.setOnTouchListener(this)
+        binding.surfaceView.setOnTouchListener(this)
         binding.surfaceView.holder.addCallback(this)
 
         binding.openSimulationListDialogFragmentFab.setOnClickListener {
@@ -175,17 +175,14 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .filterNotNull()
             .onEach { rule ->
-
                 val pane = binding.simulationContextPanel.drawModePane
-                val colors = when (rule) {
-                    is Rule.Commited -> rule.colorScheme.getAsArgb()
-                    is Rule.Draft -> emptyList()
+                if (rule is Rule.Commited) {
+                    val colors = rule.colorScheme.getAsArgb()
+                    pane.cellStatePicker.update(colors)
+                    drawModePaneViewModel.setCellStatePickerValue(
+                        value = ColorSchemeViewValue(0, colors[0])
+                    )
                 }
-                pane.cellStatePicker.update(colors)
-                drawModePaneViewModel.setCellStatePickerValue(
-                    value = ColorSchemeViewValue(0, colors[0])
-                )
-
             }
             .launchIn(viewLifecycleOwner.lifecycleScope)
     }

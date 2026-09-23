@@ -22,6 +22,7 @@ import com.calmperson.resources.R
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
 import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.color_scheme_view.ColorSchemeViewDialog
 import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.edit_name.EditRuleNameDialogFragment
+import com.calmperson.rule_registry.rule_view_fragment.impl.panel.color_picker.ColorPickerDialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.noties.markwon.Markwon
 import kotlinx.coroutines.Dispatchers
@@ -71,6 +72,7 @@ class RuleViewFragment : Fragment() {
         setupTopAppBar()
         setupSlidingPaneLayout()
         setupRuleEditor()
+        setupSuggestionPanel()
         setupDocumentationPage()
 
         viewmodel.name
@@ -198,6 +200,13 @@ class RuleViewFragment : Fragment() {
 
     private fun setupRuleEditor() {
         binding.ruleEditorPanel.setOnEditorSelectionChangeListener { selectionStart, selectionEnd ->
+            val text = binding.ruleEditorPanel.editorText.toString()
+            val suggestion = viewmodel.suggestTokensAt(
+                source = text,
+                caretOffset = selectionStart
+            )
+            binding.suggestionPanel.update(suggestion)
+
             if (ruleEditorJob?.isActive == true) return@setOnEditorSelectionChangeListener
             viewmodel.syncCursorSelection(selectionStart, selectionEnd)
         }
@@ -213,6 +222,21 @@ class RuleViewFragment : Fragment() {
         }
     }
 
+    private fun setupSuggestionPanel() {
+        binding.suggestionPanel.setOnItemClickListener { text ->
+            binding.ruleEditorPanel.insertTextAtCursor(text)
+        }
+
+        binding.suggestionPanel.setOnEnterColorSuggestionClick {
+            openColorPickerDialog()
+        }
+
+        childFragmentManager.setFragmentResultListener(ColorPickerDialogFragment.TAG, viewLifecycleOwner) { _, bundle ->
+            val argbInt = bundle.getInt(ColorPickerDialogFragment.Args.ARGB_COLOR)
+            val hexString = String.format("#%08X", argbInt)
+            binding.ruleEditorPanel.insertTextAtCursor(hexString)
+        }
+    }
 
     private fun setupDocumentationPage() {
         val inputStream: InputStream = resources.openRawResource(R.raw.rule_editor_documentation)
@@ -220,7 +244,6 @@ class RuleViewFragment : Fragment() {
         val text = inputStream.bufferedReader().use { it.readText() }
         markwon.setMarkdown(binding.content, text)
     }
-
 
     private fun showApplyChangesDialog() {
         MaterialAlertDialogBuilder(requireContext())
@@ -246,6 +269,11 @@ class RuleViewFragment : Fragment() {
     private fun openEditRuleNameDialog() {
         val dialog = EditRuleNameDialogFragment()
         dialog.show(childFragmentManager, EditRuleNameDialogFragment.TAG)
+    }
+
+    private fun openColorPickerDialog() {
+        val dialog = ColorPickerDialogFragment()
+        dialog.show(childFragmentManager, ColorPickerDialogFragment.TAG)
     }
 
     override fun onDestroyView() {

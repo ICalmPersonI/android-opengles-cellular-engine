@@ -48,7 +48,7 @@ class ColorSchemeCompiler {
                 val random = ctx.randomColorsCall()
                 RuleDefinition.ColorScheme.ColorOperation.Random(
                     indices = indices,
-                    seed = random.INT().text.toInt()
+                    seed = random.integer().text.toInt()
                 )
             }
 
@@ -62,14 +62,14 @@ class ColorSchemeCompiler {
         ctx: RuleDSLParser.ColorAccessContext
     ): List<Int> {
         return ctx.index().map {
-            it.INT().text.toInt()
+            it.integer().text.toInt()
         }
     }
 
     private fun parseColor(
         ctx: RuleDSLParser.ColorValueContext
     ): Int {
-        return ctx.COLOR().text.removePrefix("#").toInt(16)
+        return ctx.COLOR().text.removePrefix("#").toUInt(16).toInt()
     }
 
 }

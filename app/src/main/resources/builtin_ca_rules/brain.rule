@@ -1,5 +1,5 @@
 struct:
-state:uint(2);
+state(2);
 
 definitions:
 ACTIVE_NEIGHBOR_COUNT:
@@ -24,9 +24,9 @@ state = SELF_IS_DYING -> 0;
         default -> 0;
 
 output:
-NEXT_STATE;
+default -> NEXT_STATE;
 
 color_scheme:
-colors[0] = #0a1045;
-colors[1] = #d91770;
-colors[1] = #1ac9b4;
+colors[0] = #FF0A1045;
+colors[1] = #FFD91770;
+colors[1] = #FF1AC9B4;

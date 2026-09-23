@@ -102,7 +102,7 @@ sealed interface RuleDiagnostic {
         override val column: Int,
         override val start: Int,
         override val endExclusive: Int,
-        val definitionName: String,
+        val definitionName: String
     ) : Validation() {
         override val message: String
             get() = "Duplicate definition '$definitionName'."
@@ -118,6 +118,16 @@ sealed interface RuleDiagnostic {
     ) : Validation() {
         override val message: String
             get() = "Duplicate state '$stateName'."
+    }
+    data class DuplicateStateFieldError(
+        override val line: Int,
+        override val column: Int,
+        override val start: Int,
+        override val endExclusive: Int,
+        val fieldName: String,
+    ) : Validation() {
+        override val message: String
+            get() = "Duplicate state definition. $fieldName is defined multiple times in the same block."
     }
 
     data class UnknownSateError(
@@ -154,8 +164,7 @@ sealed interface RuleDiagnostic {
         val max: Int,
     ) : Validation() {
         override val message: String
-            get() =
-                "Color index $value is out of range for '$fieldName': expected 0..$max."
+            get() = "Color index $value is out of range for '$fieldName': expected 0..$max."
     }
 
     data class InvalidColorAccessDepthError(

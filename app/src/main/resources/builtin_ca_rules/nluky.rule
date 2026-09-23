@@ -1,5 +1,5 @@
 struct:
-state:uint(8);
+state(8);
 
 definitions:
 N: 8;
@@ -34,7 +34,7 @@ state = IS_BIRTH -> 1;
         default -> 0;
 
 output:
-NEXT_STATE;
+default -> NEXT_STATE;
 
 color_scheme:
 colors.randomColors(100);

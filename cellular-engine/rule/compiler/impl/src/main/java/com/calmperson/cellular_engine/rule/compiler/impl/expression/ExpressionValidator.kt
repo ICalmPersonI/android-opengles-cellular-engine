@@ -13,7 +13,7 @@ class ExpressionValidator(
     private val diagnostics = mutableListOf<RuleDiagnostic.Validation>()
 
     fun validate(ctx: RuleDSLParser.ExprContext): List<RuleDiagnostic.Validation> {
-        diagnostics.clear()
+        this.diagnostics.clear()
         visit(ctx)
         return diagnostics.toList()
     }
@@ -21,7 +21,7 @@ class ExpressionValidator(
     override fun visitMemberAccessExpr(
         ctx: RuleDSLParser.MemberAccessExprContext
     ): Unit? {
-        val id = ctx.identifier()
+        val id = ctx.memberName()
         val name = id?.text ?: return null
 
         if (name !in context.structFields) {
@@ -79,10 +79,7 @@ class ExpressionValidator(
         val id = ctx.identifier()
         val name = id?.text ?: return null
 
-        if (name !in context.constants &&
-            name !in context.definitions &&
-            name !in context.states
-        ) {
+        if (name !in context.constants && name !in context.definitions) {
             diagnostics += RuleDiagnostic.UndefinedIdentifierError(
                 line = id.start.line,
                 column = id.start.charPositionInLine,

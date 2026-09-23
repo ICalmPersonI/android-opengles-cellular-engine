@@ -1,7 +1,7 @@
 struct:
-ant:uint(1);
-state:uint(1);
-direction:uint(2);
+ant(1);
+state(1);
+direction(2);
 
 definitions:
 INBOUND:
@@ -45,8 +45,8 @@ self.ant != 0 -> TURN_STATE;
 default -> UPDATE_STATE;
 
 color_scheme:
-colors[0][0].fill(#FFFFFF);
-colors[0][1].fill(#000000);
+colors[0][0].fill(#FFFFFFFF);
+colors[0][1].fill(#FF000000);
 
-colors[1][0].fill(#FFB703);
-colors[1][1].fill(#FFB703);
+colors[1][0].fill(#FFFFB703);
+colors[1][1].fill(#FFFFB703);

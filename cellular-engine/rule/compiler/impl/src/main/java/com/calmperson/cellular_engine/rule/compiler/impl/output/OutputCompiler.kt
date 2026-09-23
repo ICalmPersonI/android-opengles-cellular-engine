@@ -5,7 +5,7 @@ import com.calmperson.cellular_engine.rule.compiler.impl.expression.ExpressionCo
 import com.calmperson.cellular_engine.rule.compiler.impl.parser.RuleDSLParser
 
 internal class OutputCompiler(
-    private val expressionCompiler: ExpressionCompiler
+    private val expressionCompiler: ExpressionCompiler,
 )  {
 
     fun compile(ctx: RuleDSLParser.OutputSectionContext): RuleDefinition.Output {
@@ -17,19 +17,19 @@ internal class OutputCompiler(
     private fun compileOutput(
         ctx: RuleDSLParser.OutputBodyContext
     ): RuleDefinition.Output.Definition {
-        return if (ctx.identifier() != null) {
+        return if (ctx.outputCase() == null) {
             RuleDefinition.Output.Definition.Direct(
-                state = ctx.identifier().text
+                state = ctx.defaultOutput().outputState().text
             )
         } else {
             RuleDefinition.Output.Definition.Conditional(
                 cases = ctx.outputCase().map { caseCtx ->
                     RuleDefinition.Output.Case(
                         condition = expressionCompiler.compile(caseCtx.expr()),
-                        state = caseCtx.identifier().text
+                        state = caseCtx.outputState().text
                     )
                 },
-                defaultState = ctx.defaultOutput().identifier().text
+                defaultState = ctx.defaultOutput().outputState().text
             )
         }
     }

@@ -9,8 +9,8 @@ internal class StructCompiler {
         var offset = 0
         return RuleDefinition.Struct(
             fields = ctx.structField().map { field ->
-                val name = field.identifier().text
-                val bits = field.INT().text.toInt()
+                val name = field.bindingStructFieldName().text
+                val bits = field.integer().text.toInt()
 
                 RuleDefinition.Struct.Field(
                     name = name,

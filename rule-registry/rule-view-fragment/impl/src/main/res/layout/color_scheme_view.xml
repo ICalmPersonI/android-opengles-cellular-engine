@@ -17,7 +17,7 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:cardCornerRadius="@dimen/radius_m">
+        app:cardCornerRadius="@dimen/radius_s">
 
         <HorizontalScrollView
             android:layout_width="match_parent"
@@ -27,8 +27,7 @@
             <com.calmperson.color_scheme_view.ColorSchemeView
                 android:id="@+id/color_scheme_view"
                 android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                app:cardCornerRadius="@dimen/radius_m" />
+                android:layout_height="match_parent" />
 
         </HorizontalScrollView>
 

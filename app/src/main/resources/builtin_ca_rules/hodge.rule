@@ -1,5 +1,5 @@
 struct:
-state:uint(5);
+state(5);
 
 definitions:
 ACTIVE_STATE: 2;
@@ -29,37 +29,37 @@ state = self.state == 31 -> 0;
         default -> 0;
 
 output:
-NEXT_STATE;
+default -> NEXT_STATE;
 
 color_scheme:
-colors[0] = #36566d;
-colors[1] = #357988;
-colors[2] = #afc5a1;
-colors[3] = #fdcd7b;
-colors[4] = #8f4953;
-colors[5] = #7a825d;
-colors[6] = #3a584a;
-colors[7] = #62808a;
-colors[8] = #203740;
-colors[9] = #aedbda;
-colors[10] = #4f6d7a;
-colors[11] = #5b8e7d;
-colors[12] = #d4a373;
-colors[13] = #c1666b;
-colors[14] = #6d597a;
-colors[15] = #457b9d;
-colors[16] = #2a9d8f;
-colors[17] = #e9c46a;
-colors[18] = #f4a261;
-colors[19] = #e76f51;
-colors[20] = #264653;
-colors[21] = #606c38;
-colors[22] = #283618;
-colors[23] = #bc6c25;
-colors[24] = #dda15e;
-colors[25] = #9b5de5;
-colors[26] = #00b4d8;
-colors[27] = #90be6d;
-colors[28] = #f9c74f;
-colors[29] = #f9844a;
-colors[30] = #f94144;
+colors[0] = #FF36566D;
+colors[1] = #FF357988;
+colors[2] = #FFAFC5A1;
+colors[3] = #FFFDCD7B;
+colors[4] = #FF8F4953;
+colors[5] = #FF7A825D;
+colors[6] = #FF3A584A;
+colors[7] = #FF62808A;
+colors[8] = #FF203740;
+colors[9] = #FFAEDBDA;
+colors[10] = #FF4F6D7A;
+colors[11] = #FF5B8E7D;
+colors[12] = #FFD4A373;
+colors[13] = #FFC1666B;
+colors[14] = #FF6D597A;
+colors[15] = #FF457B9D;
+colors[16] = #FF2A9D8F;
+colors[17] = #FFE9C46A;
+colors[18] = #FFF4A261;
+colors[19] = #FFE76F51;
+colors[20] = #FF264653;
+colors[21] = #FF606C38;
+colors[22] = #FF283618;
+colors[23] = #FFBC6C25;
+colors[24] = #FFDDA15E;
+colors[25] = #FF9B5DE5;
+colors[26] = #FF00B4D8;
+colors[27] = #FF90BE6D;
+colors[28] = #FFF9C74F;
+colors[29] = #FFF9844A;
+colors[30] = #FFF94144;

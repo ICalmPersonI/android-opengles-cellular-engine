@@ -32,7 +32,7 @@ internal class ExpressionCompiler : RuleDSLBaseVisitor<ExpressionCompiler.CodeRe
 
     override fun visitMemberAccessExpr(ctx: RuleDSLParser.MemberAccessExprContext): CodeResult {
         val targetObj = visit(ctx.expr())
-        val memberName = ctx.identifier().text
+        val memberName = ctx.memberName().text
         return CodeResult("${targetObj.code}.$memberName", ExprType.INT)
     }
 

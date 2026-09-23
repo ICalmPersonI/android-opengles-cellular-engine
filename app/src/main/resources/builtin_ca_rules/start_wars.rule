@@ -1,5 +1,5 @@
 struct:
-state:uint(4);
+state(4);
 
 definitions:
 C: 8;
@@ -21,21 +21,21 @@ state = UNDEAD -> (self.state + 1) % C;
         default -> 0;
 
 output:
-NEXT_STATE;
+default -> NEXT_STATE;
 
 color_scheme:
-colors[0] = #000000;
-colors[1] = #f94144;
-colors[2] = #f3722c;
-colors[3] = #f8961e;
-colors[4] = #f9844a;
-colors[5] = #f9c74f;
-colors[6] = #90be6d;
-colors[7] = #43aa8b;
-colors[8] = #4d908e;
-colors[9] = #577590;
-colors[10] = #a2d2ff;
-colors[11] = #ffafcc;
-colors[12] = #bde0fe;
-colors[13] = #ffc8dd;
-colors[14] = #cdb4db;
+colors[0] = #FF000000;
+colors[1] = #FFF94144;
+colors[2] = #FFF3722C;
+colors[3] = #FFF8961E;
+colors[4] = #FFF9844A;
+colors[5] = #FFF9C74F;
+colors[6] = #FF90BE6D;
+colors[7] = #FF43AA8B;
+colors[8] = #FF4D908E;
+colors[9] = #FF577590;
+colors[10] = #FFA2D2FF;
+colors[11] = #FFFFAFCC;
+colors[12] = #FFBDE0FE;
+colors[13] = #FFFFC8DD;
+colors[14] = #FFCDB4DB;

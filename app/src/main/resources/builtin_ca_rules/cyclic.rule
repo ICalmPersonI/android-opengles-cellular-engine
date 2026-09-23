@@ -1,5 +1,5 @@
 struct:
-state:uint(4);
+state(4);
 
 definitions:
 C: 4;
@@ -16,7 +16,7 @@ state = NEIGHBOR_COUNT > 0 -> NEXT_STATE;
         default -> self.state;
 
 output:
-UPDATE;
+default -> UPDATE;
 
 color_scheme:
-colors.gradient(#80ffdb, #7400b8);
+colors.gradient(#FF80FFDB, #FF7400B8);

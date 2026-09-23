@@ -1,0 +1,78 @@
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cardBackgroundColor="?attr/colorSurface"
+    app:cardCornerRadius="@dimen/radius_m">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fillViewport="true"
+        android:padding="@dimen/spacing_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/color_view_background"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_content"
+                app:cardCornerRadius="@dimen/radius_m">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/color_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/color_view_content_description"
+                    app:cardCornerRadius="@dimen/radius_m">
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/color_hex"
+                        style="@style/Widget.App.TextView.Title.Large"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="@dimen/spacing_l"
+                        android:layout_marginBottom="@dimen/spacing_l" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.calmperson.rule_registry.rule_view_fragment.impl.colorful_slider.ColorfulSlider
+                android:id="@+id/red_slider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_internal"
+                android:contentDescription="@string/red_color_slider_content_description" />
+
+            <com.calmperson.rule_registry.rule_view_fragment.impl.colorful_slider.ColorfulSlider
+                android:id="@+id/green_slider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_internal"
+                android:contentDescription="@string/green_color_slider_content_description" />
+
+            <com.calmperson.rule_registry.rule_view_fragment.impl.colorful_slider.ColorfulSlider
+                android:id="@+id/blue_slider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_internal"
+                android:contentDescription="@string/blue_color_slider_content_description" />
+
+            <com.calmperson.rule_registry.rule_view_fragment.impl.colorful_slider.ColorfulSlider
+                android:id="@+id/alpha_slider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/alpha_slider_content_description" />
+
+        </LinearLayout>
+    </ScrollView>
+
+
+</com.google.android.material.card.MaterialCardView>

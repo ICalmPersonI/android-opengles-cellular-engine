@@ -19,7 +19,9 @@ kotlin {
 
 dependencies {
     implementation project(":cellular-engine:rule:compiler:api")
+
     implementation libs.antlr4.runtime
+    implementation libs.antlr4.c3.java
 
     antlr libs.antlr4
 }
