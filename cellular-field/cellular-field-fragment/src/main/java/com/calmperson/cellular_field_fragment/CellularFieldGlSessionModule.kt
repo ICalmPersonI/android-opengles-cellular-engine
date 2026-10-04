@@ -7,37 +7,27 @@ import com.calmperson.api.gl.gl_object.context.OffRenderGlContext
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.cellular_engine.dependencies.CellularFieldRendererCreator
-import com.calmperson.cellular_engine.dependencies.SpatialGridBoundsManagerCreator
 import com.calmperson.cellular_engine.dependencies.SpatialGridManagerCreator
 import com.calmperson.gl.session.api.GlSessionModule
-import com.calmperson.layout.api.SpatialGridBoundsManager
 import com.calmperson.renderer.api.CellularFieldRenderer
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
-import com.calmperson.simulation.api.data.SimulationRepository
 import com.calmperson.simulation.api.SimulationRuntimeController
 import com.calmperson.simulation.api.state.SimulationStateStorage
-import com.calmperson.simulation.api.statistics.SimulationStatisticsManager
 import com.calmperson.simulation.impl.SimulationRuntimeControllerImpl
+import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.SpatialGridManager
-import com.calmperson.spatial_grid.api.tile.TileSize
+import com.calmperson.spatial_grid.api.tile.TileArray
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 class CellularFieldGlSessionModule(
     private val spatialGridManagerFactory: SpatialGridManagerCreator,
-    private val spatialGridBoundsManagerFactory: SpatialGridBoundsManagerCreator,
-    private val simulationStatisticsManager: SimulationStatisticsManager,
     private val cellularFieldRendererFactory: CellularFieldRendererCreator,
-    private val simulationRepository: SimulationRepository,
     private val simulationStateStorage: SimulationStateStorage,
-    private val ruleManager: RuleRepository
+    private val ruleManager: RuleRepository,
+    private val spatialGridSize: TileArray
 ) : GlSessionModule {
 
-    companion object {
-        val DEFAULT_TILE_SIZE = TileSize(256)
-    }
-
     private var spatialGridManager: SpatialGridManager? = null
-    private var spatialGridBoundsManager: SpatialGridBoundsManager? = null
 
     private var _cellularFieldRenderer: CellularFieldRenderer? = null
     private var _simulationRuntimeController: SimulationRuntimeController? = null
@@ -57,31 +47,23 @@ class CellularFieldGlSessionModule(
     ) {
         spatialGridManager = spatialGridManagerFactory.create(
             offRenderProcessor = offRenderProcessor,
-            deferredDeletionQueue = onRenderGlContextScope.deferredDeletionQueue
+            deferredDeletionQueue = onRenderGlContextScope.deferredDeletionQueue,
+            spatialGridSize = spatialGridSize
         )
-
-        spatialGridBoundsManager = spatialGridBoundsManagerFactory.create()
+        spatialGridManager!!.fillWith(SpatialGridContent.RANDOM)
 
         _cellularFieldRenderer = cellularFieldRendererFactory.create(
             onRenderGlContext = onRenderGlContext,
             onRenderGlContextScope = onRenderGlContextScope,
             spatialGridManager = spatialGridManager!!,
-            spatialGridBoundsManager = spatialGridBoundsManager!!,
-            tileSize = DEFAULT_TILE_SIZE,
             contextStatusSharedFlow = contextStatusSharedFlow
         )
 
         _simulationRuntimeController = SimulationRuntimeControllerImpl(
-            offRenderProcessor = offRenderProcessor,
             spatialGridManager = spatialGridManager!!,
-            spatialGridBoundsManager = spatialGridBoundsManager!!,
-            simulationStatisticsManager = simulationStatisticsManager,
-            simulationRepository = simulationRepository,
             simulationStateStorage = simulationStateStorage,
-            ruleManager = ruleManager,
-            tileSize = DEFAULT_TILE_SIZE
+            ruleRepository = ruleManager
         )
-
     }
 
     override suspend fun destroy(
@@ -100,10 +82,7 @@ class CellularFieldGlSessionModule(
         // At this point, the queue should contain all GL objects created outside of CellularFieldRenderer.
         _cellularFieldRenderer?.release()
 
-        spatialGridBoundsManager?.release()
-
         spatialGridManager = null
-        spatialGridBoundsManager = null
         _cellularFieldRenderer = null
     }
 

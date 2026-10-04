@@ -35,8 +35,8 @@ class ColorSchemeView @JvmOverloads constructor(
 
     private val rippleColor: Int = context.getColorFromAttr(android.R.attr.colorControlHighlight)
     private val gap = context.resources.getDimensionPixelSize(R.dimen.spacing_3xs)
-    private val itemHeight = context.resources.getDimensionPixelSize(R.dimen.clickable_item_default_size)
-    private val itemWidth = context.resources.getDimensionPixelSize(R.dimen.clickable_item_default_size)
+    private val itemHeight = context.resources.getDimensionPixelSize(R.dimen.min_clickable_item_size)
+    private val itemWidth = context.resources.getDimensionPixelSize(R.dimen.min_clickable_item_size)
 
     private var columns = 0
     private var items = emptyArray<ColorSchemeViewItem>()

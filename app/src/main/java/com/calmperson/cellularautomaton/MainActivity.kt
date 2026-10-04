@@ -10,8 +10,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.flowWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
 import androidx.navigation.ui.setupWithNavController
@@ -20,6 +20,8 @@ import com.calmperson.gl.session.api.GlSession
 import com.calmperson.settings.settings_store.api.SettingsStoreRepository
 import com.google.android.material.navigation.NavigationBarView
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
@@ -65,18 +67,18 @@ class MainActivity : AppCompatActivity() {
                 if (status is GlContextStatus.Lost) {
                     recreate()
                 }
-            }.launchIn(lifecycle.coroutineScope)
+            }.launchIn(lifecycleScope)
 
-        settingsStoreRepository.getSimulationProcessorFrequencyScaleFactor()
+        settingsStoreRepository.getSpatialGridSizeAsFlow()
+            .drop(1)
+            .distinctUntilChanged()
             .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
-            .onEach(glSession::scaleOffRenderScopeMainLoopDelay)
-            .launchIn(lifecycle.coroutineScope)
-
+            .onEach { recreate() }
+            .launchIn(lifecycleScope)
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        //TODO:: Sometimes glSession.onDestroy() is waiting too long
         glSession.onDestroy()
     }
 

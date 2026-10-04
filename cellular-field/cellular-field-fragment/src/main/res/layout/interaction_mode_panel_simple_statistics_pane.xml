@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="androidx.cardview.widget.CardView">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.constraintlayout.helper.widget.Flow
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:constraint_referenced_ids="generation_number, last_generation_duration, generations_per_second, avg_gen_duration"
+            app:flow_horizontalGap="@dimen/spacing_xs"
+            app:flow_verticalGap="@dimen/spacing_xs"
+            app:flow_wrapMode="chain" />
+
+        <com.calmperson.cellular_field_fragment.interaction_mode_panel.simple_statistics_pane.SimpleStatisticsPaneItem
+            android:id="@+id/generation_number"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="?attr/colorSurfaceBright"
+            app:cardCornerRadius="@dimen/radius_l"
+            app:contentPadding="@dimen/spacing_surface"/>
+
+        <com.calmperson.cellular_field_fragment.interaction_mode_panel.simple_statistics_pane.SimpleStatisticsPaneItem
+            android:id="@+id/last_generation_duration"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="?attr/colorSurfaceBright"
+            app:cardCornerRadius="@dimen/radius_l"
+            app:contentPadding="@dimen/spacing_surface" />
+
+        <com.calmperson.cellular_field_fragment.interaction_mode_panel.simple_statistics_pane.SimpleStatisticsPaneItem
+            android:id="@+id/generations_per_second"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="?attr/colorSurfaceBright"
+            app:cardCornerRadius="@dimen/radius_l"
+            app:contentPadding="@dimen/spacing_surface" />
+
+        <com.calmperson.cellular_field_fragment.interaction_mode_panel.simple_statistics_pane.SimpleStatisticsPaneItem
+            android:id="@+id/avg_gen_duration"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="?attr/colorSurfaceBright"
+            app:cardCornerRadius="@dimen/radius_l"
+            app:contentPadding="@dimen/spacing_surface" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</merge>

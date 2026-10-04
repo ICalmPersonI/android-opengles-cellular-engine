@@ -10,6 +10,7 @@ class CommitedRule (
     override val id: Uuid,
     override val name: String,
     override val source: String,
+    override val stateStruct: Rule.Commited.StateStruct,
     override val colorScheme: ColorScheme,
     override val shader: String,
 ) : Rule.Commited {
@@ -18,6 +19,7 @@ class CommitedRule (
         id = id,
         name = name,
         source = source,
+        stateStruct = stateStruct,
         colorScheme = colorScheme,
         shader = shader
     )

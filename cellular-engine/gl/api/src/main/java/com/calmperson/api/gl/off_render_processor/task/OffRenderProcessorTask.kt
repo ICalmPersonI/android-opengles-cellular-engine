@@ -6,6 +6,8 @@ import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /**
  * All methods in this class are intended to be used exclusively by [OffRenderProcessor].
@@ -30,7 +32,8 @@ import java.util.UUID
  * @see [OffRenderProcessor]
  */
 
-abstract class OffRenderProcessorTask(val id: UUID) {
+@OptIn(ExperimentalUuidApi::class)
+abstract class OffRenderProcessorTask(val id: Uuid) {
 
     private var fence: Fence? = null
     private var _startTimestamp: Long? = null

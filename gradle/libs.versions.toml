@@ -23,6 +23,7 @@ material = "1.14.0"
 activity = "1.10.1"
 constraintlayout = "2.2.1"
 dagger = "2.55"
+mmkvKmp = "2.4.2"
 mpandroidchart = "v3.1.0"
 roomRuntime = "2.8.4"
 tinylogApiKotlin = "2.7.0"
@@ -55,6 +56,7 @@ leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", ve
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+mmkv-kmp = { module = "com.tencent:mmkv-kmp", version.ref = "mmkvKmp" }
 mpandroidchart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mpandroidchart" }
 tinylog-api-kotlin = { module = "org.tinylog:tinylog-api-kotlin", version.ref = "tinylogApiKotlin" }
 tinylog-impl = { module = "org.tinylog:tinylog-impl", version.ref = "tinylogApiKotlin" }

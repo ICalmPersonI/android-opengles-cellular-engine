@@ -12,7 +12,7 @@ class Uint8BufferImpl : Uint8Buffer {
 
     private var handle: Long
 
-    val size: Int
+    override val size: Int
 
     constructor(byteArray: ByteArray) {
         this.handle = create(byteArray)

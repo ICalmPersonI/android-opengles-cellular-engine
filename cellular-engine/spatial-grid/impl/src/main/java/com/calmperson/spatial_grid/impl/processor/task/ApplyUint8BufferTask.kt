@@ -5,13 +5,16 @@ import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
-import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridDoubleBuffer
-import com.calmperson.spatial_grid.impl.instance.grid.SpatialGridTripleBufferView
+import com.calmperson.spatial_grid.impl.context.grid.SpatialGridDoubleBuffer
+import com.calmperson.spatial_grid.impl.context.grid.SpatialGridTripleBufferView
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 internal class ApplyUint8BufferTask(
-    id: UUID,
+    id: Uuid,
 
     private val spatialGridTripleBufferView: SpatialGridTripleBufferView,
     private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,

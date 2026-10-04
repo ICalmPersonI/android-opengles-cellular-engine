@@ -84,11 +84,6 @@ include ':cellular-engine:rule:impl'
 include ':cellular-engine:rule:compiler:api'
 include ':cellular-engine:rule:compiler:impl'
 
-include ':cellular-engine:layout:api'
-include ':cellular-engine:layout:impl'
-include ':cellular-engine:layout:dynamic-tree:api'
-include ':cellular-engine:layout:dynamic-tree:impl'
-
 include ':cellular-engine:spatial-grid:api'
 include ':cellular-engine:spatial-grid:impl'
 
@@ -111,11 +106,6 @@ project(':cellular-engine:rule:api').projectDir = new File('cellular-engine/rule
 project(':cellular-engine:rule:impl').projectDir = new File('cellular-engine/rule/impl')
 project(':cellular-engine:rule:compiler:api').projectDir = new File('cellular-engine/rule/compiler/api')
 project(':cellular-engine:rule:compiler:impl').projectDir = new File('cellular-engine/rule/compiler/impl')
-
-project(':cellular-engine:layout:api').projectDir = new File('cellular-engine/layout/api')
-project(':cellular-engine:layout:impl').projectDir = new File('cellular-engine/layout/impl')
-project(':cellular-engine:layout:dynamic-tree:api').projectDir = new File('cellular-engine/layout/dynamic-tree/api')
-project(':cellular-engine:layout:dynamic-tree:impl').projectDir = new File('cellular-engine/layout/dynamic-tree/impl')
 
 project(':cellular-engine:spatial-grid:api').projectDir = new File('cellular-engine/spatial-grid/api')
 project(':cellular-engine:spatial-grid:impl').projectDir = new File('cellular-engine/spatial-grid/impl')

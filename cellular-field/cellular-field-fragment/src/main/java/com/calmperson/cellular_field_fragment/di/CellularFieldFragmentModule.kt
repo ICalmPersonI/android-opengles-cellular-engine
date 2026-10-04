@@ -1,41 +1,41 @@
 package com.calmperson.cellular_field_fragment.di
 
 import com.calmperson.cellular_engine.dependencies.CellularFieldRendererCreator
-import com.calmperson.cellular_engine.dependencies.SpatialGridBoundsManagerCreator
 import com.calmperson.cellular_engine.dependencies.SpatialGridManagerCreator
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
-import com.calmperson.simulation.api.data.SimulationRepository
+import com.calmperson.settings.settings_store.api.SettingsStoreRepository
 import com.calmperson.simulation.api.state.SimulationStateStorage
-import com.calmperson.simulation.api.statistics.SimulationStatisticsManager
+import com.calmperson.spatial_grid.api.tile.TileArray
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
-import javax.inject.Singleton
+import dagger.hilt.android.components.ActivityComponent
+import dagger.hilt.android.scopes.ActivityScoped
 
 @Module
-@InstallIn(SingletonComponent::class)
+@InstallIn(ActivityComponent::class)
 class CellularFieldFragmentModule {
 
-    @Singleton
+    @ActivityScoped
     @Provides
     fun provideCellularFieldGlSession(
-        simulationStatisticsManager: SimulationStatisticsManager,
-        simulationRepository: SimulationRepository,
+        settingsStoreRepository: SettingsStoreRepository,
         simulationStateStorage: SimulationStateStorage,
         spatialGridManagerFactory: SpatialGridManagerCreator,
-        spatialGridBoundsManagerFactory: SpatialGridBoundsManagerCreator,
         cellularFieldRendererFactory: CellularFieldRendererCreator,
         ruleManager: RuleRepository
     ): CellularFieldGlSessionModule = CellularFieldGlSessionModule(
         spatialGridManagerFactory = spatialGridManagerFactory,
-        spatialGridBoundsManagerFactory = spatialGridBoundsManagerFactory,
         cellularFieldRendererFactory = cellularFieldRendererFactory,
-        simulationStatisticsManager = simulationStatisticsManager,
-        simulationRepository = simulationRepository,
         simulationStateStorage = simulationStateStorage,
-        ruleManager = ruleManager
+        ruleManager = ruleManager,
+        spatialGridSize = run {
+            val size = settingsStoreRepository.getSpatialGridSize()
+            val tileSize = 256
+            val tileCount = size / tileSize
+            TileArray(tileSize, tileCount)
+        }
     )
 
 }

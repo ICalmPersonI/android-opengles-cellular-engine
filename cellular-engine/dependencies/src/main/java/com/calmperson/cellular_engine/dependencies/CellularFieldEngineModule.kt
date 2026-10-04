@@ -15,16 +15,11 @@ import com.calmperson.impl.gl.coroutine_scope.GlContextScopeFactoryImpl
 import com.calmperson.impl.gl.gl_object.context.GlContextFactoryImpl
 import com.calmperson.impl.gl.gl_object.factory.GlObjectFactoryImpl
 import com.calmperson.impl.gl.off_render_processor.OffRenderProcessorFactoryImpl
-import com.calmperson.layout.api.SpatialGridBoundsManager
-import com.calmperson.layout.dynamic_tree.impl.DynamicTreeFactory
-import com.calmperson.layout.dynamic_tree.impl.PlacementResolverImpl
-import com.calmperson.layout.impl.SpatialGridBoundsManagerFactory
 import com.calmperson.renderer.CellularFieldRendererFactory
 import com.calmperson.renderer.api.CellularFieldRenderer
 import com.calmperson.renderer.native_ops.impl.TextBuilderImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.cellular_engine.rule.api.color_scheme.ColorSchemeFactory
-import com.calmperson.spatial_grid.api.tile.TileSize
 import com.calmperson.cellular_engine.rule.api.serializer.RuleSerializer
 import com.calmperson.cellular_engine.rule.compiler.api.RuleCompiler
 import com.calmperson.cellular_engine.rule.compiler.impl.RuleCompilerImpl
@@ -32,6 +27,7 @@ import com.calmperson.cellular_engine.rule.impl.RuleFactoryImpl
 import com.calmperson.cellular_engine.rule.impl.color_scheme.ColorSchemeFactoryImpl
 import com.calmperson.cellular_engine.rule.impl.serializer.RuleSerializerFactory
 import com.calmperson.cellular_engine.rule.impl.shader.RuleShaderGeneratorImpl
+import com.calmperson.spatial_grid.api.tile.TileArray
 import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 import dagger.Module
 import dagger.Provides
@@ -88,8 +84,6 @@ class CellularFieldEngineModule {
             onRenderGlContext: OnRenderGlContext,
             onRenderGlContextScope: OnRenderGlContextScope,
             spatialGridManager: SpatialGridManager,
-            spatialGridBoundsManager: SpatialGridBoundsManager,
-            tileSize: TileSize,
             contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>
         ): CellularFieldRenderer = CellularFieldRendererFactory.create(
             onRenderGlContext = onRenderGlContext,
@@ -99,8 +93,6 @@ class CellularFieldEngineModule {
             debugCamera = OrthographicCameraFactory.create(),
             textBuilder = TextBuilderImpl,
             spatialGridInstanceProvider = spatialGridManager,
-            spatialGridBoundsProvider = spatialGridBoundsManager,
-            tileSize = tileSize,
             contextStatusSharedFlow = contextStatusSharedFlow
         )
 
@@ -112,21 +104,13 @@ class CellularFieldEngineModule {
     ): SpatialGridManagerCreator = object : SpatialGridManagerCreator {
         override fun create(
             offRenderProcessor: OffRenderProcessor,
-            deferredDeletionQueue: DeferredDeletionQueue
+            deferredDeletionQueue: DeferredDeletionQueue,
+            spatialGridSize: TileArray
         ): SpatialGridManager = SpatialGridManagerFactory.create(
             offRenderProcessor = offRenderProcessor,
             glObjectFactory = GlObjectFactoryImpl,
-            deferredDeletionQueue = deferredDeletionQueue
-        )
-    }
-
-    @Provides
-    @Singleton
-    fun provideSpatialGridBoundsManagerCreator(
-    ): SpatialGridBoundsManagerCreator = object : SpatialGridBoundsManagerCreator {
-        override fun create(): SpatialGridBoundsManager = SpatialGridBoundsManagerFactory.create(
-            dynamicTree = DynamicTreeFactory.create(),
-            placementResolver = PlacementResolverImpl
+            deferredDeletionQueue = deferredDeletionQueue,
+            spatialGridSize = spatialGridSize
         )
     }
 

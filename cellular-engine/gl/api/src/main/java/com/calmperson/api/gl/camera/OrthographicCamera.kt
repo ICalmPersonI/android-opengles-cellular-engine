@@ -20,7 +20,10 @@ interface OrthographicCamera {
      * @param viewportHeight height of the viewport in world units
      */
     fun setToOrtho(viewportWidth: Float, viewportHeight: Float)
+    fun setBounds(minX: Float, minY: Float, maxX: Float, maxY: Float)
     fun setPosition(x: Float, y: Float)
+    fun setMaxZoom(value: Float)
+    fun setZoom(value: Float)
     fun zoom(scaleFactor: Float): Float
     fun move(deltaX: Float, deltaY: Float)
     /**

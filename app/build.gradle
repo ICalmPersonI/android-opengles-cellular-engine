@@ -81,6 +81,8 @@ dependencies {
     implementation libs.androidx.navigation.fragment
     implementation libs.androidx.navigation.ui
 
+    implementation libs.mmkv.kmp
+
     implementation libs.androidx.room.runtime
     kapt libs.androidx.room.compiler
 

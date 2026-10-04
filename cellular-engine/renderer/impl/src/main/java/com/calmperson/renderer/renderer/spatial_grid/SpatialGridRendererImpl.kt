@@ -4,9 +4,9 @@ import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.gl_object.GlObject
 import com.calmperson.api.gl.gl_object.geomenty.UnitQuad
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
-import com.calmperson.layout.api.SpatialGridBounds
 import com.calmperson.renderer.lookup_color_texture.LookupColorTexture
 import com.calmperson.spatial_grid.api.SpatialGrid
+import com.calmperson.spatial_grid.api.SpatialGridBounds
 
 internal class SpatialGridRendererImpl(
     private val unitQuad: UnitQuad,
@@ -24,8 +24,11 @@ internal class SpatialGridRendererImpl(
         const val U_SIZE = "u_size"
     }
 
+
     override fun draw(
-        bounds: SpatialGridBounds, spatialGrid: SpatialGrid, orthographicCamera: OrthographicCamera,
+        bounds: SpatialGridBounds,
+        spatialGrid: SpatialGrid,
+        orthographicCamera: OrthographicCamera,
         lookupColorTexture: LookupColorTexture,
         tileSize: Int
     ) {
@@ -38,10 +41,11 @@ internal class SpatialGridRendererImpl(
 
         spatialGrid.bind(COLOR_INDICES_TEXTURE_BIND_INDEX)
 
-        val xOffset = (bounds.minX * tileSize).toFloat()
-        val yOffset = (bounds.minY * tileSize).toFloat()
-        val width = (bounds.width * tileSize).toFloat()
-        val height = (bounds.height * tileSize).toFloat()
+        val xOffset = (bounds.minTileX * tileSize).toFloat()
+        val yOffset = (bounds.minTileY * tileSize).toFloat()
+        val width = (bounds.widthInTiles * tileSize).toFloat()
+        val height = (bounds.heightInTiles * tileSize).toFloat()
+
         shaderProgram.setUniform2f(U_OFFSET, xOffset, yOffset)
         shaderProgram.setUniform2f(U_SIZE, width, height)
 

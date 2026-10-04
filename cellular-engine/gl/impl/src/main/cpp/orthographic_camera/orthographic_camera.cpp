@@ -33,10 +33,38 @@ Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_setToOrtho(
 
 extern "C"
 JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_setBounds(
+        JNIEnv *env, jobject thiz,
+        jlong handle,
+        jfloat min_x, jfloat min_y, jfloat max_x, jfloat max_y
+) {
+    utils::reinterpret_handle<open_gl::OrthographicCamera>(handle)->set_bounds(min_x, min_y, max_x, max_y);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_setPosition(
         JNIEnv *env,jobject thiz, jlong handle, jfloat x, jfloat y
 ) {
     utils::reinterpret_handle<open_gl::OrthographicCamera>(handle)->set_position(static_cast<float>(x), static_cast<float>(y));
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_setMaxZoom(
+        JNIEnv *env, jobject thiz,
+        jlong handle, jfloat value
+) {
+    utils::reinterpret_handle<open_gl::OrthographicCamera>(handle)->set_max_zoom(static_cast<float>(value));
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_setZoom(
+        JNIEnv *env, jobject thiz,
+        jlong handle, jfloat value
+) {
+    utils::reinterpret_handle<open_gl::OrthographicCamera>(handle)->set_zoom(static_cast<float>(value));
 }
 
 extern "C"
@@ -67,7 +95,7 @@ Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getVisibleTiles(
     auto bounds = obj->get_visible_tiles(static_cast<int32_t>(tile_size));
 
     jsize jbuffer_len = env->GetArrayLength(jbuffer);
-    if (jbuffer_len != bounds.size()) {
+    if (jbuffer_len != 4) {
         __android_log_print(
                 ANDROID_LOG_ERROR,nullptr,
                 "%s:%d Buffer size mismatch. Expected %zu elements, got %d.",
@@ -134,7 +162,7 @@ JNIEXPORT jfloat JNICALL
 Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getMinZoom(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
-    return static_cast<jfloat>(open_gl::OrthographicCamera::MIN_ZOOM);
+    return static_cast<jfloat>(open_gl::OrthographicCamera::ZOOM_MIN_VALUE);
 }
 
 extern "C"
@@ -142,7 +170,7 @@ JNIEXPORT jfloat JNICALL
 Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getMaxZoom(
         JNIEnv *env, jobject thiz, jlong handle
 ) {
-    return static_cast<jfloat>(open_gl::OrthographicCamera::MAX_ZOOM);
+    return static_cast<jfloat>(utils::reinterpret_handle<open_gl::OrthographicCamera>(handle)->get_max_zoom());
 }
 
 extern "C"

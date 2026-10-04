@@ -9,48 +9,53 @@
         android:id="@+id/show_grid_switch"
         style="@style/Widget.App.TextView.Title.Medium"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/clickable_item_default_size"
+        android:layout_height="@dimen/min_clickable_item_size"
         android:text="@string/show_grid" />
-
-    <com.google.android.material.materialswitch.MaterialSwitch
-        android:id="@+id/show_frames_switch"
-        style="@style/Widget.App.TextView.Title.Medium"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/clickable_item_default_size"
-        android:text="@string/show_frames" />
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/show_debug_info_switch"
         style="@style/Widget.App.TextView.Title.Medium"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/clickable_item_default_size"
+        android:layout_height="@dimen/min_clickable_item_size"
         android:text="@string/show_debug_info" />
-
 
     <com.google.android.material.divider.MaterialDivider
         android:layout_width="match_parent"
         android:layout_height="@dimen/stroke_width_s"
-        android:layout_marginTop="@dimen/spacing_section"
-        android:layout_marginBottom="@dimen/spacing_section" />
+        android:layout_marginTop="@dimen/spacing_content"
+        android:layout_marginBottom="@dimen/spacing_content" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="horizontal">
 
         <TextView
             style="@style/Widget.App.TextView.Title.Medium"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_internal"
-            android:text="@string/cellular_field_processor_frequency_scale" />
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/spacing_internal"
+            android:layout_gravity="center"
+            android:text="@string/spatial_grid_size" />
 
-        <com.google.android.material.slider.Slider
-            android:id="@+id/simulation_processor_frequency_scale_factor_slider"
-            style="@style/Widget.App.Slider"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/clickable_item_default_size"
-            android:contentDescription="@string/cellular_field_processor_frequency_scale_slider_content_description"/>
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/spatial_grid_size_selector"
+            style="@style/Widget.App.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/size">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/spatial_grid_size_selector_auto_complete_text_view"
+                style="@style/Widget.App.AutoCompleteTextView.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="none" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
 
     </LinearLayout>
 

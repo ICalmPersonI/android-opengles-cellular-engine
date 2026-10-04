@@ -16,7 +16,7 @@ data class RuleDefinition(
             val name: String,
             val bits: Int,
             val offset: Int,
-            val mask: UInt
+            val mask: Int
         )
     }
 

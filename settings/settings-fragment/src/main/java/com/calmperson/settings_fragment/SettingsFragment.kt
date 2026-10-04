@@ -9,14 +9,21 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.calmperson.gl.session.api.GlSession
+import com.calmperson.resources.no_filter_array_adapter.NoFilterArrayAdapter
+import com.calmperson.settings_fragment.SettingsFragmentViewModel.Companion.AVAILABLE_SPATIAL_GRID_SIZES
 import com.calmperson.settings_fragment.databinding.SettingsFragmentBinding
-import com.google.android.material.slider.Slider
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class SettingsFragment : Fragment() {
+
+    @Inject
+    lateinit var glSession: GlSession
 
     private val viewmodel: SettingsFragmentViewModel by viewModels()
 
@@ -47,34 +54,27 @@ class SettingsFragment : Fragment() {
             .onEach { isChecked -> binding.showGridSwitch.isChecked = isChecked }
             .launchIn(viewLifecycleOwner.lifecycleScope)
 
-        binding.showFramesSwitch.setOnCheckedChangeListener { _, isChecked ->
-            viewmodel.setSimulationFrames(isChecked)
+
+        val autoComplete = binding.spatialGridSizeSelectorAutoCompleteTextView
+        autoComplete.setOnItemClickListener { parent, _, position, _ ->
+            val item = parent.adapter.getItem(position) as SpatialGridSizeSelectorItem
+            viewmodel.setSpatialGridSizeSelectorItem(item)
+            autoComplete.setText(item.text.asString(requireContext()))
         }
-        viewmodel.isSimulationFramesEnabled
-            .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .onEach { isChecked -> binding.showFramesSwitch.isChecked = isChecked }
-            .launchIn(viewLifecycleOwner.lifecycleScope)
-
-
-        binding.simulationProcessorFrequencyScaleFactorSlider.valueFrom = 0f
-        binding.simulationProcessorFrequencyScaleFactorSlider.valueTo = 10f
-        binding.simulationProcessorFrequencyScaleFactorSlider.stepSize = 1f
-        binding.simulationProcessorFrequencyScaleFactorSlider.addOnSliderTouchListener(
-            object : Slider.OnSliderTouchListener {
-                override fun onStartTrackingTouch(slider: Slider) {}
-
-                override fun onStopTrackingTouch(slider: Slider) {
-                    viewmodel.setSimulationProcessorFrequencyScaleFactor(slider.value)
-                }
-            }
+        val adapter = NoFilterArrayAdapter(
+            requireContext(),
+            com.calmperson.resources.R.layout.drop_down_menu_item,
+            AVAILABLE_SPATIAL_GRID_SIZES.takeLastWhile { it.value <= glSession.maxAvailableTextureSize }
         )
-        binding.simulationProcessorFrequencyScaleFactorSlider.setLabelFormatter { value ->
-            value.toInt().toString()
-        }
-        viewmodel.simulationProcessorFrequencyScaleFactor
+        autoComplete.setAdapter(adapter)
+
+        viewmodel.spatialGridSize
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .onEach { value -> binding.simulationProcessorFrequencyScaleFactorSlider.value = value }
-            .launchIn(viewLifecycleOwner.lifecycleScope)
+            .map { item -> item.text.asString(requireContext()) }
+            .onEach { text ->
+                if (autoComplete.text.toString() == text) return@onEach
+                autoComplete.setText(text)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
 
         return binding.root
     }

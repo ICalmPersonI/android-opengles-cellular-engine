@@ -4,6 +4,9 @@ import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
 /**
  * Off-render context processor. Public methods automatically switch into [OffRenderGlContextScope].
  *
@@ -31,6 +34,7 @@ import java.util.UUID
  * @see [OffRenderProcessorTask]
  * @see [OffRenderProcessorRepeatableTask]
  */
+@OptIn(ExperimentalUuidApi::class)
 interface OffRenderProcessor {
     /**
      * Pushes a [OffRenderProcessorTask] into the queue with the specified `queueId`.
@@ -51,14 +55,14 @@ interface OffRenderProcessor {
      *
      * @see [OffRenderProcessorTask]
      */
-    suspend fun cancelTask(id: UUID)
+    suspend fun cancelTask(id: Uuid)
 
     /**
      * Checks if the [OffRenderProcessorTask] is active.
      *
      * @see [OffRenderProcessorTask]
      */
-    suspend fun isTaskActive(id: UUID): Boolean
+    suspend fun isTaskActive(id: Uuid): Boolean
 
 
     /**
@@ -75,7 +79,7 @@ interface OffRenderProcessor {
      * Resources used by tasks are not managed by the queue and must be released by
      * the component that created or scheduled those tasks.
      */
-    suspend fun shutdownQueue(queueId: Long, onComplete: () -> Unit)
+    suspend fun shutdownTaskQueue(queueId: Long, onComplete: () -> Unit)
 
     /**
      * Releases internal execution mechanisms.

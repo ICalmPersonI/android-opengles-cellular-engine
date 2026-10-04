@@ -8,10 +8,12 @@ import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeata
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.api.gl.off_render_processor.task.TaskState
 import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 internal class OffRenderProcessorTaskQueue(
-    private val id: Long,
-    private val isTaskActive : HashMap<UUID, Boolean>,
+    private val isTaskActive : HashMap<Uuid, Boolean>,
     private val fullscreenQuad: FullscreenQuad,
     private val fbo: FrameBufferObject,
     private val gl3: Gl3,

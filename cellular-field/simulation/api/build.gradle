@@ -18,7 +18,6 @@ dependencies {
     implementation project(':cellular-engine:rule:api')
     implementation project(':cellular-engine:gl:api')
     implementation project(':cellular-engine:spatial-grid:api')
-    implementation project(':cellular-engine:layout:api')
 
     implementation libs.kotlinx.serialization.json
 

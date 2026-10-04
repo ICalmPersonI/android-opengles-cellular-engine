@@ -13,6 +13,17 @@ sealed interface Rule {
 
     interface Draft : Rule
     interface Commited : Rule {
+
+        class StateStruct(val fields: List<Field>) {
+            data class Field(
+                val name: String,
+                val valueRange: IntRange,
+                val mask: Int,
+                val offset: Int
+            )
+        }
+
+        val stateStruct: StateStruct
         val colorScheme: ColorScheme
         val shader: String
     }

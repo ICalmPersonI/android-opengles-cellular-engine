@@ -34,7 +34,7 @@ android {
 dependencies {
     implementation project(':settings:settings-store:api')
 
-    implementation libs.androidx.datastore.preferences
+    implementation libs.mmkv.kmp
 
     implementation libs.androidx.core.ktx
 

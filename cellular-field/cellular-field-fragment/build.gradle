@@ -53,7 +53,6 @@ dependencies {
     implementation project(':cellular-engine:gl:session:api')
 
     implementation project(':cellular-engine:rule:api')
-    implementation project(':cellular-engine:layout:api')
     implementation project(':cellular-engine:renderer:api')
     implementation project(':cellular-engine:spatial-grid:api')
 

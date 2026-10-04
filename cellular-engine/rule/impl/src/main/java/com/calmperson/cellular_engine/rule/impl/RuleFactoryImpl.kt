@@ -22,6 +22,16 @@ class RuleFactoryImpl(
     ): Rule.Commited = CommitedRule(
         id = id,
         name = name,
+        stateStruct = Rule.Commited.StateStruct(
+            fields = ruleDefinition.struct.fields.map {
+                Rule.Commited.StateStruct.Field(
+                    name = it.name,
+                    valueRange = 0 until (1 shl it.bits),
+                    mask = it.mask,
+                    offset = it.offset
+                )
+            }
+        ),
         colorScheme = colorSchemeFactory.of(ruleDefinition.struct, ruleDefinition.colorScheme),
         shader = shaderGenerator.generate(ruleDefinition),
         source = source

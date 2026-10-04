@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.Log
 import com.calmperson.simulation.api.state.SimulationStateStorage
 import com.calmperson.simulation.api.state.SimulationStatisticsState
-import com.calmperson.simulation.api.state.SpatialGridBoundsState
 import com.calmperson.simulation.api.state.SpatialGridState
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -19,9 +18,8 @@ class SimulationStateStorageImpl(
 
         private const val DIR_NAME = "simulation_state_storage"
 
-        private const val SPATIAL_GRID_FIELD_STATE = "spatial_grid_state_%d.bin"
-        private const val SPATIAL_GRID_BOUNDS_STATE = "spatial_grid_bounds_state_%d.bin"
-        private const val SIMULATION_STATISTICS_STATE = "simulation_statistics_state_%d.bin"
+        private const val SPATIAL_GRID_FIELD_STATE = "spatial_grid_state.bin"
+        private const val SIMULATION_STATISTICS_STATE = "simulation_statistics_state.bin"
 
         private const val MAX_FILE_SIZE_MB = 256
         private const val MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
@@ -30,82 +28,53 @@ class SimulationStateStorageImpl(
     private val dir = File(context.cacheDir, DIR_NAME)
 
     override suspend fun putSpatialGridState(state: SpatialGridState) {
-        val field = SPATIAL_GRID_FIELD_STATE.format(state.id)
-
-        write(field, state.field, SpatialGridState::class.simpleName!!)
-    }
-
-    override suspend fun putSpatialGridBoundsState(state: SpatialGridBoundsState) {
-        if (state !is SpatialGridBoundsStateImpl) throw IllegalStateException()
-
-        val key = SPATIAL_GRID_BOUNDS_STATE.format(state.id)
-        val bytes = encode(state) ?: return
-
-        write(key, bytes, SpatialGridBoundsState::class.simpleName!!)
+        write(
+            key = SPATIAL_GRID_FIELD_STATE,
+            bytes = state.field,
+            tag = SpatialGridState::class.simpleName!!
+        )
     }
 
     override suspend fun putSimulationStatisticsState(state: SimulationStatisticsState) {
         if (state !is SimulationStatisticsStateImpl) throw IllegalStateException()
 
-        val key = SIMULATION_STATISTICS_STATE.format(state.id)
-        val bytes = encode(state) ?: return
+        val bytes = encode(SIMULATION_STATISTICS_STATE) ?: return
 
-        write(key, bytes, SimulationStatisticsState::class.simpleName!!)
+        write(SIMULATION_STATISTICS_STATE, bytes, SimulationStatisticsState::class.simpleName!!)
     }
 
-    override suspend fun getSpatialGridState(id: Long): SpatialGridState? {
-        val field = SPATIAL_GRID_FIELD_STATE.format(id)
-
-        val fieldContent = read(field, SpatialGridState::class.simpleName!!) ?: return null
+    override suspend fun getSpatialGridState(): SpatialGridState? {
+        val fieldContent = read(
+            key = SPATIAL_GRID_FIELD_STATE,
+            tag = SpatialGridState::class.simpleName!!
+        ) ?: return null
 
         return SpatialGridStateImpl(
-            id = id,
             field = fieldContent
         )
     }
 
-    override suspend fun getSpatialGridBoundsState(id: Long): SpatialGridBoundsState? {
-        val key = SPATIAL_GRID_BOUNDS_STATE.format(id)
-        val bytes = read(key, SpatialGridBoundsState::class.simpleName!!) ?: return null
-
-        val result = decode<SpatialGridBoundsStateImpl>(bytes)
-
-        if (result == null) {
-            deleteSpatialGridBoundsState(id)
-        }
-
-        return result
-    }
-
-    override suspend fun getSimulationStatisticsState(id: Long): SimulationStatisticsState? {
-        val key = SIMULATION_STATISTICS_STATE.format(id)
-        val bytes = read(key, SimulationStatisticsState::class.simpleName!!) ?: return null
+    override suspend fun getSimulationStatisticsState(): SimulationStatisticsState? {
+        val bytes = read(
+            key = SIMULATION_STATISTICS_STATE,
+            tag = SimulationStatisticsState::class.simpleName!!
+        ) ?: return null
 
         val result = decode<SimulationStatisticsStateImpl>(bytes)
 
         if (result == null) {
-            deleteSimulationStatisticsState(id)
+            deleteSimulationStatisticsState()
         }
 
         return result
     }
 
-    override suspend fun deleteSpatialGridState(id: Long) {
-        val field = SPATIAL_GRID_FIELD_STATE.format(id)
-
-        file(field).takeIf(File::exists)?.delete()
+    override suspend fun deleteSpatialGridState() {
+        file(SPATIAL_GRID_FIELD_STATE).takeIf(File::exists)?.delete()
     }
 
-    override suspend fun deleteSpatialGridBoundsState(id: Long) {
-        val key = SPATIAL_GRID_BOUNDS_STATE.format(id)
-
-        file(key).takeIf(File::exists)?.delete()
-    }
-
-    override suspend fun deleteSimulationStatisticsState(id: Long) {
-        val key = SIMULATION_STATISTICS_STATE.format(id)
-
-        file(key).takeIf(File::exists)?.delete()
+    override suspend fun deleteSimulationStatisticsState() {
+        file(SIMULATION_STATISTICS_STATE).takeIf(File::exists)?.delete()
     }
 
     private fun file(key: String) = File(dir, key)

@@ -11,7 +11,10 @@ import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 internal class OffRenderProcessorImpl(
     private val offRenderGlContextScope: OffRenderGlContextScope,
     glObjectFactory: GlObjectFactory
@@ -26,7 +29,7 @@ internal class OffRenderProcessorImpl(
     private val gl3: Gl3 = glObjectFactory.getGl3()
     private val fenceFactory: () -> Fence = { glObjectFactory.createFence() }
 
-    private val isTaskActive = HashMap<UUID, Boolean>()
+    private val isTaskActive = HashMap<Uuid, Boolean>()
     private val queues = HashMap<Long, OffRenderProcessorTaskQueue>()
 
     override suspend fun pushTask(queueId: Long, task: OffRenderProcessorTask) = offRenderGlContextScope.execute {
@@ -45,15 +48,15 @@ internal class OffRenderProcessorImpl(
         }
     }
 
-    override suspend fun cancelTask(id: UUID): Unit = offRenderGlContextScope.execute {
+    override suspend fun cancelTask(id: Uuid): Unit = offRenderGlContextScope.execute {
         isTaskActive.remove(id)
     }
 
-    override suspend fun isTaskActive(id: UUID): Boolean = offRenderGlContextScope.execute {
+    override suspend fun isTaskActive(id: Uuid): Boolean = offRenderGlContextScope.execute {
         return@execute isTaskActive[id] ?: false
     }
 
-    override suspend fun shutdownQueue(
+    override suspend fun shutdownTaskQueue(
         queueId: Long,
         onComplete: () -> Unit
     ): Unit = offRenderGlContextScope.execute {
@@ -86,7 +89,6 @@ internal class OffRenderProcessorImpl(
         if (queues[id] != null) return
 
         queues[id] = OffRenderProcessorTaskQueue(
-            id = id,
             isTaskActive = isTaskActive,
             fullscreenQuad = fullscreenQuad,
             fbo = fbo,

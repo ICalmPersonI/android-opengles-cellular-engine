@@ -56,7 +56,7 @@ class ColorSchemeImpl(
         flatArray = Array(1 shl struct.fields.sumOf { it.bits }) { Color.TRANSPARENT }
     )
 
-    operator fun get(vararg indices: Int): Color = flatArray[indexOf(indices)]
+    override operator fun get(vararg indices: Int): Color = flatArray[indexOf(indices)]
 
     operator fun set(vararg indices: Int, value: Color) {
         flatArray[indexOf(indices)] = value

@@ -2,13 +2,9 @@ package com.calmperson.spatial_grid.api
 
 import com.calmperson.api.gl.gl_object.GlObject
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
-import com.calmperson.spatial_grid.api.tile.TileSize
+import com.calmperson.spatial_grid.api.tile.TileArray
 
 interface SpatialGrid {
-    val width: Int
-    val height: Int
-    val tileSize: TileSize
-
     fun bind()
     fun bind(index: Int)
     fun attach(fbo: FrameBufferObject, index: Int)

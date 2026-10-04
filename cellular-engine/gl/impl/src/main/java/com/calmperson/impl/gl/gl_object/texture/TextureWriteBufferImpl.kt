@@ -31,10 +31,12 @@ internal class TextureWriteBufferImpl(
 
     override fun map(uint8Buffer: Uint8Buffer) {
         assertType<Uint8BufferImpl>(uint8Buffer)
+        if (uint8Buffer.size != width * height) throw IllegalStateException()
         map(getHandle(), (uint8Buffer as Uint8BufferImpl).getHandle())
     }
 
     override fun map(byteArray: ByteArray) {
+        if (byteArray.size != width * height) throw IllegalStateException()
         mapByteArray(getHandle(), byteArray)
     }
 

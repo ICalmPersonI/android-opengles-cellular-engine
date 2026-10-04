@@ -13,7 +13,7 @@ class ExpressionValidator(
     private val diagnostics = mutableListOf<RuleDiagnostic.Validation>()
 
     fun validate(ctx: RuleDSLParser.ExprContext): List<RuleDiagnostic.Validation> {
-        this.diagnostics.clear()
+        diagnostics.clear()
         visit(ctx)
         return diagnostics.toList()
     }

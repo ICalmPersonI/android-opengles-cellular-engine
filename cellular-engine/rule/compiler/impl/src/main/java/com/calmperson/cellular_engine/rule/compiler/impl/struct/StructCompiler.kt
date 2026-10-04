@@ -16,7 +16,7 @@ internal class StructCompiler {
                     name = name,
                     bits = bits,
                     offset = offset,
-                    mask = ((1u shl bits) - 1u)
+                    mask = ((1 shl bits) - 1)
                 ).also {
                     offset += bits
                 }

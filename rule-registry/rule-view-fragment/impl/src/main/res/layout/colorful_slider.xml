@@ -28,7 +28,7 @@
         android:id="@+id/slider"
         style="@style/Widget.App.Slider"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/clickable_item_default_size"
+        android:layout_height="@dimen/min_clickable_item_size"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

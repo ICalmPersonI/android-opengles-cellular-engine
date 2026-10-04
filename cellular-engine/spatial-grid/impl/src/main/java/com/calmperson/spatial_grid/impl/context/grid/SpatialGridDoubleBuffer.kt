@@ -1,0 +1,21 @@
+package com.calmperson.spatial_grid.impl.context.grid
+
+import com.calmperson.api.gl.gl_object.GlObject
+
+internal class SpatialGridDoubleBuffer(
+    private var read: SpatialGridImpl,
+    private var write: SpatialGridImpl
+) {
+
+    fun getReadBuffer(): SpatialGridImpl = read
+
+    fun getWriteBuffer(): SpatialGridImpl = write
+
+    fun swap() {
+        val temp = read
+        read = write
+        write = temp
+    }
+
+    fun release(): Array<GlObject> = read.release() + write.release()
+}

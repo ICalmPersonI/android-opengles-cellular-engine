@@ -32,8 +32,20 @@ internal class OrthographicCameraImpl : NativeObject, OrthographicCamera {
         setToOrtho(getHandle(), viewportWidth, viewportHeight)
     }
 
+    override fun setBounds(minX: Float, minY: Float, maxX: Float, maxY: Float) {
+        setBounds(getHandle(), minX, minY, maxX, maxY)
+    }
+
     override fun setPosition(x: Float, y: Float) {
         setPosition(getHandle(), x, y)
+    }
+
+    override fun setMaxZoom(value: Float) {
+        return setMaxZoom(getHandle(), value)
+    }
+
+    override fun setZoom(value: Float) {
+        setZoom(getHandle(), value)
     }
 
     override fun zoom(scaleFactor: Float): Float {
@@ -88,7 +100,10 @@ internal class OrthographicCameraImpl : NativeObject, OrthographicCamera {
 
     private external fun screenToWorld(handle: Long, screenX: Float, screenY: Float): Long
     private external fun setToOrtho(handle: Long, viewportWidth: Float, viewportHeight: Float)
+    private external fun setBounds(handle: Long, minX: Float, minY: Float, maxX: Float, maxY: Float)
     private external fun setPosition(handle: Long, x: Float, y: Float)
+    private external fun setMaxZoom(handle: Long, value: Float)
+    private external fun setZoom(handle: Long, value: Float)
     private external fun zoom(handle: Long, scaleFactor: Float): Float
     private external fun move(handle: Long, deltaX: Float, deltaY: Float)
     private external fun getVisibleTiles(handle: Long, tileSize: Int, buffer: IntArray)

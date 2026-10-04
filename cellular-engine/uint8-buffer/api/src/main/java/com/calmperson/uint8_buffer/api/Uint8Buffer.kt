@@ -6,6 +6,8 @@ package com.calmperson.uint8_buffer.api
  */
 interface Uint8Buffer {
 
+    val size: Int
+
     /**
      * Returns a copy of the data as a ByteArray.
      */

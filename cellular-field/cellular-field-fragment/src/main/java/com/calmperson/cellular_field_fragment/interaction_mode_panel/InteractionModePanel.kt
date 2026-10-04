@@ -1,0 +1,104 @@
+package com.calmperson.cellular_field_fragment.interaction_mode_panel
+
+import android.content.Context
+import android.util.AttributeSet
+import android.view.LayoutInflater
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.marginBottom
+import androidx.core.view.marginTop
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.findViewTreeViewModelStoreOwner
+import androidx.lifecycle.flowWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import com.calmperson.cellular_field_fragment.bottom_sheet_panel.BottomSheetPanel
+import com.calmperson.cellular_field_fragment.databinding.InteractionModePanelBinding
+import com.calmperson.resources.R
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+
+class InteractionModePanel @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : BottomSheetPanel(context, attrs) {
+
+    sealed interface PlayStopToggleButtonState {
+        object Play : PlayStopToggleButtonState
+        object Stop : PlayStopToggleButtonState
+    }
+
+    private val binding = InteractionModePanelBinding.inflate(LayoutInflater.from(context), this)
+
+    val simpleStatisticsPane = binding.simpleStatisticsPane
+
+    init {
+        setupSimulationFrequencySlider()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+
+        val lifecycleOwner = findViewTreeLifecycleOwner() ?: throw IllegalStateException()
+        val viewModelStoreOwner = findViewTreeViewModelStoreOwner() ?: throw IllegalStateException()
+        val viewModel = ViewModelProvider(viewModelStoreOwner)[InteractionModePanelViewModel::class.java]
+
+        binding.simulationFrequencySlider.addOnChangeListener { _, value, _ ->
+            viewModel.setSimulationFrequency(value)
+        }
+
+        viewModel.simulationFrequency
+            .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .onEach { value ->
+                if (binding.simulationFrequencySlider.value != value) {
+                    binding.simulationFrequencySlider.value = value
+                }
+            }.launchIn(lifecycleOwner.lifecycleScope)
+
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        super.onLayout(changed, l, t, r, b)
+
+        val behavior = BottomSheetBehavior.from(this)
+        behavior.peekHeight = binding.peekPane.height + binding.peekPane.marginTop + binding.peekPane.marginBottom
+    }
+
+    fun setOnPlayStopToggleButtonClickListener(listener: OnClickListener) {
+        binding.playStopToggleButton.setOnClickListener(listener)
+    }
+
+    fun setOnStepForwardButtonClickListener(listener: OnClickListener) {
+        binding.stepForwardButton.setOnClickListener(listener)
+    }
+
+    fun setOnResetButtonClickListener(listener: OnClickListener) {
+        binding.resetButton.setOnClickListener(listener)
+    }
+
+    fun setOnSaveButtonClickListener(listener: OnClickListener) {
+        binding.saveButton.setOnClickListener(listener)
+    }
+
+    fun updatePlayStopToggleButtonState(state: PlayStopToggleButtonState) {
+        when (state) {
+            PlayStopToggleButtonState.Play -> {
+                binding.playStopToggleButton.contentDescription = resources.getString(R.string.play_simulation_button_content_description)
+                binding.playStopToggleButton.icon = ResourcesCompat.getDrawable(resources, R.drawable.play, null)
+            }
+
+            PlayStopToggleButtonState.Stop -> {
+                binding.playStopToggleButton.contentDescription = resources.getString(R.string.stop_simulation_button_content_description)
+                binding.playStopToggleButton.icon = ResourcesCompat.getDrawable(resources, R.drawable.pause, null)
+            }
+        }
+    }
+
+    private fun setupSimulationFrequencySlider() {
+        binding.simulationFrequencySlider.valueFrom = InteractionModePanelViewModel.SIMULATION_FREQ_SLIDER_VALUE_FROM
+        binding.simulationFrequencySlider.valueTo = InteractionModePanelViewModel.SIMULATION_FREQ_SLIDER_VALUE_TO
+        binding.simulationFrequencySlider.stepSize = InteractionModePanelViewModel.SIMULATION_FREQ_SLIDER_VALUE_STEP_SIZE
+        binding.simulationFrequencySlider.value = InteractionModePanelViewModel.SIMULATION_FREQ_SLIDER_VALUE_FROM
+    }
+
+}

@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
@@ -38,6 +40,8 @@ dependencies {
     implementation project(':typography')
 
     implementation project(':settings:settings-store:api')
+
+    implementation project(':cellular-engine:gl:session:api')
 
     implementation libs.androidx.core.ktx
     implementation libs.androidx.appcompat

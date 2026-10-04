@@ -3,7 +3,6 @@ package com.calmperson.simulation.impl.state
 import com.calmperson.simulation.api.state.SpatialGridState
 
 data class SpatialGridStateImpl(
-    override val id: Long,
     override val field: ByteArray
 ) : SpatialGridState {
 
@@ -13,16 +12,13 @@ data class SpatialGridStateImpl(
 
         other as SpatialGridStateImpl
 
-        if (id != other.id) return false
         if (!field.contentEquals(other.field)) return false
 
         return true
     }
 
     override fun hashCode(): Int {
-        var result = id.hashCode()
-        result = 31 * result + field.contentHashCode()
-        return result
+        return field.contentHashCode()
     }
 
 

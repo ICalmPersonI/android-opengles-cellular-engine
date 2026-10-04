@@ -8,8 +8,6 @@ import com.calmperson.api.gl.coroutine_scope.GlContextScope
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.gl_object.context.GlContextStatus
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
-import com.calmperson.layout.api.SpatialGridBounds
-import com.calmperson.layout.api.SpatialGridBoundsProvider
 import com.calmperson.renderer.api.CellularFieldRenderer
 import com.calmperson.renderer.lookup_color_texture.LookupColorTexture
 import com.calmperson.renderer.native_ops.api.TextBuilder
@@ -18,12 +16,11 @@ import com.calmperson.renderer.renderer.spatial_grid.SpatialGridRenderer
 import com.calmperson.renderer.renderer.spatial_grid_frame.SpatialGridFrameRenderer
 import com.calmperson.renderer.renderer.spatial_grid_input_buffer.SpatialGridInputBufferRenderer
 import com.calmperson.renderer.renderer.text.TextRenderer
-import com.calmperson.spatial_grid.api.SpatialGridInstance
-import com.calmperson.spatial_grid.api.SpatialGridInstanceProvider
-import com.calmperson.spatial_grid.api.tile.TileSize
-import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import com.calmperson.spatial_grid.api.SpatialGridContext
+import com.calmperson.spatial_grid.api.SpatialGridProvider
 import kotlinx.coroutines.flow.MutableSharedFlow
 import org.tinylog.kotlin.Logger
+import kotlin.math.max
 
 internal class CellularFieldRendererImpl(
     private val onRenderGlContext: OnRenderGlContext,
@@ -32,8 +29,7 @@ internal class CellularFieldRendererImpl(
     private val worldCamera: OrthographicCamera,
     private val debugCamera: OrthographicCamera,
 
-    private val spatialGridInstanceProvider: SpatialGridInstanceProvider,
-    private val spatialGridBoundsProvider: SpatialGridBoundsProvider,
+    private val spatialGridProvider: SpatialGridProvider,
 
     private val lookupColorTexture: LookupColorTexture,
     private val proceduralGridRenderer: ProceduralGridRenderer,
@@ -41,8 +37,6 @@ internal class CellularFieldRendererImpl(
     private val spatialGridFrameRenderer: SpatialGridFrameRenderer,
     private val spatialGridInputBufferRenderer: SpatialGridInputBufferRenderer,
     private val textRenderer: TextRenderer,
-
-    private val tileSize: TileSize,
 
     private val contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>
 ) : CellularFieldRenderer {
@@ -55,12 +49,8 @@ internal class CellularFieldRendererImpl(
 
     private var frameTimeMs: Long = 0
 
-    private var isSpatialGridFramesEnabled = true
-    private var isGridEnabled = true
+    private var isCameraGridEnabled = true
     private var isDebugInformationEnabled = true
-
-    private val boundsBuffer = ObjectArrayList<SpatialGridBounds>()
-    private val instancesBuffer = ObjectArrayList<SpatialGridInstance>()
     private val visibleTilesBoundsBuffer = intArrayOf(0, 0, 0, 0)
 
     override fun start() = onRenderGlContextScope.startMainLoop {
@@ -68,28 +58,30 @@ internal class CellularFieldRendererImpl(
 
         gl3.glClear()
 
-        boundsBuffer.clear()
-        instancesBuffer.clear()
+        val context = spatialGridProvider.get()
+        worldCamera.getVisibleTiles(context.size.tileSize, visibleTilesBoundsBuffer)
 
-        worldCamera.getVisibleTiles(tileSize.size, visibleTilesBoundsBuffer)
-        val (minX, maxX, minY, maxY) = visibleTilesBoundsBuffer
-        spatialGridBoundsProvider.get(minX, minY, maxX, maxY, boundsBuffer)
-
-        getSpatialGridInstances()
-
-        drawSpatialGrids()
-        drawSpatialGridInputBuffers(visibleTilesBoundsBuffer)
-        if (isSpatialGridFramesEnabled) {
-            drawSpatialGridFrames(Color.WHITE)
-        }
-        if (isGridEnabled) {
-            proceduralGridRenderer.draw(worldCamera, Color.WHITE, tileSize.size)
+        drawSpatialGrid(context)
+        drawSpatialGridInputBuffer(context)
+        drawSpatialGridFrame(context, Color.LIGHT_GRAY)
+        if (isCameraGridEnabled) {
+            proceduralGridRenderer.draw(worldCamera, Color.LIGHT_GRAY, context.size.tileSize)
         }
         if (isDebugInformationEnabled) {
             drawDebugInfo(Color.WHITE)
         }
 
-        swapBuffers()
+        swapBuffers(context)
+
+        val maxZoom = calculateMaxZoom(context)
+        worldCamera.setMaxZoom(maxZoom)
+
+        val bounds = context.bounds
+        val minX = (bounds.minTileX * context.size.tileSize).toFloat()
+        val minY = (bounds.minTileY * context.size.tileSize).toFloat()
+        val maxX = ((bounds.maxTileX + 1) * context.size.tileSize).toFloat()
+        val maxY = ((bounds.maxTileY + 1) * context.size.tileSize).toFloat()
+        worldCamera.setBounds(minX, minY, maxX, maxY)
 
         worldCamera.update()
         debugCamera.update()
@@ -120,9 +112,6 @@ internal class CellularFieldRendererImpl(
     override suspend fun release() {
         onRenderGlContextScope.stopMainLoop()
 
-        boundsBuffer.clear()
-        instancesBuffer.clear()
-
         worldCamera.destroy()
         debugCamera.destroy()
 
@@ -150,7 +139,7 @@ internal class CellularFieldRendererImpl(
         return@execute worldCamera.screenToWorld(screenX, screenY)
     }
 
-    override suspend fun move(deltaX: Float, deltaY: Float): Unit = onRenderGlContextScope.execute {
+    override suspend fun moveCamera(deltaX: Float, deltaY: Float): Unit = onRenderGlContextScope.execute {
         worldCamera.move(deltaX, deltaY)
     }
 
@@ -158,103 +147,62 @@ internal class CellularFieldRendererImpl(
         worldCamera.setPosition(x.toFloat(), y.toFloat())
     }
 
+    override suspend fun setZoom(value: Float) = onRenderGlContextScope.execute {
+        worldCamera.setZoom(value)
+    }
+
     override suspend fun zoom(scaleFactor: Float): Float = onRenderGlContextScope.execute {
         return@execute worldCamera.zoom(scaleFactor)
     }
 
-    override suspend fun enableSpatialGridFrames(enabled: Boolean): Unit = onRenderGlContextScope.execute {
-        isSpatialGridFramesEnabled = enabled
-    }
-
-    override suspend fun enableGrid(enabled: Boolean): Unit = onRenderGlContextScope.execute {
-        isGridEnabled = enabled
+    override suspend fun enableCameraGrid(enabled: Boolean): Unit = onRenderGlContextScope.execute {
+        isCameraGridEnabled = enabled
     }
 
     override suspend fun enableDebugInformation(enabled: Boolean): Unit = onRenderGlContextScope.execute {
         isDebugInformationEnabled = enabled
     }
 
-    override suspend fun isInViewport(spatialGridBoundsId: Long): Boolean = onRenderGlContextScope.execute {
-        val size = boundsBuffer.size
-
-        var i = 0
-        while (i < size) {
-            val bounds = boundsBuffer[i++]
-            if (bounds.id == spatialGridBoundsId) return@execute true
-        }
-
-        return@execute false
-    }
-
     override suspend fun getZoom(): Float = onRenderGlContextScope.execute {
         return@execute worldCamera.getZoom()
     }
 
-    private fun getSpatialGridInstances() {
-        val m = boundsBuffer.size
+    private fun drawSpatialGrid(context: SpatialGridContext) {
+        val colors = context.colors
+        lookupColorTexture.update(colors)
 
-        var readIndex = 0
-        var writeIndex = 0
-
-        while (readIndex < m) {
-            val bounds = boundsBuffer[readIndex++]
-            val instance = spatialGridInstanceProvider.get(bounds.id)
-
-            if (instance != null) {
-                instancesBuffer.add(instance)
-                boundsBuffer[writeIndex++] = bounds
-            }
-        }
-
-        boundsBuffer.size(writeIndex)
+        val front = context.spatialGridTripleBufferView.getFrontBuffer()
+        spatialGridRenderer.draw(
+            bounds = context.bounds,
+            spatialGrid = front,
+            orthographicCamera = worldCamera,
+            lookupColorTexture = lookupColorTexture,
+            tileSize = context.size.tileSize
+        )
     }
 
-    private fun drawSpatialGrids() {
-        val size = instancesBuffer.size
+    private fun drawSpatialGridInputBuffer(context: SpatialGridContext) {
+        val colors = context.colors
+        lookupColorTexture.update(colors)
 
-        var i = 0
-        while (i < size) {
-            val instance = instancesBuffer[i]
-            val bounds = boundsBuffer[i]
-
-            val colors = instance.colors
-            lookupColorTexture.update(colors)
-
-            val front = instance.spatialGridTripleBufferView.getFrontBuffer()
-            spatialGridRenderer.draw(bounds, front, worldCamera, lookupColorTexture, tileSize.size)
-
-            i++
-        }
-
+        val front = context.inputDoubleBufferView.getFrontBuffer()
+        spatialGridInputBufferRenderer.draw(
+            visibleTileBounds = visibleTilesBoundsBuffer,
+            bounds = context.bounds,
+            orthographicCamera = worldCamera,
+            inputBuffer = front,
+            lookupColorTexture = lookupColorTexture,
+            tileSize = context.size.tileSize
+        )
     }
 
-    private fun drawSpatialGridInputBuffers(visibleTileBounds: IntArray) {
-        val size = instancesBuffer.size
-
-        var i = 0
-        while (i < size) {
-            val instance = instancesBuffer[i]
-            val bounds = boundsBuffer[i]
-
-            val colors = instance.colors
-            lookupColorTexture.update(colors)
-
-            val front = instance.inputDoubleBufferView.getFrontBuffer()
-            spatialGridInputBufferRenderer.draw(visibleTileBounds, bounds, worldCamera, front, lookupColorTexture, tileSize)
-
-            i++
-        }
-
-    }
-
-    private fun drawSpatialGridFrames(lineColor: Color) {
-        val size = boundsBuffer.size
-
-        var i = 0
-        while (i < size) {
-            val bounds = boundsBuffer[i++]
-            spatialGridFrameRenderer.draw(bounds, worldCamera, lineColor, tileSize.size)
-        }
+    private fun drawSpatialGridFrame(context: SpatialGridContext, lineColor: Color) {
+        spatialGridFrameRenderer.draw(
+            bounds = context.bounds,
+            orthographicCamera = worldCamera,
+            lineColor = lineColor,
+            tileSize = context.size.tileSize
+        )
     }
 
     private val debugText = StringBuilder()
@@ -312,18 +260,21 @@ internal class CellularFieldRendererImpl(
         )
     }
 
-    private fun swapBuffers() {
-        val size = instancesBuffer.size
+    private fun swapBuffers(instance: SpatialGridContext) {
+        instance.spatialGridTripleBufferView.swap()
+        instance.inputDoubleBufferView.swap()
+    }
 
-        var i = 0
-        while (i < size) {
-            val instance = instancesBuffer[i]
-            instance.spatialGridTripleBufferView.swap()
-            instance.inputDoubleBufferView.swap()
+    private fun calculateMaxZoom(spatialGridContext: SpatialGridContext): Float {
+        val spatialGridSize = spatialGridContext.size.length
 
-            i++
-        }
+        val viewportWidth = worldCamera.getViewportWidth()
+        val viewportHeight = worldCamera.getViewportHeight()
 
+        val maxZoomX = spatialGridSize / viewportWidth
+        val maxZoomY = spatialGridSize / viewportHeight
+
+        return max(maxZoomX, maxZoomY) * 1.1f
     }
 
 }

@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.SharedFlow
 
 
 internal class SimulationStatisticsImpl(
-    override val id: Long,
     private var _genNumber: Int = 0,
     private var _averageGenDuration: Float = 0f,
     private var _lastGenDuration: Int = 0
@@ -16,11 +15,7 @@ internal class SimulationStatisticsImpl(
     private val _flow: MutableSharedFlow<SimulationStatisticsData> = MutableSharedFlow(replay = 1)
 
     init {
-        _flow.tryEmit(
-            SimulationStatisticsDataImpl(
-                0, 0, 0f, 0
-            )
-        )
+        reset()
     }
 
     override val genNumber: Int
@@ -66,6 +61,10 @@ internal class SimulationStatisticsImpl(
                 generationsPerSecond = generationsPerSecond
             )
         )
+    }
+
+    fun reset() {
+        set(0, 0f, 0)
     }
 
 }

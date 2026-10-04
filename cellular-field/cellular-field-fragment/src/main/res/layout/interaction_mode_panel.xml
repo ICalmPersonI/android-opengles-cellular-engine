@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <FrameLayout
+        android:id="@+id/peek_pane"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/spacing_content">
+
+        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+            android:id="@+id/drag_handle"
+            style="@style/Widget.Material3.BottomSheet.DragHandle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/title"
+            style="@style/Widget.App.TextView.Headline.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|bottom"
+            android:text="@string/controls" />
+
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <com.google.android.material.button.MaterialButtonGroup
+            android:id="@+id/action_button_group"
+            style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/min_clickable_item_size"
+            android:layout_marginBottom="@dimen/spacing_internal"
+            android:orientation="horizontal"
+            android:spacing="@dimen/spacing_2xs">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/reset_button"
+                style="@style/Widget.App.IconButton.Filled.Tonal"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.5"
+                android:contentDescription="@string/draw_mode_button_content_description"
+                app:icon="@drawable/reset" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/save_button"
+                style="@style/Widget.App.IconButton.Filled.Tonal"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.7"
+                android:contentDescription="@string/draw_mode_button_content_description"
+                app:icon="@drawable/save" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/step_forward_button"
+                style="@style/Widget.App.IconButton.Filled.Tonal"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.8"
+                android:contentDescription="@string/step_forward_simulation_button_content_description"
+                app:icon="@drawable/step_forward" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/play_stop_toggle_button"
+                style="@style/Widget.App.IconButton.Filled.Tonal"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:contentDescription="@string/play_simulation_button_content_description"
+                app:icon="@drawable/play" />
+
+        </com.google.android.material.button.MaterialButtonGroup>
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/simulation_frequency_slider"
+            style="@style/Widget.App.Slider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <com.google.android.material.divider.MaterialDivider
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/stroke_width_s"
+            android:layout_marginTop="@dimen/spacing_content"
+            android:layout_marginBottom="@dimen/spacing_content" />
+
+        <com.calmperson.cellular_field_fragment.interaction_mode_panel.simple_statistics_pane.SimpleStatisticsPane
+            android:id="@+id/simple_statistics_pane"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+    </LinearLayout>
+
+
+</merge>

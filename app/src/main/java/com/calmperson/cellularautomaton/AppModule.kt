@@ -10,13 +10,12 @@ import com.calmperson.gl.session.api.GlSession
 import com.calmperson.rule_registry.rule_manager.api.RuleDao
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
-import com.calmperson.simulation.api.SimulationFactory
-import com.calmperson.simulation.api.data.SimulationDao
-import com.calmperson.simulation.api.data.SimulationRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.android.scopes.ActivityScoped
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -38,16 +37,12 @@ class AppModule {
     @Singleton
     @Provides
     fun provideAppDataBaseInitializer(
-        simulationFactory: SimulationFactory,
         ruleRepository: RuleRepository,
-        simulationRepository: SimulationRepository,
         ruleFactory: RuleFactory,
         ruleCompiler: RuleCompiler
     ): AppDatabaseInitializer {
         return AppDatabaseInitializer(
-            simulationFactory = simulationFactory,
             ruleRepository = ruleRepository,
-            simulationRepository = simulationRepository,
             ruleFactory = ruleFactory,
             ruleCompiler = ruleCompiler,
         )
@@ -55,22 +50,7 @@ class AppModule {
 
     @Singleton
     @Provides
-    fun provideSimulationDao(appDb: AppDatabase): SimulationDao = appDb.simulationDao()
-
-    @Singleton
-    @Provides
     fun provideRuleDao(appDb: AppDatabase): RuleDao = appDb.ruleDao()
-
-    @Singleton
-    @Provides
-    fun provideGlSession(
-        glSessionCreator: GlSessionCreator,
-        cellularFieldGlSessionModule: CellularFieldGlSessionModule
-    ): GlSession {
-        return glSessionCreator.create(
-            modules = listOf(cellularFieldGlSessionModule)
-        )
-    }
 
     @Singleton
     @Provides

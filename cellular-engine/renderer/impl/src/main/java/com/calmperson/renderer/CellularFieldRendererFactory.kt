@@ -7,7 +7,6 @@ import com.calmperson.api.gl.gl_object.context.GlContextStatus
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.api.gl.gl_object.texture.Texture
-import com.calmperson.layout.api.SpatialGridBoundsProvider
 import com.calmperson.renderer.api.CellularFieldRenderer
 import com.calmperson.renderer.lookup_color_texture.LookupColorTextureImpl
 import com.calmperson.renderer.native_ops.api.TextBuilder
@@ -16,8 +15,7 @@ import com.calmperson.renderer.renderer.spatial_grid.SpatialGridRendererImpl
 import com.calmperson.renderer.renderer.spatial_grid_frame.SpatialGridFrameRendererImpl
 import com.calmperson.renderer.renderer.spatial_grid_input_buffer.SpatialGridInputBufferRendererImpl
 import com.calmperson.renderer.renderer.text.TextRendererImpl
-import com.calmperson.spatial_grid.api.SpatialGridInstanceProvider
-import com.calmperson.spatial_grid.api.tile.TileSize
+import com.calmperson.spatial_grid.api.SpatialGridProvider
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 object CellularFieldRendererFactory {
@@ -35,9 +33,7 @@ object CellularFieldRendererFactory {
 
         textBuilder: TextBuilder,
 
-        spatialGridInstanceProvider: SpatialGridInstanceProvider,
-        spatialGridBoundsProvider: SpatialGridBoundsProvider,
-        tileSize: TileSize,
+        spatialGridInstanceProvider: SpatialGridProvider,
 
         contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>
     ): CellularFieldRenderer = CellularFieldRendererImpl(
@@ -47,8 +43,7 @@ object CellularFieldRendererFactory {
         worldCamera = worldCamera,
         debugCamera = debugCamera,
 
-        spatialGridInstanceProvider = spatialGridInstanceProvider,
-        spatialGridBoundsProvider = spatialGridBoundsProvider,
+        spatialGridProvider = spatialGridInstanceProvider,
 
         lookupColorTexture = LookupColorTextureImpl(
             texture = glObjectFactory.createTexture(
@@ -81,12 +76,15 @@ object CellularFieldRendererFactory {
             unitQuad = glObjectFactory.createUnitQuad(),
             shaderProgram = glObjectFactory.loadShaderProgram(
                 vertexPath = "/shaders/spatial_grid_region_vertex.glsl",
-                fragmentPath = "/shaders/spatial_grid_region_fragment.glsl"
+                fragmentPath = "/shaders/spatial_grid_input_buffer_tile_fragment.glsl"
             ),
-            texture = glObjectFactory.createTexture(
-                tileSize.size, tileSize.size,
-                Texture.InternalFormat.GL_R8UI, Texture.Format.GL_RED_INTEGER
-            )
+            textureFactory = { width, height ->
+                glObjectFactory.createTexture(
+                    width, height,
+                    Texture.InternalFormat.GL_R8UI, Texture.Format.GL_RED_INTEGER
+                )
+            },
+            deferredDeletionQueue = onRenderGlContextScope.deferredDeletionQueue
         ),
         textRenderer = TextRendererImpl(
             unitQuad = glObjectFactory.createUnitQuad(),
@@ -102,7 +100,6 @@ object CellularFieldRendererFactory {
                 format = Texture.Format.GL_RED_INTEGER
             )
         ),
-        tileSize = tileSize,
         contextStatusSharedFlow = contextStatusSharedFlow
     )
 

@@ -1,65 +1,48 @@
 package com.calmperson.settings.settings_store
 
-import android.content.Context
-import androidx.datastore.preferences.core.Preferences
 import com.calmperson.settings.settings_store.api.SettingsStoreRepository
+import com.tencent.mmkv.kmp.MMKV.Companion.defaultMMKV
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
-internal class SettingsStoreRepositoryImpl(
-    private val context: Context
-) : SettingsStoreRepository {
 
-    override fun isDebugInfoEnabled(): Flow<Boolean> = getBoolean(IS_DEBUG_INFO_ENABLED)
+internal class SettingsStoreRepositoryImpl : SettingsStoreRepository {
 
-    override fun isGridEnabled(): Flow<Boolean> = getBoolean(IS_GRID_ENABLED)
+    private var kv = defaultMMKV()
 
-    override fun isSimulationFramesEnabled(): Flow<Boolean> = getBoolean(IS_SIMULATION_FRAMES_ENABLED)
+    private val isDebugInfoEnabled = MutableStateFlow(kv.decodeBool(IS_DEBUG_INFO_ENABLED, false))
+    private val isGridEnabled = MutableStateFlow(kv.decodeBool(IS_GRID_ENABLED, false))
+    private val spatialGridSize = MutableStateFlow(kv.decodeInt(SPATIAL_GRID_SIZE, 1024))
 
-    override fun getSimulationProcessorFrequencyScaleFactor(): Flow<Float> = getFloat(SIMULATION_PROCESSOR_FREQUENCY_SCALE_FACTOR)
 
-    override suspend fun setDebugInfo(isEnabled: Boolean) {
-        putBoolean(IS_DEBUG_INFO_ENABLED, isEnabled)
+    override fun isDebugInfoEnabledAsFlow(): Flow<Boolean> = isDebugInfoEnabled.asStateFlow()
+
+    override fun isGridEnabledAsFlow(): Flow<Boolean> = isGridEnabled.asStateFlow()
+
+    override fun getSpatialGridSizeAsFlow(): Flow<Int> = spatialGridSize.asStateFlow()
+
+
+    override fun isDebugInfoEnabled(): Boolean = isDebugInfoEnabled.value
+
+    override fun isGridEnabled(): Boolean = isGridEnabled.value
+
+    override fun getSpatialGridSize(): Int = spatialGridSize.value
+
+
+    override fun setDebugInfo(isEnabled: Boolean) {
+        kv.encodeBool(IS_DEBUG_INFO_ENABLED, isEnabled)
+        isDebugInfoEnabled.value = isEnabled
     }
 
-    override suspend fun setGrid(isEnabled: Boolean) {
-        putBoolean(IS_GRID_ENABLED, isEnabled)
+    override fun setGrid(isEnabled: Boolean) {
+        kv.encodeBool(IS_GRID_ENABLED, isEnabled)
+        isGridEnabled.value = isEnabled
     }
 
-    override suspend fun setSimulationFrames(isEnabled: Boolean) {
-        putBoolean(IS_SIMULATION_FRAMES_ENABLED, isEnabled)
-    }
-
-    override suspend fun setSimulationProcessorFrequencyScaleFactor(scale: Float) {
-        putFloat(SIMULATION_PROCESSOR_FREQUENCY_SCALE_FACTOR, scale)
-    }
-
-    private fun getBoolean(key: Preferences.Key<Boolean>): Flow<Boolean> {
-        return context.settingsDataStore.data.map { preferences ->
-            preferences[key] ?: true
-        }
-    }
-
-    private suspend fun putBoolean(key: Preferences.Key<Boolean>, value: Boolean) {
-        context.settingsDataStore.updateData {
-            it.toMutablePreferences().also { preferences ->
-                preferences[key] = value
-            }
-        }
-    }
-
-    private fun getFloat(key: Preferences.Key<Float>): Flow<Float> {
-        return context.settingsDataStore.data.map { preferences ->
-            preferences[key] ?: 0f
-        }
-    }
-
-    private suspend fun putFloat(key: Preferences.Key<Float>, value: Float) {
-        context.settingsDataStore.updateData {
-            it.toMutablePreferences().also { preferences ->
-                preferences[key] = value
-            }
-        }
+    override fun setSpatialGridSize(size: Int) {
+        kv.encodeInt(SPATIAL_GRID_SIZE, size)
+        spatialGridSize.value = size
     }
 
 }

@@ -1,6 +1,7 @@
 package com.calmperson.api.gl.off_render_processor.task
 
-import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /**
  * This class behaves similarly to [OffRenderProcessorTask].
@@ -9,4 +10,5 @@ import java.util.UUID
  *
  * @see [OffRenderProcessorTask]
  */
-abstract class OffRenderProcessorRepeatableTask(id: UUID) : OffRenderProcessorTask(id)
+@OptIn(ExperimentalUuidApi::class)
+abstract class OffRenderProcessorRepeatableTask(id: Uuid) : OffRenderProcessorTask(id)
