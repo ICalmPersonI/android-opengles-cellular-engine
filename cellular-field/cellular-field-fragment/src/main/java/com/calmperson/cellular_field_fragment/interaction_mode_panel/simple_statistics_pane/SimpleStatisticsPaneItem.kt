@@ -12,8 +12,8 @@ class SimpleStatisticsPaneItem @JvmOverloads constructor(
 
     private val binding = SimpleStatustucsPanelItemBinding.inflate(LayoutInflater.from(context), this)
 
-    fun setTitle(title: String) {
-        binding.title.text = title
+    fun setLabel(label: String) {
+        binding.label.text = label
     }
 
     fun setValue(value: String) {

@@ -2,13 +2,10 @@ package com.calmperson.cellular_field_fragment.draw_mode_panel
 
 import androidx.lifecycle.ViewModel
 import com.calmperson.cellular_engine.rule.api.Rule
-import com.calmperson.cellular_engine.rule.api.RuleStructPacker.packStruct
 import com.calmperson.cellular_field_fragment.draw_mode_panel.cell_state_struct.CellStateStructItemState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlin.collections.map
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -49,11 +46,6 @@ class DrawModePanelViewModel : ViewModel() {
         _cellStateStruct.value = _cellStateStruct.value.toMutableList().also { list ->
             list[position] = list[position].copy(value = value)
         }
-    }
-
-    fun packStructState(rule: Rule.Commited): UByte {
-        val values = cellStateStruct.value.map(CellStateStructItemState::value)
-        return rule.packStruct(values)
     }
 
 }

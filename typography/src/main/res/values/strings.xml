@@ -331,5 +331,8 @@
     <string name="drawing">Drawing</string>
     <string name="struct">Struct</string>
 
+    <string name="enabled">Enabled</string>
+    <string name="disabled">Disabled</string>
+
 
 </resources>

@@ -1,62 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:layout_height="wrap_content"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/settings_fragment_root"
     android:layout_width="match_parent"
-    android:orientation="vertical"
-    android:padding="@dimen/spacing_surface"
-    xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <com.google.android.material.materialswitch.MaterialSwitch
-        android:id="@+id/show_grid_switch"
-        style="@style/Widget.App.TextView.Title.Medium"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/min_clickable_item_size"
-        android:text="@string/show_grid" />
-
-    <com.google.android.material.materialswitch.MaterialSwitch
-        android:id="@+id/show_debug_info_switch"
-        style="@style/Widget.App.TextView.Title.Medium"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/min_clickable_item_size"
-        android:text="@string/show_debug_info" />
-
-    <com.google.android.material.divider.MaterialDivider
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/stroke_width_s"
-        android:layout_marginTop="@dimen/spacing_content"
-        android:layout_marginBottom="@dimen/spacing_content" />
+    android:layout_height="wrap_content"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_surface">
 
-        <TextView
-            style="@style/Widget.App.TextView.Title.Medium"
-            android:layout_width="0dp"
+        <com.calmperson.settings_fragment.SettingsItem
+            android:id="@+id/grid_visibility_selector"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="@dimen/spacing_internal"
-            android:layout_gravity="center"
-            android:text="@string/spatial_grid_size" />
+            android:layout_marginBottom="@dimen/spacing_2xs"
+            android:minHeight="@dimen/min_clickable_item_size"
+            app:item_count="3"
+            app:label="@string/show_grid"
+            app:options_count="2"
+            app:position="0" />
 
-        <com.google.android.material.textfield.TextInputLayout
+        <com.calmperson.settings_fragment.SettingsItem
+            android:id="@+id/debug_info_visibility_selector"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_2xs"
+            android:minHeight="@dimen/min_clickable_item_size"
+            app:item_count="3"
+            app:label="@string/show_debug_info"
+            app:options_count="2"
+            app:position="1" />
+
+        <com.calmperson.settings_fragment.SettingsItem
             android:id="@+id/spatial_grid_size_selector"
-            style="@style/Widget.App.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:hint="@string/size">
-
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:id="@+id/spatial_grid_size_selector_auto_complete_text_view"
-                style="@style/Widget.App.AutoCompleteTextView.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="none" />
-
-        </com.google.android.material.textfield.TextInputLayout>
-
+            android:minHeight="@dimen/min_clickable_item_size"
+            app:item_count="3"
+            app:label="@string/spatial_grid_size"
+            app:options_count="11"
+            app:position="2" />
 
     </LinearLayout>
 
-</LinearLayout>
+</ScrollView>

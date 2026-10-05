@@ -15,16 +15,16 @@ class SimpleStatisticsPane @JvmOverloads constructor(
     private val binding = InteractionModePanelSimpleStatisticsPaneBinding.inflate(LayoutInflater.from(context), this)
 
     fun updateSimpleStatistics(statistics: SimulationStatisticsData) {
-        binding.generationNumber.setTitle(context.resources.getString(R.string.generation_number))
+        binding.generationNumber.setLabel(context.resources.getString(R.string.generation_number))
         binding.generationNumber.setValue(context.resources.getString(R.string.generation_number_value, statistics.genNumber))
 
-        binding.lastGenerationDuration.setTitle(context.resources.getString(R.string.last_generation_duration))
+        binding.lastGenerationDuration.setLabel(context.resources.getString(R.string.last_generation_duration))
         binding.lastGenerationDuration.setValue(context.resources.getString(R.string.last_generation_duration_value, statistics.lastGenDuration))
 
-        binding.avgGenDuration.setTitle(context.resources.getString(R.string.average_generation_duration))
+        binding.avgGenDuration.setLabel(context.resources.getString(R.string.average_generation_duration))
         binding.avgGenDuration.setValue(context.resources.getString(R.string.average_generation_duration_value, statistics.averageGenDuration.toInt()))
 
-        binding.generationsPerSecond.setTitle(context.resources.getString(R.string.generations_per_second))
+        binding.generationsPerSecond.setLabel(context.resources.getString(R.string.generations_per_second))
         binding.generationsPerSecond.setValue(context.resources.getString(R.string.generations_per_second_value, statistics.generationsPerSecond))
     }
 }

@@ -17,9 +17,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.calmperson.cellular_engine.rule.api.RuleStructPacker.packStruct
 import com.calmperson.cellular_field_fragment.CellularFieldFragmentViewModel.Mode
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
 import com.calmperson.cellular_field_fragment.draw_mode_panel.DrawModePanelViewModel
+import com.calmperson.cellular_field_fragment.draw_mode_panel.cell_state_struct.CellStateStructItemState
 import com.calmperson.cellular_field_fragment.interaction_mode_panel.InteractionModePanel
 import com.calmperson.cellular_field_fragment.interaction_mode_panel.InteractionModePanelViewModel
 import com.calmperson.cellular_field_fragment.rule_list.RuleListRecyclerViewAdapter
@@ -363,12 +365,13 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
         suspend fun putCells(screenX: Float, screenY: Float) {
             val rule = viewModel.selectedRule.value ?: throw IllegalStateException()
+            val structValues = drawModePanelViewModel.cellStateStruct.value.map(CellStateStructItemState::value)
             val (x, y) = renderer.screenToWorld(screenX, screenY)
             val radius = drawModePanelViewModel.cellBrushSizeSliderValue.value
             controller.putCells(
                 x = x.toInt(),
                 y = y.toInt(),
-                cellState = drawModePanelViewModel.packStructState(rule),
+                cellState = rule.packStruct(structValues),
                 radius = radius.toInt()
             )
 

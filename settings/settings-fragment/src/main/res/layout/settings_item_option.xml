@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    tools:parentTag="com.google.android.material.listitem.ListItemLayout">
+
+    <com.google.android.material.listitem.ListItemCardView
+        android:id="@+id/card_view"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/min_clickable_item_size"
+        android:checkable="true"
+        app:cardBackgroundColor="@color/settings_item_option_background_color_state_list">
+
+        <TextView
+            android:id="@+id/label"
+            style="@style/Widget.App.TextView.Label.Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center|start" />
+
+    </com.google.android.material.listitem.ListItemCardView>
+
+</merge>

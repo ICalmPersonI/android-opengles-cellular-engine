@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="SettingsItem">
+        <attr name="options_count" format="integer" />
+        <attr name="label" format="string" />
+        <attr name="position" format="integer" />
+        <attr name="item_count" format="integer" />
+    </declare-styleable>
+</resources>

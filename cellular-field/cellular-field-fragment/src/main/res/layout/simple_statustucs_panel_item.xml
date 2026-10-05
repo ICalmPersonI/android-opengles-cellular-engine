@@ -9,7 +9,7 @@
         android:orientation="vertical">
 
         <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/title"
+            android:id="@+id/label"
             style="@style/Widget.App.TextView.Label.Medium"
             android:layout_marginBottom="@dimen/spacing_internal"
             android:layout_width="wrap_content"

@@ -2,8 +2,11 @@ package com.calmperson.settings_fragment
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmperson.resources.Text
 import com.calmperson.settings.settings_store.api.SettingsStoreRepository
+import com.calmperson.settings_fragment.selector_item.DebugInfoVisibilitySelectorItem
+import com.calmperson.settings_fragment.selector_item.GridVisibilitySelectorItem
+import com.calmperson.settings_fragment.selector_item.SpatialGridSizeSelectorItem
+import com.calmperson.spatial_grid.api.SpatialGridManager.Companion.AVAILABLE_SPATIAL_GRID_SIZES
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,43 +24,98 @@ class SettingsFragmentViewModel @Inject constructor(
     private val settingStoreRepository: SettingsStoreRepository
 ) : ViewModel() {
 
-    companion object {
-        val AVAILABLE_SPATIAL_GRID_SIZES = intArrayOf(
-            16, 32, 64, 128, 256, 512, 1024, 2046, 4096, 8192, 16384
-        ).map { SpatialGridSizeSelectorItem(value = it, text = Text.String(it.toString())) }
-    }
+    private val _isGridVisibilitySelectorExpanded: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val isGridVisibilitySelectorExpanded: StateFlow<Boolean>
+        get() = _isGridVisibilitySelectorExpanded.asStateFlow()
 
-    val isDebugInfoEnabled: StateFlow<Boolean> = settingStoreRepository.isDebugInfoEnabledAsFlow().stateIn(
+    private val _isDebugInfoVisibilitySelectorExpanded: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val isDebugInfoVisibilitySelectorExpanded: StateFlow<Boolean>
+        get() = _isDebugInfoVisibilitySelectorExpanded.asStateFlow()
+
+    private val _isSpatialGridSizeSelectorExpanded: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val isSpatialGridSizeSelectorExpanded: StateFlow<Boolean>
+        get() = _isSpatialGridSizeSelectorExpanded.asStateFlow()
+
+    val gridVisibilitySelectorItems: StateFlow<List<GridVisibilitySelectorItem>> = settingStoreRepository.isGridEnabledAsFlow().map { value ->
+        listOf(
+            GridVisibilitySelectorItem.Enabled(isChecked = value),
+            GridVisibilitySelectorItem.Disabled(isChecked = !value)
+        )
+    }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000L),
-        initialValue = false
+        initialValue = emptyList()
     )
 
-    val isGridEnabled: StateFlow<Boolean> = settingStoreRepository.isGridEnabledAsFlow().stateIn(
+    val debugInfoVisibilitySelectorItems: StateFlow<List<DebugInfoVisibilitySelectorItem>> = settingStoreRepository.isDebugInfoEnabledAsFlow().map { value ->
+        listOf(
+            DebugInfoVisibilitySelectorItem.Enabled(isChecked = value),
+            DebugInfoVisibilitySelectorItem.Disabled(isChecked = !value)
+        )
+    }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000L),
-        initialValue = false
+        initialValue = emptyList()
     )
 
-    val spatialGridSize: StateFlow<SpatialGridSizeSelectorItem> = settingStoreRepository.getSpatialGridSizeAsFlow()
+    val spatialGridSizeSelectorItems: StateFlow<List<SpatialGridSizeSelectorItem>> = settingStoreRepository.getSpatialGridSizeAsFlow()
         .filterNotNull()
-        .map { SpatialGridSizeSelectorItem(value = it, text = Text.String(it.toString())) }
+        .map { value ->
+            AVAILABLE_SPATIAL_GRID_SIZES.map { size ->
+                SpatialGridSizeSelectorItem(
+                    isChecked = value == size,
+                    size = size
+                )
+            }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000L),
+            initialValue = emptyList()
+        )
+
+    val isGridEnabled: StateFlow<Boolean> = settingStoreRepository.isGridEnabledAsFlow()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000L),
-            initialValue = AVAILABLE_SPATIAL_GRID_SIZES.first()
+            initialValue = false
         )
 
-    fun setDebugInfo(isEnabled: Boolean) = viewModelScope.launch(Dispatchers.IO) {
-        settingStoreRepository.setDebugInfo(isEnabled)
-    }
+    val isDebugInfoEnabled: StateFlow<Boolean> = settingStoreRepository.isDebugInfoEnabledAsFlow()
+        .stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000L),
+        initialValue = false
+    )
+
+    val spatialGridSize: StateFlow<Int?> = settingStoreRepository.getSpatialGridSizeAsFlow()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000L),
+            initialValue = null
+        )
 
     fun setGrid(isEnabled: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         settingStoreRepository.setGrid(isEnabled)
     }
 
-    fun setSpatialGridSizeSelectorItem(item: SpatialGridSizeSelectorItem) = viewModelScope.launch(Dispatchers.IO) {
-        settingStoreRepository.setSpatialGridSize(item.value)
+    fun setDebugInfo(isEnabled: Boolean) = viewModelScope.launch(Dispatchers.IO) {
+        settingStoreRepository.setDebugInfo(isEnabled)
+    }
+
+    fun setSpatialGridSize(size: Int) = viewModelScope.launch(Dispatchers.IO) {
+        settingStoreRepository.setSpatialGridSize(size)
+    }
+
+    fun isGridVisibilitySelectorExpanded(isExpanded: Boolean) {
+        _isGridVisibilitySelectorExpanded.value = isExpanded
+    }
+
+    fun isDebugInfoVisibilitySelectorExpanded(isExpanded: Boolean)  {
+        _isDebugInfoVisibilitySelectorExpanded.value = isExpanded
+    }
+
+    fun isSpatialGridSizeSelectorExpanded(isExpanded: Boolean)  {
+        _isSpatialGridSizeSelectorExpanded.value = isExpanded
     }
 
 }

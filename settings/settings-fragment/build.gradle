@@ -41,6 +41,7 @@ dependencies {
 
     implementation project(':settings:settings-store:api')
 
+    implementation project(':cellular-engine:spatial-grid:api')
     implementation project(':cellular-engine:gl:session:api')
 
     implementation libs.androidx.core.ktx

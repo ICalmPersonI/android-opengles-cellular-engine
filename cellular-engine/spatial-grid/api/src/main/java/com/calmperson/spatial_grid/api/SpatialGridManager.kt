@@ -1,13 +1,19 @@
 package com.calmperson.spatial_grid.api
 
 import com.calmperson.api.gl.color.Color
-import com.calmperson.spatial_grid.api.tile.TileArray
 import kotlinx.coroutines.CompletableDeferred
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 interface SpatialGridManager : SpatialGridProvider {
+
+    companion object {
+        val AVAILABLE_SPATIAL_GRID_SIZES = intArrayOf(
+            16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384
+        )
+    }
+
     suspend fun setColorScheme(colors: List<Color>)
     suspend fun submitTask(
         fragmentShader: String,
