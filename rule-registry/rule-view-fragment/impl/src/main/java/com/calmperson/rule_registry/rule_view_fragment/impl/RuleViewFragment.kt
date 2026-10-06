@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import com.calmperson.resources.R
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
-import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.color_scheme_view.ColorSchemeViewDialog
 import com.calmperson.rule_registry.rule_view_fragment.impl.dialog.edit_name.EditRuleNameDialogFragment
 import com.calmperson.rule_registry.rule_view_fragment.impl.panel.color_picker.ColorPickerDialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -126,18 +125,6 @@ class RuleViewFragment : Fragment() {
                 }
                 binding.ruleEditorPanel.update(source, selectionStart, selectionEnd, tokens, diagnostic)
 
-                val button = binding.topAppBar.menu.findItem(com.calmperson.rule_registry.rule_view_fragment.impl.R.id.open_color_scheme_view_button)
-                when (result) {
-                    is RuleCompilationResult.Failure -> {
-                        button.isEnabled = false
-                        button.icon?.alpha = 120
-                    }
-                    is RuleCompilationResult.Success -> {
-                        button.isEnabled = true
-                        button.icon?.alpha = 255
-                    }
-                }
-
                 when (result) {
                     is RuleCompilationResult.Failure -> binding.ruleEditorPanel.showErrorLog()
                     is RuleCompilationResult.Success -> binding.ruleEditorPanel.hideErrorLog()
@@ -174,10 +161,6 @@ class RuleViewFragment : Fragment() {
                 }
                 com.calmperson.rule_registry.rule_view_fragment.impl.R.id.edit_name -> {
                     openEditRuleNameDialog()
-                    true
-                }
-                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.open_color_scheme_view_button -> {
-                    openCellStateColorTableDialog()
                     true
                 }
                 com.calmperson.rule_registry.rule_view_fragment.impl.R.id.open_documentation -> {
@@ -259,11 +242,6 @@ class RuleViewFragment : Fragment() {
                 requireActivity().onBackPressedDispatcher.onBackPressed()
             }
             .show()
-    }
-
-    private fun openCellStateColorTableDialog() {
-        val dialog = ColorSchemeViewDialog()
-        dialog.show(childFragmentManager, ColorSchemeViewDialog.TAG)
     }
 
     private fun openEditRuleNameDialog() {

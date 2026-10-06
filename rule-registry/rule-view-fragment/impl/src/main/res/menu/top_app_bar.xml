@@ -23,13 +23,6 @@
         app:showAsAction="ifRoom" />
 
     <item
-        android:id="@+id/open_color_scheme_view_button"
-        android:title="@string/open_color_scheme_view"
-        android:icon="@drawable/colors_palette"
-        android:contentDescription="@string/content_description_open_color_scheme_view"
-        app:showAsAction="ifRoom" />
-
-    <item
         android:id="@+id/open_documentation"
         android:title="@string/documentation"
         android:icon="@drawable/info"

@@ -6,6 +6,6 @@ class SpatialGridSizeSelectorItem(
     isChecked: Boolean,
     val size: Int
 ) : SettingsItemOptionItem(
-    Text.String(size.toString()),
+    Text.String("${size}x${size}"),
     isChecked
 )

@@ -22,7 +22,9 @@ import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.cellular_engine.rule.api.color_scheme.ColorSchemeFactory
 import com.calmperson.cellular_engine.rule.api.serializer.RuleSerializer
 import com.calmperson.cellular_engine.rule.compiler.api.RuleCompiler
+import com.calmperson.cellular_engine.rule.compiler.api.RuleTokenSuggester
 import com.calmperson.cellular_engine.rule.compiler.impl.RuleCompilerImpl
+import com.calmperson.cellular_engine.rule.compiler.impl.suggester.RuleTokenSuggesterImpl
 import com.calmperson.cellular_engine.rule.impl.RuleFactoryImpl
 import com.calmperson.cellular_engine.rule.impl.color_scheme.ColorSchemeFactoryImpl
 import com.calmperson.cellular_engine.rule.impl.serializer.RuleSerializerFactory
@@ -43,6 +45,10 @@ class CellularFieldEngineModule {
     @Provides
     @Singleton
     fun provideRuleCompiler(): RuleCompiler = RuleCompilerImpl()
+
+    @Provides
+    @Singleton
+    fun provideRuleTokenSuggester(): RuleTokenSuggester = RuleTokenSuggesterImpl()
 
     @Provides
     @Singleton

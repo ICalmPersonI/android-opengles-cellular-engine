@@ -8,6 +8,7 @@ import com.calmperson.cellular_engine.rule.api.color_scheme.ColorSchemeFactory
 import com.calmperson.cellular_engine.rule.compiler.api.RuleCompilationResult
 import com.calmperson.cellular_engine.rule.compiler.api.RuleCompiler
 import com.calmperson.cellular_engine.rule.compiler.api.RuleSuggestion
+import com.calmperson.cellular_engine.rule.compiler.api.RuleTokenSuggester
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +26,7 @@ class RuleViewFragmentViewModel @Inject constructor(
     private val ruleManager: RuleRepository,
     private val ruleFactory: RuleFactory,
     private val ruleCompiler: RuleCompiler,
+    private val ruleTokenSuggester: RuleTokenSuggester,
     private val colorSchemeFactory: ColorSchemeFactory
 ) : ViewModel() {
 
@@ -96,7 +98,7 @@ class RuleViewFragmentViewModel @Inject constructor(
     }
 
     fun suggestTokensAt(source: CharSequence?, caretOffset: Int): RuleSuggestion? {
-        return source?.let { src -> ruleCompiler.suggestTokensAt(src, caretOffset) }
+        return source?.let { src -> ruleTokenSuggester.suggestTokensAt(src, caretOffset) }
     }
 
     fun applyChanges() {

@@ -135,7 +135,7 @@ class SettingsFragment : Fragment() {
         viewmodel.spatialGridSize
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { size ->
-                binding.spatialGridSizeSelector.setValue(size.toString())
+                binding.spatialGridSizeSelector.setValue("${size}x${size}")
             }.launchIn(viewLifecycleOwner.lifecycleScope)
 
 

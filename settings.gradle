@@ -29,7 +29,6 @@ rootProject.name = "CellularAutomaton"
 
 include ':app'
 include ':typography'
-include ':color-scheme-view'
 
 
 include ':cellular-field:cellular-field-fragment'

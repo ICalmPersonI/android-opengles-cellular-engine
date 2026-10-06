@@ -23,7 +23,7 @@ sealed interface RuleDiagnostic {
         }
     }
 
-    sealed class Validation : RuleDiagnostic {
+    sealed class Analization : RuleDiagnostic {
         final override fun toString(): String {
             return "$line:$column: validation error: $message"
         }
@@ -35,7 +35,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val word: String,
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Word '$word' cannot be used as an identifier."
     }
@@ -46,7 +46,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val identifier: String,
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Identifier '$identifier' cannot be used."
     }
@@ -56,7 +56,7 @@ sealed interface RuleDiagnostic {
         override val column: Int,
         override val start: Int,
         override val endExclusive: Int,
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "At least one field must be defined."
     }
@@ -68,7 +68,7 @@ sealed interface RuleDiagnostic {
         override val endExclusive: Int,
         val fieldName: String,
         val bits: Int,
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Field '$fieldName': bits must be in range 1..8."
     }
@@ -79,7 +79,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val totalBits: Int,
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "The total size of all fields must be in range 1..8 bits (current total: $totalBits)."
     }
@@ -90,7 +90,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val fieldName: String,
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Duplicate struct field '$fieldName'."
     }
@@ -103,7 +103,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val definitionName: String
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Duplicate definition '$definitionName'."
     }
@@ -115,7 +115,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val stateName: String,
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Duplicate state '$stateName'."
     }
@@ -125,7 +125,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val fieldName: String,
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Duplicate state definition. $fieldName is defined multiple times in the same block."
     }
@@ -136,7 +136,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val stateName: String
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Unknown state '$stateName'."
     }
@@ -149,7 +149,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val count: Int,
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Too many color indices: $count."
     }
@@ -162,7 +162,7 @@ sealed interface RuleDiagnostic {
         val fieldName: String,
         val value: Int,
         val max: Int,
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Color index $value is out of range for '$fieldName': expected 0..$max."
     }
@@ -173,7 +173,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val depth: Int,
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Invalid color access depth: $depth."
     }
@@ -183,7 +183,7 @@ sealed interface RuleDiagnostic {
         override val column: Int,
         override val start: Int,
         override val endExclusive: Int,
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Color assignment requires a complete cell index."
     }
@@ -194,7 +194,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val operation: String,
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "$operation() requires a color slice."
     }
@@ -207,7 +207,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val fieldName: String
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Unknown struct field '$fieldName'."
     }
@@ -220,7 +220,7 @@ sealed interface RuleDiagnostic {
         val functionName: String,
         val expectedCount: Int,
         val actualCount: Int
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Function '$functionName' expects $expectedCount arguments, but $actualCount were provided."
     }
@@ -231,7 +231,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val functionName: String
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Unknown function '$functionName'."
     }
@@ -242,7 +242,7 @@ sealed interface RuleDiagnostic {
         override val start: Int,
         override val endExclusive: Int,
         val name: String
-    ) : Validation() {
+    ) : Analization() {
         override val message: String
             get() = "Undefined identifier '$name'."
     }

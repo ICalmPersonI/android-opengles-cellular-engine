@@ -44,7 +44,6 @@ kotlin {
 
 
 dependencies {
-    implementation project(':color-scheme-view')
     implementation project(':typography')
 
     implementation project(':cellular-engine:dependencies')
