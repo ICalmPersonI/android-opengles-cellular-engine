@@ -11,7 +11,7 @@ import com.calmperson.cellular_engine.rule.compiler.impl.parser.RuleDSLParser
 
 class StatesAnalyzer {
 
-    fun validate(
+    fun analyze(
         ctx: RuleDSLParser.StatesSectionContext,
         symbolTable: RuleSourceSymbolTable
     ): List<RuleDiagnostic.Analization> {

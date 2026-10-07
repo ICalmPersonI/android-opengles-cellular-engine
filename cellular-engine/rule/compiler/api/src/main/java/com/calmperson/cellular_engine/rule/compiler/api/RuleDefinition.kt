@@ -1,12 +1,20 @@
 package com.calmperson.cellular_engine.rule.compiler.api
 
 data class RuleDefinition(
+    val initialState: InitialState,
     val struct: Struct,
     val definitions: Definitions,
     val states: States,
     val output: Output,
     val colorScheme: ColorScheme
 ) {
+
+    sealed interface InitialState {
+        object Empty : InitialState
+        data class Random(val seed: Int) : InitialState
+        data class RadialWaves(val seed: Int) : InitialState
+        data class Square(val seed: Int) : InitialState
+    }
 
     data class Struct(
         val fields: List<Field>

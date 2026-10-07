@@ -6,7 +6,7 @@ import com.calmperson.cellular_engine.rule.compiler.impl.parser.RuleDSLParser
 
 class ColorSchemeAnalyzer {
 
-    fun validate(
+    fun analyze(
         ctx: RuleDSLParser.ColorSchemeSectionContext,
         symbolTable: RuleSourceSymbolTable
     ): List<RuleDiagnostic.Analization> {

@@ -8,9 +8,7 @@ import com.calmperson.simulation.api.statistics.SimulationStatisticsData
 import com.calmperson.simulation.impl.state.SimulationStatisticsStateImpl
 import com.calmperson.simulation.impl.state.SpatialGridStateImpl
 import com.calmperson.simulation.impl.statistics.SimulationStatisticsImpl
-import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.SpatialGridManager
-import com.calmperson.spatial_grid.api.tile.TileArray
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -51,8 +49,8 @@ class SimulationRuntimeControllerImpl(
             }
         )
 
-        val shader = (rule as? Rule.Commited)?.shader ?: throw IllegalStateException()
-        spatialGridManager.submitTask(
+        val shader = (rule as? Rule.Commited)?.transitionShader ?: throw IllegalStateException()
+        spatialGridManager.submitTransitionTask(
             fragmentShader = shader,
             onEnd = _statistics::update
         )
@@ -71,8 +69,8 @@ class SimulationRuntimeControllerImpl(
             }
         )
 
-        val shader = (rule as? Rule.Commited)?.shader ?: throw IllegalStateException()
-        val taskId = spatialGridManager.submitRepeatableTask(
+        val shader = (rule as? Rule.Commited)?.transitionShader ?: throw IllegalStateException()
+        val taskId = spatialGridManager.submitRepeatableTransitionTask(
             fragmentShader = shader,
             onEnd = _statistics::update
         )
@@ -105,9 +103,25 @@ class SimulationRuntimeControllerImpl(
         )
     }
 
-    override suspend fun fill(spatialGridContent: SpatialGridContent) {
-        spatialGridManager.fillWith(spatialGridContent)
+    override suspend fun reset(ruleId: Uuid) {
+        val rule = withContext(Dispatchers.IO) { ruleRepository.get(ruleId) } ?: throw IllegalStateException()
+
+        spatialGridManager.setColorScheme(
+            colors = when (rule) {
+                is Rule.Commited -> rule.colorScheme.getColors()
+                is Rule.Draft -> emptyList()
+            }
+        )
+
+        val shader = (rule as? Rule.Commited)?.initialStateShader ?: throw IllegalStateException()
+
+        spatialGridManager.submitTask(
+            fragmentShader = shader,
+            onEnd = { }
+        )
+        _statistics.reset()
     }
+
 
     override suspend fun applyInputBuffer() {
         spatialGridManager.applyInputBuffer()
@@ -128,16 +142,6 @@ class SimulationRuntimeControllerImpl(
         withContext(Dispatchers.IO) {
             simulationStateStorage.putSpatialGridState(spatialGridState)
             simulationStateStorage.putSimulationStatisticsState(simulationStatisticsState)
-        }
-    }
-
-    override suspend fun reset() {
-        spatialGridManager.fillWith(SpatialGridContent.RANDOM)
-        _statistics.reset()
-
-        withContext(Dispatchers.IO) {
-            simulationStateStorage.deleteSpatialGridState()
-            simulationStateStorage.deleteSimulationStatisticsState()
         }
     }
 

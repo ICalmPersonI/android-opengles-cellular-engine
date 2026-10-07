@@ -1,10 +1,10 @@
-package com.calmperson.spatial_grid.impl.processor.task.compute
+package com.calmperson.spatial_grid.impl.processor.task
 
 import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
-import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
+import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.spatial_grid.api.tile.TileArray
 import com.calmperson.spatial_grid.impl.context.grid.SpatialGridDoubleBuffer
 import com.calmperson.spatial_grid.impl.context.grid.SpatialGridTripleBufferView
@@ -12,7 +12,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
-internal class RepeatableComputeTask(
+internal class ResetTask(
     id: Uuid,
 
     private val shaderProgram: ShaderProgram,
@@ -21,14 +21,11 @@ internal class RepeatableComputeTask(
     private val spatialGridTripleBufferView: SpatialGridTripleBufferView,
     private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
     private val afterEnd: (Int) -> Unit
-) : OffRenderProcessorRepeatableTask(id) {
+) : OffRenderProcessorTask(id) {
 
-    private companion object {
-        private const val U_VALUES = "u_values"
-        private const val U_FRAME = "u_frame"
+    companion object {
         private const val U_SIZE_MASK = "u_sizeMask"
     }
-
 
     override fun begin(
         fbo: FrameBufferObject,
@@ -51,9 +48,7 @@ internal class RepeatableComputeTask(
 
         read.bind()
         shaderProgram.bind()
-        shaderProgram.setUniform2i(U_SIZE_MASK, width - 1, height - 1)
-        shaderProgram.setUniform1iOptional(U_VALUES, 0)
-        shaderProgram.setUniform1uiOptional(U_FRAME, ComputeTaskFrameCounter.frame)
+        shaderProgram.setUniform2iOptional(U_SIZE_MASK, width - 1, height - 1)
 
         val tileSize = size.tileSize
         val tilesWidth = (width + tileSize - 1) / tileSize
@@ -79,8 +74,6 @@ internal class RepeatableComputeTask(
     }
 
     override fun onEnd() {
-        ComputeTaskFrameCounter.increase()
-
         spatialGridDoubleBuffer.swap()
         spatialGridTripleBufferView.updatePendingBuffer()
 

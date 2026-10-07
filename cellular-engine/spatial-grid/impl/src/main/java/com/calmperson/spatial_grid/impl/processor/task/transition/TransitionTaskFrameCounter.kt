@@ -1,6 +1,6 @@
-package com.calmperson.spatial_grid.impl.processor.task.compute
+package com.calmperson.spatial_grid.impl.processor.task.transition
 
-object ComputeTaskFrameCounter {
+object TransitionTaskFrameCounter {
 
     private var counter = 0
 

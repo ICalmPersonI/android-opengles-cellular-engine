@@ -5,11 +5,13 @@ import com.calmperson.cellular_engine.rule.compiler.impl.sections.color_scheme.C
 import com.calmperson.cellular_engine.rule.compiler.impl.sections.definitions.DefinitionsAnalyzer
 import com.calmperson.cellular_engine.rule.compiler.impl.sections.output.OutputAnalyzer
 import com.calmperson.cellular_engine.rule.compiler.impl.parser.RuleDSLParser
+import com.calmperson.cellular_engine.rule.compiler.impl.sections.initial_state.InitialStateAnalyzer
 import com.calmperson.cellular_engine.rule.compiler.impl.sections.states.StatesAnalyzer
 import com.calmperson.cellular_engine.rule.compiler.impl.sections.struct.StructAnalyzer
 
 class RuleSourceAnalyzer {
 
+    private val initialStateAnalyzer = InitialStateAnalyzer()
     private val structAnalyzer = StructAnalyzer()
     private val definitionsAnalyzer = DefinitionsAnalyzer()
     private val statesAnalyzer = StatesAnalyzer()
@@ -23,11 +25,13 @@ class RuleSourceAnalyzer {
         RuleSpec.FUNCTIONS.forEach(symbolTable.functions::put)
         RuleSpec.CONSTANTS.forEach(symbolTable.constants::add)
 
-        val diagnostic = structAnalyzer.validate(tree.structSection(), symbolTable) +
-                definitionsAnalyzer.validate(tree.definitionsSection(), symbolTable) +
-                statesAnalyzer.validate(tree.statesSection(), symbolTable) +
-                outputAnalyzer.validate(tree.outputSection(), symbolTable) +
-                colorSchemeAnalyzer.validate(tree.colorSchemeSection(), symbolTable)
+        val diagnostic =
+                initialStateAnalyzer.analyze(tree.initialStateSection()) +
+                structAnalyzer.analyze(tree.structSection(), symbolTable) +
+                definitionsAnalyzer.analyze(tree.definitionsSection(), symbolTable) +
+                statesAnalyzer.analyze(tree.statesSection(), symbolTable) +
+                outputAnalyzer.analyze(tree.outputSection(), symbolTable) +
+                colorSchemeAnalyzer.analyze(tree.colorSchemeSection(), symbolTable)
 
         return RuleSourceAnalyzerResult(
             diagnostic = diagnostic,

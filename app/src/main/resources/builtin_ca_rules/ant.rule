@@ -1,3 +1,5 @@
+initial_state = radial_waves(128);
+
 struct:
 ant(1);
 state(1);

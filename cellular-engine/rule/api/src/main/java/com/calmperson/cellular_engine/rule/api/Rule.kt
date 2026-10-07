@@ -25,7 +25,8 @@ sealed interface Rule {
 
         val stateStruct: StateStruct
         val colorScheme: ColorScheme
-        val shader: String
+        val initialStateShader: String
+        val transitionShader: String
     }
 
     fun copy(id: Uuid = this.id, name: String = this.name): Rule

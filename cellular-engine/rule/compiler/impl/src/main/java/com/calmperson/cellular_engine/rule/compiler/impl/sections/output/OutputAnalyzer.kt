@@ -7,7 +7,7 @@ import com.calmperson.cellular_engine.rule.compiler.impl.parser.RuleDSLParser
 
 class OutputAnalyzer {
 
-    fun validate(
+    fun analyze(
         ctx: RuleDSLParser.OutputSectionContext,
         symbolTable: RuleSourceSymbolTable
     ): List<RuleDiagnostic.Analization> {

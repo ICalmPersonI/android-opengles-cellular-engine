@@ -14,7 +14,6 @@ import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.simulation.api.SimulationRuntimeController
 import com.calmperson.simulation.api.state.SimulationStateStorage
 import com.calmperson.simulation.impl.SimulationRuntimeControllerImpl
-import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.tile.TileArray
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -50,7 +49,6 @@ class CellularFieldGlSessionModule(
             deferredDeletionQueue = onRenderGlContextScope.deferredDeletionQueue,
             spatialGridSize = spatialGridSize
         )
-        spatialGridManager!!.fillWith(SpatialGridContent.RANDOM)
 
         _cellularFieldRenderer = cellularFieldRendererFactory.create(
             onRenderGlContext = onRenderGlContext,

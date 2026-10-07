@@ -12,8 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -68,8 +67,8 @@ class CellularFieldFragmentViewModel @Inject constructor(
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            val rule = ruleManager.getAll().first().first { rule -> rule is Rule.Commited }
-            _selectedRule.value = rule as Rule.Commited
+            val rule = ruleManager.getAll().firstOrNull()?.firstOrNull { rule -> rule is Rule.Commited }
+            _selectedRule.value = rule as? Rule.Commited
         }
     }
 

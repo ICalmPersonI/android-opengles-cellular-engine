@@ -3,7 +3,7 @@ package com.calmperson.cellular_engine.rule.impl.shader
 import com.calmperson.cellular_engine.rule.compiler.api.Body
 import com.calmperson.cellular_engine.rule.compiler.api.RuleDefinition
 
-class RuleShaderGeneratorImpl() : RuleShaderGenerator {
+class RuleTransitionShaderGeneratorImpl() : RuleTransitionShaderGenerator {
 
     companion object {
 
@@ -15,7 +15,7 @@ class RuleShaderGeneratorImpl() : RuleShaderGenerator {
         private const val OUTPUT_KEY = "//output_block"
 
         private val SHADER_BODY = run {
-            val path = "/rule_fragment_shader.glsl"
+            val path = "/rule_transition_fragment_shader.glsl"
             val resource = object {}.javaClass.getResource(path)
                 ?: throw IllegalArgumentException("Resource not found: $path")
             resource.readText()

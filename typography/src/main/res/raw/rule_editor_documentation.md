@@ -74,7 +74,45 @@ The `if-else` structure (or a standalone single expression) can be used intercha
 
 ## 5. Detailed Component Syntax & Structure
 
-### 5.1 Definition Structure
+### 5.1 Initial State Structure
+Declares the default initial state of the grid for the simulation.
+
+* **Format**:
+  ```dsl
+  initial_state = generator;
+  ```
+* **Possible Values**:
+    * `empty` — empty grid with no initial pattern.
+    * `random(seed)` — pseudo-random state based on a seed.
+    * `radial_waves(seed)` — radial wave generation based on a seed.
+    * `square(seed)` — square pattern generation based on a seed.
+* **Example**:
+  ```dsl
+  initial_state = radial_waves(128);
+  ```
+
+### 5.2 Struct Structure
+Declares the cell structure fields and the bit allocation among them.
+
+**Bit-width Rules:**
+* Each field can have a size from 1 to 8 bits.
+* The total sum of bits across all declared fields cannot exceed 8 bits.
+
+* **Format**:
+  ```dsl
+  struct:
+  field_name_1(bits);
+  field_name_2(bits);
+  ```
+* **Example**:
+  ```dsl
+  struct:
+  ant(1);
+  state(1);
+  direction(2);
+  ```
+
+### 5.3 Definition Structure
 A definition acts as a named variable or conditional block evaluated exactly once per simulation step.
 
 **Scope Rule:** The script is parsed strictly top-to-bottom. Cyclic dependencies are impossible. A definition can only reference constants, built-ins, or other definitions declared *above* it.
@@ -97,7 +135,7 @@ A definition acts as a named variable or conditional block evaluated exactly onc
       default -> 0;
       ```
 
-### 5.2 State Structure
+### 5.4 State Structure
 A state declares target field transformations. Each struct field is assigned either a direct expression or a conditional block. Assigned values are bit-masked to fit the field's bit size.
 
 * **Format**:
@@ -116,7 +154,7 @@ A state declares target field transformations. Each struct field is assigned eit
         default -> 0;
   ```
 
-### 5.3 Output Structure
+### 5.5 Output Structure
 The output section determines the final active state for the next generation. It can either directly assign a single state or evaluate a conditional block to select between multiple states.
 
 * **Format 1 (Direct State)**:
@@ -131,7 +169,7 @@ The output section determines the final active state for the next generation. It
   default -> IDLE;
   ```
 
-### 5.4 Color Scheme Structure (`color_scheme`)
+### 5.6 Color Scheme Structure (`color_scheme`)
 The `color_scheme` block maps cell state bit patterns to visual colors.
 
 #### Color Type
@@ -186,6 +224,8 @@ Operations can be called on full dimensions or specific slices:
 Every rule file follows a mandatory 5-stage sequential top-to-bottom architecture:
 
 ```dsl
+initial_state = //default spatial grid state
+
 struct:
 // Bit-packed fields definition
 
@@ -202,6 +242,7 @@ color_scheme:
 // Visual configuration for state combinations
 ```
 
+* **`initial_state`**: A constant or function that describes how the spatial grid is filled by default.
 * **`struct`**: Defines bit-packed fields composing a cell's state. The total sum of bits across all declared fields **must not exceed 8 bits**.
 * **`definitions`**: Immutable expressions or conditionals evaluated once per step (`NAME: (expr | ifelse)`).
 * **`states`**: Named state configurations where each field is evaluated via `field_name = (expr | ifelse)`.
@@ -213,6 +254,8 @@ color_scheme:
 ## 7. Complete Example
 
 ```dsl
+initial_state = random(128);
+
 struct:
 alive(1);
 

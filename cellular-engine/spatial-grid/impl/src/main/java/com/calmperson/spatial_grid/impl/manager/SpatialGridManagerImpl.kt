@@ -4,16 +4,15 @@ import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
-import com.calmperson.spatial_grid.api.SpatialGridContent
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.SpatialGridContext
 import com.calmperson.spatial_grid.api.tile.TileArray
-import com.calmperson.spatial_grid.impl.context.SpatialGridContentHelper.createBuffer
 import com.calmperson.spatial_grid.impl.context.SpatialGridContextImpl
 import com.calmperson.spatial_grid.impl.processor.task.ApplyByteArrayTask
-import com.calmperson.spatial_grid.impl.processor.task.compute.ComputeTask
-import com.calmperson.spatial_grid.impl.processor.task.compute.RepeatableComputeTask
+import com.calmperson.spatial_grid.impl.processor.task.transition.TransitionTask
+import com.calmperson.spatial_grid.impl.processor.task.transition.RepeatableTransitionTask
 import com.calmperson.spatial_grid.impl.processor.task.RequestUint8BufferTask
+import com.calmperson.spatial_grid.impl.processor.task.ResetTask
 import com.calmperson.uint8_buffer.api.Uint8Buffer
 import kotlinx.coroutines.CompletableDeferred
 import org.tinylog.kotlin.Logger
@@ -47,18 +46,13 @@ internal class SpatialGridManagerImpl(
 
     override fun get(): SpatialGridContext = spatialGridContext
 
-    override suspend fun fillWith(spatialGridContent: SpatialGridContent) {
-        val buffer = createBuffer(spatialGridContent, spatialGridContext.size.length)
-        applyByteArray(buffer)
-    }
-
-    override suspend fun submitTask(
+    override suspend fun submitTransitionTask(
         fragmentShader: String,
         onEnd: (Int) -> Unit
     ): Uuid {
         val context = spatialGridContext
         val taskId = Uuid.random()
-        val task = ComputeTask(
+        val task = TransitionTask(
             id = taskId,
             shaderProgram = glObjectFactory.createShaderProgram(
                 vertexShader = DEFAULT_VERTEX_SHADER,
@@ -75,13 +69,33 @@ internal class SpatialGridManagerImpl(
         return taskId
     }
 
-    override suspend fun submitRepeatableTask(
+    override suspend fun submitRepeatableTransitionTask(
         fragmentShader: String,
         onEnd: (Int) -> Unit
     ): Uuid {
         val context = spatialGridContext
         val taskId = Uuid.random()
-        val task = RepeatableComputeTask(
+        val task = RepeatableTransitionTask(
+            id = taskId,
+            shaderProgram = glObjectFactory.createShaderProgram(
+                vertexShader = DEFAULT_VERTEX_SHADER,
+                fragmentShader = fragmentShader
+            ),
+            size = context.size,
+            spatialGridTripleBufferView = context.spatialGridTripleBufferView,
+            spatialGridDoubleBuffer = context.spatialGridDoubleBuffer,
+            afterEnd = onEnd
+        )
+
+        offRenderProcessor.pushTask(0, task)
+
+        return taskId
+    }
+
+    override suspend fun submitTask(fragmentShader: String, onEnd: (Int) -> Unit): Uuid {
+        val context = spatialGridContext
+        val taskId = Uuid.random()
+        val task = ResetTask(
             id = taskId,
             shaderProgram = glObjectFactory.createShaderProgram(
                 vertexShader = DEFAULT_VERTEX_SHADER,

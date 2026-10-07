@@ -115,6 +115,13 @@ namespace open_gl {
             glUniform2i(loc, v0, v1);
         }
 
+        inline void set_uniform_2i_optional(const std::string& key, GLint v0, GLint v1) const {
+            GLint loc = glGetUniformLocation(program, key.c_str());
+            if (loc != -1) {
+                glUniform2i(loc, v0, v1);
+            }
+        }
+
         inline void set_uniform_4f(const std::string& key, GLfloat v0, GLfloat v1, GLfloat v2, GLfloat v3) const {
             GLint loc = glGetUniformLocation(program, key.c_str());
             assert_location(loc, key);

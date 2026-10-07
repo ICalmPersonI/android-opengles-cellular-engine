@@ -1,12 +1,24 @@
 grammar RuleDSL;
 
 parse
-    : structSection
+    : initialStateSection
+      structSection
       definitionsSection
       statesSection
       outputSection
       colorSchemeSection
       EOF
+    ;
+
+// ============================================================
+// INITIAL_STATE_SECTION
+// ============================================================
+
+initialStateSection
+    : INITIAL_STATE ASSIGN EMPTY SEMI
+    | INITIAL_STATE ASSIGN RANDOM LPAREN integer RPAREN SEMI
+    | INITIAL_STATE ASSIGN RADIAL_WAVES LPAREN integer RPAREN SEMI
+    | INITIAL_STATE ASSIGN SQUARE LPAREN integer RPAREN SEMI
     ;
 
 // ============================================================
@@ -212,6 +224,12 @@ identifier
 // ============================================================
 // LEXER
 // ============================================================
+
+INITIAL_STATE : 'initial_state';
+EMPTY         : 'empty';
+RADIAL_WAVES  : 'radial_waves';
+RANDOM        : 'random';
+SQUARE        : 'square';
 
 STRUCT        : 'struct';
 DEFINITIONS   : 'definitions';

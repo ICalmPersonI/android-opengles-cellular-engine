@@ -15,16 +15,19 @@ interface SpatialGridManager : SpatialGridProvider {
     }
 
     suspend fun setColorScheme(colors: List<Color>)
+    suspend fun submitTransitionTask(
+        fragmentShader: String,
+        onEnd: (Int) -> Unit
+    ): Uuid
+    suspend fun submitRepeatableTransitionTask(
+        fragmentShader: String,
+        onEnd: (Int) -> Unit
+    ): Uuid
     suspend fun submitTask(
         fragmentShader: String,
         onEnd: (Int) -> Unit
     ): Uuid
-    suspend fun submitRepeatableTask(
-        fragmentShader: String,
-        onEnd: (Int) -> Unit
-    ): Uuid
     suspend fun cancelTask(taskId: Uuid)
-    suspend fun fillWith(spatialGridContent: SpatialGridContent)
     suspend fun applyByteArray(byteArray: ByteArray)
     suspend fun toByteArray(): ByteArray
     suspend fun applyInputBuffer(): CompletableDeferred<Unit>

@@ -1,3 +1,5 @@
+initial_state = random(128);
+
 struct:
 cow(1);
 grass(2);

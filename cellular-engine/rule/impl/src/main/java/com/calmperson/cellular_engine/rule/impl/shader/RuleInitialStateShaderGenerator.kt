@@ -2,8 +2,9 @@ package com.calmperson.cellular_engine.rule.impl.shader
 
 import com.calmperson.cellular_engine.rule.compiler.api.RuleDefinition
 
-interface RuleShaderGenerator {
+interface RuleInitialStateShaderGenerator {
     fun generate(
-        ruleDefinition: RuleDefinition
+        initialState: RuleDefinition.InitialState,
+        struct: RuleDefinition.Struct
     ): String
 }

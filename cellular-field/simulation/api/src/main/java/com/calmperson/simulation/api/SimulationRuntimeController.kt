@@ -1,8 +1,6 @@
 package com.calmperson.simulation.api
 
 import com.calmperson.simulation.api.statistics.SimulationStatisticsData
-import com.calmperson.spatial_grid.api.SpatialGridContent
-import com.calmperson.spatial_grid.api.tile.TileArray
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.uuid.ExperimentalUuidApi
@@ -18,8 +16,7 @@ interface SimulationRuntimeController {
     suspend fun start(ruleId: Uuid)
     suspend fun stop()
     suspend fun putCells(x: Int, y: Int, cellState: UByte, radius: Int)
-    suspend fun fill(spatialGridContent: SpatialGridContent)
+    suspend fun reset(ruleId: Uuid)
     suspend fun applyInputBuffer()
     suspend fun saveState()
-    suspend fun reset()
 }

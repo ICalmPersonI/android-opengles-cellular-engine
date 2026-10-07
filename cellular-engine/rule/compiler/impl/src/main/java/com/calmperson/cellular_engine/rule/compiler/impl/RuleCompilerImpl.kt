@@ -13,6 +13,7 @@ import com.calmperson.cellular_engine.rule.compiler.impl.parser.RuleParser
 import com.calmperson.cellular_engine.rule.compiler.impl.analyzer.RuleSourceAnalyzer
 import com.calmperson.cellular_engine.rule.compiler.impl.analyzer.RuleSourceSymbolTable
 import com.calmperson.cellular_engine.rule.compiler.impl.parser.RuleDSLLexer
+import com.calmperson.cellular_engine.rule.compiler.impl.sections.initial_state.InitialStateCompiler
 import com.calmperson.cellular_engine.rule.compiler.impl.sections.states.StatesCompiler
 import com.calmperson.cellular_engine.rule.compiler.impl.sections.struct.StructCompiler
 import org.antlr.v4.runtime.CommonTokenStream
@@ -21,18 +22,13 @@ import org.antlr.v4.runtime.Token
 
 class RuleCompilerImpl : RuleCompiler {
 
-
     private val expressionCompiler = ExpressionCompiler()
 
-
+    private val initialStateCompiler = InitialStateCompiler()
     private val structCompiler = StructCompiler()
-
     private val definitionsCompiler = DefinitionsCompiler(expressionCompiler)
-
     private val statesCompiler = StatesCompiler(expressionCompiler)
-
     private val outputCompiler = OutputCompiler(expressionCompiler)
-
     private val colorSchemeCompiler = ColorSchemeCompiler()
 
 
@@ -66,6 +62,7 @@ class RuleCompilerImpl : RuleCompiler {
             tokens = tokens.mapNotNull { token -> token.map(analyzationResult.symbolTable) },
             source = source.toString(),
             definition = RuleDefinition(
+                initialState = initialStateCompiler.compile(tree.initialStateSection()),
                 struct = structCompiler.compile(tree.structSection()),
                 definitions = definitionsCompiler.compile(tree.definitionsSection()),
                 states = statesCompiler.compile(tree.statesSection()),
@@ -84,6 +81,7 @@ class RuleCompilerImpl : RuleCompiler {
             RuleDSLLexer.LINE_COMMENT -> RuleToken.Comment(start, endExclusive)
 
             // Keywords
+            RuleDSLLexer.INITIAL_STATE,
             RuleDSLLexer.STRUCT,
             RuleDSLLexer.DEFINITIONS,
             RuleDSLLexer.STATES,
@@ -91,9 +89,15 @@ class RuleCompilerImpl : RuleCompiler {
             RuleDSLLexer.DEFAULT,
             RuleDSLLexer.COLOR_SCHEME,
             RuleDSLLexer.COLORS,
-            RuleDSLLexer.FILL,
-            RuleDSLLexer.RANDOM_COLORS,
             RuleDSLLexer.GRADIENT -> RuleToken.Keyword(start, endExclusive)
+
+            // Functions
+            RuleDSLLexer.EMPTY,
+            RuleDSLLexer.RADIAL_WAVES,
+            RuleDSLLexer.SQUARE,
+            RuleDSLLexer.RANDOM,
+            RuleDSLLexer.FILL,
+            RuleDSLLexer.RANDOM_COLORS -> RuleToken.Function(start, endExclusive)
 
             // Identifiers / literals
             RuleDSLLexer.ID -> {

@@ -28,7 +28,8 @@ import com.calmperson.cellular_engine.rule.compiler.impl.suggester.RuleTokenSugg
 import com.calmperson.cellular_engine.rule.impl.RuleFactoryImpl
 import com.calmperson.cellular_engine.rule.impl.color_scheme.ColorSchemeFactoryImpl
 import com.calmperson.cellular_engine.rule.impl.serializer.RuleSerializerFactory
-import com.calmperson.cellular_engine.rule.impl.shader.RuleShaderGeneratorImpl
+import com.calmperson.cellular_engine.rule.impl.shader.RuleInitialStateShaderGeneratorImpl
+import com.calmperson.cellular_engine.rule.impl.shader.RuleTransitionShaderGeneratorImpl
 import com.calmperson.spatial_grid.api.tile.TileArray
 import com.calmperson.spatial_grid.impl.manager.SpatialGridManagerFactory
 import dagger.Module
@@ -64,7 +65,8 @@ class CellularFieldEngineModule {
     @Provides
     @Singleton
     fun provideRuleFactory(): RuleFactory = RuleFactoryImpl(
-        shaderGenerator = RuleShaderGeneratorImpl(),
+        initialStateShaderGenerator = RuleInitialStateShaderGeneratorImpl(),
+        transitionShaderGenerator = RuleTransitionShaderGeneratorImpl(),
         colorSchemeFactory = ColorSchemeFactoryImpl
     )
 

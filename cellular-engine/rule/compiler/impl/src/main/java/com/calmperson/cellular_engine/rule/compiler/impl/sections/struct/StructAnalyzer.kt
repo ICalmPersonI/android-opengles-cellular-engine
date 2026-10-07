@@ -11,7 +11,7 @@ import kotlin.collections.mutableListOf
 
 class StructAnalyzer {
 
-    fun validate(
+    fun analyze(
         ctx: RuleDSLParser.StructSectionContext,
         symbolTable: RuleSourceSymbolTable
     ): List<RuleDiagnostic.Analization> {

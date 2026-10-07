@@ -35,6 +35,15 @@ interface ShaderProgram : Bindable {
      * @see OffRenderGlContextScope
      */
     fun setUniform2i(key: String, v1: Int, v2: Int)
+
+    /**
+     * This method must only be invoked within [OffRenderGlContextScope] or [OnRenderGlContextScope].
+     * Ensure that the [ShaderProgram] is bound before invoking this method.
+     *
+     * @see OnRenderGlContextScope
+     * @see OffRenderGlContextScope
+     */
+    fun setUniform2iOptional(key: String, v1: Int, v2: Int)
     /**
      * This method must only be invoked within [OffRenderGlContextScope] or [OnRenderGlContextScope].
      * Ensure that the [ShaderProgram] is bound before invoking this method.

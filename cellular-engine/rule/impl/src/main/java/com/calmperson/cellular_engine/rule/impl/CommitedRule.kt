@@ -12,7 +12,8 @@ class CommitedRule (
     override val source: String,
     override val stateStruct: Rule.Commited.StateStruct,
     override val colorScheme: ColorScheme,
-    override val shader: String,
+    override val initialStateShader: String,
+    override val transitionShader: String,
 ) : Rule.Commited {
 
     override fun copy(id: Uuid, name: String): Rule = CommitedRule(
@@ -21,6 +22,8 @@ class CommitedRule (
         source = source,
         stateStruct = stateStruct,
         colorScheme = colorScheme,
-        shader = shader
+        initialStateShader = initialStateShader,
+        transitionShader = transitionShader
     )
+
 }

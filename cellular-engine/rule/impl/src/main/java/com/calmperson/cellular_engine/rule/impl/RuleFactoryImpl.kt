@@ -4,13 +4,15 @@ import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.cellular_engine.rule.api.RuleFactory
 import com.calmperson.cellular_engine.rule.api.color_scheme.ColorSchemeFactory
 import com.calmperson.cellular_engine.rule.compiler.api.RuleDefinition
-import com.calmperson.cellular_engine.rule.impl.shader.RuleShaderGenerator
+import com.calmperson.cellular_engine.rule.impl.shader.RuleInitialStateShaderGenerator
+import com.calmperson.cellular_engine.rule.impl.shader.RuleTransitionShaderGenerator
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 class RuleFactoryImpl(
-    private val shaderGenerator: RuleShaderGenerator,
+    private val initialStateShaderGenerator: RuleInitialStateShaderGenerator,
+    private val transitionShaderGenerator: RuleTransitionShaderGenerator,
     private val colorSchemeFactory: ColorSchemeFactory,
 ) : RuleFactory {
 
@@ -33,7 +35,8 @@ class RuleFactoryImpl(
             }
         ),
         colorScheme = colorSchemeFactory.of(ruleDefinition.struct, ruleDefinition.colorScheme),
-        shader = shaderGenerator.generate(ruleDefinition),
+        initialStateShader = initialStateShaderGenerator.generate(ruleDefinition.initialState, ruleDefinition.struct),
+        transitionShader = transitionShaderGenerator.generate(ruleDefinition),
         source = source
     )
 

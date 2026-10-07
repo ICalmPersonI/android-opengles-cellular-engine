@@ -1,3 +1,5 @@
+initial_state = random(128);
+
 struct:
 tree(1);
 burning(1);

@@ -25,9 +25,20 @@ CellState w, e;
 CellState sw, s, se;
 
 uint hash(uvec3 p) {
-    p = ((p >> 16u) ^ p) * 0x45d9f3bu;
-    p = ((p >> 16u) ^ p) * 0x45d9f3bu;
-    p = (p >> 16u) ^ p;
+    p = p * 1664525u + 1013904223u;
+
+    p.x += p.y * p.z;
+    p.y += p.z * p.x;
+    p.z += p.x * p.y;
+
+    p ^= p >> 16u;
+
+    p.x += p.y * p.z;
+    p.y += p.z * p.x;
+    p.z += p.x * p.y;
+
+    p ^= p >> 16u;
+
     return p.x ^ p.y ^ p.z;
 }
 

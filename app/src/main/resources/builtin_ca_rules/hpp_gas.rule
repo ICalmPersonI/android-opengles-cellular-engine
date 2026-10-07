@@ -1,3 +1,5 @@
+initial_state = radial_waves(128);
+
 struct:
 particle(1);
 wall(1);

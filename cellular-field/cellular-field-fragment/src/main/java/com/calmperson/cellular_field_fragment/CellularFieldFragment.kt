@@ -291,7 +291,8 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
         pane.setOnResetButtonClickListener {
             viewLifecycleOwner.lifecycle.coroutineScope.launch {
-                controller.reset()
+                val rule = viewModel.selectedRule.value ?: return@launch
+                controller.reset(rule.id)
             }
         }
 

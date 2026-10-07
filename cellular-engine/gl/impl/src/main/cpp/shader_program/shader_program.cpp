@@ -54,6 +54,19 @@ Java_com_calmperson_impl_gl_gl_1object_shader_1program_ShaderProgramImpl_setUnif
 
 extern "C"
 JNIEXPORT void JNICALL
+Java_com_calmperson_impl_gl_gl_1object_shader_1program_ShaderProgramImpl_setUniform2iOptional(
+        JNIEnv *env, jobject thiz,
+        jlong handle,
+        jstring k, jint v1, jint v2
+) {
+    auto key = utils::jstring_to_string(env, k);
+    auto value1 = static_cast<GLint>(v1);
+    auto value2 = static_cast<GLint>(v2);
+    utils::reinterpret_handle<open_gl::ShaderProgram>(handle)->set_uniform_2i_optional(key, value1, value2);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_gl_1object_shader_1program_ShaderProgramImpl_setUniform1ui(
         JNIEnv *env, jobject thiz, jlong handle,
         jstring k, jint v1
