@@ -65,8 +65,23 @@ class RuleViewFragment : Fragment() {
             val ruleId = Uuid.parse(stringUUID)
             viewLifecycleOwner.lifecycleScope.launch {
                 viewmodel.setRule(ruleId)
+                isMenuButtonEnabled(
+                    id = com.calmperson.rule_registry.rule_view_fragment.impl.R.id.delete,
+                    isEnabled = viewmodel.isDeletable
+                )
             }
         } ?: throw IllegalStateException()
+
+        binding.topAppBar.setNavigationOnClickListener {
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
+
+        binding.slidingPaneLayout.doOnLayout {
+            isMenuButtonEnabled(
+                id = com.calmperson.rule_registry.rule_view_fragment.impl.R.id.open_documentation,
+                isEnabled = binding.slidingPaneLayout.isSlideable
+            )
+        }
 
         setupTopAppBar()
         setupSlidingPaneLayout()
@@ -83,30 +98,20 @@ class RuleViewFragment : Fragment() {
         viewmodel.canRedo
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { can ->
-                val button = binding.topAppBar.menu.findItem(com.calmperson.rule_registry.rule_view_fragment.impl.R.id.redo)
-                if (can) {
-                    button.isEnabled = true
-                    button.icon?.alpha = 255
-                } else {
-                    button.isEnabled = false
-                    button.icon?.alpha = 120
-                }
-
+                isMenuButtonEnabled(
+                    id = com.calmperson.rule_registry.rule_view_fragment.impl.R.id.redo,
+                    isEnabled = can
+                )
                 backCallback.isEnabled = can || viewmodel.canUndo.value
             }.launchIn(viewLifecycleOwner.lifecycleScope)
 
         viewmodel.canUndo
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { can ->
-                val button = binding.topAppBar.menu.findItem(com.calmperson.rule_registry.rule_view_fragment.impl.R.id.undo)
-                if (can) {
-                    button.isEnabled = true
-                    button.icon?.alpha = 255
-                } else {
-                    button.isEnabled = false
-                    button.icon?.alpha = 120
-                }
-
+                isMenuButtonEnabled(
+                    id = com.calmperson.rule_registry.rule_view_fragment.impl.R.id.undo,
+                    isEnabled = can
+                )
                 backCallback.isEnabled = can || viewmodel.canRedo.value
             }.launchIn(viewLifecycleOwner.lifecycleScope)
 
@@ -167,15 +172,12 @@ class RuleViewFragment : Fragment() {
                     binding.slidingPaneLayout.openPane()
                     true
                 }
+                com.calmperson.rule_registry.rule_view_fragment.impl.R.id.delete -> {
+                    openDeleteRuleDialog()
+                    true
+                }
                 else -> false
             }
-        }
-
-        val openDocButton = binding.topAppBar.menu.findItem(
-            com.calmperson.rule_registry.rule_view_fragment.impl.R.id.open_documentation
-        )
-        binding.slidingPaneLayout.doOnLayout {
-            openDocButton.isVisible = binding.slidingPaneLayout.isSlideable
         }
     }
 
@@ -254,6 +256,19 @@ class RuleViewFragment : Fragment() {
         dialog.show(childFragmentManager, ColorPickerDialogFragment.TAG)
     }
 
+    private fun openDeleteRuleDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.delete_rule_dialog_title)
+            .setMessage(R.string.delete_rule_dialog_content)
+            .setNeutralButton(R.string.cancel) { _, _ -> }
+            .setNegativeButton(R.string.discard) { _, _ -> }
+            .setPositiveButton(R.string.apply) { _, _ ->
+                viewmodel.deleteRule()
+                requireActivity().onBackPressedDispatcher.onBackPressed()
+            }
+            .show()
+    }
+
     override fun onDestroyView() {
         _binding = null
 
@@ -261,6 +276,17 @@ class RuleViewFragment : Fragment() {
         ruleEditorJob = null
 
         super.onDestroyView()
+    }
+
+    private fun isMenuButtonEnabled(id: Int, isEnabled: Boolean) {
+        val button = binding.topAppBar.menu.findItem(id)
+        if (isEnabled) {
+            button.isEnabled = true
+            button.icon?.alpha = 255
+        } else {
+            button.isEnabled = false
+            button.icon?.alpha = 120
+        }
     }
 
 }

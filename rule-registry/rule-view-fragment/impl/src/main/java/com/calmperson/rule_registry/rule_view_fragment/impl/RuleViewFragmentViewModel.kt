@@ -2,15 +2,15 @@ package com.calmperson.rule_registry.rule_view_fragment.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.calmperson.application_scope.ApplicationScope
 import com.calmperson.cellular_engine.rule.api.RuleFactory
-import com.calmperson.cellular_engine.rule.api.color_scheme.ColorScheme
-import com.calmperson.cellular_engine.rule.api.color_scheme.ColorSchemeFactory
 import com.calmperson.cellular_engine.rule.compiler.api.RuleCompilationResult
 import com.calmperson.cellular_engine.rule.compiler.api.RuleCompiler
 import com.calmperson.cellular_engine.rule.compiler.api.RuleSuggestion
 import com.calmperson.cellular_engine.rule.compiler.api.RuleTokenSuggester
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,14 +23,19 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalUuidApi::class)
 @HiltViewModel
 class RuleViewFragmentViewModel @Inject constructor(
-    private val ruleManager: RuleRepository,
+    private val ruleRepository: RuleRepository,
     private val ruleFactory: RuleFactory,
     private val ruleCompiler: RuleCompiler,
     private val ruleTokenSuggester: RuleTokenSuggester,
-    private val colorSchemeFactory: ColorSchemeFactory
+    @ApplicationScope private val applicationScope: CoroutineScope
 ) : ViewModel() {
 
     private var id: Uuid = Uuid.random()
+
+    private var _isDeletable = false
+    val isDeletable: Boolean
+        get() = _isDeletable
+
     private val _name: MutableStateFlow<String> = MutableStateFlow("")
     val name: StateFlow<String>
         get() = _name
@@ -53,7 +58,7 @@ class RuleViewFragmentViewModel @Inject constructor(
 
     @OptIn(ExperimentalUuidApi::class)
     suspend fun setRule(ruleId: Uuid) {
-        val rule = withContext(Dispatchers.IO) { ruleManager.get(ruleId) } ?: throw IllegalStateException()
+        val rule = withContext(Dispatchers.IO) { ruleRepository.get(ruleId) } ?: throw IllegalStateException()
 
         snapshotHolder.clear()
         snapshotHolder.update(
@@ -65,6 +70,7 @@ class RuleViewFragmentViewModel @Inject constructor(
         )
 
         id = ruleId
+        _isDeletable = rule.isDeletable
         _name.value = rule.name
     }
 
@@ -86,42 +92,39 @@ class RuleViewFragmentViewModel @Inject constructor(
         current?.selectionEnd = selectionEnd
     }
 
-    fun createColorScheme(): ColorScheme? {
-        val result = snapshotHolder.current.value?.compilationResult
-        return when (result) {
-            is RuleCompilationResult.Success -> colorSchemeFactory.of(
-                struct = result.definition.struct,
-                definition = result.definition.colorScheme
-            )
-            else -> null
-        }
-    }
-
     fun suggestTokensAt(source: CharSequence?, caretOffset: Int): RuleSuggestion? {
         return source?.let { src -> ruleTokenSuggester.suggestTokensAt(src, caretOffset) }
+    }
+
+    fun deleteRule() {
+        applicationScope.launch(Dispatchers.IO) {
+            ruleRepository.delete(id)
+        }
     }
 
     fun applyChanges() {
         val result = snapshotHolder.current.value?.compilationResult
 
         if (result != null) {
-            viewModelScope.launch(Dispatchers.IO) {
+            applicationScope.launch(Dispatchers.IO) {
 
                 val rule = when (result) {
                     is RuleCompilationResult.Success -> ruleFactory.createCommited(
                         id = id,
                         name = _name.value,
                         source = result.source,
+                        isDeletable = isDeletable,
                         ruleDefinition = result.definition
                     )
                     is RuleCompilationResult.Failure -> ruleFactory.createDraft(
                         id = id,
                         name = _name.value,
-                        source = result.source
+                        source = result.source,
+                        isDeletable = isDeletable
                     )
                 }
 
-                ruleManager.put(rule)
+                ruleRepository.put(rule)
             }
         }
         snapshotHolder.clear()

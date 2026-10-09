@@ -9,8 +9,9 @@ import kotlin.uuid.Uuid
 interface SpatialGridManager : SpatialGridProvider {
 
     companion object {
+        const val TILE_SIZE = 256
         val AVAILABLE_SPATIAL_GRID_SIZES = intArrayOf(
-            16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384
+            256, 512, 1024, 2048, 4096, 8192, 16384
         )
     }
 

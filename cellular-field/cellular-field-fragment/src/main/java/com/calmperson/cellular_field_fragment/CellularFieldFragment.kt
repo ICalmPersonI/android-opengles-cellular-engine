@@ -155,6 +155,8 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             binding.interactionModeButton.isChecked = true
             binding.viewModeButton.isChecked = false
 
+            binding.appBarLayout.visibility = View.VISIBLE
+
             binding.drawModePanel.visibility = View.INVISIBLE
             binding.drawModePanel.hide()
 
@@ -166,6 +168,8 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             binding.drawModeButton.isChecked = true
             binding.interactionModeButton.isChecked = false
             binding.viewModeButton.isChecked = false
+
+            binding.appBarLayout.visibility = View.VISIBLE
 
             binding.interactionModePanel.visibility = View.INVISIBLE
             binding.interactionModePanel.hide()
@@ -189,6 +193,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
             binding.interactionModePanel.visibility = View.INVISIBLE
             binding.drawModePanel.hide()
+
             binding.drawModePanel.visibility = View.INVISIBLE
             binding.interactionModePanel.hide()
         }

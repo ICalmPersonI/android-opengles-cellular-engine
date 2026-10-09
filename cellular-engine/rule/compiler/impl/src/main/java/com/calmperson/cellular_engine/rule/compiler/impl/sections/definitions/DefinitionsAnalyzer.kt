@@ -79,7 +79,6 @@ class DefinitionsAnalyzer {
                 expressionAnalyzer.analyze(condition)
                 expressionAnalyzer.analyze(value)
             }
-
             expressionAnalyzer.analyze(body.defaultClause().expr())
         }
 

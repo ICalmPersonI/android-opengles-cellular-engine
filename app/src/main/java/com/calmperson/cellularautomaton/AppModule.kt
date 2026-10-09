@@ -2,20 +2,15 @@ package com.calmperson.cellularautomaton
 
 import android.content.Context
 import androidx.room.Room
-import com.calmperson.cellular_engine.dependencies.GlSessionCreator
 import com.calmperson.cellular_engine.rule.api.RuleFactory
 import com.calmperson.cellular_engine.rule.compiler.api.RuleCompiler
-import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule
-import com.calmperson.gl.session.api.GlSession
 import com.calmperson.rule_registry.rule_manager.api.RuleDao
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.android.scopes.ActivityScoped
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 

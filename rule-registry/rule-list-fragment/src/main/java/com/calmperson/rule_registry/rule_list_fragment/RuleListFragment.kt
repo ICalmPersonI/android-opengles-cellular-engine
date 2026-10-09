@@ -9,12 +9,12 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.calmperson.rule_registry.rule_list_fragment.create_rule_dialog.CreateRuleDialogFragment
 import com.calmperson.rule_registry.rule_list_fragment.databinding.RuleListFragmentBinding
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import com.calmperson.rule_registry.rule_view_fragment.api.RuleViewFragmentLauncher
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.uuid.ExperimentalUuidApi
 
@@ -48,14 +48,18 @@ class RuleListFragment : Fragment() {
 
         viewmodel.rules
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .onEach { list -> adapter.submitList(list) }
-            .launchIn(viewLifecycleOwner.lifecycleScope)
+            .onEach { list ->
+                adapter.submitList(list) {
+                    binding.ruleList.scrollToPosition(list.size - 1)
+                }
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
 
         binding.ruleList.adapter = adapter
 
         binding.createNewRuleFab.setOnClickListener {
-            val dialog = CreateRuleDialogFragment()
-            dialog.show(parentFragmentManager, TAG)
+            viewLifecycleOwner.lifecycleScope.launch {
+                createNewRule()
+            }
         }
 
         return binding.root
@@ -64,6 +68,17 @@ class RuleListFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private suspend fun createNewRule() {
+        var ruleNumber = 0
+        while (true) {
+            val name = resources.getString(com.calmperson.resources.R.string.new_rule, ruleNumber++)
+            if (viewmodel.rules.value.none { rule -> rule.name == name }) {
+                viewmodel.createNewRule(name)
+                break
+            }
+        }
     }
 
 

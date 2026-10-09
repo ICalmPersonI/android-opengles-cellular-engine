@@ -36,6 +36,7 @@ android {
 
 dependencies {
     implementation project(':typography')
+    implementation project(':application-scope')
 
     implementation project(':cellular-engine:rule:api')
     implementation project(':cellular-engine:rule:compiler:api')

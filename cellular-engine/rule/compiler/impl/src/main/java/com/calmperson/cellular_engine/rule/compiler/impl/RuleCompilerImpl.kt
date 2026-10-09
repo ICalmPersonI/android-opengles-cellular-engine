@@ -4,6 +4,7 @@ import com.calmperson.cellular_engine.rule.compiler.api.RuleCompilationResult
 import com.calmperson.cellular_engine.rule.compiler.api.RuleCompiler
 import com.calmperson.cellular_engine.rule.compiler.api.RuleDefinition
 import com.calmperson.cellular_engine.rule.compiler.api.RuleToken
+import com.calmperson.cellular_engine.rule.compiler.impl.analyzer.AnalyzationResult
 import com.calmperson.cellular_engine.rule.compiler.impl.sections.color_scheme.ColorSchemeCompiler
 import com.calmperson.cellular_engine.rule.compiler.impl.sections.definitions.DefinitionsCompiler
 import com.calmperson.cellular_engine.rule.compiler.impl.sections.expression.ExpressionCompiler
@@ -50,13 +51,37 @@ class RuleCompilerImpl : RuleCompiler {
 
         val analyzer = RuleSourceAnalyzer()
         val analyzationResult = analyzer.analyze(tree)
-        if (analyzationResult.diagnostic.isNotEmpty()) {
-            return RuleCompilationResult.Failure(
-                tokens = tokens.mapNotNull { token -> token.map(analyzationResult.symbolTable) },
-                source = source.toString(),
-                diagnostic = analyzationResult.diagnostic
-            )
-        }
+
+        analyzationResult.initialState.handle(
+            source = source.toString(),
+            tokens = tokens,
+            symbolTable = analyzationResult.symbolTable
+        )?.let { return it }
+        analyzationResult.struct.handle(
+            source = source.toString(),
+            tokens = tokens,
+            symbolTable = analyzationResult.symbolTable
+        )?.let { return it }
+        analyzationResult.definitions.handle(
+            source = source.toString(),
+            tokens = tokens,
+            symbolTable = analyzationResult.symbolTable
+        )?.let { return it }
+        analyzationResult.states.handle(
+            source = source.toString(),
+            tokens = tokens,
+            symbolTable = analyzationResult.symbolTable
+        )?.let { return it }
+        analyzationResult.output.handle(
+            source = source.toString(),
+            tokens = tokens,
+            symbolTable = analyzationResult.symbolTable
+        )?.let { return it }
+        analyzationResult.colorScheme.handle(
+            source = source.toString(),
+            tokens = tokens,
+            symbolTable = analyzationResult.symbolTable
+        )?.let { return it }
 
         return RuleCompilationResult.Success(
             tokens = tokens.mapNotNull { token -> token.map(analyzationResult.symbolTable) },
@@ -152,6 +177,23 @@ class RuleCompilerImpl : RuleCompiler {
             Token.EOF -> null
 
             else -> null
+        }
+    }
+
+    private fun AnalyzationResult.handle(
+        source: String,
+        tokens: List<Token>,
+        symbolTable: RuleSourceSymbolTable
+    ): RuleCompilationResult.Failure? = when (this) {
+        is AnalyzationResult.Exception -> throw this.exception
+        is AnalyzationResult.Diagnostic -> if (this.diagnostic.isNotEmpty()) {
+            RuleCompilationResult.Failure(
+                tokens = tokens.mapNotNull { token -> token.map(symbolTable) },
+                source = source,
+                diagnostic = this.diagnostic
+            )
+        } else {
+            null
         }
     }
 

@@ -1,0 +1,11 @@
+initial_state = random(1024);
+
+struct:
+
+definitions:
+
+states:
+
+output:
+
+color_scheme:

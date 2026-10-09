@@ -34,19 +34,13 @@ class AppDatabaseInitializer(
         BuiltinCellularAutomatonRules.entries.forEach { rule ->
             val source = rule.load()
             when (val result = ruleCompiler.compile(source)) {
-                is RuleCompilationResult.Failure -> {
-                    val rule = ruleFactory.createDraft(
-                        id = Uuid.random(),
-                        name = rule.ruleName,
-                        source = source
-                    )
-                    ruleRepository.put(rule)
-                }//throw IllegalStateException()
+                is RuleCompilationResult.Failure -> throw IllegalStateException()
                 is RuleCompilationResult.Success -> {
                     val rule = ruleFactory.createCommited(
                         id = Uuid.random(),
                         name = rule.ruleName,
                         source = source,
+                        isDeletable = false,
                         ruleDefinition = result.definition
                     )
                     ruleRepository.put(rule)

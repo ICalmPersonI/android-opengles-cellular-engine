@@ -20,6 +20,7 @@ class RuleFactoryImpl(
         id: Uuid,
         name: String,
         source: String,
+        isDeletable: Boolean,
         ruleDefinition: RuleDefinition
     ): Rule.Commited = CommitedRule(
         id = id,
@@ -34,6 +35,7 @@ class RuleFactoryImpl(
                 )
             }
         ),
+        isDeletable = isDeletable,
         colorScheme = colorSchemeFactory.of(ruleDefinition.struct, ruleDefinition.colorScheme),
         initialStateShader = initialStateShaderGenerator.generate(ruleDefinition.initialState, ruleDefinition.struct),
         transitionShader = transitionShaderGenerator.generate(ruleDefinition),
@@ -43,11 +45,13 @@ class RuleFactoryImpl(
     override fun createDraft(
         id: Uuid,
         name: String,
-        source: String
+        source: String,
+        isDeletable: Boolean
     ): Rule.Draft = DraftRule(
         id = id,
         name = name,
-        source = source
+        source = source,
+        isDeletable = isDeletable
     )
 
 }

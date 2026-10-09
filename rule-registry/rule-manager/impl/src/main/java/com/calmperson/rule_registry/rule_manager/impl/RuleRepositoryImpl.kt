@@ -27,4 +27,8 @@ class RuleRepositoryImpl(
 
     override suspend fun isEmpty(): Boolean = dao.getCount() == 0
 
+    override suspend fun delete(id: Uuid) {
+        dao.deleteById(id.toString())
+    }
+
 }

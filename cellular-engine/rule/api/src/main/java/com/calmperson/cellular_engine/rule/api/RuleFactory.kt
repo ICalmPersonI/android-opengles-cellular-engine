@@ -7,6 +7,19 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalUuidApi::class)
 interface RuleFactory {
 
-    fun createCommited(id: Uuid, name: String, source: String, ruleDefinition: RuleDefinition): Rule.Commited
-    fun createDraft(id: Uuid, name: String, source: String): Rule.Draft
+    fun createCommited(
+        id: Uuid,
+        name: String,
+        source: String,
+        isDeletable: Boolean,
+        ruleDefinition: RuleDefinition
+    ): Rule.Commited
+
+    fun createDraft(
+        id: Uuid,
+        name: String,
+        source: String,
+        isDeletable: Boolean,
+    ): Rule.Draft
+
 }

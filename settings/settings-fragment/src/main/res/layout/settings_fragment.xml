@@ -41,7 +41,7 @@
             android:minHeight="@dimen/min_clickable_item_size"
             app:item_count="3"
             app:label="@string/spatial_grid_size"
-            app:options_count="11"
+            app:options_count="7"
             app:position="2" />
 
     </LinearLayout>

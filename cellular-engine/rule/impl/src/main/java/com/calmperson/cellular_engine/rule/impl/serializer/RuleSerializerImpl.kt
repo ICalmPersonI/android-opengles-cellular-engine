@@ -18,7 +18,8 @@ internal class RuleSerializerImpl(
         val entity = RuleEntity(
             id = rule.id,
             name = rule.name,
-            source = rule.source
+            source = rule.source,
+            isDeletable = rule.isDeletable
         )
         return Json.encodeToString(entity)
     }
@@ -30,12 +31,14 @@ internal class RuleSerializerImpl(
             is RuleCompilationResult.Failure -> ruleFactory.createDraft(
                 id = entity.id,
                 name = entity.name,
-                source = entity.source
+                source = entity.source,
+                isDeletable = entity.isDeletable
             )
             is RuleCompilationResult.Success -> ruleFactory.createCommited(
                 id = entity.id,
                 name = entity.name,
                 source = entity.source,
+                isDeletable = entity.isDeletable,
                 ruleDefinition = result.definition
             )
         }

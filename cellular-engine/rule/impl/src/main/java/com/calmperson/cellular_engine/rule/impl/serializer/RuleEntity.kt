@@ -9,5 +9,6 @@ import kotlin.uuid.Uuid
 internal data class RuleEntity(
     val id: Uuid,
     val name: String,
-    val source: String
+    val source: String,
+    val isDeletable: Boolean
 )

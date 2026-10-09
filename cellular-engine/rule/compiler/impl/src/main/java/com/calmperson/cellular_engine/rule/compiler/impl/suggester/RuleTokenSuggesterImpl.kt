@@ -21,6 +21,7 @@ class RuleTokenSuggesterImpl : RuleTokenSuggester {
 
         val parser = RuleParser(tokenStream)
         val tree = parser.parse()
+
         val core = CodeCompletionCore(parser)
 
         val analyzer = RuleSourceAnalyzer()

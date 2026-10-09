@@ -10,6 +10,7 @@ sealed interface Rule {
     val id: Uuid
     val name: String
     val source: String
+    val isDeletable: Boolean
 
     interface Draft : Rule
     interface Commited : Rule {

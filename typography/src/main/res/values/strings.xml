@@ -1,8 +1,6 @@
 <resources>
     <string name="app_name">CellularAutomaton</string>
 
-    <string name="no_data">No data</string>
-
     <string name="generation_number">Generation</string>
     <string name="last_generation_duration">Last Time</string>
     <string name="generations_per_second">Gen. Rate</string>
@@ -13,198 +11,44 @@
     <string name="generations_per_second_value">%1$d</string>
     <string name="average_generation_duration_value">%1$d ms</string>
 
-    <string name="confirm">Confirm</string>
     <string name="cancel">Cancel</string>
-    <string name="close">Close</string>
     <string name="delete">Delete</string>
 
-    <string name="refresh_chart_data">Refresh chart data</string>
-    <string name="simulation_inspector">Simulation inspector</string>
-    <string name="about">About</string>
-
-    <string name="create">Create</string>
-    <string name="edit">Edit</string>
-    <string name="color_scheme">Color Scheme</string>
     <string name="show_grid">Show grid</string>
     <string name="show_debug_info">Show debug information</string>
     <string name="spatial_grid_size">Spatial Grid Size</string>
 
     <string name="undo">Undo</string>
     <string name="redo">Redo</string>
-    <string name="open_color_scheme_view">Color Scheme</string>
     <string name="edit_name">Edit name</string>
     <string name="documentation">Documentation</string>
 
-    <string name="content_description_more">More actions</string>
     <string name="content_description_undo">Undo the last change</string>
     <string name="content_description_redo">Redo the last undone change</string>
     <string name="content_description_edit_name">Edit rule name</string>
     <string name="content_description_documentation">Open documentation</string>
-    <string name="content_description_open_color_scheme_view">Open color scheme settings</string>
-
-    <string name="color_picker">Color picker</string>
-
-    <string name="red">Red</string>
-    <string name="green">Green</string>
-    <string name="blue">Blue</string>
-    <string name="alpha">Alpha</string>
-
-    <string name="simulation_name">Simulation name</string>
-    <string name="height">Height</string>
-    <string name="width">Width</string>
-    <string name="rule">Rule</string>
-    <string name="field_initial_content">Initial field content</string>
-
-    <string name="id">Id</string>
-    <string name="name">Name</string>
-    <string name="size">Size</string>
 
     <string name="empty_field_error">Empty</string>
 
-    <string name="reset_simulation_dialog_title">Reset simulation?</string>
-    <string name="reset_simulation_dialog_content">Are you sure you want to reset the state of the "%1$s" simulation?</string>
-    <string name="reset">Reset</string>
 
-    <string name="delete_simulation_dialog_title">Delete Simulation</string>
-    <string name="delete_simulation_dialog_content">Are you sure you want to delete %s? This action is irreversible.</string>
-
-    <string name="begin_root">Begin</string>
-
-    <string name="begin_condition_node">if</string>
-    <string name="then_branch">then</string>
-    <string name="else_branch">else</string>
-
-    <string name="op_set">set %1$s</string>
-    <string name="op_count_neighbors">count neighbors</string>
-    <string name="op_sum_neighbors">sum neighbors</string>
-    <string name="op_plus">plus %1$s</string>
-    <string name="op_minus">minus %1$s</string>
-    <string name="op_divide">divide %1$s</string>
-    <string name="op_multiply">multiply %1$s</string>
-    <string name="op_mod">module %1$s</string>
-    <string name="op_lsb">Lsb %1$s</string>
-
-    <string name="op_returns">return %1$s</string>
-
-    <string name="op_and">and with %1$s</string>
-    <string name="op_or">or with %1$s</string>
-    <string name="op_xor">xor with %1$s</string>
-
-    <string name="op_shr">shift right by %1$s</string>
-    <string name="op_shl">shift left by %1$s</string>
-
-    <string name="op_not">invert bits</string>
-
-    <string name="cond_equals">equals %1$s</string>
-    <string name="cond_not_equals">not equals %1$s</string>
-    <string name="cond_is_in">is in %1$s</string>
-    <string name="cond_greater">greater than %1$s</string>
-    <string name="cond_less">less than %1$s</string>
-
-    <string name="e">e</string>
-    <string name="n">n</string>
-    <string name="ne">ne</string>
-    <string name="nw">nw</string>
-    <string name="self">self</string>
-    <string name="result">result</string>
-    <string name="s">s</string>
-    <string name="se">se</string>
-    <string name="sw">sw</string>
-    <string name="w">w</string>
-
-    <string name="sum_moore">Sum Moore</string>
-    <string name="sum_von_neumann">Sum Von Neumann</string>
-    <string name="count_moore">Count Moore</string>
-    <string name="count_von_neumann">Count Von Neumann</string>
-    <string name="count_moore_lsb">Count Moore Lsb</string>
-    <string name="count_von_neumann_lsb">Count Von Neumann Lsb</string>
-
-    <string name="op_logic_or">or</string>
-    <string name="op_logic_and">and</string>
-
-    <string name="op_unknown">null</string>
-
-    <string name="content_description_node_add_node_right">Add node to the right</string>
-    <string name="content_description_node_add_node_left">Add node to the left</string>
-    <string name="content_description_node_then_branch_add_node_right">Add node to the right of the then branch</string>
-    <string name="content_description_node_else_branch_add_node_right">Add node to the right of the else branch</string>
-
-
-    <string name="node_replace">Replace node</string>
-    <string name="node_delete">Remove node</string>
-
-    <string name="node_swap_branches">Swap branches</string>
-    <string name="show_error_message">Show error message</string>
-
-    <string name="initialization_nodes">Init nodes</string>
-    <string name="action_nodes">Action nodes</string>
-    <string name="condition_nodes">Condition nodes</string>
-
-    <string name="constant_value_range_hint">0–255</string>
-    <string name="error_digits_out_of_range">Value must be between 0 and 255</string>
-
-    <string name="input_hint_array">Comma-separated values (e.g. 0,1,2,3)</string>
-    <string name="error_array_invalid_format">Please enter values like 0,1,2,3 (comma-separated)</string>
-    
-    <string name="short_initialization">Init</string>
-    <string name="short_action">Action</string>
-    <string name="short_condition">Cond</string>
-
-    <string name="nodes">Nodes: %1$d/%2$d</string>
     <string name="rule_name">Rule name</string>
 
-    <string name="else_branch_was_pruned">The \'else\' branch was pruned.</string>
-    <string name="node_limit_was_reached">Node limit reached</string>
-
-    <string name="error">Error: %1$s</string>
-
-    <string name="rule_is_invalid">Rule is invalid</string>
-    <string name="rule_is_valid">Rule is valid</string>
-
-    <string name="rule_status_leading_icon">Rule status leading icon</string>
-
-    <string name="base_on">Base on…</string>
-    <string name="blank_rule">Blank rule</string>
-
-    <string name="status_valid">Status: Valid</string>
     <string name="status_invalid">Status: Invalid</string>
 
     <string name="discard">Discard</string>
     <string name="apply">Apply</string>
     <string name="unsaved_changes_dialog_title">Unsaved changes</string>
     <string name="unsaved_changes_dialog_content">Apply your changes before leaving?</string>
-    
-    <string name="population_per_state">Population per State</string>
-    <string name="current_state_distribution">Current State Distribution</string>
-    <string name="entropy">Entropy</string>
-    <string name="active_states">Active states</string>
 
-    <string name="display_threshold">Display Threshold</string>
+    <string name="delete_rule_dialog_title">Delete rule?</string>
+    <string name="delete_rule_dialog_content">Are you sure you want to delete this rule? This action cannot be undone.</string>
+
     <string name="simulation_state_has_been_saved">Simulation state has been saved</string>
-
-    <string name="random">Random</string>
-    <string name="radial_waves">Radial waves</string>
-    <string name="square">Square</string>
-    <string name="random_binary">Random binary</string>
-
-    <string name="cell_state_number">Cell state %1$d</string>
-    
-    <string name="chart_data">Chart data</string>
-
-    <string name="simulation_list">Simulation list</string>
 
     <string name="play_simulation_button_content_description">Play simulation</string>
     <string name="stop_simulation_button_content_description">Stop simulation</string>
     <string name="step_forward_simulation_button_content_description">Advance simulation by one step</string>
     <string name="draw_mode_button_content_description">Toggle drawing mode</string>
-
-    <string name="update_simulation_inspector_chart_progress_indicator_content_description">Updating simulation inspector chart</string>
-
-    <string name="delete_simulation_button_content_description">Delete simulation</string>
-    <string name="save_simulation_progress_indicator_content_description">Saving simulation progress</string>
-    <string name="save_simulation_button_content_description">Save simulation</string>
-    <string name="reset_simulation_button_content_description">Reset simulation</string>
-    <string name="edit_simulation_button_content_description">Edit simulation</string>
 
     <string name="sync_cellular_field_progress_indicator_content_description">Sync in progress</string>
 
@@ -213,113 +57,13 @@
     Alpha %1$d percent, red %2$d percent, green %3$d percent, blue %4$d percent
     </string>
 
-    <string name="open_simulation_list_dialog_fab">Open simulation list dialog</string>
-
-    <string name="simulation_inspector_pane_chart_text_view_item_title">State %1$d</string>
-    <string name="simulation_inspector_pane_chart_text_view_item_content">%1$d cells • %2$.5f%% of field</string>
-
-    <string name="show_chart_data_as_list_button_content_description">Opens a dialog with chart data as a list</string>
-
-    <string name="drawing_scale_limit">Drawing is not possible at a scale ratio larger than 1:1.</string>
-    <string name="scale_ratio">1:%1s</string>
-
     <string name="red_color_slider_content_description">Red color intensity slider</string>
     <string name="green_color_slider_content_description">Green color intensity slider</string>
     <string name="blue_color_slider_content_description">Blue color intensity slider</string>
     <string name="alpha_slider_content_description">Alpha transparency slider</string>
 
-    <string name="display_threshold_percentage_slider_content_description">Display threshold percentage slider</string>
-
-    <string name="linear_gradient_range_slider_content_description">Linear gradient range slider</string>
-
     <string name="cell_brush_size_slider_content_description">Brush size slider</string>
 
-    <string name="value">Value</string>
-    <string name="modification">Modification</string>
-
-    <string name="set_node">Set</string>
-    <string name="condition_node">Condition</string>
-    <string name="action_node">Action</string>
-
-    <string name="operation">Operation</string>
-    <string name="expression">Expression</string>
-    <string name="condition">Condition</string>
-    <string name="swip_up_for_error_details">Swipe up for error details</string>
-
-    <string name="operators">Operators</string>
-    <string name="arithmetic">Arithmetic</string>
-    <string name="comparison">Comparison</string>
-    <string name="logical">Logical</string>
-    <string name="bitwise">Bitwise</string>
-
-    <string name="constants">Constants</string>
-    <string name="functions">Functions</string>
-
-    <string name="add_constant">Add constant</string>
-    <string name="constant_name_value">%1$s = %2$s</string>
-
-    <string name="already_exist">Already exist</string>
-
-    <string name="expression_error_unexpected_type">Unexpected type. Expected: %1$s</string>
-
-    <string name="expression_error_syntax">Syntax error: %1$s</string>
-    <string name="expression_error_unknown_function">Unknown function: %1$s</string>
-    <string name="expression_error_argument_count">Function %1$s expects %2$d arguments, but %3$d were provided</string>
-    <string name="expression_error_unknown_constant">Unknown constant: %1$s</string>
-    <string name="expression_error_critical">An unexpected error occurred</string>
-    <string name="expression_value_out_of_range">Expected 0–255, got %1$d</string>
-
-    <string name="expression_error_unknown_symbol">Unknown symbol: %1$s</string>
-    <string name="expression_error_unexpected_symbol">Unexpected symbol: %1$s</string>
-    <string name="expression_error_incomplete_expression">Incomplete expression near: %1$s</string>
-
-    <string name="acc_description">The accumulator, updated during rule execution.</string>
-    <string name="self_description">The current cell value.</string>
-    <string name="nw_description">North-west neighbor value.</string>
-    <string name="n_description">North neighbor value.</string>
-    <string name="ne_description">North-east neighbor value.</string>
-    <string name="w_description">West neighbor value.</string>
-    <string name="e_description">East neighbor value.</string>
-    <string name="sw_description">South-west neighbor value.</string>
-    <string name="s_description">South neighbor value.</string>
-    <string name="se_description">South-east neighbor value.</string>
-
-    <string name="cm_description">Counts Moore neighbors equal to the target.</string>
-    <string name="cvn_description">Counts Von Neumann neighbors equal to the target.</string>
-    <string name="cml_description">Counts Moore neighbors with the least significant bit set.</string>
-    <string name="cvnl_description">Counts Von Neumann neighbors with the least significant bit set.</string>
-    <string name="sm_description">Sums all Moore neighbor values.</string>
-    <string name="svn_description">Sums all Von Neumann neighbor values.</string>
-
-    <string name="target_arg_description">Value to match when counting neighbors.</string>
-
-
-    <string name="plus_description">Adds values or leaves a value unchanged when used as a unary operator.</string>
-    <string name="minus_description">Subtracts values or negates a value when used as a unary operator.</string>
-    <string name="not_description">Logical NOT of a value.</string>
-    <string name="bitwise_not_description">Bitwise NOT of a value.</string>
-
-    <string name="multiply_description">Multiplies values.</string>
-    <string name="divide_description">Divides values.</string>
-    <string name="modulo_description">Returns the remainder of division.</string>
-
-    <string name="shift_left_description">Shifts bits to the left.</string>
-    <string name="shift_right_description">Shifts bits to the right.</string>
-
-    <string name="less_description">Tests whether the left value is less than the right.</string>
-    <string name="less_equal_description">Tests whether the left value is less than or equal to the right.</string>
-    <string name="greater_description">Tests whether the left value is greater than the right.</string>
-    <string name="greater_equal_description">Tests whether the left value is greater than or equal to the right.</string>
-
-    <string name="equal_description">Tests whether two values are equal.</string>
-    <string name="not_equal_description">Tests whether two values are different.</string>
-
-    <string name="and_description">Bitwise AND of two values.</string>
-    <string name="xor_description">Bitwise XOR of two values.</string>
-    <string name="or_description">Bitwise OR of two values.</string>
-
-    <string name="logical_and_description">Logical AND of two values.</string>
-    <string name="logical_or_description">Logical OR of two values.</string>
 
     <string name="enter_color">Enter color</string>
     <string name="enter_integer">Enter integer</string>
@@ -329,10 +73,10 @@
     
     <string name="controls">Controls</string>
     <string name="drawing">Drawing</string>
-    <string name="struct">Struct</string>
 
     <string name="enabled">Enabled</string>
     <string name="disabled">Disabled</string>
 
+    <string name="new_rule">New rule №%1d</string>
 
 </resources>

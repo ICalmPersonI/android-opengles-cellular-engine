@@ -5,12 +5,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 interface RuleRepository {
 
     suspend fun put(rule: Rule)
-    @OptIn(ExperimentalUuidApi::class)
     suspend fun get(id: Uuid): Rule?
     fun getAll(): Flow<List<Rule>>
     suspend fun isEmpty(): Boolean
+    suspend fun delete(id: Uuid)
 
 }
