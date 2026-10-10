@@ -3,38 +3,10 @@ package com.calmperson.api.gl.gl_object.texture
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 import com.calmperson.api.gl.gl_object.Bindable
-import com.calmperson.uint8_buffer.api.Uint8Buffer
 import com.calmperson.api.gl.gl_object.fence.Fence
 
 /**
  * A wrapper around a Pixel Buffer Object (PBO) configured for read operations.
- *
- * Typical usage:
- * ```
- * val targetTexture = Texture()
- * frameBufferObject.attachTexture(targetTexture)
- *
- * textureReadBuffer.bind()
- * textureReadBuffer.read()
- * textureReadBuffer.unbind()
- * ```
- *
- * After issuing the read command, you must ensure that the GPU copy operation
- * has completed (e.g. using [Fence]).
- *
- * Once the transfer is complete, the buffer can be mapped:
- * ```
- * val buffer = textureReadBuffer.map() // returns Uint8Buffer
- * // process the data
- *
- * textureReadBuffer.unmap()
- * textureReadBuffer.unbind()
- *
- * buffer.dispose() // required to invalidate the wrapper
- * ```
- *
- * @see Fence
- * @see Uint8Buffer
  */
 interface TextureReadBuffer : Bindable {
 
@@ -51,20 +23,27 @@ interface TextureReadBuffer : Bindable {
      */
     fun unbind()
     /**
-     * Maps the PBO memory and returns a view of the data.
+     * Maps the PBO memory for reading data.
      * This method must only be called after the GPU transfer has completed
-     * (e.g. after waiting on a [Fence]).
      *
      * This method must only be invoked within
      * [OffRenderGlContextScope] or [OnRenderGlContextScope].
      *
      * @see OnRenderGlContextScope
      * @see OffRenderGlContextScope
-     * @see [Fence]
+     * @see Fence
      */
-    fun map(): Uint8Buffer
+    fun map(size: Int)
     /**
-     * Unmaps the previously mapped buffer.
+     * Reads the specified range of bytes from the mapped PBO memory.
+     *
+     * @param offset The offset in the PBO memory.
+     * @param len The number of bytes to read.
+     * @return The read byte array.
+     */
+    fun read(offset: Int, len: Int): ByteArray
+    /**
+     * Unmaps the previously mapped PBO memory.
      *
      * This method must only be invoked within
      * [OffRenderGlContextScope] or [OnRenderGlContextScope].
@@ -74,8 +53,13 @@ interface TextureReadBuffer : Bindable {
      */
     fun unmap()
     /**
-     * Initiates the GPU read operation into the underlying PBO.
-     * The buffer must be bound before calling this method.
+     * Reads pixel data from the currently bound texture into the mapped PBO memory.
+     *
+     * @param xOffset The horizontal offset of the texture region to read.
+     * @param yOffset The vertical offset of the texture region to read.
+     * @param width The width of the texture region to read, in pixels.
+     * @param height The height of the texture region to read, in pixels.
+     * @param offset The byte offset in the PBO memory where the pixel data will be stored.
      *
      * This method must only be invoked within
      * [OffRenderGlContextScope] or [OnRenderGlContextScope].
@@ -83,6 +67,6 @@ interface TextureReadBuffer : Bindable {
      * @see OnRenderGlContextScope
      * @see OffRenderGlContextScope
      */
-    fun read()
+    fun append(xOffset: Int, yOffset: Int, width: Int, height: Int, offset: Int)
 
 }

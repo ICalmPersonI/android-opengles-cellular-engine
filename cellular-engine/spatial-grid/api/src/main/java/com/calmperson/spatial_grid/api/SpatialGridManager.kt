@@ -29,8 +29,6 @@ interface SpatialGridManager : SpatialGridProvider {
         onEnd: (Int) -> Unit
     ): Uuid
     suspend fun cancelTask(taskId: Uuid)
-    suspend fun applyByteArray(byteArray: ByteArray)
-    suspend fun toByteArray(): ByteArray
     suspend fun applyInputBuffer(): CompletableDeferred<Unit>
     suspend fun release(): CompletableDeferred<Unit>
     fun putCells(

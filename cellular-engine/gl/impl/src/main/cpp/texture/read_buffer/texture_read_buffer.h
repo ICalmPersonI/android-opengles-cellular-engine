@@ -4,6 +4,7 @@
 #include <GLES3/gl3.h>
 #include <android/log.h>
 #include <string_view>
+#include <jni.h>
 
 namespace open_gl {
 
@@ -12,19 +13,19 @@ namespace open_gl {
 
         GLuint handle = 0;
 
-        const GLsizei width;
-        const GLsizei height;
-        const GLsizei size;
+        const GLsizei buffer_size;
         const GLenum format;
+
+        uint8_t* ptr = nullptr;
 
     public:
 
         TextureReadBuffer(
                 GLsizei width, GLsizei height, GLenum format
-        ) : width(width), height(height), size(width * height), format(format) {
+        ) : buffer_size(width * height), format(format) {
             glGenBuffers(1, &handle);
             glBindBuffer(GL_PIXEL_PACK_BUFFER, handle);
-            glBufferData(GL_PIXEL_PACK_BUFFER, size, nullptr, GL_STREAM_READ);
+            glBufferData(GL_PIXEL_PACK_BUFFER, buffer_size, nullptr, GL_STREAM_READ);
         }
 
         void bind() const {
@@ -35,25 +36,39 @@ namespace open_gl {
             glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
         }
 
-        [[nodiscard]] void* map() const {
-            void* ptr = glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, size, GL_MAP_READ_BIT);
+        void map(GLsizei size) {
+            if (size > buffer_size) {
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(), "%s:%d\nRequested mapping size exceeds buffer capacity. Requested: %d, Capacity: %d", __FILE__, __LINE__, size, buffer_size);
+                abort();
+            }
+
+            this->ptr = static_cast<uint8_t*>(glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, size, GL_MAP_READ_BIT));
+
             if (!ptr) {
-                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nUnable to map VRAM buffer.", __FILE__, __LINE__);
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nFailed to map pixel pack buffer for reading. glMapBufferRange returned nullptr.", __FILE__, __LINE__);
+                abort();
+            }
+        }
+
+        uint8_t* get_ptr() {
+            if (ptr == nullptr) {
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nAttempted to access buffer data before mapping the buffer.",__FILE__, __LINE__);
                 abort();
             }
             return ptr;
         }
 
-        void unmap() const {
+        void unmap() {
+            ptr = nullptr;
             glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
         }
 
-        void read() const {
-            glReadPixels(0, 0, width, height, format, GL_UNSIGNED_BYTE, nullptr);
+        void append(GLint x_offset, GLint y_offset, GLsizei height, GLsizei width, intptr_t offset) const {
+            glReadPixels(x_offset, y_offset, width, height, format, GL_UNSIGNED_BYTE, reinterpret_cast<void*>(offset));
         }
 
-        [[nodiscard]] GLsizei get_size() const {
-            return this->size;
+        [[nodiscard]] GLsizei get_buffer_size() const {
+            return this->buffer_size;
         }
 
         ~TextureReadBuffer() {

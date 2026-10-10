@@ -8,12 +8,13 @@ import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.SpatialGridContext
 import com.calmperson.spatial_grid.api.tile.TileArray
 import com.calmperson.spatial_grid.impl.context.SpatialGridContextImpl
-import com.calmperson.spatial_grid.impl.processor.task.ApplyByteArrayTask
 import com.calmperson.spatial_grid.impl.processor.task.transition.TransitionTask
 import com.calmperson.spatial_grid.impl.processor.task.transition.RepeatableTransitionTask
-import com.calmperson.spatial_grid.impl.processor.task.RequestUint8BufferTask
 import com.calmperson.spatial_grid.impl.processor.task.ResetTask
-import com.calmperson.uint8_buffer.api.Uint8Buffer
+import com.calmperson.spatial_grid.impl.processor.task.io.read.ReadTileData
+import com.calmperson.spatial_grid.impl.processor.task.io.read.ReadRequest
+import com.calmperson.spatial_grid.impl.processor.task.io.write.WriteTileData
+import com.calmperson.spatial_grid.impl.processor.task.io.write.WriteRequest
 import kotlinx.coroutines.CompletableDeferred
 import org.tinylog.kotlin.Logger
 import kotlin.uuid.ExperimentalUuidApi
@@ -31,6 +32,12 @@ internal class SpatialGridManagerImpl(
         private val DEFAULT_VERTEX_SHADER = run {
             val resource = object {}.javaClass.getResource("/shaders/base_vertex.glsl")
                 ?: throw IllegalArgumentException("Resource not found: /shaders/base_vertex.glsl")
+            resource.readText()
+        }
+
+        private val COPY_FRAGMENT = run {
+            val resource = object {}.javaClass.getResource("/shaders/copy_fragment.glsl")
+                ?: throw IllegalArgumentException("Resource not found: /shaders/copy_fragment.glsl")
             resource.readText()
         }
     }
@@ -116,52 +123,36 @@ internal class SpatialGridManagerImpl(
         offRenderProcessor.cancelTask(taskId)
     }
 
-    override suspend fun applyByteArray(byteArray: ByteArray) {
-        val size = byteArray.size
-        val gridArea = spatialGridContext.size.length * spatialGridContext.size.length
-
-        if (size == 0) throw IllegalStateException()
-
-        val context = spatialGridContext
-        val task = ApplyByteArrayTask(
-            id = Uuid.random(),
-            spatialGridTripleBufferView = context.spatialGridTripleBufferView,
-            spatialGridDoubleBuffer = context.spatialGridDoubleBuffer,
-            spatialGridWriteBuffer = context.writeBuffer,
-            byteArray = ByteArray(gridArea) { i -> byteArray[i % size] }
-        )
-
-        offRenderProcessor.pushTask(0, task)
-    }
-
-    override suspend fun toByteArray(): ByteArray {
-        val context = spatialGridContext
-        return requestUint8Buffer(context) { buffer ->
-            buffer.toByteArray()
-        }.await()
-    }
-
     override suspend fun applyInputBuffer(): CompletableDeferred<Unit> {
         val context = spatialGridContext
 
         val inputBuffer = context.inputBuffer.copy()
 
-        val actualBuffer = requestUint8Buffer(context) { buffer ->
-            buffer.toByteArray()
-        }.await()
+        val tileSize = context.size.tileSize
+        val tiles = inputBuffer.getTileBounds()
 
-        inputBuffer.apply(actualBuffer)
+        val actualTiles = readRequest(
+            context = context,
+            tiles = tiles.map { (x, y, width, height) ->
+                ReadTileData(x * tileSize, y * tileSize, width, height)
+            },
+            bufferSize = inputBuffer.bufferSize
+        ).await()
 
-        val done = CompletableDeferred<Unit>()
-        applyByteArray(actualBuffer) {
+        inputBuffer.apply(actualTiles)
+
+        return writeRequest(
+            context = context,
+            tiles = tiles.mapIndexed { index, (x, y, width, height) ->
+                WriteTileData(x * tileSize, y * tileSize, width, height, actualTiles[index])
+            },
+            bufferSize = inputBuffer.bufferSize
+        ) {
             context.inputDoubleBufferView.lockBackBuffer()
             context.inputDoubleBufferView.getBackBuffer().clear()
             context.inputDoubleBufferView.unlockBackBuffer()
             context.inputBuffer.clear()
-            done.complete(Unit)
         }
-
-        return done
     }
 
     override fun putCells(
@@ -204,35 +195,60 @@ internal class SpatialGridManagerImpl(
 
             done.complete(Unit)
         }
+
         Logger.info { "SpatialGridManager have been released." }
+
         return done
     }
 
-    private suspend fun applyByteArray(
-        byteArray: ByteArray,
-        onEnd: (() -> Unit)? = null
-    ) {
-        val task = ApplyByteArrayTask(
+    private suspend fun readRequest(
+        context: SpatialGridContextImpl,
+        tiles: List<ReadTileData>,
+        bufferSize: Int
+    ): CompletableDeferred<List<ByteArray>> {
+        val done = CompletableDeferred<List<ByteArray>>()
+        val task = ReadRequest(
             id = Uuid.random(),
-            spatialGridTripleBufferView = spatialGridContext.spatialGridTripleBufferView,
-            spatialGridDoubleBuffer = spatialGridContext.spatialGridDoubleBuffer,
-            spatialGridWriteBuffer = spatialGridContext.writeBuffer,
-            byteArray = byteArray,
-            onEnd = onEnd
+
+            tiles = tiles,
+            bufferSize = bufferSize,
+
+            spatialGridDoubleBuffer = context.spatialGridDoubleBuffer,
+            spatialGridReadBuffer = context.readBuffer,
+            onEndResult = { tiles -> done.complete(tiles) }
         )
 
         offRenderProcessor.pushTask(0, task)
+
+        return done
     }
 
-    private suspend fun <T> requestUint8Buffer(
-        context: SpatialGridContextImpl, result: (Uint8Buffer) -> T
-    ): CompletableDeferred<T> {
-        val done = CompletableDeferred<T>()
-        val task = RequestUint8BufferTask(
+    private suspend fun writeRequest(
+        context: SpatialGridContextImpl,
+        tiles: List<WriteTileData>,
+        bufferSize: Int,
+        onEnd: () -> Unit
+    ): CompletableDeferred<Unit> {
+        val done = CompletableDeferred<Unit>()
+        val task = WriteRequest(
             id = Uuid.random(),
+
+            tiles = tiles,
+            bufferSize = bufferSize,
+
+            size = context.size,
+            copyShader = glObjectFactory.createShaderProgram(
+                vertexShader = DEFAULT_VERTEX_SHADER,
+                fragmentShader = COPY_FRAGMENT
+            ),
+
+            spatialGridTripleBufferView = context.spatialGridTripleBufferView,
             spatialGridDoubleBuffer = context.spatialGridDoubleBuffer,
-            spatialGridReadBuffer = context.readBuffer,
-            result = { buffer -> done.complete(result.invoke(buffer)) }
+            spatialGridWriteBuffer = context.writeBuffer,
+            onEnd = {
+                done.complete(Unit)
+                onEnd.invoke()
+            }
         )
 
         offRenderProcessor.pushTask(0, task)

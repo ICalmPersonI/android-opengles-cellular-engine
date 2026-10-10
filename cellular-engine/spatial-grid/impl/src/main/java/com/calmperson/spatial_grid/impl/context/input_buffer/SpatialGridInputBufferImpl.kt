@@ -9,14 +9,24 @@ internal class SpatialGridInputBufferImpl(
     private val capacity: Int
 ) : SpatialGridInputBuffer {
 
+    data class TileBounds(
+        val x: Int, val y: Int,
+        val width: Int, val height: Int
+    )
+
     private val width: TileArray
         get() = size
     private val height: TileArray
         get() = size
 
+    val bufferSize: Int
+        get() = _bufferSize
+
     private companion object {
         private const val INPUT_BUFFER_LOAD_FACTOR = 0.75f
     }
+
+    private var _bufferSize = 0
 
     private val tiles = Int2ObjectLinkedOpenHashMap<ByteArray>(capacity, INPUT_BUFFER_LOAD_FACTOR)
     private val masks = Int2ObjectLinkedOpenHashMap<ByteArray>(capacity, INPUT_BUFFER_LOAD_FACTOR)
@@ -35,39 +45,43 @@ internal class SpatialGridInputBufferImpl(
         return masks.get(tileIndex)
     }
 
-    fun apply(buffer: ByteArray) {
-        val expectedSize = width.length * height.length
-
-        if (buffer.size != expectedSize) {
-            throw IllegalStateException("Buffer size (${buffer.size}) does not match the expected size ($expectedSize).")
+    fun getTileBounds(): List<TileBounds> {
+        val result = mutableListOf<TileBounds>()
+        for (entry in tiles.int2ObjectEntrySet()) {
+            val tileIndex = entry.intKey
+            val tileX = tileIndex and (width.tileCount - 1)
+            val tileY = tileIndex / width.tileCount
+            result.add(TileBounds(tileX, tileY, width.tileSize, height.tileSize))
         }
+        return result
+    }
 
-        val tileSize = size.tileSize
+    fun apply(dst: List<ByteArray>) {
+        if (dst.size != tiles.size) throw IllegalStateException()
 
-        for (tileY in 0 until height.tileCount) {
-            val bufferStartY = tileY * tileSize
+        var i = 0
+        for (entry in tiles.int2ObjectEntrySet()) {
+            val tileIndex = entry.intKey
+            val mask = masks[tileIndex]
 
-            for (tileX in 0 until width.tileCount) {
-                val tileIndex = tileY * width.tileCount + tileX
-                val tile = tiles[tileIndex] ?: continue
-                val mask = masks[tileIndex] ?: continue
+            val srcTile = entry.value
+            val dstTile = dst[i]
 
-                val bufferStartX = tileX * tileSize
+            val srcTileSize = srcTile.size
+            val dstTileSize = dstTile.size
 
-                for (row in 0 until tileSize) {
-                    val tileRowOffset = row * tileSize
-                    val bufferRowOffset = (bufferStartY + row) * width.length
+            if (srcTileSize != dstTileSize) throw IllegalStateException()
 
-                    for (column in 0 until tileSize) {
-                        val color = tile[tileRowOffset + column]
-                        val isVisible = mask[tileRowOffset + column] != 0.toByte()
-
-                        if (isVisible) {
-                            buffer[bufferRowOffset + bufferStartX + column] = color
-                        }
-                    }
+            var j = 0
+            while (j < srcTileSize) {
+                if (mask[j] == 1.toByte()) {
+                    dstTile[j] = srcTile[j]
                 }
+
+                j++
             }
+
+            i++
         }
 
     }
@@ -79,7 +93,7 @@ internal class SpatialGridInputBufferImpl(
         val tileY = y shr size.log2
         val tileIndex = tileY * width.tileCount + tileX
 
-        val tile: ByteArray = tiles.computeIfAbsent(tileIndex) { _ -> ByteArray(size.flatSize) }
+        val tile: ByteArray = tiles.computeIfAbsent(tileIndex) { _ -> ByteArray(size.flatSize).also { _bufferSize += size.flatSize } }
         val mask: ByteArray = masks.computeIfAbsent(tileIndex) { _ -> ByteArray(size.flatSize) }
 
         val cellX = (x and (size.tileSize - 1))
@@ -96,16 +110,20 @@ internal class SpatialGridInputBufferImpl(
 
         for ((tileIndex, tile) in tiles.int2ObjectEntrySet()) {
             to.tiles[tileIndex] = tile.copyOf()
+            to._bufferSize
         }
 
         for ((tileIndex, mask) in masks.int2ObjectEntrySet()) {
             to.masks[tileIndex] = mask.copyOf()
         }
+
+        to._bufferSize = this._bufferSize
     }
 
     fun clear() {
         tiles.clear()
         masks.clear()
+        _bufferSize = 0
     }
 
     override fun copy(): SpatialGridInputBufferImpl {

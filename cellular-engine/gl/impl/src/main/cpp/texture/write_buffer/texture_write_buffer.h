@@ -12,19 +12,19 @@ namespace open_gl {
 
         GLuint handle = 0;
 
-        const GLsizei width;
-        const GLsizei height;
-        const GLsizei size;
+        const GLsizei buffer_size;
         const GLenum format;
+
+        uint8_t* ptr = nullptr;
 
     public:
 
         TextureWriteBuffer(
                 GLsizei width, GLsizei height, GLenum format
-        ) : width(width), height(height), size(width * height), format(format) {
+        ) : buffer_size(width * height), format(format) {
             glGenBuffers(1, &handle);
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, handle);
-            glBufferData(GL_PIXEL_UNPACK_BUFFER, size, nullptr, GL_STREAM_READ);
+            glBufferData(GL_PIXEL_UNPACK_BUFFER, buffer_size, nullptr, GL_STREAM_READ);
         }
 
         void bind() const {
@@ -35,21 +35,46 @@ namespace open_gl {
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
         }
 
-        void map(uint8_t* src) const {
-            void* ptr = glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, size, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT);
-            if (!ptr) {
-                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nUnable to map VRAM buffer.", __FILE__, __LINE__);
+        void map(GLsizei size) {
+            if (size > buffer_size) {
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(), "%s:%d\nRequested mapping size exceeds buffer capacity. Requested: %d, Capacity: %d", __FILE__, __LINE__, size, buffer_size);
                 abort();
             }
-            memcpy(ptr, src, size);
+
+            this->ptr = static_cast<uint8_t*>(glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, size, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT));
+
+            if (!ptr) {
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nFailed to map pixel unpack buffer for writing. glMapBufferRange returned nullptr.", __FILE__, __LINE__);
+                abort();
+            }
         }
 
-        void unmap() const {
+        void append(size_t offset, size_t len, uint8_t* src) {
+            if (ptr == nullptr) {
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nAttempted to write data to an unmapped pixel unpack buffer.", __FILE__, __LINE__);
+                abort();
+            }
+
+            if (offset < 0 || len < 0 || offset > static_cast<size_t>(buffer_size) || len > static_cast<size_t>(buffer_size) - offset) {
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nWrite range exceeds buffer capacity. Offset: %d, Length: %d, Capacity: %zu", __FILE__, __LINE__, offset, len, static_cast<size_t>(buffer_size));
+                abort();
+            }
+
+            if (src == nullptr && len > 0) {
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nSource pointer is null for a non-empty buffer write. Length: %d", __FILE__, __LINE__, len);
+                abort();
+            }
+
+            memcpy(ptr + offset, src, len);
+        }
+
+        void unmap() {
             glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
+            ptr = nullptr;
         }
 
-        void write() const {
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, format, GL_UNSIGNED_BYTE, nullptr);
+        void write(GLint x, GLint y, GLsizei height, GLsizei width, intptr_t offset) const {
+            glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, width, height, format, GL_UNSIGNED_BYTE, reinterpret_cast<void*>(offset));
         }
 
         ~TextureWriteBuffer() {

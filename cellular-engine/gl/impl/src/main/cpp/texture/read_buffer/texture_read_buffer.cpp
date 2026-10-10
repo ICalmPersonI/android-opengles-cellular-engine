@@ -36,16 +36,38 @@ Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_unbind(
 }
 
 extern "C"
-JNIEXPORT jobject JNICALL
+JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_map(
-        JNIEnv *env, jobject thiz, jlong handle
+        JNIEnv *env, jobject thiz, jlong handle,
+        jint size
 ) {
     auto reader = utils::reinterpret_handle<open_gl::TextureReadBuffer>(handle);
-    return create_uint8_buffer(
-            env,
-            reinterpret_cast<uint8_t*>(reader->map()),
-            static_cast<uint32_t>(reader->get_size())
+    reader->map(static_cast<GLsizei>(size));
+}
+
+extern "C"
+JNIEXPORT jbyteArray JNICALL
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_read(
+        JNIEnv *env, jobject thiz, jlong handle,
+        jint offset, jint len
+) {
+    auto reader = utils::reinterpret_handle<open_gl::TextureReadBuffer>(handle);
+    auto* ptr = reinterpret_cast<uint8_t*>(reader->get_ptr());
+
+    jbyteArray result = env->NewByteArray(static_cast<jsize>(len));
+
+    if (result == nullptr) {
+        return nullptr;
+    }
+
+    env->SetByteArrayRegion(
+            result,
+            0,
+            static_cast<jsize>(len),
+            reinterpret_cast<const jbyte*>(ptr + offset)
     );
+
+    return result;
 }
 
 extern "C"
@@ -58,10 +80,18 @@ Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_unmap(
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_read(
-        JNIEnv *env, jobject thiz, jlong handle
+Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_append(
+        JNIEnv *env, jobject thiz, jlong handle,
+        jint x_offset, jint y_offset, jint width, jint height,
+        jint offset
 ) {
-    utils::reinterpret_handle<open_gl::TextureReadBuffer>(handle)->read();
+    utils::reinterpret_handle<open_gl::TextureReadBuffer>(handle)->append(
+            static_cast<GLint>(x_offset),
+            static_cast<GLint>(y_offset),
+            static_cast<GLsizei>(width),
+            static_cast<GLsizei>(height),
+            static_cast<intptr_t>(offset)
+    );
 }
 
 extern "C"

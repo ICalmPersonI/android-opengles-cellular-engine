@@ -5,8 +5,6 @@ import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.simulation.api.SimulationRuntimeController
 import com.calmperson.simulation.api.state.SimulationStateStorage
 import com.calmperson.simulation.api.statistics.SimulationStatisticsData
-import com.calmperson.simulation.impl.state.SimulationStatisticsStateImpl
-import com.calmperson.simulation.impl.state.SpatialGridStateImpl
 import com.calmperson.simulation.impl.statistics.SimulationStatisticsImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import kotlinx.coroutines.Dispatchers
@@ -124,25 +122,11 @@ class SimulationRuntimeControllerImpl(
 
 
     override suspend fun applyInputBuffer() {
-        spatialGridManager.applyInputBuffer()
+        spatialGridManager.applyInputBuffer().await()
     }
 
     override suspend fun saveState() {
-        val field = spatialGridManager.toByteArray()
 
-        val spatialGridState = SpatialGridStateImpl(
-            field = field
-        )
-        val simulationStatisticsState = SimulationStatisticsStateImpl(
-            genNumber = _statistics.genNumber,
-            lastGenDuration = _statistics.lastGenDuration,
-            averageGenDuration = _statistics.averageGenDuration
-        )
-
-        withContext(Dispatchers.IO) {
-            simulationStateStorage.putSpatialGridState(spatialGridState)
-            simulationStateStorage.putSimulationStatisticsState(simulationStatisticsState)
-        }
     }
 
 }
