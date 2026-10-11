@@ -58,34 +58,6 @@
             android:layout_weight="1"
             android:contentDescription="@string/cell_brush_size_slider_content_description" />
 
-        <com.google.android.material.button.MaterialButtonGroup
-            android:id="@+id/undo_redo_button_group"
-            style="@style/Widget.Material3.MaterialButtonGroup.Connected"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:spacing="@dimen/spacing_2xs">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/undo_button"
-                style="@style/Widget.App.IconButton.Filled.Tonal"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:contentDescription="@string/draw_mode_button_content_description"
-                app:icon="@drawable/curve_arrow_left" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/redo_button"
-                style="@style/Widget.App.IconButton.Filled.Tonal"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:contentDescription="@string/draw_mode_button_content_description"
-                app:icon="@drawable/curve_arrow_right" />
-
-        </com.google.android.material.button.MaterialButtonGroup>
-
     </LinearLayout>
 
     <com.google.android.material.divider.MaterialDivider

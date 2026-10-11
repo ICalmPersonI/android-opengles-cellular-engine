@@ -12,7 +12,6 @@ import com.calmperson.gl.session.api.GlSessionModule
 import com.calmperson.renderer.api.CellularFieldRenderer
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.simulation.api.SimulationRuntimeController
-import com.calmperson.simulation.api.state.SimulationStateStorage
 import com.calmperson.simulation.impl.SimulationRuntimeControllerImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.tile.TileArray
@@ -21,7 +20,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 class CellularFieldGlSessionModule(
     private val spatialGridManagerFactory: SpatialGridManagerCreator,
     private val cellularFieldRendererFactory: CellularFieldRendererCreator,
-    private val simulationStateStorage: SimulationStateStorage,
     private val ruleManager: RuleRepository,
     private val spatialGridSize: TileArray
 ) : GlSessionModule {
@@ -59,7 +57,6 @@ class CellularFieldGlSessionModule(
 
         _simulationRuntimeController = SimulationRuntimeControllerImpl(
             spatialGridManager = spatialGridManager!!,
-            simulationStateStorage = simulationStateStorage,
             ruleRepository = ruleManager
         )
     }

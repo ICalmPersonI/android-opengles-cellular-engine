@@ -76,10 +76,6 @@ class InteractionModePanel @JvmOverloads constructor(
         binding.resetButton.setOnClickListener(listener)
     }
 
-    fun setOnSaveButtonClickListener(listener: OnClickListener) {
-        binding.saveButton.setOnClickListener(listener)
-    }
-
     fun updatePlayStopToggleButtonState(state: PlayStopToggleButtonState) {
         when (state) {
             PlayStopToggleButtonState.Play -> {

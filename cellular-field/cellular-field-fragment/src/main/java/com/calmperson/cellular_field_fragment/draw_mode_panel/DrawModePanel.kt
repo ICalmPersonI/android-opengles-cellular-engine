@@ -21,7 +21,6 @@ import com.calmperson.cellular_field_fragment.draw_mode_panel.cell_state_struct.
 import com.calmperson.cellular_field_fragment.draw_mode_panel.cell_state_struct.CellStateStructRecyclerViewAdapter
 import com.calmperson.resources.R
 import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.slider.Slider
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import com.google.android.material.divider.MaterialDividerItemDecoration
@@ -84,14 +83,6 @@ class DrawModePanel @JvmOverloads constructor(
 
         val behavior = BottomSheetBehavior.from(this)
         behavior.peekHeight = binding.peekPane.height + binding.peekPane.marginTop + binding.peekPane.marginBottom
-    }
-
-    fun setOnUndoButtonClickListener(listener: OnClickListener) {
-        binding.undoButton.setOnClickListener(listener)
-    }
-
-    fun setOnRedoButtonClickListener(listener: OnClickListener) {
-        binding.redoButton.setOnClickListener(listener)
     }
 
     private fun setupCellBrushSizeSlider() {

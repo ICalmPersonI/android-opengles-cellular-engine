@@ -18,5 +18,4 @@ interface SimulationRuntimeController {
     suspend fun putCells(x: Int, y: Int, cellState: UByte, radius: Int)
     suspend fun reset(ruleId: Uuid)
     suspend fun applyInputBuffer()
-    suspend fun saveState()
 }

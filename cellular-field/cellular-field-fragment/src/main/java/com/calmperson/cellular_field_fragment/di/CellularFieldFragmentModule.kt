@@ -5,7 +5,6 @@ import com.calmperson.cellular_engine.dependencies.SpatialGridManagerCreator
 import com.calmperson.cellular_field_fragment.CellularFieldGlSessionModule
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.settings.settings_store.api.SettingsStoreRepository
-import com.calmperson.simulation.api.state.SimulationStateStorage
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.tile.TileArray
 import dagger.Module
@@ -22,14 +21,12 @@ class CellularFieldFragmentModule {
     @Provides
     fun provideCellularFieldGlSession(
         settingsStoreRepository: SettingsStoreRepository,
-        simulationStateStorage: SimulationStateStorage,
         spatialGridManagerFactory: SpatialGridManagerCreator,
         cellularFieldRendererFactory: CellularFieldRendererCreator,
         ruleManager: RuleRepository
     ): CellularFieldGlSessionModule = CellularFieldGlSessionModule(
         spatialGridManagerFactory = spatialGridManagerFactory,
         cellularFieldRendererFactory = cellularFieldRendererFactory,
-        simulationStateStorage = simulationStateStorage,
         ruleManager = ruleManager,
         spatialGridSize = run {
             val size = settingsStoreRepository.getSpatialGridSize()

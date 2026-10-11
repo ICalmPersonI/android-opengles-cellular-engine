@@ -1,0 +1,61 @@
+<resources>
+    <color name="md_theme_primary">#A2CDEC</color>
+    <color name="md_theme_onPrimary">#00344A</color>
+    <color name="md_theme_primaryContainer">#1D3557</color>
+    <color name="md_theme_onPrimaryContainer">#D1E5F0</color>
+
+    <color name="md_theme_secondary">#A8DADC</color>
+    <color name="md_theme_onSecondary">#003643</color>
+    <color name="md_theme_secondaryContainer">#234B5A</color>
+    <color name="md_theme_onSecondaryContainer">#CCE8ED</color>
+
+    <color name="md_theme_tertiary">#FFB4AB</color>
+    <color name="md_theme_onTertiary">#690011</color>
+    <color name="md_theme_tertiaryContainer">#E63946</color>
+    <color name="md_theme_onTertiaryContainer">#FFDAD6</color>
+
+    <color name="md_theme_error">#FFB4AB</color>
+    <color name="md_theme_onError">#690005</color>
+    <color name="md_theme_errorContainer">#93000A</color>
+    <color name="md_theme_onErrorContainer">#FFDAD6</color>
+
+    <color name="md_theme_background">#111B24</color>
+    <color name="md_theme_onBackground">#E1E2E5</color>
+
+    <color name="md_theme_surface">#111B24</color>
+    <color name="md_theme_onSurface">#E1E2E5</color>
+    <color name="md_theme_surfaceVariant">#41484D</color>
+    <color name="md_theme_onSurfaceVariant">#C1C7CE</color>
+    <color name="md_theme_surfaceTint">#A2CDEC</color>
+
+    <!-- M3 Surface Containers -->
+    <color name="md_theme_surfaceContainerLowest">#0C141B</color>
+    <color name="md_theme_surfaceContainerLow">#19232D</color>
+    <color name="md_theme_surfaceContainer">#1E2833</color>
+    <color name="md_theme_surfaceContainerHigh">#29333F</color>
+    <color name="md_theme_surfaceContainerHighest">#343E4A</color>
+
+    <color name="md_theme_outline">#8B9297</color>
+    <color name="md_theme_outlineVariant">#41484D</color>
+
+    <color name="md_theme_inverseSurface">#E1E2E5</color>
+    <color name="md_theme_inverseOnSurface">#2E3133</color>
+    <color name="md_theme_inversePrimary">#457B9D</color>
+    <color name="md_theme_scrim">#000000</color>
+
+    <!-- Rule Editor -->
+    <color name="syntax_color">#FFB86C</color>
+    <color name="syntax_comment">#90939E</color>
+    <color name="syntax_constant">#BD93F9</color>
+    <color name="syntax_definition">#8BE9FD</color>
+    <color name="syntax_function">#50D8F0</color>
+    <color name="syntax_keyword">#FF79C6</color>
+    <color name="syntax_number">#D6ACFF</color>
+    <color name="syntax_operator">#F8F8F2</color>
+    <color name="syntax_punctuation">#BFC5D2</color>
+    <color name="syntax_state">#80CBC4</color>
+    <color name="syntax_struct_field">#50FA7B</color>
+    <color name="syntax_unknown">#F8F8F2</color>
+    <color name="syntax_error">#FF6B6B</color>
+
+</resources>

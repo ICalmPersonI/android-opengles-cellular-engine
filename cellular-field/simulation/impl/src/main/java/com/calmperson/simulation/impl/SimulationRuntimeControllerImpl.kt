@@ -3,7 +3,6 @@ package com.calmperson.simulation.impl
 import com.calmperson.cellular_engine.rule.api.Rule
 import com.calmperson.rule_registry.rule_manager.api.RuleRepository
 import com.calmperson.simulation.api.SimulationRuntimeController
-import com.calmperson.simulation.api.state.SimulationStateStorage
 import com.calmperson.simulation.api.statistics.SimulationStatisticsData
 import com.calmperson.simulation.impl.statistics.SimulationStatisticsImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
@@ -20,7 +19,6 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalAtomicApi::class, ExperimentalUuidApi::class)
 class SimulationRuntimeControllerImpl(
     private val spatialGridManager: SpatialGridManager,
-    private val simulationStateStorage: SimulationStateStorage,
     private val ruleRepository: RuleRepository
 ) : SimulationRuntimeController {
 
@@ -123,10 +121,6 @@ class SimulationRuntimeControllerImpl(
 
     override suspend fun applyInputBuffer() {
         spatialGridManager.applyInputBuffer().await()
-    }
-
-    override suspend fun saveState() {
-
     }
 
 }

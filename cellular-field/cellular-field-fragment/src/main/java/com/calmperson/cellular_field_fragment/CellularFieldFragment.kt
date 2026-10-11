@@ -9,7 +9,6 @@ import android.view.ScaleGestureDetector
 import android.view.SurfaceHolder
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -74,7 +73,6 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         setupSurfaceView()
         setupModeSelectorToolbar()
         setupInteractionModeActionPane()
-        setupDrawModePanel()
 
         observeSimulationSimpleStatistics()
         observeIsGridEnabled()
@@ -301,26 +299,6 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             }
         }
 
-        pane.setOnSaveButtonClickListener {
-            viewLifecycleOwner.lifecycle.coroutineScope.launch {
-                controller.saveState()
-                showToast(
-                    text = resources.getString(com.calmperson.resources.R.string.simulation_state_has_been_saved),
-                    duration = Toast.LENGTH_SHORT
-                )
-            }
-        }
-
-    }
-
-    private fun setupDrawModePanel() {
-        binding.drawModePanel.setOnUndoButtonClickListener {
-
-        }
-
-        binding.drawModePanel.setOnRedoButtonClickListener {
-
-        }
     }
 
     private val scaleGestureDetector by lazy {
@@ -400,14 +378,6 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         gestureDetector.onTouchEvent(event)
 
         return true
-    }
-
-    private var toast: Toast? = null
-
-    private fun showToast(text: String, duration: Int) {
-        toast?.cancel()
-        toast = Toast.makeText(requireContext(), text, duration)
-        toast?.show()
     }
 
 }

@@ -54,15 +54,6 @@
                 app:icon="@drawable/reset" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/save_button"
-                style="@style/Widget.App.IconButton.Filled.Tonal"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0.7"
-                android:contentDescription="@string/draw_mode_button_content_description"
-                app:icon="@drawable/save" />
-
-            <com.google.android.material.button.MaterialButton
                 android:id="@+id/step_forward_button"
                 style="@style/Widget.App.IconButton.Filled.Tonal"
                 android:layout_width="0dp"

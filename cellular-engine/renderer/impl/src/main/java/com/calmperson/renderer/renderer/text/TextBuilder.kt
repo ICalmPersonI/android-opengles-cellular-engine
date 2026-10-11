@@ -3,7 +3,7 @@ package com.calmperson.renderer.renderer.text
 import com.calmperson.renderer.renderer.text.Font16x16.FONT_16x16_HEIGHT
 import com.calmperson.renderer.renderer.text.Font16x16.FONT_16x16_ROW_WIDTH
 import com.calmperson.renderer.renderer.text.Font16x16.FONT_16x16_WIDTH
-import com.calmperson.renderer.renderer.text.Font16x16.font
+import com.calmperson.renderer.renderer.text.Font16x16.FONT_16x16
 
 class TextBuilder {
 
@@ -23,8 +23,8 @@ class TextBuilder {
             var charBufferIndex = 0
             var j = FONT_16x16_ROW_WIDTH - 2
             while (j >= 0) {
-                val left = font[offset + j]
-                val right = font[offset + j + 1]
+                val left = FONT_16x16[offset + j]
+                val right = FONT_16x16[offset + j + 1]
 
                 var sh = 7
                 while (sh >= 0) {

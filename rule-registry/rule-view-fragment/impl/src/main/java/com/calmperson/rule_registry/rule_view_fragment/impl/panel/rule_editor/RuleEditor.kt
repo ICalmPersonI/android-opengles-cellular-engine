@@ -1,7 +1,6 @@
 package com.calmperson.rule_registry.rule_view_fragment.impl.panel.rule_editor
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -14,10 +13,9 @@ import android.util.AttributeSet
 import android.view.Gravity
 import android.view.inputmethod.EditorInfo
 import androidx.appcompat.widget.AppCompatEditText
-import androidx.core.graphics.ColorUtils
 import com.calmperson.cellular_engine.rule.compiler.api.RuleDiagnostic
 import com.calmperson.cellular_engine.rule.compiler.api.RuleToken
-import com.calmperson.resources.utils.Utils.getColorFromAttr
+import com.calmperson.resources.R
 
 class RuleEditor @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
@@ -28,21 +26,19 @@ class RuleEditor @JvmOverloads constructor(
         const val MAX_LINES = 500
     }
 
-    private val errorContainer = context.getColorFromAttr(com.google.android.material.R.attr.colorErrorContainer)
-    private val onErrorContainer = context.getColorFromAttr(com.google.android.material.R.attr.colorOnErrorContainer)
-    private val outline = context.getColorFromAttr(com.google.android.material.R.attr.colorOutline)
-    private val tertiary = context.getColorFromAttr(com.google.android.material.R.attr.colorTertiary)
-    private val primary = context.getColorFromAttr(com.google.android.material.R.attr.colorPrimaryFixed)
-    private val secondary = context.getColorFromAttr(com.google.android.material.R.attr.colorSecondary)
-    private val primaryContainer = context.getColorFromAttr(com.google.android.material.R.attr.colorPrimaryContainer)
-    private val tertiaryContainer = context.getColorFromAttr(com.google.android.material.R.attr.colorTertiaryContainer)
-    private val onSurface = context.getColorFromAttr(com.google.android.material.R.attr.colorOnSurface)
-    private val onSurfaceVariant = context.getColorFromAttr(com.google.android.material.R.attr.colorSurfaceVariant)
-    private val inversePrimary = context.getColorFromAttr(com.google.android.material.R.attr.colorPrimaryInverse)
-    private val secondaryContainer = context.getColorFromAttr(com.google.android.material.R.attr.colorSecondaryContainer)
-
-    private val currentNightMode = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-    private val isDarkMode = currentNightMode == Configuration.UI_MODE_NIGHT_YES
+    private val colorColor = resources.getColor(R.color.syntax_color, context.theme)
+    private val commentColor = resources.getColor(R.color.syntax_comment, context.theme)
+    private val constantColor = resources.getColor(R.color.syntax_constant, context.theme)
+    private val definitionColor = resources.getColor(R.color.syntax_definition, context.theme)
+    private val functionColor = resources.getColor(R.color.syntax_function, context.theme)
+    private val keywordColor = resources.getColor(R.color.syntax_keyword, context.theme)
+    private val numberColor = resources.getColor(R.color.syntax_number, context.theme)
+    private val operatorColor = resources.getColor(R.color.syntax_operator, context.theme)
+    private val punctuationColor = resources.getColor(R.color.syntax_punctuation, context.theme)
+    private val stateColor = resources.getColor(R.color.syntax_state, context.theme)
+    private val structFieldColor = resources.getColor(R.color.syntax_struct_field, context.theme)
+    private val unknownColor = resources.getColor(R.color.syntax_unknown, context.theme)
+    private val syntaxErrorColor = resources.getColor(R.color.syntax_error, context.theme)
 
     init {
         maxEms = MAX_EMS
@@ -116,7 +112,7 @@ class RuleEditor @JvmOverloads constructor(
             for (token in tokens) {
                 if (token.start >= 0 && token.endExclusive <= editable.length) {
                     editable.setSpan(
-                        ForegroundColorSpan(token.getColor(isDarkMode)),
+                        ForegroundColorSpan(token.getColor()),
                         token.start,
                         token.endExclusive,
                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
@@ -133,7 +129,7 @@ class RuleEditor @JvmOverloads constructor(
                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                     )
                     editable.setSpan(
-                        ForegroundColorSpan(onErrorContainer),
+                        ForegroundColorSpan(syntaxErrorColor),
                         token.start,
                         token.endExclusive,
                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
@@ -145,39 +141,20 @@ class RuleEditor @JvmOverloads constructor(
         }
     }
 
-    private fun RuleToken.getColor(isDark: Boolean): Int {
-        val rawColor = when (this) {
-            is RuleToken.Color          -> errorContainer
-            is RuleToken.Comment        -> outline
-            is RuleToken.Constant       -> tertiary
-            is RuleToken.Definition     -> primary
-            is RuleToken.Function       -> secondary
-            is RuleToken.Keyword        -> primaryContainer
-            is RuleToken.Number         -> tertiaryContainer
-            is RuleToken.Operator       -> onSurface
-            is RuleToken.Punctuation    -> onSurfaceVariant
-            is RuleToken.State          -> inversePrimary
-            is RuleToken.StructField    -> secondaryContainer
-            is RuleToken.Unknown        -> onSurface
-        }
-
-        return rawColor.ensureSyntaxContrast(isDarkTheme = isDark)
+    private fun RuleToken.getColor(): Int = when (this) {
+        is RuleToken.Color          -> colorColor
+        is RuleToken.Comment        -> commentColor
+        is RuleToken.Constant       -> constantColor
+        is RuleToken.Definition     -> definitionColor
+        is RuleToken.Function       -> functionColor
+        is RuleToken.Keyword        -> keywordColor
+        is RuleToken.Number         -> numberColor
+        is RuleToken.Operator       -> operatorColor
+        is RuleToken.Punctuation    -> punctuationColor
+        is RuleToken.State          -> stateColor
+        is RuleToken.StructField    -> structFieldColor
+        is RuleToken.Unknown        -> unknownColor
     }
-
-    private val hsl = FloatArray(3)
-    private fun Int.ensureSyntaxContrast(isDarkTheme: Boolean): Int {
-        ColorUtils.colorToHSL(this, hsl)
-
-        if (isDarkTheme) {
-            hsl[1] = hsl[1].coerceAtMost(0.75f)
-            hsl[2] = hsl[2].coerceIn(0.68f, 0.85f)
-        } else {
-            hsl[2] = hsl[2].coerceIn(0.20f, 0.40f)
-        }
-
-        return ColorUtils.HSLToColor(hsl)
-    }
-
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
