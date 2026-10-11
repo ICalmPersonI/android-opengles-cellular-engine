@@ -27,33 +27,7 @@ class SettingsItem @JvmOverloads constructor(
 
     private val binding = SettingsItemBinding.inflate(LayoutInflater.from(context), this)
 
-    private var options: List<SettingsItemOption> = run {
-        val options = mutableListOf<SettingsItemOption>()
-
-        val attrs = attrs ?: throw IllegalStateException()
-
-        val typedArray = context.obtainStyledAttributes(
-            attrs, R.styleable.SettingsItem, defStyleAttr, 0
-        )
-        try {
-            val optionsCount = typedArray.getInteger(R.styleable.SettingsItem_options_count, 0)
-
-            var i = 0
-            while (i < optionsCount) {
-                val item = SettingsItemOption(context)
-
-                binding.expandableLayout.addView(item)
-                options.add(item)
-
-                i++
-            }
-
-        } finally {
-            typedArray.recycle()
-        }
-
-        options.toList()
-    }
+    private var options: MutableList<SettingsItemOption> = mutableListOf()
 
     init {
         val divider = GradientDrawable().apply {
@@ -72,6 +46,9 @@ class SettingsItem @JvmOverloads constructor(
             attrs, R.styleable.SettingsItem, defStyleAttr, 0
         )
         try {
+            val optionsCount = typedArray.getInteger(R.styleable.SettingsItem_options_count, 0)
+            setOptionsCount(optionsCount)
+
             val title = typedArray.getString(R.styleable.SettingsItem_label)
             binding.label.text = title
 
@@ -105,6 +82,21 @@ class SettingsItem @JvmOverloads constructor(
 
     fun setValue(value: String) {
         binding.helpingText.text = value
+    }
+
+    fun setOptionsCount(count: Int) {
+        options.clear()
+        binding.expandableLayout.removeAllViews()
+
+        var i = 0
+        while (i < count) {
+            val item = SettingsItemOption(context)
+
+            binding.expandableLayout.addView(item)
+            options.add(item)
+
+            i++
+        }
     }
 
     fun setOnOptionClickListener(listener: (position: Int) -> Unit) {

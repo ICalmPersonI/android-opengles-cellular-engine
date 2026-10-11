@@ -6,6 +6,7 @@ interface GlContextScope {
 
     sealed interface MainLoopStatus {
         object Ok : MainLoopStatus
+        object SkipDelay : MainLoopStatus
         object Interrupt : MainLoopStatus
     }
 

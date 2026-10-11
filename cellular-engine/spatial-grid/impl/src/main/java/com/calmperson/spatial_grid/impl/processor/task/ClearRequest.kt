@@ -1,0 +1,68 @@
+package com.calmperson.spatial_grid.impl.processor.task
+
+import com.calmperson.api.gl.gl_object.Gl3
+import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
+import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
+import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
+import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
+import com.calmperson.spatial_grid.api.tile.TileArray
+import com.calmperson.spatial_grid.impl.context.grid.SpatialGridDoubleBuffer
+import com.calmperson.spatial_grid.impl.context.grid.SpatialGridTripleBufferView
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+@OptIn(ExperimentalUuidApi::class)
+internal class ClearRequest(
+    id: Uuid,
+
+    private val clearShader: ShaderProgram,
+    private val size: TileArray,
+
+    private val spatialGridTripleBufferView: SpatialGridTripleBufferView,
+    private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
+
+    private val onEnd: (Int) -> Unit
+) : OffRenderProcessorTask(id) {
+
+    override fun begin(
+        fbo: FrameBufferObject,
+        fullscreenQuad: FullscreenQuad,
+        gl3: Gl3
+    ) {
+        val read = spatialGridDoubleBuffer.getReadBuffer()
+        val write = spatialGridDoubleBuffer.getWriteBuffer()
+
+        val back = spatialGridTripleBufferView.getBackBuffer()
+
+        val width = size.length
+        val height = size.length
+
+        write.bind()
+        write.attach(fbo, 0)
+        back.bind()
+        back.attach(fbo, 1)
+        fbo.setActiveTextureAttachments(2)
+
+        read.bind()
+        clearShader.bind()
+
+        gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
+        fullscreenQuad.draw()
+
+        fbo.detachTexture(0)
+        fbo.detachTexture(1)
+        fbo.setActiveTextureAttachments(1)
+    }
+
+    override fun onEnd() {
+        spatialGridDoubleBuffer.swap()
+        spatialGridTripleBufferView.updatePendingBuffer()
+
+        val computeDuration = System.currentTimeMillis() - startTimestamp
+        onEnd.invoke(computeDuration.toInt())
+    }
+
+    override fun release() {
+        clearShader.destroy()
+    }
+}

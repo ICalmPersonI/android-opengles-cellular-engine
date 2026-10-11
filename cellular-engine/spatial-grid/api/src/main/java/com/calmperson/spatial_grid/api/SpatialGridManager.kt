@@ -24,10 +24,11 @@ interface SpatialGridManager : SpatialGridProvider {
         fragmentShader: String,
         onEnd: (Int) -> Unit
     ): Uuid
-    suspend fun submitTask(
+    suspend fun submitResetRequest(
         fragmentShader: String,
         onEnd: (Int) -> Unit
     ): Uuid
+    suspend fun clear()
     suspend fun cancelTask(taskId: Uuid)
     suspend fun applyInputBuffer(): CompletableDeferred<Unit>
     suspend fun release(): CompletableDeferred<Unit>

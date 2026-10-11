@@ -20,6 +20,7 @@ import javax.inject.Inject
 import com.calmperson.resources.R
 import com.calmperson.settings_fragment.selector_item.DebugInfoVisibilitySelectorItem
 import com.calmperson.settings_fragment.selector_item.GridVisibilitySelectorItem
+import com.calmperson.spatial_grid.api.SpatialGridManager.Companion.AVAILABLE_SPATIAL_GRID_SIZES
 
 @AndroidEntryPoint
 class SettingsFragment : Fragment() {
@@ -39,12 +40,6 @@ class SettingsFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = SettingsFragmentBinding.inflate(inflater, container, false)
-
-        return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
 
         binding.gridVisibilitySelector.setOnClickListener {
             viewmodel.isGridVisibilitySelectorExpanded(
@@ -72,6 +67,8 @@ class SettingsFragment : Fragment() {
             }
         }
 
+        val optionsCount = AVAILABLE_SPATIAL_GRID_SIZES.filter { size -> size < glSession.maxAvailableTextureSize }.size
+        binding.spatialGridSizeSelector.setOptionsCount(optionsCount)
         binding.spatialGridSizeSelector.setOnClickListener {
             viewmodel.isSpatialGridSizeSelectorExpanded(
                 isExpanded = !viewmodel.isSpatialGridSizeSelectorExpanded.value
@@ -82,6 +79,11 @@ class SettingsFragment : Fragment() {
             viewmodel.setSpatialGridSize(item.size)
         }
 
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
         viewmodel.isGridVisibilitySelectorExpanded
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)

@@ -31,12 +31,15 @@ internal abstract class GlContextScopeImpl(
     override fun startMainLoop(block: () -> GlContextScope.MainLoopStatus) {
         mainLoopJob = CoroutineScope(coroutineContext).launch {
             while (isActive) {
-                when (block.invoke()) {
-                    GlContextScope.MainLoopStatus.Ok -> { }
+                val status = block.invoke()
+
+                deferredDeletionQueue.flush()
+                when (status) {
+                    GlContextScope.MainLoopStatus.Ok -> { delay(mainLoopDelayMs.get()) }
+                    GlContextScope.MainLoopStatus.SkipDelay -> { }
                     GlContextScope.MainLoopStatus.Interrupt -> break
                 }
-                deferredDeletionQueue.flush()
-                delay(mainLoopDelayMs.get())
+
                 yield()
             }
         }

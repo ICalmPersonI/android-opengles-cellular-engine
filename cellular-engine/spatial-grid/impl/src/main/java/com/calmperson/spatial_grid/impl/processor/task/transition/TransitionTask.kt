@@ -15,12 +15,12 @@ import kotlin.uuid.Uuid
 internal class TransitionTask(
     id: Uuid,
 
-    private val shaderProgram: ShaderProgram,
+    private val transitionShader: ShaderProgram,
     private val size: TileArray,
 
     private val spatialGridTripleBufferView: SpatialGridTripleBufferView,
     private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
-    private val afterEnd: (Int) -> Unit
+    private val onEnd: (Int) -> Unit
 ) : OffRenderProcessorTask(id) {
 
     private companion object {
@@ -49,28 +49,13 @@ internal class TransitionTask(
         fbo.setActiveTextureAttachments(2)
 
         read.bind()
-        shaderProgram.bind()
-        shaderProgram.setUniform2i(U_SIZE_MASK, width - 1, height - 1)
-        shaderProgram.setUniform1iOptional(U_VALUES, 0)
-        shaderProgram.setUniform1uiOptional(U_FRAME, TransitionTaskFrameCounter.frame)
+        transitionShader.bind()
+        transitionShader.setUniform2i(U_SIZE_MASK, width - 1, height - 1)
+        transitionShader.setUniform1iOptional(U_VALUES, 0)
+        transitionShader.setUniform1uiOptional(U_FRAME, TransitionTaskFrameCounter.frame)
 
-        val tileSize = size.tileSize
-        val tilesWidth = (width + tileSize - 1) / tileSize
-        val tilesHeight = (height + tileSize - 1) / tileSize
-        for (tileX in 0 until tilesWidth) {
-            for (tileY in 0 until tilesHeight) {
-                val x = tileX * tileSize
-                val y = tileY * tileSize
-                val tileWidth = Integer.min(tileSize, width - x)
-                val tileHeight = Integer.min(tileSize, height - y)
-
-                gl3.glViewport(
-                    x.toFloat(), y.toFloat(),
-                    tileWidth.toFloat(), tileHeight.toFloat()
-                )
-                fullscreenQuad.draw()
-            }
-        }
+        gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
+        fullscreenQuad.draw()
 
         fbo.detachTexture(0)
         fbo.detachTexture(1)
@@ -84,10 +69,10 @@ internal class TransitionTask(
         spatialGridTripleBufferView.updatePendingBuffer()
 
         val computeDuration = System.currentTimeMillis() - startTimestamp
-        afterEnd.invoke(computeDuration.toInt())
+        onEnd.invoke(computeDuration.toInt())
     }
 
     override fun release() {
-        shaderProgram.destroy()
+        transitionShader.destroy()
     }
 }

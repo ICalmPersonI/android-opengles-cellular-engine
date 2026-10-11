@@ -1,5 +1,5 @@
 #version 300 es
-precision mediump float;
+precision highp float;
 precision highp int;
 
 uniform highp ivec2 u_sizeMask;

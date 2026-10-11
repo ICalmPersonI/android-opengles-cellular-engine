@@ -7,7 +7,6 @@ import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.api.gl.off_render_processor.task.TaskState
-import java.util.UUID
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -46,10 +45,10 @@ internal class OffRenderProcessorTaskQueue(
      * @see [OffRenderProcessorTask]
      * @see [OffRenderProcessorRepeatableTask]
      */
-    fun execute() {
+    fun execute(): Boolean {
         // Take the task at the top of the queue. If the queue is empty, interrupt compute.
         if (current == null) {
-            if (deque.isEmpty()) return
+            if (deque.isEmpty()) return false
             current = deque.removeFirst()
         }
 
@@ -60,7 +59,7 @@ internal class OffRenderProcessorTaskQueue(
                 isTaskActive.remove(task.id)
                 // Set null to take a new task on the next iteration
                 current = null
-                return
+                return false
             }
 
             task.updateState()
@@ -78,7 +77,7 @@ internal class OffRenderProcessorTaskQueue(
                         // Do not requeue the task if it is inactive or removed from active tasks.
                         if (isActive) {
                             pushLast(task)
-                            return
+                            return true
                         }
                     }
                     // When the task ends, remove it from the active task map
@@ -100,6 +99,7 @@ internal class OffRenderProcessorTaskQueue(
 
         }
 
+        return false
     }
 
     fun isEmpty(): Boolean {

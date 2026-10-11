@@ -8,9 +8,10 @@ import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.SpatialGridContext
 import com.calmperson.spatial_grid.api.tile.TileArray
 import com.calmperson.spatial_grid.impl.context.SpatialGridContextImpl
+import com.calmperson.spatial_grid.impl.processor.task.ClearRequest
 import com.calmperson.spatial_grid.impl.processor.task.transition.TransitionTask
 import com.calmperson.spatial_grid.impl.processor.task.transition.RepeatableTransitionTask
-import com.calmperson.spatial_grid.impl.processor.task.ResetTask
+import com.calmperson.spatial_grid.impl.processor.task.ResetRequest
 import com.calmperson.spatial_grid.impl.processor.task.io.read.ReadTileData
 import com.calmperson.spatial_grid.impl.processor.task.io.read.ReadRequest
 import com.calmperson.spatial_grid.impl.processor.task.io.write.WriteTileData
@@ -35,9 +36,15 @@ internal class SpatialGridManagerImpl(
             resource.readText()
         }
 
-        private val COPY_FRAGMENT = run {
+        private val COPY_FRAGMENT_SHADER = run {
             val resource = object {}.javaClass.getResource("/shaders/copy_fragment.glsl")
                 ?: throw IllegalArgumentException("Resource not found: /shaders/copy_fragment.glsl")
+            resource.readText()
+        }
+
+        private val CLEAR_FRAGMENT_SHADER = run {
+            val resource = object {}.javaClass.getResource("/shaders/clear_fragment.glsl")
+                ?: throw IllegalArgumentException("Resource not found: /shaders/clear_fragment.glsl")
             resource.readText()
         }
     }
@@ -61,17 +68,17 @@ internal class SpatialGridManagerImpl(
         val taskId = Uuid.random()
         val task = TransitionTask(
             id = taskId,
-            shaderProgram = glObjectFactory.createShaderProgram(
+            transitionShader = glObjectFactory.createShaderProgram(
                 vertexShader = DEFAULT_VERTEX_SHADER,
                 fragmentShader = fragmentShader
             ),
             size = context.size,
             spatialGridTripleBufferView = context.spatialGridTripleBufferView,
             spatialGridDoubleBuffer = context.spatialGridDoubleBuffer,
-            afterEnd = onEnd
+            onEnd = onEnd
         )
 
-        offRenderProcessor.pushTask(0, task)
+        offRenderProcessor.pushTask(task)
 
         return taskId
     }
@@ -84,39 +91,60 @@ internal class SpatialGridManagerImpl(
         val taskId = Uuid.random()
         val task = RepeatableTransitionTask(
             id = taskId,
-            shaderProgram = glObjectFactory.createShaderProgram(
+            transitionShader = glObjectFactory.createShaderProgram(
                 vertexShader = DEFAULT_VERTEX_SHADER,
                 fragmentShader = fragmentShader
             ),
             size = context.size,
             spatialGridTripleBufferView = context.spatialGridTripleBufferView,
             spatialGridDoubleBuffer = context.spatialGridDoubleBuffer,
-            afterEnd = onEnd
+            onEnd = onEnd
         )
 
-        offRenderProcessor.pushTask(0, task)
+        offRenderProcessor.pushTask(task)
 
         return taskId
     }
 
-    override suspend fun submitTask(fragmentShader: String, onEnd: (Int) -> Unit): Uuid {
+    override suspend fun submitResetRequest(
+        fragmentShader: String,
+        onEnd: (Int) -> Unit
+    ): Uuid {
         val context = spatialGridContext
         val taskId = Uuid.random()
-        val task = ResetTask(
+        val task = ResetRequest(
             id = taskId,
-            shaderProgram = glObjectFactory.createShaderProgram(
+            resetShader = glObjectFactory.createShaderProgram(
                 vertexShader = DEFAULT_VERTEX_SHADER,
                 fragmentShader = fragmentShader
             ),
             size = context.size,
             spatialGridTripleBufferView = context.spatialGridTripleBufferView,
             spatialGridDoubleBuffer = context.spatialGridDoubleBuffer,
-            afterEnd = onEnd
+            onEnd = onEnd
         )
 
-        offRenderProcessor.pushTask(0, task)
+        offRenderProcessor.pushTask(task)
 
         return taskId
+    }
+
+    override suspend fun clear() {
+        val context = spatialGridContext
+        val taskId = Uuid.random()
+        val task = ClearRequest(
+            id = taskId,
+            clearShader = glObjectFactory.createShaderProgram(
+                vertexShader = DEFAULT_VERTEX_SHADER,
+                fragmentShader = CLEAR_FRAGMENT_SHADER
+            ),
+            size = context.size,
+            spatialGridTripleBufferView = context.spatialGridTripleBufferView,
+            spatialGridDoubleBuffer = context.spatialGridDoubleBuffer,
+            onEnd = { }
+        )
+
+        offRenderProcessor.pushTask(task)
     }
 
     override suspend fun cancelTask(taskId: Uuid) {
@@ -187,7 +215,7 @@ internal class SpatialGridManagerImpl(
     override suspend fun release(): CompletableDeferred<Unit> {
         val context = spatialGridContext
         val done = CompletableDeferred<Unit>()
-        offRenderProcessor.shutdownTaskQueue(0) {
+        offRenderProcessor.shutdown {
             deferredDeletionQueue.enqueue(*context.spatialGridTripleBufferView.release())
             deferredDeletionQueue.enqueue(*context.spatialGridDoubleBuffer.release())
             deferredDeletionQueue.enqueue(context.writeBuffer)
@@ -218,7 +246,7 @@ internal class SpatialGridManagerImpl(
             onEndResult = { tiles -> done.complete(tiles) }
         )
 
-        offRenderProcessor.pushTask(0, task)
+        offRenderProcessor.pushTask(task)
 
         return done
     }
@@ -239,7 +267,7 @@ internal class SpatialGridManagerImpl(
             size = context.size,
             copyShader = glObjectFactory.createShaderProgram(
                 vertexShader = DEFAULT_VERTEX_SHADER,
-                fragmentShader = COPY_FRAGMENT
+                fragmentShader = COPY_FRAGMENT_SHADER
             ),
 
             spatialGridTripleBufferView = context.spatialGridTripleBufferView,
@@ -251,7 +279,7 @@ internal class SpatialGridManagerImpl(
             }
         )
 
-        offRenderProcessor.pushTask(0, task)
+        offRenderProcessor.pushTask(task)
 
         return done
     }

@@ -111,7 +111,7 @@ class SimulationRuntimeControllerImpl(
 
         val shader = (rule as? Rule.Commited)?.initialStateShader ?: throw IllegalStateException()
 
-        spatialGridManager.submitTask(
+        spatialGridManager.submitResetRequest(
             fragmentShader = shader,
             onEnd = { }
         )

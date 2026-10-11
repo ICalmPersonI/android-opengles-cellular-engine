@@ -10,7 +10,6 @@ import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
-import java.util.UUID
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -30,14 +29,14 @@ internal class OffRenderProcessorImpl(
     private val fenceFactory: () -> Fence = { glObjectFactory.createFence() }
 
     private val isTaskActive = HashMap<Uuid, Boolean>()
-    private val queues = HashMap<Long, OffRenderProcessorTaskQueue>()
+    private var queue: OffRenderProcessorTaskQueue? = null
 
-    override suspend fun pushTask(queueId: Long, task: OffRenderProcessorTask) = offRenderGlContextScope.execute {
-        if (queues[queueId] == null) {
-            createQueue(queueId)
+    override suspend fun pushTask(task: OffRenderProcessorTask) = offRenderGlContextScope.execute {
+        if (queue == null) {
+            createQueue()
         }
 
-        queues[queueId]?.push(task)
+        queue?.push(task)
         isTaskActive[task.id] = true
 
         if (!offRenderGlContextScope.isMainLoopActive()) {
@@ -56,22 +55,17 @@ internal class OffRenderProcessorImpl(
         return@execute isTaskActive[id] ?: false
     }
 
-    override suspend fun shutdownTaskQueue(
-        queueId: Long,
-        onComplete: () -> Unit
-    ): Unit = offRenderGlContextScope.execute {
-        val queue = queues[queueId]
-
+    override suspend fun shutdown(onComplete: () -> Unit): Unit = offRenderGlContextScope.execute {
         if (queue == null) {
             onComplete.invoke()
             return@execute
         }
 
-        queue.shutdown(onComplete)
+        queue?.shutdown(onComplete)
     }
 
     override suspend fun release(): Unit = offRenderGlContextScope.execute {
-        if (queues.isNotEmpty()) {
+        if (queue != null) {
             throw IllegalStateException(
                 "Cannot release while task queues are not shutdown. " +
                     "Each queue must be shutdown by the code that created it using shutdown(queueId: Long)."
@@ -85,10 +79,10 @@ internal class OffRenderProcessorImpl(
         Log.i(TAG, "Has been released.")
     }
 
-    private fun createQueue(id: Long) {
-        if (queues[id] != null) return
+    private fun createQueue() {
+        if (queue != null) return
 
-        queues[id] = OffRenderProcessorTaskQueue(
+        queue = OffRenderProcessorTaskQueue(
             isTaskActive = isTaskActive,
             fullscreenQuad = fullscreenQuad,
             fbo = fbo,
@@ -103,18 +97,18 @@ internal class OffRenderProcessorImpl(
         offRenderGlContextScope.startMainLoop {
             var loopStatus: GlContextScope.MainLoopStatus = GlContextScope.MainLoopStatus.Interrupt
 
-            val iterator = queues.iterator()
-            while (iterator.hasNext()) {
-
-                val (_, queue) = iterator.next()
-                if (queue.isEmpty()) {
-                    queue.release()
-                    iterator.remove()
-                    continue
+            val q = queue
+            if (q != null) {
+                if (q.isEmpty()) {
+                    q.release()
+                    queue = null
+                } else {
+                    loopStatus = if (q.execute()) {
+                        GlContextScope.MainLoopStatus.Ok
+                    } else {
+                        GlContextScope.MainLoopStatus.SkipDelay
+                    }
                 }
-
-                queue.execute()
-                loopStatus = GlContextScope.MainLoopStatus.Ok
             }
 
             return@startMainLoop loopStatus

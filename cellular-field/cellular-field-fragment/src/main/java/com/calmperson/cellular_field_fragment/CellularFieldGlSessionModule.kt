@@ -46,7 +46,7 @@ class CellularFieldGlSessionModule(
             offRenderProcessor = offRenderProcessor,
             deferredDeletionQueue = onRenderGlContextScope.deferredDeletionQueue,
             spatialGridSize = spatialGridSize
-        )
+        ).also { manager -> manager.clear() }
 
         _cellularFieldRenderer = cellularFieldRendererFactory.create(
             onRenderGlContext = onRenderGlContext,

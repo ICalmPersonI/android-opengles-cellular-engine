@@ -3,7 +3,6 @@ package com.calmperson.api.gl.off_render_processor
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
-import java.util.UUID
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -48,7 +47,7 @@ interface OffRenderProcessor {
      * @see [OffRenderProcessorTask]
      * @see [OffRenderProcessorRepeatableTask]
      */
-    suspend fun pushTask(queueId: Long, task: OffRenderProcessorTask)
+    suspend fun pushTask(task: OffRenderProcessorTask)
 
     /**
      * Makes a [OffRenderProcessorTask] inactive. The [OffRenderProcessorTask] will be removed on the next compute tick.
@@ -79,7 +78,7 @@ interface OffRenderProcessor {
      * Resources used by tasks are not managed by the queue and must be released by
      * the component that created or scheduled those tasks.
      */
-    suspend fun shutdownTaskQueue(queueId: Long, onComplete: () -> Unit)
+    suspend fun shutdown(onComplete: () -> Unit)
 
     /**
      * Releases internal execution mechanisms.
