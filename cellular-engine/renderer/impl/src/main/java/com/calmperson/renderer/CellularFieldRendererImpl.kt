@@ -10,11 +10,11 @@ import com.calmperson.api.gl.gl_object.context.GlContextStatus
 import com.calmperson.api.gl.gl_object.context.OnRenderGlContext
 import com.calmperson.renderer.api.CellularFieldRenderer
 import com.calmperson.renderer.lookup_color_texture.LookupColorTexture
-import com.calmperson.renderer.native_ops.api.TextBuilder
 import com.calmperson.renderer.renderer.procedural_grid.ProceduralGridRenderer
 import com.calmperson.renderer.renderer.spatial_grid.SpatialGridRenderer
 import com.calmperson.renderer.renderer.spatial_grid_frame.SpatialGridFrameRenderer
 import com.calmperson.renderer.renderer.spatial_grid_input_buffer.SpatialGridInputBufferRenderer
+import com.calmperson.renderer.renderer.text.Font16x16.FONT_16x16_HEIGHT
 import com.calmperson.renderer.renderer.text.TextRenderer
 import com.calmperson.spatial_grid.api.SpatialGridContext
 import com.calmperson.spatial_grid.api.SpatialGridProvider
@@ -209,7 +209,7 @@ internal class CellularFieldRendererImpl(
 
     private fun drawDebugInfo(color: Color) {
         val x = 10f
-        val y = -TextBuilder.CHAR_HEIGHT.toFloat() - 40f
+        val y = -FONT_16x16_HEIGHT.toFloat() - 40f
 
         textRenderer.bind()
 

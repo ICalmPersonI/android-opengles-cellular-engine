@@ -28,6 +28,7 @@ dependencyResolutionManagement {
 rootProject.name = "CellularAutomaton"
 
 include ':app'
+include ':application-scope'
 include ':typography'
 
 
@@ -88,16 +89,11 @@ include ':cellular-engine:spatial-grid:impl'
 
 include ':cellular-engine:renderer:api'
 include ':cellular-engine:renderer:impl'
-include ':cellular-engine:renderer:native-ops:api'
-include ':cellular-engine:renderer:native-ops:impl'
 
 include ':cellular-engine:gl:api'
 include ':cellular-engine:gl:impl'
 include ':cellular-engine:gl:session:api'
 include ':cellular-engine:gl:session:impl'
-
-include ':cellular-engine:uint8-buffer:api'
-include ':cellular-engine:uint8-buffer:impl'
 
 project(':cellular-engine:dependencies').projectDir = new File('cellular-engine/dependencies')
 
@@ -111,14 +107,8 @@ project(':cellular-engine:spatial-grid:impl').projectDir = new File('cellular-en
 
 project(':cellular-engine:renderer:api').projectDir = new File('cellular-engine/renderer/api')
 project(':cellular-engine:renderer:impl').projectDir = new File('cellular-engine/renderer/impl')
-project(':cellular-engine:renderer:native-ops:api').projectDir = new File('cellular-engine/renderer/native-ops/api')
-project(':cellular-engine:renderer:native-ops:impl').projectDir = new File('cellular-engine/renderer/native-ops/impl')
 
 project(':cellular-engine:gl:api').projectDir = new File('cellular-engine/gl/api')
 project(':cellular-engine:gl:impl').projectDir = new File('cellular-engine/gl/impl')
 project(':cellular-engine:gl:session:api').projectDir = new File('cellular-engine/gl/session/api')
 project(':cellular-engine:gl:session:impl').projectDir = new File('cellular-engine/gl/session/impl')
-
-project(':cellular-engine:uint8-buffer:api').projectDir = new File('cellular-engine/uint8-buffer/api')
-project(':cellular-engine:uint8-buffer:impl').projectDir = new File('cellular-engine/uint8-buffer/impl')
-include ':application-scope'

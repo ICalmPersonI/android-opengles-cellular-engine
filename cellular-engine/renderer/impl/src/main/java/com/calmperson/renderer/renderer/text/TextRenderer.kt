@@ -6,5 +6,5 @@ import com.calmperson.renderer.renderer.Renderer
 
 internal interface TextRenderer : Renderer {
     fun bind()
-    fun draw(text: String, x: Float, y: Float, scale: Float, orthographicCamera: OrthographicCamera, color: Color)
+    fun draw(text: CharSequence, x: Float, y: Float, scale: Float, orthographicCamera: OrthographicCamera, color: Color)
 }

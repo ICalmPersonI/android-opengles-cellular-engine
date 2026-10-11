@@ -9,20 +9,21 @@ import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.api.gl.gl_object.texture.Texture
 import com.calmperson.renderer.api.CellularFieldRenderer
 import com.calmperson.renderer.lookup_color_texture.LookupColorTextureImpl
-import com.calmperson.renderer.native_ops.api.TextBuilder
 import com.calmperson.renderer.renderer.procedural_grid.ProceduralGridRendererImpl
 import com.calmperson.renderer.renderer.spatial_grid.SpatialGridRendererImpl
 import com.calmperson.renderer.renderer.spatial_grid_frame.SpatialGridFrameRendererImpl
 import com.calmperson.renderer.renderer.spatial_grid_input_buffer.SpatialGridInputBufferRendererImpl
+import com.calmperson.renderer.renderer.text.Font16x16.FONT_16x16_HEIGHT
+import com.calmperson.renderer.renderer.text.TextBuilder
 import com.calmperson.renderer.renderer.text.TextRendererImpl
 import com.calmperson.spatial_grid.api.SpatialGridProvider
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 object CellularFieldRendererFactory {
 
-    private const val COLOR_LUT_TEXTURE_WIDTH = 256
-    private const val COLOR_LUT_TEXTURE_HEIGHT = 1
-    private const val MAX_TEXT_LENGTH = 1024
+    internal const val COLOR_LUT_TEXTURE_WIDTH = 256
+    internal const val COLOR_LUT_TEXTURE_HEIGHT = 1
+    internal const val MAX_TEXT_LENGTH = 512
 
     fun create(
         onRenderGlContext: OnRenderGlContext,
@@ -30,8 +31,6 @@ object CellularFieldRendererFactory {
         glObjectFactory: GlObjectFactory,
         worldCamera: OrthographicCamera,
         debugCamera: OrthographicCamera,
-
-        textBuilder: TextBuilder,
 
         spatialGridInstanceProvider: SpatialGridProvider,
 
@@ -92,10 +91,10 @@ object CellularFieldRendererFactory {
                 vertexPath = "/shaders/text_vertex.glsl",
                 fragmentPath = "/shaders/text_fragment.glsl"
             ),
-            textBuilder = textBuilder,
+            textBuilder = TextBuilder(),
             texture = glObjectFactory.createTexture(
                 width = MAX_TEXT_LENGTH,
-                height = TextBuilder.CHAR_HEIGHT,
+                height = FONT_16x16_HEIGHT,
                 internalFormat = Texture.InternalFormat.GL_R8UI,
                 format = Texture.Format.GL_RED_INTEGER
             )

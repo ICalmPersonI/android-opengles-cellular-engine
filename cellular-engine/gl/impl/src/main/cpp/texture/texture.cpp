@@ -29,21 +29,6 @@ extern "C"
 JNIEXPORT void JNICALL
 Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_write(
         JNIEnv *env, jobject thiz, jlong handle,
-        jint x_offset, jint y_offset, jint width, jint height, jlong buffer_ptr
-) {
-    utils::reinterpret_handle<open_gl::Texture>(handle)->write(
-            static_cast<GLint>(x_offset),
-            static_cast<GLint>(y_offset),
-            static_cast<GLsizei>(width),
-            static_cast<GLsizei>(height),
-            utils::reinterpret_handle<uint8_t>(buffer_ptr)
-    );
-}
-
-extern "C"
-JNIEXPORT void JNICALL
-Java_com_calmperson_impl_gl_gl_1object_texture_TextureImpl_writeByteBuffer(
-        JNIEnv *env, jobject thiz, jlong handle,
         jint x_offset, jint y_offset, jint width, jint height, jobject buffer
 ) {
     auto* buffer_ptr = (uint8_t*) env->GetDirectBufferAddress(buffer);

@@ -6,7 +6,9 @@ import com.calmperson.api.gl.gl_object.GlObject
 import com.calmperson.api.gl.gl_object.geomenty.UnitQuad
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.api.gl.gl_object.texture.Texture
-import com.calmperson.renderer.native_ops.api.TextBuilder
+import com.calmperson.renderer.CellularFieldRendererFactory.MAX_TEXT_LENGTH
+import com.calmperson.renderer.renderer.text.Font16x16.FONT_16x16_HEIGHT
+import com.calmperson.renderer.renderer.text.Font16x16.FONT_16x16_WIDTH
 
 internal class TextRendererImpl(
     private val unitQuad: UnitQuad,
@@ -25,14 +27,16 @@ internal class TextRendererImpl(
         const val U_SCALE = "u_scale"
     }
 
+    private val textBuffer = ByteArray(FONT_16x16_WIDTH * FONT_16x16_HEIGHT * MAX_TEXT_LENGTH)
+
     override fun bind() {
         shaderProgram.bind()
         unitQuad.bind()
         texture.bind()
     }
 
-    override fun draw(text: String, x: Float, y: Float, scale: Float, orthographicCamera: OrthographicCamera, color: Color) {
-        val textLen = TextBuilder.CHAR_WIDTH * text.length
+    override fun draw(text: CharSequence, x: Float, y: Float, scale: Float, orthographicCamera: OrthographicCamera, color: Color) {
+        val textLen = FONT_16x16_WIDTH * text.length
 
         shaderProgram.setUniformProjectMat(U_PROJ_TRANS, orthographicCamera)
         shaderProgram.setUniform2f(U_SIZE, texture.width.toFloat(), texture.height.toFloat())
@@ -43,9 +47,8 @@ internal class TextRendererImpl(
 
         shaderProgram.setUniform1i(U_VALUES, 0)
 
-        val buffer = textBuilder.build(text)
-        texture.write(0, 0, textLen, texture.height, buffer)
-        buffer.destroy()
+        textBuilder.build(text, textBuffer, textLen)
+        texture.write(0, 0, textLen, texture.height, textBuffer)
 
         unitQuad.draw()
     }

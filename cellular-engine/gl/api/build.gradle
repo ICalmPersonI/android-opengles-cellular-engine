@@ -14,9 +14,6 @@ kotlin {
 }
 
 dependencies {
-    implementation project(':cellular-engine:renderer:native-ops:api')
-    implementation project(":cellular-engine:uint8-buffer:api")
-
     implementation libs.tinylog.api.kotlin
     implementation libs.tinylog.impl
 

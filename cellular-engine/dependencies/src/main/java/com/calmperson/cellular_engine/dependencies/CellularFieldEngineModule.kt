@@ -17,7 +17,6 @@ import com.calmperson.impl.gl.gl_object.factory.GlObjectFactoryImpl
 import com.calmperson.impl.gl.off_render_processor.OffRenderProcessorFactoryImpl
 import com.calmperson.renderer.CellularFieldRendererFactory
 import com.calmperson.renderer.api.CellularFieldRenderer
-import com.calmperson.renderer.native_ops.impl.TextBuilderImpl
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.cellular_engine.rule.api.color_scheme.ColorSchemeFactory
 import com.calmperson.cellular_engine.rule.api.serializer.RuleSerializer
@@ -99,7 +98,6 @@ class CellularFieldEngineModule {
             glObjectFactory = GlObjectFactoryImpl,
             worldCamera = OrthographicCameraFactory.create(),
             debugCamera = OrthographicCameraFactory.create(),
-            textBuilder = TextBuilderImpl,
             spatialGridInstanceProvider = spatialGridManager,
             contextStatusSharedFlow = contextStatusSharedFlow
         )
