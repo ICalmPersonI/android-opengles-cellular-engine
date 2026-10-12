@@ -33,7 +33,7 @@ class InteractionModePanel @JvmOverloads constructor(
     val simpleStatisticsPane = binding.simpleStatisticsPane
 
     init {
-        setupSimulationFrequencySlider()
+        setupSimulationDelaySlider()
     }
 
     override fun onAttachedToWindow() {
@@ -43,15 +43,15 @@ class InteractionModePanel @JvmOverloads constructor(
         val viewModelStoreOwner = findViewTreeViewModelStoreOwner() ?: throw IllegalStateException()
         val viewModel = ViewModelProvider(viewModelStoreOwner)[InteractionModePanelViewModel::class.java]
 
-        binding.simulationFrequencySlider.addOnChangeListener { _, value, _ ->
-            viewModel.setSimulationFrequency(value)
+        binding.simulationDelaySlider.addOnChangeListener { _, value, _ ->
+            viewModel.setSimulationDelay(value.toLong())
         }
-
-        viewModel.simulationFrequency
+        viewModel.simulationDelay
             .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { value ->
-                if (binding.simulationFrequencySlider.value != value) {
-                    binding.simulationFrequencySlider.value = value
+                val fValue = value.toFloat()
+                if (binding.simulationDelaySlider.value != fValue) {
+                    binding.simulationDelaySlider.value = fValue
                 }
             }.launchIn(lifecycleOwner.lifecycleScope)
 
@@ -90,11 +90,15 @@ class InteractionModePanel @JvmOverloads constructor(
         }
     }
 
-    private fun setupSimulationFrequencySlider() {
-        binding.simulationFrequencySlider.valueFrom = InteractionModePanelViewModel.SIMULATION_FREQ_SLIDER_VALUE_FROM
-        binding.simulationFrequencySlider.valueTo = InteractionModePanelViewModel.SIMULATION_FREQ_SLIDER_VALUE_TO
-        binding.simulationFrequencySlider.stepSize = InteractionModePanelViewModel.SIMULATION_FREQ_SLIDER_VALUE_STEP_SIZE
-        binding.simulationFrequencySlider.value = InteractionModePanelViewModel.SIMULATION_FREQ_SLIDER_VALUE_FROM
+    private fun setupSimulationDelaySlider() {
+        binding.simulationDelaySlider.setLabelFormatter { value ->
+            resources.getString(R.string.delay, value.toInt())
+        }
+
+        binding.simulationDelaySlider.valueFrom = InteractionModePanelViewModel.SIMULATION_DELAY_SLIDER_VALUE_FROM.toFloat()
+        binding.simulationDelaySlider.valueTo = InteractionModePanelViewModel.SIMULATION_DELAY_SLIDER_VALUE_TO.toFloat()
+        binding.simulationDelaySlider.stepSize = InteractionModePanelViewModel.SIMULATION_DELAY_SLIDER_VALUE_STEP_SIZE.toFloat()
+        binding.simulationDelaySlider.value = InteractionModePanelViewModel.SIMULATION_DELAY_SLIDER_VALUE_FROM.toFloat()
     }
 
 }

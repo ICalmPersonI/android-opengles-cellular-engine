@@ -96,13 +96,7 @@ internal class CellularFieldRendererImpl(
             contextStatusSharedFlow.tryEmit(GlContextStatus.Lost)
         }
 
-        val loopStatus = if (result) {
-            GlContextScope.MainLoopStatus.Ok
-        } else {
-            GlContextScope.MainLoopStatus.Interrupt
-        }
-
-        return@startMainLoop loopStatus
+        return@startMainLoop if (result) GlContextScope.CONTINUE else GlContextScope.INTERRUPT
     }
 
     override suspend fun stop() {

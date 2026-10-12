@@ -63,6 +63,8 @@ interface OffRenderProcessor {
      */
     suspend fun isTaskActive(id: Uuid): Boolean
 
+    fun setRepeatableTaskDelay(ms: Long)
+
 
     /**
      * Shuts down a task queue and waits until all pending tasks are completed.

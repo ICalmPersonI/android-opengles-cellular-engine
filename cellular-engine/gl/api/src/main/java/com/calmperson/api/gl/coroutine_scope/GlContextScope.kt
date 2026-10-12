@@ -4,19 +4,17 @@ import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 
 interface GlContextScope {
 
-    sealed interface MainLoopStatus {
-        object Ok : MainLoopStatus
-        object SkipDelay : MainLoopStatus
-        object Interrupt : MainLoopStatus
+    companion object {
+        const val CONTINUE = 0L
+        const val INTERRUPT = -1L
     }
 
     val deferredDeletionQueue: DeferredDeletionQueue
 
-    fun startMainLoop(block: () -> MainLoopStatus)
+    fun startMainLoop(block: () -> Long)
     suspend fun stopMainLoop()
     suspend fun <T> execute(block: () -> T): T
     fun isMainLoopActive(): Boolean
-    fun scaleMainLoopDelayMs(factor: Float)
 
     /**
      * Shutdown this GL context.

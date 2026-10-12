@@ -131,6 +131,7 @@ internal class SpatialGridManagerImpl(
 
     override suspend fun clear() {
         val context = spatialGridContext
+
         val taskId = Uuid.random()
         val task = ClearRequest(
             id = taskId,

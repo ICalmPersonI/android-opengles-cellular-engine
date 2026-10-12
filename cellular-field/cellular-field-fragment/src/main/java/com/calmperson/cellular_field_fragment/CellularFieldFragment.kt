@@ -141,9 +141,9 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     }
 
     private fun observeSimulationFrequency() {
-        interactionModePanelViewModel.simulationFrequency
+        interactionModePanelViewModel.simulationDelay
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-            .onEach(glSession::scaleOffRenderScopeMainLoopDelay)
+            .onEach(glSession::setOffRenderProcessorRepeatableTaskDelay)
             .launchIn(viewLifecycleOwner.lifecycleScope)
     }
 
@@ -215,8 +215,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             .onEach { rule ->
                 binding.searchBar.setText(rule.name)
                 drawModePanelViewModel.updateCellStateStruct(rule.stateStruct)
-            }
-            .launchIn(viewLifecycleOwner.lifecycleScope)
+            }.launchIn(viewLifecycleOwner.lifecycleScope)
 
         binding.ruleListSearchView.editText.doOnTextChanged { text, _, _, _ ->
             val filtered = viewModel.ruleList.value.filter { it.ruleName.startsWith(text.toString()) }

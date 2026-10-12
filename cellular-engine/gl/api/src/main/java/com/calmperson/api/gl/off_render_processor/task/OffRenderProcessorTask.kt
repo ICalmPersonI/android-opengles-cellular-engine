@@ -5,7 +5,6 @@ import com.calmperson.api.gl.gl_object.fence.Fence
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
-import java.util.UUID
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -37,7 +36,6 @@ abstract class OffRenderProcessorTask(val id: Uuid) {
 
     private var fence: Fence? = null
     private var _startTimestamp: Long? = null
-    private var _state: TaskState = TaskState.Idle
 
 
     /**
@@ -46,9 +44,6 @@ abstract class OffRenderProcessorTask(val id: Uuid) {
      */
     val startTimestamp: Long
         get() = _startTimestamp ?: throw IllegalStateException("${this::class.simpleName ?: "Undefine task"} has not been started yet")
-
-    val state: TaskState
-        get() = _state
 
     /**
      * Main task body. GPU work should be implemented here.
@@ -89,9 +84,9 @@ abstract class OffRenderProcessorTask(val id: Uuid) {
         fence = null
     }
 
-    fun updateState() {
+    fun updateState(): TaskState {
         val isComplete = fence?.isComplete() ?: false
-        this._state = when {
+        return when {
             isComplete -> TaskState.Complete
             fence != null -> TaskState.Processing
             else -> TaskState.Idle

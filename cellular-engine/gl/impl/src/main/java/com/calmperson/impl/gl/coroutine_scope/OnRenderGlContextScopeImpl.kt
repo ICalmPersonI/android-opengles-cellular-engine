@@ -6,6 +6,5 @@ import java.util.concurrent.Executors
 
 internal class OnRenderGlContextScopeImpl : GlContextScopeImpl(
     executor = Executors.newSingleThreadExecutor { Thread(it, "OnRenderThread") },
-    mainLoopBaseDelayMs = 0L,
     deferredDeletionQueue = DeferredDeletionQueueImpl(OnRenderGlContextScope::class.simpleName!!)
 ), OnRenderGlContextScope

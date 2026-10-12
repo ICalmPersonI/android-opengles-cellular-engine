@@ -79,4 +79,6 @@
 
     <string name="new_rule">New rule №%1d</string>
 
+    <string name="delay">Delay %1d ms</string>
+
 </resources>

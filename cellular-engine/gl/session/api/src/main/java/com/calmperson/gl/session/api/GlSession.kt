@@ -44,6 +44,6 @@ interface GlSession {
      */
     fun onDestroy()
 
-    fun scaleOffRenderScopeMainLoopDelay(scale: Float)
+    fun setOffRenderProcessorRepeatableTaskDelay(ms: Long)
 
 }

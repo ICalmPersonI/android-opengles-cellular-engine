@@ -10,10 +10,13 @@ import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
+import com.calmperson.impl.gl.off_render_processor.OffRenderProcessorTaskQueue.ExecutionResult.*
+import kotlin.concurrent.atomics.AtomicLong
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
+@OptIn(ExperimentalUuidApi::class, ExperimentalAtomicApi::class)
 internal class OffRenderProcessorImpl(
     private val offRenderGlContextScope: OffRenderGlContextScope,
     glObjectFactory: GlObjectFactory
@@ -29,6 +32,8 @@ internal class OffRenderProcessorImpl(
     private val fenceFactory: () -> Fence = { glObjectFactory.createFence() }
 
     private val isTaskActive = HashMap<Uuid, Boolean>()
+
+    private val repeatableTaskDelayMs: AtomicLong = AtomicLong(0L)
     private var queue: OffRenderProcessorTaskQueue? = null
 
     override suspend fun pushTask(task: OffRenderProcessorTask) = offRenderGlContextScope.execute {
@@ -53,6 +58,10 @@ internal class OffRenderProcessorImpl(
 
     override suspend fun isTaskActive(id: Uuid): Boolean = offRenderGlContextScope.execute {
         return@execute isTaskActive[id] ?: false
+    }
+
+    override fun setRepeatableTaskDelay(ms: Long) {
+        repeatableTaskDelayMs.store(ms)
     }
 
     override suspend fun shutdown(onComplete: () -> Unit): Unit = offRenderGlContextScope.execute {
@@ -95,23 +104,20 @@ internal class OffRenderProcessorImpl(
         if (offRenderGlContextScope.isMainLoopActive()) throw IllegalStateException()
 
         offRenderGlContextScope.startMainLoop {
-            var loopStatus: GlContextScope.MainLoopStatus = GlContextScope.MainLoopStatus.Interrupt
 
-            val q = queue
-            if (q != null) {
-                if (q.isEmpty()) {
-                    q.release()
-                    queue = null
-                } else {
-                    loopStatus = if (q.execute()) {
-                        GlContextScope.MainLoopStatus.Ok
-                    } else {
-                        GlContextScope.MainLoopStatus.SkipDelay
+            queue?.let {
+                return@startMainLoop when (it.execute()) {
+                    is QueueEmpty -> {
+                        it.release()
+                        queue = null
+                        GlContextScope.INTERRUPT
                     }
+                    is RepeatableTaskStarted -> repeatableTaskDelayMs.load()
+                    else -> GlContextScope.CONTINUE
                 }
             }
 
-            return@startMainLoop loopStatus
+            return@startMainLoop GlContextScope.INTERRUPT
         }
 
     }

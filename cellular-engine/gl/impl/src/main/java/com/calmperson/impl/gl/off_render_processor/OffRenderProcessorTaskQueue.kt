@@ -18,6 +18,17 @@ internal class OffRenderProcessorTaskQueue(
     private val gl3: Gl3,
     private val fenceFactory: () -> Fence
 ) {
+
+    sealed interface ExecutionResult {
+        object TaskStarted : ExecutionResult
+        object RepeatableTaskStarted : ExecutionResult
+        object RepeatableTaskRequeued : ExecutionResult
+        object TaskProcessing : ExecutionResult
+        object TaskCancelled : ExecutionResult
+        object TaskCompleted : ExecutionResult
+        object QueueEmpty : ExecutionResult
+    }
+
     private val deque = ArrayDeque<OffRenderProcessorTask>()
     private var current: OffRenderProcessorTask? = null
 
@@ -45,61 +56,69 @@ internal class OffRenderProcessorTaskQueue(
      * @see [OffRenderProcessorTask]
      * @see [OffRenderProcessorRepeatableTask]
      */
-    fun execute(): Boolean {
+    fun execute(): ExecutionResult {
         // Take the task at the top of the queue. If the queue is empty, interrupt compute.
         if (current == null) {
-            if (deque.isEmpty()) return false
+            if (deque.isEmpty()) {
+                return ExecutionResult.QueueEmpty
+            }
             current = deque.removeFirst()
         }
 
-        current?.let { task ->
-            // If the task is inactive or removed from active tasks, interrupt compute.
-            if (!(isTaskActive[task.id] ?: false)) {
-                task.release()
-                isTaskActive.remove(task.id)
-                // Set null to take a new task on the next iteration
-                current = null
-                return false
-            }
+        val task = current ?: throw IllegalStateException()
 
-            task.updateState()
-            when (task.state) {
-                TaskState.Complete -> {
-                    task.onEnd()
+        // If the task is inactive or removed from active tasks, interrupt compute.
+        if (!(isTaskActive[task.id] ?: false)) {
+            task.release()
+            isTaskActive.remove(task.id)
+            // Set null to take a new task on the next iteration
+            current = null
 
-                    task.destroyFence()
-
-                    // Set null to take a new task on the next iteration
-                    current = null
-                    // If the task is repeatable, push it to the end of the queue; non-repeatable tasks have higher priority
-                    if (task is OffRenderProcessorRepeatableTask) {
-                        val isActive = isTaskActive[task.id] ?: false
-                        // Do not requeue the task if it is inactive or removed from active tasks.
-                        if (isActive) {
-                            pushLast(task)
-                            return true
-                        }
-                    }
-                    // When the task ends, remove it from the active task map
-                    isTaskActive.remove(task.id)
-                    // Release GL resources
-                    task.release()
-                }
-
-                TaskState.Idle -> {
-                    task.begin(fbo, fullscreenQuad, gl3)
-                    // After begin() creates fence to create a point where the GPU marks that
-                    // all previously submitted commands for this task are finished,
-                    // so the CPU can safely continue work without waiting for GPU results.
-                    task.createFence(fenceFactory)
-                }
-
-                TaskState.Processing -> { }
-            }
-
+            return ExecutionResult.TaskCancelled
         }
 
-        return false
+        when (task.updateState()) {
+            TaskState.Complete -> {
+                task.onEnd()
+
+                task.destroyFence()
+
+                // Set null to take a new task on the next iteration
+                current = null
+                // If the task is repeatable, push it to the end of the queue; non-repeatable tasks have higher priority
+                if (task is OffRenderProcessorRepeatableTask) {
+                    val isActive = isTaskActive[task.id] ?: false
+                    // Do not requeue the task if it is inactive or removed from active tasks.
+                    if (isActive) {
+                        pushLast(task)
+                        return ExecutionResult.RepeatableTaskRequeued
+                    }
+                }
+                // When the task ends, remove it from the active task map
+                isTaskActive.remove(task.id)
+                // Release GL resources
+                task.release()
+
+                return ExecutionResult.TaskCompleted
+            }
+
+            TaskState.Idle -> {
+                task.begin(fbo, fullscreenQuad, gl3)
+                // After begin() creates fence to create a point where the GPU marks that
+                // all previously submitted commands for this task are finished,
+                // so the CPU can safely continue work without waiting for GPU results.
+                task.createFence(fenceFactory)
+
+                return if (task is OffRenderProcessorRepeatableTask) {
+                    ExecutionResult.RepeatableTaskStarted
+                } else {
+                    ExecutionResult.TaskStarted
+                }
+            }
+
+            TaskState.Processing -> return ExecutionResult.TaskProcessing
+        }
+
     }
 
     fun isEmpty(): Boolean {

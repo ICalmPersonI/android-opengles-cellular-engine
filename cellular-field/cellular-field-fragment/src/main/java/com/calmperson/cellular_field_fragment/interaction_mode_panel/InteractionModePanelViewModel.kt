@@ -8,17 +8,18 @@ import kotlinx.coroutines.flow.asStateFlow
 class InteractionModePanelViewModel : ViewModel() {
 
     companion object {
-        const val SIMULATION_FREQ_SLIDER_VALUE_FROM = 0f
-        const val SIMULATION_FREQ_SLIDER_VALUE_TO = 10f
-        const val SIMULATION_FREQ_SLIDER_VALUE_STEP_SIZE = 1f
+        const val SIMULATION_DELAY_SLIDER_DEFAULT_VALUE = 10L
+        const val SIMULATION_DELAY_SLIDER_VALUE_FROM = 0L
+        const val SIMULATION_DELAY_SLIDER_VALUE_TO = 100L
+        const val SIMULATION_DELAY_SLIDER_VALUE_STEP_SIZE = 10L
     }
 
-    private val _simulationFrequency: MutableStateFlow<Float> = MutableStateFlow(1f)
-    val simulationFrequency: StateFlow<Float>
-        get() = _simulationFrequency.asStateFlow()
+    private val _simulationDelay: MutableStateFlow<Long> = MutableStateFlow(SIMULATION_DELAY_SLIDER_DEFAULT_VALUE)
+    val simulationDelay: StateFlow<Long>
+        get() = _simulationDelay.asStateFlow()
 
-    fun setSimulationFrequency(value: Float) {
-        _simulationFrequency.value = value
+    fun setSimulationDelay(value: Long) {
+        _simulationDelay.value = value
     }
 
 }
