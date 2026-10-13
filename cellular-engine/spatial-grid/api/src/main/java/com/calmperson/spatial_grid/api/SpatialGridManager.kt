@@ -16,11 +16,11 @@ interface SpatialGridManager : SpatialGridProvider {
     }
 
     suspend fun setColorScheme(colors: List<Color>)
-    suspend fun submitTransitionTask(
+    suspend fun submitTask(
         fragmentShader: String,
         onEnd: (Int) -> Unit
     ): Uuid
-    suspend fun submitRepeatableTransitionTask(
+    suspend fun submitRepeatableTask(
         fragmentShader: String,
         onEnd: (Int) -> Unit
     ): Uuid
@@ -29,6 +29,7 @@ interface SpatialGridManager : SpatialGridProvider {
         onEnd: (Int) -> Unit
     ): Uuid
     suspend fun clear()
+    fun isGridEmpty(): Boolean
     suspend fun cancelTask(taskId: Uuid)
     suspend fun applyInputBuffer(): CompletableDeferred<Unit>
     suspend fun release(): CompletableDeferred<Unit>

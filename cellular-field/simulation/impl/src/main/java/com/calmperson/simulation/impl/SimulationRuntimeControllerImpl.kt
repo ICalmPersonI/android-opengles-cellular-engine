@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -27,7 +28,7 @@ class SimulationRuntimeControllerImpl(
     override val statistics: SharedFlow<SimulationStatisticsData>
         get() = _statistics.flow
 
-    private val activeRepeatableTaskId = MutableStateFlow<Uuid?>(null)
+    private val activeRepeatableTaskId = AtomicReference<Uuid?>(null)
 
     private val _isSimulationActive = MutableStateFlow(false)
     override val isSimulationActive: StateFlow<Boolean>
@@ -45,8 +46,8 @@ class SimulationRuntimeControllerImpl(
             }
         )
 
-        val shader = (rule as? Rule.Commited)?.transitionShader ?: throw IllegalStateException()
-        spatialGridManager.submitTransitionTask(
+        val shader = (rule as? Rule.Commited)?.transitionShader?.shader ?: throw IllegalStateException()
+        spatialGridManager.submitTask(
             fragmentShader = shader,
             onEnd = _statistics::update
         )
@@ -54,7 +55,7 @@ class SimulationRuntimeControllerImpl(
 
     @OptIn(ExperimentalUuidApi::class)
     override suspend fun start(ruleId: Uuid) {
-        if (activeRepeatableTaskId.value != null) throw IllegalStateException()
+        if (activeRepeatableTaskId.load() != null) throw IllegalStateException()
 
         val rule = withContext(Dispatchers.IO) { ruleRepository.get(ruleId) } ?: throw IllegalStateException()
 
@@ -65,22 +66,24 @@ class SimulationRuntimeControllerImpl(
             }
         )
 
-        val shader = (rule as? Rule.Commited)?.transitionShader ?: throw IllegalStateException()
-        val taskId = spatialGridManager.submitRepeatableTransitionTask(
+        val shader = (rule as? Rule.Commited)?.transitionShader?.shader ?: throw IllegalStateException()
+        val taskId = spatialGridManager.submitRepeatableTask(
             fragmentShader = shader,
             onEnd = _statistics::update
         )
 
-        activeRepeatableTaskId.emit(taskId)
+        activeRepeatableTaskId.store(taskId)
         _isSimulationActive.emit(true)
     }
 
     override suspend fun stop() {
-        val taskId = activeRepeatableTaskId.value ?: throw IllegalStateException()
+        val taskId = activeRepeatableTaskId.load() ?: return
         spatialGridManager.cancelTask(taskId)
-        activeRepeatableTaskId.emit(null)
+        activeRepeatableTaskId.store(null)
         _isSimulationActive.emit(false)
     }
+
+    override fun isGridEmpty(): Boolean = spatialGridManager.isGridEmpty()
 
     override suspend fun putCells(x: Int, y: Int, cellState: UByte, radius: Int) {
         val context = spatialGridManager.get()
@@ -109,7 +112,7 @@ class SimulationRuntimeControllerImpl(
             }
         )
 
-        val shader = (rule as? Rule.Commited)?.initialStateShader ?: throw IllegalStateException()
+        val shader = (rule as? Rule.Commited)?.initialStateShader?.shader ?: throw IllegalStateException()
 
         spatialGridManager.submitResetRequest(
             fragmentShader = shader,

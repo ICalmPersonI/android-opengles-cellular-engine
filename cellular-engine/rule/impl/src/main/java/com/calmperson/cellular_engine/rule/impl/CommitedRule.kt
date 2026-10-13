@@ -13,8 +13,8 @@ class CommitedRule (
     override val isDeletable: Boolean,
     override val stateStruct: Rule.Commited.StateStruct,
     override val colorScheme: ColorScheme,
-    override val initialStateShader: String,
-    override val transitionShader: String,
+    override val initialStateShader: Rule.InitialStateShader,
+    override val transitionShader: Rule.TransitionShader,
 ) : Rule.Commited {
 
     override fun copy(id: Uuid, name: String): Rule = CommitedRule(

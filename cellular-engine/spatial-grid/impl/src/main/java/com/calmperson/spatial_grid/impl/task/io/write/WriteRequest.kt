@@ -1,9 +1,10 @@
-package com.calmperson.spatial_grid.impl.processor.task
+package com.calmperson.spatial_grid.impl.task.io.write
 
 import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
+import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.spatial_grid.api.tile.TileArray
 import com.calmperson.spatial_grid.impl.context.grid.SpatialGridDoubleBuffer
@@ -12,20 +13,24 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
-internal class ResetRequest(
+internal class WriteRequest(
     id: Uuid,
 
-    private val resetShader: ShaderProgram,
+    private val tiles: List<WriteTileData>,
+    private val bufferSize: Int,
+
+    private val copyShader: ShaderProgram,
     private val size: TileArray,
 
     private val spatialGridTripleBufferView: SpatialGridTripleBufferView,
     private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
+    private val spatialGridWriteBuffer: TextureWriteBuffer,
 
-    private val onEnd: (Int) -> Unit
+    private val onEnd: (() -> Unit)? = null
 ) : OffRenderProcessorTask(id) {
 
-    companion object {
-        private const val U_SIZE_MASK = "u_sizeMask"
+    private companion object {
+        private const val U_VALUES = "u_values"
     }
 
     override fun begin(
@@ -48,8 +53,8 @@ internal class ResetRequest(
         fbo.setActiveTextureAttachments(2)
 
         read.bind()
-        resetShader.bind()
-        resetShader.setUniform2iOptional(U_SIZE_MASK, width - 1, height - 1)
+        copyShader.bind()
+        copyShader.setUniform1iOptional(U_VALUES, 0)
 
         gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
         fullscreenQuad.draw()
@@ -57,17 +62,54 @@ internal class ResetRequest(
         fbo.detachTexture(0)
         fbo.detachTexture(1)
         fbo.setActiveTextureAttachments(1)
+
+
+
+        spatialGridWriteBuffer.bind()
+        spatialGridWriteBuffer.map(bufferSize)
+
+        var i = 0
+        while (i < tiles.size) {
+            val (_, _, _, _, tile) = tiles[i]
+            val size = tile.size
+            val offset = i * size
+            spatialGridWriteBuffer.append(offset, size, tile)
+            i++
+        }
+
+        spatialGridWriteBuffer.unmap()
+
+        write.bind()
+        i = 0
+        while (i < tiles.size) {
+            val (x, y, width, height, tile) = tiles[i]
+            val size = tile.size
+            val offset = i * size
+            spatialGridWriteBuffer.write(x, y, width, height, offset)
+            i++
+        }
+
+        back.bind()
+        i = 0
+        while (i < tiles.size) {
+            val (x, y, width, height, tile) = tiles[i]
+            val size = tile.size
+            val offset = i * size
+            spatialGridWriteBuffer.write(x, y, width, height, offset)
+            i++
+        }
+
+        spatialGridWriteBuffer.unbind()
     }
 
     override fun onEnd() {
         spatialGridDoubleBuffer.swap()
         spatialGridTripleBufferView.updatePendingBuffer()
-
-        val computeDuration = System.currentTimeMillis() - startTimestamp
-        onEnd.invoke(computeDuration.toInt())
+        onEnd?.invoke()
     }
 
     override fun release() {
-        resetShader.destroy()
+        copyShader.destroy()
     }
+
 }

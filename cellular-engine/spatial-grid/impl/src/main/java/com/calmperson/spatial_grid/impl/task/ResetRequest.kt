@@ -1,4 +1,4 @@
-package com.calmperson.spatial_grid.impl.processor.task
+package com.calmperson.spatial_grid.impl.task
 
 import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
@@ -12,10 +12,10 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
-internal class ClearRequest(
+internal class ResetRequest(
     id: Uuid,
 
-    private val clearShader: ShaderProgram,
+    private val resetShader: ShaderProgram,
     private val size: TileArray,
 
     private val spatialGridTripleBufferView: SpatialGridTripleBufferView,
@@ -23,6 +23,10 @@ internal class ClearRequest(
 
     private val onEnd: (Int) -> Unit
 ) : OffRenderProcessorTask(id) {
+
+    companion object {
+        private const val U_SIZE_MASK = "u_sizeMask"
+    }
 
     override fun begin(
         fbo: FrameBufferObject,
@@ -44,7 +48,8 @@ internal class ClearRequest(
         fbo.setActiveTextureAttachments(2)
 
         read.bind()
-        clearShader.bind()
+        resetShader.bind()
+        resetShader.setUniform2iOptional(U_SIZE_MASK, width - 1, height - 1)
 
         gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
         fullscreenQuad.draw()
@@ -63,6 +68,6 @@ internal class ClearRequest(
     }
 
     override fun release() {
-        clearShader.destroy()
+        resetShader.destroy()
     }
 }

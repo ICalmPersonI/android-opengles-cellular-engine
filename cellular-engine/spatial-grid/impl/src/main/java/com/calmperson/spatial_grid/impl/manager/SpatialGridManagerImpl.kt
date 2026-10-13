@@ -8,20 +8,22 @@ import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.SpatialGridContext
 import com.calmperson.spatial_grid.api.tile.TileArray
 import com.calmperson.spatial_grid.impl.context.SpatialGridContextImpl
-import com.calmperson.spatial_grid.impl.processor.task.ClearRequest
-import com.calmperson.spatial_grid.impl.processor.task.transition.TransitionTask
-import com.calmperson.spatial_grid.impl.processor.task.transition.RepeatableTransitionTask
-import com.calmperson.spatial_grid.impl.processor.task.ResetRequest
-import com.calmperson.spatial_grid.impl.processor.task.io.read.ReadTileData
-import com.calmperson.spatial_grid.impl.processor.task.io.read.ReadRequest
-import com.calmperson.spatial_grid.impl.processor.task.io.write.WriteTileData
-import com.calmperson.spatial_grid.impl.processor.task.io.write.WriteRequest
+import com.calmperson.spatial_grid.impl.task.ClearRequest
+import com.calmperson.spatial_grid.impl.task.transition.TransitionTask
+import com.calmperson.spatial_grid.impl.task.transition.RepeatableTransitionTask
+import com.calmperson.spatial_grid.impl.task.ResetRequest
+import com.calmperson.spatial_grid.impl.task.io.read.ReadTileData
+import com.calmperson.spatial_grid.impl.task.io.read.ReadRequest
+import com.calmperson.spatial_grid.impl.task.io.write.WriteTileData
+import com.calmperson.spatial_grid.impl.task.io.write.WriteRequest
 import kotlinx.coroutines.CompletableDeferred
 import org.tinylog.kotlin.Logger
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
+@OptIn(ExperimentalUuidApi::class, ExperimentalAtomicApi::class)
 internal class SpatialGridManagerImpl(
     private val offRenderProcessor: OffRenderProcessor,
     private val glObjectFactory: GlObjectFactory,
@@ -54,13 +56,17 @@ internal class SpatialGridManagerImpl(
         glObjectFactory = glObjectFactory,
     )
 
+    private val isGridEmpty = AtomicBoolean(true)
+
     override suspend fun setColorScheme(colors: List<Color>) {
         spatialGridContext.setColors(colors)
     }
 
     override fun get(): SpatialGridContext = spatialGridContext
 
-    override suspend fun submitTransitionTask(
+    override fun isGridEmpty(): Boolean = isGridEmpty.load()
+
+    override suspend fun submitTask(
         fragmentShader: String,
         onEnd: (Int) -> Unit
     ): Uuid {
@@ -83,7 +89,7 @@ internal class SpatialGridManagerImpl(
         return taskId
     }
 
-    override suspend fun submitRepeatableTransitionTask(
+    override suspend fun submitRepeatableTask(
         fragmentShader: String,
         onEnd: (Int) -> Unit
     ): Uuid {
@@ -121,7 +127,7 @@ internal class SpatialGridManagerImpl(
             size = context.size,
             spatialGridTripleBufferView = context.spatialGridTripleBufferView,
             spatialGridDoubleBuffer = context.spatialGridDoubleBuffer,
-            onEnd = onEnd
+            onEnd = { isGridEmpty.store(false) }
         )
 
         offRenderProcessor.pushTask(task)
@@ -142,7 +148,7 @@ internal class SpatialGridManagerImpl(
             size = context.size,
             spatialGridTripleBufferView = context.spatialGridTripleBufferView,
             spatialGridDoubleBuffer = context.spatialGridDoubleBuffer,
-            onEnd = { }
+            onEnd = { isGridEmpty.store(true) }
         )
 
         offRenderProcessor.pushTask(task)

@@ -7,6 +7,9 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalUuidApi::class)
 sealed interface Rule {
 
+    data class InitialStateShader(val shader: String)
+    data class TransitionShader(val shader: String)
+
     val id: Uuid
     val name: String
     val source: String
@@ -26,8 +29,8 @@ sealed interface Rule {
 
         val stateStruct: StateStruct
         val colorScheme: ColorScheme
-        val initialStateShader: String
-        val transitionShader: String
+        val initialStateShader: InitialStateShader
+        val transitionShader: TransitionShader
     }
 
     fun copy(id: Uuid = this.id, name: String = this.name): Rule

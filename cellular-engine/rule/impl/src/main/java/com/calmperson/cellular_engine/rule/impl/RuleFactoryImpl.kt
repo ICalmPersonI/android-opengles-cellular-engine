@@ -37,8 +37,8 @@ class RuleFactoryImpl(
         ),
         isDeletable = isDeletable,
         colorScheme = colorSchemeFactory.of(ruleDefinition.struct, ruleDefinition.colorScheme),
-        initialStateShader = initialStateShaderGenerator.generate(ruleDefinition.initialState, ruleDefinition.struct),
-        transitionShader = transitionShaderGenerator.generate(ruleDefinition),
+        initialStateShader = Rule.InitialStateShader(initialStateShaderGenerator.generate(ruleDefinition.initialState, ruleDefinition.struct)),
+        transitionShader = Rule.TransitionShader(transitionShaderGenerator.generate(ruleDefinition)),
         source = source
     )
 

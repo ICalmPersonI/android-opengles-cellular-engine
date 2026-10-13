@@ -1,4 +1,4 @@
-package com.calmperson.spatial_grid.impl.processor.task.io.read
+package com.calmperson.spatial_grid.impl.task.io.read
 
 import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject

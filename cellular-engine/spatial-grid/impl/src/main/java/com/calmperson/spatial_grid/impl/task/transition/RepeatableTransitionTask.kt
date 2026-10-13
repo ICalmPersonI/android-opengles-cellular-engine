@@ -1,11 +1,10 @@
-package com.calmperson.spatial_grid.impl.processor.task.io.write
+package com.calmperson.spatial_grid.impl.task.transition
 
 import com.calmperson.api.gl.gl_object.Gl3
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
+import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
-import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
-import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.spatial_grid.api.tile.TileArray
 import com.calmperson.spatial_grid.impl.context.grid.SpatialGridDoubleBuffer
 import com.calmperson.spatial_grid.impl.context.grid.SpatialGridTripleBufferView
@@ -13,25 +12,23 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
-internal class WriteRequest(
+internal class RepeatableTransitionTask(
     id: Uuid,
 
-    private val tiles: List<WriteTileData>,
-    private val bufferSize: Int,
-
-    private val copyShader: ShaderProgram,
+    private val transitionShader: ShaderProgram,
     private val size: TileArray,
 
     private val spatialGridTripleBufferView: SpatialGridTripleBufferView,
     private val spatialGridDoubleBuffer: SpatialGridDoubleBuffer,
-    private val spatialGridWriteBuffer: TextureWriteBuffer,
-
-    private val onEnd: (() -> Unit)? = null
-) : OffRenderProcessorTask(id) {
+    private val onEnd: (Int) -> Unit
+) : OffRenderProcessorRepeatableTask(id) {
 
     private companion object {
         private const val U_VALUES = "u_values"
+        private const val U_FRAME = "u_frame"
+        private const val U_SIZE_MASK = "u_sizeMask"
     }
+
 
     override fun begin(
         fbo: FrameBufferObject,
@@ -53,8 +50,10 @@ internal class WriteRequest(
         fbo.setActiveTextureAttachments(2)
 
         read.bind()
-        copyShader.bind()
-        copyShader.setUniform1iOptional(U_VALUES, 0)
+        transitionShader.bind()
+        transitionShader.setUniform2i(U_SIZE_MASK, width - 1, height - 1)
+        transitionShader.setUniform1iOptional(U_VALUES, 0)
+        transitionShader.setUniform1uiOptional(U_FRAME, TransitionTaskFrameCounter.frame)
 
         gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
         fullscreenQuad.draw()
@@ -62,54 +61,19 @@ internal class WriteRequest(
         fbo.detachTexture(0)
         fbo.detachTexture(1)
         fbo.setActiveTextureAttachments(1)
-
-
-
-        spatialGridWriteBuffer.bind()
-        spatialGridWriteBuffer.map(bufferSize)
-
-        var i = 0
-        while (i < tiles.size) {
-            val (_, _, _, _, tile) = tiles[i]
-            val size = tile.size
-            val offset = i * size
-            spatialGridWriteBuffer.append(offset, size, tile)
-            i++
-        }
-
-        spatialGridWriteBuffer.unmap()
-
-        write.bind()
-        i = 0
-        while (i < tiles.size) {
-            val (x, y, width, height, tile) = tiles[i]
-            val size = tile.size
-            val offset = i * size
-            spatialGridWriteBuffer.write(x, y, width, height, offset)
-            i++
-        }
-
-        back.bind()
-        i = 0
-        while (i < tiles.size) {
-            val (x, y, width, height, tile) = tiles[i]
-            val size = tile.size
-            val offset = i * size
-            spatialGridWriteBuffer.write(x, y, width, height, offset)
-            i++
-        }
-
-        spatialGridWriteBuffer.unbind()
     }
 
     override fun onEnd() {
+        TransitionTaskFrameCounter.increase()
+
         spatialGridDoubleBuffer.swap()
         spatialGridTripleBufferView.updatePendingBuffer()
-        onEnd?.invoke()
+
+        val computeDuration = System.currentTimeMillis() - startTimestamp
+        onEnd.invoke(computeDuration.toInt())
     }
 
     override fun release() {
-        copyShader.destroy()
+        transitionShader.destroy()
     }
-
 }

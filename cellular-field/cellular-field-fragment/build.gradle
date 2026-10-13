@@ -45,6 +45,7 @@ kotlin {
 
 dependencies {
     implementation project(':typography')
+    implementation project(':application-scope')
 
     implementation project(':cellular-engine:dependencies')
 

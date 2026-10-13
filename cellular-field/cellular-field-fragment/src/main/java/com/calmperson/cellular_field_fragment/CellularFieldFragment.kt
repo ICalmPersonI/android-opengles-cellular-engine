@@ -16,6 +16,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.calmperson.application_scope.ApplicationScope
 import com.calmperson.cellular_engine.rule.api.RuleStructPacker.packStruct
 import com.calmperson.cellular_field_fragment.CellularFieldFragmentViewModel.Mode
 import com.calmperson.cellular_field_fragment.databinding.CellularFieldFragmentBinding
@@ -27,6 +28,7 @@ import com.calmperson.cellular_field_fragment.rule_list.RuleListRecyclerViewAdap
 import com.calmperson.gl.session.api.GlSession
 import com.google.android.material.search.SearchView
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.filterNotNull
@@ -53,6 +55,10 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
     @Inject
     lateinit var cellularFieldGlSessionModule: CellularFieldGlSessionModule
+
+    @Inject
+    @ApplicationScope
+    lateinit var applicationScope: CoroutineScope
 
     private val viewModel: CellularFieldFragmentViewModel by viewModels()
     private val interactionModePanelViewModel: InteractionModePanelViewModel by viewModels()
@@ -85,6 +91,10 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
     override fun onDestroyView() {
         super.onDestroyView()
+        applicationScope.launch {
+            val controller = cellularFieldGlSessionModule.simulationRuntimeController
+            controller.stop()
+        }
         _binding = null
     }
 
@@ -201,6 +211,13 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         val adapter = RuleListRecyclerViewAdapter { ruleId ->
             viewModel.selectRule(ruleId)
             binding.ruleListSearchView.hide()
+
+            viewLifecycleOwner.lifecycleScope.launch {
+                val controller = cellularFieldGlSessionModule.simulationRuntimeController
+                controller.stop()
+                controller.reset(ruleId)
+            }
+
         }
         viewModel.ruleList
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
@@ -215,6 +232,12 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             .onEach { rule ->
                 binding.searchBar.setText(rule.name)
                 drawModePanelViewModel.updateCellStateStruct(rule.stateStruct)
+
+                val controller = cellularFieldGlSessionModule.simulationRuntimeController
+                if (controller.isGridEmpty()) {
+                    controller.stop()
+                    controller.reset(rule.id)
+                }
             }.launchIn(viewLifecycleOwner.lifecycleScope)
 
         binding.ruleListSearchView.editText.doOnTextChanged { text, _, _, _ ->

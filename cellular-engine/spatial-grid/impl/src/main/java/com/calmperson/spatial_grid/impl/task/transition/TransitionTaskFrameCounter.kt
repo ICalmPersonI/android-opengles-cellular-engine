@@ -1,4 +1,4 @@
-package com.calmperson.spatial_grid.impl.processor.task.transition
+package com.calmperson.spatial_grid.impl.task.transition
 
 object TransitionTaskFrameCounter {
 

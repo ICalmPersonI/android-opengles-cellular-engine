@@ -1,4 +1,4 @@
-package com.calmperson.spatial_grid.impl.processor.task.io.write
+package com.calmperson.spatial_grid.impl.task.io.write
 
 internal data class WriteTileData(
     val x: Int, val y: Int,

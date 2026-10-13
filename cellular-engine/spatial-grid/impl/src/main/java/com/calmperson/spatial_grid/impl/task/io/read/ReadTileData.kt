@@ -1,4 +1,4 @@
-package com.calmperson.spatial_grid.impl.processor.task.io.read
+package com.calmperson.spatial_grid.impl.task.io.read
 
 internal data class ReadTileData(
     val x: Int, val y: Int,
