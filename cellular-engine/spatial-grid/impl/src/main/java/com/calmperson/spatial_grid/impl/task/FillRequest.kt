@@ -12,7 +12,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
-internal class ResetRequest(
+internal class FillRequest(
     id: Uuid,
 
     private val resetShader: ShaderProgram,
@@ -25,7 +25,7 @@ internal class ResetRequest(
 ) : OffRenderProcessorTask(id) {
 
     companion object {
-        private const val U_SIZE_MASK = "u_sizeMask"
+        private const val U_SIZE = "u_size"
     }
 
     override fun begin(
@@ -49,7 +49,7 @@ internal class ResetRequest(
 
         read.bind()
         resetShader.bind()
-        resetShader.setUniform2iOptional(U_SIZE_MASK, width - 1, height - 1)
+        resetShader.setUniform2iOptional(U_SIZE, width - 1, height - 1)
 
         gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
         fullscreenQuad.draw()

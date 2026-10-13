@@ -6,12 +6,16 @@ import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
 import com.calmperson.spatial_grid.api.SpatialGridManager
 import com.calmperson.spatial_grid.api.SpatialGridContext
+import com.calmperson.spatial_grid.api.shader.fill.FillShader
 import com.calmperson.spatial_grid.api.tile.TileArray
+import com.calmperson.spatial_grid.api.shader.transition.TransitionShader
 import com.calmperson.spatial_grid.impl.context.SpatialGridContextImpl
+import com.calmperson.spatial_grid.impl.shader.clear.ClearShader
+import com.calmperson.spatial_grid.impl.shader.copy.CopyShader
 import com.calmperson.spatial_grid.impl.task.ClearRequest
+import com.calmperson.spatial_grid.impl.task.FillRequest
 import com.calmperson.spatial_grid.impl.task.transition.TransitionTask
-import com.calmperson.spatial_grid.impl.task.transition.RepeatableTransitionTask
-import com.calmperson.spatial_grid.impl.task.ResetRequest
+import com.calmperson.spatial_grid.impl.task.transition.TransitionRepeatableTask
 import com.calmperson.spatial_grid.impl.task.io.read.ReadTileData
 import com.calmperson.spatial_grid.impl.task.io.read.ReadRequest
 import com.calmperson.spatial_grid.impl.task.io.write.WriteTileData
@@ -32,23 +36,8 @@ internal class SpatialGridManagerImpl(
 ) : SpatialGridManager {
 
     companion object {
-        private val DEFAULT_VERTEX_SHADER = run {
-            val resource = object {}.javaClass.getResource("/shaders/base_vertex.glsl")
-                ?: throw IllegalArgumentException("Resource not found: /shaders/base_vertex.glsl")
-            resource.readText()
-        }
-
-        private val COPY_FRAGMENT_SHADER = run {
-            val resource = object {}.javaClass.getResource("/shaders/copy_fragment.glsl")
-                ?: throw IllegalArgumentException("Resource not found: /shaders/copy_fragment.glsl")
-            resource.readText()
-        }
-
-        private val CLEAR_FRAGMENT_SHADER = run {
-            val resource = object {}.javaClass.getResource("/shaders/clear_fragment.glsl")
-                ?: throw IllegalArgumentException("Resource not found: /shaders/clear_fragment.glsl")
-            resource.readText()
-        }
+        private val CLEAR_SHADER = ClearShader()
+        private val COPY_SHADER = CopyShader()
     }
 
     private val spatialGridContext: SpatialGridContextImpl = SpatialGridContextImpl.create(
@@ -66,17 +55,17 @@ internal class SpatialGridManagerImpl(
 
     override fun isGridEmpty(): Boolean = isGridEmpty.load()
 
-    override suspend fun submitTask(
-        fragmentShader: String,
+    override suspend fun submitTransition(
+        transitionShader: TransitionShader,
         onEnd: (Int) -> Unit
-    ): Uuid {
+    ) {
         val context = spatialGridContext
         val taskId = Uuid.random()
         val task = TransitionTask(
             id = taskId,
             transitionShader = glObjectFactory.createShaderProgram(
-                vertexShader = DEFAULT_VERTEX_SHADER,
-                fragmentShader = fragmentShader
+                vertexShader = transitionShader.vertex,
+                fragmentShader = transitionShader.fragment
             ),
             size = context.size,
             spatialGridTripleBufferView = context.spatialGridTripleBufferView,
@@ -85,21 +74,19 @@ internal class SpatialGridManagerImpl(
         )
 
         offRenderProcessor.pushTask(task)
-
-        return taskId
     }
 
-    override suspend fun submitRepeatableTask(
-        fragmentShader: String,
+    override suspend fun submitRepeatableTransition(
+        transitionShader: TransitionShader,
         onEnd: (Int) -> Unit
     ): Uuid {
         val context = spatialGridContext
         val taskId = Uuid.random()
-        val task = RepeatableTransitionTask(
+        val task = TransitionRepeatableTask(
             id = taskId,
             transitionShader = glObjectFactory.createShaderProgram(
-                vertexShader = DEFAULT_VERTEX_SHADER,
-                fragmentShader = fragmentShader
+                vertexShader = transitionShader.vertex,
+                fragmentShader = transitionShader.fragment
             ),
             size = context.size,
             spatialGridTripleBufferView = context.spatialGridTripleBufferView,
@@ -112,17 +99,14 @@ internal class SpatialGridManagerImpl(
         return taskId
     }
 
-    override suspend fun submitResetRequest(
-        fragmentShader: String,
-        onEnd: (Int) -> Unit
-    ): Uuid {
+    override suspend fun fill(fillShader: FillShader) {
         val context = spatialGridContext
         val taskId = Uuid.random()
-        val task = ResetRequest(
+        val task = FillRequest(
             id = taskId,
             resetShader = glObjectFactory.createShaderProgram(
-                vertexShader = DEFAULT_VERTEX_SHADER,
-                fragmentShader = fragmentShader
+                vertexShader = fillShader.vertex,
+                fragmentShader = fillShader.fragment
             ),
             size = context.size,
             spatialGridTripleBufferView = context.spatialGridTripleBufferView,
@@ -131,8 +115,6 @@ internal class SpatialGridManagerImpl(
         )
 
         offRenderProcessor.pushTask(task)
-
-        return taskId
     }
 
     override suspend fun clear() {
@@ -142,8 +124,8 @@ internal class SpatialGridManagerImpl(
         val task = ClearRequest(
             id = taskId,
             clearShader = glObjectFactory.createShaderProgram(
-                vertexShader = DEFAULT_VERTEX_SHADER,
-                fragmentShader = CLEAR_FRAGMENT_SHADER
+                vertexShader = CLEAR_SHADER.vertex,
+                fragmentShader = CLEAR_SHADER.fragment
             ),
             size = context.size,
             spatialGridTripleBufferView = context.spatialGridTripleBufferView,
@@ -154,7 +136,7 @@ internal class SpatialGridManagerImpl(
         offRenderProcessor.pushTask(task)
     }
 
-    override suspend fun cancelTask(taskId: Uuid) {
+    override suspend fun cancelRepeatableTransition(taskId: Uuid) {
         offRenderProcessor.cancelTask(taskId)
     }
 
@@ -273,8 +255,8 @@ internal class SpatialGridManagerImpl(
 
             size = context.size,
             copyShader = glObjectFactory.createShaderProgram(
-                vertexShader = DEFAULT_VERTEX_SHADER,
-                fragmentShader = COPY_FRAGMENT_SHADER
+                vertexShader = COPY_SHADER.vertex,
+                fragmentShader = COPY_SHADER.fragment
             ),
 
             spatialGridTripleBufferView = context.spatialGridTripleBufferView,

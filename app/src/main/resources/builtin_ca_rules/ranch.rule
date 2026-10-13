@@ -9,7 +9,7 @@ visible(1);
 
 definitions:
 CYCLE:
-u_frame % 2;
+u_transition % 2;
 
 NEIGHBORS:
 nw.visible + n.visible + ne.visible +

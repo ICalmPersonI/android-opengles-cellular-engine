@@ -20,7 +20,7 @@ object RuleSpec {
         "nw", "n", "ne",
         "w", "e",
         "sw", "s", "se",
-        "u_frame"
+        "u_transition"
     )
 
     val FUNCTIONS = mapOf(

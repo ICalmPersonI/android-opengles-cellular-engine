@@ -1,6 +1,8 @@
 package com.calmperson.spatial_grid.api
 
 import com.calmperson.api.gl.color.Color
+import com.calmperson.spatial_grid.api.shader.fill.FillShader
+import com.calmperson.spatial_grid.api.shader.transition.TransitionShader
 import kotlinx.coroutines.CompletableDeferred
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -16,21 +18,20 @@ interface SpatialGridManager : SpatialGridProvider {
     }
 
     suspend fun setColorScheme(colors: List<Color>)
-    suspend fun submitTask(
-        fragmentShader: String,
+
+    suspend fun submitTransition(
+        transitionShader: TransitionShader,
+        onEnd: (Int) -> Unit
+    )
+    suspend fun submitRepeatableTransition(
+        transitionShader: TransitionShader,
         onEnd: (Int) -> Unit
     ): Uuid
-    suspend fun submitRepeatableTask(
-        fragmentShader: String,
-        onEnd: (Int) -> Unit
-    ): Uuid
-    suspend fun submitResetRequest(
-        fragmentShader: String,
-        onEnd: (Int) -> Unit
-    ): Uuid
+    suspend fun fill(fillShader: FillShader)
     suspend fun clear()
+
     fun isGridEmpty(): Boolean
-    suspend fun cancelTask(taskId: Uuid)
+    suspend fun cancelRepeatableTransition(taskId: Uuid)
     suspend fun applyInputBuffer(): CompletableDeferred<Unit>
     suspend fun release(): CompletableDeferred<Unit>
     fun putCells(

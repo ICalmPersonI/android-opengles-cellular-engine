@@ -1,9 +1,13 @@
-package com.calmperson.cellular_engine.rule.impl.shader
+package com.calmperson.cellular_engine.rule.impl.shader_generator
 
 import com.calmperson.cellular_engine.rule.compiler.api.Body
 import com.calmperson.cellular_engine.rule.compiler.api.RuleDefinition
+import com.calmperson.spatial_grid.api.shader.transition.TransitionShader
+import com.calmperson.spatial_grid.api.shader.transition.TransitionShaderFactory
 
-class RuleTransitionShaderGeneratorImpl() : RuleTransitionShaderGenerator {
+class RuleTransitionShaderGeneratorImpl(
+    private val transitionShaderFactory: TransitionShaderFactory
+) : RuleTransitionShaderGenerator {
 
     companion object {
 
@@ -24,14 +28,16 @@ class RuleTransitionShaderGeneratorImpl() : RuleTransitionShaderGenerator {
 
     override fun generate(
         ruleDefinition: RuleDefinition
-    ): String {
-        return SHADER_BODY
-            .replace(STRUCT_KEY, ruleDefinition.struct.compileStruct())
-            .replace(PACK_KEY, generatePack(ruleDefinition.struct.fields))
-            .replace(UNPACK_KEY, generateUnpack(ruleDefinition.struct.fields))
-            .replace(DEFINITIONS_KEY, ruleDefinition.definitions.compileDefinitions())
-            .replace(STATES_KEY, ruleDefinition.states.compileStates())
-            .replace(OUTPUT_KEY, ruleDefinition.output.compileOutput())
+    ): TransitionShader {
+        return transitionShaderFactory.create(
+            fragmentShader = SHADER_BODY
+                .replace(STRUCT_KEY, ruleDefinition.struct.compileStruct())
+                .replace(PACK_KEY, generatePack(ruleDefinition.struct.fields))
+                .replace(UNPACK_KEY, generateUnpack(ruleDefinition.struct.fields))
+                .replace(DEFINITIONS_KEY, ruleDefinition.definitions.compileDefinitions())
+                .replace(STATES_KEY, ruleDefinition.states.compileStates())
+                .replace(OUTPUT_KEY, ruleDefinition.output.compileOutput())
+        )
     }
 
     private fun RuleDefinition.Struct.compileStruct(): String {

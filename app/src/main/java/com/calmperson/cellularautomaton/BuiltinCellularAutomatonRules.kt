@@ -16,7 +16,6 @@ enum class BuiltinCellularAutomatonRules(
     DISSIPATION("Dissipation", "dissipation.rule"),
     RANCH("Ranch", "ranch.rule"),
     MITE("Mite", "mite.rule"),
-    HPP_GAS("Hpp gas", "hpp_gas.rule"),
     FOREST("Forest", "forest.rule"),
     ANT("Ant", "ant.rule"),
     NLUKY("NLUKY", "nluky.rule"),

@@ -46,9 +46,9 @@ class SimulationRuntimeControllerImpl(
             }
         )
 
-        val shader = (rule as? Rule.Commited)?.transitionShader?.shader ?: throw IllegalStateException()
-        spatialGridManager.submitTask(
-            fragmentShader = shader,
+        val shader = (rule as? Rule.Commited)?.transitionShader ?: throw IllegalStateException()
+        spatialGridManager.submitTransition(
+            transitionShader = shader,
             onEnd = _statistics::update
         )
     }
@@ -66,9 +66,9 @@ class SimulationRuntimeControllerImpl(
             }
         )
 
-        val shader = (rule as? Rule.Commited)?.transitionShader?.shader ?: throw IllegalStateException()
-        val taskId = spatialGridManager.submitRepeatableTask(
-            fragmentShader = shader,
+        val shader = (rule as? Rule.Commited)?.transitionShader ?: throw IllegalStateException()
+        val taskId = spatialGridManager.submitRepeatableTransition(
+            transitionShader = shader,
             onEnd = _statistics::update
         )
 
@@ -78,7 +78,7 @@ class SimulationRuntimeControllerImpl(
 
     override suspend fun stop() {
         val taskId = activeRepeatableTaskId.load() ?: return
-        spatialGridManager.cancelTask(taskId)
+        spatialGridManager.cancelRepeatableTransition(taskId)
         activeRepeatableTaskId.store(null)
         _isSimulationActive.emit(false)
     }
@@ -112,12 +112,9 @@ class SimulationRuntimeControllerImpl(
             }
         )
 
-        val shader = (rule as? Rule.Commited)?.initialStateShader?.shader ?: throw IllegalStateException()
+        val shader = (rule as? Rule.Commited)?.initialStateShader ?: throw IllegalStateException()
 
-        spatialGridManager.submitResetRequest(
-            fragmentShader = shader,
-            onEnd = { }
-        )
+        spatialGridManager.fill(fillShader = shader)
         _statistics.reset()
     }
 

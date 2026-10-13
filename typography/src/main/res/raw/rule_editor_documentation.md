@@ -30,7 +30,7 @@ The grid topology is **toroidal** (cyclic wrap-around). All coordinate lookups a
 * **`self`** (Local): Target cell currently being evaluated.
 * **`nw`, `n`, `ne`, `w`, `e`, `sw`, `s`, `se`** (Local): Relative neighbor cells in the Moore neighborhood (8 adjacent cells surrounding `self`), normalized around the toroidal grid boundary.
 * **`x`, `y`** (Global): Absolute grid coordinates of the cell within `[0, 0 .. field_size]`.
-* **`u_frame`** (Global): Application-level simulation frame counter. Increments every step and resets on application restart.
+* **`u_transition`** (Global): Application-level simulation transition counter. Increments every step and resets on application restart. Can be used to implement transition-dependent or periodic logic, such as executing an action every N transitions.
 
 ---
 

@@ -2,7 +2,7 @@
 precision highp float;
 precision highp int;
 
-uniform highp ivec2 u_sizeMask;
+uniform highp ivec2 u_size; // SpatialGrid dimensions (width, height)
 
 // Two output targets for the main and view buffers; writing to both at once is cheaper than doing it separately.
 layout(location = 0) out uvec4 fragColor0;

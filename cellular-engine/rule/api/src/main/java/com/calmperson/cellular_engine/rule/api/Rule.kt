@@ -1,14 +1,13 @@
 package com.calmperson.cellular_engine.rule.api
 
 import com.calmperson.cellular_engine.rule.api.color_scheme.ColorScheme
+import com.calmperson.spatial_grid.api.shader.fill.FillShader
+import com.calmperson.spatial_grid.api.shader.transition.TransitionShader
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 sealed interface Rule {
-
-    data class InitialStateShader(val shader: String)
-    data class TransitionShader(val shader: String)
 
     val id: Uuid
     val name: String
@@ -29,10 +28,8 @@ sealed interface Rule {
 
         val stateStruct: StateStruct
         val colorScheme: ColorScheme
-        val initialStateShader: InitialStateShader
+        val initialStateShader: FillShader
         val transitionShader: TransitionShader
     }
-
-    fun copy(id: Uuid = this.id, name: String = this.name): Rule
 
 }

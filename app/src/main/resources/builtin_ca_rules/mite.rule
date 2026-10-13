@@ -10,7 +10,7 @@ GRASS_JUMP: 3;
 GRASS_MAX: 3;
 
 PHASE:
-u_frame % 2;
+u_transition % 2;
 
 IS_COW_PHASE:
 PHASE == 0;

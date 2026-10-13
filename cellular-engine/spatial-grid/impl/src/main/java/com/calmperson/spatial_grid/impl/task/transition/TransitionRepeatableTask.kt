@@ -12,7 +12,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
-internal class RepeatableTransitionTask(
+internal class TransitionRepeatableTask(
     id: Uuid,
 
     private val transitionShader: ShaderProgram,
@@ -24,9 +24,9 @@ internal class RepeatableTransitionTask(
 ) : OffRenderProcessorRepeatableTask(id) {
 
     private companion object {
-        private const val U_VALUES = "u_values"
-        private const val U_FRAME = "u_frame"
-        private const val U_SIZE_MASK = "u_sizeMask"
+        private const val U_GRID_STATE = "u_gridState"
+        private const val U_TRANSITION = "u_transition"
+        private const val U_SIZE = "u_size"
     }
 
 
@@ -51,9 +51,9 @@ internal class RepeatableTransitionTask(
 
         read.bind()
         transitionShader.bind()
-        transitionShader.setUniform2i(U_SIZE_MASK, width - 1, height - 1)
-        transitionShader.setUniform1iOptional(U_VALUES, 0)
-        transitionShader.setUniform1uiOptional(U_FRAME, TransitionTaskFrameCounter.frame)
+        transitionShader.setUniform2i(U_SIZE, width - 1, height - 1)
+        transitionShader.setUniform1iOptional(U_GRID_STATE, 0)
+        transitionShader.setUniform1uiOptional(U_TRANSITION, TransitionTaskCounter.transition)
 
         gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
         fullscreenQuad.draw()
@@ -64,7 +64,7 @@ internal class RepeatableTransitionTask(
     }
 
     override fun onEnd() {
-        TransitionTaskFrameCounter.increase()
+        TransitionTaskCounter.increase()
 
         spatialGridDoubleBuffer.swap()
         spatialGridTripleBufferView.updatePendingBuffer()

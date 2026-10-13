@@ -1,9 +1,9 @@
 #version 300 es
 precision highp int;
 
-uniform highp usampler2D u_values;
-uniform highp uint u_frame;
-uniform highp ivec2 u_sizeMask;
+uniform highp usampler2D u_gridState; // Texture containing the current state
+uniform highp uint u_transition;      // Global transition counter
+uniform highp ivec2 u_size;           // SpatialGrid dimensions (width, height)
 
 // Two output targets for the main and view buffers; writing to both at once is cheaper than doing it separately.
 layout(location = 0) out uvec4 fragColor0;
@@ -44,7 +44,7 @@ uint hash(uvec3 p) {
 
 
 uint random32(uint seed) {
-    return hash(uvec3(x, y, u_frame + seed));
+    return hash(uvec3(x, y, u_transition + seed));
 }
 
 uint random8(uint seed) {
@@ -56,8 +56,8 @@ uint randomChance(uint ppm, uint seed) {
 }
 
 CellState get(int offsetX, int offsetY) {
-    ivec2 coord = (ivec2(x, y) - ivec2(offsetX, offsetY)) & u_sizeMask;
-    uint value = texelFetch(u_values, coord, 0).r;
+    ivec2 coord = (ivec2(x, y) - ivec2(offsetX, offsetY)) & u_size;
+    uint value = texelFetch(u_gridState, coord, 0).r;
     return unpackCellState(value);
 }
 

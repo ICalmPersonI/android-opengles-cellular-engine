@@ -30,7 +30,7 @@ internal class WriteRequest(
 ) : OffRenderProcessorTask(id) {
 
     private companion object {
-        private const val U_VALUES = "u_values"
+        private const val U_GRID_STATE = "u_gridState"
     }
 
     override fun begin(
@@ -54,7 +54,7 @@ internal class WriteRequest(
 
         read.bind()
         copyShader.bind()
-        copyShader.setUniform1iOptional(U_VALUES, 0)
+        copyShader.setUniform1iOptional(U_GRID_STATE, 0)
 
         gl3.glViewport(0f, 0f, width.toFloat(), height.toFloat())
         fullscreenQuad.draw()

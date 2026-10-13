@@ -1,10 +1,10 @@
 package com.calmperson.spatial_grid.impl.task.transition
 
-object TransitionTaskFrameCounter {
+object TransitionTaskCounter {
 
     private var counter = 0
 
-    val frame: Int
+    val transition: Int
         get() = counter
 
     fun increase() {

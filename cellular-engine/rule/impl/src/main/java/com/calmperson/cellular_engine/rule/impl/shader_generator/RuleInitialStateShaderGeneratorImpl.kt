@@ -1,8 +1,12 @@
-package com.calmperson.cellular_engine.rule.impl.shader
+package com.calmperson.cellular_engine.rule.impl.shader_generator
 
 import com.calmperson.cellular_engine.rule.compiler.api.RuleDefinition
+import com.calmperson.spatial_grid.api.shader.fill.FillShader
+import com.calmperson.spatial_grid.api.shader.fill.FillShaderFactory
 
-class RuleInitialStateShaderGeneratorImpl : RuleInitialStateShaderGenerator {
+class RuleInitialStateShaderGeneratorImpl(
+    private val fillShaderFactory: FillShaderFactory
+) : RuleInitialStateShaderGenerator {
 
     companion object {
 
@@ -20,14 +24,16 @@ class RuleInitialStateShaderGeneratorImpl : RuleInitialStateShaderGenerator {
     override fun generate(
         initialState: RuleDefinition.InitialState,
         struct: RuleDefinition.Struct
-    ): String {
+    ): FillShader {
         val body = when (initialState) {
             RuleDefinition.InitialState.Empty -> ""
             is RuleDefinition.InitialState.RadialWaves -> generateRadialWaves(initialState.seed, struct)
             is RuleDefinition.InitialState.Random -> generateRandomBody(initialState.seed, struct)
             is RuleDefinition.InitialState.Square -> generateSquare(initialState.seed, struct)
         }
-        return SHADER_BODY.replace(CODE_BLOCK, body)
+        return fillShaderFactory.create(
+            fragmentShader = SHADER_BODY.replace(CODE_BLOCK, body)
+        )
     }
 
     private fun generateRandomBody(seed: Int, struct: RuleDefinition.Struct): String {
@@ -41,8 +47,8 @@ class RuleInitialStateShaderGeneratorImpl : RuleInitialStateShaderGenerator {
     private fun generateRadialWaves(seed: Int, struct: RuleDefinition.Struct): String {
         val sb = StringBuilder()
 
-        sb.append("float cx = float(u_sizeMask.x) / 2.0;").append("\n")
-        sb.append("float cy = float(u_sizeMask.y) / 2.0;").append("\n")
+        sb.append("float cx = float(u_size.x) / 2.0;").append("\n")
+        sb.append("float cy = float(u_size.y) / 2.0;").append("\n")
 
         sb.append("float shx = float(coord.x) - cx;").append("\n")
         sb.append("float shy = float(coord.y) - cy;").append("\n")
@@ -62,10 +68,10 @@ class RuleInitialStateShaderGeneratorImpl : RuleInitialStateShaderGenerator {
     private fun generateSquare(seed: Int, struct: RuleDefinition.Struct): String {
         val sb = StringBuilder()
 
-        sb.append("float halfSize = float(min(u_sizeMask.x, u_sizeMask.y)) * 0.10 / 2.0;").append("\n")
+        sb.append("float halfSize = float(min(u_size.x, u_size.y)) * 0.10 / 2.0;").append("\n")
 
-        sb.append("float cx = float(u_sizeMask.x) / 2.0;").append("\n")
-        sb.append("float cy = float(u_sizeMask.y) / 2.0;").append("\n")
+        sb.append("float cx = float(u_size.x) / 2.0;").append("\n")
+        sb.append("float cy = float(u_size.y) / 2.0;").append("\n")
 
         sb.append("float shx = float(coord.x) - cx;").append("\n")
         sb.append("float shy = float(coord.y) - cy;").append("\n")
