@@ -81,4 +81,9 @@
 
     <string name="delay">Delay %1d ms</string>
 
+    <string name="spatial_grid_size_selector_description">
+        The spatial grid size significantly affects performance. If you experience issues, try reducing it.
+        Otherwise, increase it and check stability. Larger grids require more computation and drain the battery faster.
+    </string>
+
 </resources>

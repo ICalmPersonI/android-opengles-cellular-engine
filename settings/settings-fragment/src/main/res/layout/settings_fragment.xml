@@ -39,6 +39,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="@dimen/min_clickable_item_size"
+            app:description="@string/spatial_grid_size_selector_description"
             app:item_count="3"
             app:label="@string/spatial_grid_size"
             app:options_count="7"

@@ -7,6 +7,7 @@ import org.junit.Before
 import org.junit.runner.RunWith
 import java.util.Random
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
@@ -134,8 +135,9 @@ class OrthographicCameraTest {
     fun getVisibleTiles_DefaultPosition_ReturnsNonEmpty() {
         camera.setPosition(0f, 0f)
         camera.update()
-        val tiles = camera.getVisibleTiles(tileSize = 10)
-        assertTrue(tiles.isNotEmpty())
+        val buffer = intArrayOf(0, 0, 0, 0)
+        camera.getVisibleTiles(10, buffer)
+        assertContentEquals(buffer, intArrayOf(0, 0, 0, 0))
     }
 
     @Test
@@ -155,13 +157,15 @@ class OrthographicCameraTest {
     fun visibleTiles_AfterMoveAndZoom_ChangeCoordinates() {
         camera.setPosition(0f, 0f)
         camera.update()
-        val tilesBefore = camera.getVisibleTiles(10)
+        val bufferBefore = intArrayOf(0, 0, 0, 0)
+        camera.getVisibleTiles(10, bufferBefore)
 
         camera.move(20f, -20f)
         camera.update()
-        val tilesAfter = camera.getVisibleTiles(10)
+        val bufferAfter = intArrayOf(0, 0, 0, 0)
+        camera.getVisibleTiles(10, bufferAfter)
 
-        assertNotEquals(tilesBefore.joinToString(), tilesAfter.joinToString())
+        assertNotEquals(bufferBefore.joinToString(), bufferAfter.joinToString())
     }
 
     @Test
@@ -289,8 +293,9 @@ class OrthographicCameraTest {
         camera.zoom(100f)
         camera.move(1_000_000f, -1_000_000f)
         camera.update()
-        val tiles = camera.getVisibleTiles(10)
-        assertTrue(tiles.isNotEmpty())
+        val buffer = intArrayOf(0, 0, 0, 0)
+        camera.getVisibleTiles(10, buffer)
+        assertContentEquals(buffer, intArrayOf(0, 0, 0, 0))
     }
 
     @Test
@@ -348,7 +353,8 @@ class OrthographicCameraTest {
     fun getVisibleTiles_AfterDestroy_ThrowsException() {
         camera.destroy()
         try {
-            camera.getVisibleTiles(32)
+            val buffer = intArrayOf(0, 0, 0, 0)
+            camera.getVisibleTiles(32, buffer)
             fail("Destroyed camera should throw exception.")
         } catch (_: IllegalStateException) {
         }

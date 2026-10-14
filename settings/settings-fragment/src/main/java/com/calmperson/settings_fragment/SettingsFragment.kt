@@ -123,21 +123,21 @@ class SettingsFragment : Fragment() {
         viewmodel.isGridEnabled
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { isEnabled ->
-                binding.gridVisibilitySelector.setValue(
+                binding.gridVisibilitySelector.setHelpingText(
                     if (isEnabled) R.string.enabled else R.string.disabled
                 )
             }.launchIn(viewLifecycleOwner.lifecycleScope)
         viewmodel.isDebugInfoEnabled
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { isEnabled ->
-                binding.debugInfoVisibilitySelector.setValue(
+                binding.debugInfoVisibilitySelector.setHelpingText(
                     if (isEnabled) R.string.enabled else R.string.disabled
                 )
             }.launchIn(viewLifecycleOwner.lifecycleScope)
         viewmodel.spatialGridSize
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { size ->
-                binding.spatialGridSizeSelector.setValue("${size}x${size}")
+                binding.spatialGridSizeSelector.setHelpingText("${size}x${size}")
             }.launchIn(viewLifecycleOwner.lifecycleScope)
 
 

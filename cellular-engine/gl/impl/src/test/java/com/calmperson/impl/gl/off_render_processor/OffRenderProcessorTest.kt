@@ -1,6 +1,5 @@
 package com.calmperson.impl.gl.off_render_processor
 
-import com.calmperson.api.gl.coroutine_scope.GlContextScope
 import com.calmperson.api.gl.coroutine_scope.OffRenderGlContextScope
 import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.gl_object.Gl3
@@ -24,13 +23,14 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.rules.Timeout
-import java.util.UUID
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class OffRenderProcessorTest {
 
     @Rule
@@ -57,18 +57,11 @@ class OffRenderProcessorTest {
                     override fun flush() {}
                 }
 
-            override fun startMainLoop(block: () -> GlContextScope.MainLoopStatus) {}
-
+            override fun startMainLoop(block: () -> Long) {}
             override suspend fun stopMainLoop() {}
-
             override suspend fun <T> execute(block: () -> T): T = block.invoke()
-
             override fun isMainLoopActive(): Boolean = false
-
-            override fun setDelay(ms: Long) {}
-
             override fun shutdown() {}
-
         }
 
         offRenderProcessor = OffRenderProcessorImpl(
@@ -108,12 +101,12 @@ class OffRenderProcessorTest {
 
     private fun createTasks(
         number: Int,
-        onEnd: (index: Int, taskId: UUID) -> Unit = { _, _ -> },
-        release: (index: Int, taskId: UUID) -> Unit = { _, _ -> }
+        onEnd: (index: Int, taskId: Uuid) -> Unit = { _, _ -> },
+        release: (index: Int, taskId: Uuid) -> Unit = { _, _ -> }
     ): Array<OffRenderProcessorTask> {
         return Array(number) { i ->
             object : OffRenderProcessorTask(
-                id = UUID.randomUUID()
+                id = Uuid.random()
             ) {
                 override fun begin(
                     fbo: FrameBufferObject,
@@ -132,12 +125,12 @@ class OffRenderProcessorTest {
 
     private fun createRepeatableTasks(
         number: Int,
-        onEnd: (index: Int, taskId: UUID) -> Unit = { _, _ -> },
-        release: (index: Int, taskId: UUID) -> Unit = { _, _ -> }
+        onEnd: (index: Int, taskId: Uuid) -> Unit = { _, _ -> },
+        release: (index: Int, taskId: Uuid) -> Unit = { _, _ -> }
     ): Array<OffRenderProcessorRepeatableTask> {
         return Array(number) { i ->
             object : OffRenderProcessorRepeatableTask(
-                id = UUID.randomUUID()
+                id = Uuid.random()
             ) {
                 override fun begin(
                     fbo: FrameBufferObject,
@@ -184,13 +177,11 @@ class OffRenderProcessorTest {
         )
 
         oneShotTasks.forEach { task ->
-            val frameIndex = rand.nextInt(0, oneShotTaskNumber).toLong()
-            offRenderProcessor.pushTask(frameIndex, task)
+            offRenderProcessor.pushTask(task)
         }
 
         repeatableTasks.forEach { task ->
-            val frameIndex = rand.nextInt(0, oneShotTaskNumber).toLong()
-            offRenderProcessor.pushTask(frameIndex, task)
+            offRenderProcessor.pushTask(task)
         }
 
         testDispatcher.scheduler.advanceUntilIdle()
@@ -213,7 +204,7 @@ class OffRenderProcessorTest {
             release = { index, _ -> taskDestroyed[index] = true }
         )
 
-        tasks.forEachIndexed { index, task -> offRenderProcessor.pushTask(index.toLong(), task) }
+        tasks.forEach{ task -> offRenderProcessor.pushTask(task) }
 
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -238,7 +229,7 @@ class OffRenderProcessorTest {
             release = { index, _ -> taskDestroyed[index] = true }
         )
 
-        tasks.forEachIndexed { index, task -> offRenderProcessor.pushTask(index.toLong(), task) }
+        tasks.forEach { task -> offRenderProcessor.pushTask(task) }
 
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -257,7 +248,7 @@ class OffRenderProcessorTest {
             release = { index, _ -> taskDestroyed[index] = true }
         )
 
-        tasks.forEach { task -> offRenderProcessor.pushTask(0L, task) }
+        tasks.forEach { task -> offRenderProcessor.pushTask(task) }
 
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -282,7 +273,7 @@ class OffRenderProcessorTest {
             release = { index, _ -> taskDestroyed[index] = true }
         )
 
-        tasks.forEach { task -> offRenderProcessor.pushTask(0L, task) }
+        tasks.forEach { task -> offRenderProcessor.pushTask(task) }
 
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -300,7 +291,7 @@ class OffRenderProcessorTest {
             release = { _, _ -> taskDestroyed = true }
         )[0]
 
-        offRenderProcessor.pushTask(1, task)
+        offRenderProcessor.pushTask(task)
         offRenderProcessor.cancelTask(task.id)
 
         testDispatcher.scheduler.advanceUntilIdle()
@@ -313,7 +304,7 @@ class OffRenderProcessorTest {
     fun isActive_True() = runTest {
         val task = createTasks(1)[0]
 
-        offRenderProcessor.pushTask(1, task)
+        offRenderProcessor.pushTask(task)
         assertTrue(offRenderProcessor.isTaskActive(task.id))
 
         offRenderProcessor.cancelTask(task.id)
@@ -327,7 +318,7 @@ class OffRenderProcessorTest {
         val tasks = createRepeatableTasks(
             number = taskNumber,
         )
-        tasks.forEach { task -> offRenderProcessor.pushTask(0L, task) }
+        tasks.forEach { task -> offRenderProcessor.pushTask(task) }
         offRenderProcessor.release()
 
         testDispatcher.scheduler.advanceUntilIdle()
@@ -342,7 +333,7 @@ class OffRenderProcessorTest {
         val tasks = createRepeatableTasks(
             number = taskNumber,
         )
-        tasks.forEachIndexed { index, task -> offRenderProcessor.pushTask(index.toLong(), task) }
+        tasks.forEach { task -> offRenderProcessor.pushTask(task) }
         offRenderProcessor.release()
 
         testDispatcher.scheduler.advanceUntilIdle()

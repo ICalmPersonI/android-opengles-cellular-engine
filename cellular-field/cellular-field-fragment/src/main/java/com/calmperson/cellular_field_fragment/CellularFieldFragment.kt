@@ -163,7 +163,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             binding.interactionModeButton.isChecked = true
             binding.viewModeButton.isChecked = false
 
-            binding.appBarLayout.visibility = View.VISIBLE
+            showAppBarLayout()
 
             binding.drawModePanel.visibility = View.INVISIBLE
             binding.drawModePanel.hide()
@@ -177,7 +177,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             binding.interactionModeButton.isChecked = false
             binding.viewModeButton.isChecked = false
 
-            binding.appBarLayout.visibility = View.VISIBLE
+            hideAppBarLayout()
 
             binding.interactionModePanel.visibility = View.INVISIBLE
             binding.interactionModePanel.hide()
@@ -199,6 +199,8 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             binding.interactionModeButton.isChecked = false
             binding.viewModeButton.isChecked = true
 
+            hideAppBarLayout()
+
             binding.interactionModePanel.visibility = View.INVISIBLE
             binding.drawModePanel.hide()
 
@@ -206,6 +208,27 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             binding.interactionModePanel.hide()
         }
     }
+
+    private fun hideAppBarLayout() = if (!binding.appBarLayout.isLaidOut) {
+        binding.appBarLayout.translationY = -binding.appBarLayout.height.toFloat()
+        binding.appBarLayout.visibility = View.INVISIBLE
+    } else {
+        binding.appBarLayout.clearFocus()
+        binding.appBarLayout.animate()
+            .translationY(-binding.appBarLayout.height.toFloat())
+            .withEndAction {
+                binding.appBarLayout.visibility = View.INVISIBLE
+            }.start()
+    }
+
+    private fun showAppBarLayout() = if (!binding.appBarLayout.isLaidOut) {
+        binding.appBarLayout.translationY = 0f
+        binding.appBarLayout.visibility = View.VISIBLE
+    } else {
+        binding.appBarLayout.visibility = View.VISIBLE
+        binding.appBarLayout.animate().translationY(-0f).start()
+    }
+
 
     private fun setupRuleSelector() {
         val adapter = RuleListRecyclerViewAdapter { ruleId ->

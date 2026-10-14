@@ -7,7 +7,7 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/suggestion_tokens_recycler_view"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="horizontal"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
@@ -15,7 +15,7 @@
         android:id="@+id/enter_color_suggestion_button"
         style="@style/Widget.App.Button.TextButton"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:visibility="invisible"
         android:text="@string/enter_color"
         android:gravity="center"
@@ -26,7 +26,7 @@
         android:id="@+id/suggestion"
         style="@style/Widget.App.TextView.Label.Large"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:gravity="center"
         android:minHeight="@dimen/min_clickable_item_size"
         android:textColor="?attr/colorOnSurface"

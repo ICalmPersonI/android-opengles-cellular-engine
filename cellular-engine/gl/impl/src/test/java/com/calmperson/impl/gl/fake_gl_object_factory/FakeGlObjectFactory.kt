@@ -12,7 +12,6 @@ import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
 import com.calmperson.api.gl.gl_object.texture.Texture
 import com.calmperson.api.gl.gl_object.texture.TextureReadBuffer
 import com.calmperson.api.gl.gl_object.texture.TextureWriteBuffer
-import com.calmperson.uint8_buffer.api.Uint8Buffer
 import java.nio.ByteBuffer
 
 class FakeGlObjectFactory(
@@ -31,7 +30,6 @@ class FakeGlObjectFactory(
 
             override fun bind() {}
             override fun bind(index: Int) {}
-            override fun write(xOffset: Int, yOffset: Int, width: Int, height: Int, buffer: Uint8Buffer) {}
             override fun write(xOffset: Int, yOffset: Int, width: Int, height: Int, buffer: ByteBuffer) {}
             override fun write(xOffset: Int, yOffset: Int, width: Int, height: Int, arr: ByteArray) {}
             override fun destroy() {}
@@ -45,10 +43,10 @@ class FakeGlObjectFactory(
 
             override fun bind() {}
             override fun unbind() {}
-            override fun map(uint8Buffer: Uint8Buffer) {}
-            override fun map(byteArray: ByteArray) {}
+            override fun map(size: Int) {}
+            override fun append(offset: Int, len: Int, bytes: ByteArray) {}
             override fun unmap() {}
-            override fun write() {}
+            override fun write(xOffset: Int, yOffset: Int, width: Int, height: Int, offset: Int) {}
             override fun destroy() {}
         }
     },
@@ -60,13 +58,10 @@ class FakeGlObjectFactory(
 
             override fun bind() {}
             override fun unbind() {}
-            override fun map(): Uint8Buffer = object : Uint8Buffer {
-                override fun toByteArray(): ByteArray = byteArrayOf()
-                override fun destroy() {}
-                override fun dispose() {}
-            }
+            override fun map(size: Int) {}
+            override fun read(offset: Int, len: Int): ByteArray = byteArrayOf()
             override fun unmap() {}
-            override fun read() {}
+            override fun append(xOffset: Int, yOffset: Int, width: Int, height: Int, offset: Int) {}
             override fun destroy() {}
         }
     },
@@ -74,8 +69,11 @@ class FakeGlObjectFactory(
         object : ShaderProgram {
             override fun bind() {}
             override fun setUniform1i(key: String, v1: Int) {}
+            override fun setUniform1iOptional(key: String, v1: Int) {}
             override fun setUniform2i(key: String, v1: Int, v2: Int) {}
+            override fun setUniform2iOptional(key: String, v1: Int, v2: Int) {}
             override fun setUniform1ui(key: String, v1: Int) {}
+            override fun setUniform1uiOptional(key: String, v1: Int) {}
             override fun setUniform1f(key: String, v1: Float) {}
             override fun setUniform2f(key: String, v1: Float, v2: Float) {}
             override fun setUniform4f(key: String, v1: Float, v2: Float, v3: Float, v4: Float) {}

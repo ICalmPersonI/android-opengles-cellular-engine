@@ -80,12 +80,12 @@ class InteractionModePanel @JvmOverloads constructor(
         when (state) {
             PlayStopToggleButtonState.Play -> {
                 binding.playStopToggleButton.contentDescription = resources.getString(R.string.play_simulation_button_content_description)
-                binding.playStopToggleButton.icon = ResourcesCompat.getDrawable(resources, R.drawable.play, null)
+                binding.playStopToggleButton.icon = ResourcesCompat.getDrawable(resources, R.drawable.play, context.theme)
             }
 
             PlayStopToggleButtonState.Stop -> {
                 binding.playStopToggleButton.contentDescription = resources.getString(R.string.stop_simulation_button_content_description)
-                binding.playStopToggleButton.icon = ResourcesCompat.getDrawable(resources, R.drawable.pause, null)
+                binding.playStopToggleButton.icon = ResourcesCompat.getDrawable(resources, R.drawable.pause, context.theme)
             }
         }
     }

@@ -11,7 +11,7 @@
         android:id="@+id/peek_pane"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/spacing_content">
+        android:layout_marginBottom="@dimen/spacing_l">
 
         <com.google.android.material.bottomsheet.BottomSheetDragHandleView
             android:id="@+id/drag_handle"
@@ -85,10 +85,17 @@
             android:layout_marginTop="@dimen/spacing_content"
             android:layout_marginBottom="@dimen/spacing_content" />
 
-        <com.calmperson.cellular_field_fragment.interaction_mode_panel.simple_statistics_pane.SimpleStatisticsPane
-            android:id="@+id/simple_statistics_pane"
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:fillViewport="true">
+
+            <com.calmperson.cellular_field_fragment.interaction_mode_panel.simple_statistics_pane.SimpleStatisticsPane
+                android:id="@+id/simple_statistics_pane"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+        </androidx.core.widget.NestedScrollView>
 
     </LinearLayout>
 

@@ -36,8 +36,8 @@ class SettingsItem @JvmOverloads constructor(
             val spacing = resources.getDimensionPixelSize(com.calmperson.resources.R.dimen.spacing_3xs)
             setSize(0, spacing)
         }
-        binding.expandableLayout.dividerDrawable = divider
-        binding.expandableLayout.showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+        binding.optionList.dividerDrawable = divider
+        binding.optionList.showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
 
 
         val attrs = attrs ?: throw IllegalStateException()
@@ -55,6 +55,13 @@ class SettingsItem @JvmOverloads constructor(
             val position = typedArray.getInteger(R.styleable.SettingsItem_position, 0)
             val itemCount = typedArray.getInteger(R.styleable.SettingsItem_item_count, 0)
             updateAppearance(position, itemCount)
+
+            val description = typedArray.getString(R.styleable.SettingsItem_description)
+            if (description == null) {
+                binding.descriptionContainer.visibility = GONE
+            } else {
+                binding.description.text = description
+            }
         } finally {
             typedArray.recycle()
         }
@@ -72,27 +79,23 @@ class SettingsItem @JvmOverloads constructor(
         binding.arrowIcon.animate().rotation(0f).setDuration(ANIMATION_DURATION).start()
     }
 
-    fun setLabel(@StringRes resId: Int) {
-        binding.label.setText(resId)
-    }
-
-    fun setValue(@StringRes resId: Int) {
+    fun setHelpingText(@StringRes resId: Int) {
         binding.helpingText.setText(resId)
     }
 
-    fun setValue(value: String) {
+    fun setHelpingText(value: String) {
         binding.helpingText.text = value
     }
 
     fun setOptionsCount(count: Int) {
         options.clear()
-        binding.expandableLayout.removeAllViews()
+        binding.optionList.removeAllViews()
 
         var i = 0
         while (i < count) {
             val item = SettingsItemOption(context)
 
-            binding.expandableLayout.addView(item)
+            binding.optionList.addView(item)
             options.add(item)
 
             i++

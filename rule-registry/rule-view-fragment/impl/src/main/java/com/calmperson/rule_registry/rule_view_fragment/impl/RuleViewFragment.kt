@@ -190,7 +190,7 @@ class RuleViewFragment : Fragment() {
                 source = text,
                 caretOffset = selectionStart
             )
-            binding.suggestionPanel.update(suggestion)
+            binding.suggestionPanel.update(suggestion, binding.editorContainer)
 
             if (ruleEditorJob?.isActive == true) return@setOnEditorSelectionChangeListener
             viewmodel.syncCursorSelection(selectionStart, selectionEnd)

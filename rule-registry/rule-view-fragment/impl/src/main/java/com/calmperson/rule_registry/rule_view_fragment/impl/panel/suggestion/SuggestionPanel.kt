@@ -1,14 +1,14 @@
 package com.calmperson.rule_registry.rule_view_fragment.impl.panel.suggestion
 
 import android.content.Context
-import android.transition.Fade
-import android.transition.TransitionManager
-import android.transition.TransitionSet
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.transition.AutoTransition
+import androidx.transition.TransitionManager
 import com.calmperson.cellular_engine.rule.compiler.api.RuleSuggestion
 import com.calmperson.resources.R
 import com.calmperson.resources.utils.Utils.getColorFromAttr
@@ -18,12 +18,11 @@ class SuggestionPanel @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs)  {
 
-    private val transitionSet = TransitionSet().apply {
-        addTransition(Fade())
+    private val binding = SuggestionPanelBinding.inflate(LayoutInflater.from(context), this)
+
+    private val transitionSet = AutoTransition().apply {
         duration = 200L
     }
-
-    private val binding = SuggestionPanelBinding.inflate(LayoutInflater.from(context), this)
 
     private val adapter = SuggestionPanelRecyclerViewAdapter { }
 
@@ -35,8 +34,9 @@ class SuggestionPanel @JvmOverloads constructor(
         binding.suggestionTokensRecyclerView.addItemDecoration(dividerItemDecoration)
     }
 
-    fun update(suggestion: RuleSuggestion?) {
-        TransitionManager.beginDelayedTransition(this, transitionSet)
+    fun update(suggestion: RuleSuggestion?, root: ViewGroup) {
+        TransitionManager.beginDelayedTransition(root, transitionSet)
+
         binding.suggestion.visibility = GONE
         binding.enterColorSuggestionButton.visibility = GONE
         binding.suggestionTokensRecyclerView.visibility = GONE

@@ -11,7 +11,7 @@
         android:id="@+id/peek_pane"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/spacing_content">
+        android:layout_marginBottom="@dimen/spacing_l">
 
         <com.google.android.material.bottomsheet.BottomSheetDragHandleView
             android:id="@+id/drag_handle"

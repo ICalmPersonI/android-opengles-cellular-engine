@@ -1,7 +1,5 @@
 package com.calmperson.cellularautomaton
 
-import android.content.res.Configuration.ORIENTATION_LANDSCAPE
-import android.content.res.Configuration.ORIENTATION_PORTRAIT
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
@@ -37,6 +35,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         glSession.onCreate()
 
         setContentView(R.layout.activity_main)
@@ -49,13 +48,8 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.nav_host_fragment)) { view, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
 
-            val orientation = resources.configuration.orientation
             view.updateLayoutParams<CoordinatorLayout.LayoutParams> {
-                if (orientation == ORIENTATION_LANDSCAPE) {
-                    leftMargin = navView.width
-                } else if (orientation == ORIENTATION_PORTRAIT) {
-                    bottomMargin = navView.height + insets.bottom
-                }
+                bottomMargin = navView.height + insets.bottom
             }
 
             windowInsets

@@ -5,5 +5,6 @@
         <attr name="label" format="string" />
         <attr name="position" format="integer" />
         <attr name="item_count" format="integer" />
+        <attr name="description" format="string"/>
     </declare-styleable>
 </resources>
