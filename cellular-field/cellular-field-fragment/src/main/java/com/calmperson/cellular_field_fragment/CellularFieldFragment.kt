@@ -113,10 +113,8 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
         runBlocking { cellularFieldGlSessionModule.cellularFieldRenderer.stop() }
         glSession.attachSurface(holder.surface)
-        runBlocking {
-            cellularFieldGlSessionModule.cellularFieldRenderer.resize(width, height)
-            cellularFieldGlSessionModule.cellularFieldRenderer.start()
-        }
+        runBlocking { cellularFieldGlSessionModule.cellularFieldRenderer.resize(width, height) }
+        cellularFieldGlSessionModule.cellularFieldRenderer.start()
     }
 
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)

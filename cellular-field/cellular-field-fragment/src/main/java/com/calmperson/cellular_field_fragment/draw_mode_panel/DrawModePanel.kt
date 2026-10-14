@@ -51,6 +51,8 @@ class DrawModePanel @JvmOverloads constructor(
         panelViewModel.cellStateStruct
             .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { items ->
+                if (items.isEmpty()) return@onEach
+
                 adapter.submitList(items)
 
                 val colorScheme = parentViewModel.selectedRule.value?.colorScheme ?: return@onEach
