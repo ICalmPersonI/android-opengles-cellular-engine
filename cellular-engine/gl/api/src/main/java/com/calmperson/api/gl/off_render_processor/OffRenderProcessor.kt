@@ -54,14 +54,14 @@ interface OffRenderProcessor {
      *
      * @see [OffRenderProcessorTask]
      */
-    suspend fun cancelTask(id: Uuid)
+    suspend fun cancelRepeatableTask(id: Uuid)
 
     /**
      * Checks if the [OffRenderProcessorTask] is active.
      *
      * @see [OffRenderProcessorTask]
      */
-    suspend fun isTaskActive(id: Uuid): Boolean
+    suspend fun isRepeatableTaskActive(id: Uuid): Boolean
 
     fun setRepeatableTaskDelay(ms: Long)
 

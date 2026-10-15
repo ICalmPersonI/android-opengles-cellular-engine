@@ -101,5 +101,6 @@ abstract class OffRenderProcessorTask(val id: Uuid) {
      */
     open fun release() {
         fence?.destroy()
+        fence = null
     }
 }

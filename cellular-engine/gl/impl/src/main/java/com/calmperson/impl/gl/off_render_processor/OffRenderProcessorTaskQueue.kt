@@ -12,7 +12,7 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 internal class OffRenderProcessorTaskQueue(
-    private val isTaskActive : HashMap<Uuid, Boolean>,
+    private val isRepeatableTaskActive : HashMap<Uuid, Boolean>,
     private val fullscreenQuad: FullscreenQuad,
     private val fbo: FrameBufferObject,
     private val gl3: Gl3,
@@ -24,7 +24,6 @@ internal class OffRenderProcessorTaskQueue(
         object RepeatableTaskStarted : ExecutionResult
         object RepeatableTaskRequeued : ExecutionResult
         object TaskProcessing : ExecutionResult
-        object TaskCancelled : ExecutionResult
         object TaskCompleted : ExecutionResult
         object QueueEmpty : ExecutionResult
     }
@@ -72,16 +71,6 @@ internal class OffRenderProcessorTaskQueue(
 
         val task = current ?: throw IllegalStateException()
 
-        // If the task is inactive or removed from active tasks, interrupt compute.
-        if (!(isTaskActive[task.id] ?: false)) {
-            task.release()
-            isTaskActive.remove(task.id)
-            // Set null to take a new task on the next iteration
-            current = null
-
-            return ExecutionResult.TaskCancelled
-        }
-
         when (task.updateState()) {
             TaskState.Complete -> {
                 task.onEnd()
@@ -92,15 +81,15 @@ internal class OffRenderProcessorTaskQueue(
                 current = null
                 // If the task is repeatable, push it to the end of the queue; non-repeatable tasks have higher priority
                 if (task is OffRenderProcessorRepeatableTask) {
-                    val isActive = isTaskActive[task.id] ?: false
+                    val isActive = isRepeatableTaskActive[task.id] ?: false
                     // Do not requeue the task if it is inactive or removed from active tasks.
                     if (isActive) {
                         repeatableTaskQueue.addLast(task)
                         return ExecutionResult.RepeatableTaskRequeued
                     }
+                    // When the task ends, remove it from the active task map
+                    isRepeatableTaskActive.remove(task.id)
                 }
-                // When the task ends, remove it from the active task map
-                isTaskActive.remove(task.id)
                 // Release GL resources
                 task.release()
 

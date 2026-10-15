@@ -9,6 +9,7 @@ import com.calmperson.api.gl.gl_object.fence.Fence
 import com.calmperson.api.gl.gl_object.frame_buffer_object.FrameBufferObject
 import com.calmperson.api.gl.gl_object.geomenty.FullscreenQuad
 import com.calmperson.api.gl.off_render_processor.OffRenderProcessor
+import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorRepeatableTask
 import com.calmperson.api.gl.off_render_processor.task.OffRenderProcessorTask
 import com.calmperson.impl.gl.off_render_processor.OffRenderProcessorTaskQueue.ExecutionResult.*
 import kotlin.concurrent.atomics.AtomicLong
@@ -31,7 +32,7 @@ internal class OffRenderProcessorImpl(
     private val gl3: Gl3 = glObjectFactory.getGl3()
     private val fenceFactory: () -> Fence = { glObjectFactory.createFence() }
 
-    private val isTaskActive = HashMap<Uuid, Boolean>()
+    private val isRepeatableTaskActive = HashMap<Uuid, Boolean>()
 
     private val repeatableTaskDelayMs: AtomicLong = AtomicLong(0L)
     private var queue: OffRenderProcessorTaskQueue? = null
@@ -42,7 +43,9 @@ internal class OffRenderProcessorImpl(
         }
 
         queue?.push(task)
-        isTaskActive[task.id] = true
+        if (task is OffRenderProcessorRepeatableTask) {
+            isRepeatableTaskActive[task.id] = true
+        }
 
         if (!offRenderGlContextScope.isMainLoopActive()) {
             fullscreenQuad.bind()
@@ -52,12 +55,12 @@ internal class OffRenderProcessorImpl(
         }
     }
 
-    override suspend fun cancelTask(id: Uuid): Unit = offRenderGlContextScope.execute {
-        isTaskActive.remove(id)
+    override suspend fun cancelRepeatableTask(id: Uuid): Unit = offRenderGlContextScope.execute {
+        isRepeatableTaskActive.remove(id)
     }
 
-    override suspend fun isTaskActive(id: Uuid): Boolean = offRenderGlContextScope.execute {
-        return@execute isTaskActive[id] ?: false
+    override suspend fun isRepeatableTaskActive(id: Uuid): Boolean = offRenderGlContextScope.execute {
+        return@execute isRepeatableTaskActive[id] ?: false
     }
 
     override fun setRepeatableTaskDelay(ms: Long) {
@@ -77,11 +80,11 @@ internal class OffRenderProcessorImpl(
         if (queue != null) {
             throw IllegalStateException(
                 "Cannot release while task queues are not shutdown. " +
-                    "Each queue must be shutdown by the code that created it using shutdown(queueId: Long)."
+                    "Each queue must be shutdown by the code that created it using shutdown()."
             )
         }
 
-        isTaskActive.clear()
+        isRepeatableTaskActive.clear()
 
         offRenderGlContextScope.deferredDeletionQueue.enqueue(fullscreenQuad, fbo)
 
@@ -92,7 +95,7 @@ internal class OffRenderProcessorImpl(
         if (queue != null) return
 
         queue = OffRenderProcessorTaskQueue(
-            isTaskActive = isTaskActive,
+            isRepeatableTaskActive = isRepeatableTaskActive,
             fullscreenQuad = fullscreenQuad,
             fbo = fbo,
             gl3 = gl3,

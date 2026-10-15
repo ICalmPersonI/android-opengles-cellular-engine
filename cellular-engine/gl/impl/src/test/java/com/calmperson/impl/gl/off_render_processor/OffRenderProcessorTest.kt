@@ -292,7 +292,7 @@ class OffRenderProcessorTest {
         )[0]
 
         offRenderProcessor.pushTask(task)
-        offRenderProcessor.cancelTask(task.id)
+        offRenderProcessor.cancelRepeatableTask(task.id)
 
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -305,9 +305,9 @@ class OffRenderProcessorTest {
         val task = createTasks(1)[0]
 
         offRenderProcessor.pushTask(task)
-        assertTrue(offRenderProcessor.isTaskActive(task.id))
+        assertTrue(offRenderProcessor.isRepeatableTaskActive(task.id))
 
-        offRenderProcessor.cancelTask(task.id)
+        offRenderProcessor.cancelRepeatableTask(task.id)
 
         testDispatcher.scheduler.advanceUntilIdle()
     }

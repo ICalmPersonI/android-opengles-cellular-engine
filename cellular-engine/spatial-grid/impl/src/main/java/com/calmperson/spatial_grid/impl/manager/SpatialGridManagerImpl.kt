@@ -137,7 +137,7 @@ internal class SpatialGridManagerImpl(
     }
 
     override suspend fun cancelRepeatableTransition(taskId: Uuid) {
-        offRenderProcessor.cancelTask(taskId)
+        offRenderProcessor.cancelRepeatableTask(taskId)
     }
 
     override suspend fun applyInputBuffer(): CompletableDeferred<Unit> {
