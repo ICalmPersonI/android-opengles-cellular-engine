@@ -29,7 +29,8 @@ internal class OffRenderProcessorTaskQueue(
         object QueueEmpty : ExecutionResult
     }
 
-    private val deque = ArrayDeque<OffRenderProcessorTask>()
+    private val taskQueue = ArrayDeque<OffRenderProcessorTask>()
+    private val repeatableTaskQueue = ArrayDeque<OffRenderProcessorRepeatableTask>()
     private var current: OffRenderProcessorTask? = null
 
     private var isShuttingDown = false
@@ -42,9 +43,9 @@ internal class OffRenderProcessorTaskQueue(
      */
     fun push(task: OffRenderProcessorTask) {
         if (task is OffRenderProcessorRepeatableTask) {
-            pushLast(task)
+            repeatableTaskQueue.addLast(task)
         } else {
-            pushFirst(task)
+            taskQueue.addLast(task)
         }
     }
 
@@ -59,10 +60,14 @@ internal class OffRenderProcessorTaskQueue(
     fun execute(): ExecutionResult {
         // Take the task at the top of the queue. If the queue is empty, interrupt compute.
         if (current == null) {
-            if (deque.isEmpty()) {
+            if (taskQueue.isEmpty() && repeatableTaskQueue.isEmpty()) {
                 return ExecutionResult.QueueEmpty
             }
-            current = deque.removeFirst()
+            current = if (taskQueue.isNotEmpty()) {
+                taskQueue.removeFirst()
+            } else {
+                repeatableTaskQueue.removeFirst()
+            }
         }
 
         val task = current ?: throw IllegalStateException()
@@ -90,7 +95,7 @@ internal class OffRenderProcessorTaskQueue(
                     val isActive = isTaskActive[task.id] ?: false
                     // Do not requeue the task if it is inactive or removed from active tasks.
                     if (isActive) {
-                        pushLast(task)
+                        repeatableTaskQueue.addLast(task)
                         return ExecutionResult.RepeatableTaskRequeued
                     }
                 }
@@ -122,7 +127,7 @@ internal class OffRenderProcessorTaskQueue(
     }
 
     fun isEmpty(): Boolean {
-        return current == null && deque.isEmpty()
+        return current == null && taskQueue.isEmpty() && repeatableTaskQueue.isEmpty()
     }
 
     fun shutdown(onComplete: () -> Unit) {
@@ -133,16 +138,6 @@ internal class OffRenderProcessorTaskQueue(
     fun release() {
         if (!isEmpty()) throw IllegalStateException("Cannot release a non-empty queue")
         onShutdownComplete?.invoke()
-    }
-
-    private fun pushLast(task: OffRenderProcessorRepeatableTask) {
-        if (isShuttingDown) return
-        deque.addLast(task)
-    }
-
-    private fun pushFirst(task: OffRenderProcessorTask) {
-        if (isShuttingDown) return
-        deque.addFirst(task)
     }
 
 }
