@@ -1,7 +1,6 @@
 package com.calmperson.renderer
 
 import com.calmperson.api.gl.gl_object.Gl3
-import com.calmperson.api.gl.gl_object.factory.GlObjectFactory
 import com.calmperson.api.gl.camera.OrthographicCamera
 import com.calmperson.api.gl.color.Color
 import com.calmperson.api.gl.coroutine_scope.GlContextScope
@@ -25,7 +24,9 @@ import kotlin.math.max
 internal class CellularFieldRendererImpl(
     private val onRenderGlContext: OnRenderGlContext,
     private val onRenderGlContextScope: OnRenderGlContextScope,
-    private val glObjectFactory: GlObjectFactory,
+
+    private val gl3: Gl3,
+
     private val worldCamera: OrthographicCamera,
     private val debugCamera: OrthographicCamera,
 
@@ -44,8 +45,6 @@ internal class CellularFieldRendererImpl(
     private companion object {
         private const val DEBUG_INFO_TEXT_SCALE = 2f
     }
-
-    private val gl3: Gl3 = glObjectFactory.getGl3()
 
     private var frameTimeMs: Long = 0
 

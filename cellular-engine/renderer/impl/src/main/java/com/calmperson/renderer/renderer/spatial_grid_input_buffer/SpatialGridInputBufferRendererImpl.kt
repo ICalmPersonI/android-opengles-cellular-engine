@@ -1,7 +1,6 @@
 package com.calmperson.renderer.renderer.spatial_grid_input_buffer
 
 import com.calmperson.api.gl.camera.OrthographicCamera
-import com.calmperson.api.gl.deferred_deletion_queue.DeferredDeletionQueue
 import com.calmperson.api.gl.gl_object.GlObject
 import com.calmperson.api.gl.gl_object.geomenty.UnitQuad
 import com.calmperson.api.gl.gl_object.shader_program.ShaderProgram
@@ -13,10 +12,10 @@ import kotlin.math.max
 import kotlin.math.min
 
 internal class SpatialGridInputBufferRendererImpl(
-    private val textureFactory: (Int, Int) -> Texture,
     private val unitQuad: UnitQuad,
     private val shaderProgram: ShaderProgram,
-    private val deferredDeletionQueue: DeferredDeletionQueue
+    private val colorIndicesTile: Texture,
+    private val colorIndicesMaskTile: Texture
 ) : SpatialGridInputBufferRenderer {
 
     private companion object {
@@ -33,9 +32,6 @@ internal class SpatialGridInputBufferRendererImpl(
         const val U_SIZE = "u_size"
     }
 
-    private var colorIndicesTexture: Texture = textureFactory.invoke(16, 16)
-    private var colorIndicesMaskTexture: Texture = textureFactory.invoke(16, 16)
-
     override fun draw(
         visibleTileBounds: IntArray, bounds: SpatialGridBounds,
         orthographicCamera: OrthographicCamera, inputBuffer: SpatialGridInputBuffer,
@@ -43,16 +39,6 @@ internal class SpatialGridInputBufferRendererImpl(
         tileSize: Int
     ) {
         if (inputBuffer.isEmpty()) return
-
-        if (colorIndicesTexture.width != tileSize) {
-            deferredDeletionQueue.enqueue(colorIndicesTexture)
-            colorIndicesTexture = textureFactory.invoke(tileSize, tileSize)
-        }
-
-        if (colorIndicesMaskTexture.width != tileSize) {
-            deferredDeletionQueue.enqueue(colorIndicesMaskTexture)
-            colorIndicesMaskTexture = textureFactory.invoke(tileSize, tileSize)
-        }
 
         unitQuad.bind()
         shaderProgram.bind()
@@ -77,18 +63,18 @@ internal class SpatialGridInputBufferRendererImpl(
                 val mask = inputBuffer.getTileVisibilityMask(tileX, tileY)
 
                 if (tile != null && mask != null) {
-                    colorIndicesTexture.bind()
-                    colorIndicesTexture.write(0, 0, tileSize, tileSize, tile)
-                    colorIndicesMaskTexture.bind()
-                    colorIndicesMaskTexture.write(0, 0, tileSize, tileSize, mask)
+                    colorIndicesTile.bind()
+                    colorIndicesTile.write(0, 0, tileSize, tileSize, tile)
+                    colorIndicesMaskTile.bind()
+                    colorIndicesMaskTile.write(0, 0, tileSize, tileSize, mask)
 
                     val xOffset = (bounds.minTileX + tileX) * tileSize
                     val yOffset = (bounds.minTileY + tileY) * tileSize
                     shaderProgram.setUniform2f(U_OFFSET, xOffset.toFloat(), yOffset.toFloat())
                     shaderProgram.setUniform2f(U_SIZE, tileSize.toFloat(), tileSize.toFloat())
 
-                    colorIndicesTexture.bind(COLOR_INDICES_TEXTURE_BIND_INDEX)
-                    colorIndicesMaskTexture.bind(COLOR_INDICES_MASK_TEXTURE_BIND_INDEX)
+                    colorIndicesTile.bind(COLOR_INDICES_TEXTURE_BIND_INDEX)
+                    colorIndicesMaskTile.bind(COLOR_INDICES_MASK_TEXTURE_BIND_INDEX)
                     unitQuad.draw()
                 }
                 tileY++
@@ -99,6 +85,6 @@ internal class SpatialGridInputBufferRendererImpl(
 
     }
 
-    override fun release(): Array<GlObject> = arrayOf(unitQuad, colorIndicesTexture, shaderProgram)
+    override fun release(): Array<GlObject> = arrayOf(unitQuad, colorIndicesTile, colorIndicesMaskTile, shaderProgram)
 
 }

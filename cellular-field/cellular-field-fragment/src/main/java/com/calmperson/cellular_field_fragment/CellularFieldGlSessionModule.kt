@@ -52,7 +52,8 @@ class CellularFieldGlSessionModule(
             onRenderGlContext = onRenderGlContext,
             onRenderGlContextScope = onRenderGlContextScope,
             spatialGridManager = spatialGridManager!!,
-            contextStatusSharedFlow = contextStatusSharedFlow
+            contextStatusSharedFlow = contextStatusSharedFlow,
+            tileSize = spatialGridSize.tileSize
         )
 
         _simulationRuntimeController = SimulationRuntimeControllerImpl(

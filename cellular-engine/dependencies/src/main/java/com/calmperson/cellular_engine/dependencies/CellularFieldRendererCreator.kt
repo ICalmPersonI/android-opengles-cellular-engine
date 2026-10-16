@@ -12,6 +12,7 @@ interface CellularFieldRendererCreator {
         onRenderGlContext: OnRenderGlContext,
         onRenderGlContextScope: OnRenderGlContextScope,
         spatialGridManager: SpatialGridManager,
-        contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>
+        contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>,
+        tileSize: Int
     ): CellularFieldRenderer
 }

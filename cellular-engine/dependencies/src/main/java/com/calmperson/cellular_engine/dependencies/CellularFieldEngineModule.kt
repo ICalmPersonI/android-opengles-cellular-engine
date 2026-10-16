@@ -97,7 +97,8 @@ class CellularFieldEngineModule {
             onRenderGlContext: OnRenderGlContext,
             onRenderGlContextScope: OnRenderGlContextScope,
             spatialGridManager: SpatialGridManager,
-            contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>
+            contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>,
+            tileSize: Int
         ): CellularFieldRenderer = CellularFieldRendererFactory.create(
             onRenderGlContext = onRenderGlContext,
             onRenderGlContextScope = onRenderGlContextScope,
@@ -105,7 +106,8 @@ class CellularFieldEngineModule {
             worldCamera = OrthographicCameraFactory.create(),
             debugCamera = OrthographicCameraFactory.create(),
             spatialGridInstanceProvider = spatialGridManager,
-            contextStatusSharedFlow = contextStatusSharedFlow
+            contextStatusSharedFlow = contextStatusSharedFlow,
+            tileSize = tileSize
         )
 
     }

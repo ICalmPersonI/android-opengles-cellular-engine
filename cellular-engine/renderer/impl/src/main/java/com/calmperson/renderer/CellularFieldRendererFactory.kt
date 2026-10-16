@@ -34,11 +34,15 @@ object CellularFieldRendererFactory {
 
         spatialGridInstanceProvider: SpatialGridProvider,
 
-        contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>
+        contextStatusSharedFlow: MutableSharedFlow<GlContextStatus>,
+
+        tileSize: Int
     ): CellularFieldRenderer = CellularFieldRendererImpl(
         onRenderGlContext = onRenderGlContext,
         onRenderGlContextScope = onRenderGlContextScope,
-        glObjectFactory = glObjectFactory,
+
+        gl3 = glObjectFactory.getGl3(),
+
         worldCamera = worldCamera,
         debugCamera = debugCamera,
 
@@ -77,13 +81,14 @@ object CellularFieldRendererFactory {
                 vertexPath = "/shaders/spatial_grid_region_vertex.glsl",
                 fragmentPath = "/shaders/spatial_grid_input_buffer_tile_fragment.glsl"
             ),
-            textureFactory = { width, height ->
-                glObjectFactory.createTexture(
-                    width, height,
-                    Texture.InternalFormat.GL_R8UI, Texture.Format.GL_RED_INTEGER
-                )
-            },
-            deferredDeletionQueue = onRenderGlContextScope.deferredDeletionQueue
+            colorIndicesTile = glObjectFactory.createTexture(
+                tileSize, tileSize,
+                Texture.InternalFormat.GL_R8UI, Texture.Format.GL_RED_INTEGER
+            ),
+            colorIndicesMaskTile = glObjectFactory.createTexture(
+                tileSize, tileSize,
+                Texture.InternalFormat.GL_R8UI, Texture.Format.GL_RED_INTEGER
+            )
         ),
         textRenderer = TextRendererImpl(
             unitQuad = glObjectFactory.createUnitQuad(),
