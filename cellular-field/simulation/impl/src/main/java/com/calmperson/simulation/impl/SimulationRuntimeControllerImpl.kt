@@ -67,6 +67,7 @@ class SimulationRuntimeControllerImpl(
         )
 
         val shader = (rule as? Rule.Commited)?.transitionShader ?: throw IllegalStateException()
+        println(shader)
         val taskId = spatialGridManager.submitRepeatableTransition(
             transitionShader = shader,
             onEnd = _statistics::update
@@ -81,6 +82,17 @@ class SimulationRuntimeControllerImpl(
         spatialGridManager.cancelRepeatableTransition(taskId)
         activeRepeatableTaskId.store(null)
         _isSimulationActive.emit(false)
+    }
+
+    override suspend fun setColorScheme(ruleId: Uuid) {
+        val rule = withContext(Dispatchers.IO) { ruleRepository.get(ruleId) } ?: throw IllegalStateException()
+
+        spatialGridManager.setColorScheme(
+            colors = when (rule) {
+                is Rule.Commited -> rule.colorScheme.getColors()
+                is Rule.Draft -> emptyList()
+            }
+        )
     }
 
     override fun isGridEmpty(): Boolean = spatialGridManager.isGridEmpty()

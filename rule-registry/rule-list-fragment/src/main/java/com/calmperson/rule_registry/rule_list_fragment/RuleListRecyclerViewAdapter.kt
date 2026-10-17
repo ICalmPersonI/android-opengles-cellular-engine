@@ -12,7 +12,7 @@ import kotlin.uuid.Uuid
 
 class RuleListRecyclerViewAdapter @OptIn(ExperimentalUuidApi::class) constructor(
     private val onItemClick: (ruleId: Uuid) -> Unit
-) : ListAdapter<RuleListItem, RuleListRecyclerViewAdapter.ViewHolder>(diff) {
+) : ListAdapter<RuleListItem, RuleListRecyclerViewAdapter.ViewHolder>(diffUtil) {
 
     class ViewHolder(
         private val view: TwoLineListItem
@@ -29,7 +29,7 @@ class RuleListRecyclerViewAdapter @OptIn(ExperimentalUuidApi::class) constructor
 
     companion object {
         @OptIn(ExperimentalUuidApi::class)
-        val diff = object : DiffUtil.ItemCallback<RuleListItem>() {
+        val diffUtil = object : DiffUtil.ItemCallback<RuleListItem>() {
 
             override fun areItemsTheSame(oldItem: RuleListItem, newItem: RuleListItem): Boolean {
                 return oldItem.id == newItem.id

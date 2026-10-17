@@ -68,8 +68,8 @@ class ColorSchemeCompiler {
 
     private fun parseColor(
         ctx: RuleDSLParser.ColorValueContext
-    ): Int {
-        return ctx.COLOR().text.removePrefix("#").toUInt(16).toInt()
+    ): UInt {
+        return ctx.COLOR().text.removePrefix("#").toUInt(16)
     }
 
 }

@@ -102,13 +102,21 @@ class Color {
             return Color(r, g, b, a)
         }
 
-        fun argbToColor(value: Int): Color {
+        fun argb8888ToColor(value: Int): Color {
             val a = ((value ushr 24) and 0xFF) / 255f
             val r = ((value ushr 16) and 0xFF) / 255f
             val g = ((value ushr 8) and 0xFF) / 255f
             val b = (value and 0xFF) / 255f
 
             return Color(r, g, b, a)
+        }
+
+        fun argb888ToColor(value: Int): Color {
+            val r = ((value ushr 16) and 0xFF) / 255f
+            val g = ((value ushr 8) and 0xFF) / 255f
+            val b = (value and 0xFF) / 255f
+
+            return Color(r, g, b, 1f)
         }
 
         fun randomColor(random: Random): Color = Color(

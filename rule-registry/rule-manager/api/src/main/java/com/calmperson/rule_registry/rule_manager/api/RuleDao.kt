@@ -17,7 +17,7 @@ interface RuleDao {
     fun getAll(): Flow<List<RuleEntity>>
 
     @Query("SELECT * FROM ruleentity WHERE uuid = :uuid")
-    fun findById(uuid: String): RuleEntity?
+    fun findById(uuid: String): Flow<RuleEntity?>
 
     @Query("DELETE FROM ruleentity WHERE uuid = :uuid")
     fun deleteById(uuid: String)

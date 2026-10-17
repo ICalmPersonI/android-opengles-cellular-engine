@@ -272,10 +272,6 @@ class ColorSchemeImpl(
     /**
      * Number of possible states represented by the current view.
      *
-     * Each bit doubles the number of possible combinations:
-     *
-     *     size = 2 ^ sum(bits)
-     *
      * For a slice, only the remaining dimensions are included.
      */
     fun size(): Int = 1 shl bits.sum()

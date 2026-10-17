@@ -34,7 +34,7 @@ class RuleListRecyclerViewAdapter (
                 override fun areItemsTheSame(
                     oldItem: RuleListItem,
                     newItem: RuleListItem
-                ): Boolean = oldItem == newItem
+                ): Boolean = oldItem.ruleId == newItem.ruleId
 
                 override fun areContentsTheSame(
                     oldItem: RuleListItem,

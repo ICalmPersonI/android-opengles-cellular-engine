@@ -1,6 +1,6 @@
 package com.calmperson.cellular_engine.rule.impl.color_scheme
 
-import com.calmperson.api.gl.color.Color.Companion.rgba888ToColor
+import com.calmperson.api.gl.color.Color.Companion.argb8888ToColor
 import com.calmperson.cellular_engine.rule.api.color_scheme.ColorScheme
 import com.calmperson.cellular_engine.rule.api.color_scheme.ColorSchemeFactory
 import com.calmperson.cellular_engine.rule.compiler.api.RuleDefinition
@@ -19,26 +19,26 @@ object ColorSchemeFactoryImpl : ColorSchemeFactory {
     private fun ColorSchemeImpl.applyOp(op: RuleDefinition.ColorScheme.ColorOperation) = when (op) {
         is RuleDefinition.ColorScheme.ColorOperation.Fill -> {
             if (op.indices.isEmpty()) {
-                fill(rgba888ToColor(op.color))
+                fill(argb8888ToColor(op.color.toInt()))
             } else {
-                slice(*op.indices.toIntArray()).fill(rgba888ToColor(op.color))
+                slice(*op.indices.toIntArray()).fill(argb8888ToColor(op.color.toInt()))
             }
         }
 
         is RuleDefinition.ColorScheme.ColorOperation.Gradient -> {
             if (op.indices.isEmpty()) {
                 gradient(
-                    colors = op.colors.map(::rgba888ToColor).toTypedArray()
+                    colors = op.colors.map(UInt::toInt).map(::argb8888ToColor).toTypedArray()
                 )
             } else {
                 slice(*op.indices.toIntArray()).gradient(
-                    colors = op.colors.map(::rgba888ToColor).toTypedArray()
+                    colors = op.colors.map(UInt::toInt).map(::argb8888ToColor).toTypedArray()
                 )
             }
         }
 
         is RuleDefinition.ColorScheme.ColorOperation.Set -> {
-            set(*op.indices.toIntArray(), value = rgba888ToColor(op.color))
+            set(*op.indices.toIntArray(), value = argb8888ToColor(op.color.toInt()))
         }
 
         is RuleDefinition.ColorScheme.ColorOperation.Random -> {

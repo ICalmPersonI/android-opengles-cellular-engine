@@ -29,7 +29,6 @@ import com.calmperson.gl.session.api.GlSession
 import com.google.android.material.search.SearchView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
@@ -117,7 +116,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         cellularFieldGlSessionModule.cellularFieldRenderer.start()
     }
 
-    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    @OptIn(FlowPreview::class)
     private fun observeSimulationSimpleStatistics() {
         val simpleStaticPane = binding.interactionModePanel.simpleStatisticsPane
         val controller = cellularFieldGlSessionModule.simulationRuntimeController
@@ -157,6 +156,8 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
 
     private fun applyMode(mode: Mode) = when (mode) {
         Mode.Interaction -> {
+            binding.modeSelectorToolbar.visibility = View.VISIBLE
+
             binding.drawModeButton.isChecked = false
             binding.interactionModeButton.isChecked = true
             binding.viewModeButton.isChecked = false
@@ -171,6 +172,8 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
 
         Mode.Draw -> {
+            binding.modeSelectorToolbar.visibility = View.VISIBLE
+
             binding.drawModeButton.isChecked = true
             binding.interactionModeButton.isChecked = false
             binding.viewModeButton.isChecked = false
@@ -193,6 +196,8 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
 
         Mode.View -> {
+            binding.modeSelectorToolbar.visibility = View.VISIBLE
+
             binding.drawModeButton.isChecked = false
             binding.interactionModeButton.isChecked = false
             binding.viewModeButton.isChecked = true
@@ -203,6 +208,21 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
             binding.drawModePanel.hide()
 
             binding.drawModePanel.visibility = View.INVISIBLE
+            binding.interactionModePanel.hide()
+        }
+
+        Mode.NoSelectedRule -> {
+            binding.searchBar.setText(com.calmperson.resources.R.string.select_rule)
+
+            binding.modeSelectorToolbar.visibility = View.INVISIBLE
+            binding.drawModeButton.isChecked = false
+            binding.interactionModeButton.isChecked = false
+            binding.viewModeButton.isChecked = false
+
+            binding.interactionModePanel.visibility = View.GONE
+            binding.drawModePanel.hide()
+
+            binding.drawModePanel.visibility = View.GONE
             binding.interactionModePanel.hide()
         }
     }
@@ -255,6 +275,9 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
                 drawModePanelViewModel.updateCellStateStruct(rule.stateStruct)
 
                 val controller = cellularFieldGlSessionModule.simulationRuntimeController
+
+                controller.setColorScheme(rule.id)
+
                 if (controller.isGridEmpty()) {
                     controller.stop()
                     controller.reset(rule.id)

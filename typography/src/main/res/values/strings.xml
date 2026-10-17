@@ -88,4 +88,6 @@
 
     <string name="expand_settings_item_options_arrow_down_description">Static downward arrow indicating that more settings options are available below.</string>
 
+    <string name="select_rule">Select rule</string>
+
 </resources>

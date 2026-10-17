@@ -10,6 +10,7 @@ interface RuleRepository {
 
     suspend fun put(rule: Rule)
     suspend fun get(id: Uuid): Rule?
+    suspend fun observe(id: Uuid): Flow<Rule?>
     fun getAll(): Flow<List<Rule>>
     suspend fun isEmpty(): Boolean
     suspend fun delete(id: Uuid)

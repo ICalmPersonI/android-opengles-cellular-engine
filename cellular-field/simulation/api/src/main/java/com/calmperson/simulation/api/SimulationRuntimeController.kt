@@ -15,6 +15,7 @@ interface SimulationRuntimeController {
     suspend fun stepForward(ruleId: Uuid)
     suspend fun start(ruleId: Uuid)
     suspend fun stop()
+    suspend fun setColorScheme(ruleId: Uuid)
     fun isGridEmpty(): Boolean
     suspend fun putCells(x: Int, y: Int, cellState: UByte, radius: Int)
     suspend fun reset(ruleId: Uuid)

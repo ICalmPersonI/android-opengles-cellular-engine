@@ -84,17 +84,17 @@ data class RuleDefinition(
 
             data class Fill(
                 val indices: List<Int>,
-                val color: Int
+                val color: UInt
             ) : ColorOperation
 
             data class Gradient(
                 val indices: List<Int>,
-                val colors: List<Int>,
+                val colors: List<UInt>,
             ) : ColorOperation
 
             data class Set(
                 val indices: List<Int>,
-                val color: Int
+                val color: UInt
             ) : ColorOperation
 
             data class Random(
