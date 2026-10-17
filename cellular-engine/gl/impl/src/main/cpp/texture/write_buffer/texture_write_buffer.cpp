@@ -6,10 +6,10 @@ extern "C"
 JNIEXPORT jlong JNICALL
 Java_com_calmperson_impl_gl_gl_1object_texture_TextureWriteBufferImpl_create(
         JNIEnv *env, jobject thiz,
-        jint width, jint height, jint format
+        jint size, jint format
 ) {
     GLenum _format = utils::cast_texture_format(format);
-    return reinterpret_cast<jlong>(new open_gl::TextureWriteBuffer(static_cast<GLsizei>(width), static_cast<GLsizei>(height), _format));
+    return reinterpret_cast<jlong>(new open_gl::TextureWriteBuffer(static_cast<GLsizei>(size), _format));
 }
 
 extern "C"

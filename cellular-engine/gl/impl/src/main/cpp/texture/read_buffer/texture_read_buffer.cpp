@@ -3,20 +3,14 @@
 #include <jni.h>
 #include "../../utils/utils.cpp"
 
-inline jobject create_uint8_buffer(JNIEnv *env, uint8_t* buffer, uint32_t size) {
-    jclass cls = env->FindClass("com/calmperson/uint8_buffer/impl/Uint8BufferImpl");
-    jmethodID constructor = env->GetMethodID(cls, "<init>", "(JI)V");
-    return env->NewObject(cls, constructor, reinterpret_cast<jlong>(buffer), static_cast<jint>(size));
-}
-
 extern "C"
 JNIEXPORT jlong JNICALL
 Java_com_calmperson_impl_gl_gl_1object_texture_TextureReadBufferImpl_create(
         JNIEnv *env, jobject thiz,
-        jint width, jint height, jint format
+        jint size, jint format
 ) {
     GLenum _format = utils::cast_texture_format(format);
-    return reinterpret_cast<jlong>(new open_gl::TextureReadBuffer(static_cast<GLsizei>(width), static_cast<GLsizei>(height), _format));
+    return reinterpret_cast<jlong>(new open_gl::TextureReadBuffer(static_cast<GLsizei>(size), _format));
 }
 
 extern "C"

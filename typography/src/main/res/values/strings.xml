@@ -86,4 +86,6 @@
         Otherwise, increase it and check stability. Larger grids require more computation and drain the battery faster.
     </string>
 
+    <string name="expand_settings_item_options_arrow_down_description">Static downward arrow indicating that more settings options are available below.</string>
+
 </resources>

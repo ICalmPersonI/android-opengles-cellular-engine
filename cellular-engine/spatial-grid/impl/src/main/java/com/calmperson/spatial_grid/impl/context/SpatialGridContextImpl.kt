@@ -14,7 +14,6 @@ import com.calmperson.spatial_grid.impl.context.grid.SpatialGridTripleBufferView
 import com.calmperson.spatial_grid.impl.context.input_buffer.SpatialGridInputBufferImpl
 import com.calmperson.spatial_grid.impl.context.grid.SpatialGridImpl
 import com.calmperson.spatial_grid.impl.context.input_buffer.SpatialGridInputDoubleBufferView
-import kotlin.random.Random
 
 internal class SpatialGridContextImpl(
     override val size: TileArray,
@@ -31,10 +30,7 @@ internal class SpatialGridContextImpl(
         get() = _colors
 
     @Volatile
-    private var _colors: List<Color> = run {
-        val random = Random(2)
-        List(255) { Color.randomColor(random) }
-    }
+    private var _colors: List<Color> = List(255) { Color.TRANSPARENT }
 
     companion object {
 
@@ -61,8 +57,8 @@ internal class SpatialGridContextImpl(
                     back = SpatialGridInputBufferImpl(size, INPUT_BUFFER_CAPACITY),
                 ),
                 inputBuffer = SpatialGridInputBufferImpl(size, INPUT_BUFFER_CAPACITY),
-                writeBuffer = glObjectFactory.createTextureWriteBuffer(size.length,size.length, Texture.Format.GL_RED_INTEGER),
-                readBuffer = glObjectFactory.createTextureReadBuffer(size.length, size.length, Texture.Format.GL_RED_INTEGER)
+                writeBuffer = glObjectFactory.createTextureWriteBuffer(size.tileSize * size.tileSize * INPUT_BUFFER_CAPACITY, Texture.Format.GL_RED_INTEGER),
+                readBuffer = glObjectFactory.createTextureReadBuffer(size.tileSize * size.tileSize * INPUT_BUFFER_CAPACITY, Texture.Format.GL_RED_INTEGER)
             )
         }
     }

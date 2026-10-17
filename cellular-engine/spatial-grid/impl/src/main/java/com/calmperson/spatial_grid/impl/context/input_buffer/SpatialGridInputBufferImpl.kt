@@ -93,7 +93,7 @@ internal class SpatialGridInputBufferImpl(
         val tileY = y shr size.log2
         val tileIndex = tileY * width.tileCount + tileX
 
-        val tile: ByteArray = tiles.computeIfAbsent(tileIndex) { _ -> ByteArray(size.flatSize).also { _bufferSize += size.flatSize } }
+        val tile: ByteArray = tiles.computeIfAbsent(tileIndex) { _ -> ByteArray(size.flatSize) }
         val mask: ByteArray = masks.computeIfAbsent(tileIndex) { _ -> ByteArray(size.flatSize) }
 
         val cellX = (x and (size.tileSize - 1))
@@ -103,6 +103,13 @@ internal class SpatialGridInputBufferImpl(
 
         tile[cellIndex] = value.toByte()
         mask[cellIndex] = 1
+
+        if (tiles.size > capacity) {
+            tiles.removeLast()
+            masks.removeLast()
+        }
+
+        _bufferSize = tiles.size * (size.tileSize * size.tileSize)
     }
 
     fun copy(to: SpatialGridInputBufferImpl) {

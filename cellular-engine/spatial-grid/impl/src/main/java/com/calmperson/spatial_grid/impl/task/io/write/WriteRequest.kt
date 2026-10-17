@@ -67,7 +67,7 @@ internal class WriteRequest(
 
         spatialGridWriteBuffer.bind()
         spatialGridWriteBuffer.map(bufferSize)
-
+        
         var i = 0
         while (i < tiles.size) {
             val (_, _, _, _, tile) = tiles[i]

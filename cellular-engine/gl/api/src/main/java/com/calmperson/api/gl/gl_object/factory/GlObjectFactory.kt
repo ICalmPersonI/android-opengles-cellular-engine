@@ -38,8 +38,8 @@ import com.calmperson.api.gl.coroutine_scope.OnRenderGlContextScope
 interface GlObjectFactory {
     fun createFence(): Fence
     fun createTexture(width: Int, height: Int, internalFormat: Texture.InternalFormat, format: Texture.Format): Texture
-    fun createTextureWriteBuffer(width: Int, height: Int, format: Texture.Format): TextureWriteBuffer
-    fun createTextureReadBuffer(width: Int, height: Int, format: Texture.Format): TextureReadBuffer
+    fun createTextureWriteBuffer(size: Int, format: Texture.Format): TextureWriteBuffer
+    fun createTextureReadBuffer(size: Int, format: Texture.Format): TextureReadBuffer
     fun createShaderProgram(vertexShader: String, fragmentShader: String): ShaderProgram
     fun createFrameBufferObject(): FrameBufferObject
     fun createFullScreenQuad(): FullscreenQuad

@@ -20,11 +20,11 @@ namespace open_gl {
     public:
 
         TextureWriteBuffer(
-                GLsizei width, GLsizei height, GLenum format
-        ) : buffer_size(width * height), format(format) {
+                GLsizei size, GLenum format
+        ) : buffer_size(size), format(format) {
             glGenBuffers(1, &handle);
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, handle);
-            glBufferData(GL_PIXEL_UNPACK_BUFFER, buffer_size, nullptr, GL_STREAM_READ);
+            glBufferData(GL_PIXEL_UNPACK_BUFFER, buffer_size, nullptr, GL_STATIC_DRAW);
         }
 
         void bind() const {
@@ -41,7 +41,7 @@ namespace open_gl {
                 abort();
             }
 
-            this->ptr = static_cast<uint8_t*>(glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, size, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT));
+            this->ptr = static_cast<uint8_t*>(glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, size, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT));
 
             if (!ptr) {
                 __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nFailed to map pixel unpack buffer for writing. glMapBufferRange returned nullptr.", __FILE__, __LINE__);
@@ -69,8 +69,13 @@ namespace open_gl {
         }
 
         void unmap() {
-            glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
+            GLboolean result = glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
             ptr = nullptr;
+
+            if (result != GL_TRUE) {
+                __android_log_print(ANDROID_LOG_ERROR,TAG.data(),"%s:%d\nFailed to unmap pixel unpack buffer. Buffer contents are invalid.", __FILE__, __LINE__);
+                abort();
+            }
         }
 
         void write(GLint x, GLint y, GLsizei height, GLsizei width, intptr_t offset) const {

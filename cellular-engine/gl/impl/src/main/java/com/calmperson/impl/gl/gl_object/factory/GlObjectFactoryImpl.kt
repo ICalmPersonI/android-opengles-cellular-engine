@@ -32,12 +32,12 @@ object GlObjectFactoryImpl : GlObjectFactory {
         return TextureImpl(width, height, internalFormat, format)
     }
 
-    override fun createTextureWriteBuffer(width: Int, height: Int, format: Texture.Format): TextureWriteBuffer {
-        return TextureWriteBufferImpl(width, height, format)
+    override fun createTextureWriteBuffer(size: Int, format: Texture.Format): TextureWriteBuffer {
+        return TextureWriteBufferImpl(size, format)
     }
 
-    override fun createTextureReadBuffer(width: Int, height: Int, format: Texture.Format): TextureReadBuffer {
-        return TextureReadBufferImpl(width, height, format)
+    override fun createTextureReadBuffer(size: Int, format: Texture.Format): TextureReadBuffer {
+        return TextureReadBufferImpl(size, format)
     }
 
     override fun createShaderProgram(vertexShader: String, fragmentShader: String): ShaderProgram {

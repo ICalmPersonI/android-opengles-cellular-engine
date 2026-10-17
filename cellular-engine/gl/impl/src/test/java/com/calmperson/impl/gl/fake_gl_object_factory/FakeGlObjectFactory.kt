@@ -35,10 +35,9 @@ class FakeGlObjectFactory(
             override fun destroy() {}
         }
     },
-    private val createTextureWriteBuffer: (width: Int, height: Int, format: Texture.Format) -> TextureWriteBuffer = { width, height, format ->
+    private val createTextureWriteBuffer: (size: Int, format: Texture.Format) -> TextureWriteBuffer = { size, format ->
         object : TextureWriteBuffer {
-            override val width: Int = width
-            override val height: Int = height
+            override val size: Int = size
             override val format: Texture.Format = format
 
             override fun bind() {}
@@ -50,10 +49,9 @@ class FakeGlObjectFactory(
             override fun destroy() {}
         }
     },
-    private val createTextureReadBuffer: (width: Int, height: Int, format: Texture.Format) -> TextureReadBuffer = { width, height, format ->
+    private val createTextureReadBuffer: (size: Int, format: Texture.Format) -> TextureReadBuffer = { size, format ->
         object : TextureReadBuffer {
-            override val width: Int = width
-            override val height: Int = height
+            override val size: Int = size
             override val format: Texture.Format = format
 
             override fun bind() {}
@@ -128,12 +126,12 @@ class FakeGlObjectFactory(
     ): Texture = createTexture.invoke(height, width ,format, internalFormat)
 
     override fun createTextureWriteBuffer(
-        width: Int, height: Int, format: Texture.Format
-    ): TextureWriteBuffer = createTextureWriteBuffer.invoke(width, height, format)
+        size: Int, format: Texture.Format
+    ): TextureWriteBuffer = createTextureWriteBuffer.invoke(size, format)
 
     override fun createTextureReadBuffer(
-        width: Int, height: Int, format: Texture.Format
-    ): TextureReadBuffer = createTextureReadBuffer.invoke(width, height, format)
+        size: Int, format: Texture.Format
+    ): TextureReadBuffer = createTextureReadBuffer.invoke(size, format)
 
     override fun createShaderProgram(
         vertexShader: String, fragmentShader: String

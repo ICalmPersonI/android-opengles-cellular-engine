@@ -10,8 +10,7 @@ import com.calmperson.api.gl.gl_object.fence.Fence
  */
 interface TextureReadBuffer : Bindable {
 
-    val width: Int
-    val height: Int
+    val size: Int
     val format: Texture.Format
 
     /**

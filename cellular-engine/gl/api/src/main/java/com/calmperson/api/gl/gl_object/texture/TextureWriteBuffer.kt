@@ -9,8 +9,7 @@ import com.calmperson.api.gl.gl_object.Bindable
  */
 interface TextureWriteBuffer : Bindable {
 
-    val width: Int
-    val height: Int
+    val size: Int
     val format: Texture.Format
 
     /**

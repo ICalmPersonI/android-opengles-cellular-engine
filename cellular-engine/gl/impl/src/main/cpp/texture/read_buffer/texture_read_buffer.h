@@ -21,11 +21,11 @@ namespace open_gl {
     public:
 
         TextureReadBuffer(
-                GLsizei width, GLsizei height, GLenum format
-        ) : buffer_size(width * height), format(format) {
+                GLsizei size, GLenum format
+        ) : buffer_size(size), format(format) {
             glGenBuffers(1, &handle);
             glBindBuffer(GL_PIXEL_PACK_BUFFER, handle);
-            glBufferData(GL_PIXEL_PACK_BUFFER, buffer_size, nullptr, GL_STREAM_READ);
+            glBufferData(GL_PIXEL_PACK_BUFFER, buffer_size, nullptr, GL_STATIC_READ);
         }
 
         void bind() const {
@@ -59,8 +59,13 @@ namespace open_gl {
         }
 
         void unmap() {
+            GLboolean result = glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
             ptr = nullptr;
-            glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
+
+            if (result != GL_TRUE) {
+                __android_log_print(ANDROID_LOG_ERROR,TAG.data(),"%s:%d\nFailed to unmap pixel pack buffer. Buffer contents are invalid.",__FILE__, __LINE__);
+                abort();
+            }
         }
 
         void append(GLint x_offset, GLint y_offset, GLsizei height, GLsizei width, intptr_t offset) const {

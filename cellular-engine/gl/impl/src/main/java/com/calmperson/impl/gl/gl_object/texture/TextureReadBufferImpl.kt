@@ -5,8 +5,7 @@ import com.calmperson.api.gl.gl_object.texture.Texture
 import com.calmperson.impl.gl.NativeObject
 
 internal class TextureReadBufferImpl(
-    override val width: Int,
-    override val height: Int,
+    override val size: Int,
     override val format: Texture.Format
 ) : NativeObject(), TextureReadBuffer {
 
@@ -18,7 +17,7 @@ internal class TextureReadBufferImpl(
 
     override fun bind() {
         if (!isInitialized()) {
-            super.initialize(create(width, height, format.id))
+            super.initialize(create(size, format.id))
         }
         bind(getHandle())
     }
@@ -49,7 +48,7 @@ internal class TextureReadBufferImpl(
         }
     }
 
-    private external fun create(width: Int, height: Int, format: Int): Long
+    private external fun create(size: Int, format: Int): Long
     private external fun bind(handle: Long)
     private external fun unbind(handle: Long)
     private external fun map(handle: Long, size: Int)
