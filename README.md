@@ -157,11 +157,11 @@ The engine uses Kotlin coroutines to implement the main processing loops for its
 
 The main loop executes a regular, non-suspending function, `block: () -> Long`, which performs one iteration of context-bound operations and returns a value controlling the loop's subsequent behavior. Because the block is not a suspending function, its operations execute sequentially without coroutine suspension points within the processing sequence.
 
-After the block completes, the loop flushes the deferred deletion queue and interprets the returned value. It can continue immediately, interrupt the loop, or suspend for a specified interval using `delay(waitMs)`. Finally, `yield()` provides a cooperative scheduling point before the next iteration.
+After the block completes, the loop flushes the deferred deletion queue and interprets the returned value. It can continue immediately, interrupt the loop, or suspend for a specified interval using `delay(waitMs)`. At the end of each iteration, `yield()` provides a cooperative scheduling point before the next iteration begins.
 
-Operations associated with a context are dispatched through its `GLContextScope`. External calls originating from other coroutine dispatchers can switch to the context's dispatcher and execute through the same execution infrastructure as the main loop. The suspension points at the end of each iteration establish controlled handoff boundaries where pending external calls can execute without interrupting an ongoing sequence of context-bound operations.
+External operations associated with a context are dispatched through its `GLContextScope`, which uses `withContext()` to execute them on the context's coroutine dispatcher. This allows calls originating from other coroutine dispatchers to participate in the context's execution flow without directly interrupting an ongoing processing block.
 
-This design separates sequential context processing from coroutine scheduling, allowing external operations to participate in the GL context's execution flow while preserving the intended ordering of operations within each iteration.
+By placing suspension points at iteration boundaries, the engine establishes controlled handoff points between the main processing loop and externally dispatched operations. This preserves the sequential execution of each iteration while allowing context-bound calls to be processed between iterations.
 
 ## Asynchronous GPU Task Lifecycle
 
