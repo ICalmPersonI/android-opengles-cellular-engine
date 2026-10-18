@@ -212,7 +212,7 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         }
 
         Mode.NoSelectedRule -> {
-            binding.searchBar.setText(com.calmperson.resources.R.string.select_rule)
+            binding.searchBar.clearText()
 
             binding.modeSelectorToolbar.visibility = View.INVISIBLE
             binding.drawModeButton.isChecked = false
