@@ -153,15 +153,15 @@ This separation isolates rendering from GPU computation while allowing both cont
 
 ### Coroutine-Based Context Execution
 
-The engine uses Kotlin coroutines to implement the main processing loops for its OpenGL contexts. Each loop runs on a coroutine context backed by an `ExecutorService`, allowing context-bound operations and other coroutine tasks to share the same execution infrastructure.
+The engine uses Kotlin coroutines to implement the main processing loops for its OpenGL contexts. Each loop runs on a coroutine context backed by an `ExecutorService`, providing a shared execution infrastructure for context-bound operations and external coroutine calls.
 
-The main loop accepts a regular, non-suspending function, `block: () -> Long`, which executes one iteration of context-bound operations and returns a value controlling the loop's subsequent behavior. Because the block is not a suspending function, its operations execute sequentially without coroutine suspension points inside the processing sequence.
+The main loop executes a regular, non-suspending function, `block: () -> Long`, which performs one iteration of context-bound operations and returns a value controlling the loop's subsequent behavior. Because the block is not a suspending function, its operations execute sequentially without coroutine suspension points within the processing sequence.
 
-After the block completes, the loop flushes the deferred deletion queue and interprets the returned value. It can continue immediately, interrupt the loop, or suspend for a specified interval using `delay(waitMs)`. The loop then calls `yield()` before beginning the next iteration.
+After the block completes, the loop flushes the deferred deletion queue and interprets the returned value. It can continue immediately, interrupt the loop, or suspend for a specified interval using `delay(waitMs)`. Finally, `yield()` provides a cooperative scheduling point before the next iteration.
 
-These suspension points establish a controlled handoff boundary between successive iterations. Other coroutine tasks may be scheduled on the same executor, but the main loop does not suspend in the middle of its processing block. Consequently, additional work can be coordinated with the context's execution sequence without introducing suspension into an ongoing sequence of OpenGL operations.
+Operations associated with a context are dispatched through its `GLContextScope`. External calls originating from other coroutine dispatchers can switch to the context's dispatcher and execute through the same execution infrastructure as the main loop. The suspension points at the end of each iteration establish controlled handoff boundaries where pending external calls can execute without interrupting an ongoing sequence of context-bound operations.
 
-This is particularly valuable when external calls originating from other coroutine dispatchers need to be coordinated with rendering or GPU computation. By switching to the dispatcher associated with the current GLContextScope, these calls can be scheduled for execution on the GL context's executor. The suspension points at the end of each main-loop iteration provide synchronization boundaries between externally dispatched calls and the context's internal processing, allowing pending work to be executed between iterations without interrupting an ongoing sequence of context-bound operations.
+This design separates sequential context processing from coroutine scheduling, allowing external operations to participate in the GL context's execution flow while preserving the intended ordering of operations within each iteration.
 
 ## Asynchronous GPU Task Lifecycle
 
