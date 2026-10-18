@@ -54,7 +54,7 @@ The following are observed execution times on a tested Android emulator and budg
 
 **Measurement methodology**
 
-Execution time is measured across the GPU task lifecycle, from `begin()` to `onEnd()`, through the engine's [OffRenderProcessorTask](cellular-engine/gl/api/src/main/java/com/calmperson/api/gl/off_render_processor/task/OffrenderProcessorTask.kt) processing mechanism.
+Execution time is measured across the GPU task lifecycle, from `begin()` to `onEnd()`, through the engine's [OffRenderProcessorTask](cellular-engine/gl/api/src/main/java/com/calmperson/api/gl/off_render_processor/task/OffRenderProcessorTask.kt) processing mechanism.
 
 The measured duration includes GPU command submission and completion waiting. It represents the observed execution time of a simulation task, rather than isolated GPU shader execution time.
 
@@ -169,7 +169,7 @@ GPU command execution is asynchronous from the CPU's perspective. Submitting a G
 
 ### Task Abstraction and States
 
-The abstract [OffRenderProcessorTask](cellular-engine/gl/api/src/main/java/com/calmperson/api/gl/off_render_processor/task/OffrenderProcessorTask.kt) class defines a common lifecycle for GPU operations. Concrete task implementations extend this class and provide the operations specific to their purpose.
+The abstract [OffRenderProcessorTask](cellular-engine/gl/api/src/main/java/com/calmperson/api/gl/off_render_processor/task/OffRenderProcessorTask.kt) class defines a common lifecycle for GPU operations. Concrete task implementations extend this class and provide the operations specific to their purpose.
 
 Each task progresses through three states:
 
