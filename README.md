@@ -49,12 +49,12 @@ The following are observed execution times on a tested Android emulator and budg
 | Environment                                         | Grid size | Observed task execution time |                                                 Video |
 |-----------------------------------------------------|---:|-----------------------------:|------------------------------------------------------:|
 | Android emulator (RTX 5050 8GB)                | 16,384 × 16,384 |                      < 10 ms | [Link](videos/emulator_16384x16384_forest.mp4) |
-| Unisoc ums9230 3GB (Budget phone) | 1,024 × 1,024 |                     <= 10 ms |           [Link](videos/ums9230_1024x1024_forest.mp4) |
+| Unisoc ums9230 3GB (Budget phone) | 1,024 × 1,024 |                      < 10 ms |           [Link](videos/ums9230_1024x1024_forest.mp4) |
 | Unisoc ums9230 3GB (Budget phone) | 2,048 × 2,048 |                      < 45 ms |           [Link](videos/ums9230_2048x2048_forest.mp4) |
 
 **Measurement methodology**
 
-Execution time is measured across the GPU task lifecycle, from `begin()` to `onEnd()`, through the engine's `OffRenderProcessorTask` processing mechanism.
+Execution time is measured across the GPU task lifecycle, from `begin()` to `onEnd()`, through the engine's [OffRenderProcessorTask](cellular-engine/gl/api/src/main/java/com/calmperson/api/gl/off_render_processor/task/OffrenderProcessorTask.kt) processing mechanism.
 
 The measured duration includes GPU command submission and completion waiting. It represents the observed execution time of a simulation task, rather than isolated GPU shader execution time.
 
@@ -144,8 +144,8 @@ As a result, simulation and rendering operate on GPU-resident data without requi
 
 The engine uses two independent OpenGL ES contexts with distinct execution responsibilities:
 
-- **`OnRenderGlContext`** — handles rendering.
-- **`OffRenderGlContext`** — handles GPU computation and other non-rendering operations.
+- **[OnRenderGlContext](cellular-engine/gl/api/src/main/java/com/calmperson/api/gl/gl_object/context/OnRenderGlContext.kt)** — handles rendering.
+- **[OffRenderGlContext](cellular-engine/gl/api/src/main/java/com/calmperson/api/gl/gl_object/context/OffRenderGlContext.kt)** — handles GPU computation and other non-rendering operations.
 
 Each context maintains its own execution state. However, the contexts can access compatible shared OpenGL resources, such as textures, without transferring their contents between separate resource stores. Resource sharing does not imply shared ownership or shared execution state; access to shared resources is coordinated by the engine's architecture.
 
@@ -159,7 +159,7 @@ The main loop executes a regular, non-suspending function, `block: () -> Long`, 
 
 After the block completes, the loop flushes the deferred deletion queue and interprets the returned value. It can continue immediately, interrupt the loop, or suspend for a specified interval using `delay(waitMs)`. At the end of each iteration, `yield()` provides a cooperative scheduling point before the next iteration begins.
 
-External operations associated with a context are dispatched through its `GLContextScope`, which uses `withContext()` to execute them on the context's coroutine dispatcher. This allows calls originating from other coroutine dispatchers to participate in the context's execution flow without directly interrupting an ongoing processing block.
+External operations associated with a context are dispatched through its [GlContextScope](cellular-engine/gl/impl/src/main/java/com/calmperson/impl/gl/coroutine_scope/GlContextScopeImpl.kt), which uses `withContext()` to execute them on the context's coroutine dispatcher. This allows calls originating from other coroutine dispatchers to participate in the context's execution flow without directly interrupting an ongoing processing block.
 
 By placing suspension points at iteration boundaries, the engine establishes controlled handoff points between the main processing loop and externally dispatched operations. This preserves the sequential execution of each iteration while allowing context-bound calls to be processed between iterations.
 
@@ -169,7 +169,7 @@ GPU command execution is asynchronous from the CPU's perspective. Submitting a G
 
 ### Task Abstraction and States
 
-The abstract `OffRenderProcessorTask` class defines a common lifecycle for GPU operations. Concrete task implementations extend this class and provide the operations specific to their purpose.
+The abstract [OffRenderProcessorTask](cellular-engine/gl/api/src/main/java/com/calmperson/api/gl/off_render_processor/task/OffrenderProcessorTask.kt) class defines a common lifecycle for GPU operations. Concrete task implementations extend this class and provide the operations specific to their purpose.
 
 Each task progresses through three states:
 
@@ -189,13 +189,13 @@ The task lifecycle is implemented through the following methods:
 
 When a task starts, `begin()` submits its GPU commands, after which a fence is created to track their completion. Because command submission is asynchronous, the processor cannot assume that the GPU has finished executing the commands when submission returns.
 
-Instead, `OffRenderProcessor` periodically checks the task's state through `updateState()`. Once the fence signals completion, the processor invokes `onEnd()`, destroys the fence, and releases resources as appropriate.
+Instead, [OffRenderProcessorTaskQueue](cellular-engine/gl/impl/src/main/java/com/calmperson/impl/gl/off_render_processor/OffRenderProcessorTaskQueue.kt) periodically checks the task's state through `updateState()`. Once the fence signals completion, the processor invokes `onEnd()`, destroys the fence, and releases resources as appropriate.
 
 This mechanism separates command submission from completion handling, allowing the CPU-side scheduler to manage GPU work without requiring immediate results.
 
 ## Task Scheduling and Priorities
 
-`OffRenderProcessor` manages GPU tasks within `OffRenderGlContext`. It maintains the task queues, starts tasks, monitors their completion, and coordinates completion callbacks and resource cleanup.
+[OffRenderProcessor](cellular-engine/gl/impl/src/main/java/com/calmperson/impl/gl/off_render_processor/OffRenderProcessorImpl.kt) manages GPU tasks within [OffRenderGlContext](cellular-engine/gl/api/src/main/java/com/calmperson/api/gl/gl_object/context/OffRenderGlContext.kt). It maintains the task queues, starts tasks, monitors their completion, and coordinates completion callbacks and resource cleanup.
 
 The scheduler distinguishes between regular tasks and repeatable tasks.
 
@@ -220,7 +220,7 @@ By separating task-specific operations from execution management, the engine pro
 Overall, the architecture combines separate rendering and computation contexts, coroutine-based execution, fence-based GPU completion tracking, and priority-aware task scheduling. Together, these components provide the foundation for asynchronous cellular automaton computation and other GPU-based operations.
 # Synchronization Buffers
 
-Two synchronization buffers have been implemented: `ThreadSafeDoubleBuffer` and `ThreadSafeTripleBuffer`. Although both serve as thread-safe buffer management mechanisms, they address fundamentally different synchronization requirements.
+Two synchronization buffers have been implemented: [ThreadSafeDoubleBuffer](cellular-engine/gl/api/src/main/java/com/calmperson/api/gl/thread_safe_double_buffer/ThreadSafeDoubleBuffer.kt) and [ThreadSafeTripleBuffer](cellular-engine/gl/api/src/main/java/com/calmperson/api/gl/thread_safe_triple_buffer/ThreadSafeTripleBuffer.kt). Although both serve as thread-safe buffer management mechanisms, they address fundamentally different synchronization requirements.
 
 ## ThreadSafeDoubleBuffer
 
@@ -289,7 +289,7 @@ The session exposes the current OpenGL context status, the maximum available tex
 
 ## Lifecycle Management
 
-The `GlSession` lifecycle is tied directly to the lifecycle of `MainActivity`:
+The [GlSession](cellular-engine/gl/session/api/src/main/java/com/calmperson/gl/session/api/GlSession.kt) lifecycle is tied directly to the lifecycle of [MainActivity](app/src/main/java/com/calmperson/cellularautomaton/MainActivity.kt):
 
 - **`MainActivity.onCreate()`** — initializes the session by calling `GlSession.onCreate()`.
 - **`MainActivity.onDestroy()`** — releases the session by calling `GlSession.onDestroy()`.
@@ -298,7 +298,7 @@ This ensures that module resources are initialized and released in a predictable
 
 ## Module Architecture
 
-Each fragment should have its own dedicated `GlSessionModule`. A module encapsulates the implementation details required by its corresponding screen, such as:
+Each fragment should have its own dedicated [GlSessionModule](cellular-engine/gl/session/api/src/main/java/com/calmperson/gl/session/api/GlSessionModule.kt). A module encapsulates the implementation details required by its corresponding screen, such as:
 
 - OpenGL renderers and rendering-related resources.
 - Classes responsible for off-render-thread computations.
@@ -320,7 +320,7 @@ This approach simplifies the architecture by avoiding complex, distributed recov
 
 ### SpatialGrid Canvas Resizing
 
-When the dimensions of the `SpatialGrid` canvas change in a way that requires full reinitialization, the application recreates `MainActivity`.
+When the dimensions of the [SpatialGrid](cellular-engine/spatial-grid/impl/src/main/java/com/calmperson/spatial_grid/impl/context/grid/SpatialGridImpl.kt) canvas change in a way that requires full reinitialization, the application recreates `MainActivity`.
 
 The existing GL session is discarded, and a new session is initialized with the updated configuration. This ensures that resources are rebuilt consistently rather than relying on potentially fragile, incremental updates.
 
