@@ -9,15 +9,15 @@ Cellular Engine explores efficient cellular automata simulation using OpenGL ES,
 
 | Light Theme                                                      | Dark Theme                                                     |
 |------------------------------------------------------------------|----------------------------------------------------------------|
-| ![Light Theme](images\cellular_field_interaction_mode_light.png) | ![Dark Theme](images\cellular_field_interaction_mode_dark.png) |
-| ![Light Theme](images\cellular_field_draw_mode_light.png)        | ![Dark Theme](images\cellular_field_draw_mode_dark.png)        |
-| ![Light Theme](images\cellular_field_view_mode_light.png)        | ![Dark Theme](images\cellular_field_view_mode_dark.png)        |
-| ![Light Theme](images\cellular_feild_rule_selector_light.png)    | ![Dark Theme](images\cellular_feild_rule_selector_dark.png)    |
-| ![Light Theme](images\rule_list_light.png)                       | ![Dark Theme](images\rule_list_dark.png)                       |
-| ![Light Theme](images\rule_editor_light.png)                     | ![Dark Theme](images\rule_editor_dark.png)                     |
-| ![Light Theme](images\rule_editor_specification_light.png)       | ![Dark Theme](images\rule_editor_specification_dark.png)       |
-| ![Light Theme](images\settings_light.png)                        | ![Dark Theme](images\settings_dark.png)                        |
-| ![Light Theme](images\settings_expanded_light.png)               | ![Dark Theme](images\settings_expanded_dark.png)               |
+| ![Light Theme](images/cellular_field_interaction_mode_light.png) | ![Dark Theme](images/cellular_field_interaction_mode_dark.png) |
+| ![Light Theme](images/cellular_field_draw_mode_light.png)        | ![Dark Theme](images/cellular_field_draw_mode_dark.png)        |
+| ![Light Theme](images/cellular_field_view_mode_light.png)        | ![Dark Theme](images/cellular_field_view_mode_dark.png)        |
+| ![Light Theme](images/cellular_feild_rule_selector_light.png)    | ![Dark Theme](images/cellular_feild_rule_selector_dark.png)    |
+| ![Light Theme](images/rule_list_light.png)                       | ![Dark Theme](images/rule_list_dark.png)                       |
+| ![Light Theme](images/rule_editor_light.png)                     | ![Dark Theme](images/rule_editor_dark.png)                     |
+| ![Light Theme](images/rule_editor_specification_light.png)       | ![Dark Theme](images/rule_editor_specification_dark.png)       |
+| ![Light Theme](images/settings_light.png)                        | ![Dark Theme](images/settings_dark.png)                        |
+| ![Light Theme](images/settings_expanded_light.png)               | ![Dark Theme](images/settings_expanded_dark.png)               |
 
 </details>
 
@@ -40,17 +40,17 @@ The following are observed execution times on a tested Android emulator and budg
 
 | Environment                                         | Grid size | Observed task execution time |                                               Video |
 |-----------------------------------------------------|---:|-----------------------------:|----------------------------------------------------:|
-| Android emulator (RTX 5050 8GB)                | 16,384 × 16,384 |                      < 10 ms | [Link](videos\emulator_16384x16384_generations.mp4) |
-| Unisoc ums9230 3GB (Budget phone) | 1,024 × 1,024 |                      < 10 ms |    [Link](videos\ums9230_1024x1024_generations.mp4) |
-| Unisoc ums9230 3GB (Budget phone) | 2,048 × 2,048 |                      < 25 ms |     [Link](videos\ums9230_2048x2048_generation.mp4) |
+| Android emulator (RTX 5050 8GB)                | 16,384 × 16,384 |                      < 10 ms | [Link](videos/emulator_16384x16384_generations.mp4) |
+| Unisoc ums9230 3GB (Budget phone) | 1,024 × 1,024 |                      < 10 ms |    [Link](videos/ums9230_1024x1024_generations.mp4) |
+| Unisoc ums9230 3GB (Budget phone) | 2,048 × 2,048 |                      < 25 ms |     [Link](videos/ums9230_2048x2048_generation.mp4) |
 
 ### Rule: Forest
 
 | Environment                                         | Grid size | Observed task execution time |                                                 Video |
 |-----------------------------------------------------|---:|-----------------------------:|------------------------------------------------------:|
-| Android emulator (RTX 5050 8GB)                | 16,384 × 16,384 |                      < 10 ms | [Link](videos\videos\emulator_16384x16384_forest.mp4) |
-| Unisoc ums9230 3GB (Budget phone) | 1,024 × 1,024 |                     <= 10 ms |           [Link](videos\ums9230_1024x1024_forest.mp4) |
-| Unisoc ums9230 3GB (Budget phone) | 2,048 × 2,048 |                      < 45 ms |           [Link](videos\ums9230_2048x2048_forest.mp4) |
+| Android emulator (RTX 5050 8GB)                | 16,384 × 16,384 |                      < 10 ms | [Link](videos/emulator_16384x16384_forest.mp4) |
+| Unisoc ums9230 3GB (Budget phone) | 1,024 × 1,024 |                     <= 10 ms |           [Link](videos/ums9230_1024x1024_forest.mp4) |
+| Unisoc ums9230 3GB (Budget phone) | 2,048 × 2,048 |                      < 45 ms |           [Link](videos/ums9230_2048x2048_forest.mp4) |
 
 **Measurement methodology**
 
@@ -116,7 +116,7 @@ colors[7] = #FFFFB3C1;
 ```
 
 The example demonstrates how a simulation rule can describe cell states, neighbor-dependent conditions, state transitions, and visualization settings in one definition.
-The detailed DSL documentation is [here](typography\src\main\res\raw\rule_editor_documentation.md).
+The detailed DSL documentation is [here](typography/src/main/res/raw/rule_editor_documentation.md).
 
 # Architecture
 
