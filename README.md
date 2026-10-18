@@ -138,112 +138,86 @@ This approach aligns naturally with the cellular automaton model: each cell's ne
 
 As a result, simulation and rendering operate on GPU-resident data without requiring the entire grid to be transferred between CPU and GPU for every generation. The GPU handles both computation and rendering, while the CPU primarily orchestrates execution.
 
-## Separating Computation and Rendering
+# Separating Computation and Rendering
 
-### OpenGL ES Context Separation
+## OpenGL ES Context Separation
 
 The engine uses two independent OpenGL ES contexts with distinct execution responsibilities:
 
 - **`OnRenderGlContext`** — handles rendering.
 - **`OffRenderGlContext`** — handles GPU computation and other non-rendering operations.
 
-The contexts are separate execution environments. They can access compatible shared OpenGL resources without transferring their contents between independent resource stores. Resource sharing does not imply shared ownership: each context maintains its own execution state, while resource access is coordinated by the engine's architecture.
+Each context maintains its own execution state. However, the contexts can access compatible shared OpenGL resources, such as textures, without transferring their contents between separate resource stores. Resource sharing does not imply shared ownership or shared execution state; access to shared resources is coordinated by the engine's architecture.
 
-This separation isolates rendering from GPU computation while allowing both contexts to operate on shared resources, such as textures.
+This separation isolates rendering from GPU computation while allowing both contexts to operate on the same underlying resources.
 
-### Fence-Based GPU Task Lifecycle
+### Coroutine-Based Context Execution
 
-The engine uses an abstract `OffRenderProcessorTask` class to define a common lifecycle for GPU operations. Concrete tasks extend this class and implement the operations specific to their purpose.
+The engine uses Kotlin coroutines to implement the main processing loops for its OpenGL contexts. Each loop runs on a coroutine context backed by an `ExecutorService`, allowing context-bound operations and other coroutine tasks to share the same execution infrastructure.
 
-Every task follows the same fundamental execution cycle:
+The main loop accepts a regular, non-suspending function, `block: () -> Long`, which executes one iteration of context-bound operations and returns a value controlling the loop's subsequent behavior. Because the block is not a suspending function, its operations execute sequentially without coroutine suspension points inside the processing sequence.
 
-1. **Submission:** `begin()` submits the task's GPU commands.
-2. **Fence creation:** a GPU fence is created after command submission to track completion.
-3. **Completion tracking:** `updateState()` checks whether the GPU has completed the submitted work.
-4. **Completion handling:** once the fence signals completion, `onEnd()` is invoked.
-5. **Cleanup:** the fence is destroyed and task-specific resources are released as appropriate.
+After the block completes, the loop flushes the deferred deletion queue and interprets the returned value. It can continue immediately, interrupt the loop, or suspend for a specified interval using `delay(waitMs)`. The loop then calls `yield()` before beginning the next iteration.
 
-GPU command submission is asynchronous: the CPU can submit work without waiting for its immediate completion. The fence provides an explicit completion signal that the processor uses to manage task progression.
+These suspension points establish a controlled handoff boundary between successive iterations. Other coroutine tasks may be scheduled on the same executor, but the main loop does not suspend in the middle of its processing block. Consequently, additional work can be coordinated with the context's execution sequence without introducing suspension into an ongoing sequence of OpenGL operations.
 
-This lifecycle applies to GPU computation operations generally, not only to cellular automaton generation. Tasks such as clearing, reading, and writing textures use the same mechanism, providing a consistent way to schedule and track GPU work.
+This is particularly valuable when external calls originating from other coroutine dispatchers need to be coordinated with rendering or GPU computation. By switching to the dispatcher associated with the current GLContextScope, these calls can be scheduled for execution on the GL context's executor. The suspension points at the end of each main-loop iteration provide synchronization boundaries between externally dispatched calls and the context's internal processing, allowing pending work to be executed between iterations without interrupting an ongoing sequence of context-bound operations.
 
-### Task Scheduling and Execution
+## Asynchronous GPU Task Lifecycle
 
-`OffRenderProcessor` manages task execution within `OffRenderGlContext` through an internal task queue. It starts tasks, tracks their completion, invokes completion callbacks, and manages their lifecycle.
+GPU command execution is asynchronous from the CPU's perspective. Submitting a GPU command does not mean that the corresponding GPU work has completed. The engine therefore uses a task-oriented mechanism to submit operations, track their completion, and perform the necessary follow-up processing.
 
-The scheduler distinguishes between regular tasks and repeatable tasks:
+### Task Abstraction and States
 
-- **Regular tasks** have higher priority and are processed as soon as possible.
-- **Repeatable tasks** have lower priority and are re-enqueued after completion while they remain active.
+The abstract `OffRenderProcessorTask` class defines a common lifecycle for GPU operations. Concrete task implementations extend this class and provide the operations specific to their purpose.
 
-This allows one-time operations to take precedence over recurring GPU work, such as computing successive cellular automaton generations.
-
-The processor can introduce a configurable delay between repeatable task executions. It also activates the processing loop when work becomes available and interrupts it when the queue becomes empty, avoiding continuous polling when no GPU tasks are pending.
-
-By combining a common fence-based task lifecycle with explicit scheduling and context management, the engine provides a reusable mechanism for coordinating asynchronous GPU operations independently of their specific purpose.
-
-## Coroutine-Based OpenGL Context Execution
-
-Another design question was whether Kotlin coroutines could manage OpenGL context execution without relying on conventional thread-management mechanisms.
-
-The engine uses coroutine-based main loops for its GL contexts. This proved to be a practical approach, but required careful control over suspension points.
-
-In particular, a main-loop iteration must execute its processing block sequentially. The block must not contain suspension points such as `delay()` or `yield()`, because suspending in the middle of an iteration could interrupt the intended execution sequence.
-
-Instead, suspension occurs at the end of the iteration, after its work and cleanup operations have completed. This preserves the sequential execution of each iteration while allowing the coroutine to yield control between iterations.
-
-The design also supports interrupting the loop when there is no further work to perform. This avoids keeping a processing loop active unnecessarily.
-
-## Asynchronous GPU Task Scheduling
-
-GPU execution is asynchronous from the CPU's perspective. Submitting a GPU command does not mean that the corresponding work has already completed.
-
-The engine therefore introduces a task-oriented scheduling system to manage GPU work and track its completion.
-
-Each task is represented by an `OffRenderProcessorTask`. Its main responsibilities are:
-
-- `begin()` — submits the task's GPU operations.
-- `createFence()` — creates a GPU fence after the operations have been submitted.
-- `updateState()` — checks whether the fence has completed and reports the task state.
-- `onEnd()` — performs completion-related processing after the GPU work finishes.
-- `release()` — releases task-specific resources when necessary.
-
-The task lifecycle is represented by three states:
+Each task progresses through three states:
 
 - **Idle** — the task has not started.
 - **Processing** — its GPU work has been submitted but has not yet completed.
-- **Complete** — the associated GPU fence has been reached.
+- **Complete** — the associated GPU fence has signaled completion.
 
-The `OffRenderProcessor` manages these tasks within `OffRenderGlContext`. It maintains the task queue, starts GPU work, checks completion status, and invokes completion callbacks.
+The task lifecycle is implemented through the following methods:
 
-A task is started by submitting its GPU commands and creating a fence. The processor subsequently checks the fence status rather than assuming that submission means completion. Once the fence signals completion, the processor invokes `onEnd()`, destroys the fence, and releases resources as appropriate.
+- `begin()` — submits the task's GPU operations.
+- `createFence()` — creates a GPU fence after the operations have been submitted.
+- `updateState()` — checks the fence status and updates the task state.
+- `onEnd()` — performs completion-related processing after the GPU work finishes.
+- `release()` — releases task-specific resources when necessary.
 
-This provides an explicit task lifecycle for asynchronous GPU operations and allows CPU-side scheduling to account for GPU completion without relying on immediate results.
+### Execution and Completion Tracking
 
-## Task Priorities and Repeatable Tasks
+When a task starts, `begin()` submits its GPU commands, after which a fence is created to track their completion. Because command submission is asynchronous, the processor cannot assume that the GPU has finished executing the commands when submission returns.
 
-The scheduling system distinguishes between regular tasks and repeatable tasks.
+Instead, `OffRenderProcessor` periodically checks the task's state through `updateState()`. Once the fence signals completion, the processor invokes `onEnd()`, destroys the fence, and releases resources as appropriate.
 
-**Regular tasks** have higher priority and are executed as soon as the processor can handle them.
+This mechanism separates command submission from completion handling, allowing the CPU-side scheduler to manage GPU work without requiring immediate results.
 
-**Repeatable tasks** are intended for operations that need to run repeatedly, such as computing successive cellular automaton generations. They have lower priority than regular tasks and are returned to the end of the repeatable-task queue after each successful execution, provided they remain active.
+## Task Scheduling and Priorities
 
-This arrangement allows one-time operations to take precedence over continuous background processing.
+`OffRenderProcessor` manages GPU tasks within `OffRenderGlContext`. It maintains the task queues, starts tasks, monitors their completion, and coordinates completion callbacks and resource cleanup.
 
-The processor can also apply a configurable delay after starting a repeatable task. This controls the interval between successive generations and reduces unnecessary polling of GPU completion status.
+The scheduler distinguishes between regular tasks and repeatable tasks.
 
-The processing loop is activated when work becomes available. If the queues become empty, the processor releases the queue and interrupts the loop. Consequently, `OffRenderGlContext` does not remain continuously active when there are no tasks to execute.
+**Regular tasks** have higher priority and are processed before repeatable tasks when the processor is ready to handle them. They are suitable for operations that need to be executed on demand.
+
+**Repeatable tasks** have lower priority and are intended for operations that must run repeatedly, such as computing successive cellular automaton generations. After a successful execution, a repeatable task is returned to the end of the repeatable-task queue, provided it remains active.
+
+This priority scheme allows one-time operations to take precedence over recurring GPU work.
+
+The processor can also apply a configurable delay after starting a repeatable task. This controls the interval between successive executions and can reduce unnecessary polling while the GPU is processing the submitted work.
+
+The processing loop is activated when work becomes available. When the task queues become empty, the processor releases the queue and interrupts the loop. This prevents `OffRenderGlContext` from remaining continuously active when there are no tasks to process.
 
 ## Extensibility
 
-The task-oriented design is not limited to cellular automaton generation.
+The task-oriented architecture is not limited to cellular automaton generation. GPU operations such as clearing, reading, and writing textures can also be represented as regular tasks.
 
-GPU operations such as clearing, reading, and writing textures can be represented as regular tasks. These operations are implemented in the `cellular-engine:spatial-grid:impl` module.
+These operations are implemented in the `cellular-engine:spatial-grid:impl` module and use the same scheduling and lifecycle mechanism as other GPU tasks.
 
-By separating task scheduling and lifecycle management from individual GPU operations, the engine provides a reusable mechanism for coordinating different types of GPU work.
+By separating task-specific operations from execution management, the engine provides a reusable mechanism for coordinating different types of GPU work without duplicating task scheduling and completion-handling logic.
 
-The resulting architecture combines GPU-resident simulation, dedicated rendering and processing contexts, coroutine-based execution, and explicit asynchronous task management. Together, these components provide the foundation for efficient cellular automaton computation and a broader range of GPU-based operations.
-
+Overall, the architecture combines separate rendering and computation contexts, coroutine-based execution, fence-based GPU completion tracking, and priority-aware task scheduling. Together, these components provide the foundation for asynchronous cellular automaton computation and other GPU-based operations.
 # Synchronization Buffers
 
 Two synchronization buffers have been implemented: `ThreadSafeDoubleBuffer` and `ThreadSafeTripleBuffer`. Although both serve as thread-safe buffer management mechanisms, they address fundamentally different synchronization requirements.
