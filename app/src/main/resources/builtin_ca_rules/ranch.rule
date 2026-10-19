@@ -1,3 +1,11 @@
+// Because of the specific nature of this rule,
+// where each successive generation is highly dependent on the state of the previous one,
+// which is itself determined by the global state of the rule at a given iteration,
+// attempting to draw on the field in drawing mode can break everything.
+// Rules of this type are an exception where the field-drawing functionality loses its purpose and simply does not work.
+
+// You can try it, but the results will not be satisfactory.
+
 initial_state = random(128);
 
 struct:
