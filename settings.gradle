@@ -28,51 +28,55 @@ dependencyResolutionManagement {
 rootProject.name = "CellularAutomaton"
 
 include ':app'
-include ':application-scope'
-include ':typography'
+
+include ':app:application-scope'
+include ':app:typography'
+
+project(':app:application-scope').projectDir = new File('app/application-scope')
+project(':app:typography').projectDir = new File('app/typography')
 
 
-include ':cellular-field:cellular-field-fragment'
+include ':app:cellular-field:cellular-field-fragment'
 
-include ':cellular-field:simulation:impl'
-include ':cellular-field:simulation:api'
+include ':app:cellular-field:simulation-runtime-controller:api'
+include ':app:cellular-field:simulation-runtime-controller:impl'
 
-project(':cellular-field:cellular-field-fragment').projectDir = new File('cellular-field/cellular-field-fragment')
+project(':app:cellular-field:cellular-field-fragment').projectDir = new File('app/cellular-field/cellular-field-fragment')
 
-project(':cellular-field:simulation:api').projectDir = new File('cellular-field/simulation/api')
-project(':cellular-field:simulation:impl').projectDir = new File('cellular-field/simulation/impl')
-
-
-
-include ':rule-registry:rule-list-fragment'
-
-include ':rule-registry:rule-view-fragment:api'
-include ':rule-registry:rule-view-fragment:impl'
-
-include ':rule-registry:rule-manager:api'
-include ':rule-registry:rule-manager:impl'
-
-project(':rule-registry:rule-list-fragment').projectDir = new File('rule-registry/rule-list-fragment')
-
-project(':rule-registry:rule-view-fragment:api').projectDir = new File('rule-registry/rule-view-fragment/api')
-project(':rule-registry:rule-view-fragment:impl').projectDir = new File('rule-registry/rule-view-fragment/impl')
-
-
-project(':rule-registry:rule-manager:api').projectDir = new File('rule-registry/rule-manager/api')
-project(':rule-registry:rule-manager:impl').projectDir = new File('rule-registry/rule-manager/impl')
+project(':app:cellular-field:simulation-runtime-controller:api').projectDir = new File('app/cellular-field/simulation-runtime-controller/api')
+project(':app:cellular-field:simulation-runtime-controller:impl').projectDir = new File('app/cellular-field/simulation-runtime-controller/impl')
 
 
 
+include ':app:rule-registry:rule-list-fragment'
 
-include 'settings:settings-fragment'
+include ':app:rule-registry:rule-view-fragment:api'
+include ':app:rule-registry:rule-view-fragment:impl'
 
-include ':settings:settings-store:api'
-include ':settings:settings-store:impl'
+include ':app:rule-registry:rule-manager:api'
+include ':app:rule-registry:rule-manager:impl'
 
-project(':settings:settings-fragment').projectDir = new File('settings/settings-fragment')
+project(':app:rule-registry:rule-list-fragment').projectDir = new File('app/rule-registry/rule-list-fragment')
 
-project(':settings:settings-store:api').projectDir = new File('settings/settings-store/api')
-project(':settings:settings-store:impl').projectDir = new File('settings/settings-store/impl')
+project(':app:rule-registry:rule-view-fragment:api').projectDir = new File('app/rule-registry/rule-view-fragment/api')
+project(':app:rule-registry:rule-view-fragment:impl').projectDir = new File('app/rule-registry/rule-view-fragment/impl')
+
+
+project(':app:rule-registry:rule-manager:api').projectDir = new File('app/rule-registry/rule-manager/api')
+project(':app:rule-registry:rule-manager:impl').projectDir = new File('app/rule-registry/rule-manager/impl')
+
+
+
+
+include ':app:settings:settings-fragment'
+
+include ':app:settings:settings-store:api'
+include ':app:settings:settings-store:impl'
+
+project(':app:settings:settings-fragment').projectDir = new File('app/settings/settings-fragment')
+
+project(':app:settings:settings-store:api').projectDir = new File('app/settings/settings-store/api')
+project(':app:settings:settings-store:impl').projectDir = new File('app/settings/settings-store/impl')
 
 
 

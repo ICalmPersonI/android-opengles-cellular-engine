@@ -46,22 +46,22 @@ kotlin {
 }
 
 dependencies {
-    implementation project(':typography')
+    implementation project(':app:typography')
 
-    implementation project(':cellular-field:cellular-field-fragment')
-    implementation project(':cellular-field:simulation:api')
+    implementation project(':app:cellular-field:cellular-field-fragment')
+    implementation project(':app:cellular-field:simulation-runtime-controller:api')
 
-    implementation project(':rule-registry:rule-list-fragment')
-    implementation project(':rule-registry:rule-view-fragment:api')
-    implementation project(':rule-registry:rule-view-fragment:impl')
+    implementation project(':app:rule-registry:rule-list-fragment')
+    implementation project(':app:rule-registry:rule-view-fragment:api')
+    implementation project(':app:rule-registry:rule-view-fragment:impl')
 
-    implementation project(':rule-registry:rule-manager:api')
-    implementation project(':rule-registry:rule-manager:impl')
+    implementation project(':app:rule-registry:rule-manager:api')
+    implementation project(':app:rule-registry:rule-manager:impl')
 
-    implementation project(':settings:settings-fragment')
+    implementation project(':app:settings:settings-fragment')
 
-    implementation project(':settings:settings-store:api')
-    implementation project(':settings:settings-store:impl')
+    implementation project(':app:settings:settings-store:api')
+    implementation project(':app:settings:settings-store:impl')
 
     implementation project(':cellular-engine:dependencies')
 

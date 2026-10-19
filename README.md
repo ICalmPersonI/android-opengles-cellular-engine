@@ -116,7 +116,7 @@ colors[7] = #FFFFB3C1;
 ```
 
 The example demonstrates how a simulation rule can describe cell states, neighbor-dependent conditions, state transitions, and visualization settings in one definition.
-The detailed DSL documentation is [here](typography/src/main/res/raw/rule_editor_documentation.md).
+The detailed DSL documentation is [here](app/typography/src/main/res/raw/rule_editor_documentation.md).
 
 # Architecture
 
