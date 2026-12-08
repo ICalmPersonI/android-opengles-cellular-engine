@@ -345,12 +345,20 @@ The key principle is to **prefer complete, predictable reinitialization over com
 
 ## Tech Stack
 
-- **Kotlin / Android** — application and platform integration.
-- **Android Views** — native user interface.
-- **OpenGL ES** — GPU-accelerated computation and rendering.
-- **Room** — local persistence.
-- **ANTLR** — core of the RuleDSL compiler, powering parsing, semantic analysis, and token suggestions.
-- **Fastutil** — fast collections.
+- **Kotlin**
+- **Android SDK / AndroidX**
+- **Android Views / Material Components**
+- **OpenGL ES**
+- **Kotlin Coroutines**
+- **Kotlin Serialization**
+- **Room**
+- **MMKV**
+- **Hilt / Dagger**
+- **ANTLR4 / ANTLR4 C3**
+- **Fastutil**
+- **Markwon**
+- **MPAndroidChart**
+- **tinylog**
 
 ## Project Status
 

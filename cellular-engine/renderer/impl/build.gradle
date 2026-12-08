@@ -20,7 +20,5 @@ dependencies {
     implementation libs.tinylog.api.kotlin
     implementation libs.tinylog.impl
 
-    implementation libs.fastutil
-
     implementation libs.kotlinx.coroutines.core
 }

@@ -56,12 +56,12 @@ namespace open_gl {
             }
 
             if (offset < 0 || len < 0 || offset > static_cast<size_t>(buffer_size) || len > static_cast<size_t>(buffer_size) - offset) {
-                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nWrite range exceeds buffer capacity. Offset: %d, Length: %d, Capacity: %zu", __FILE__, __LINE__, offset, len, static_cast<size_t>(buffer_size));
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nWrite range exceeds buffer capacity. Offset: %zu, Length: %zu, Capacity: %zu", __FILE__, __LINE__, offset, len, static_cast<size_t>(buffer_size));
                 abort();
             }
 
             if (src == nullptr && len > 0) {
-                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nSource pointer is null for a non-empty buffer write. Length: %d", __FILE__, __LINE__, len);
+                __android_log_print(ANDROID_LOG_ERROR, TAG.data(),"%s:%d\nSource pointer is null for a non-empty buffer write. Length: %zu", __FILE__, __LINE__, len);
                 abort();
             }
 

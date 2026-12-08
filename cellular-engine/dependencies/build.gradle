@@ -10,7 +10,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        minSdk 24
+        minSdk 27
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
@@ -44,8 +44,6 @@ dependencies {
     implementation project(':cellular-engine:rule:impl')
     implementation project(':cellular-engine:rule:compiler:api')
     implementation project(':cellular-engine:rule:compiler:impl')
-
-    implementation libs.kotlin.reflect
 
     implementation libs.hilt.android
     kapt libs.hilt.compiler

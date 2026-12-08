@@ -98,7 +98,7 @@ Java_com_calmperson_impl_gl_camera_OrthographicCameraImpl_getVisibleTiles(
     if (jbuffer_len != 4) {
         __android_log_print(
                 ANDROID_LOG_ERROR,nullptr,
-                "%s:%d Buffer size mismatch. Expected %zu elements, got %d.",
+                "%s:%d Buffer size mismatch. Expected %d elements, got %d.",
                 __FILE__, __LINE__, 4, jbuffer_len
         );
         abort();

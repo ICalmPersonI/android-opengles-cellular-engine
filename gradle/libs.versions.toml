@@ -1,76 +1,94 @@
 [versions]
-antlr4C3Java = "1.2.0"
-antlr4Runtime = "4.13.2"
-markwon = "4.6.2"
-datastorePreferences = "1.2.1"
-kotlin = "2.1.21"
-jetbrainsKotlinJvm = "2.1.21"
-kotlinTest = "2.1.21"
-kotlinSerialization = "2.1.21"
-kotlinSerializationJson = "1.9.0"
-agp = "8.9.0"
-fastutil = "8.5.16"
-fragmentKtx = "1.8.7"
-coreKtx = "1.15.0"
-junit = "4.13"
-junitVersion = "1.2.1"
-espressoCore = "3.6.1"
-appcompat = "1.7.0"
-kotlinxCoroutinesCore = "1.8.1"
-kotlinxCoroutinesTest = "1.10.2"
-leakcanaryAndroid = "2.14"
-material = "1.14.0"
+# Android
 activity = "1.10.1"
+agp = "8.9.3"
+appcompat = "1.7.0"
 constraintlayout = "2.2.1"
-dagger = "2.55"
-mmkvKmp = "2.4.2"
-mpandroidchart = "v3.1.0"
-roomRuntime = "2.8.4"
-tinylogApiKotlin = "2.7.0"
+coreKtx = "1.15.0"
+fragmentKtx = "1.8.7"
+material = "1.14.0"
 navigation = "2.9.7"
+roomRuntime = "2.8.4"
 slidingpanelayout = "1.2.0"
 
+# Kotlin
+jetbrainsKotlinJvm = "2.1.21"
+kotlin = "2.1.21"
+kotlinSerialization = "2.1.21"
+
+# KotlinX
+kotlinxCoroutines = "1.8.1"
+kotlinxSerializationJson = "1.9.0"
+
+# Dependency Injection
+dagger = "2.55"
+
+# Parsing
+antlr4C3Java = "1.2.0"
+antlr4Runtime = "4.13.2"
+
+# Libraries
+fastutil = "8.5.16"
+leakcanaryAndroid = "2.14"
+markwon = "4.6.2"
+mmkvKmp = "2.4.2"
+mpandroidchart = "v3.1.0"
+tinylogApiKotlin = "2.7.0"
+
+# Testing
+junit = "4.13"
+kotlinTest = "2.1.21"
+junitVersion = "1.2.1"
+espressoCore = "3.6.1"
+
 [libraries]
-androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
-androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }
+# AndroidX
+androidx-activity = { module = "androidx.activity:activity", version.ref = "activity" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
+androidx-navigation-fragment = { module = "androidx.navigation:navigation-fragment", version.ref = "navigation" }
+androidx-navigation-ui = { module = "androidx.navigation:navigation-ui", version.ref = "navigation" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomRuntime" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomRuntime" }
+androidx-slidingpanelayout = { module = "androidx.slidingpanelayout:slidingpanelayout", version.ref = "slidingpanelayout" }
+
+# Dependency Injection
+hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "dagger" }
+hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "dagger" }
+
+# KotlinX
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
+
+# Parsing
 antlr4 = { module = "org.antlr:antlr4", version.ref = "antlr4Runtime" }
 antlr4-c3-java = { module = "com.strumenta.antlr4-c3:antlr4-c3-java", version.ref = "antlr4C3Java" }
 antlr4-runtime = { module = "org.antlr:antlr4-runtime", version.ref = "antlr4Runtime" }
-markwon = { module = "io.noties.markwon:core", version.ref = "markwon" }
+
+# Libraries
 fastutil = { module = "it.unimi.dsi:fastutil", version.ref = "fastutil" }
-hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "dagger" }
-hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "dagger" }
-junit = { group = "junit", name = "junit", version.ref = "junit" }
-androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
-androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
-androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
-kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
-kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlinTest" }
-kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutinesCore" }
-kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutinesTest" }
-kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinSerializationJson" }
 leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanaryAndroid" }
-material = { group = "com.google.android.material", name = "material", version.ref = "material" }
-androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
-androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+markwon = { module = "io.noties.markwon:core", version.ref = "markwon" }
+material = { module = "com.google.android.material:material", version.ref = "material" }
 mmkv-kmp = { module = "com.tencent:mmkv-kmp", version.ref = "mmkvKmp" }
 mpandroidchart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mpandroidchart" }
 tinylog-api-kotlin = { module = "org.tinylog:tinylog-api-kotlin", version.ref = "tinylogApiKotlin" }
 tinylog-impl = { module = "org.tinylog:tinylog-impl", version.ref = "tinylogApiKotlin" }
-androidx-navigation-fragment = { group = "androidx.navigation", name = "navigation-fragment", version.ref = "navigation" }
-androidx-navigation-ui = { group = "androidx.navigation", name = "navigation-ui", version.ref = "navigation" }
-androidx-slidingpanelayout = { group = "androidx.slidingpanelayout", name = "slidingpanelayout", version.ref = "slidingpanelayout" }
+
+# Testing
+junit = { module = "junit:junit", version.ref = "junit" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlinTest" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
+androidx-junit = { module = "androidx.test.ext:junit", version.ref = "junitVersion" }
+androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espressoCore" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "jetbrainsKotlinJvm" }
-kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 dagger-hilt = { id = "com.google.dagger.hilt.android", version.ref = "dagger" }
+jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "jetbrainsKotlinJvm" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinSerialization" }
-
-
