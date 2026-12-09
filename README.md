@@ -21,6 +21,14 @@ Cellular Engine explores efficient cellular automata simulation using OpenGL ES,
 
 </details>
 
+<details>
+
+<summary>Demo</summary>
+
+[Watch the demo](https://drive.google.com/file/d/1HM2SHm08vfjn43JV1Mik4ui9dCE1uHZG/view?usp=sharing)
+
+</details>
+
 ## Features
 
 - **GPU-accelerated simulation** — generation computation using OpenGL ES.

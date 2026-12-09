@@ -19,7 +19,8 @@ internal class RuleSerializerImpl(
             id = rule.id,
             name = rule.name,
             source = rule.source,
-            isDeletable = rule.isDeletable
+            isDeletable = rule.isDeletable,
+            timestamp = rule.timestamp
         )
         return Json.encodeToString(entity)
     }
@@ -32,14 +33,16 @@ internal class RuleSerializerImpl(
                 id = entity.id,
                 name = entity.name,
                 source = entity.source,
-                isDeletable = entity.isDeletable
+                isDeletable = entity.isDeletable,
+                timestamp = entity.timestamp
             )
             is RuleCompilationResult.Success -> ruleFactory.createCommited(
                 id = entity.id,
                 name = entity.name,
                 source = entity.source,
                 isDeletable = entity.isDeletable,
-                ruleDefinition = result.definition
+                ruleDefinition = result.definition,
+                timestamp = entity.timestamp
             )
         }
     }

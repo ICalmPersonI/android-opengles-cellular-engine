@@ -10,5 +10,6 @@ internal data class RuleEntity(
     val id: Uuid,
     val name: String,
     val source: String,
-    val isDeletable: Boolean
+    val isDeletable: Boolean,
+    val timestamp: Long
 )

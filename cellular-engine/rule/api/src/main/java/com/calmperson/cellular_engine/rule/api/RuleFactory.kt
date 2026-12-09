@@ -12,6 +12,7 @@ interface RuleFactory {
         name: String,
         source: String,
         isDeletable: Boolean,
+        timestamp: Long,
         ruleDefinition: RuleDefinition
     ): Rule.Commited
 
@@ -20,6 +21,7 @@ interface RuleFactory {
         name: String,
         source: String,
         isDeletable: Boolean,
+        timestamp: Long
     ): Rule.Draft
 
 }

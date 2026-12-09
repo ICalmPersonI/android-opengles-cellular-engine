@@ -114,13 +114,15 @@ class RuleViewFragmentViewModel @Inject constructor(
                         name = _name.value,
                         source = result.source,
                         isDeletable = isDeletable,
-                        ruleDefinition = result.definition
+                        ruleDefinition = result.definition,
+                        timestamp = System.currentTimeMillis()
                     )
                     is RuleCompilationResult.Failure -> ruleFactory.createDraft(
                         id = id,
                         name = _name.value,
                         source = result.source,
-                        isDeletable = isDeletable
+                        isDeletable = isDeletable,
+                        timestamp = System.currentTimeMillis()
                     )
                 }
 

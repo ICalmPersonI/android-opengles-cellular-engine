@@ -14,7 +14,7 @@ object RuleSpec {
 
     }
 
-    val CONSTANTS = hashSetOf(
+    val CONSTANTS = setOf(
         "x", "y",
         "self",
         "nw", "n", "ne",

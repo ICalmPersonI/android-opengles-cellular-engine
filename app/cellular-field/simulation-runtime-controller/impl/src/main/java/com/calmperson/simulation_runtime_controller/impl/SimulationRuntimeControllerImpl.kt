@@ -67,7 +67,6 @@ class SimulationRuntimeControllerImpl(
         )
 
         val shader = (rule as? Rule.Commited)?.transitionShader ?: throw IllegalStateException()
-        println(shader)
         val taskId = spatialGridManager.submitRepeatableTransition(
             transitionShader = shader,
             onEnd = _statistics::update

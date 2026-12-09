@@ -3,6 +3,7 @@ package com.calmperson.renderer.api
 interface CellularFieldRenderer {
     fun start()
     suspend fun stop()
+    fun isRunning(): Boolean
     suspend fun resize(width: Int, height: Int)
     suspend fun screenToWorld(screenX: Float, screenY: Float): Pair<Float, Float>
     suspend fun moveCamera(deltaX: Float, deltaY: Float)

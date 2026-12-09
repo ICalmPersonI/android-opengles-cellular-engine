@@ -9,6 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.RecyclerView
 import com.calmperson.rule_registry.rule_list_fragment.databinding.RuleListFragmentBinding
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -50,9 +51,10 @@ class RuleListFragment : Fragment() {
             .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .onEach { list ->
                 adapter.submitList(list) {
-                    binding.ruleList.scrollToPosition(list.size - 1)
+                    binding.ruleList.scrollToPosition(0)
                 }
-            }.launchIn(viewLifecycleOwner.lifecycleScope)
+            }
+            .launchIn(viewLifecycleOwner.lifecycleScope)
 
         binding.ruleList.adapter = adapter
 

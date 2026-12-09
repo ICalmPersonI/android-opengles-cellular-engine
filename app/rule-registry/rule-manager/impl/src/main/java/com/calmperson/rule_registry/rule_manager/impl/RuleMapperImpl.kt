@@ -13,7 +13,8 @@ class RuleMapperImpl(
     @OptIn(ExperimentalUuidApi::class)
     override fun toEntity(rule: Rule): RuleEntity = RuleEntity(
         uuid = rule.id.toString(),
-        rule = serializer.serialize(rule)
+        rule = serializer.serialize(rule),
+        timestamp = rule.timestamp
     )
 
     override fun toRule(entity: RuleEntity): Rule = serializer.deserialize(entity.rule)

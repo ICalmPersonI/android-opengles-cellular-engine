@@ -97,23 +97,42 @@ class CellularFieldFragment : Fragment(), SurfaceHolder.Callback, View.OnTouchLi
         _binding = null
     }
 
+    /**
+     * Attach the newly created surface.
+     *
+     * Rendering is not started here because the surface dimensions
+     * are not available yet. They will be provided in surfaceChanged().
+     */
     override fun surfaceCreated(holder: SurfaceHolder) {
-        glSession.detachSurface()
         glSession.attachSurface(holder.surface)
-        cellularFieldGlSessionModule.cellularFieldRenderer.start()
     }
 
+    /**
+     * Apply the latest surface dimensions before starting the renderer.
+     *
+     * runBlocking guarantees that resize completes before rendering starts.
+     * The renderer is started only if it is not already running,
+     * avoiding unnecessary render loop restarts on subsequent surface changes.
+     */
+    override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+        val renderer = cellularFieldGlSessionModule.cellularFieldRenderer
+        runBlocking { renderer.resize(width, height) }
+        if (!renderer.isRunning()) {
+            renderer.start()
+        }
+    }
+
+    /**
+     * Stop the renderer before detaching the surface.
+     *
+     * runBlocking guarantees that the render loop has fully stopped
+     * before the surface is detached and becomes unavailable.
+     * This prevents ongoing rendering operations from accessing
+     * a destroyed surface.
+     */
     override fun surfaceDestroyed(holder: SurfaceHolder) {
         runBlocking { cellularFieldGlSessionModule.cellularFieldRenderer.stop() }
         glSession.detachSurface()
-        holder.surface.release()
-    }
-
-    override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-        runBlocking { cellularFieldGlSessionModule.cellularFieldRenderer.stop() }
-        glSession.attachSurface(holder.surface)
-        runBlocking { cellularFieldGlSessionModule.cellularFieldRenderer.resize(width, height) }
-        cellularFieldGlSessionModule.cellularFieldRenderer.start()
     }
 
     @OptIn(FlowPreview::class)

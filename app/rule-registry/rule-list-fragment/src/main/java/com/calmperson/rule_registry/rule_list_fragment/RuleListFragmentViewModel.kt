@@ -45,7 +45,8 @@ class RuleListFragmentViewModel @Inject constructor(
             id = Uuid.random(),
             name = name,
             isDeletable = true,
-            source = EMPTY_RULE_TEMPLATE
+            source = EMPTY_RULE_TEMPLATE,
+            timestamp = System.currentTimeMillis()
         )
 
         ruleManager.put(rule)

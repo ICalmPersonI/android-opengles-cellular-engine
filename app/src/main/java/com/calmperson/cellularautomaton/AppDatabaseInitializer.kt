@@ -31,7 +31,7 @@ class AppDatabaseInitializer(
     private suspend fun initRuleTable() {
         if (!ruleRepository.isEmpty()) return
 
-        BuiltinCellularAutomatonRules.entries.forEach { rule ->
+        BuiltinCellularAutomatonRules.entries.reversed().forEach { rule ->
             val source = rule.load()
             when (val result = ruleCompiler.compile(source)) {
                 is RuleCompilationResult.Failure -> throw IllegalStateException()
@@ -41,7 +41,8 @@ class AppDatabaseInitializer(
                         name = rule.ruleName,
                         source = source,
                         isDeletable = false,
-                        ruleDefinition = result.definition
+                        ruleDefinition = result.definition,
+                        timestamp = System.currentTimeMillis()
                     )
                     ruleRepository.put(rule)
                 }

@@ -21,6 +21,7 @@ class RuleFactoryImpl(
         name: String,
         source: String,
         isDeletable: Boolean,
+        timestamp: Long,
         ruleDefinition: RuleDefinition
     ): Rule.Commited = CommitedRule(
         id = id,
@@ -36,6 +37,7 @@ class RuleFactoryImpl(
             }
         ),
         isDeletable = isDeletable,
+        timestamp = timestamp,
         colorScheme = colorSchemeFactory.of(ruleDefinition.struct, ruleDefinition.colorScheme),
         initialStateShader = initialStateShaderGenerator.generate(ruleDefinition.initialState, ruleDefinition.struct),
         transitionShader = transitionShaderGenerator.generate(ruleDefinition),
@@ -46,12 +48,14 @@ class RuleFactoryImpl(
         id: Uuid,
         name: String,
         source: String,
-        isDeletable: Boolean
+        isDeletable: Boolean,
+        timestamp: Long
     ): Rule.Draft = DraftRule(
         id = id,
         name = name,
         source = source,
-        isDeletable = isDeletable
+        isDeletable = isDeletable,
+        timestamp = timestamp
     )
 
 }

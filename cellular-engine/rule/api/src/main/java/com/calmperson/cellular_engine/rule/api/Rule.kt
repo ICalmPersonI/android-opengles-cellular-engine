@@ -14,6 +14,8 @@ sealed interface Rule {
     val source: String
     val isDeletable: Boolean
 
+    val timestamp: Long
+
     interface Draft : Rule
     interface Commited : Rule {
 

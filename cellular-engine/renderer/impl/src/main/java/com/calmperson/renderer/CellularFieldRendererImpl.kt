@@ -102,6 +102,8 @@ internal class CellularFieldRendererImpl(
         onRenderGlContextScope.stopMainLoop()
     }
 
+    override fun isRunning(): Boolean = onRenderGlContextScope.isMainLoopActive()
+
     override suspend fun release() {
         onRenderGlContextScope.stopMainLoop()
 

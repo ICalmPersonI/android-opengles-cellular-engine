@@ -29,6 +29,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import java.io.InputStream
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -201,7 +202,7 @@ class RuleViewFragment : Fragment() {
             if (text.contentEquals(viewmodel.current.value?.compilationResult?.source)) return@doAfterEditorTextChanged
 
             ruleEditorJob = viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Default) {
-                delay(400L)
+                delay(400L.milliseconds)
                 viewmodel.compile(text, selectionStart, selectionEnd)
             }
         }

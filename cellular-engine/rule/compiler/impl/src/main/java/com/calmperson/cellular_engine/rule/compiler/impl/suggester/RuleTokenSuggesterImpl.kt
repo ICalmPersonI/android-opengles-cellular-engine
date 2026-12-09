@@ -13,6 +13,39 @@ import org.antlr.v4.runtime.CommonTokenStream
 
 class RuleTokenSuggesterImpl : RuleTokenSuggester {
 
+    private companion object {
+        val TOKEN_PRIORITY = mapOf(
+            RuleDSLLexer.DOT to 0,
+            RuleDSLLexer.LPAREN to 1,
+            RuleDSLLexer.RPAREN to 2,
+            RuleDSLLexer.MUL to 3,
+            RuleDSLLexer.DIV to 4,
+            RuleDSLLexer.PLUS to 5,
+            RuleDSLLexer.MINUS to 6,
+            RuleDSLLexer.LOGICAL_AND to 7,
+            RuleDSLLexer.LOGICAL_OR to 8,
+        )
+
+        private val IGNORED_TOKENS = setOf(
+            RuleDSLLexer.WS,
+            RuleDSLLexer.LINE_COMMENT,
+            RuleDSLLexer.INT,
+            RuleDSLLexer.COLOR,
+            RuleDSLLexer.EOF
+        )
+
+        val PREFERRED_RULES = setOf(
+            RuleDSLParser.RULE_bindingStructFieldName,
+            RuleDSLParser.RULE_bindingDefinitionName,
+            RuleDSLParser.RULE_bindingStateName,
+            RuleDSLParser.RULE_integer,
+            RuleDSLParser.RULE_colorValue,
+            RuleDSLParser.RULE_memberName,
+            RuleDSLParser.RULE_stateFieldName,
+            RuleDSLParser.RULE_outputState
+        )
+    }
+
     override fun suggestTokensAt(source: CharSequence, caretOffset: Int): RuleSuggestion {
         val lexer = RuleLexer(CharSequenceCharStream(source))
         val tokenStream = CommonTokenStream(lexer)
@@ -28,24 +61,8 @@ class RuleTokenSuggesterImpl : RuleTokenSuggester {
         val analyzationResult = analyzer.analyze(tree)
         val symbolTable = analyzationResult.symbolTable
 
-        core.ignoredTokens = setOf(
-            RuleDSLLexer.WS,
-            RuleDSLLexer.LINE_COMMENT,
-            RuleDSLLexer.INT,
-            RuleDSLLexer.COLOR,
-            RuleDSLLexer.EOF
-        )
-
-        core.preferredRules = setOf(
-            RuleDSLParser.RULE_bindingStructFieldName,
-            RuleDSLParser.RULE_bindingDefinitionName,
-            RuleDSLParser.RULE_bindingStateName,
-            RuleDSLParser.RULE_integer,
-            RuleDSLParser.RULE_colorValue,
-            RuleDSLParser.RULE_memberName,
-            RuleDSLParser.RULE_stateFieldName,
-            RuleDSLParser.RULE_outputState
-        )
+        core.ignoredTokens = IGNORED_TOKENS
+        core.preferredRules = PREFERRED_RULES
 
         val tokenIndex = findTokenIndexAtPosition(tokenStream, caretOffset)
 
@@ -65,22 +82,25 @@ class RuleTokenSuggesterImpl : RuleTokenSuggester {
         }
 
         val suggestions = mutableListOf<String>()
-        val vocabulary = parser.vocabulary
 
-        for (tokenId in candidates.tokens.keys) {
-
-            when (tokenId) {
-                RuleDSLLexer.ID -> suggestions.addAll(
-                    listOf(
-                        symbolTable.definitions.filter { (_, range) -> range.last < caretOffset }.keys,
-                        symbolTable.constants,
-                        symbolTable.functions.keys,
-                    ).flatMap { it }
-                )
-                else -> suggestions.add(vocabulary.getDisplayName(tokenId))
-            }
-
+        if (candidates.tokens.containsKey(RuleDSLLexer.ID)) {
+            suggestions.addAll(
+                symbolTable.definitions
+                    .filter { (_, range) -> range.last < caretOffset }
+                    .keys
+            )
+            suggestions.addAll(symbolTable.constants)
+            suggestions.addAll(symbolTable.functions.keys)
         }
+
+        val vocabulary = parser.vocabulary
+        candidates.tokens.keys
+            .filter { it != RuleDSLLexer.ID }
+            .sortedBy {
+                TOKEN_PRIORITY[it] ?: Int.MAX_VALUE
+            }.forEach { tokenId ->
+                suggestions.add(vocabulary.getDisplayName(tokenId))
+            }
 
         return RuleSuggestion.Tokens(suggestions)
     }

@@ -13,7 +13,7 @@ interface RuleDao {
     @Query("SELECT COUNT(*) FROM ruleentity")
     suspend fun getCount(): Int
 
-    @Query("SELECT * FROM ruleentity")
+    @Query("SELECT * FROM ruleentity ORDER BY timestamp DESC")
     fun getAll(): Flow<List<RuleEntity>>
 
     @Query("SELECT * FROM ruleentity WHERE uuid = :uuid")

@@ -13,6 +13,7 @@ class CommitedRule (
     override val name: String,
     override val source: String,
     override val isDeletable: Boolean,
+    override val timestamp: Long,
     override val stateStruct: Rule.Commited.StateStruct,
     override val colorScheme: ColorScheme,
     override val initialStateShader: FillShader,
