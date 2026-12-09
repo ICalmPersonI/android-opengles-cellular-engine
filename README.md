@@ -24,7 +24,9 @@ Cellular Engine explores efficient cellular automata simulation using OpenGL ES,
 <details>
 <summary>Demo</summary>
 
-[![Watch the demo](images/demo_preview.png)](https://drive.google.com/file/d/1HM2SHm08vfjn43JV1Mik4ui9dCE1uHZG/view?usp=sharing)
+<a href="https://drive.google.com/file/d/1HM2SHm08vfjn43JV1Mik4ui9dCE1uHZG/view?usp=sharing">
+  <img src="images/demo_preview.png" alt="Watch the demo" width="320" height="640">
+</a>
 
 </details>
 
