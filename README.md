@@ -49,17 +49,17 @@ The following are observed execution times on a tested Android emulator and budg
 
 | Environment                                         | Grid size | Observed task execution time |                                               Video |
 |-----------------------------------------------------|---:|-----------------------------:|----------------------------------------------------:|
-| Android emulator (RTX 5050 8GB)                | 16,384 × 16,384 |                      < 10 ms | [Link](videos/emulator_16384x16384_generations.mp4) |
-| Unisoc ums9230 3GB (Budget phone) | 1,024 × 1,024 |                      < 10 ms |    [Link](videos/ums9230_1024x1024_generations.mp4) |
-| Unisoc ums9230 3GB (Budget phone) | 2,048 × 2,048 |                      < 25 ms |     [Link](videos/ums9230_2048x2048_generation.mp4) |
+| Android emulator (RTX 5050 8GB)                | 16,384 × 16,384 |                      < 10 ms | [Link](https://drive.google.com/file/d/1_FjOhi3NfdLyRmOjuRiiYzOn69t2uMPG/view?usp=sharing) |
+| Unisoc ums9230 3GB (Budget phone) | 1,024 × 1,024 |                      < 10 ms |    [Link](https://drive.google.com/file/d/1bJsv-wsDeT3OykzbGU2em0OIrr8GbqrC/view?usp=sharing) |
+| Unisoc ums9230 3GB (Budget phone) | 2,048 × 2,048 |                      < 25 ms |     [Link](https://drive.google.com/file/d/1Uj-rxacLQKDUVgp1O5_QgH7z6U6Z8U9t/view?usp=sharing) |
 
 ### Rule: Forest
 
 | Environment                                         | Grid size | Observed task execution time |                                                 Video |
 |-----------------------------------------------------|---:|-----------------------------:|------------------------------------------------------:|
-| Android emulator (RTX 5050 8GB)                | 16,384 × 16,384 |                      < 10 ms | [Link](videos/emulator_16384x16384_forest.mp4) |
-| Unisoc ums9230 3GB (Budget phone) | 1,024 × 1,024 |                      < 10 ms |           [Link](videos/ums9230_1024x1024_forest.mp4) |
-| Unisoc ums9230 3GB (Budget phone) | 2,048 × 2,048 |                      < 45 ms |           [Link](videos/ums9230_2048x2048_forest.mp4) |
+| Android emulator (RTX 5050 8GB)                | 16,384 × 16,384 |                      < 10 ms | [Link](https://drive.google.com/file/d/1dtfbLqMB-zZ1jmocQKAfmaHSOIZ8wAMc/view?usp=sharing) |
+| Unisoc ums9230 3GB (Budget phone) | 1,024 × 1,024 |                      < 10 ms |           [Link](https://drive.google.com/file/d/1h5ghwOYVZ2JbC03znG085HcRIdjLHS1i/view?usp=sharing) |
+| Unisoc ums9230 3GB (Budget phone) | 2,048 × 2,048 |                      < 45 ms |           [Link](https://drive.google.com/file/d/1Ayg3udGelamiXcWGWmkWZPJCHrGirdTz/view?usp=sharing) |
 
 **Measurement methodology**
 
