@@ -374,8 +374,3 @@ The key principle is to **prefer complete, predictable reinitialization over com
 The project has reached a subjectively functional state. During development, several components that had remained unchanged for an extended period have undergone multiple rounds of empirical testing and refinement.
 
 The project is not fully covered by tests and is **not production-ready**.
-
-## Known Issues
-
-A known issue where SurfaceView may crash due to an `Assertion failed: !glInterface.get()` error. It occurs rarely and may be related to frequent restarts of the debug build.
-
